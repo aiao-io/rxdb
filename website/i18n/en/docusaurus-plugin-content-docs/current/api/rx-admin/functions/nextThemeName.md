@@ -4,19 +4,19 @@
 function nextThemeName(current, themes): string;
 ```
 
-Defined in: [theme/themes.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L94)
+Defined in: [theme/themes.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L94)
 
-The next state of the top-bar theme button: system → light → dark → system.
+顶栏主题按钮的下一个状态：system → 浅色 → 深色 → system。
 
 ## Parameters
 
-| Parameter | Type                                                     | Description                   |
-| --------- | -------------------------------------------------------- | ----------------------------- |
-| `current` | `string`                                                 | The current theme preference. |
-| `themes`  | readonly [`ThemeOption`](../interfaces/ThemeOption.md)[] | The available themes.         |
+| Parameter | Type                                                                | Description    |
+| --------- | ------------------------------------------------------------------- | -------------- |
+| `current` | `string`                                                            | 当前主题偏好。 |
+| `themes`  | readonly [`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[] | 可选主题。     |
 
 ## Returns
 
 `string`
 
-The next theme preference; themes outside the cycle fall back to light.
+下一个主题偏好；不在循环里的主题回到浅色。

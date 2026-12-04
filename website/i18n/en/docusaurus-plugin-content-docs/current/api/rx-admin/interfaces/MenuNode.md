@@ -4,9 +4,9 @@ sidebar_label: 'MenuNode⟨TIcon⟩'
 
 # MenuNode`<TIcon>`
 
-Defined in: [layout/menu.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L4)
+Defined in: [layout/menu.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L4)
 
-A navigation menu node.
+导航菜单节点。
 
 ## Type Parameters
 
@@ -22,9 +22,9 @@ A navigation menu node.
 readonly children?: readonly MenuNode<TIcon>[];
 ```
 
-Defined in: [layout/menu.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L14)
+Defined in: [layout/menu.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L14)
 
-The child nodes.
+子节点。
 
 ---
 
@@ -34,9 +34,9 @@ The child nodes.
 readonly expanded?: boolean;
 ```
 
-Defined in: [layout/menu.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L16)
+Defined in: [layout/menu.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L16)
 
-Whether the group is initially expanded; the group containing the current page is always expanded.
+分组初始是否展开；当前页所在分组总是展开。
 
 ---
 
@@ -46,9 +46,9 @@ Whether the group is initially expanded; the group containing the current page i
 readonly icon?: TIcon;
 ```
 
-Defined in: [layout/menu.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L10)
+Defined in: [layout/menu.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L10)
 
-The icon; its type is determined by the three framework bindings (React node, Vue component, Angular icon name, etc.).
+图标，类型由三端绑定决定（React 节点、Vue 组件、Angular 图标名等）。
 
 ---
 
@@ -58,9 +58,9 @@ The icon; its type is determined by the three framework bindings (React node, Vu
 readonly id: string;
 ```
 
-Defined in: [layout/menu.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L6)
+Defined in: [layout/menu.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L6)
 
-The unique identifier.
+唯一标识。
 
 ---
 
@@ -70,9 +70,9 @@ The unique identifier.
 readonly label: string;
 ```
 
-Defined in: [layout/menu.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L8)
+Defined in: [layout/menu.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L8)
 
-The display text.
+显示文本。
 
 ---
 
@@ -82,9 +82,9 @@ The display text.
 readonly route?: string;
 ```
 
-Defined in: [layout/menu.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L12)
+Defined in: [layout/menu.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L12)
 
-The route URL; pure group nodes do not have one.
+路由地址；纯分组节点没有。
 
 ---
 
@@ -94,6 +94,6 @@ The route URL; pure group nodes do not have one.
 readonly testId?: string;
 ```
 
-Defined in: [layout/menu.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L18)
+Defined in: [layout/menu.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L18)
 
-The test identifier, rendered as `data-testid`.
+测试标识，渲染为 `data-testid`。

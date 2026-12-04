@@ -4,29 +4,33 @@
 function selectRestoreReplayPath(executor, headCommitId, targetCommitId): Promise<readonly string[] | undefined>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L211)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:211](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L211)
 
-Selects the deterministic path to roll back for "restore to the target node".
+选定「恢复到目标节点」要回退的那条确定性路径。
 
 ## Parameters
 
-| Parameter        | Type                                                                | Description                                           |
-| ---------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
-| `executor`       | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The current transaction executor                      |
-| `headCommitId`   | `string` \| `null`                                                  | The current branch's HEAD; `null` for an empty branch |
-| `targetCommitId` | `string`                                                            | The target commit id                                  |
+| Parameter        | Type                                                               | Description                    |
+| ---------------- | ------------------------------------------------------------------ | ------------------------------ |
+| `executor`       | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器                 |
+| `headCommitId`   | `string` \| `null`                                                 | 当前分支 HEAD；空分支为 `null` |
+| `targetCommitId` | `string`                                                           | 目标 commit id                 |
 
 ## Returns
 
 `Promise`&lt;readonly `string`[] \| `undefined`&gt;
 
-The nodes to apply `inversePatch` to one by one, in replay order (HEAD first);
-`undefined` when the target is not on HEAD's reachable parent chain
+要逐个应用 `inversePatch` 的节点，按重放顺序（HEAD 在前）；
+目标不在 HEAD 的可达父链上时返回 `undefined`
 
 ## Remarks
 
-The path = **HEAD's reachable set minus the target's reachable set**, not "walk back from HEAD until reaching the target". The two are identical on linear history and different on diamond-shaped history: the target's own ancestors are also in HEAD's reachable set, and rounding them up from the other edge counts them among the nodes to roll back, so the restore action also rolls back history **before** the target.
+路径 = **HEAD 可达集减去目标可达集**，而不是「从 HEAD 往回走到目标为止」。两者在线性历史
+上一样，在菱形历史上不一样：目标自己的祖先也在 HEAD 的可达集里，从另一条边绕过去就会把
+它们一并算进要回退的节点，于是恢复动作把目标**之前**的历史也退掉了。
 
-The order uses the level-by-level backtracking order from the HEAD side, so it is deterministic: the same graph yields the same path every time, and only then can the "first incompatible node" be stable (FR-050).
+顺序取 HEAD 侧的逐层回溯序，所以它是确定性的：同一张图每次给出同一条路径，
+「首个不兼容节点」才可能稳定（FR-050）。
 
-Returns `undefined` rather than throwing: "this commit is not in the current branch's history" is a **judgment result** the caller must convert into a failure exit (FR-033 only permits restoring reachable nodes), not a broken library.
+返回 `undefined` 而不是抛错：「这个 commit 不在当前分支的历史里」是调用方要转成失败出口的
+一种**判定结果**（FR-033 只允许恢复可达节点），不是库坏了。

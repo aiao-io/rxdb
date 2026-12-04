@@ -4,22 +4,22 @@
 function resolveMiniProgramRuntimeGlobal(host): typeof globalThis;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/runtime-global.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/runtime-global.ts#L69)
+Defined in: [rx-adapter-miniprogram/src/runtime-global.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/runtime-global.ts#L69)
 
-Resolves the host's real global object: `host.runtimeGlobal` first, otherwise the environment's `globalThis`.
+解析宿主的真实全局对象：`host.runtimeGlobal` 优先，否则用环境里的 `globalThis`。
 
 ## Parameters
 
-| Parameter | Type                                                  | Description           |
-| --------- | ----------------------------------------------------- | --------------------- |
-| `host`    | [`MiniProgramHost`](../interfaces/MiniProgramHost.md) | The mini program host |
+| Parameter | Type                                                                           | Description |
+| --------- | ------------------------------------------------------------------------------ | ----------- |
+| `host`    | [`MiniProgramHost`](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md) | 小程序宿主  |
 
 ## Returns
 
 _typeof_ `globalThis`
 
-The global object that runtime patches write to and capability prechecks read from
+运行时补丁写入、能力预检读取的全局对象
 
 ## Throws
 
-Throws when neither is the current realm's global object, without degrading
+两者都不是当前 realm 的全局对象时抛错，不降级

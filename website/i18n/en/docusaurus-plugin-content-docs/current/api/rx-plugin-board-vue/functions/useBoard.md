@@ -4,21 +4,21 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L163)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L163)
 
-Board domain bridge: Vue refs + action set. Subscriptions are cleaned up automatically when the component unmounts (or the scope is released).
+看板领域桥：Vue ref + 动作集合。组件卸载（或作用域释放）时自动清理订阅。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                                                            |
-| ---------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                    | Connected board RxDB instance (entities include the five entities in the board namespace; requires the history plugin) |
-| `options?` | [`UseBoardOptions`](../interfaces/UseBoardOptions.md) | Local storage (defaults to localStorage)                                                                               |
+| Parameter  | Type                                                                        | Description                                                       |
+| ---------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                           | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-vue/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
 
 ## Returns
 
-[`UseBoardReturn`](../interfaces/UseBoardReturn.md)
+[`UseBoardReturn`](/api/rx-plugin-board-vue/interfaces/UseBoardReturn.md)
 
 ## Throws
 
-Error when not called inside `setup()` or an active `effectScope()` (subscriptions and the notifier would have nobody to release them).
+Error 不在 `setup()` 或活动的 `effectScope()` 里调用（订阅与通知器将无人释放）

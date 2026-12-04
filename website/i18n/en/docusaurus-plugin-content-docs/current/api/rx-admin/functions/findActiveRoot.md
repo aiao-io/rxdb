@@ -4,9 +4,9 @@
 function findActiveRoot<T>(nodes, url): MenuNode<T> | undefined;
 ```
 
-Defined in: [layout/menu.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L97)
+Defined in: [layout/menu.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L97)
 
-The top-level node that owns the current URL.
+当前地址所属的一级节点。
 
 ## Type Parameters
 
@@ -16,13 +16,13 @@ The top-level node that owns the current URL.
 
 ## Parameters
 
-| Parameter | Type                                                          | Description      |
-| --------- | ------------------------------------------------------------- | ---------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The menu tree.   |
-| `url`     | `string`                                                      | The current URL. |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
+| `url`     | `string`                                                                 | 当前地址。  |
 
 ## Returns
 
-[`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt; \| `undefined`
+[`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt; \| `undefined`
 
-The top-level node; returns `undefined` when nothing matches.
+一级节点；没有匹配返回 `undefined`。

@@ -4,25 +4,25 @@
 function normalizeSingleStatementSql(sql): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L16)
+Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L16)
 
-Strips the trailing semicolon and whitespace, to make it easier to decide whether this is a single statement.
+去除末尾分号与空白，便于后续判断是否为单语句。
 
 ## Parameters
 
-| Parameter | Type     | Description    |
-| --------- | -------- | -------------- |
-| `sql`     | `string` | Raw SQL string |
+| Parameter | Type     | Description     |
+| --------- | -------- | --------------- |
+| `sql`     | `string` | 原始 SQL 字符串 |
 
 ## Returns
 
 `string`
 
-SQL without trailing semicolons or whitespace
+不含尾部分号、空白的 SQL
 
 ## Remarks
 
-The trailing semicolon is stripped with a linear scan instead of `replace(/;+\s*$/u, '')`: with the latter, when there is content after the semicolon run
-(`'a' + ';'.repeat(30000) + 'b'`), every start position must eat the whole run and then back off one by one, making it O(n²) overall (CS-004).
-Semantics are unchanged — after `trim()` the `\s*$` can only match an empty string, so the regex really only strips "trailing consecutive semicolons",
-and semicolons separated by whitespace (`'select 1; ;'`) are kept by both approaches.
+末尾分号用线性扫描剥掉而不是 `replace(/;+\s*$/u, '')`：后者在分号串后面还有内容时
+（`'a' + ';'.repeat(30000) + 'b'`），每个起点都要吃完整串再逐个回退，整体 O(n²)（CS-004）。
+语义不变 —— `trim()` 之后 `\s*$` 只能匹配空串，正则实际只剥「末尾连续的分号」，
+被空格隔开的分号（`'select 1; ;'`）两种写法都保留。

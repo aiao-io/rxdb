@@ -1,16 +1,16 @@
 # RxDBRestoreResult
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L121)
+Defined in: [rx/src/backup/backup.interface.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L121)
 
-The result of a successful restore.
+恢复成功的结果。
 
 ## Extends
 
-- [`RxDBBackupTrailer`](RxDBBackupTrailer.md)
+- [`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md)
 
 ## Extended by
 
-- [`PGliteRestoreResult`](../../rx-adapter-pglite/interfaces/PGliteRestoreResult.md)
+- [`PGliteRestoreResult`](/api/rx-adapter-pglite/interfaces/PGliteRestoreResult.md)
 
 ## Properties
 
@@ -20,13 +20,13 @@ The result of a successful restore.
 readonly bytes: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L101)
+Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L101)
 
-Total bytes of the file data.
+文件数据总字节数。
 
 #### Inherited from
 
-[`RxDBBackupTrailer`](RxDBBackupTrailer.md).[`bytes`](RxDBBackupTrailer.md#bytes)
+[`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`bytes`](/api/rx/interfaces/RxDBBackupTrailer.md#bytes)
 
 ---
 
@@ -36,13 +36,13 @@ Total bytes of the file data.
 readonly entries: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L99)
+Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L99)
 
-Entry count (files + directories).
+条目数（文件 + 目录）。
 
 #### Inherited from
 
-[`RxDBBackupTrailer`](RxDBBackupTrailer.md).[`entries`](RxDBBackupTrailer.md#entries)
+[`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`entries`](/api/rx/interfaces/RxDBBackupTrailer.md#entries)
 
 ---
 
@@ -52,7 +52,7 @@ Entry count (files + directories).
 readonly manifest: RxDBBackupManifest;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L122)
+Defined in: [rx/src/backup/backup.interface.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L122)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:122](https://github.com/
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L123)
+Defined in: [rx/src/backup/backup.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L123)
 
 ---
 
@@ -72,10 +72,10 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:123](https://github.com/
 readonly sha256: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L103)
+Defined in: [rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L103)
 
-The SHA-256 of all archive bytes before the end marker.
+结束标记之前全部归档字节的 SHA-256。
 
 #### Inherited from
 
-[`RxDBBackupTrailer`](RxDBBackupTrailer.md).[`sha256`](RxDBBackupTrailer.md#sha256)
+[`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`sha256`](/api/rx/interfaces/RxDBBackupTrailer.md#sha256)

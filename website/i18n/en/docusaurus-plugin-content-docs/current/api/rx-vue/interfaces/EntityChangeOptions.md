@@ -1,16 +1,18 @@
 # EntityChangeOptions
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L30)
+Defined in: [rx-vue/src/use-entity-change.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L30)
 
-Time-window configuration of [useEntityChange](../functions/useEntityChange.md).
+[useEntityChange](/api/rx-vue/functions/useEntityChange.md) 的时间窗配置。
 
 ## Remarks
 
-Both fields are in **milliseconds**, default `0`; when both are set they take effect **in series**, with the order fixed at `debounceTime → auditTime` — not an either/or.
+两个字段单位均为**毫秒**，默认 `0`；同时设置时**串联**生效，
+顺序固定为 `debounceTime → auditTime`，不是二选一。
 
-Only **positive finite values** take effect: `0` (the default), negative values, `NaN`, and `Infinity` all mean not wiring in the corresponding operator. When both windows are disabled, patches pass through synchronously and the component can finish re-rendering within the current tick.
+仅**正有限值**生效：`0`（默认）、负值、`NaN`、`Infinity` 一律表示不挂入对应
+operator。两个窗口都禁用时 patch 同步透传，组件能在当前 tick 内完成重渲染。
 
-Both fields accept reactive inputs: changing a window rebuilds the pipeline and re-subscribes.
+两个字段都接受响应式入参：改变窗口会重建管道并重新订阅。
 
 ## Properties
 
@@ -20,9 +22,9 @@ Both fields accept reactive inputs: changing a window rebuilds the pipeline and 
 auditTime?: MaybeRefOrGetter<number>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L34)
+Defined in: [rx-vue/src/use-entity-change.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L34)
 
-Sampling window in milliseconds: only the last patch within the window is let through, providing a steady refresh throttle for continuous input.
+采样窗口毫秒数：窗口内只放行最后一次 patch，为持续输入提供稳定的刷新节流。
 
 ---
 
@@ -32,6 +34,6 @@ Sampling window in milliseconds: only the last patch within the window is let th
 debounceTime?: MaybeRefOrGetter<number>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L32)
+Defined in: [rx-vue/src/use-entity-change.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L32)
 
-Debounce window in milliseconds: nothing is let through until it stays quiet for this duration; no re-render during continuous input.
+防抖窗口毫秒数：安静满该时长才放行，持续输入期间不重渲染。

@@ -1,8 +1,8 @@
 # RebindRemoteBackendResult
 
-Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/remote-backend.ts#L51)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/remote-backend.ts#L59)
 
-The result of `SyncManager.rebindRemoteBackend()`
+`SyncManager.rebindRemoteBackend()` 的结果
 
 ## Properties
 
@@ -12,9 +12,9 @@ The result of `SyncManager.rebindRemoteBackend()`
 backendId: string;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/remote-backend.ts#L53)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/remote-backend.ts#L61)
 
-The remote identity rebound to
+改绑到的远端身份
 
 ---
 
@@ -24,9 +24,9 @@ The remote identity rebound to
 previousBackendIds: string[];
 ```
 
-Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/remote-backend.ts#L55)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/remote-backend.ts#L63)
 
-The replaced old identities (de-duplicated); records that were originally unbound are not counted
+被换掉的旧身份（去重）；原本未绑定的记录不计入
 
 ---
 
@@ -36,6 +36,6 @@ The replaced old identities (de-duplicated); records that were originally unboun
 rebound: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/remote-backend.ts#L57)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/remote-backend.ts#L65)
 
-The number of sync records whose pull cursors were cleared and rebound
+拉取游标被清空并改绑的同步记录数

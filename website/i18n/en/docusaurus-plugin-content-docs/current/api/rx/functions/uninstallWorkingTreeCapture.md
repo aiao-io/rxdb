@@ -4,15 +4,15 @@
 function uninstallWorkingTreeCapture(target): void;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L354)
+Defined in: [rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L354)
 
-Uninstalls the capture mount points, restoring the five write primitives to their state before installation.
+卸载捕获挂载点，把五个写原语恢复到安装前的样子
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description                                                                                            |
-| --------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `target`  | [`WorkingTreeCaptureMountTarget`](../type-aliases/WorkingTreeCaptureMountTarget.md) | The adapter instance previously rewritten by [installWorkingTreeCapture](installWorkingTreeCapture.md) |
+| Parameter | Type                                                                                     | Description                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 之前被 [installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 改写过的适配器实例 |
 
 ## Returns
 
@@ -20,6 +20,12 @@ Uninstalls the capture mount points, restoring the five write primitives to thei
 
 ## Remarks
 
-**What gets restored is the "property descriptors", not a blanket re-installation of bound functions.** On a normal adapter the primitives come from the prototype, so deleting the own property restores them — and what is restored is the `this`-polymorphic version: calls made through the facade inside a transaction still land in that transaction. Reinstalling the `bind(target)` version would weld that polymorphism permanently onto the real adapter: after uninstall, `executor.mergeChanges` would queue up behind a slot it is itself holding. Implementations in class-field form (test stand-ins) already have own properties before installation; in that case the saved descriptors are written back as they were.
+**还原的是「属性描述符」，不是一律装回绑定函数。** 原语在正常适配器上来自原型，删掉自有属性
+就恢复了——而且恢复的是 `this` 多态的那一份，事务内经门面调用仍然落在本事务里。装回
+`bind(target)` 的版本会把那个多态永久焊死在真实适配器上：卸载之后的 `executor.mergeChanges`
+会去排队等一个自己正占着的槽位。类字段形态的实现（测试替身）安装前就有自有属性，此时按
+留存的描述符原样写回。
 
-**If nothing was installed, do nothing — there is no "primitive fallback" to accept.** The previous paragraph explains that reinstalling bound functions is exactly the thing to avoid, so when the descriptor table has no entry, the only correct action is to leave it alone — the target is already in its pre-installation state. An earlier shape took an extra `raw` parameter and welded the bound function on when the lookup failed, which is doing exactly the opposite on the only path that can trigger it.
+**没装过就什么都不做，不接受一份「原语兜底」。** 上一段说明了装回绑定函数正是要避免的那件事，
+所以一旦描述符表查不到，唯一正确的动作是不动——此时目标本来就处于安装前的样子。早先的形态
+多收一个 `raw` 参数，在查不到时把绑定函数焊上去，等于在唯一能触发它的路径上做恰好相反的事。

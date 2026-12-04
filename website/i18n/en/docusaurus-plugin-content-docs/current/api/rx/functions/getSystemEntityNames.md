@@ -4,17 +4,17 @@
 function getSystemEntityNames(): ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx/src/system/system-entities.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-entities.ts#L103)
+Defined in: [rx/src/system/system-entities.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L110)
 
-The entity names of all system tables (the `name` on `@Entity`, without namespace).
+全部系统表的实体名（`@Entity` 上的 `name`，不带 namespace）
 
 ## Returns
 
 `ReadonlySet`&lt;`string`&gt;
 
-The set of names computed from the current registry; **re-evaluated on every call**
+当前登记簿算出的名字集合；**每次调用重新求值**
 
 ## Remarks
 
-It must be computed on the spot, not hoisted into a module-level constant. The cost of hoisting is not a compile error: tables registered by plugins would silently leak into business entities,
-and the library's own bookkeeping writes would start landing in the working tree as user edits — with no test ever turning red for it.
+必须现算，不能提成模块级常量。提成常量的代价不是编译错误：插件登记的表会安静地漏成业务实体，
+于是库自己的簿记写入开始被当成用户编辑落进工作树，而没有任何测试会因此变红。

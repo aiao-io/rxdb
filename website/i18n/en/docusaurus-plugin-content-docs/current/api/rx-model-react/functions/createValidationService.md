@@ -4,18 +4,18 @@
 function createValidationService(options?): ValidationService;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:95
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L95)
 
-Factory function that creates a ValidationService instance
+创建 ValidationService 实例的工厂函数
 
 ## Parameters
 
-| Parameter  | Type                                                                    | Description                |
-| ---------- | ----------------------------------------------------------------------- | -------------------------- |
-| `options?` | [`ValidationServiceOptions`](../interfaces/ValidationServiceOptions.md) | Validation service options |
+| Parameter  | Type                                                                                     | Description  |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------ |
+| `options?` | [`ValidationServiceOptions`](/api/rx-model-react/interfaces/ValidationServiceOptions.md) | 校验服务选项 |
 
 ## Returns
 
-[`ValidationService`](../classes/ValidationService.md)
+[`ValidationService`](/api/rx-model-react/classes/ValidationService.md)
 
-A new ValidationService instance
+新的 ValidationService 实例

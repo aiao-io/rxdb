@@ -4,12 +4,12 @@
 function getDefaultColors(): CSSVariables;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-theme.ts#L32)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L32)
 
-Returns the default color set.
+返回默认颜色集合
 
 ## Returns
 
-[`CSSVariables`](../interfaces/CSSVariables.md)
+[`CSSVariables`](/api/rx-model/interfaces/CSSVariables.md)
 
-The built-in default theme colors, used as the fallback when no CSS variables are available
+内置默认主题色，作为无 CSS 变量环境下的兜底

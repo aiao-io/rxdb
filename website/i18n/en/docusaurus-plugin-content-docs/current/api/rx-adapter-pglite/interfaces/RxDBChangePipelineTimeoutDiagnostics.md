@@ -1,8 +1,8 @@
 # RxDBChangePipelineTimeoutDiagnostics
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L7)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L7)
 
-Change pipeline timeout diagnostics snapshot.
+变更管道超时诊断快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Change pipeline timeout diagnostics snapshot.
 readonly attempts: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L10)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L10)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:10](https:/
 readonly generation: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L11)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L11)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:11](https:/
 readonly pendingEvents: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L8)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L8)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:8](https://
 readonly pendingHandlers: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L9)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L9)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:9](https://
 readonly timeoutMs: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L12)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L12)

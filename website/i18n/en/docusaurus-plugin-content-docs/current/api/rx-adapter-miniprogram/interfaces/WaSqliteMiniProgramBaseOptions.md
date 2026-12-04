@@ -1,17 +1,17 @@
 # WaSqliteMiniProgramBaseOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L205)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L205)
 
-Adapter config independent of how the host is injected.
+与宿主注入方式无关的 adapter 配置。
 
 ## Extends
 
-- [`IRxDBAdapterOptions`](../../rx/type-aliases/IRxDBAdapterOptions.md)
+- [`IRxDBAdapterOptions`](/api/rx/type-aliases/IRxDBAdapterOptions.md)
 
 ## Extended by
 
-- [`WaSqliteMiniProgramHostOptions`](WaSqliteMiniProgramHostOptions.md)
-- [`WaSqliteMiniProgramOptions`](WaSqliteMiniProgramOptions.md)
+- [`WaSqliteMiniProgramHostOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramHostOptions.md)
+- [`WaSqliteMiniProgramOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramOptions.md)
 
 ## Properties
 
@@ -21,9 +21,9 @@ Adapter config independent of how the host is injected.
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L215)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L215)
 
-The SQLite page cache, in KB.
+SQLite 页缓存，单位 KB。
 
 ---
 
@@ -33,9 +33,9 @@ The SQLite page cache, in KB.
 databaseRoot?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L213)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L213)
 
-The database file directory. Defaults to `${host.userDataPath}/rxdb-wa-sqlite` (`wx.env.USER_DATA_PATH` for WeChat).
+数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。
 
 ---
 
@@ -45,9 +45,9 @@ The database file directory. Defaults to `${host.userDataPath}/rxdb-wa-sqlite` (
 moduleFactory: WaSqliteModuleFactory;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L207)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L207)
 
-The synchronous wa-sqlite module factory, obtained from `loadSubframeModuleFactory()`.
+同步 wa-sqlite 模块工厂，取自 `loadSubframeModuleFactory()`。
 
 ---
 
@@ -57,9 +57,9 @@ The synchronous wa-sqlite module factory, obtained from `loadSubframeModuleFacto
 repositories?: Record<string, WaSqliteMiniProgramRepositoryConstructor<RepositoryBase<AnyEntityType>>>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L217)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L217)
 
-Overrides the default repository implementations.
+覆盖默认仓库实现。
 
 ---
 
@@ -69,9 +69,9 @@ Overrides the default repository implementations.
 wasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L211)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L211)
 
-The in-package wasm path. Mini program WASM runtimes do not accept URLs or ArrayBuffers.
+代码包内 wasm 路径。小程序 WASM 运行时不接受 URL 或 ArrayBuffer。
 
 ---
 
@@ -81,6 +81,6 @@ The in-package wasm path. Mini program WASM runtimes do not accept URLs or Array
 wasmRuntime: MiniProgramWasmRuntime;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L209)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L209)
 
-The mini program WASM runtime: the global `WXWebAssembly` for WeChat, `TTWebAssembly` for Douyin.
+小程序 WASM 运行时，微信为全局 `WXWebAssembly`，抖音为 `TTWebAssembly`。

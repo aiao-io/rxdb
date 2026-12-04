@@ -4,18 +4,22 @@
 function count_sql(adapter, metadata, options): GenerateSqlResult;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/count\_sql.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/count_sql.ts#L14)
+Defined in: [rx-adapter-sqlite-core/src/query/count\_sql.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/count_sql.ts#L33)
 
-Generates a count query
+生成 count 查询
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `adapter`  | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)                                                             |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)                                                                |
-| `options`  | [`CountOptions`](../../rx/interfaces/CountOptions.md)&lt;[`EntityType`](../../rx/type-aliases/EntityType.md), `object`&gt; |
+| Parameter  | Type                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                                  |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                               |
+| `options`  | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md), `object`&gt; |
 
 ## Returns
 
-[`GenerateSqlResult`](../interfaces/GenerateSqlResult.md)
+[`GenerateSqlResult`](/api/rx-adapter-sqlite-core/interfaces/GenerateSqlResult.md)
+
+## Remarks
+
+给了 `groupBy` 时数的是分组个数：子查询先筛行、分组，外层再数有几组。

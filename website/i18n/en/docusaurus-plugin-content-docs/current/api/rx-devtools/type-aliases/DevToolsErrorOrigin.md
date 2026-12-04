@@ -4,11 +4,11 @@
 type DevToolsErrorOrigin = 'dom' | 'node' | 'rust';
 ```
 
-Defined in: [v2/error-mapping.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/error-mapping.ts#L36)
+Defined in: [v2/error-mapping.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L36)
 
-The platform an error originates from.
+错误的来源平台。
 
 ## Remarks
 
-Given explicitly by the caller, **no runtime sniffing**: the `name` of a Node error can happen to equal some
-DOMException name, and sniffing would misclassify in that case — while the caller already knows for certain which side it runs on.
+由调用方显式给出，**不做运行时嗅探**：Node 错误的 `name` 完全可能恰好等于某个
+DOMException 名，嗅探会在那种情况下给出错误的分类，而调用方本来就确知自己跑在哪一端。

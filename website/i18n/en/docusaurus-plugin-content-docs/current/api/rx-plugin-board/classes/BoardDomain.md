@@ -1,17 +1,16 @@
 # BoardDomain
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L21)
+Defined in: [rx-plugin-board/src/board-domain.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L21)
 
-Board domain service (US-534): entry points for creating boards / columns / tasks and renaming.
+看板领域服务（US-534）：建板 / 建列 / 建任务与改名入口。
 
 ## Remarks
 
-Creation always goes through facade repositories (auto-appending `sortOrder` per group, passing the US-027 operation permission checks);
-the structural ownership rules (`column.board_id` immutable after creation, tasks may only belong to the current board, the target column
-of a new task must belong to the current board) are validated at this service's entries — direct SQL and adapter interfaces are trusted
-maintenance entries where only foreign keys guard reference existence, and this service does not promise to reject ownership rewrites
-there (US-534 tech notes).
-Each instance is bound to one RxDB and one host context.
+创建一律走门面仓储（自动按组追加 `sortOrder`、过 US-027 操作权限判定）；
+结构归属规则（`column.board_id` 创建后不可改、任务只可属当前板、任务创建的目标列
+必须属于当前板）由本服务入口校验——直连 SQL 与适配器接口是受信维护入口，
+只由外键守引用存在性，本服务不承诺在那里拒绝归属改写（US-534 技术笔记）。
+每个实例绑定一个 RxDB 与一个宿主上下文。
 
 ## Constructors
 
@@ -21,14 +20,14 @@ Each instance is bound to one RxDB and one host context.
 new BoardDomain(rxdb, ctx): BoardDomain;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L22)
+Defined in: [rx-plugin-board/src/board-domain.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L22)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                            |
-| `ctx`     | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -42,9 +41,9 @@ Defined in: [packages/rx-plugin-board/src/board-domain.ts:22](https://github.com
 createBoard(input): Promise<Board>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L28)
+Defined in: [rx-plugin-board/src/board-domain.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L28)
 
-Creates a board: title required after trimming surrounding whitespace, description optional.
+建板：标题去首尾空白后必填，描述可选。
 
 #### Parameters
 
@@ -56,7 +55,7 @@ Creates a board: title required after trimming surrounding whitespace, descripti
 
 #### Returns
 
-`Promise`&lt;[`Board`](Board.md)&gt;
+`Promise`&lt;[`Board`](/api/rx-plugin-board/classes/Board.md)&gt;
 
 ---
 
@@ -66,9 +65,9 @@ Creates a board: title required after trimming surrounding whitespace, descripti
 createColumn(input): Promise<Column>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L41)
+Defined in: [rx-plugin-board/src/board-domain.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L41)
 
-Creates a column: the column belongs to the current board and is appended to the end of the in-board column order.
+建列：列归属当前板，追加到板内列序末尾。
 
 #### Parameters
 
@@ -79,7 +78,7 @@ Creates a column: the column belongs to the current board and is appended to the
 
 #### Returns
 
-`Promise`&lt;[`Column`](Column.md)&gt;
+`Promise`&lt;[`Column`](/api/rx-plugin-board/classes/Column.md)&gt;
 
 ---
 
@@ -89,9 +88,9 @@ Creates a column: the column belongs to the current board and is appended to the
 createTask(input): Promise<Task>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L51)
+Defined in: [rx-plugin-board/src/board-domain.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L51)
 
-Creates a task: the target column must exist and belong to the current board; appends to the column tail.
+建任务：目标列必须存在且属于当前板，追加到列尾。
 
 #### Parameters
 
@@ -103,7 +102,7 @@ Creates a task: the target column must exist and belong to the current board; ap
 
 #### Returns
 
-`Promise`&lt;[`Task`](Task.md)&gt;
+`Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)&gt;
 
 ---
 
@@ -113,9 +112,9 @@ Creates a task: the target column must exist and belong to the current board; ap
 listTasksOfBoard(boardId): Promise<Task[]>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L123)
+Defined in: [rx-plugin-board/src/board-domain.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L123)
 
-All tasks of the current board (no pagination).
+当前板全部任务（不分页）。
 
 #### Parameters
 
@@ -125,7 +124,7 @@ All tasks of the current board (no pagination).
 
 #### Returns
 
-`Promise`&lt;[`Task`](Task.md)[]&gt;
+`Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)[]&gt;
 
 ---
 
@@ -135,9 +134,9 @@ All tasks of the current board (no pagination).
 requireBoard(boardId): Promise<Board>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L92)
+Defined in: [rx-plugin-board/src/board-domain.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L92)
 
-Whether the current board exists.
+当前板是否存在。
 
 #### Parameters
 
@@ -147,7 +146,7 @@ Whether the current board exists.
 
 #### Returns
 
-`Promise`&lt;[`Board`](Board.md)&gt;
+`Promise`&lt;[`Board`](/api/rx-plugin-board/classes/Board.md)&gt;
 
 ---
 
@@ -157,9 +156,9 @@ Whether the current board exists.
 requireColumnInBoard(columnId, boardId): Promise<Column>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L101)
+Defined in: [rx-plugin-board/src/board-domain.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L101)
 
-The column exists and belongs to the given board (cross-board task ownership and cross-board moves are both rejected here).
+列存在且属于指定板（跨板任务归属与跨板移动都在这里拒绝）。
 
 #### Parameters
 
@@ -170,7 +169,7 @@ The column exists and belongs to the given board (cross-board task ownership and
 
 #### Returns
 
-`Promise`&lt;[`Column`](Column.md)&gt;
+`Promise`&lt;[`Column`](/api/rx-plugin-board/classes/Column.md)&gt;
 
 ---
 
@@ -180,9 +179,9 @@ The column exists and belongs to the given board (cross-board task ownership and
 requireTaskInBoard(taskId, boardId): Promise<Task>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L113)
+Defined in: [rx-plugin-board/src/board-domain.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L113)
 
-The task exists and, by derivation through its owning column, belongs to the given board.
+任务存在且经所属列推导属于指定板。
 
 #### Parameters
 
@@ -193,7 +192,7 @@ The task exists and, by derivation through its owning column, belongs to the giv
 
 #### Returns
 
-`Promise`&lt;[`Task`](Task.md)&gt;
+`Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)&gt;
 
 ---
 
@@ -203,9 +202,9 @@ The task exists and, by derivation through its owning column, belongs to the giv
 updateBoard(boardId, patch): Promise<Board>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L61)
+Defined in: [rx-plugin-board/src/board-domain.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L61)
 
-Updates board title / description: writes only the given fields, accepts no ownership fields.
+改板标题 / 描述：只写给定字段，不接受归属字段。
 
 #### Parameters
 
@@ -218,7 +217,7 @@ Updates board title / description: writes only the given fields, accepts no owne
 
 #### Returns
 
-`Promise`&lt;[`Board`](Board.md)&gt;
+`Promise`&lt;[`Board`](/api/rx-plugin-board/classes/Board.md)&gt;
 
 ---
 
@@ -228,9 +227,9 @@ Updates board title / description: writes only the given fields, accepts no owne
 updateColumn(columnId, patch): Promise<Column>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L78)
+Defined in: [rx-plugin-board/src/board-domain.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L78)
 
-Updates column title: writes only the title, provides no ownership fields (`column.board_id` is immutable after creation).
+改列标题：只写标题，不提供归属字段（`column.board_id` 创建后不可改）。
 
 #### Parameters
 
@@ -242,7 +241,7 @@ Updates column title: writes only the title, provides no ownership fields (`colu
 
 #### Returns
 
-`Promise`&lt;[`Column`](Column.md)&gt;
+`Promise`&lt;[`Column`](/api/rx-plugin-board/classes/Column.md)&gt;
 
 ---
 
@@ -252,9 +251,9 @@ Updates column title: writes only the title, provides no ownership fields (`colu
 updateTaskTitle(taskId, title): Promise<Task>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-domain.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-domain.ts#L85)
+Defined in: [rx-plugin-board/src/board-domain.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-domain.ts#L85)
 
-Shared by inline / detail: updates task title, writes only the title (US-536 inline editing commits only the title).
+内联 / 详情共用：改任务标题，只写标题（US-536 内联编辑只提交标题）。
 
 #### Parameters
 
@@ -265,4 +264,4 @@ Shared by inline / detail: updates task title, writes only the title (US-536 inl
 
 #### Returns
 
-`Promise`&lt;[`Task`](Task.md)&gt;
+`Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)&gt;

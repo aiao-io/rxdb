@@ -1,10 +1,11 @@
 # IPGliteClient
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L233)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L233)
 
-The minimal public contract of a PGlite client.
+PGlite 客户端的最小公开契约。
 
-Abstracts the core methods of [PGliteClient](../classes/PGliteClient.md), making it easy to substitute a mock in tests or to inject it as an interface in cross-adapter code. All method signatures forward directly to the same-named API of the underlying `@electric-sql/pglite`.
+抽象出 [PGliteClient](/api/rx-adapter-pglite/classes/PGliteClient.md) 的核心方法，便于在测试中替换 mock 或在跨适配器代码中
+以接口形式注入。所有方法签名都直接转发到底层 `@electric-sql/pglite` 同名 API。
 
 ## Properties
 
@@ -14,9 +15,9 @@ Abstracts the core methods of [PGliteClient](../classes/PGliteClient.md), making
 readonly pendingNotificationCount?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L315)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L315)
 
-Number of NOTIFY row events not yet dispatched.
+尚未分发的 NOTIFY 行事件数量。
 
 ## Methods
 
@@ -26,26 +27,28 @@ Number of NOTIFY row events not yet dispatched.
 describeQuery?(query, options?): Promise<DescribeQueryResult>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L278)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L278)
 
-Describes a query
+描述查询
 
 #### Parameters
 
-| Parameter  | Type           | Description           |
-| ---------- | -------------- | --------------------- |
-| `query`    | `string`       | The query to describe |
-| `options?` | `QueryOptions` | -                     |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要描述的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
 `Promise`&lt;`DescribeQueryResult`&gt;
 
-Description of the query result type
+查询结果类型的描述
 
 #### Remarks
 
-Optional: `DescribeQueryResult` carries parser functions that cannot survive structured cloning, so the desktop proxy client of US-208 cannot provide it. The adapter itself never calls it; declaring it required would turn "cannot implement locally" into "must fake one".
+可选：`DescribeQueryResult` 里挂着解析器函数，跨不了结构化克隆，因此 US-208 的桌面
+代理客户端提供不了它。适配器自身一处都没调用，声明成必需只会把「本地实现不了」
+变成「必须编一个假的」。
 
 ---
 
@@ -55,7 +58,7 @@ Optional: `DescribeQueryResult` carries parser functions that cannot survive str
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:335](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L335)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:335](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L335)
 
 #### Returns
 
@@ -69,23 +72,23 @@ Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:335](https://github.
 exec(query, options?): Promise<Results[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L266)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L266)
 
-Executes a SQL query, which may contain multiple statements
-Uses PostgreSQL's "simple query" protocol message
+执行 SQL 查询，可以包含多个语句
+使用 PostgreSQL 的"简单查询"协议消息
 
 #### Parameters
 
-| Parameter  | Type           | Description          |
-| ---------- | -------------- | -------------------- |
-| `query`    | `string`       | The query to execute |
-| `options?` | `QueryOptions` | -                    |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要执行的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
 `Promise`&lt;`Results`[]&gt;
 
-The query results
+查询的结果
 
 ---
 
@@ -95,9 +98,9 @@ The query results
 forceClose(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L334)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:334](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L334)
 
-Releases client resources without performing a persistence sync.
+不执行持久化同步，直接释放客户端资源。
 
 #### Returns
 
@@ -111,9 +114,9 @@ Releases client resources without performing a persistence sync.
 hasStoragePeer?(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L302)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:302](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L302)
 
-Whether another client in the current realm holds the same persistent storage.
+当前 realm 中是否有其他客户端持有同一份持久化存储。
 
 #### Returns
 
@@ -127,14 +130,14 @@ Whether another client in the current realm holds the same persistent storage.
 init(dbName, options): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L234)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L234)
 
 #### Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `dbName`  | `string`                                        |
-| `options` | [`PGliteClientOptions`](PGliteClientOptions.md) |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                          |
+| `options` | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) |
 
 #### Returns
 
@@ -152,9 +155,9 @@ liveQuery?<T>(
 ): Promise<LiveQuery<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L327)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:327](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L327)
 
-Creates a PGlite live query that calls back automatically when data changes
+创建 PGlite live query，数据变化时自动回调
 
 #### Type Parameters
 
@@ -164,11 +167,11 @@ Creates a PGlite live query that calls back automatically when data changes
 
 #### Parameters
 
-| Parameter   | Type                  | Description     |
-| ----------- | --------------------- | --------------- |
-| `query`     | `string`              | SQL             |
-| `params?`   | `unknown`[] \| `null` | Parameters      |
-| `callback?` | (`results`) => `void` | Result callback |
+| Parameter   | Type                  | Description |
+| ----------- | --------------------- | ----------- |
+| `query`     | `string`              | SQL         |
+| `params?`   | `unknown`[] \| `null` | 参数        |
+| `callback?` | (`results`) => `void` | 结果回调    |
 
 #### Returns
 
@@ -176,7 +179,8 @@ Creates a PGlite live query that calls back automatically when data changes
 
 #### Remarks
 
-Optional: a `LiveQuery` handle carries a subscription and `unsubscribe`, and a proxy implementation would need to build a whole cross-process subscription lifecycle itself. [RxDBAdapterPGlite.liveQuery](../classes/RxDBAdapterPGlite.md#livequery) already decides by capability and fails fast.
+可选：`LiveQuery` 句柄带着订阅与 `unsubscribe`，代理实现需要自建一整套跨进程订阅
+生命周期。[RxDBAdapterPGlite.liveQuery](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md#livequery) 已按能力判定并快速失败。
 
 ---
 
@@ -190,10 +194,10 @@ query<T>(
 ): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L243)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L243)
 
-Executes a single SQL statement
-Uses PostgreSQL's "extended query" protocol message
+执行单个 SQL 语句
+使用 PostgreSQL 的"扩展查询"协议消息
 
 #### Type Parameters
 
@@ -203,17 +207,17 @@ Uses PostgreSQL's "extended query" protocol message
 
 #### Parameters
 
-| Parameter  | Type           | Description                       |
-| ---------- | -------------- | --------------------------------- |
-| `query`    | `string`       | The query statement to execute    |
-| `params?`  | `unknown`[]    | Optional parameters for the query |
-| `options?` | `QueryOptions` | -                                 |
+| Parameter  | Type           | Description      |
+| ---------- | -------------- | ---------------- |
+| `query`    | `string`       | 要执行的查询语句 |
+| `params?`  | `unknown`[]    | 查询的可选参数   |
+| `options?` | `QueryOptions` | -                |
 
 #### Returns
 
 `Promise`&lt;`Results`&lt;`T`&gt;&gt;
 
-The query results
+查询的结果
 
 ---
 
@@ -223,10 +227,11 @@ The query results
 runExclusive ? <T>fn : Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L299)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L299)
 
-Runs a function exclusively, disallowing other transactions or queries while it runs
-This is particularly useful with execProtocol methods, because they are not blocked by, nor do they block, the locks used by transactions and queries
+独占运行函数，在函数运行期间不允许其他事务或查询
+这在使用 execProtocol 方法时特别有用，因为它们不会被阻塞，
+也不会阻塞事务和查询使用的锁
 
 #### Type Parameters
 
@@ -236,19 +241,21 @@ This is particularly useful with execProtocol methods, because they are not bloc
 
 #### Parameters
 
-| Parameter | Type                       | Description         |
-| --------- | -------------------------- | ------------------- |
-| `fn`      | () => `Promise`&lt;`T`&gt; | The function to run |
+| Parameter | Type                       | Description  |
+| --------- | -------------------------- | ------------ |
+| `fn`      | () => `Promise`&lt;`T`&gt; | 要运行的函数 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The function's result
+函数的结果
 
 #### Remarks
 
-Optional, for the same class of reason as [IPGliteClient.describeQuery](#describequery) but harder: `fn` is the caller's closure and cannot be passed across processes; to truly proxy it, the renderer would have to hold the main process's single connection for the whole duration of `fn`, and if the renderer crashes that lock can never be released again.
+可选，理由与 [IPGliteClient.describeQuery](#describequery) 同类但更硬：`fn` 是调用方的闭包，
+跨进程传不过去；真要代理，只能让 renderer 在整个 `fn` 期间扣住主进程那条唯一连接，
+而 renderer 崩溃时这把锁就永远松不开了。
 
 ---
 
@@ -258,9 +265,9 @@ Optional, for the same class of reason as [IPGliteClient.describeQuery](#describ
 snapshotDataDir ? <T>fn : Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L312)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L312)
 
-Reads the data directory on a consistent snapshot.
+在一致快照上读取数据目录。
 
 #### Type Parameters
 
@@ -280,7 +287,9 @@ Reads the data directory on a consistent snapshot.
 
 #### Remarks
 
-Optional: a main-thread PGlite walks the Emscripten filesystem directly, the desktop proxy client streams chunks back from the host on a transactional snapshot; the Worker client does not provide it, and [RxDBAdapterPGlite.backup](../classes/RxDBAdapterPGlite.md#backup) reports `unsupported_combination` accordingly. The snapshot stays valid until `fn` returns, during which the database is held exclusively.
+可选：主线程 PGlite 直接遍历 Emscripten 文件系统，桌面代理客户端由 host 在事务快照上逐块流回；
+Worker 客户端不提供，[RxDBAdapterPGlite.backup](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md#backup) 据此报 `unsupported_combination`。
+`fn` 返回之前快照一直有效，期间数据库被独占。
 
 ---
 
@@ -290,11 +299,11 @@ Optional: a main-thread PGlite walks the Emscripten filesystem directly, the des
 sql<T>(sqlStrings, ...params): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L258)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L258)
 
-Executes a single SQL statement, similar to query but using a template statement where template values are treated as parameters
+执行单个 SQL 语句，类似于 query，但使用模板语句，其中模板值将被视为参数
 
-Uses PostgreSQL's "extended query" protocol message
+使用 PostgreSQL 的"扩展查询"协议消息
 
 #### Type Parameters
 
@@ -313,7 +322,7 @@ Uses PostgreSQL's "extended query" protocol message
 
 `Promise`&lt;`Results`&lt;`T`&gt;&gt;
 
-The query results
+查询的结果
 
 #### Example
 
@@ -329,9 +338,9 @@ const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`;
 transaction<T>(callback): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L285)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L285)
 
-Executes a transaction
+执行事务
 
 #### Type Parameters
 
@@ -341,15 +350,15 @@ Executes a transaction
 
 #### Parameters
 
-| Parameter  | Type                           | Description                                            |
-| ---------- | ------------------------------ | ------------------------------------------------------ |
-| `callback` | (`tx`) => `Promise`&lt;`T`&gt; | Callback function that receives the transaction object |
+| Parameter  | Type                           | Description            |
+| ---------- | ------------------------------ | ---------------------- |
+| `callback` | (`tx`) => `Promise`&lt;`T`&gt; | 接收事务对象的回调函数 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The transaction's result
+事务的结果
 
 ---
 
@@ -359,7 +368,7 @@ The transaction's result
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L336)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:336](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L336)
 
 #### Returns
 

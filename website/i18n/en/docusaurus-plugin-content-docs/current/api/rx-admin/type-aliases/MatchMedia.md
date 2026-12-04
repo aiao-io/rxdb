@@ -4,9 +4,9 @@
 type MatchMedia = (query) => MediaQueryLike;
 ```
 
-Defined in: [media.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/media.ts#L14)
+Defined in: [media.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L14)
 
-A function that creates a `MediaQueryLike`; `window.matchMedia` satisfies it as-is.
+创建 `MediaQueryLike` 的函数，`window.matchMedia` 天然满足。
 
 ## Parameters
 
@@ -16,4 +16,4 @@ A function that creates a `MediaQueryLike`; `window.matchMedia` satisfies it as-
 
 ## Returns
 
-[`MediaQueryLike`](../interfaces/MediaQueryLike.md)
+[`MediaQueryLike`](/api/rx-admin/interfaces/MediaQueryLike.md)

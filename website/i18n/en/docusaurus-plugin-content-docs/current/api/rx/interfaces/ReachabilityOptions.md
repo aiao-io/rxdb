@@ -1,8 +1,8 @@
 # ReachabilityOptions
 
-Defined in: [packages/rx/src/network/reachability.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L41)
+Defined in: [rx/src/network/reachability.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L41)
 
-Construction options of [ReachabilityMonitor](../classes/ReachabilityMonitor.md).
+[ReachabilityMonitor](/api/rx/classes/ReachabilityMonitor.md) 的构造选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Construction options of [ReachabilityMonitor](../classes/ReachabilityMonitor.md)
 readonly addEventListener?: (type, listener) => void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L57)
+Defined in: [rx/src/network/reachability.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L57)
 
-Registers the `online` / `offline` listeners; when omitted, the global `addEventListener` is auto-detected.
+注册 `online` / `offline` 监听；不传时自动探测全局 `addEventListener`
 
 #### Parameters
 
@@ -35,9 +35,9 @@ Registers the `online` / `offline` listeners; when omitted, the global `addEvent
 readonly baseDelayMs?: number;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L43)
+Defined in: [rx/src/network/reachability.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L43)
 
-Backoff starting interval; defaults to 1000ms.
+退避起始间隔，默认 1000ms
 
 ---
 
@@ -47,9 +47,9 @@ Backoff starting interval; defaults to 1000ms.
 readonly maxDelayMs?: number;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L46)
+Defined in: [rx/src/network/reachability.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L46)
 
-Backoff ceiling interval; defaults to 30000ms.
+退避封顶间隔，默认 30000ms
 
 ---
 
@@ -59,9 +59,9 @@ Backoff ceiling interval; defaults to 30000ms.
 readonly navigatorOnLine?: () => boolean;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L54)
+Defined in: [rx/src/network/reachability.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L54)
 
-Reads `navigator.onLine`.
+读取 `navigator.onLine`
 
 #### Returns
 
@@ -69,8 +69,7 @@ Reads `navigator.onLine`.
 
 #### Remarks
 
-When omitted, the global `navigator` is auto-detected; explicitly passing a value other than `undefined` can
-be used for tests and non-browser hosts.
+不传时自动探测全局 `navigator`；显式传 `undefined` 之外的值可用于测试与非浏览器宿主。
 
 ---
 
@@ -80,9 +79,9 @@ be used for tests and non-browser hosts.
 readonly removeEventListener?: (type, listener) => void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L60)
+Defined in: [rx/src/network/reachability.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L60)
 
-Unregisters the listener; must be provided as a pair with [ReachabilityOptions.addEventListener](#addeventlistener).
+注销监听，需与 [ReachabilityOptions.addEventListener](#addeventlistener) 成对提供
 
 #### Parameters
 

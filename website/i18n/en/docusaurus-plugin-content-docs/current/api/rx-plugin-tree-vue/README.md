@@ -1,14 +1,14 @@
-# rxdb-plugin-tree-vue
+# rx-plugin-tree-vue
 
-The Vue integration layer for [`@aiao/rx-plugin-tree`](../rx-plugin-tree/README.md). Wires the four tree queries into Vue reactive state.
+[`@aiao/rx-plugin-tree`](/api/rx-plugin-tree/README.md) 的 Vue 集成层。把四个树查询接到 Vue 响应式状态。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-tree @aiao/rx-vue @aiao/rx-plugin-tree-vue vue rxjs
 ```
 
-## Usage
+## 用法
 
 ```vue
 <script lang="ts" setup>
@@ -23,7 +23,7 @@ const total = useCountDescendants(Category, () => ({ entityId: props.rootId }));
 <template>
   <p v-if="children.error" role="alert">{{ children.error.message }}</p>
   <section v-else :aria-busy="children.isLoading">
-    <h2>{{ total.value }} descendants total</h2>
+    <h2>共 {{ total.value }} 个后代</h2>
     <ul>
       <li v-for="node in children.value" :key="String(node.id)">{{ node.name }}</li>
     </ul>
@@ -31,45 +31,45 @@ const total = useCountDescendants(Category, () => ({ entityId: props.rootId }));
 </template>
 ```
 
-The four composables depend on the `TreeRepository` registered by the plugin; the application must call `rxdb.use(rxDBPluginTree)` and then `init()`. When options are passed as getters, their dependencies are tracked and a change re-runs the query.
+四个 composable 依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)` 再 `init()`。选项传 getter 时依赖会被追踪，变化即重查。
 
 ## API
 
-| Composable            | Repository method  | Result type                       | Default |
-| --------------------- | ------------------ | --------------------------------- | ------- |
-| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`    |
-| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`     |
-| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`    |
-| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`     |
+| Composable            | 仓储方法           | 结果类型                          | 默认值 |
+| --------------------- | ------------------ | --------------------------------- | ------ |
+| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`   |
+| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`    |
+| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
+| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
 
-All four are thin wrappers around [`useRepositoryQuery`](../rx-vue/README.md): they only decide "which repository method to query and what the default value is"; subscriptions and the lifecycle are entirely handled by `@aiao/rx-vue`'s effect scope.
+都是 [`useRepositoryQuery`](/api/rx-vue/README.md) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与生命周期全部由 `@aiao/rx-vue` 的 effect scope 负责。
 
-The generics are narrowed to `TreeEntityType`: entities whose instances do not satisfy `ITreeEntity` (missing `createdAt` / `updatedAt`) are rejected at compile time.
+泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 
-Symmetric functionality across the three frameworks: see [`@aiao/rx-plugin-tree-angular`](../rx-plugin-tree-angular/README.md) for Angular and [`@aiao/rx-plugin-tree-react`](../rx-plugin-tree-react/README.md) for React.
+三框架同功能对称：Angular 见 [`@aiao/rx-plugin-tree-angular`](/api/rx-plugin-tree-angular/README.md)，React 见 [`@aiao/rx-plugin-tree-react`](/api/rx-plugin-tree-react/README.md)。
 
-## Migration
+## 迁移
 
-These four composables used to be exported by `@aiao/rx-vue`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
+这四个 composable 曾由 `@aiao/rx-vue` 导出。改从本包取，见 [tree-split 迁移说明](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md)。
 
 ## License
 
 [MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
 
-rxdb-plugin-tree-vue - Vue integration layer
+rx-plugin-tree-vue - Vue 集成层
 
-Provides the four composables `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`,
-wiring the tree queries registered by `@aiao/rx-plugin-tree` into the Vue reactivity system.
+提供 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
+四个 composable，把 `@aiao/rx-plugin-tree` 注册的树查询接到 Vue 响应式系统。
 
 ## Remarks
 
-These four composables depend on the `TreeRepository` registered by the plugin; the application must call `rxdb.use(rxDBPluginTree)` first.
+这四个 composable 依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)`。
 
 ## Functions
 
-| Function                                                | Description                                             |
-| ------------------------------------------------------- | ------------------------------------------------------- |
-| [useCountAncestors](functions/useCountAncestors.md)     | Counts the ancestor entities under the tree structure   |
-| [useCountDescendants](functions/useCountDescendants.md) | Counts the descendant entities under the tree structure |
-| [useFindAncestors](functions/useFindAncestors.md)       | Finds all ancestor entities under the tree structure    |
-| [useFindDescendants](functions/useFindDescendants.md)   | Finds all descendant entities under the tree structure  |
+| Function                                                                        | Description                  |
+| ------------------------------------------------------------------------------- | ---------------------------- |
+| [useCountAncestors](/api/rx-plugin-tree-vue/functions/useCountAncestors.md)     | 统计树形结构下的祖先实体数   |
+| [useCountDescendants](/api/rx-plugin-tree-vue/functions/useCountDescendants.md) | 统计树形结构下的子孙实体数   |
+| [useFindAncestors](/api/rx-plugin-tree-vue/functions/useFindAncestors.md)       | 查找树形结构下的所有祖先实体 |
+| [useFindDescendants](/api/rx-plugin-tree-vue/functions/useFindDescendants.md)   | 查找树形结构下的所有子孙实体 |

@@ -1,10 +1,10 @@
 # ConflictDetectedEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:531](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L531)
+Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L536)
 
-Conflict detected event
+冲突检测事件
 
-Fired when a conflict between local unsynced changes and remote changes is detected during pull
+当 pull 时检测到本地未同步变更与远程变更冲突时触发
 
 ## Constructors
 
@@ -18,15 +18,15 @@ new ConflictDetectedEvent(
 ): ConflictDetectedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L534)
+Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L539)
 
 #### Parameters
 
-| Parameter   | Type                                      | Description                       |
-| ----------- | ----------------------------------------- | --------------------------------- |
-| `conflicts` | [`Conflict`](../interfaces/Conflict.md)[] | The discovered conflict list      |
-| `resolved`  | `number`                                  | The number automatically resolved |
-| `deferred`  | `number`                                  | The number deferred               |
+| Parameter   | Type                                           | Description      |
+| ----------- | ---------------------------------------------- | ---------------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 发现的冲突列表   |
+| `resolved`  | `number`                                       | 已自动解决的数量 |
+| `deferred`  | `number`                                       | 延迟处理的数量   |
 
 #### Returns
 
@@ -40,9 +40,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:534](https://github.com/aiao-io/rxdb
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:536](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L536)
+Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L541)
 
-The discovered conflict list
+发现的冲突列表
 
 ---
 
@@ -52,9 +52,9 @@ The discovered conflict list
 readonly deferred: number;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L540)
+Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L545)
 
-The number deferred
+延迟处理的数量
 
 ---
 
@@ -64,9 +64,9 @@ The number deferred
 readonly resolved: number;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:538](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L538)
+Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L543)
 
-The number automatically resolved
+已自动解决的数量
 
 ---
 
@@ -76,4 +76,4 @@ The number automatically resolved
 readonly type: "CONFLICT_DETECTED" = CONFLICT_DETECTED_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:532](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L532)
+Defined in: [rx/src/rx-events.ts:537](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L537)

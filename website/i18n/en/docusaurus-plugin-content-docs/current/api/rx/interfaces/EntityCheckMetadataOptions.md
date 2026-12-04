@@ -1,8 +1,8 @@
 # EntityCheckMetadataOptions
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L116)
+Defined in: [rx/src/entity/check-constraint.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L116)
 
-Entity-level CHECK declaration.
+实体级 CHECK 声明。
 
 ## Example
 
@@ -26,9 +26,9 @@ class Item extends EntityBase {}
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L118)
+Defined in: [rx/src/entity/check-constraint.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L118)
 
-The constraint name given by the author, restricted to `[a-z][a-z0-9_]*`; it forms the middle segment of the deterministic constraint name.
+作者给的约束名，限 `[a-z][a-z0-9_]*`，进确定性约束名的中段。
 
 ---
 
@@ -38,6 +38,6 @@ The constraint name given by the author, restricted to `[a-z][a-z0-9_]*`; it for
 rule: CheckRuleGroup;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L120)
+Defined in: [rx/src/entity/check-constraint.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L120)
 
-A single-row rule group.
+单行规则组。

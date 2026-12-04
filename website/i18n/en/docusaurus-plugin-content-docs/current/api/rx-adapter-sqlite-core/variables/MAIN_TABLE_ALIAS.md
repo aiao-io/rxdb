@@ -4,13 +4,13 @@
 const MAIN_TABLE_ALIAS: '_';
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L14)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L14)
 
-**Leaf** utility module for table aliases
+表别名相关的**叶子**工具模块
 
 ## Remarks
 
-These constants and formatting functions are used by both `join_sql` (JOIN planning) and `query_sql.utils` (condition compilation).
-Since SQLC-010, `query_sql.utils` needs to re-run JOIN planning for EXISTS subqueries;
-if they had stayed in `query_sql.utils`, that would form a circular dependency `join_sql ⇄ query_sql.utils`.
-They were therefore extracted into a leaf module that depends on no query module.
+这些常量与格式化函数同时被 `join_sql`（JOIN 规划）和 `query_sql.utils`（条件编译）使用。
+自 SQLC-010 起 `query_sql.utils` 需要为 EXISTS 子查询重跑 JOIN 规划，
+若把它们继续留在 `query_sql.utils` 里，就会形成 `join_sql ⇄ query_sql.utils` 的循环依赖。
+因此单独抽成一个不依赖任何查询模块的叶子模块。

@@ -5,11 +5,11 @@ const injectEntityDialogHeadless: <TResult, TData>(options) => InjectEntityDialo
   injectEntityDialog;
 ```
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:184](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L184)
+Defined in: [rx-model-angular/src/headless/bindings.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L184)
 
-Equivalent naming alias of injectEntityDialogHeadless.
+injectEntityDialogHeadless 的等价命名别名。
 
-Injects a reactive dialog lifecycle controller.
+注入响应式对话框生命周期控制器。
 
 ## Type Parameters
 
@@ -20,10 +20,10 @@ Injects a reactive dialog lifecycle controller.
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                                          |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options?` | [`AngularHeadlessOptions`](../type-aliases/AngularHeadlessOptions.md)&lt;[`EntityDialogControllerOptions`](../interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt;&gt; |
+| Parameter  | Type                                                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityDialogControllerOptions`](/api/rx-model-angular/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt;&gt; |
 
 ## Returns
 
-[`InjectEntityDialogReturn`](../interfaces/InjectEntityDialogReturn.md)&lt;`TResult`, `TData`&gt;
+[`InjectEntityDialogReturn`](/api/rx-model-angular/interfaces/InjectEntityDialogReturn.md)&lt;`TResult`, `TData`&gt;

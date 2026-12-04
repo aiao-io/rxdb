@@ -4,15 +4,15 @@ sidebar_label: 'UseQueryTableResult⟨T⟩'
 
 # UseQueryTableResult`<T>`
 
-Defined in: [packages/rx-model-vue/src/headless.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L180)
+Defined in: [rx-model-vue/src/headless.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L180)
 
-The controller and reactive snapshot of UseQueryTableResult.
+UseQueryTableResult 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                   | Default type                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of UseQueryTableResult.
 readonly controller: QueryTableController<T>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L181)
+Defined in: [rx-model-vue/src/headless.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L181)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model-vue/src/headless.ts:181](https://github.com/aiao-
 readonly snapshot: ShallowRef<QueryTableSnapshot<T>>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L182)
+Defined in: [rx-model-vue/src/headless.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L182)

@@ -4,26 +4,26 @@
 function writeSqliteBackup(input, sink, options): Promise<RxDBBackupResult>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L254)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:254](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L254)
 
-Writes a connected SQLite database out as an archive.
+把已连接的 SQLite 库写成一份归档。
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                          |
-| --------- | --------------------------------------------------------------- | ---------------------------------------------------- |
-| `input`   | [`SqliteBackupInput`](../interfaces/SqliteBackupInput.md)       | Adapter context                                      |
-| `sink`    | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;   | Output stream; closed on success, aborted on failure |
-| `options` | [`RxDBBackupOptions`](../../rx/interfaces/RxDBBackupOptions.md) | Cancellation signal and queueing time limit          |
+| Parameter | Type                                                                               | Description                            |
+| --------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| `input`   | [`SqliteBackupInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteBackupInput.md) | adapter 上下文                         |
+| `sink`    | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                      | 输出流；成功时被 close，失败时被 abort |
+| `options` | [`RxDBBackupOptions`](/api/rx/interfaces/RxDBBackupOptions.md)                     | 取消信号与排队时限                     |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBackupResult`](../../rx/interfaces/RxDBBackupResult.md)&gt;
+`Promise`&lt;[`RxDBBackupResult`](/api/rx/interfaces/RxDBBackupResult.md)&gt;
 
-End marker and manifest
+结束标记与 manifest
 
 ## Remarks
 
-The archive is a logical dump: `sqlite/schema.json` (all table / index / view / trigger creation statements, `user_version`,
-`application_id`, `sqlite_sequence`), `sqlite/rows/<table>/<sequence>` segmented by table (`quote()` row literals),
-and finally `sqlite/summary.json` (row count per table). Virtual tables only record their creation statement; data is dumped together with their shadow tables.
+归档是逻辑转储：`sqlite/schema.json`（全部建表 / 索引 / 视图 / 触发器语句、`user_version`、
+`application_id`、`sqlite_sequence`），按表分段的 `sqlite/rows/<表>/<序号>`（`quote()` 行字面量），
+最后是 `sqlite/summary.json`（每张表的行数）。虚表只记建表语句，数据随它的影子表一起转储。

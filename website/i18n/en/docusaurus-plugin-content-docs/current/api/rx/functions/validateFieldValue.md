@@ -4,32 +4,36 @@
 function validateFieldValue(descriptor, value): FieldValidationError | null;
 ```
 
-Defined in: [packages/rx/src/entity/entity-value.utils.ts:673](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L673)
+Defined in: [rx/src/entity/entity-value.utils.ts:673](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L673)
 
-Validates a single field value against an [EntityFieldDescriptor](../type-aliases/EntityFieldDescriptor.md).
+按 [EntityFieldDescriptor](/api/rx/type-aliases/EntityFieldDescriptor.md) 校验单个字段值。
 
 ## Parameters
 
-| Parameter    | Type                                                                | Description                                                                           |
-| ------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `descriptor` | [`EntityFieldDescriptor`](../type-aliases/EntityFieldDescriptor.md) | The field descriptor from `describeEntityFields()` or `parseEntityFieldsDescriptor()` |
-| `value`      | `unknown`                                                           | The value to validate                                                                 |
+| Parameter    | Type                                                                     | Description                                                                 |
+| ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `descriptor` | [`EntityFieldDescriptor`](/api/rx/type-aliases/EntityFieldDescriptor.md) | 来自 `describeEntityFields()` 或 `parseEntityFieldsDescriptor()` 的字段描述 |
+| `value`      | `unknown`                                                                | 待校验的值                                                                  |
 
 ## Returns
 
-[`FieldValidationError`](../interfaces/FieldValidationError.md) \| `null`
+[`FieldValidationError`](/api/rx/interfaces/FieldValidationError.md) \| `null`
 
-Returns `null` on success, otherwise a [FieldValidationError](../interfaces/FieldValidationError.md).
+校验通过返回 `null`，否则返回 [FieldValidationError](/api/rx/interfaces/FieldValidationError.md)
 
 ## Remarks
 
-A pure function: it does not query the database, construct repositories, or resolve entity metadata — it looks only at the descriptor and the value itself. The validation order is required → type → enum member → format value semantics; the first failing stage short-circuits and returns, without accumulating multiple errors.
+纯函数：不查库、不构造仓储、不解析实体元数据，只看描述符与值本身。校验顺序是
+required → 类型 → 枚举成员 → format 值语义，任一环失败即短路返回，不累积多条错误。
 
-This function coexists with [validateEntityFieldValue](validateEntityFieldValue.md) and their behavior is **deliberately not aligned**: the new function, per the "no fallback" rule, accepts only native types — `'3.14'` is not a legal `number`, and `'2026-01-01'` or a millisecond timestamp is not a legal `date` (`date` accepts only `Date` instances, the same caliber as `bigint` / `binary`); the old function's `Number()` coercion and `new Date(value)` implicit parsing stay frozen.
+该函数与 [validateEntityFieldValue](/api/rx/functions/validateEntityFieldValue.md) 并存且**行为不对齐**：新函数按「无 fallback 兜底」
+只认原生类型——`'3.14'` 不是合法的 `number`，`'2026-01-01'` 与毫秒时间戳也不是合法的 `date`
+（`date` 只认 `Date` 实例，与 `bigint` / `binary` 同一口径）；旧函数的 `Number()` 强制转换与
+`new Date(value)` 隐式解析保持冻结。
 
 ## Throws
 
-Throws `TypeError` when `valueType` or `format.kind` is outside the closed set.
+当 `valueType` 或 `format.kind` 不在封闭集合内时抛出 `TypeError`
 
 ## Example
 
@@ -37,5 +41,5 @@ Throws `TypeError` when `valueType` or `format.kind` is outside the closed set.
 const fields = describeEntityFields(Article);
 const homepage = fields.fields.find(item => item.field === 'homepage')!;
 validateFieldValue(homepage, 'ftp://example.com');
-// → `{ field: 'homepage', message: 'The protocol of homepage is not in the allowed range: ftp', rule: 'urlScheme', value: 'ftp://example.com' }`
+// → `{ field: 'homepage', message: '主页 的协议不在允许范围内：ftp', rule: 'urlScheme', value: 'ftp://example.com' }`
 ```

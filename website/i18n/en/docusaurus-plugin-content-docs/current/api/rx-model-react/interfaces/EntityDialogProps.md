@@ -1,8 +1,8 @@
 # EntityDialogProps
 
-Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L24)
+Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L24)
 
-Props of [EntityDialog](../functions/EntityDialog.md).
+[EntityDialog](/api/rx-model-react/functions/EntityDialog.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [EntityDialog](../functions/EntityDialog.md).
 children?: ReactNode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L28)
+Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L28)
 
-Projected content.
+投影内容。
 
 ---
 
@@ -24,9 +24,9 @@ Projected content.
 onCloseRequested?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L30)
+Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L30)
 
-Close request (triggered by the title bar close button; mask clicks / Escape close the dialog directly and do not go through here — consistent with CDK).
+关闭请求（标题栏关闭按钮触发；遮罩点击 / Escape 直接关闭对话框，不走这里 —— 与 CDK 一致）。
 
 #### Returns
 
@@ -40,6 +40,6 @@ Close request (triggered by the title bar close button; mask clicks / Escape clo
 title: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L26)
+Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L26)
 
-Dialog title.
+对话框标题。

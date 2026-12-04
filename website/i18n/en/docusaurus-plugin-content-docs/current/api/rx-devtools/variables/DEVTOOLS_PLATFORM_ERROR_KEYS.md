@@ -4,10 +4,10 @@
 const DEVTOOLS_PLATFORM_ERROR_KEYS: Readonly<Record<DevToolsErrorOrigin, readonly string[]>>;
 ```
 
-Defined in: [v2/error-mapping.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/error-mapping.ts#L186)
+Defined in: [v2/error-mapping.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L186)
 
-All platform error codes registered by this module, grouped by origin.
+本模块登记的全部平台错误码，按来源分组。
 
 ## Remarks
 
-For cross-checking conformance fixtures and documentation; not an input to runtime decisions.
+供 conformance fixture 与文档核对使用；不是运行时决策的输入。

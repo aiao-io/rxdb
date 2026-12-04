@@ -4,29 +4,29 @@
 function buildRuleGroup<RG>(ruleGroup, fieldAliasMap?, entityMetadata?, adapter?, params?, scope?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L102)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L102)
 
-Generates the SQL query condition for a ruleGroup
+生成 ruleGroup sql 查询条件
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-rg"></a> `RG` _extends_ [`RuleGroup`](../../rx/type-aliases/RuleGroup.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-rg"></a> `RG` _extends_ [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) |
 
 ## Parameters
 
-| Parameter         | Type                                                                                | Default value     | Description                                                                                                                                                 |
-| ----------------- | ----------------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ruleGroup`       | `RG`                                                                                | `undefined`       | Rule group object                                                                                                                                           |
-| `fieldAliasMap?`  | `Map`&lt;`string`, `string`&gt;                                                     | `...`             | Field alias map                                                                                                                                             |
-| `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt; | `undefined`       | Entity metadata (optional)                                                                                                                                  |
-| `adapter?`        | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)                      | `undefined`       | SQLite adapter instance (optional, used for EXISTS queries)                                                                                                 |
-| `params?`         | [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)[]                 | `undefined`       | Collector for bigint/binary query parameters                                                                                                                |
-| `scope?`          | [`RuleScope`](../interfaces/RuleScope.md)                                           | `MAIN_RULE_SCOPE` | The query layer the rule sits in, defaulting to the top-level main table `_` (tree query recursive members and EXISTS subqueries each pass their own alias) |
+| Parameter         | Type                                                                                         | Default value     | Description                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| `ruleGroup`       | `RG`                                                                                         | `undefined`       | 规则组对象                                                                            |
+| `fieldAliasMap?`  | `Map`&lt;`string`, `string`&gt;                                                              | `...`             | 字段别名映射                                                                          |
+| `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;           | `undefined`       | 实体元数据（可选）                                                                    |
+| `adapter?`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      | `undefined`       | SQLite 适配器实例（可选，用于 EXISTS 查询）                                           |
+| `params?`         | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | `undefined`       | bigint/binary 查询参数收集器                                                          |
+| `scope?`          | [`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md)                           | `MAIN_RULE_SCOPE` | 规则所在的查询层，缺省是顶层主表 `_`（树查询的递归成员、EXISTS 子查询各传自己的别名） |
 
 ## Returns
 
 `string`
 
-SQL condition string
+SQL 条件字符串

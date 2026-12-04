@@ -4,23 +4,23 @@
 function describeSqliteDatabase(executor): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts#L87)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts#L87)
 
-Describes a database's structure and all rows, for restore to decide whether the target "is exactly a freshly created empty database".
+描述一个库的结构与全部行，供恢复判断目标是否「恰好等于新建空库」。
 
 ## Parameters
 
 | Parameter  | Type                   | Description |
 | ---------- | ---------------------- | ----------- |
-| `executor` | `SqliteBackupExecutor` | Client      |
+| `executor` | `SqliteBackupExecutor` | 客户端      |
 
 ## Returns
 
-`Promise`&lt;[`SqliteBlankDatabase`](../interfaces/SqliteBlankDatabase.md)&gt;
+`Promise`&lt;[`SqliteBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteBlankDatabase.md)&gt;
 
-Object list, structure and row counts, all rows
+对象列表、结构与行数、全部行
 
 ## Remarks
 
-The structure reuses readSqliteBackupSchema from the backup's read side, and rows are the whole-row literals used by the dump,
-so two identical descriptions mean backing up the two databases would produce identical content. Throws `restore_incomplete` when the database holds a restore marker.
+结构沿用备份读出的 readSqliteBackupSchema，行是转储用的整行字面量，
+所以两份描述相同就意味着备份两个库会得到相同的内容。库里有恢复标记时抛 `restore_incomplete`。

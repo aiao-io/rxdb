@@ -4,18 +4,18 @@
 function resolve_column_name(fieldName, entityMetadata?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L237)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L237)
 
-Resolves a JS property name to a database column name.
-When entityMetadata is present, columnName takes precedence.
-Supports nested paths such as keyValue.string.
+将 JS 属性名解析为数据库列名
+如果 entityMetadata 存在，优先使用 columnName
+支持嵌套路径，如 keyValue.string
 
 ## Parameters
 
-| Parameter         | Type                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| `fieldName`       | `string`                                                                            |
-| `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt; |
+| Parameter         | Type                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `fieldName`       | `string`                                                                           |
+| `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; |
 
 ## Returns
 

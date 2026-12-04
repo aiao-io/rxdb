@@ -1,6 +1,6 @@
 # KeyValueSchemaEntry
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L46)
+Defined in: [rx/src/entity/entity-field.utils.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L46)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:46](https://github.com
 label?: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L47)
+Defined in: [rx/src/entity/entity-field.utils.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L47)
 
 ---
 
@@ -20,7 +20,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:47](https://github.com
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L50)
+Defined in: [rx/src/entity/entity-field.utils.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L50)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:50](https://github.com
 required?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L49)
+Defined in: [rx/src/entity/entity-field.utils.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L49)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:49](https://github.com
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L48)
+Defined in: [rx/src/entity/entity-field.utils.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L48)

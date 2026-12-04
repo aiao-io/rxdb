@@ -4,6 +4,6 @@
 const modelMessages: MessageCatalog[];
 ```
 
-Defined in: packages/rx-model/dist/messages.d.ts:479
+Defined in: [rx-model/dist/messages.d.ts:483](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/messages.d.ts#L483)
 
-Component catalog shipped with the package; applications can override it message by message.
+随包分发的组件目录，应用可逐条覆盖。

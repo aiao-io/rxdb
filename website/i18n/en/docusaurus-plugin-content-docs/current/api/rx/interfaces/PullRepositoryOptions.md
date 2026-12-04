@@ -1,8 +1,8 @@
 # PullRepositoryOptions
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L392)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L401)
 
-Pull repository options.
+拉取仓库选项
 
 ## Properties
 
@@ -12,12 +12,12 @@ Pull repository options.
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L443)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:455](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L455)
 
-The conflict resolver used during repository-level pulls.
+Repository 级 pull 过程中使用的冲突解决器。
 
-At the current runtime only the automatic KEEP_LOCAL and KEEP_REMOTE strategies are supported.
-MERGE and DEFER are to-do items and not yet implemented.
+当前运行时仅支持自动的 KEEP_LOCAL 和 KEEP_REMOTE 解决策略。
+MERGE 和 DEFER 作为待办项暂未实现。
 
 ---
 
@@ -27,9 +27,13 @@ MERGE and DEFER are to-do items and not yet implemented.
 fetchAll?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L403)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L415)
 
-Whether to issue multiple requests to pull all changes.
+是否多次请求拉取所有变更
+
+#### Remarks
+
+不开时只拉一页、以 `hasMore` 告知还有剩余；分区实体每个分区各拉一页，按区快照同样一页一停，进度逐页落库，下一次接着拉。
 
 #### Default
 
@@ -45,17 +49,16 @@ false;
 filter?: RuleGroup;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:435](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L435)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:447](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L447)
 
-Row-level filter condition (used by SyncType.Filter).
+行级过滤条件（用于 SyncType.Filter）
 
-When set, only changes corresponding to entities satisfying the condition are pulled; the condition applies to
-the entity table, not the RxDBChange table.
+设置后只拉取满足条件的实体对应的变更；条件作用在实体表而非 RxDBChange 表。
 
 #### Example
 
 ```ts
-// Only pull data from the last 30 days
+// 只拉取最近 30 天的数据
 filter: {
   combinator: 'and',
   rules: [{ field: 'updatedAt', operator: '>=', value: thirtyDaysAgo }]
@@ -70,20 +73,20 @@ filter: {
 includeRelated?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:419](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L419)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L431)
 
-Whether to include related entities (cascade sync).
+是否包含关联实体（级联同步）
 
-When true:
+为 true 时：
 
-- Automatically pulls all parent entities (foreign key references)
-- In topological order: parent -\> child
-- Example: pulling Post automatically pulls User
+- 自动拉取所有父实体（外键引用）
+- 按拓扑顺序：父 -\> 子
+- 示例：拉取 Post 时会自动拉取 User
 
-When false:
+为 false 时：
 
-- Only syncs the specified repository
-- May cause foreign key constraint errors if the parent entity is not synced
+- 仅同步指定的仓库
+- 如果父实体未同步，可能导致外键约束错误
 
 #### Default
 
@@ -99,9 +102,9 @@ true;
 limit?: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:397](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L397)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:406](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L406)
 
-The maximum number of changes pulled per request.
+单次请求拉取的最大变更数；必须是正整数，否则 `pullRepository` 直接抛 `RxDBError`，一个请求都不发
 
 #### Default
 

@@ -4,25 +4,26 @@
 function collectDeleteWrites(table, columns, nonClearableFields, cellClearable?): object;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:70
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L70)
 
-Collects the list of cell writes that Delete/Backspace needs to clear from the selection.
-Skips read-only rows, newly created rows, and non-writable columns (column-level read-only, system / selection / action columns); non-writable boolean columns also stay out of boolCells, to avoid flipping the switch off without writing.
+从选区收集 Delete/Backspace 需要清空的单元格写入列表。
+跳过只读行、新增行与不可写列（列级只读、系统 / 选择 / 操作列）；不可写的布尔列也不进 boolCells，
+免得没有写入却把开关刷成关。
 
 ## Parameters
 
-| Parameter            | Type                             | Description                                                                                         |
-| -------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `table`              | `ListTableAll`                   | Target table instance                                                                               |
-| `columns`            | readonly `object`[]              | List of column definitions (reads field names, cell types, and column-level read-only flags)        |
-| `nonClearableFields` | `ReadonlySet`&lt;`string`&gt;    | The set of field names that must not be cleared                                                     |
-| `cellClearable?`     | (`record`, `field`) => `boolean` | Business-layer callback that decides whether a cell can be cleared; returning false skips that cell |
+| Parameter            | Type                             | Description                                             |
+| -------------------- | -------------------------------- | ------------------------------------------------------- |
+| `table`              | `ListTableAll`                   | 目标表格实例                                            |
+| `columns`            | readonly `object`[]              | 列定义列表（读取字段名、单元格类型与列级只读标记）      |
+| `nonClearableFields` | `ReadonlySet`&lt;`string`&gt;    | 禁止清空的字段名集合                                    |
+| `cellClearable?`     | (`record`, `field`) => `boolean` | 业务层回调判断单元格是否可清空，返回 false 跳过该单元格 |
 
 ## Returns
 
 `object`
 
-writes — the clear operations to write; boolCells — the boolean column coordinates whose visual state needs refreshing
+writes — 需要写入的清空操作；boolCells — 需要刷新视觉状态的布尔列坐标
 
 ### boolCells
 

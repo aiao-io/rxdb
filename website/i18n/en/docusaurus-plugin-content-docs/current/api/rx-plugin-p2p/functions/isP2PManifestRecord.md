@@ -4,9 +4,9 @@
 function isP2PManifestRecord(value): value is P2PManifestRecord;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L103)
+Defined in: [rx-plugin-p2p/src/manifest.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L103)
 
-Checks whether a synced row satisfies the manifest's content-addressing rules.
+判断一条同步行是否符合清单的内容寻址规则。
 
 ## Parameters
 
@@ -20,5 +20,5 @@ Checks whether a synced row satisfies the manifest's content-addressing rules.
 
 ## Remarks
 
-Synced rows may come from an older version or be tampered with; this check must pass before source selection, otherwise one malformed `chunkHashes`
-row can make the whole file undownloadable.
+同步来的行可能来自旧版本或被篡改；选源前必须先过这一关，否则一行畸形的 `chunkHashes`
+就能让整个文件下载不成。

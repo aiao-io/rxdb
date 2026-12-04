@@ -1,8 +1,8 @@
 # ListReorderState
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:15
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L15)
 
-List state used when deciding whether the list can be drag-reordered
+判定列表能否拖拽排序时用到的列表状态
 
 ## Properties
 
@@ -12,9 +12,9 @@ List state used when deciding whether the list can be drag-reordered
 readonly fixedQuery: ListFixedQuery | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:25
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L25)
 
-Fixed query passed in from outside
+外部传入的固定查询
 
 ---
 
@@ -24,9 +24,9 @@ Fixed query passed in from outside
 readonly fullyLoaded: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:27
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L27)
 
-The ordering domain is fully loaded: no next page and not loading
+排序域已全部加载：没有下一页且不在加载中
 
 ---
 
@@ -36,9 +36,9 @@ The ordering domain is fully loaded: no next page and not loading
 readonly hasDrafts: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:31
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L31)
 
-There are draft rows not yet committed
+存在未落库的草稿行
 
 ---
 
@@ -48,9 +48,9 @@ There are draft rows not yet committed
 readonly hasPendingEdits: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:33
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L33)
 
-There are incomplete cell edit writes
+存在未完成的单元格编辑写入
 
 ---
 
@@ -60,9 +60,9 @@ There are incomplete cell edit writes
 readonly hasReadonlyRows: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:29
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L29)
 
-There are read-only rows (no edit permission)
+存在只读行（无编辑权限）
 
 ---
 
@@ -72,9 +72,9 @@ There are read-only rows (no edit permission)
 readonly hasUserFilter: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:21
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L21)
 
-The user has added conditions in the filter box
+用户在筛选框里加了条件
 
 ---
 
@@ -86,9 +86,9 @@ readonly metadata:
   | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:17
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L17)
 
-Current entity metadata; `undefined` for unregistered entities
+当前实体元数据；未注册实体为 `undefined`
 
 ---
 
@@ -98,9 +98,9 @@ Current entity metadata; `undefined` for unregistered entities
 readonly reorderPending: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:35
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L35)
 
-The previous drag reorder has not settled yet
+上一次拖拽的重排还没落定
 
 ---
 
@@ -110,9 +110,9 @@ The previous drag reorder has not settled yet
 readonly selectMode: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:23
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L23)
 
-The list is in relation selection mode
+列表处于关联选择模式
 
 ---
 
@@ -122,6 +122,6 @@ The list is in relation selection mode
 readonly sortOrder: "desc" | "normal" | "asc";
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:19
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L19)
 
-Column header sort state; the manual order is only shown when it is `normal` (not sorted by a column)
+列头排序状态；只有 `normal`（未按列排序）时显示的才是手动顺序

@@ -11,14 +11,15 @@ type SortOrderErrorReason =
   | 'staleTarget';
 ```
 
-Defined in: [packages/rx/src/sortable/sortable-error.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable-error.ts#L15)
+Defined in: [rx/src/sortable/sortable-error.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable-error.ts#L15)
 
-Classification of [SortOrderError](../classes/SortOrderError.md)
+[SortOrderError](/api/rx/classes/SortOrderError.md) 的分类
 
-- `'notManualOrder'`: the entity does not declare `manualOrder: true`, yet a reorder was called
-- `'invalidKey'`: a sort key written explicitly by the user is invalid
-- `'corruptAnchor'`: a key read from the database as an anchor (tail key / neighbor) is invalid, or the two neighbors do not satisfy `prev < next`
-- `'unsupportedPrimary'`: the primary side is remote-only or QueryCache, so the full sequence cannot be read
-- `'invalidTarget'`: the reorder target itself does not hold (both neighbors are empty, a neighbor is the moved row itself, the keys of `group` / `expectedGroup` do not match the grouping fields, or `group` is mixed with neighbor target fields)
-- `'notFound'`: the row being moved no longer exists
-- `'staleTarget'`: a neighbor no longer exists, is no longer adjacent, is not in the same group, or is no longer in `expectedGroup` — the order the caller saw is stale and should be re-queried
+- `'notManualOrder'`：实体没有声明 `manualOrder: true`，却调用了重排
+- `'invalidKey'`：用户显式写入的排序键不合法
+- `'corruptAnchor'`：库里作为锚点读到的键（尾键 / 邻居）不合法，或两邻居不满足 `prev < next`
+- `'unsupportedPrimary'`：主端是 remote-only 或 QueryCache，读不到完整序列
+- `'invalidTarget'`：重排目标本身不成立（两侧邻居都为空、邻居就是移动行、`group` / `expectedGroup` 的键与
+  分组字段不符、`group` 与邻居目标字段混用）
+- `'notFound'`：被移动的行已不存在
+- `'staleTarget'`：邻居已不存在、不再相邻、不在同一组或已不在 `expectedGroup`——调用方看到的顺序过期了，应重查

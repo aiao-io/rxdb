@@ -4,6 +4,6 @@
 const DEVTOOLS_WIRE_VERSION: 1;
 ```
 
-Defined in: [serializer.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/serializer.ts#L6)
+Defined in: [serializer.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L6)
 
-Version of the DevTools wire value contract.
+DevTools wire value 契约版本。

@@ -1,26 +1,24 @@
 # TauriOptions
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
+Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
 
-Tauri adapter options.
+Tauri 适配器选项。
 
 ## Remarks
 
-Differs from the shared [DesktopOptions](DesktopOptions.md) in exactly one place: `transport` is **required**.
+与共享的 [DesktopOptions](/api/rx-adapter-tauri/interfaces/DesktopOptions.md) 只差一处：`transport` 是**必填**的。
 
-The Electron side can omit it because the preload mounts the transport on a renderer global via
-`contextBridge` and the adapter fetches it itself. Tauri has no preload layer — `invoke` / `listen`
-are modules the renderer imports directly, and that global key will **never** exist. Keeping the
-optional signature would make the cost of omitting it a runtime `host_unavailable` that only
-explodes at the first query; making it required surfaces the same error at compile time.
+Electron 侧可以省略它，因为 preload 用 `contextBridge` 把传输层挂在了 renderer 的全局键上，
+适配器自己去取即可。Tauri 没有 preload 这一层——`invoke` / `listen` 是 renderer 直接 import
+的模块，那个全局键**永远不会**存在。若沿用可选签名，省略它的代价是运行期一句
+`host_unavailable`，而且要等到第一次查询才炸；写成必填，同一个错误在编译期就现形。
 
-Explicit injection has a second reason: US-505 requires the SQLite and file request families to
-share the **same** transport so the host-side session table knows they belong to the same window. A
-transport the adapter builds itself has nothing to share.
+显式注入还有第二个理由：US-505 要求 SQLite 与文件两族请求共用**同一条** transport，
+这样 host 侧的会话表才知道它们本属同一个窗口。适配器自建一条就没得共用了。
 
 ## Extends
 
-- `Omit`&lt;[`DesktopOptions`](DesktopOptions.md), `"transport"`&gt;
+- `Omit`&lt;[`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md), `"transport"`&gt;
 
 ## Properties
 
@@ -30,19 +28,18 @@ transport the adapter builds itself has nothing to share.
 batchTimeout?: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L38)
 
-Debounce window for change events (milliseconds); the host's default applies when omitted.
+变更事件的防抖窗口（毫秒），省略时用 host 的默认值。
 
 #### Remarks
 
-Same meaning as the wasm adapters' option of the same name: consecutive writes within the window
-merge into one dispatch. Tune it down to reduce response latency, up to reduce wakeups; regardless
-of the setting, one batch accumulates at most `MAX_BATCH_WAIT_MS`.
+与 wasm 适配器的同名选项同义：窗口内的连续写入合并成一次派发。
+调小它降低响应延迟，调大它减少唤醒次数；无论怎么配，一批最多攒 `MAX_BATCH_WAIT_MS`。
 
 #### Inherited from
 
-[`DesktopOptions`](DesktopOptions.md).[`batchTimeout`](DesktopOptions.md#batchtimeout)
+[`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`batchTimeout`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#batchtimeout)
 
 ---
 
@@ -52,20 +49,19 @@ of the setting, one batch accumulates at most `MAX_BATCH_WAIT_MS`.
 databaseName?: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L30)
 
-Overrides the logical database name.
+覆盖逻辑数据库名。
 
 #### Remarks
 
-When omitted, derived as `${rxdb.config.dbName}${DEFAULT_DATABASE_SUFFIX}`. It is a **logical name
-within the app scope**, not a path; only the host knows the physical location (AC#3). Specify it
-explicitly only when taking over an existing database, or when multiple RxDB instances share the
-same file.
+省略时按 `${rxdb.config.dbName}${DEFAULT_DATABASE_SUFFIX}` 推导。
+它是**应用作用域内的逻辑名**，不是路径；物理位置只有 host 知道（AC#3）。
+接管一个已存在的库、或多个 RxDB 实例要共用同一个文件时才需要显式指定。
 
 #### Inherited from
 
-[`DesktopOptions`](DesktopOptions.md).[`databaseName`](DesktopOptions.md#databasename)
+[`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`databaseName`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#databasename)
 
 ---
 
@@ -75,11 +71,11 @@ same file.
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
+Defined in: [rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts#L92)
 
 #### Inherited from
 
-[`DesktopOptions`](DesktopOptions.md).[`repositories`](DesktopOptions.md#repositories)
+[`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`repositories`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#repositories)
 
 ---
 
@@ -89,11 +85,10 @@ Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
 readonly transport: DesktopHostTransport;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
+Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
 
-Transport for communicating with the Rust host, usually built by [createTauriHostTransport](../functions/createTauriHostTransport.md).
+与 Rust 宿主通信的传输层，通常由 [createTauriHostTransport](/api/rx-adapter-tauri/functions/createTauriHostTransport.md) 建。
 
 #### Remarks
 
-The package itself does not depend on `@tauri-apps/api`: `invoke` / `listen` are injected by the
-application, keeping the package runtime-agnostic.
+包本身不依赖 `@tauri-apps/api`：`invoke` / `listen` 由应用注入，包保持运行时无关。

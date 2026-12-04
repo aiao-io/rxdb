@@ -4,9 +4,9 @@ sidebar_label: 'RxDBEntityRemoteRemovedEventData⟨T⟩'
 
 # RxDBEntityRemoteRemovedEventData`<T>`
 
-Defined in: [packages/rx/src/rxdb-events.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L310)
+Defined in: [rx/src/rx-events.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L315)
 
-The payload of [ENTITY\_REMOTE\_REMOVE\_EVENT](../variables/ENTITY_REMOTE_REMOVE_EVENT.md); `data` is the whole row **before** deletion
+[ENTITY\_REMOTE\_REMOVE\_EVENT](/api/rx/variables/ENTITY_REMOTE_REMOVE_EVENT.md) 的载荷；`data` 是远端给得出的删除前字段，可能只有 `id`
 
 ## Extends
 
@@ -14,9 +14,9 @@ The payload of [ENTITY\_REMOTE\_REMOVE\_EVENT](../variables/ENTITY_REMOTE_REMOVE
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                  |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -26,9 +26,9 @@ The payload of [ENTITY\_REMOTE\_REMOVE\_EVENT](../variables/ENTITY_REMOTE_REMOVE
 branchId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L206)
+Defined in: [rx/src/rx-events.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L210)
 
-Branch ID (remote events)
+分支 ID（远程事件）
 
 #### Inherited from
 
@@ -39,10 +39,10 @@ Branch ID (remote events)
 ### data \{#data\}
 
 ```ts
-data: Readonly<InstanceType<T>>;
+data: Readonly<Partial<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:313](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L313)
+Defined in: [rx/src/rx-events.ts:318](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L318)
 
 ---
 
@@ -52,9 +52,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:313](https://github.com/aiao-io/rxdb
 entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L200)
+Defined in: [rx/src/rx-events.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L204)
 
-Entity name
+实体名称
 
 #### Inherited from
 
@@ -68,9 +68,9 @@ Entity name
 entityType?: T;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L204)
+Defined in: [rx/src/rx-events.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L208)
 
-Entity type
+实体类型
 
 #### Inherited from
 
@@ -84,9 +84,9 @@ Entity type
 id: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L202)
+Defined in: [rx/src/rx-events.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L206)
 
-The entity's unique identifier
+实体唯一标识符
 
 #### Inherited from
 
@@ -100,9 +100,9 @@ The entity's unique identifier
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L198)
+Defined in: [rx/src/rx-events.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L202)
 
-Namespace
+命名空间
 
 #### Inherited from
 
@@ -116,9 +116,9 @@ Namespace
 origin?: "cross-tab";
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L210)
+Defined in: [rx/src/rx-events.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L214)
 
-Event origin: undefined = the local current tab, 'cross-tab' = received from other tabs through BroadcastChannel
+事件来源：undefined = 本地当前 tab，'cross-tab' = 其他 tab 通过 BroadcastChannel 接收
 
 #### Inherited from
 
@@ -132,9 +132,9 @@ Event origin: undefined = the local current tab, 'cross-tab' = received from oth
 recordAt: Date;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L208)
+Defined in: [rx/src/rx-events.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L212)
 
-Change record time
+变更记录时间
 
 #### Inherited from
 
@@ -148,13 +148,14 @@ Change record time
 tableSetSuffix?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L218)
+Defined in: [rx/src/rx-events.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L222)
 
-Which writable-checkout shadow table set this row was written on (US-314 B2.3); default is the primary table set.
+这一行写在哪套可写检出位的影子表上（US-314 B2.3）；缺省是主表集。
 
 #### Remarks
 
-Instances accept only events readable from the table set they have mounted, per `WorktreeTableSet.accepts`; the cross-tab gateway forwards it as-is. Events on the primary table set do not carry this field, and on databases without checkouts the event shape is byte-for-byte what it was before.
+实例按 `WorktreeTableSet.accepts` 只收自己挂着那套表读得到的事件；跨标签页网关原样转发。
+主表集上的事件不带这一项，没有检出位的库事件形状与从前逐字相同。
 
 #### Inherited from
 
@@ -168,7 +169,7 @@ Instances accept only events readable from the table set they have mounted, per 
 type: 'INSERT' | 'UPDATE' | 'DELETE' | 'NEW';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L196)
+Defined in: [rx/src/rx-events.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L200)
 
 #### Inherited from
 

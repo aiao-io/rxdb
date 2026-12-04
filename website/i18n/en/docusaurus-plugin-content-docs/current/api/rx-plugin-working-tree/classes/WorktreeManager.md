@@ -1,8 +1,8 @@
 # WorktreeManager
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L155)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L151)
 
-The worktree entry point: `rxdb.workingTree.checkouts`.
+检出位的入口：`rxdb.workingTree.checkouts`。
 
 ## Constructors
 
@@ -16,17 +16,17 @@ new WorktreeManager(
 ): WorktreeManager;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L171)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L167)
 
-Constructed by the working tree facade, one per RxDB instance.
+由工作树门面构造，一个 RxDB 实例一个。
 
 #### Parameters
 
-| Parameter    | Type                                                                        | Description                                                                            |
-| ------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md)                                          | The main instance                                                                      |
-| `runEnabled` | [`WorktreeTransactionRunner`](../type-aliases/WorktreeTransactionRunner.md) | The facade's managed transaction; all main-database transactions pass through its gate |
-| `options`    | [`WorktreeOptions`](../interfaces/WorktreeOptions.md) \| `undefined`        | The plugin's `worktrees` option                                                        |
+| Parameter    | Type                                                                                                 | Description                          |
+| ------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                                    | 主实例                               |
+| `runEnabled` | [`WorktreeTransactionRunner`](/api/rx-plugin-working-tree/type-aliases/WorktreeTransactionRunner.md) | 门面的受管事务；主库事务都经它的门禁 |
+| `options`    | [`WorktreeOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOptions.md) \| `undefined`        | 插件的 `worktrees` 选项              |
 
 #### Returns
 
@@ -40,44 +40,39 @@ Constructed by the working tree facade, one per RxDB instance.
 add(branchId, options?): Promise<Worktree>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L332)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:328](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L328)
 
-Opens a writable worktree: registration, holding the branch, creating the shadow table set, and seeding are
-all done in one main-database transaction; it is not mounted after creation, this context claims it.
+开一个可写检出位：登记、持有分支、建那套影子表、播种，一笔主库事务做完；建好不挂，本上下文认领它。
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description                                                                   |
-| ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `branchId` | `string`                                                    | The branch to check out into the worktree; it must be fully available locally |
-| `options?` | [`WorktreeAddOptions`](../interfaces/WorktreeAddOptions.md) | See [WorktreeAddOptions](../interfaces/WorktreeAddOptions.md)                 |
+| Parameter  | Type                                                                                 | Description                                                                           |
+| ---------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                             | 要在检出位里检出的分支；本地要有完整数据                                              |
+| `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) | 见 [WorktreeAddOptions](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](Worktree.md)&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
-The registration row
-
-#### Throws
-
-[WorktreeUnavailableError](WorktreeUnavailableError.md) `unsupported_adapter`: the main database's adapter cannot
-create a table set; `branch_not_found` / `branch_not_materialized`; `invalid_name` / `name_taken`: the given
-name is empty or already used by another writable worktree; the runtime has no Web Locks (`locks_unavailable`)
+登记行
 
 #### Throws
 
-WorktreeBranchHeldError when the branch is already held: the main worktree is currently on it, or another
-writable worktree holds it (git: `already used by worktree`)
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `unsupported_adapter`：主库适配器建不了表集；`branch_not_found` /
+`branch_not_materialized`；`invalid_name` / `name_taken`：给的名字是空的或已被另一个可写检出位用了；
+运行时没有 Web Locks（`locks_unavailable`）
+
+#### Throws
+
+WorktreeBranchHeldError 分支已被持有：主检出位正停在它上面，或另一个可写检出位持有它（git：`already used by worktree`）
 
 #### Remarks
 
-Seeding = copying the main table set's rows verbatim, then applying the "branch the main worktree is on →
-this branch" delta, row-for-row identical to what a switch would read; neither enters the change log. The
-activation state is not advanced: the main worktree's working tree, current branch, and `activationRevision`
-are untouched; this table set's own activation state row is created in the same transaction (switching
-branches inside the worktree only advances it, B2.2). When no name is given the branch id is used, with
-`-2`, `-3` appended if taken. GitHub Desktop switches over after creating, which corresponds to
-[WorktreeManager.mount](#mount).
+播种 = 主表集的行原样复制，再叠上「主检出位所在分支 → 这条分支」的增量，与切过去读到的逐行一致；都不记进变更日志。
+不推进激活态：主检出位的工作树、当前分支与 `activationRevision` 一处不动；这套表自己的激活态行在同一笔事务里建
+（检出位里切分支只推进它，B2.2）。没给名字时取分支 id，被占了就加 `-2`、`-3`。
+GitHub Desktop 建完会切过去，对应 [WorktreeManager.mount](#mount)。
 
 ---
 
@@ -87,28 +82,26 @@ branches inside the worktree only advances it, B2.2). When no name is given the 
 attach(id): Promise<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L235)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L231)
 
-Reopens a persistently owned worktree without rebuilding the snapshot.
+再打开一个持久归属的检出位，不重建快照。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                |
-| --------- | -------- | ---------------------------------------------------------- |
-| `id`      | `string` | The worktree id (the row in [WorktreeManager.list](#list)) |
+| Parameter | Type     | Description                                         |
+| --------- | -------- | --------------------------------------------------- |
+| `id`      | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
 
 #### Returns
 
-`Promise`&lt;[`WorktreeView`](../interfaces/WorktreeView.md)&gt;
+`Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
-The open view
+打开着的视图
 
 #### Throws
 
-[WorktreeUnavailableError](WorktreeUnavailableError.md) `in_use`: it is currently open elsewhere; `not_found`:
-there is no such persistent, fully-built worktree, or the registration row remains but the snapshot database
-is already gone (the registration row is reclaimed along the way); `schema_mismatch`: the app's entity
-structure changed after it was built — open a new one instead
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `in_use`：它正在别处打开着；`not_found`：没有这个持久、已建完的检出位，
+或者登记行还在、快照库却已经不在了（此时连带回收登记行）；`schema_mismatch`：建它之后应用的实体结构变了，要重新打开一个
 
 ---
 
@@ -118,12 +111,11 @@ structure changed after it was built — open a new one instead
 dispose(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L187)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L183)
 
 **`Internal`**
 
-Waits for in-flight commands to finish and returns all writable worktree claim locks; called after the
-adapter disconnects.
+等待在飞命令完成并归还全部可写检出位认领锁；适配器断连后调用。
 
 #### Returns
 
@@ -137,15 +129,15 @@ adapter disconnects.
 list(): Promise<Worktree[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:289](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L289)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L285)
 
-All worktrees registered in this database, sorted by registration time.
+本库登记着的全部检出位，按登记时间排序。
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](Worktree.md)[]&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
-The registration rows
+登记行
 
 ---
 
@@ -155,16 +147,15 @@ The registration rows
 mount(id): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:351](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L351)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L347)
 
-Mounts a writable worktree onto the main instance: from then on reads and writes land on that shadow table
-set, and captures and commits are recorded on the branch it holds.
+让主实例挂上一个可写检出位：此后读写都落在那套影子表上，捕获、提交记在它持有的分支上。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                |
-| --------- | -------- | ---------------------------------------------------------- |
-| `id`      | `string` | The worktree id (the row in [WorktreeManager.list](#list)) |
+| Parameter | Type     | Description                                         |
+| --------- | -------- | --------------------------------------------------- |
+| `id`      | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
 
 #### Returns
 
@@ -172,22 +163,17 @@ set, and captures and commits are recorded on the branch it holds.
 
 #### Throws
 
-[WorktreeUnavailableError](WorktreeUnavailableError.md) `in_use`: it is claimed elsewhere; `not_found`: it is
-not a fully-built writable worktree, or the branch it holds no longer exists; `schema_rebuild_failed`: the
-fingerprint mismatches and the rebuild under the new structure failed (the whole transaction rolls back and
-the worktree is left as-is; `cause` is the original error)
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `in_use`：它被别处认领着；`not_found`：不是已建好的可写检出位，或它持有的分支已经不在了；
+`schema_rebuild_failed`：指纹不符、按新结构重建失败（整笔回滚，检出位原样；`cause` 是原始错误）
 
 #### Remarks
 
-If not already claimed, claim it first (take its lock), and return the lock if it cannot be mounted.
-Switching the mount switches the whole instance: the entity cache is cleared, all live queries re-run, and
-the undo stack follows over to that branch. When already mounted on it and no rebuild is needed, nothing happens.
+没认领的先认领（拿下它的锁），挂不上就还掉。换挂换的是整个实例：实体缓存清空、活查询全部重跑、撤销栈跟着换到那条分支。
+已经挂在它上面、又不用重建时什么也不做。
 
-The registration row records the fingerprint of this table set from when it was opened (the member entities'
-structure combined with the fingerprint of plugin table-set-creation hooks, `RxDB.worktreeTableSetFingerprint`).
-When an app upgrade changes entities, or a plugin's table-attached auxiliary objects change, the fingerprint no
-longer matches: the whole set is rebuilt under the new structure inside the mounting transaction (US-314 B2.6),
-see `#rebuild`.
+登记行记着开它时这套表的指纹（成员实体的结构并上插件建表集钩子的指纹，`RxDB.worktreeTableSetFingerprint`）。
+应用升级改了实体、或插件建在表上的附属对象变了，指纹就不符：在挂载的这笔事务里按新结构整套重建（US-314 B2.6），
+见 `#rebuild`。
 
 ---
 
@@ -197,9 +183,9 @@ see `#rebuild`.
 mountMain(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L356)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:352](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L352)
 
-Mounts the main instance back onto the main worktree; writable worktrees that are claimed stay claimed.
+让主实例挂回主检出位；认领着的可写检出位照旧认领着。
 
 #### Returns
 
@@ -213,30 +199,27 @@ Mounts the main instance back onto the main worktree; writable worktrees that ar
 open(target, options?): Promise<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L205)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L201)
 
-Opens another branch's, or a reachable commit on the current branch's, complete data in read-only mode; does
-not switch branches or touch the working tree.
+以只读方式打开另一条分支，或当前分支上一个可达提交的完整数据；不切换分支、不动工作树。
 
 #### Parameters
 
-| Parameter  | Type                                                          | Description                                                        |
-| ---------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `target`   | [`WorktreeTarget`](../type-aliases/WorktreeTarget.md)         | `{ branchId }` for a branch view, `{ commitId }` for a commit view |
-| `options?` | [`WorktreeOpenOptions`](../interfaces/WorktreeOpenOptions.md) | See [WorktreeOpenOptions](../interfaces/WorktreeOpenOptions.md)    |
+| Parameter  | Type                                                                                   | Description                                                                             |
+| ---------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         | `{ branchId }` 分支视图，`{ commitId }` 提交视图                                        |
+| `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) | 见 [WorktreeOpenOptions](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`WorktreeView`](../interfaces/WorktreeView.md)&gt;
+`Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
-The open view; [WorktreeView.close](../interfaces/WorktreeView.md#close) when done
+打开着的视图；用完 [WorktreeView.close](/api/rx-plugin-working-tree/interfaces/WorktreeView.md#close)
 
 #### Throws
 
-[WorktreeUnavailableError](WorktreeUnavailableError.md) when no snapshot database is configured, the backend is
-unsupported, or the runtime has no Web Locks; when the branch does not exist or only metadata is available
-locally; when the commit is unreachable, the path contains unrecognized entities, or there is a restore in
-progress (same criterion as `restore()`)
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) 没配置快照库、后端不支持、运行时没有 Web Locks；分支不存在或本地只有
+metadata；提交不可达、路径上有认不出的实体、或有进行中的恢复（与 `restore()` 同一口径）
 
 ---
 
@@ -246,34 +229,27 @@ progress (same criterion as `restore()`)
 prune(): Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L311)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:307](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L307)
 
-Reclaims worktrees nobody is using: session-owned ones, unbuilt ones (`building`), and writable worktrees
-whose held branch no longer exists. Persistently owned, fully-built ones are kept. Also reclaims orphan table
-sets with no registration row (US-314 B2.6): the shadow tables, the holding key on the branch, or the
-activation state row are still there, but the registration row is gone.
+回收没人在用的检出位：会话归属的，没建完的（`building`），以及持有的分支已经不在了的可写检出位。持久归属且已建完的留着。
+还回收没有登记行的孤儿表集（US-314 B2.6）：影子表、分支上的持有键或激活态行还在，登记行却没了。
 
 #### Returns
 
 `Promise`&lt;readonly `string`[]&gt;
 
-The ids of the reclaimed worktrees; orphan table sets have no id, so their table set suffixes (`wt_…`) are
-returned instead
+回收掉的检出位 id；孤儿表集没有 id，交回它的表集后缀（`wt_…`）
 
 #### Throws
 
-AggregateError when some worktrees failed to be reclaimed; the rest are reclaimed as usual
+AggregateError 有检出位没回收掉；其余的照常回收
 
 #### Remarks
 
-Only touches worktrees whose locks it can get: those open or claimed by another tab (or this page) hold their
-own locks. Before deleting a database, the snapshot database is connected once with an empty entity set — the
-marker migration fails on the spot for an existing database that is not a snapshot database — so when the
-factory is misconfigured and points at the main database's storage, this errors out instead of deleting the
-main database. When no snapshot database is configured, read-only worktrees are skipped (their databases
-cannot be connected); writable worktrees' tables live in the main database and are reclaimed as usual. When
-orphans are detected at connection time (same criterion, and nobody holds the lock), the plugin runs one pass
-right after connecting, see `worktree-startup-reclaim.ts`.
+只碰拿得到锁的：别的标签页（或本页）正打开着、认领着的检出位，锁在它们手里。删库之前先用空实体集连一次快照库，
+标记迁移在不是快照库的已有库上会当场失败——工厂配错、指到了主库存储时，这里报错而不是把主库删掉。
+没配快照库时只读检出位跳过（它们的库连不上）；可写检出位的表在主库里，照常回收。
+连接期判定有孤儿（判据同上、且锁没人持有）时，插件在连上之后跑一次，见 `worktree-startup-reclaim.ts`。
 
 ---
 
@@ -283,16 +259,15 @@ right after connecting, see `worktree-startup-reclaim.ts`.
 release(id): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L368)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L364)
 
-Gives up the claim on a writable worktree: if mounted on it, mounts back onto the main worktree first, then
-returns the lock. The table set, holding key, and registration row all stay.
+交出对一个可写检出位的认领：挂在它上面就先挂回主检出位，再还锁。表集、持有键与登记行都留着。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                   |
-| --------- | -------- | ------------------------------------------------------------- |
-| `id`      | `string` | The worktree id; a no-op when this context has not claimed it |
+| Parameter | Type     | Description                             |
+| --------- | -------- | --------------------------------------- |
+| `id`      | `string` | 检出位 id；本上下文没认领它时什么也不做 |
 
 #### Returns
 
@@ -300,8 +275,7 @@ returns the lock. The table set, holding key, and registration row all stay.
 
 #### Remarks
 
-A persistently owned one can be [WorktreeManager.mount](#mount)ed again from anywhere afterwards; a
-session-owned one is left for `prune()` to reclaim.
+持久归属的之后任何一处都能再 [WorktreeManager.mount](#mount)；会话归属的留给 `prune()` 回收。
 
 ---
 
@@ -311,16 +285,15 @@ session-owned one is left for `prune()` to reclaim.
 remove(id): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L381)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L377)
 
-Deletes a writable worktree: if mounted on it, mounts back onto the main worktree first, then deletes the
-table set, releases the held branch, and removes the registration row in one transaction.
+删掉一个可写检出位：挂在它上面就先挂回主检出位，再一笔事务删表集、放开持有的分支、删登记行。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                        |
-| --------- | -------- | ------------------------------------------------------------------ |
-| `id`      | `string` | The worktree id; a no-op when the registration row is already gone |
+| Parameter | Type     | Description                           |
+| --------- | -------- | ------------------------------------- |
+| `id`      | `string` | 检出位 id；登记行已经不在时什么也不做 |
 
 #### Returns
 
@@ -328,13 +301,11 @@ table set, releases the held branch, and removes the registration row in one tra
 
 #### Throws
 
-[WorktreeUnavailableError](WorktreeUnavailableError.md) `in_use`: it is claimed elsewhere; `not_found`: it is
-a read-only worktree (use the view's `close()`)
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `in_use`：它被别处认领着；`not_found`：它是只读检出位（用视图的 `close()`）
 
 #### Remarks
 
-Uncommitted changes stay on the branch: writes inside the worktree all entered that branch's change log, and
-switching over later still reads them (git loses them when a worktree is deleted; here they are not).
+未提交的改动留在分支上：检出位里的写都记进了那条分支的变更日志，之后切过去照样读得到（git 删 worktree 时它们会丢，这里不会）。
 
 ---
 
@@ -344,32 +315,30 @@ switching over later still reads them (git loses them when a worktree is deleted
 rename(id, name): Promise<Worktree>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L396)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L392)
 
-Renames a writable worktree (GitHub Desktop's Rename…).
+给一个可写检出位改名（GitHub Desktop 的 Rename…）。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                                                                                   |
-| --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | `string` | The worktree id                                                                                                               |
-| `name`    | `string` | The new name: must not be empty after trimming leading/trailing whitespace, and must not clash with another writable worktree |
+| Parameter | Type     | Description                                                |
+| --------- | -------- | ---------------------------------------------------------- |
+| `id`      | `string` | 检出位 id                                                  |
+| `name`    | `string` | 新名字：去掉首尾空白后不能为空，不能与另一个可写检出位重名 |
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](Worktree.md)&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
-The registration row after renaming
+改名之后的登记行
 
 #### Throws
 
-[WorktreeUnavailableError](WorktreeUnavailableError.md) `invalid_name` / `name_taken`; `not_found`: there is no
-such worktree, or it is a read-only worktree
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `invalid_name` / `name_taken`；`not_found`：没有这个检出位，或它是只读检出位
 
 #### Remarks
 
-The main worktree has no registration row and cannot be renamed. The name is only a human-facing label: the
-table set, holding key, and lock all key on the id; renaming touches none of them and requires no claim.
+主检出位没有登记行，改不了名。名字只是给人看的标签：表集、持有键与锁都按 id 走，改名不碰它们，也不用认领。
 
 ---
 
@@ -379,11 +348,11 @@ table set, holding key, and lock all key on the id; renaming touches none of the
 stop(): void;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L181)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L177)
 
 **`Internal`**
 
-Stops the worktree commands and cancels tasks not yet executed; called by the instance disposal entry point.
+停止检出位命令并取消尚未执行的任务；由实例销毁入口调用。
 
 #### Returns
 

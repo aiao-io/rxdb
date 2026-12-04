@@ -1,16 +1,16 @@
 # DevToolsConnectorTransport
 
-Defined in: [connector-transport.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-transport.ts#L30)
+Defined in: [connector-transport.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L30)
 
-The minimal abstraction of the connector transport layer.
+connector 传输层的最小抽象。
 
 ## Remarks
 
-The three methods each correspond to one browser hardcoding in the connector:
+三个方法各自对应 connector 的一处浏览器硬编码：
 
-- [send](#send) — outbound frames (the v1 handshake carries a private port along; v2 frames go through the bus/host channel).
-- [subscribe](#subscribe) — inbound frames (the host does source/origin/identity filtering and hands back the raw frames).
-- [createSessionPort](#createsessionport) — the session private port; portless hosts (Tauri) return `undefined`.
+- [send](#send) —— 出站帧（v1 握手随附私有端口，v2 帧走总线/宿主通道）。
+- [subscribe](#subscribe) —— 入站帧（宿主做 source/origin/身份过滤后交回原始帧）。
+- [createSessionPort](#createsessionport) —— 会话私有端口；无端口宿主（Tauri）返回 `undefined`。
 
 ## Methods
 
@@ -20,9 +20,9 @@ The three methods each correspond to one browser hardcoding in the connector:
 closeSessionPort(): void;
 ```
 
-Defined in: [connector-transport.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-transport.ts#L64)
+Defined in: [connector-transport.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L64)
 
-Closes the session private port; idempotent.
+关闭会话私有端口；幂等。
 
 #### Returns
 
@@ -36,25 +36,26 @@ Closes the session private port; idempotent.
 createSessionPort(onMessage): Transferable | undefined;
 ```
 
-Defined in: [connector-transport.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-transport.ts#L61)
+Defined in: [connector-transport.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L61)
 
-Creates the session private port and returns the end handed over with the handshake.
+创建会话私有端口，返回随握手移交的那一端。
 
 #### Parameters
 
-| Parameter   | Type                  | Description                                                    |
-| ----------- | --------------------- | -------------------------------------------------------------- |
-| `onMessage` | (`message`) => `void` | The port inbound callback (raw frames, no protocol filtering). |
+| Parameter   | Type                  | Description                            |
+| ----------- | --------------------- | -------------------------------------- |
+| `onMessage` | (`message`) => `void` | 端口入站回调（原始帧，未做协议过滤）。 |
 
 #### Returns
 
 `Transferable` \| `undefined`
 
-The peer end to hand over, or `undefined`.
+要移交的对端，或 `undefined`。
 
 #### Remarks
 
-Portless hosts (Tauri) return `undefined`: their isolation is provided by the host's routing by window label, equivalent to the browser's MessageChannel. The caller decides based on this whether the handshake carries a `transfer`.
+无端口宿主（Tauri）返回 `undefined`：它的隔离由宿主按窗口 label 路由提供，等价于浏览器
+的 MessageChannel。调用方据此决定握手是否要带 `transfer`。
 
 ---
 
@@ -64,16 +65,16 @@ Portless hosts (Tauri) return `undefined`: their isolation is provided by the ho
 send(message, transfer?): void;
 ```
 
-Defined in: [connector-transport.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-transport.ts#L37)
+Defined in: [connector-transport.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L37)
 
-Sends a message to the panel.
+发送一条消息到面板。
 
 #### Parameters
 
-| Parameter   | Type                                                                                            | Description                                               |
-| ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `message`   | [`DevToolsConnectorNegotiationMessage`](../type-aliases/DevToolsConnectorNegotiationMessage.md) | A v1 or v2 frame.                                         |
-| `transfer?` | `Transferable`[]                                                                                | The handshake's private port (omitted by portless hosts). |
+| Parameter   | Type                                                                                                          | Description                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `message`   | [`DevToolsConnectorNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) | v1 或 v2 帧。                      |
+| `transfer?` | `Transferable`[]                                                                                              | 握手的私有端口（无端口宿主省略）。 |
 
 #### Returns
 
@@ -87,22 +88,23 @@ Sends a message to the panel.
 subscribe(callback): () => void;
 ```
 
-Defined in: [connector-transport.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-transport.ts#L49)
+Defined in: [connector-transport.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L49)
 
-Subscribes to panel messages.
+订阅面板消息。
 
 #### Parameters
 
-| Parameter  | Type                  | Description             |
-| ---------- | --------------------- | ----------------------- |
-| `callback` | (`message`) => `void` | The per-frame callback. |
+| Parameter  | Type                  | Description |
+| ---------- | --------------------- | ----------- |
+| `callback` | (`message`) => `void` | 每帧回调。  |
 
 #### Returns
 
-The unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Remarks
 
-The callback receives raw frames **without v1/v2 splitting** (the host has already done identity/origin filtering). Protocol splitting is the connector's responsibility, not here — otherwise every host would have to duplicate the judgment of "which one is a v1 command and which one is a v2 frame".
+回调收到的是**未经 v1/v2 分流**的原始帧（宿主已做身份/来源过滤）。协议分流是 connector 的
+职责，不在这里——否则每个宿主都要复制一份「哪条是 v1 命令、哪条是 v2 帧」的判定。

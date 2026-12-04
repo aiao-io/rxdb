@@ -1,19 +1,19 @@
 # FieldSelectorComponent
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L33)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L33)
 
-Field selector component
+字段选择器组件
 
 ## Description
 
-Displays the tree field structure using the Popover API, with filtering and expand/collapse for nested relation fields.
-Provides full keyboard navigation and accessibility support based on the CDK `ActiveDescendantKeyManager`.
-Does not depend on any third-party UI library.
+使用 Popover API 展示树形字段结构，支持过滤和嵌套关系字段的展开/折叠。
+基于 CDK `ActiveDescendantKeyManager` 提供完整键盘导航和无障碍支持。
+不依赖任何第三方 UI 库。
 
-Supports two usage styles:
+支持两种使用方式：
 
-1. Direct template use: listen for the `(fieldChange)` output event
-2. Injection via NgComponentOutlet: pass the `fieldChangeFn` callback input
+1. 直接模板使用：监听 `(fieldChange)` output 事件
+2. 通过 NgComponentOutlet 注入：传入 `fieldChangeFn` 回调 input
 
 ## Constructors
 
@@ -35,9 +35,9 @@ new FieldSelectorComponent(): FieldSelectorComponent;
 readonly fieldChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L44)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L44)
 
-Output event for direct template use
+直接模板使用时的 output 事件
 
 ---
 
@@ -47,9 +47,9 @@ Output event for direct template use
 readonly fieldChangeFn: InputSignal<((field) => void) | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L41)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L41)
 
-Callback input used when injected via NgComponentOutlet
+通过 NgComponentOutlet 注入时使用的回调 input
 
 ---
 
@@ -59,7 +59,7 @@ Callback input used when injected via NgComponentOutlet
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L36)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L36)
 
 ---
 
@@ -69,7 +69,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-se
 readonly fieldTree: Signal<FieldTreeNode[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L46)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L46)
 
 ---
 
@@ -79,7 +79,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-se
 readonly placeholder: InputSignal<string | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L38)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L38)
 
 ---
 
@@ -89,7 +89,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-se
 readonly selectedField: InputSignal<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L37)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L37)
 
 ## Accessors
 
@@ -101,11 +101,11 @@ Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-se
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L51)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L51)
 
 ##### Returns
 
-[`ModelI18n`](../interfaces/ModelI18n.md)
+[`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
 ---
 
@@ -117,7 +117,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-se
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L48)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L48)
 
 ##### Returns
 
@@ -131,7 +131,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-se
 onSelect(field): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L55)
+Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L55)
 
 #### Parameters
 

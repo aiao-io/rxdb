@@ -4,22 +4,24 @@
 function isRedactedErrorMessage(value): value is string;
 ```
 
-Defined in: [v2/errors.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L132)
+Defined in: [v2/errors.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L132)
 
-Checks whether a value is an error description that meets the redaction requirements.
+判断值是否为符合脱敏要求的错误说明。
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `value`   | `unknown` | The value to check. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 
 `value is string`
 
-`true` when the value is non-empty, single-line, contains no absolute path, and is not overly long.
+非空、单行、无绝对路径且不超长时为 `true`。
 
 ## Remarks
 
-This is the last **mechanical** line of defense, not a sufficient condition: it cannot stop leaks like "writing SQL as one line", but it blocks the two most common kinds in practice — passing through `error.stack` directly (multi-line) and passing through absolute paths from platform exceptions. The real guarantee comes from `error-mapping` only emitting static text and never concatenating platform text.
+这是最后一道**机械**防线，不是充分条件：它挡不住「把 SQL 写成一行」这类泄漏，
+但能挡住实践中最常见的两类——直接透传 `error.stack`（多行）与直接透传平台异常
+里的绝对路径。真正的保证来自 `error-mapping` 只发静态文案，从不拼接平台文本。

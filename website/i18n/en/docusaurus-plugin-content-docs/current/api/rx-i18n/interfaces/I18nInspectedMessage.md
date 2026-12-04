@@ -1,8 +1,8 @@
 # I18nInspectedMessage
 
-Defined in: [inspection.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L4)
+Defined in: [inspection.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L4)
 
-One catalog message and its storage layer.
+一条目录消息及其存储层。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One catalog message and its storage layer.
 readonly active: boolean;
 ```
 
-Defined in: [inspection.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L16)
+Defined in: [inspection.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L16)
 
-This row is the highest-priority version of the same locale, namespace and key.
+此行是相同语言、命名空间及 key 的最高优先级版本。
 
 ---
 
@@ -24,9 +24,9 @@ This row is the highest-priority version of the same locale, namespace and key.
 readonly key: string;
 ```
 
-Defined in: [inspection.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L10)
+Defined in: [inspection.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L10)
 
-Message key.
+文案 key。
 
 ---
 
@@ -36,9 +36,9 @@ Message key.
 readonly locale: string;
 ```
 
-Defined in: [inspection.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L6)
+Defined in: [inspection.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L6)
 
-Canonicalized locale.
+规范化语言。
 
 ---
 
@@ -48,9 +48,9 @@ Canonicalized locale.
 readonly namespace: string;
 ```
 
-Defined in: [inspection.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L8)
+Defined in: [inspection.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L8)
 
-Catalog namespace.
+目录命名空间。
 
 ---
 
@@ -60,9 +60,9 @@ Catalog namespace.
 readonly source: MessageSource;
 ```
 
-Defined in: [inspection.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L14)
+Defined in: [inspection.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L14)
 
-The bundle, remote or db storage layer.
+bundle、remote 或 db 存储层。
 
 ---
 
@@ -72,6 +72,6 @@ The bundle, remote or db storage layer.
 readonly value: string;
 ```
 
-Defined in: [inspection.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L12)
+Defined in: [inspection.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L12)
 
-ICU source message.
+ICU 源文案。

@@ -4,15 +4,15 @@
 function scheduleEditorSetup(fn): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:21
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L21)
 
-Defers editor setup (registering outside-click listeners + focusing) to avoid interference from VTable events
+延迟执行编辑器初始化（注册外部点击监听 + 聚焦），避免 VTable 事件干扰
 
 ## Parameters
 
-| Parameter | Type         | Description                          |
-| --------- | ------------ | ------------------------------------ |
-| `fn`      | () => `void` | The deferred initialization callback |
+| Parameter | Type         | Description          |
+| --------- | ------------ | -------------------- |
+| `fn`      | () => `void` | 延迟执行的初始化回调 |
 
 ## Returns
 

@@ -8,20 +8,23 @@ sidebar_label: 'RxDBSource⟨T⟩'
 type RxDBSource<T> = T | Promise<T> | (() => T | Promise<T>);
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L19)
+Defined in: [rx-vue/src/rx-vue.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L19)
 
-Database forms accepted by `provideRxDB`: an instance, a Promise, or a factory returning either.
+`provideRxDB` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。
 
 ## Type Parameters
 
-| Type Parameter                                                                 | Default type                       | Description   |
-| ------------------------------------------------------------------------------ | ---------------------------------- | ------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](../../rx/classes/RxDB.md) | [`RxDB`](../../rx/classes/RxDB.md) | Database type |
+| Type Parameter                                                                | Default type                      | Description |
+| ----------------------------------------------------------------------------- | --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) | [`RxDB`](/api/rx/classes/RxDB.md) | 数据库类型  |
 
 ## Remarks
 
-The providers of the three framework packages (Angular / React / Vue) accept the **same** union type, with the same name — this is one of the landing points of the cross-framework symmetry rule: the same explanation of "how to hand the library to the framework" holds verbatim on all three sides, so users don't need to relearn it when switching frameworks.
+三个框架包（Angular / React / Vue）的 provider 收的是**同一个**联合类型，
+名字也相同 —— 这是三框架对称铁律的落点之一：同一段「怎么把库交给框架」的说明
+在三端逐字成立，用户换框架时不需要重学。
 
-Promises are allowed for scenarios like "candidates loaded via dynamic `import()`" (US-207 E11): the desktop branch must not be pulled into the web bundle by a static import, and `await import()` can only yield a Promise.
+允许 Promise 是为了「候选走动态 `import()`」这类场景（US-207 E11）：
+桌面分支不应被静态 import 打进 web bundle，而 `await import()` 只能给出 Promise。
 
-On top of this, the Vue side also accepts `Ref`; see [RxDBInput](RxDBInput.md).
+Vue 侧在此之上还接受 `Ref`，见 [RxDBInput](/api/rx-vue/type-aliases/RxDBInput.md)。

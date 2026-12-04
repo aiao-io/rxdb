@@ -1,9 +1,9 @@
 # HistoryItem
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L272)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:281](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L281)
 
-History record item
-Represents an undoable/redoable unit of operations
+历史记录项
+表示一个可撤销/重做的操作单元
 
 ## Properties
 
@@ -13,7 +13,7 @@ Represents an undoable/redoable unit of operations
 changeId: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L273)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:282](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L282)
 
 ---
 
@@ -23,9 +23,9 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:273](http
 changes: RxDBChange[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L312)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:321](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L321)
 
-All changes contained in this history item
+该历史项包含的所有变更
 
 ---
 
@@ -35,9 +35,9 @@ All changes contained in this history item
 count: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L317)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L326)
 
-Number of changes
+变更数量
 
 ---
 
@@ -47,9 +47,9 @@ Number of changes
 createdAt: Date;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:322](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L322)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L331)
 
-Timestamp of the latest change
+最新变更的时间戳
 
 ---
 
@@ -59,15 +59,15 @@ Timestamp of the latest change
 description: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L302)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:311](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L311)
 
-Description (for UI display)
+描述信息（用于 UI 展示）
 
 #### Example
 
 ```ts
-- Single change: "Create User" "Update Todo" "Delete Post"
-- Multiple changes: "Transaction: 2 created, 3 updated"
+- 单条变更：「创建 User」「更新 Todo」「删除 Post」
+- 多条变更：「事务: 创建2条, 更新3条」
 ```
 
 ---
@@ -78,9 +78,9 @@ Description (for UI display)
 entity: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L288)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:297](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L297)
 
-Entity name
+实体名称
 
 ---
 
@@ -90,9 +90,9 @@ Entity name
 fingerprint: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L278)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L287)
 
-Unique fingerprint identifying this history item
+唯一指纹，用于标识该历史项
 
 ---
 
@@ -102,9 +102,9 @@ Unique fingerprint identifying this history item
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L283)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:292](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L292)
 
-Namespace
+命名空间
 
 ---
 
@@ -114,10 +114,10 @@ Namespace
 redoInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L334)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:343](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L343)
 
-Whether redo is invalidated
-true means this history item's redo operation has been discarded (true when any one change is discarded)
+Redo 是否失效
+true 表示该历史项的 redo 操作已被废弃（任意一个 change 被废弃即为 true）
 
 ---
 
@@ -127,10 +127,10 @@ true means this history item's redo operation has been discarded (true when any 
 reverted: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L328)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:337](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L337)
 
-Whether it has been undone
-true means this history item has been undone (true when any one change is undone)
+是否已撤销
+true 表示该历史项已被撤销（任意一个 change 被撤销即为 true）
 
 ---
 
@@ -140,9 +140,9 @@ true means this history item has been undone (true when any one change is undone
 transactionId: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L307)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L316)
 
-Transaction ID
+事务ID
 
 ---
 
@@ -152,6 +152,6 @@ Transaction ID
 type: 'INSERT' | 'UPDATE' | 'DELETE' | 'TRANSACTION';
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:293](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L293)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:302](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L302)
 
-Operation type
+操作类型

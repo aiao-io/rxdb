@@ -1,8 +1,8 @@
 # ListFixedQuery
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L22)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L22)
 
-Fixed query for the list (passed in by the relation tab of the detail page); the structure matches the query builder's rule group
+列表的固定查询（详情页关系标签传入），结构同查询构建器的规则组
 
 ## Properties
 
@@ -12,9 +12,9 @@ Fixed query for the list (passed in by the relation tab of the detail page); the
 readonly combinator: "and" | "or";
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L24)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L24)
 
-How the rules combine
+规则组合方式
 
 ---
 
@@ -24,6 +24,6 @@ How the rules combine
 readonly rules: readonly unknown[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L26)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L26)
 
-Rules; nested rule groups are treated as not being able to pin the ordering domain
+规则；嵌套规则组视为不能钉住排序域

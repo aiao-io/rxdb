@@ -4,9 +4,9 @@
 function getEntityId(entity): RxDBEntityId | undefined;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L13)
+Defined in: [rx/src/query/merge-update.utils.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L13)
 
-Gets the entity ID.
+获取实体 ID
 
 ## Parameters
 
@@ -16,4 +16,4 @@ Gets the entity ID.
 
 ## Returns
 
-[`RxDBEntityId`](../type-aliases/RxDBEntityId.md) \| `undefined`
+[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) \| `undefined`

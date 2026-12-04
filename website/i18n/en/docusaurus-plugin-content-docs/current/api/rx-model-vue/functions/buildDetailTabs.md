@@ -4,23 +4,23 @@
 function buildDetailTabs(metadata, i18n?): DetailTab[];
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/detail-tabs.d.ts:10
+Defined in: [rx-model/dist/entity-detail/detail-tabs.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/detail-tabs.d.ts#L10)
 
-Builds the detail page tab list from entity metadata
+根据实体元数据构建详情页标签列表
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | -               |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `i18n?`    | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)   | -           |
 
 ## Returns
 
-[`DetailTab`](../type-aliases/DetailTab.md)[]
+[`DetailTab`](/api/rx-model-vue/type-aliases/DetailTab.md)[]
 
-List of detail page tab configs
+详情页标签配置列表
 
 ## Remarks
 
-The basic-info form tab is always pinned first, followed by one table tab generated for each one-to-many / many-to-many relation
+基本信息表单标签固定排在首位，其后为每个一对多 / 多对多关系生成一个表格标签

@@ -1,18 +1,18 @@
 # RxDBSystemMigrationLockError
 
-Defined in: [packages/rx/src/system/migration.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L200)
+Defined in: [rx/src/system/migration.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L199)
 
-Could not acquire the exclusive lock required for system migration; the whole migration was not executed
+拿不到系统迁移所需的排他锁，本次迁移整体未执行
 
 ## Remarks
 
-Thrown by the adapter, triggered by "changing the schema is unsafe right now" rather than "the change failed": PGlite fails to get the lock via
-`LOCK TABLE ... NOWAIT`, or `hasStoragePeer()` reports another client holding the same persistent storage;
-the sqlite family uses its own bound equivalent criteria. In both cases not a single DDL line landed — the check is inside the transaction and returns early,
-so when received the database is still in the complete pre-migration state, **no rollback compensation needed**.
+由适配器抛出，触发条件是「此刻改 schema 不安全」而不是「改失败了」：PGlite 走
+`LOCK TABLE ... NOWAIT` 拿不到锁、或 `hasStoragePeer()` 报告另一个客户端正持有同一份持久化存储；
+sqlite 系走各自绑定的等价判据。两种情况下 DDL 一行都没落地——检查在事务里、抢先返回，
+所以收到它时库还停在迁移前的完整状态，**不需要任何回滚补偿**。
 
-Not auto-retrying is deliberate: the holder is usually another tab or another process of the user, and retrying would only spin on the lock.
-Callers should report it to the user as "please close the other window that has this database open and reopen".
+不做自动重试是有意的：持有方通常是用户的另一个标签页或另一个进程，重试只会在锁上空转。
+调用方应把它当作「请关掉另一个打开该库的窗口后重开」报给用户。
 
 ## Extends
 
@@ -26,7 +26,7 @@ Callers should report it to the user as "please close the other window that has 
 new RxDBSystemMigrationLockError(cause): RxDBSystemMigrationLockError;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L203)
+Defined in: [rx/src/system/migration.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L202)
 
 #### Parameters
 
@@ -50,7 +50,7 @@ Defined in: [packages/rx/src/system/migration.ts:203](https://github.com/aiao-io
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -78,7 +78,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "RxDBSystemMigrationLockError" = 'RxDBSystemMigrationLockError';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L201)
+Defined in: [rx/src/system/migration.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L200)
 
 #### Overrides
 
@@ -92,7 +92,7 @@ Defined in: [packages/rx/src/system/migration.ts:201](https://github.com/aiao-io
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -130,7 +130,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -199,7 +199,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

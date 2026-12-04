@@ -1,8 +1,8 @@
 # DesktopSqliteClientOptions
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:54
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L54)
 
-Optional behavior parameters for [DesktopSqliteClient.connect](../classes/DesktopSqliteClient.md#connect).
+[DesktopSqliteClient.connect](/api/rx-adapter-electron/classes/DesktopSqliteClient.md#connect) 的可选行为参数。
 
 ## Properties
 
@@ -12,11 +12,10 @@ Optional behavior parameters for [DesktopSqliteClient.connect](../classes/Deskto
 readonly batchTimeout?: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:61
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L61)
 
-Debounce window for change events (milliseconds), omitted to use the host's default `DEFAULT_BATCH_TIMEOUT`.
+变更事件的防抖窗口（毫秒），省略时用 host 的默认值 `DEFAULT_BATCH_TIMEOUT`。
 
 #### Remarks
 
-Same semantics as the wasm client's option of the same name, except the batching happens on the host side —
-merging completes before events cross processes.
+与 wasm 客户端的同名选项同义，只是批处理发生在 host 侧——合并在事件跨进程之前完成。

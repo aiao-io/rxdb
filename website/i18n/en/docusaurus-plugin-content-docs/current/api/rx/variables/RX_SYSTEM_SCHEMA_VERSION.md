@@ -4,56 +4,48 @@
 const RX_SYSTEM_SCHEMA_VERSION: 9;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L61)
+Defined in: [rx/src/system/migration.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L61)
 
-System table schema version
+系统表结构版本
 
 ## Remarks
 
-2: unique index added on `rxdb_migration."name"`.
-4: the ten working-tree / commit-graph tables of epic-006 (then living in the core).
-5: nullable unique column `rxdb_branch.activeKey` (the "at most one active" half of FR-048).
-6: `activeKey` is in place, and the ten tables from v4 are **no longer managed by the core** — they follow
-`@aiao/rx-plugin-working-tree`, and whether they are claimed is now decided by the capability watermark (see
-`system/capability-watermark.ts`).
+2：`rxdb_migration."name"` 加唯一索引。
+4：epic-006 的 10 张工作树 / 提交图表（当时长在核心）。
+5：`rxdb_branch.activeKey` 可空唯一列（FR-048 的「至多一个 active」那一半）。
+6：`activeKey` 就位，且 v4 那十张表**不再归核心管**——它们随
+`@aiao/rx-plugin-working-tree` 走，认领与否改由能力水位裁决（见 `system/capability-watermark.ts`）。
 
-5 is a **retroactive record** rather than a new capability: the column entered `system/branch.ts` after the v4
-watermark, so databases already marked 4 (the batch on dev machines) would never enter the upgrade path again — the
-version number is the only trigger of the upgrade path, the column itself is not. Not bumping would leave a hole of
-"correct everywhere except that batch of databases".
+5 是**补记**而不是新增能力：该列在 v4 水位线之后才进 `system/branch.ts`，于是已经被标成 4 的
+库（开发机上的那批）再也不会走进升级路径——版本号是升级路径唯一的触发条件，列本身不是。
+不 bump 就只能留下「除了那批库之外都正确」的洞。
 
-6 carries **no DDL at all**; it only moves the boundary. Both adapters' `migrateSystemSchema()` is one whole block of
-idempotent repair gated solely by `isCurrentRxDBSystemVersion()`, so a database stuck at 4 gets `activeKey` backfilled
-and one stuck at 5 runs through empty, both re-marked 6, without changing a single adapter line. **Do not reuse 4 or 5
-with changed semantics**: the watermark number is the only trigger of the upgrade path, and redefining 4 would cause
-the batch of databases already marked 4 to be silently misread — and a misread produces no compile error.
+6 **不带任何 DDL**，它只是把边界挪了位置。两个适配器的 `migrateSystemSchema()` 是一整块
+幂等修复、只由 `isCurrentRxDBSystemVersion()` 把门，于是停在 4 的库补出 `activeKey`、
+停在 5 的库空转一趟，两者都被重新标成 6，适配器一行都不用改。**不复用 4 或 5 改语义**：
+水位号是升级路径唯一的触发条件，把 4 重新定义成别的意思会让已经标成 4 的那批库被静默误读，
+而误读不产生任何编译错误。
 
-7: `RxDBChange` gains nullable columns `rejectedAt`, `rejection` (US-218 phase B, push receipts persisted). Both
-adapters' `migrateSystemSchema()` probe for the column first, then `ADD COLUMN`, skipping when it is already present,
-so a database with "column present but watermark still 6" re-runs without error; old rows have `null` in both columns
-and are not backfilled — they are either already pushed successfully or still pending, never rejected.
+7：`RxDBChange` 补可空列 `rejectedAt`、`rejection`（US-218 阶段 B，推送回执落库）。两个适配器的
+`migrateSystemSchema()` 先探列再 `ADD COLUMN`，列已在就跳过，所以「列已在、水位线仍停在 6」的库
+重跑一趟也不报错；旧行两列都是 `null`，不回填——它们要么已推送成功、要么还在待推，都不是被拒的。
 
-8: the physical table-set source of `RxDBChange.tableSetSuffix` when written in a fixed way; the main table set and
-old logs are `null`. Both adapters add the column first and then rebuild the main-table and shadow-table triggers;
-events no longer depend on the branch's current holding relationship.
+8：`RxDBChange.tableSetSuffix` 固定写入时的物理表集来源；主表集与旧日志为 `null`。
+两个适配器先补列再重建主表与影子表触发器，事件不再依赖分支此刻的持有关系。
 
-9: `RxDBSync` gains nullable column `remoteBackendId`, recording the remote identity the downstream cursor belongs to.
-8 was bumped even though unpublished: databases already marked 8 on dev machines will never re-enter the upgrade
-path, and reusing 8 would leave them missing this column. Legacy rows are `null` and get bound on first sync.
+9：`RxDBSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
+开发机上已经标成 8 的库不会再走升级路径，复用 8 会让它们缺这一列。旧行为 `null`，首次同步时绑定。
 
-There is one kind of database it **cannot catch**, which must go into the release notes: databases that enabled the
-commit capability **before** the package extraction sit at 4/5, with the ten tables still physically present and
-carrying real data, but without capability-watermark rows (that shape only exists after the extraction). So a new
-client opens them normally even without the plugin installed, and writes no longer pass through capture — the guard in
-`capability-watermark.ts` only recognizes watermark rows and cannot reach this case. No dedicated migration is written
-for it because this batch only exists on dev machines: epic-006 was never published.
+有一种库它**接不住**，要写进发布说明：抽包**之前**就启用过提交能力的库停在 4/5，十张表
+带着真实数据物理还在，却没有能力水位行（那是抽包之后才有的形态）。于是新客户端即便不装插件
+也照常打开它，写入不再经过捕获——`capability-watermark.ts` 的守卫只认得水位行，够不到这一种。
+不为它单开迁移是因为这批库只存在于开发机上：epic-006 从未发布过。
 
-**Changing this constant is a one-way operation**: after a bump, older clients opening the database refuse it with
-[UnsupportedRxDBSystemVersionError](../classes/UnsupportedRxDBSystemVersionError.md). This is not a new hazard surface (2→3 was the
-same), but every bump must go into the release notes.
+**改这个常量是一次单向操作**：bump 之后旧版本客户端打开该库会按
+[UnsupportedRxDBSystemVersionError](/api/rx/classes/UnsupportedRxDBSystemVersionError.md) 拒绝。这不是新增的危险面（2→3 同样如此），
+但每次 bump 都必须进发布说明。
 
-Leaving the constant at an old value fails to compile nothing — the watermark is built from a template string and
-would quietly stay put, so existing databases never enter the upgrade path. The "system schema version constant and
-watermark row stay at the current value" case in `__tests__/system/migration.spec.ts` pins it down precisely for this
-reason — it is the only case in that section that hardcodes the version number; do not casually change it to read the
-constant.
+常量停在旧值不会让任何一处编译失败——水位线是模板字符串拼出来的，会安静地跟着停住，
+既有库于是永远进不了升级路径。`__tests__/system/migration.spec.ts` 的「系统 schema 版本常量
+与水位行停在当前值」把它钉死就是为了这个——那是同一节里唯一写死版本号的一条，
+不要顺手改成取常量。

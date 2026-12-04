@@ -1,12 +1,15 @@
 # HttpChangeFeedUnavailableReport
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L325)
+Defined in: [rx-adapter-http/src/http.interface.ts:325](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L325)
 
-The **fact** at the moment the change-notification channel becomes unavailable (US-023 AC#17).
+变更通知通道不可用的那一刻的**事实**（US-023 AC#17）。
 
 ## Remarks
 
-Same precedent as [HttpEtagUnreadableReport](HttpEtagUnreadableReport.md): all fields are observations, no conclusions. In particular, **why the connection failed cannot be read out** — `EventSource`'s `error` event carries no status code and no response body; "endpoint not implemented (404)", "auth expired (401)" and "network down" completely overlap on it. Guessing one for the caller would send them to fix something that was never broken.
+与 [HttpEtagUnreadableReport](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) 同一条判例：字段全是观测值，没有结论。
+尤其是**连接为什么失败读不出来**——`EventSource` 的 `error` 事件不带状态码、不带响应体，
+「端点没实现（404）」「认证过期（401）」「网络断了」在它上面完全重合。替调用方猜一个，
+会把人送去修一个本来就对的地方。
 
 ## Properties
 
@@ -16,9 +19,9 @@ Same precedent as [HttpEtagUnreadableReport](HttpEtagUnreadableReport.md): all f
 attempt: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L338)
+Defined in: [rx-adapter-http/src/http.interface.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L338)
 
-Number of failures since the last successful connection; always `0` for `unsupported-runtime`
+自上次连接成功以来的失败次数；`unsupported-runtime` 恒为 `0`
 
 ---
 
@@ -28,9 +31,9 @@ Number of failures since the last successful connection; always `0` for `unsuppo
 data?: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L350)
+Defined in: [rx-adapter-http/src/http.interface.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L350)
 
-The raw `data` text for `malformed-message`; `undefined` otherwise
+`malformed-message` 时的原始 `data` 文本；其余情形为 `undefined`
 
 ---
 
@@ -40,9 +43,9 @@ The raw `data` text for `malformed-message`; `undefined` otherwise
 message: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:352](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L352)
+Defined in: [rx-adapter-http/src/http.interface.ts:352](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L352)
 
-A ready-made explanation message
+现成的说明文案
 
 ---
 
@@ -52,13 +55,14 @@ A ready-made explanation message
 readyState?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L346)
+Defined in: [rx-adapter-http/src/http.interface.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L346)
 
-Passed through as-is from `EventSource.readyState` at failure time, **no verdict drawn**.
+失败时 `EventSource.readyState` 原样透出，**不作判定**。
 
 #### Remarks
 
-`0` (CONNECTING) means the browser is reconnecting on its own and this package stays out of it; `2` (CLOSED) means the browser gave up and this package's backoff takes over the reconnection. When the constructor throws outright there is no instance to read, hence `undefined`.
+`0`（CONNECTING）表示浏览器自己正在重连，本包不插手；`2`（CLOSED）表示浏览器已放弃，
+重连由本包的退避接管。构造器直接抛错时没有实例可读，因此为 `undefined`。
 
 ---
 
@@ -68,13 +72,14 @@ Passed through as-is from `EventSource.readyState` at failure time, **no verdict
 reason: 'unsupported-runtime' | 'connection-error' | 'malformed-message';
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L336)
+Defined in: [rx-adapter-http/src/http.interface.ts:336](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L336)
 
-Which kind of fact was observed.
+观测到的是哪一类事实。
 
-- `unsupported-runtime`: the current runtime has no `EventSource` (e.g. Node). **Will not reconnect** — no number of retries can conjure a global constructor.
-- `connection-error`: the connection failed to establish or dropped mid-way.
-- `malformed-message`: the connection is fine, but this one message yields no parseable entity name.
+- `unsupported-runtime`：当前运行时没有 `EventSource`（如 Node）。**不会重连**——
+  重试再多次也变不出一个全局构造器。
+- `connection-error`：连接建立失败或中途断开。
+- `malformed-message`：连接是好的，但这一条消息解析不出实体名。
 
 ---
 
@@ -84,9 +89,9 @@ Which kind of fact was observed.
 retryInMs?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L348)
+Defined in: [rx-adapter-http/src/http.interface.ts:348](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L348)
 
-The next reconnect delay this package has scheduled (milliseconds); `undefined` when this package won't reconnect this time
+本包安排的下次重连延迟（毫秒）；本包这次不重连时为 `undefined`
 
 ---
 
@@ -96,6 +101,6 @@ The next reconnect delay this package has scheduled (milliseconds); `undefined` 
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L327)
+Defined in: [rx-adapter-http/src/http.interface.ts:327](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L327)
 
-Absolute URL of the notification endpoint
+通知端点的绝对 URL

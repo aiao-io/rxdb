@@ -1,8 +1,8 @@
 # P2PPeerDiscovery
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L38)
+Defined in: [rx-plugin-p2p/src/discovery.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L38)
 
-The discovery seam callable from mDNS/TCP runtimes; browser implementations use signaling instead.
+mDNS/TCP 运行时可调用的发现接缝；浏览器实现改用 signaling。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The discovery seam callable from mDNS/TCP runtimes; browser implementations use 
 readonly close?: () => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L44)
+Defined in: [rx-plugin-p2p/src/discovery.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L44)
 
-Releases discovery resources.
+释放发现资源。
 
 #### Returns
 
@@ -28,16 +28,16 @@ Releases discovery resources.
 readonly connect: (record, signal?) => Promise<unknown>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L42)
+Defined in: [rx-plugin-p2p/src/discovery.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L42)
 
-Connects to (probes) a holder; rejects when the record is revoked or the peer is unreachable.
+连接（探测）一个持有者；声明已撤回或对方不可达时拒绝。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `record`  | [`P2PManifestRecord`](P2PManifestRecord.md) |
-| `signal?` | `AbortSignal`                               |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
+| `signal?` | `AbortSignal`                                                             |
 
 #### Returns
 
@@ -51,9 +51,9 @@ Connects to (probes) a holder; rejects when the record is revoked or the peer is
 readonly discover: (contentHash, signal?) => AsyncIterable<P2PManifestRecord>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L40)
+Defined in: [rx-plugin-p2p/src/discovery.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L40)
 
-Lists the peers declaring that they hold a content; a record does not mean the peer is online right now.
+列出声明持有某内容的 peer；声明不代表对方此刻在线。
 
 #### Parameters
 
@@ -64,4 +64,4 @@ Lists the peers declaring that they hold a content; a record does not mean the p
 
 #### Returns
 
-`AsyncIterable`&lt;[`P2PManifestRecord`](P2PManifestRecord.md)&gt;
+`AsyncIterable`&lt;[`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)&gt;

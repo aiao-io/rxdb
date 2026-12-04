@@ -1,19 +1,19 @@
 # ReplayerComponent
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L50)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L50)
 
-The session replay component: mounts core's `mountReplayer` on a `div` inside the component, routes input changes through `update()`, and calls `destroy()` on destruction.
+会话回放组件：在组件内的一个 `div` 上挂核心的 `mountReplayer`，输入变化走 `update()`，销毁时 `destroy()`。
 
 ## Remarks
 
-Same set of inputs / outputs / commands as the React / Vue `Replayer` (contracts/replayer-component.md §3), guaranteed by the parity cases.
-Mounts only after the browser renders (`afterNextRender`) and does not touch the DOM under SSR; `rrweb` is lazily `import()`ed inside the core view and does not enter the bundle before mounting.
+与 React / Vue 的 `Replayer` 同一组输入 / 输出 / 命令（contracts/replayer-component.md §3），由 parity 用例保证。
+只在浏览器渲染后挂载（`afterNextRender`），SSR 下不碰 DOM；`rrweb` 在核心视图里按需 `import()`，挂载之前不进包。
 
 ## Example
 
 ```html
 <ao-replayer (aoCommitRestore)="onRestore($event)" [replay]="rxdb.replay" [sessionId]="sessionId" #replayer />
-<button (click)="replayer.play()">Play</button>
+<button (click)="replayer.play()">播放</button>
 ```
 
 ## Constructors
@@ -24,7 +24,7 @@ Mounts only after the browser renders (`afterNextRender`) and does not touch the
 new ReplayerComponent(): ReplayerComponent;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L75)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L75)
 
 #### Returns
 
@@ -38,9 +38,9 @@ Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:75](https://gi
 readonly aoCommitRestore: OutputEmitterRef<ReplayerCommitRestoreEvent>;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L73)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L73)
 
-The restore result after clicking a commit marker (success, one of the four rejections, or a thrown error).
+点 commit 标记后的恢复结果（成功、四种拒绝或抛错）。
 
 ---
 
@@ -50,9 +50,9 @@ The restore result after clicking a commit marker (success, one of the four reje
 readonly aoTimeChange: OutputEmitterRef<number>;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L71)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L71)
 
-Fired when playback / seeking changes the replay time (ms).
+播放 / 跳转导致回放时刻变化（ms）。
 
 ---
 
@@ -62,9 +62,9 @@ Fired when playback / seeking changes the replay time (ms).
 readonly initialTime: InputSignal<number | undefined>;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L68)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L68)
 
-The moment to land on after loading completes (ms relative to the session start, default 0); changing it afterwards is equivalent to `seek()`.
+加载完成后落到的时刻（相对会话起点的 ms，默认 0）；之后再改等价于 `seek()`。
 
 ---
 
@@ -74,9 +74,9 @@ The moment to land on after loading completes (ms relative to the session start,
 readonly replay: InputSignal<ReplayManager>;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L64)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L64)
 
-The recording facade (`rxdb.replay`). Switching instances reloads.
+录制门面（`rxdb.replay`）。换实例会重新加载。
 
 ---
 
@@ -86,9 +86,9 @@ The recording facade (`rxdb.replay`). Switching instances reloads.
 readonly sessionId: InputSignal<string>;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L66)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L66)
 
-The session to replay. Switching sessions reloads without rebuilding the component.
+要回放的会话。换会话会重新加载，不重建组件。
 
 ## Methods
 
@@ -98,9 +98,9 @@ The session to replay. Switching sessions reloads without rebuilding the compone
 pause(): void;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L112)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L112)
 
-Pauses; calls before loading completes are no-ops.
+暂停；加载完成前调用是空操作。
 
 #### Returns
 
@@ -114,9 +114,9 @@ Pauses; calls before loading completes are no-ops.
 play(): void;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L107)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L107)
 
-Plays; calls before loading completes are no-ops.
+播放；加载完成前调用是空操作。
 
 #### Returns
 
@@ -130,9 +130,9 @@ Plays; calls before loading completes are no-ops.
 seek(timeMs): void;
 ```
 
-Defined in: [rxdb-plugin-replay-angular/src/replayer.component.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-angular/src/replayer.component.ts#L117)
+Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-angular/src/replayer.component.ts#L117)
 
-Jumps to `timeMs` relative to the session start; calls before loading completes record the target time.
+跳到相对会话起点的 `timeMs`；加载完成前调用会记下目标时刻。
 
 #### Parameters
 

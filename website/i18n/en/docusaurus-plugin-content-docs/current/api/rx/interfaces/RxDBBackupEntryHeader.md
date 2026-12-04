@@ -1,8 +1,8 @@
 # RxDBBackupEntryHeader
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L32)
+Defined in: [rx/src/backup/backup-archive.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L32)
 
-The header of one entry in the archive.
+归档内一个条目的头。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The header of one entry in the archive.
 readonly kind: "file" | "directory";
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L35)
+Defined in: [rx/src/backup/backup-archive.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L35)
 
 ---
 
@@ -22,10 +22,9 @@ Defined in: [packages/rx/src/backup/backup-archive.ts:35](https://github.com/aia
 readonly path: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L34)
+Defined in: [rx/src/backup/backup-archive.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L34)
 
-A POSIX path relative to the engine data directory; does not start with `/` and contains no empty segments,
-`.` , `..`, backslashes, or NUL.
+相对引擎数据目录的 POSIX 路径；不以 `/` 开头，不含空段、`.`、`..`、反斜杠或 NUL。
 
 ---
 
@@ -35,6 +34,6 @@ A POSIX path relative to the engine data directory; does not start with `/` and 
 readonly size: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L37)
+Defined in: [rx/src/backup/backup-archive.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L37)
 
-File byte count; always 0 for directories.
+文件字节数；目录恒为 0。

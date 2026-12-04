@@ -4,12 +4,12 @@
 function getDocumentRootStyle(): Pick<CSSStyleDeclaration, 'getPropertyValue'> | undefined;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-theme.ts#L50)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L50)
 
-Gets the computed style of the document root element
+获取文档根元素的计算样式
 
 ## Returns
 
 `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; \| `undefined`
 
-The document root element's computed style; returns undefined in non-browser environments (no document)
+文档根元素计算样式；非浏览器环境（无 document）时返回 undefined

@@ -1,8 +1,8 @@
 # SqliteBlankDatabase
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L86)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L86)
 
-The result of [SqliteClientLike.describeBlankDatabase](SqliteClientLike.md#describeblankdatabase).
+[SqliteClientLike.describeBlankDatabase](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#describeblankdatabase) 的结果。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The result of [SqliteClientLike.describeBlankDatabase](SqliteClientLike.md#descr
 readonly description: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L92)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L92)
 
-Description of all rows; the empty string when there are no objects. Identical structure and identical row descriptions mean identical content.
+全部行的描述；没有对象时为空串。结构与行的描述都相同即内容相同。
 
 ---
 
@@ -24,9 +24,9 @@ Description of all rows; the empty string when there are no objects. Identical s
 readonly objects: readonly string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L88)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L88)
 
-`type:name` of user objects (excluding internal objects starting with `sqlite_`), in lexicographic order.
+用户对象的 `type:name`（不含 `sqlite_` 开头的内部对象），按字典序。
 
 ---
 
@@ -36,6 +36,6 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:88](https:
 readonly shape: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L90)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L90)
 
-Description of the structure and each table's row count; the empty string when there are no objects. Restore compares this first and only reads the target's rows when it matches.
+结构与每张表行数的描述；没有对象时为空串。恢复先比它，相同才去读目标的行。

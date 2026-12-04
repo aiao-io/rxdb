@@ -1,26 +1,26 @@
 # Abstract Interface: RxDBAdapterSqliteBase
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:24
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L24)
 
-Backend-agnostic SQLite adapter base class.
+与后端无关的 SQLite adapter 基类。
 
-Subclasses implement `createClient()` and `adapterName`.
+子类负责实现 `createClient()` 与 `adapterName`。
 
 ## Extends
 
-- [`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md)
+- [`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md)
 
 ## Extended by
 
-- [`RxDBAdapterSqlite`](../classes/RxDBAdapterSqlite.md)
-- [`RxDBAdapterSqliteai`](../../rx-adapter-sqliteai/classes/RxDBAdapterSqliteai.md)
-- [`RxDBAdapterElectron`](../../rx-adapter-electron/classes/RxDBAdapterElectron.md)
-- [`RxDBAdapterTauri`](../../rx-adapter-tauri/classes/RxDBAdapterTauri.md)
-- [`RxDBAdapterWaSqliteMiniProgram`](../../rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md)
+- [`RxDBAdapterSqlite`](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqlite.md)
+- [`RxDBAdapterSqliteai`](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteai.md)
+- [`RxDBAdapterElectron`](/api/rx-adapter-electron/classes/RxDBAdapterElectron.md)
+- [`RxDBAdapterTauri`](/api/rx-adapter-tauri/classes/RxDBAdapterTauri.md)
+- [`RxDBAdapterWaSqliteMiniProgram`](/api/rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md)
 
 ## Implements
 
-- [`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md)
+- [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)
 
 ## Properties
 
@@ -30,14 +30,14 @@ Subclasses implement `createClient()` and `adapterName`.
 protected readonly clientOwner: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:33
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L33)
 
-Holder key of this adapter on the client: passed to the client during `init` in `createClient()`, and carried when registering listeners and when returning ownership on disconnect (US-314 B2.3b).
+本适配器在客户端上的持有者键：`createClient()` 里 `init` 时交给客户端，登记监听、断开时交还都带它（US-314 B2.3b）。
 
 #### Remarks
 
-There is only one client in a SharedWorker, and every tab's adapter connects to it; on disconnect this key is used to return only the caller's own share and remove only its own listeners
-([SqliteClientLike.release](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#release)). Backends that do not share a client can ignore it.
+SharedWorker 里只有一个客户端，每个标签页的适配器都连着它；断开时按这个键只交还自己那一份、只摘自己的监听
+（[SqliteClientLike.release](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#release)）。不共用客户端的后端可以不理它。
 
 ---
 
@@ -47,9 +47,9 @@ There is only one client in a SharedWorker, and every tab's adapter connects to 
 abstract readonly name: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:34
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L34)
 
-Adapter name, same value as the key used when registering with `RxDB.adapter()`; error messages and `getAdapter()` both identify it by this name
+适配器名，与 `RxDB.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
 #### Implementation of
 
@@ -63,11 +63,11 @@ Adapter name, same value as the key used when registering with `RxDB.adapter()`;
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
+Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L351)
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`repository_cache`](../../rx/classes/RxDBAdapterLocalBase.md#repository_cache)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`repository_cache`](/api/rx/classes/RxDBAdapterLocalBase.md#repository_cache)
 
 ---
 
@@ -77,11 +77,11 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
+Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L350)
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`repository_map`](../../rx/classes/RxDBAdapterLocalBase.md#repository_map)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`repository_map`](/api/rx/classes/RxDBAdapterLocalBase.md#repository_map)
 
 ---
 
@@ -91,11 +91,11 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
 readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
+Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L349)
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`rxdb`](../../rx/classes/RxDBAdapterLocalBase.md#rxdb)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`rxdb`](/api/rx/classes/RxDBAdapterLocalBase.md#rxdb)
 
 ## Accessors
 
@@ -107,11 +107,11 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
 get encryption(): AdapterEncryptionFacade;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:41
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L41)
 
 ##### Returns
 
-[`AdapterEncryptionFacade`](../../rx-adapter-sqlite-core/interfaces/AdapterEncryptionFacade.md)
+[`AdapterEncryptionFacade`](/api/rx-adapter-sqlite-core/interfaces/AdapterEncryptionFacade.md)
 
 ---
 
@@ -123,11 +123,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:41
 get encryptionContext(): EncryptionContext;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:40
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L40)
 
 ##### Returns
 
-[`EncryptionContext`](../../rx-adapter-sqlite-core/interfaces/EncryptionContext.md)
+[`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md)
 
 ---
 
@@ -139,23 +139,23 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:40
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:411
+Defined in: [rx/dist/rx-adapter.d.ts:413](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L413)
 
-The set of business tables this instance is mounted on (US-314 in-database shadow tables)
+本实例挂的那一套业务表（US-314 库内影子表）
 
 ##### Remarks
 
-Lives on the RxDB instance ([RxDB.worktreeTableSet](../../rx/classes/RxDB.md#worktreetableset-1)); this is only a pass-through read: an instance mounts only one table set at a time,
-and if the adapter kept its own copy that would be a second source of truth. SQL that reads or writes business tables resolves physical names through it; entities without replicas such as system tables and QueryCache
-always land in the main table set regardless of which set is mounted.
+存在 RxDB 实例上（[RxDB.worktreeTableSet](/api/rx/classes/RxDB.md#worktreetableset-1)），这里只是转读：一个实例同一时刻只挂一套表，
+适配器再存一份就是第二份真相。读写业务表的 SQL 都按它解析物理名；系统表、QueryCache 这类没有副本的实体
+无论挂哪一套都落主表集。
 
 ##### Returns
 
-[`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)
+[`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`tableSet`](../../rx/classes/RxDBAdapterLocalBase.md#tableset)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`tableSet`](/api/rx/classes/RxDBAdapterLocalBase.md#tableset)
 
 ---
 
@@ -169,20 +169,20 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:379
+Defined in: [rx/dist/rx-adapter.d.ts:381](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L381)
 
 **`Internal`**
 
-The capture runtime; always `undefined` on databases without the commit capability enabled.
+捕获运行时；未启用提交能力的库上恒为 `undefined`。
 
 ##### Returns
 
-\| [`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md)
+\| [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md)
 \| `undefined`
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`workingTreeCaptureHook`](../../rx/classes/RxDBAdapterLocalBase.md#workingtreecapturehook)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`workingTreeCaptureHook`](/api/rx/classes/RxDBAdapterLocalBase.md#workingtreecapturehook)
 
 ---
 
@@ -194,27 +194,37 @@ The capture runtime; always `undefined` on databases without the commit capabili
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:402
+Defined in: [rx/dist/rx-adapter.d.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L404)
 
 **`Internal`**
 
-This adapter's current raw-write judgment context (adapter-contract.md §2)
+本适配器当前的 raw 写判定上下文（adapter-contract.md §2）
 
 ##### Remarks
 
-`rawQuery?()` is an **optional method** on this interface (see `IRxDBAdapter` above); the core package cannot wrap it for adapters the way it does for the four capture mount points — the judgment can only be made when each adapter's own `rawQuery` implementation calls `gateRawWrite(sql, ctx, …)`. The `ctx` that call needs is handed out here, so the only thing the six adapters must write correctly is that one line of "pass it to the judgment"; the two genuinely error-prone questions, "how are capability bits computed" and "where does the domain come from", never land on them.
+`rawQuery?()` 是这张接口上的**可选方法**（见上方 `IRxDBAdapter`），核心包没法像四个挂载点
+那样替适配器包住它——判定只能由各适配器自己的 `rawQuery` 实现调用 `gateRawWrite(sql, ctx, …)`。
+那句调用要的 `ctx` 由这里交出来，于是六个适配器需要写对的只有「把它转给判定」这一句，
+「能力位怎么算」「域从哪来」两个真正容易写歪的问题一次都不会落到它们头上。
 
-The capability bit is decided directly by **whether the capture runtime is installed**, with no separate boolean stored: the runtime is only installed when the capability bit is true (`RxDB.connect()` reads true, or `workingTree.enable()` has just flipped it). Storing another copy would be a second source of truth, and the consequence of the two drifting is one-directional — the gate thinks it is off and every raw write is allowed through. The context object itself is created in `setWorkingTreeCaptureHook()` in the **same assignment** as the runtime, not rebuilt on every access: the getter is called on every raw statement and holds no per-call state. The two fields only change together in that one place, so "a new runtime installed while a closure bound to the old runtime is handed out" is not a reachable state.
+能力位直接由**捕获运行时装没装上**决定，不另存一个布尔：运行时只在能力位为真时被装上
+（`RxDB.connect()` 读到真、或 `workingTree.enable()` 刚翻开）。再存一份就是第二份真相，
+而两份不同步的后果是单向的——门禁以为没开，raw 写全部放行。上下文对象本身在
+`setWorkingTreeCaptureHook()` 里与运行时**同一句赋值**建好，不是每次取值新建：取值器在每条
+raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那一处一起变，「装了新运行时却
+交出绑着旧运行时的闭包」因此不是一种可达状态。
 
-What is handed out is the **judgment entry point itself**, not the things the judgment inspects (domains, column sets, trusted intents). The core therefore never has to restate what capture recognizes, and there is no dual-manifest problem of "one domain copied out while derived index columns registered later by a plugin only land in one of the copies" — the judgment always runs on the single copy held by the runtime.
+交出去的是**判定入口本身**，不是判定要看的那些东西（域、列集、受信意图）。核心因此不必
+复述捕获认什么，也就不存在「拷了一份域出来、插件后续登记的派生索引列只落进其中一份」这类
+双份清单——判定自始至终在运行时手上那一份上跑。
 
 ##### Returns
 
-[`RawWriteContext`](../../rx/type-aliases/RawWriteContext.md)
+[`RawWriteContext`](/api/rx/type-aliases/RawWriteContext.md)
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`workingTreeRawWriteContext`](../../rx/classes/RxDBAdapterLocalBase.md#workingtreerawwritecontext)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`workingTreeRawWriteContext`](/api/rx/classes/RxDBAdapterLocalBase.md#workingtreerawwritecontext)
 
 ## Methods
 
@@ -224,15 +234,15 @@ What is handed out is the **judgment entry point itself**, not the things the ju
 addChangeErrorListener(listener): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:96
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L96)
 
-Subscribes to change-handling failures.
+订阅变更处理失败。
 
 #### Parameters
 
-| Parameter  | Type                                                                                                  | Description                                                                                                                                 |
-| ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listener` | [`SqliteChangeErrorListener`](../../rx-adapter-sqlite-core/type-aliases/SqliteChangeErrorListener.md) | Callback that receives [SqliteChangeErrorEvent](../../rx-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md); exceptions are isolated |
+| Parameter  | Type                                                                                                 | Description                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `listener` | [`SqliteChangeErrorListener`](/api/rx-adapter-sqlite-core/type-aliases/SqliteChangeErrorListener.md) | 收到 [SqliteChangeErrorEvent](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) 的回调，异常会被隔离 |
 
 #### Returns
 
@@ -240,7 +250,7 @@ Subscribes to change-handling failures.
 
 #### Remarks
 
-Once a listener is registered, the default `console.error` fallback is taken over by the listener (SQLC-012).
+只要注册了监听器，默认的 `console.error` 降级就交给监听器接管（SQLC-012）。
 
 ---
 
@@ -250,15 +260,15 @@ Once a listener is registered, the default `console.error` fallback is taken ove
 adoptWorktreeEncryption(source): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:83
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L83)
 
-Adopts the main database adapter's keyring (read-only checkout, US-313).
+沿用主库适配器的密钥环（只读检出位，US-313）。
 
 #### Parameters
 
-| Parameter | Type                                                            | Description                               |
-| --------- | --------------------------------------------------------------- | ----------------------------------------- |
-| `source`  | [`LocalRxDBAdapter`](../../rx/type-aliases/LocalRxDBAdapter.md) | The main database's SQLite-family adapter |
+| Parameter | Type                                                           | Description            |
+| --------- | -------------------------------------------------------------- | ---------------------- |
+| `source`  | [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md) | 主库的 SQLite 系适配器 |
 
 #### Returns
 
@@ -266,11 +276,11 @@ Adopts the main database adapter's keyring (read-only checkout, US-313).
 
 #### Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when `source` is not a SQLite-family adapter
+[RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) `source` 不是 SQLite 系适配器
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`adoptWorktreeEncryption`](../../rx/classes/RxDBAdapterLocalBase.md#adoptworktreeencryption)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`adoptWorktreeEncryption`](/api/rx/classes/RxDBAdapterLocalBase.md#adoptworktreeencryption)
 
 ---
 
@@ -280,9 +290,9 @@ Adopts the main database adapter's keyring (read-only checkout, US-313).
 protected assertDisconnectedForDrop(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:331
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L331)
 
-Precondition guard of `dropStorage()`: refuses while still connected (read-only checkout reclaims the snapshot database, US-313).
+`dropStorage()` 的前置守卫：还连着就拒绝（只读检出位回收快照库，US-313）。
 
 #### Returns
 
@@ -290,12 +300,12 @@ Precondition guard of `dropStorage()`: refuses while still connected (read-only 
 
 #### Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when the adapter is still connected
+[RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) 适配器还连着
 
 #### Remarks
 
-`dropStorage()` lives on each concrete adapter rather than here: only they know where the database lives (IndexedDB database name, OPFS file name, files on the host),
-and a base-class implementation would be inherited as-is by subclasses such as Tauri and mini programs that do not know how to delete.
+`dropStorage()` 落在各个具体适配器上而不是这里：库落在哪（IndexedDB 库名、OPFS 文件名、宿主上的文件）
+只有它们知道，基类实现一份会被 Tauri、小程序这些不知道怎么删的子类原样继承。
 
 ---
 
@@ -305,29 +315,31 @@ and a base-class implementation would be inherited as-is by subclasses such as T
 backup(sink, options?): Promise<RxDBBackupResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:164
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L164)
 
-Writes the entire database out as a restorable archive.
+把整个数据库写成一份可恢复的归档。
 
 #### Parameters
 
-| Parameter  | Type                                                            | Description                                          |
-| ---------- | --------------------------------------------------------------- | ---------------------------------------------------- |
-| `sink`     | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;   | Output stream; closed on success, aborted on failure |
-| `options?` | [`RxDBBackupOptions`](../../rx/interfaces/RxDBBackupOptions.md) | Cancellation signal and queueing deadline            |
+| Parameter  | Type                                                           | Description                            |
+| ---------- | -------------------------------------------------------------- | -------------------------------------- |
+| `sink`     | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;  | 输出流；成功时被 close，失败时被 abort |
+| `options?` | [`RxDBBackupOptions`](/api/rx/interfaces/RxDBBackupOptions.md) | 取消信号与排队时限                     |
 
 #### Returns
 
-`Promise`&lt;[`RxDBBackupResult`](../../rx/interfaces/RxDBBackupResult.md)&gt;
+`Promise`&lt;[`RxDBBackupResult`](/api/rx/interfaces/RxDBBackupResult.md)&gt;
 
-End marker (entry count, byte count, SHA-256) and the manifest; the output stream has already been closed
+结束标记（条目数、字节数、SHA-256）与 manifest；输出流 close 已完成
 
 #### Remarks
 
-The archive is a logical dump: all schema statements and row literals, taken in the adapter's serial queue within one read transaction, so it is consistent with a single transaction commit boundary, and all data committed in the WAL is included. **The entire write-out holds the database**: while the output stream applies backpressure, all reads and writes during that time queue up. Calling it inside this adapter's transaction callback waits on itself, reporting `lock_timeout` after `lockTimeoutMs`.
+归档是逻辑转储：全部结构语句与行字面量，在 adapter 的串行队列里、同一个读事务中取得，所以与某一次
+事务提交边界一致，WAL 里已提交的数据都在其中。**整个写出过程都占着数据库**：输出流有背压时，
+这段时间内的读写都会排队。在本 adapter 的事务回调里调用会等待自己，直到 `lockTimeoutMs` 后报 `lock_timeout`。
 
-The archive contains business tables, system tables, the change history and the keyring's ciphertext; encrypted columns stay ciphertext and no unlocking is required;
-external files are not included (`scope.externalFiles === 'excluded'`). See each adapter's README for supported storage.
+归档包含业务表、系统表、变更历史与 keyring 的密文，加密列保持密文，不需要解锁；
+外置文件不在其中（`scope.externalFiles === 'excluded'`）。支持的存储见各 adapter 的 README。
 
 #### Throws
 
@@ -336,7 +348,7 @@ RxDBBackupError `unsupported_combination` / `lock_timeout` / `aborted` / `io_err
 #### Example
 
 ```typescript
-const handle = await showSaveFilePicker({ suggestedName: 'notes.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'notes.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 console.log(result.sha256);
 ```
@@ -349,20 +361,20 @@ console.log(result.sha256);
 protected backupStorage(): SqliteBackupStorage;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:341
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:341](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L341)
 
-The backup storage backend for the current configuration, deciding whether [backup](#backup) / [restore](#restore) are available and which path restore takes.
+当前配置对应的备份存储后端，决定 [backup](#backup) / [restore](#restore) 能否使用以及恢复走哪条路径。
 
 #### Returns
 
-[`SqliteBackupStorage`](../../rx-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md)
+[`SqliteBackupStorage`](/api/rx-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md)
 
-The storage backend
+存储后端
 
 #### Remarks
 
-The base class does not support it by default; delivered adapters override it with their own storage options. The persistent backend's `storageKey` is generated by
-[persistentBackupStorage](#persistentbackupstorage), guaranteeing the same database uses the same lock on both the connect and restore sides.
+基类默认不支持；已交付的 adapter 按自己的存储选项覆盖。持久化后端的 `storageKey` 用
+[persistentBackupStorage](#persistentbackupstorage) 生成，保证同一份库在连接与恢复两侧用同一把锁。
 
 ---
 
@@ -372,24 +384,24 @@ The base class does not support it by default; delivered adapters override it wi
 bootstrapTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:304
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:304](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L304)
 
 **`Internal`**
 
-Bootstrap-phase transaction: same as [transaction](#transaction), but **skips the readiness gate**.
+引导期事务：与 [transaction](#transaction) 相同，但**跳过就绪门**。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                              |
-| --------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](../../rx-adapter-sqlite-core/type-aliases/TransactionFun.md) |
+| Type Parameter                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rx-adapter-sqlite-core/type-aliases/TransactionFun.md) |
 
 #### Parameters
 
-| Parameter         | Type      | Description                                                         |
-| ----------------- | --------- | ------------------------------------------------------------------- |
-| `transactionFun`  | `T`       | Transaction work; the parameter is the current transaction executor |
-| `transactionLog?` | `boolean` | Whether to write the transaction log                                |
+| Parameter         | Type      | Description                       |
+| ----------------- | --------- | --------------------------------- |
+| `transactionFun`  | `T`       | 事务工作，参数是当前事务 executor |
+| `transactionLog?` | `boolean` | 是否写事务日志                    |
 
 #### Returns
 
@@ -397,15 +409,15 @@ Bootstrap-phase transaction: same as [transaction](#transaction), but **skips th
 
 #### Remarks
 
-Only for the bootstrap chain of `RxDB.connect()` (watermark, table creation, migration) and this class's internal bootstrap steps —
-those already run inside `RxDB.connect()`'s promise, so waiting on the readiness gate would be waiting on themselves.
+仅限 `RxDB.connect()` 的引导链路（水位线、建表、迁移）与本类内部的引导步骤调用 ——
+它们本身就跑在 `RxDB.connect()` 的 promise 里，等就绪门就是等自己。
 
-Tables may not exist yet at this point; the bootstrap chain guarantees the order itself. Do **not** call it inside a transaction body: the facade does not rewrite this method,
-so the call lands on the real adapter and enqueues again — re-enqueueing while holding the slot hangs forever.
+表在这一刻可能尚未建出，顺序由引导链路自己保证。事务体内**不要**调它：门面不改写此方法，
+会落到真实适配器上再入队，持槽时二次入队即永久挂起。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`bootstrapTransaction`](../../rx/classes/RxDBAdapterLocalBase.md#bootstraptransaction)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`bootstrapTransaction`](/api/rx/classes/RxDBAdapterLocalBase.md#bootstraptransaction)
 
 ---
 
@@ -415,7 +427,7 @@ so the call lands on the real adapter and enqueues again — re-enqueueing while
 cacheRowIdEntity(rowId, entity): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:258
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L258)
 
 #### Parameters
 
@@ -436,24 +448,24 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:258
 canDropStorage?(): boolean;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:691
+Defined in: [rx/dist/rx-adapter.d.ts:693](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L693)
 
-Based on the current configuration, whether [dropStorage](../../rx/classes/RxDBAdapterLocalBase.md#dropstorage) can delete this database (asked once before the read-only checkout creates its snapshot database, US-313).
+按当前配置，[dropStorage](/api/rx/classes/RxDBAdapterLocalBase.md#dropstorage) 删不删得掉这个库（只读检出位建快照库之前问一次，US-313）。
 
 #### Returns
 
 `boolean`
 
-When `false`, `dropStorage()` is guaranteed to refuse
+`false` 时 `dropStorage()` 必然拒绝
 
 #### Remarks
 
-Only looks at the configuration and never touches storage. Before the snapshot is created there is no other way to know: trying a delete first would delete a database that has not yet been identified —
-and if the snapshot factory is misconfigured to point at the main database's storage, that is the main database. And a snapshot database that can be created but not deleted throws on close, and every subsequent reclamation reports an error.
+只看配置、不碰存储。建快照之前没有别的办法知道：先删一次来试，删的是还没验明身份的库，
+快照工厂配错、指到主库存储时那就是主库。而建得出却删不掉的快照库，关闭时抛错，之后每次回收都报错。
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`canDropStorage`](../../rx/classes/RxDBAdapterLocalBase.md#candropstorage)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`canDropStorage`](/api/rx/classes/RxDBAdapterLocalBase.md#candropstorage)
 
 ---
 
@@ -463,15 +475,15 @@ and if the snapshot factory is misconfigured to point at the main database's sto
 checkEntityConstraints(EntityTypes): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:138
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L138)
 
-Read-only drift check: compares the storage constraints declared by metadata against the actual objects in `sqlite_master` (US-030 AC#10).
+只读漂移检查：元数据声明的存储约束与 `sqlite_master` 里的实际对象比对（US-030 AC#10）。
 
 #### Parameters
 
-| Parameter     | Type                                                  |
-| ------------- | ----------------------------------------------------- |
-| `EntityTypes` | [`EntityType`](../../rx/type-aliases/EntityType.md)[] |
+| Parameter     | Type                                                 |
+| ------------- | ---------------------------------------------------- |
+| `EntityTypes` | [`EntityType`](/api/rx/type-aliases/EntityType.md)[] |
 
 #### Returns
 
@@ -479,13 +491,13 @@ Read-only drift check: compares the storage constraints declared by metadata aga
 
 #### Remarks
 
-Called by the core inside `RxDB.connect()` at the same point as `reconcileEntityIndexes` (after user migrations and
-creating missing tables). Compares `ck_` CHECK constraints, `uq_` conditional unique indexes and `ex_` range-exclusion triggers;
-throws RxDBConstraintDriftError on mismatch.
+由核心在 `RxDB.connect()` 里、`reconcileEntityIndexes` 同一时机调用（用户迁移与
+缺表补建之后）。比对 `ck_` CHECK、`uq_` 条件唯一索引、`ex_` 区间排他触发器；
+不一致抛 RxDBConstraintDriftError。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`checkEntityConstraints`](../../rx/classes/RxDBAdapterLocalBase.md#checkentityconstraints)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`checkEntityConstraints`](/api/rx/classes/RxDBAdapterLocalBase.md#checkentityconstraints)
 
 ---
 
@@ -495,7 +507,7 @@ throws RxDBConstraintDriftError on mismatch.
 cleanAllCache(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:262
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:262](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L262)
 
 #### Returns
 
@@ -509,20 +521,20 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:262
 cleanupIncompleteRestore(): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:203
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L203)
 
-Cleans up an unfinished restore (the page closed mid-restore, or the cleanup itself failed after a failed restore).
+清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when leftover state was actually cleaned up
+确实清理了残留时为 `true`
 
 #### Remarks
 
-Must be called before connecting. Failing to acquire the exclusive lock means the target is being connected or restored, and reports `target_busy`;
-with no incomplete marker present it does nothing. In-memory storage has no leftover state to speak of and always returns `false`.
+必须在连接之前调用。拿不到独占锁说明目标正被连接或正在恢复，报 `target_busy`；
+没有未完成标记时什么都不做。内存存储没有残留可言，恒为 `false`。
 
 #### Throws
 
@@ -536,11 +548,11 @@ RxDBBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
 completeBootstrap(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:129
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L129)
 
 **`Internal`**
 
-Closes the **bootstrap window**: called once after `RxDB.connect()` finishes creating tables.
+关闭**引导窗**：`RxDB.connect()` 完成建表后调用一次。
 
 #### Returns
 
@@ -548,14 +560,14 @@ Closes the **bootstrap window**: called once after `RxDB.connect()` finishes cre
 
 #### Remarks
 
-Adapters with their own readiness gate (SQLite family / PGlite) let `query()` / `rawQuery()` /
-`createTables()` skip the readiness gate during the bootstrap window — the gate is waiting precisely for the not-yet-settled `RxDB.connect()`.
-This method flips the state to `ready`, after which every entry point goes through the normal readiness wait.
-Adapters without a readiness gate keep the default no-op implementation.
+自带就绪门的适配器（SQLite family / PGlite）在引导窗内让 `query()` / `rawQuery()` /
+`createTables()` 跳过就绪门 —— 那道门等的正是尚未 settle 的 `RxDB.connect()`。
+本方法把状态翻到 `ready`，此后所有入口一律走正常的就绪等待。
+没有就绪门的 adapter 保持默认的 no-op 实现。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`completeBootstrap`](../../rx/classes/RxDBAdapterLocalBase.md#completebootstrap)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`completeBootstrap`](/api/rx/classes/RxDBAdapterLocalBase.md#completebootstrap)
 
 ---
 
@@ -565,20 +577,20 @@ Adapters without a readiness gate keep the default no-op implementation.
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:128
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L128)
 
-Establishes the connection and brings the system tables up to the current watermark.
+建立连接并把系统表补到当前水位。
 
 #### Returns
 
-`Promise`&lt;[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md)&gt;
+`Promise`&lt;[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)&gt;
 
-Itself, for chaining
+自身，便于链式使用
 
 #### Remarks
 
-Table creation and system migration both happen here (see `isCurrentRxDBSystemVersion`), so it can be slow,
-and can throw `UnsupportedRxDBSystemVersionError` when the database is newer than this process.
+建表与系统迁移都在这里发生（见 `isCurrentRxDBSystemVersion`），因此它可能很慢，
+也可能因为库比本进程新而抛 `UnsupportedRxDBSystemVersionError`。
 
 #### Implementation of
 
@@ -592,14 +604,14 @@ and can throw `UnsupportedRxDBSystemVersionError` when the database is newer tha
 abstract protected createClient(): Promise<SqliteClientLike>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:39
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L39)
 
-Creates or obtains the SQLite client.
-Concrete adapters implement this method with their own backend logic.
+创建或获取 SQLite 客户端。
+具体 adapter 用各自后端的逻辑实现此方法。
 
 #### Returns
 
-`Promise`&lt;[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
+`Promise`&lt;[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
 
 ---
 
@@ -609,21 +621,21 @@ Concrete adapters implement this method with their own backend logic.
 protected createRestoreTargetClient(): Promise<SqliteClientLike>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:370
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:370](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L370)
 
-Opens the target connection for restore or cleanup.
+打开恢复或清理用的目标连接。
 
 #### Returns
 
-`Promise`&lt;[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
+`Promise`&lt;[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
 
-A new connection to the target database
+目标库的一条新连接
 
 #### Remarks
 
-Defaults to [createClient](#createclient): browser backends only open their database in a same-origin context, and the exclusive Web Lock acquired before restore
-already blocks every other connection. Backends whose database file can also be opened by another process (desktop hosts) override it, making this connection
-exclusively own the underlying storage until it disconnects, so that no one else can connect from the empty-state check until restore finishes.
+默认就是 [createClient](#createclient)：浏览器后端的库只会在同源上下文里被打开，恢复前拿到的独占 Web Lock
+已经挡住了其余所有连接。库文件还可能被别的进程打开的后端（桌面 host）覆盖它，在返回前让这条连接
+独占底层存储并一直持有到断开，保证从空状态检查到恢复结束都没有别人连得上。
 
 ---
 
@@ -633,13 +645,13 @@ exclusively own the underlying storage until it disconnects, so that no one else
 createTables<T>(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:208
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L208)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -654,7 +666,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:208
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`createTables`](../../rx/classes/RxDBAdapterLocalBase.md#createtables)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`createTables`](/api/rx/classes/RxDBAdapterLocalBase.md#createtables)
 
 ---
 
@@ -664,34 +676,34 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:208
 createUncachedRepository<T>(EntityType, host): IRepository<T>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:127
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L127)
 
 **`Internal`**
 
-Creates a new repository bound to `host` **without writing** `repository_cache`.
+新建一个绑定到 `host` 的仓库，**不写入** `repository_cache`。
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter    | Type                    | Description                                                                           |
-| ------------ | ----------------------- | ------------------------------------------------------------------------------------- |
-| `EntityType` | `T`                     | Entity type                                                                           |
-| `host`       | `RxDBAdapterSqliteBase` | The adapter the repository binds to (in transaction scenarios, the executor's facade) |
+| Parameter    | Type                    | Description                                          |
+| ------------ | ----------------------- | ---------------------------------------------------- |
+| `EntityType` | `T`                     | 实体类型                                             |
+| `host`       | `RxDBAdapterSqliteBase` | 仓库要绑定到的适配器（事务场景下是 executor 的门面） |
 
 #### Returns
 
-[`IRepository`](../../rx/interfaces/IRepository.md)&lt;`T`&gt;
+[`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;
 
 #### Remarks
 
-For [SqliteTransactionExecutor.getRepository](../../rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md#getrepository). The cache must be bypassed because: cached repositories
-live as long as the adapter; if a transaction-scoped repository were written into it, after the transaction ends it would still sit in the cache pointing at
-a committed/rolled-back transaction context, and subsequent **external** writes would hit that.
+供 [SqliteTransactionExecutor.getRepository](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md#getrepository) 使用。之所以必须绕开缓存：缓存里的仓库
+生命周期与适配器一样长，若把事务作用域的仓库写进去，事务结束后它仍留在缓存里指向一个
+已提交/已回滚的事务上下文，之后的**外部**写会打到那上面。
 
 ---
 
@@ -705,17 +717,17 @@ createWorktreeTableSet(
 ): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:220
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L220)
 
-Creates and seeds a writable checkout's table set inside the caller's transaction (US-314 B1.5); see `worktree/worktree-table-set.ts`.
+在调用方的事务里建一套可写检出位的表并播种（US-314 B1.5），做法见 `worktree/worktree-table-set.ts`。
 
 #### Parameters
 
-| Parameter  | Type                                                                  | Description                                                                                |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)   | The executor of a transaction on this adapter                                              |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)            | The table set to create; members are decided by the caller (entities in versioned domains) |
-| `seed`     | [`WorktreeTableSetSeed`](../../rx/interfaces/WorktreeTableSetSeed.md) | The held branch and the deltas to layer on top                                             |
+| Parameter  | Type                                                                 | Description                                    |
+| ---------- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)   | 本适配器上一个事务的执行器                     |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)            | 要建的表集；成员由调用方定（版本化域里的实体） |
+| `seed`     | [`WorktreeTableSetSeed`](/api/rx/interfaces/WorktreeTableSetSeed.md) | 持有分支与要叠上的增量                         |
 
 #### Returns
 
@@ -723,15 +735,15 @@ Creates and seeds a writable checkout's table set inside the caller's transactio
 
 #### Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when given the main table set, when a member does not keep a change log, when a delta falls outside the table set, or when the main table is missing columns
+[RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) 给的是主表集、成员里有不记变更日志的实体、增量落在表集之外，或主表缺列时
 
 #### Remarks
 
-Does not write the hold key: the checkout-opening flow writes it itself in the same transaction. The main table set is created with the database ([RxDBAdapterSqliteBase.createTables](#createtables)), not through here.
+不写持有键：打开检出位的流程在同一笔事务里自己写。主表集随建库建表（[RxDBAdapterSqliteBase.createTables](#createtables)），不经这里。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`createWorktreeTableSet`](../../rx/classes/RxDBAdapterLocalBase.md#createworktreetableset)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`createWorktreeTableSet`](/api/rx/classes/RxDBAdapterLocalBase.md#createworktreetableset)
 
 ---
 
@@ -741,18 +753,18 @@ Does not write the hold key: the checkout-opening flow writes it itself in the s
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:321
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:321](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L321)
 
-Batch-deletes by an ID list (QueryCache only)
+按 ID 列表批量删除（QueryCache 专用）
 
-Used to clean up data in the local cache that has been deleted remotely.
+用于清理本地缓存中已被远程删除的数据。
 
 #### Parameters
 
-| Parameter    | Type       | Description   |
-| ------------ | ---------- | ------------- |
-| `entityName` | `string`   | Entity name   |
-| `ids`        | `string`[] | IDs to delete |
+| Parameter    | Type       | Description      |
+| ------------ | ---------- | ---------------- |
+| `entityName` | `string`   | 实体名称         |
+| `ids`        | `string`[] | 要删除的 ID 列表 |
 
 #### Returns
 
@@ -768,7 +780,7 @@ adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`deleteByIds`](../../rx/classes/RxDBAdapterLocalBase.md#deletebyids)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`deleteByIds`](/api/rx/classes/RxDBAdapterLocalBase.md#deletebyids)
 
 ---
 
@@ -778,9 +790,9 @@ adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();
 disconnect(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:139
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L139)
 
-Disconnects and releases the underlying handle.
+断开连接并释放底层句柄。
 
 #### Returns
 
@@ -788,8 +800,8 @@ Disconnects and releases the underlying handle.
 
 #### Remarks
 
-Unlike `RxDB.destroy()`, disconnecting is **reversible**: the same adapter instance can `connect()` again afterwards.
-Implementations must be idempotent — calling while disconnected is a no-op, not an error.
+与 `RxDB.destroy()` 不同，断开是**可逆**的：同一个适配器实例之后还能再 `connect()`。
+实现须幂等——未连接时调用是空操作而不是抛错。
 
 #### Implementation of
 
@@ -803,9 +815,9 @@ Implementations must be idempotent — calling while disconnected is a no-op, no
 dropStorage?(): Promise<void>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:681
+Defined in: [rx/dist/rx-adapter.d.ts:683](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L683)
 
-Permanently deletes this adapter's persistent storage for this database (read-only checkout reclaims the snapshot database, US-313).
+永久删除本适配器这个库的持久存储（只读检出位回收快照库，US-313）。
 
 #### Returns
 
@@ -813,16 +825,16 @@ Permanently deletes this adapter's persistent storage for this database (read-on
 
 #### Throws
 
-Throws while this adapter is still connected: disconnect first, then delete
+本适配器还连着时抛错：先断开，再删
 
 #### Remarks
 
-The storage location is derived the same way as when connecting (`rxdb.config.dbName` plus adapter options); nothing happens when the database does not exist.
-In-memory databases have nothing once disconnected, so this is a no-op here too. Deleted data cannot be recovered: the caller must first confirm no other context is still using this database.
+存储位置与连接时同一套推导（`rxdb.config.dbName` 加适配器选项），库不存在时什么都不做。
+内存库断开即无，这里也是空操作。删掉的东西找不回来：调用方要先确认没有别的上下文还在用这个库。
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`dropStorage`](../../rx/classes/RxDBAdapterLocalBase.md#dropstorage)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`dropStorage`](/api/rx/classes/RxDBAdapterLocalBase.md#dropstorage)
 
 ---
 
@@ -832,16 +844,16 @@ In-memory databases have nothing once disconnected, so this is a no-op here too.
 dropWorktreeTableSet(executor, tableSet): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:231
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L231)
 
-Drops a writable checkout's table set inside the caller's transaction (US-314 B1.5): found via the catalog, triggers are detached first and then the tables dropped.
+在调用方的事务里删掉一套可写检出位的表（US-314 B1.5）：按目录找，先摘触发器再删表。
 
 #### Parameters
 
-| Parameter  | Type                                                                | Description                                   |
-| ---------- | ------------------------------------------------------------------- | --------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of a transaction on this adapter |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)          | The table set to drop                         |
+| Parameter  | Type                                                               | Description                |
+| ---------- | ------------------------------------------------------------------ | -------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 本适配器上一个事务的执行器 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)          | 要删的表集                 |
 
 #### Returns
 
@@ -849,15 +861,15 @@ Drops a writable checkout's table set inside the caller's transaction (US-314 B1
 
 #### Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when given the main table set
+[RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) 给的是主表集时
 
 #### Remarks
 
-Hold keys on branch tables are not released here; the checkout-closing flow releases them itself in the same transaction.
+分支表上的持有键不归这里放，关闭检出位的流程在同一笔事务里自己放。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`dropWorktreeTableSet`](../../rx/classes/RxDBAdapterLocalBase.md#dropworktreetableset)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`dropWorktreeTableSet`](/api/rx/classes/RxDBAdapterLocalBase.md#dropworktreetableset)
 
 ---
 
@@ -867,15 +879,15 @@ Hold keys on branch tables are not released here; the checkout-closing flow rele
 emitChangeError(event): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:112
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L112)
 
-Reports a change-handling failure.
+报告一次变更处理失败。
 
 #### Parameters
 
-| Parameter | Type                                                                                          | Description     |
-| --------- | --------------------------------------------------------------------------------------------- | --------------- |
-| `event`   | [`SqliteChangeErrorEvent`](../../rx-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) | Failure details |
+| Parameter | Type                                                                                         | Description |
+| --------- | -------------------------------------------------------------------------------------------- | ----------- |
+| `event`   | [`SqliteChangeErrorEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) | 失败详情    |
 
 #### Returns
 
@@ -883,8 +895,8 @@ Reports a change-handling failure.
 
 #### Remarks
 
-Called by the change-handling pipeline (`handle_rxdb_change`), not for application code. This method **never throws**:
-nothing on its path can catch an exception, and throwing would only become an unhandled rejection.
+由变更处理管线（`handle_rxdb_change`）调用，不面向应用代码。本方法**永不抛出**：
+它所在的路径没有调用方能接住异常，抛出只会变成 unhandled rejection。
 
 ---
 
@@ -894,14 +906,14 @@ nothing on its path can catch an exception, and throwing would only become an un
 getEntityByRowId(rowId, EntityType): any;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:260
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L260)
 
 #### Parameters
 
-| Parameter    | Type                                                |
-| ------------ | --------------------------------------------------- |
-| `rowId`      | `bigint`                                            |
-| `EntityType` | [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Parameter    | Type                                               |
+| ------------ | -------------------------------------------------- |
+| `rowId`      | `bigint`                                           |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
 
@@ -915,24 +927,24 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:260
 getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:319
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:319](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L319)
 
-Fetches metadata for the given ID list (QueryCache only)
+获取指定 ID 列表的元数据（QueryCache 专用）
 
-Used for local cache freshness checks; returns an ID → updatedAt map.
+用于本地缓存新鲜度检查，返回 ID → updatedAt 映射。
 
 #### Parameters
 
-| Parameter    | Type       | Description    |
-| ------------ | ---------- | -------------- |
-| `entityName` | `string`   | Entity name    |
-| `ids`        | `string`[] | Entity ID list |
+| Parameter    | Type       | Description  |
+| ------------ | ---------- | ------------ |
+| `entityName` | `string`   | 实体名称     |
+| `ids`        | `string`[] | 实体 ID 列表 |
 
 #### Returns
 
 `Observable`&lt;`Map`&lt;`string`, `string`&gt;&gt;
 
-`Observable<Map<string, string>>` - ID → updatedAt map
+`Observable<Map<string, string>>` - ID → updatedAt 映射
 
 #### Example
 
@@ -944,7 +956,7 @@ adapter.getMetadataByIds('Product', ['p1', 'p2']).subscribe(map => {
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`getMetadataByIds`](../../rx/classes/RxDBAdapterLocalBase.md#getmetadatabyids)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`getMetadataByIds`](/api/rx/classes/RxDBAdapterLocalBase.md#getmetadatabyids)
 
 ---
 
@@ -954,14 +966,14 @@ adapter.getMetadataByIds('Product', ['p1', 'p2']).subscribe(map => {
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:113
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L113)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    | Default type                                                    |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | -                                                               |
-| <a id="type-parameter-rt"></a> `RT`                                                               | [`SqliteRepository`](../classes/SqliteRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                   | Default type                                                                           |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -                                                                                      |
+| <a id="type-parameter-rt"></a> `RT`                                                              | [`SqliteRepository`](/api/rx-adapter-wa-sqlite/classes/SqliteRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
@@ -979,7 +991,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:113
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`getRepository`](../../rx/classes/RxDBAdapterLocalBase.md#getrepository)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`getRepository`](/api/rx/classes/RxDBAdapterLocalBase.md#getrepository)
 
 ---
 
@@ -989,7 +1001,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:113
 getRowIdByEntity(entity): bigint | undefined;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:261
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:261](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L261)
 
 #### Parameters
 
@@ -1009,7 +1021,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:261
 getRxDBChangeSequence(): Promise<number>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:317
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:317](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L317)
 
 #### Returns
 
@@ -1017,7 +1029,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:317
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`getRxDBChangeSequence`](../../rx/classes/RxDBAdapterLocalBase.md#getrxdbchangesequence)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`getRxDBChangeSequence`](/api/rx/classes/RxDBAdapterLocalBase.md#getrxdbchangesequence)
 
 ---
 
@@ -1027,15 +1039,15 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:317
 importWorktreeSnapshot(snapshot): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:76
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L76)
 
-Writes rows and deltas read from the main database into this one (read-only checkout builds a snapshot, US-313).
+把主库读出的行与增量写进本库（只读检出位建快照，US-313）。
 
 #### Parameters
 
-| Parameter  | Type                                                                      | Description                                      |
-| ---------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
-| `snapshot` | [`WorktreeSnapshotImport`](../../rx/interfaces/WorktreeSnapshotImport.md) | The tables to copy and the deltas layered on top |
+| Parameter  | Type                                                                     | Description                |
+| ---------- | ------------------------------------------------------------------------ | -------------------------- |
+| `snapshot` | [`WorktreeSnapshotImport`](/api/rx/interfaces/WorktreeSnapshotImport.md) | 要复制的表与叠在上面的增量 |
 
 #### Returns
 
@@ -1043,16 +1055,16 @@ Writes rows and deltas read from the main database into this one (read-only chec
 
 #### Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when this database has the capture runtime installed
+[RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) 本库装着捕获运行时
 
 #### Remarks
 
-One transaction, no events dispatched: entities on a snapshot instance all have `log: false`, so no change log exists to derive events from.
-Deltas are generated by the same SQL as branch switching; only encrypted columns pass through as envelopes.
+一个事务，不派发事件：快照实例的实体都是 `log: false`，没有变更日志可推出事件。
+增量与切分支同一份 SQL 生成，只是加密列走信封直通。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`importWorktreeSnapshot`](../../rx/classes/RxDBAdapterLocalBase.md#importworktreesnapshot)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`importWorktreeSnapshot`](/api/rx/classes/RxDBAdapterLocalBase.md#importworktreesnapshot)
 
 ---
 
@@ -1062,18 +1074,18 @@ Deltas are generated by the same SQL as branch switching; only encrypted columns
 internalQuery(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:316
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L316)
 
 #### Parameters
 
-| Parameter   | Type                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                      |
-| `bindings?` | [`SQLiteCompatibleType`](../../rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
 
 ---
 
@@ -1083,32 +1095,32 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:316
 isEncryptedAtRest(value): boolean;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:55
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L55)
 
-Determines whether a persisted value is already in its encrypted at-rest form (FR-038).
+判定一个落库值是否已处于加密后的 at-rest 形态（FR-038）。
 
 #### Parameters
 
-| Parameter | Type      | Description                       |
-| --------- | --------- | --------------------------------- |
-| `value`   | `unknown` | The value in the persisted column |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `value`   | `unknown` | 落库列里的值 |
 
 #### Returns
 
 `boolean`
 
-`true` when it is an envelope string
+是信封串时为 `true`
 
 #### Remarks
 
-There is only one authoritative judge: `isEnvelope` from `@aiao/rx-adapter-encrypted` — this method is
-a one-line forward from the core's optional slot ([RxDBAdapterLocalBase.isEncryptedAtRest](../../rx/classes/RxDBAdapterLocalBase.md#isencryptedatrest)) to it,
-without recognizing a second shape here. `@aiao/rx` cannot depend on the encryption package (the dependency direction is reversed), so that line
-can only live on the adapter side.
+权威判定器只有一份，就是 `@aiao/rx-adapter-encrypted` 的 `isEnvelope`——本方法是
+核心那个可选槽位（[RxDBAdapterLocalBase.isEncryptedAtRest](/api/rx/classes/RxDBAdapterLocalBase.md#isencryptedatrest)）到它的一句转发，
+不在这里另认一套形状。`@aiao/rx` 不能依赖加密包（依赖方向是反的），所以这一句
+只能落在适配器侧。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`isEncryptedAtRest`](../../rx/classes/RxDBAdapterLocalBase.md#isencryptedatrest)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`isEncryptedAtRest`](/api/rx/classes/RxDBAdapterLocalBase.md#isencryptedatrest)
 
 ---
 
@@ -1118,13 +1130,13 @@ can only live on the adapter side.
 isTableExisted<T>(EntityType): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:207
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L207)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -1142,7 +1154,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:207
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`isTableExisted`](../../rx/classes/RxDBAdapterLocalBase.md#istableexisted)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`isTableExisted`](/api/rx/classes/RxDBAdapterLocalBase.md#istableexisted)
 
 ---
 
@@ -1152,25 +1164,25 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:207
 listWorktreeTableSetSuffixes(executor): Promise<readonly string[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:238
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L238)
 
-Lists existing writable checkout table sets from the catalog (US-314 B2.6): which set each table whose name ends in `$<suffix>` belongs to.
+按目录列出现存的可写检出位表集（US-314 B2.6）：表名末尾是 `$<后缀>` 的表各属于哪一套。
 
 #### Parameters
 
-| Parameter  | Type                                                                | Description                                   |
-| ---------- | ------------------------------------------------------------------- | --------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of a transaction on this adapter |
+| Parameter  | Type                                                               | Description                |
+| ---------- | ------------------------------------------------------------------ | -------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 本适配器上一个事务的执行器 |
 
 #### Returns
 
 `Promise`&lt;readonly `string`[]&gt;
 
-Table set suffixes, sorted and unique; excluded when a configured entity's main table happens to have exactly this shape
+表集后缀，排好序、不重复；配置里实体的主表恰好长成这个形状时不算
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`listWorktreeTableSetSuffixes`](../../rx/classes/RxDBAdapterLocalBase.md#listworktreetablesetsuffixes)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`listWorktreeTableSetSuffixes`](/api/rx/classes/RxDBAdapterLocalBase.md#listworktreetablesetsuffixes)
 
 ---
 
@@ -1184,25 +1196,25 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:257
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L257)
 
-Applies the compacted changes to the local entity tables
+应用压缩后的变更到本地实体表
 
-Implementation strategy (SQLite):
+实现策略（SQLite）：
 
-1. Convert the actions into SQL operations
-2. Inside a transaction:
-   a) Execute the SQL operations on the entity tables (INSERT/UPDATE/DELETE)
-   b) Batch-insert localChanges into the RxDBChange table (for history tracking)
-3. Send local events to notify the UI to update
+1. 将 actions 转换为 SQL 操作
+2. 在事务中：
+   a) 执行 SQL 操作实体表（INSERT/UPDATE/DELETE）
+   b) 批量插入 localChanges 到 RxDBChange 表（用于历史追踪）
+3. 发送本地事件通知 UI 更新
 
 #### Parameters
 
-| Parameter          | Type                                                                   | Description                                                                             |
-| ------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `actions`          | [`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md)  | The compacted change operation set (pulled from remote)                                 |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../../rx/classes/RxDBChange.md), `"id"`&gt;[] | Records to save into the local RxDBChange table (optional)                              |
-| `disableTriggers?` | `boolean`                                                              | Whether to disable triggers (for operations such as pull, to avoid creating RxDBChange) |
+| Parameter          | Type                                                                  | Description                                             |
+| ------------------ | --------------------------------------------------------------------- | ------------------------------------------------------- |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合（从远程 pull 来的）                |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | 需要保存到本地 RxDBChange 表的记录（可选）              |
+| `disableTriggers?` | `boolean`                                                             | 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange） |
 
 #### Returns
 
@@ -1210,7 +1222,7 @@ Implementation strategy (SQLite):
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`mergeChanges`](../../rx/classes/RxDBAdapterLocalBase.md#mergechanges)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`mergeChanges`](/api/rx/classes/RxDBAdapterLocalBase.md#mergechanges)
 
 ---
 
@@ -1220,10 +1232,10 @@ Implementation strategy (SQLite):
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:239
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L239)
 
-Upgrades RxDB-owned tables before application migrations or repositories run.
-Adapters that do not need to persist system schema state keep the default no-op implementation.
+在应用迁移或仓储运行前升级 RxDB 拥有的表。
+不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
 
 #### Returns
 
@@ -1231,7 +1243,7 @@ Adapters that do not need to persist system schema state keep the default no-op 
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`migrateSystemSchema`](../../rx/classes/RxDBAdapterLocalBase.md#migratesystemschema)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`migrateSystemSchema`](/api/rx/classes/RxDBAdapterLocalBase.md#migratesystemschema)
 
 ---
 
@@ -1241,21 +1253,21 @@ Adapters that do not need to persist system schema state keep the default no-op 
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:206
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L206)
 
-Batch-modifies entities (create/update/delete)
+批量修改实体（创建/更新/删除）
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| `options` | [`RxDBMutationsMap`](../../rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -1273,21 +1285,21 @@ Batch-modifies entities (create/update/delete)
 protected persistentBackupStorage(label): SqliteBackupStorage;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:348
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:348](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L348)
 
-Builds the description of the persistent storage backend.
+生成持久化存储后端的描述。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                 |
-| --------- | -------- | ----------------------------------------------------------- |
-| `label`   | `string` | Storage name written into the manifest, e.g. `idb` / `opfs` |
+| Parameter | Type     | Description                                 |
+| --------- | -------- | ------------------------------------------- |
+| `label`   | `string` | 写进 manifest 的存储名，例如 `idb` / `opfs` |
 
 #### Returns
 
-[`SqliteBackupStorage`](../../rx-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md)
+[`SqliteBackupStorage`](/api/rx-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md)
 
-The persistent backend whose `storageKey` is `<adapter>:<label>:<dbName>`
+`storageKey` 为 `<adapter>:<label>:<dbName>` 的持久化后端
 
 ---
 
@@ -1297,35 +1309,35 @@ The persistent backend whose `storageKey` is `<adapter>:<label>:<dbName>`
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:255
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:255](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L255)
 
-The SQLite family folds the namespace into the table name: `public$todos`.
+SQLite 家族把命名空间折进表名：`public$todos`。
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 #### Returns
 
 readonly `string`[]
 
-The logical names (the base class's list) plus the name this family actually creates
+逻辑名（基类那一份）加上本家族真正建出来的那个名字
 
 #### Remarks
 
-The entire point of the override is to **keep the rules in one place**: names come from get\_table\_name\_by\_metadata,
-the same function used by table creation, queries and triggers. Before it, `@aiao/rx-plugin-working-tree`'s
-versioned domains assembled their own copy by splitting on `'$'`; when the assembly changed, that copy did not error — it just stopped recognizing the table, so the
-raw-write gate silently let it through.
+覆写的全部意义是**让规则只有一份**：名字由 get\_table\_name\_by\_metadata 给出，
+与建表、查询、触发器用的是同一个函数。在它之前，`@aiao/rx-plugin-working-tree` 的
+版本化域按 `'$'` 自己拼了一份；拼法一改，那份不会报错，只会开始认不出这张表，于是
+raw 写门禁对它静默放行。
 
-The logical names from the base class are kept rather than returning only the folded name: the raw judgment would rather
-**recognize one name too many** — over-recognizing only blocks one statement that would not have worked on this backend anyway; the one name under-recognized is exactly the name a capture-bypassing write would use.
+保留基类给的逻辑名而不是只交折叠名：raw 判定宁可**多认**一个名字——多认只是多挡下
+一条在本后端本来也跑不通的语句；少认的那一个恰好是绕过捕获的写会用的名字。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`physicalTableNames`](../../rx/classes/RxDBAdapterLocalBase.md#physicaltablenames)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`physicalTableNames`](/api/rx/classes/RxDBAdapterLocalBase.md#physicaltablenames)
 
 ---
 
@@ -1335,18 +1347,18 @@ The logical names from the base class are kept rather than returning only the fo
 query(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:269
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L269)
 
 #### Parameters
 
-| Parameter   | Type                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                      |
-| `bindings?` | [`SQLiteCompatibleType`](../../rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
 
 ---
 
@@ -1356,9 +1368,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:269
 rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:287
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L287)
 
-Raw SQL.
+原始 SQL。
 
 #### Parameters
 
@@ -1369,21 +1381,21 @@ Raw SQL.
 
 #### Returns
 
-`Promise`&lt;[`RawQueryResult`](../../rx/interfaces/RawQueryResult.md)&gt;
+`Promise`&lt;[`RawQueryResult`](/api/rx/interfaces/RawQueryResult.md)&gt;
 
 #### Remarks
 
-**The judgment comes from the core package; this class only wires it up** (adapter-contract.md §2). `rawQuery?()` is
-an optional method on `IRxDBAdapter`; the core package cannot wrap it for adapters the way it does for the four capture mount points, so this one
-`gateRawWrite` call is the only place this class must get right. Not a single word of the judgment itself is rewritten here — if any one of the six implementations
-normalizes the lexer loosely, the whole line of defense has a hole, and that hole would never show up in any single backend's own tests.
+**judgment 由核心包出，这里只负责接上**（adapter-contract.md §2）。`rawQuery?()` 在
+`IRxDBAdapter` 上是可选方法，核心包没法像四个捕获挂载点那样替适配器包住它，于是这一句
+`gateRawWrite` 是本类唯一要写对的地方。判定本身一个字都不在这里重写——六份实现里只要有一份
+把词法归一化写松，整条防线就有洞，而那个洞不会在任何一个后端自己的测试里现形。
 
-This one line covers **5 v1 adapters** (wa-sqlite / sqlite-wasm / sqlite / sqliteai / electron):
-all of them inherit this class and none overrides `rawQuery`. Writing it once in each of the five subclasses is the shape T064 ("never write one per adapter") explicitly rules out;
-if a subclass ever does override `rawQuery`, it must wire it up itself — a fact held together by T068's 6 consistency call sites.
+这一句覆盖 **5 个 v1 适配器**（wa-sqlite / sqlite-wasm / sqlite / sqliteai / electron）：
+它们都继承本类且都不覆写 `rawQuery`。在五个子类里各写一遍是 T064「不各写一份」明确排除的
+形态；哪天某个子类真的覆写了 `rawQuery`，它就得自己接上，这一点由 T068 的 6 个一致性调用点兜住。
 
-Registered business tables are rejected before the transaction opens; calls that would have been allowed re-read the physical catalog inside the executing transaction and pass the same gate again,
-so shadow tables created by other instances are not missed. Both judgments happen before the business statement is sent. Behavior is unchanged inside the bootstrap window when no capture is installed.
+已登记的业务表在开事务前拒绝；原本会放行的调用在执行事务内重读物理目录，再过同一道门禁，
+防止漏掉别的实例新建的影子表。两次判定都在业务语句下发之前。引导窗内未装捕获时保持原行为。
 
 #### Implementation of
 
@@ -1402,28 +1414,28 @@ readWorktreeSnapshotPage(
 ): Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:65
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L65)
 
-Reads one page of storage-form rows (read-only checkout builds a snapshot, US-313).
+读一页存储形态的行（只读检出位建快照，US-313）。
 
 #### Parameters
 
-| Parameter    | Type                                                                                     | Description                                                      |
-| ------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `executor`   | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)                      | The executor of a transaction on the main database               |
-| `EntityType` | [`EntityType`](../../rx/type-aliases/EntityType.md)                                      | The entity class on the main instance                            |
-| `after`      | \| [`WorktreeSnapshotCursor`](../../rx/type-aliases/WorktreeSnapshotCursor.md) \| `null` | The cursor of the previous page; `null` reads from the beginning |
-| `limit`      | `number`                                                                                 | Maximum rows on this page                                        |
+| Parameter    | Type                                                                                    | Description                 |
+| ------------ | --------------------------------------------------------------------------------------- | --------------------------- |
+| `executor`   | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                      | 主库事务的执行器            |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                      | 主实例上的实体类            |
+| `after`      | \| [`WorktreeSnapshotCursor`](/api/rx/type-aliases/WorktreeSnapshotCursor.md) \| `null` | 上一页的游标；`null` 从头读 |
+| `limit`      | `number`                                                                                | 本页最多几行                |
 
 #### Returns
 
-`Promise`&lt;[`WorktreeSnapshotPage`](../../rx/interfaces/WorktreeSnapshotPage.md)&gt;
+`Promise`&lt;[`WorktreeSnapshotPage`](/api/rx/interfaces/WorktreeSnapshotPage.md)&gt;
 
-Rows of raw SQLite values, paginated by rowid
+SQLite 原值的行，按 rowid 分页
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`readWorktreeSnapshotPage`](../../rx/classes/RxDBAdapterLocalBase.md#readworktreesnapshotpage)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`readWorktreeSnapshotPage`](/api/rx/classes/RxDBAdapterLocalBase.md#readworktreesnapshotpage)
 
 ---
 
@@ -1433,9 +1445,9 @@ Rows of raw SQLite values, paginated by rowid
 protected ready(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:385
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:385](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L385)
 
-Readiness gate: **must be called before acquiring a queue slot, never inside a queued task**.
+就绪门：**必须在获取队列槽位之前调用，绝不能在队列任务内部调用**。
 
 #### Returns
 
@@ -1443,15 +1455,15 @@ Readiness gate: **must be called before acquiring a queue slot, never inside a q
 
 #### Remarks
 
-Queue concurrency is 1. Waiting for `RxDB.connect()` inside the critical section forms a cycle: `RxDB.connect()`'s first-install path can only complete via
-the watermark transaction at the back of the queue, and that transaction can never acquire the occupied slot (measured traces in the design doc §1.2).
+队列并发度为 1。在临界区里等 `RxDB.connect()` 会成环：`RxDB.connect()` 的首装路径要靠
+队列后方的水位线事务才能完成，而那个事务永远拿不到被占住的槽位（实测轨迹见设计文档 §1.2）。
 
-The gate waits for **the entire `RxDB.connect()`**, not "has this adapter's client connected". Table creation,
-system migration and the watermark sit between the two; it once let calls through based on client state, so external writes arriving in that window hit tables that did not exist yet
-(`no such table`). `RxDB.connect()` caches its promise by name, so once complete this is just one extra
-microtask hop.
+门等的是**整个 `RxDB.connect()`**，不是「本适配器的 client 连上了没」。两者之间隔着建表、
+系统迁移与水位线；曾经按 client 状态放行，于是这段窗口内到达的外部写直接打在还没建出来的
+表上（`no such table`）。`RxDB.connect()` 自身按名字缓存 promise，已完成时这里只是多一次
+微任务跳转。
 
-The bootstrap chain itself must **not** go through this gate (that would be waiting on itself); it always goes via [bootstrapTransaction](#bootstraptransaction).
+引导链路自己**不得**走这道门（那是等自己），一律经 [bootstrapTransaction](#bootstraptransaction)。
 
 ---
 
@@ -1461,15 +1473,15 @@ The bootstrap chain itself must **not** go through this gate (that would be wait
 reconcileEntityIndexes ? EntityTypes : Promise<void>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:611
+Defined in: [rx/dist/rx-adapter.d.ts:613](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L613)
 
-Idempotently reconciles entity indexes after user migrations and creating missing tables.
+在用户迁移和缺表补建后幂等收敛实体索引。
 
 #### Parameters
 
-| Parameter     | Type                                                  |
-| ------------- | ----------------------------------------------------- |
-| `EntityTypes` | [`EntityType`](../../rx/type-aliases/EntityType.md)[] |
+| Parameter     | Type                                                 |
+| ------------- | ---------------------------------------------------- |
+| `EntityTypes` | [`EntityType`](/api/rx/type-aliases/EntityType.md)[] |
 
 #### Returns
 
@@ -1477,7 +1489,7 @@ Idempotently reconciles entity indexes after user migrations and creating missin
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`reconcileEntityIndexes`](../../rx/classes/RxDBAdapterLocalBase.md#reconcileentityindexes)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`reconcileEntityIndexes`](/api/rx/classes/RxDBAdapterLocalBase.md#reconcileentityindexes)
 
 ---
 
@@ -1487,7 +1499,7 @@ Idempotently reconciles entity indexes after user migrations and creating missin
 removeCacheEntity(entity): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:259
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L259)
 
 #### Parameters
 
@@ -1507,15 +1519,15 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:259
 removeChangeErrorListener(listener): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:102
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L102)
 
-Removes a subscription registered with [addChangeErrorListener](#addchangeerrorlistener).
+取消 [addChangeErrorListener](#addchangeerrorlistener) 的订阅。
 
 #### Parameters
 
-| Parameter  | Type                                                                                                  | Description                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `listener` | [`SqliteChangeErrorListener`](../../rx-adapter-sqlite-core/type-aliases/SqliteChangeErrorListener.md) | The same function reference passed at registration |
+| Parameter  | Type                                                                                                 | Description                |
+| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------- |
+| `listener` | [`SqliteChangeErrorListener`](/api/rx-adapter-sqlite-core/type-aliases/SqliteChangeErrorListener.md) | 注册时传入的同一个函数引用 |
 
 #### Returns
 
@@ -1529,15 +1541,15 @@ Removes a subscription registered with [addChangeErrorListener](#addchangeerrorl
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:205
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L205)
 
-Batch-deletes entities.
+批量删除实体。
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -1549,7 +1561,7 @@ Batch-deletes entities.
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-The deleted entities
+被删除的实体
 
 #### Implementation of
 
@@ -1563,20 +1575,20 @@ The deleted entities
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
+Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L354)
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](../../rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](../../rx/type-aliases/EntityType.md)&gt; |
+| Type Parameter                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                                     |
-| `RepositoryClass` | [`AdapterRepositoryConstructor`](../../rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterSqliteBase`, `RT`&gt; |
+| Parameter         | Type                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                    |
+| `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterSqliteBase`, `RT`&gt; |
 
 #### Returns
 
@@ -1584,7 +1596,7 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`repository`](../../rx/classes/RxDBAdapterLocalBase.md#repository)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`repository`](/api/rx/classes/RxDBAdapterLocalBase.md#repository)
 
 ---
 
@@ -1594,38 +1606,38 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 restore(source, options?): Promise<RxDBRestoreResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:192
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L192)
 
-Restores the archive produced by [backup](#backup) into the empty storage configured for this adapter.
+把 [backup](#backup) 产出的归档恢复进本 adapter 配置的空存储。
 
 #### Parameters
 
-| Parameter  | Type                                                                                      | Description                             |
-| ---------- | ----------------------------------------------------------------------------------------- | --------------------------------------- |
-| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                             | The archive byte stream                 |
-| `options?` | [`SqliteRestoreOptions`](../../rx-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md) | Cancellation signal and phase callbacks |
+| Parameter  | Type                                                                                     | Description        |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------ |
+| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                            | 归档字节流         |
+| `options?` | [`SqliteRestoreOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md) | 取消信号与阶段回调 |
 
 #### Returns
 
-`Promise`&lt;[`RxDBRestoreResult`](../../rx/interfaces/RxDBRestoreResult.md)&gt;
+`Promise`&lt;[`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md)&gt;
 
-End marker and manifest
+结束标记与 manifest
 
 #### Remarks
 
-Must be called before `rxdb.connect()` (obtain the not-yet-connected instance via `rxdb.getAdapter(name)`): when connected or when a restore is in progress,
-it reports `target_busy`. Only writes into an **empty** target; compatibility (adapter, engine major version, virtual table modules, system table / change encoding versions,
-entity structure fingerprint, encryption authentication domain) is judged before the first statement is written, and commit happens only after every check passes.
+必须在 `rxdb.connect()` 之前调用（经 `rxdb.getAdapter(name)` 拿到尚未连接的实例）：已连接或正在恢复时
+报 `target_busy`。只写入**空**目标，兼容性（adapter、引擎大版本、虚表模块、系统表 / 变更编码版本、
+实体结构指纹、加密认证域）在写入第一条语句之前判定，全部核对通过后才提交。
 
-- Persistent storage: after restore completes, call `rxdb.connect()` as usual; if the page is closed mid-restore, subsequent connections report `restore_incomplete`,
-  and need [cleanupIncompleteRestore](#cleanupincompleterestore) first.
-- In-memory storage: the restored database lives only in this instance and is taken over by the next `rxdb.connect()`; if not connecting, [disconnect](#disconnect) releases it.
+- 持久化存储：恢复完成后正常 `rxdb.connect()` 即可；恢复中途页面被关，之后的连接报 `restore_incomplete`，
+  需先 [cleanupIncompleteRestore](#cleanupincompleterestore)。
+- 内存存储：恢复出来的库只活在本实例里，由下一次 `rxdb.connect()` 接管；不连接时 [disconnect](#disconnect) 释放它。
 
-Restored rows produce no change history; encrypted databases stay locked. The input stream is cancelled on failure, and only the read lock is released on success.
+恢复出来的行不产生变更历史；加密库保持锁定。输入流在失败时被取消，成功时只释放读锁。
 
 #### Throws
 
-RxDBBackupError, see RxDBBackupErrorCode; `cleanup_pending` means cleanup was also left unfinished after the failure
+RxDBBackupError 见 RxDBBackupErrorCode；`cleanup_pending` 表示失败后连清理也没做完
 
 #### Example
 
@@ -1644,37 +1656,37 @@ await rxdb.connect('wa-sqlite');
 runInTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:315
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L315)
 
-Runs transaction work.
+执行事务工作。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                |
-| ----------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-7"></a> `T` _extends_ [`TransactionFun`](../../rx-adapter-sqlite-core/type-aliases/TransactionFun.md) |
+| Type Parameter                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-7"></a> `T` _extends_ [`TransactionFun`](/api/rx-adapter-sqlite-core/type-aliases/TransactionFun.md) |
 
 #### Parameters
 
-| Parameter         | Type      | Description                                                         |
-| ----------------- | --------- | ------------------------------------------------------------------- |
-| `transactionFun`  | `T`       | Transaction work; the parameter is the current transaction executor |
-| `transactionLog?` | `boolean` | -                                                                   |
+| Parameter         | Type      | Description                       |
+| ----------------- | --------- | --------------------------------- |
+| `transactionFun`  | `T`       | 事务工作，参数是当前事务 executor |
+| `transactionLog?` | `boolean` | -                                 |
 
 #### Returns
 
 `Promise`&lt;`Awaited`&lt;`ReturnType`&lt;`T`&gt;&gt;&gt;
 
-Return value of the transaction work
+事务工作的返回值
 
 #### Remarks
 
-The real adapter entry always opens a new transaction; the executor facade maps an in-transaction `runInTransaction()` to
-`executor.run()`, reusing the current transaction without re-enqueueing.
+真实适配器入口总是新开事务；executor 门面会把事务内的 `runInTransaction()` 映射为
+`executor.run()`，复用当前事务且不重新入队。
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`runInTransaction`](../../rx/classes/RxDBAdapterLocalBase.md#runintransaction)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`runInTransaction`](/api/rx/classes/RxDBAdapterLocalBase.md#runintransaction)
 
 ---
 
@@ -1684,15 +1696,15 @@ The real adapter entry always opens a new transaction; the executor facade maps 
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:204
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L204)
 
-Batch-writes entities (insert if absent, update if present).
+批量写入实体（不存在则插入，存在则更新）。
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -1704,7 +1716,7 @@ Batch-writes entities (insert if absent, update if present).
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-The entities after persistence; fields backfilled by the database such as the primary key and database-side defaults only have values here
+落库后的实体；主键、数据库端默认值等由库回填的字段在这里才有值
 
 #### Implementation of
 
@@ -1718,9 +1730,9 @@ The entities after persistence; fields backfilled by the database such as the pr
 sealWorktreeReadOnly(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:87
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L87)
 
-Seals this database read-only (read-only checkout, US-313): write statements on this connection are rejected by SQLite from then on.
+把本库封成只读（只读检出位，US-313）：此后这条连接上的写语句被 SQLite 拒绝。
 
 #### Returns
 
@@ -1728,7 +1740,7 @@ Seals this database read-only (read-only checkout, US-313): write statements on 
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`sealWorktreeReadOnly`](../../rx/classes/RxDBAdapterLocalBase.md#sealworktreereadonly)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`sealWorktreeReadOnly`](/api/rx/classes/RxDBAdapterLocalBase.md#sealworktreereadonly)
 
 ---
 
@@ -1738,7 +1750,7 @@ Seals this database read-only (read-only checkout, US-313): write statements on 
 setRxDBChangeSequence(sequence): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:318
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:318](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L318)
 
 #### Parameters
 
@@ -1758,16 +1770,16 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:318
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:793
+Defined in: [rx/dist/rx-adapter.d.ts:795](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L795)
 
-Commits or rolls back the entity state of the public repository; must be called before returning the transaction queue.
+提交或回滚公开仓库的实体状态，必须在交还事务队列之前调用。
 
 #### Parameters
 
-| Parameter   | Type                                                                |
-| ----------- | ------------------------------------------------------------------- |
-| `executor`  | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) |
-| `committed` | `boolean`                                                           |
+| Parameter   | Type                                                               |
+| ----------- | ------------------------------------------------------------------ |
+| `executor`  | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) |
+| `committed` | `boolean`                                                          |
 
 #### Returns
 
@@ -1775,7 +1787,7 @@ Commits or rolls back the entity state of the public repository; must be called 
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`settleRepositoryTransaction`](../../rx/classes/RxDBAdapterLocalBase.md#settlerepositorytransaction)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`settleRepositoryTransaction`](/api/rx/classes/RxDBAdapterLocalBase.md#settlerepositorytransaction)
 
 ---
 
@@ -1785,17 +1797,17 @@ Commits or rolls back the entity state of the public repository; must be called 
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:429
+Defined in: [rx/dist/rx-adapter.d.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L431)
 
 **`Internal`**
 
-Installs or uninstalls the capture runtime (the four mount points of adapter-contract.md §1).
+装上或卸下捕获运行时（adapter-contract.md §1 的四个挂载点）。
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                           |
-| --------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `hook`    | \| [`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md) \| `undefined` | The runtime taking over the four mount points; `undefined` uninstalls |
+| Parameter | Type                                                                                       | Description                              |
+| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `hook`    | \| [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md) \| `undefined` | 接管四个挂载点的运行时；`undefined` 卸载 |
 
 #### Returns
 
@@ -1803,18 +1815,18 @@ Installs or uninstalls the capture runtime (the four mount points of adapter-con
 
 #### Remarks
 
-The mount lives **here** instead of each of the six adapters inserting one line in its own `transaction()`: writing it once less,
-or once too late (validating the token only after the business write), is undetectable by anything — and that is exactly the shape §2 ("one judgment implementation")
-exists to rule out.
+挂载装在**这里**而不是让六个适配器各自在自己的 `transaction()` 里插一句：少写一次、
+写晚一次（在业务写之后才校验 token）都没有任何东西能发现，而那正是 §2「判定实现只有
+一份」要排除的形态。
 
-The callers are `RxDB.connect()` (after confirming the capability bit is true) and `workingTree.enable()` (after the bit flip succeeds).
-Databases without the capability enabled are never called once, so the four write primitives do not even have one layer of forwarding.
+调用方是 `RxDB.connect()`（确认能力位为真之后）与 `workingTree.enable()`（翻位成功
+之后）。未启用的库上一次都不会被调用，于是四个写原语连一层转发都没有。
 
-Idempotent: if already installed, it is uninstalled first and then installed, never stacked two layers deep.
+幂等：已经装过就先卸下再装，不会叠成两层。
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`setWorkingTreeCaptureHook`](../../rx/classes/RxDBAdapterLocalBase.md#setworkingtreecapturehook)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`setWorkingTreeCaptureHook`](/api/rx/classes/RxDBAdapterLocalBase.md#setworkingtreecapturehook)
 
 ---
 
@@ -1824,21 +1836,21 @@ Idempotent: if already installed, it is uninstalled first and then installed, ne
 protected shadowTablesWritable(): boolean;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:359
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:359](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L359)
 
-Whether this backend can write the shadow tables of virtual tables (FTS5's `_data`, `_idx`, etc.).
+本后端能否写虚表的影子表（FTS5 的 `_data`、`_idx` 等）。
 
 #### Returns
 
 `boolean`
 
-`true` when writable
+能写为 `true`
 
 #### Remarks
 
-Archives save shadow tables row by row as-is, and restore must rewrite them wholesale. Allowed by default; backends running SQLite in defensive mode cannot modify shadow tables,
-and override this to `false`: backing up or restoring a database containing shadow tables then reports `unsupported_combination`, instead of producing an archive it cannot itself restore,
-or failing halfway through the write.
+归档按行原样保存影子表，恢复时要整表改写它们。默认可以；以 defensive 模式运行 SQLite 的后端改不了影子表，
+覆盖为 `false`：含影子表的库备份与恢复都报 `unsupported_combination`，而不是产出一份自己恢复不了的归档，
+或写到一半才失败。
 
 ---
 
@@ -1848,21 +1860,21 @@ or failing halfway through the write.
 protected sharedClientLockName(): string | undefined;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:396
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:396](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L396)
 
-When the client is shared by multiple tabs, the Web Lock name used for serializing transactions across tabs; returns `undefined` (the default) when not shared.
+客户端被多个标签页共用时，跨标签页串行事务用的 Web Lock 名；不共用返回 `undefined`（默认）。
 
 #### Returns
 
 `string` \| `undefined`
 
-The lock name; adapters on the same shared connection must return the same name
+锁名；同一个共用连接上的适配器必须给出同一个名字
 
 #### Remarks
 
-Under the SharedWorker transport, each tab's adapter only serializes its own queue: while one tab's transaction is open, another tab's statements fall into
-that transaction (US-314 B2.3b, fixes main). With a lock name given, every queued task runs inside this lock, and acquiring the lock first rolls back any transaction left behind by a dead tab
-([SqliteClientLike.rollbackOrphanTransaction](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#rollbackorphantransaction)); disconnecting becomes returning the caller's own share ([SqliteClientLike.release](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#release)).
+SharedWorker 传输下，每个标签页的适配器只串行自己的队列：一个标签页的事务开着时，另一个标签页的语句会落进
+这笔事务（US-314 B2.3b，修 main）。给了锁名，每个排队任务都在这把锁里跑，拿到锁先回滚死掉的标签页留下的事务
+（[SqliteClientLike.rollbackOrphanTransaction](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#rollbackorphantransaction)），断开改成交还自己那一份（[SqliteClientLike.release](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#release)）。
 
 ---
 
@@ -1872,13 +1884,13 @@ that transaction (US-314 B2.3b, fixes main). With a lock name given, every queue
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:256
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L256)
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `options` | [`SwitchBranchOptions`](../../rx/interfaces/SwitchBranchOptions.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
 
@@ -1886,7 +1898,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:256
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`switchBranch`](../../rx/classes/RxDBAdapterLocalBase.md#switchbranch)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`switchBranch`](/api/rx/classes/RxDBAdapterLocalBase.md#switchbranch)
 
 ---
 
@@ -1896,38 +1908,38 @@ Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:256
 transaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:288
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:288](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L288)
 
-Reads and writes within one transaction through the executor.
+通过执行器在同一事务内读写。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                |
-| ----------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-9"></a> `T` _extends_ [`TransactionFun`](../../rx-adapter-sqlite-core/type-aliases/TransactionFun.md) |
+| Type Parameter                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-9"></a> `T` _extends_ [`TransactionFun`](/api/rx-adapter-sqlite-core/type-aliases/TransactionFun.md) |
 
 #### Parameters
 
-| Parameter         | Type      | Description                                  |
-| ----------------- | --------- | -------------------------------------------- |
-| `transactionFun`  | `T`       | Callback holding this transaction's executor |
-| `transactionLog?` | `boolean` | Whether to record the transaction log        |
+| Parameter         | Type      | Description            |
+| ----------------- | --------- | ---------------------- |
+| `transactionFun`  | `T`       | 持有本事务执行器的回调 |
+| `transactionLog?` | `boolean` | 是否记录事务日志       |
 
 #### Returns
 
 `Promise`&lt;`Awaited`&lt;`ReturnType`&lt;`T`&gt;&gt;&gt;
 
-The callback's result
+回调结果
 
 #### Remarks
 
-An `entity.save()` without an executor re-enqueues. Awaiting it inside the transaction callback waits on itself, and the transaction cannot finish.
-Inside a transaction use [TransactionExecutor.getRepository](../../rx/interfaces/TransactionExecutor.md#getrepository); for saving entity instances see [EntityBase.save](../../rx/classes/EntityBase.md#save).
+未持有执行器的 `entity.save()` 会重新排队。事务回调里等待它会等待自己，事务无法结束。
+事务内请使用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)；实体实例的保存入口见 [EntityBase.save](/api/rx/classes/EntityBase.md#save)。
 
 #### Examples
 
 ```ts
-// ✅ Obtain the repository through the executor; all reads and writes belong to this transaction.
+// ✅ 经执行器取得仓储，所有读写属于本事务。
 await adapter.transaction(async executor => {
   const repository = executor.getRepository(Note);
   const note = adapter.rxdb.entityManager.instantiate(Note);
@@ -1939,7 +1951,7 @@ await adapter.transaction(async executor => {
 ```
 
 ```ts
-// ❌ The entity instance holds no executor; save() re-enqueues and then waits for the current transaction to finish.
+// ❌ 实体实例不持有执行器，save() 重新排队后会等待当前事务结束。
 await adapter.transaction(async () => {
   await entity.save();
 });
@@ -1947,7 +1959,7 @@ await adapter.transaction(async () => {
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`transaction`](../../rx/classes/RxDBAdapterLocalBase.md#transaction)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`transaction`](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)
 
 ---
 
@@ -1957,16 +1969,16 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:795
+Defined in: [rx/dist/rx-adapter.d.ts:797](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L797)
 
-Puts a public repository's entire operation inside a transaction; not called when the executor creates repositories.
+将公开仓库的整次操作放进事务，执行器创建仓库时不调用本方法。
 
 #### Type Parameters
 
-| Type Parameter                                                                                     |
-| -------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-r"></a> `R` _extends_ `object`                                               |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-r"></a> `R` _extends_ `object`                                              |
 
 #### Parameters
 
@@ -1981,7 +1993,7 @@ Puts a public repository's entire operation inside a transaction; not called whe
 
 #### Inherited from
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`transactionalRepository`](../../rx/classes/RxDBAdapterLocalBase.md#transactionalrepository)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`transactionalRepository`](/api/rx/classes/RxDBAdapterLocalBase.md#transactionalrepository)
 
 ---
 
@@ -1991,11 +2003,11 @@ Puts a public repository's entire operation inside a transaction; not called whe
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:320
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:320](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L320)
 
-Batch-upserts data (QueryCache only)
+批量 upsert 数据（QueryCache 专用）
 
-Executes INSERT OR REPLACE semantics, used for caching remotely pulled data.
+执行 INSERT OR REPLACE 语义，用于缓存远程拉取的数据。
 
 #### Type Parameters
 
@@ -2005,10 +2017,10 @@ Executes INSERT OR REPLACE semantics, used for caching remotely pulled data.
 
 #### Parameters
 
-| Parameter    | Type     | Description        |
-| ------------ | -------- | ------------------ |
-| `entityName` | `string` | Entity name        |
-| `data`       | `T`[]    | Data list to write |
+| Parameter    | Type     | Description      |
+| ------------ | -------- | ---------------- |
+| `entityName` | `string` | 实体名称         |
+| `data`       | `T`[]    | 要写入的数据列表 |
 
 #### Returns
 
@@ -2024,7 +2036,7 @@ adapter.upsertMany('Product', [product1, product2]).subscribe();
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`upsertMany`](../../rx/classes/RxDBAdapterLocalBase.md#upsertmany)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`upsertMany`](/api/rx/classes/RxDBAdapterLocalBase.md#upsertmany)
 
 ---
 
@@ -2034,9 +2046,9 @@ adapter.upsertMany('Product', [product1, product2]).subscribe();
 version(): Promise<string>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:140
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L140)
 
-Version number of the underlying database engine (e.g. SQLite's `3.45.0`), used for diagnostics and capability checks.
+底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
 
 #### Returns
 
@@ -2044,7 +2056,7 @@ Version number of the underlying database engine (e.g. SQLite's `3.45.0`), used 
 
 #### Remarks
 
-Unrelated to the system table watermark (`RX_SYSTEM_SCHEMA_VERSION`), which is RxDB's own number.
+与系统表水位号（`RX_SYSTEM_SCHEMA_VERSION`）无关，那是 RxDB 自己的号。
 
 #### Implementation of
 
@@ -2058,11 +2070,11 @@ Unrelated to the system table watermark (`RX_SYSTEM_SCHEMA_VERSION`), which is R
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:268
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:268](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L268)
 
 **`Internal`**
 
-Clears the row-id cache after this instance switches its mounted table set (US-314 B1.4): row ids are recorded per physical table, so after switching table sets the same row id refers to a different row.
+本实例换挂表集之后清掉行号缓存（US-314 B1.4）：行号按物理表记，换了一套表，同一个行号指的是另一行。
 
 #### Returns
 
@@ -2070,7 +2082,7 @@ Clears the row-id cache after this instance switches its mounted table set (US-3
 
 #### Overrides
 
-[`RxDBAdapterLocalBase`](../../rx/classes/RxDBAdapterLocalBase.md).[`worktreeTableSetMounted`](../../rx/classes/RxDBAdapterLocalBase.md#worktreetablesetmounted)
+[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md).[`worktreeTableSetMounted`](/api/rx/classes/RxDBAdapterLocalBase.md#worktreetablesetmounted)
 
 ---
 
@@ -2080,15 +2092,15 @@ Clears the row-id cache after this instance switches its mounted table set (US-3
 writeQuery(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:270
+Defined in: [rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts#L270)
 
 #### Parameters
 
-| Parameter   | Type                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                      |
-| `bindings?` | [`SQLiteCompatibleType`](../../rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;

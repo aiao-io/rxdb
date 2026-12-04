@@ -1,15 +1,13 @@
 # QueryCacheOutboxResult
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L97)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L97)
 
-The result of one round of outbound replay, the return value of [flushQueryCacheOutbox](../functions/flushQueryCacheOutbox.md).
+一轮出站重放的结果，[flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) 的返回值。
 
 ## Remarks
 
-The four net-operation counts (`replayed` / `discarded` / `noop` and
-`failures.length`) are mutually exclusive and exhaustive: each net operation
-after compression falls into exactly one of them. `originalCount - compacted`
-is the total number of net operations.
+四个净操作计数（`replayed` / `discarded` / `noop` 与 `failures.length`）互斥且穷尽：
+压缩之后的每一个净操作恰好落进其中一类。`originalCount - compacted` 是净操作总数。
 
 ## Properties
 
@@ -19,9 +17,9 @@ is the total number of net operations.
 compacted: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L103)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L103)
 
-The number of original change rows cancelled out by local compression
+被本地压缩抵消掉的原始变更行数
 
 ---
 
@@ -31,16 +29,14 @@ The number of original change rows cancelled out by local compression
 conflicts: string[];
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L119)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L119)
 
-The entity ids where the remote won the conflict judgment — the batch whose local changes made while offline were dropped.
+冲突判定中远端胜出的实体 id —— 也就是离线期间的本地改动被丢掉的那批。
 
 #### Remarks
 
-Only collects those the resolver explicitly judged `KEEP_REMOTE`. "The remote
-row no longer exists" is not a conflict: in that case there is no competing
-write to compare, and the local intent is converged away rather than judged
-the loser (see `MISSING_REMOTE`).
+只收解决器明确判 `KEEP_REMOTE` 的。「远端这行已经不在了」不算冲突：那种情况没有
+竞争写可比，本地意图是被收敛掉而不是被判负（见 `MISSING_REMOTE`）。
 
 ---
 
@@ -50,9 +46,9 @@ the loser (see `MISSING_REMOTE`).
 discarded: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L107)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L107)
 
-The number of net operations that lost the LWW judgment and whose local changes were dropped
+LWW 判负、本地改动被丢弃的净操作数
 
 ---
 
@@ -62,9 +58,9 @@ The number of net operations that lost the LWW judgment and whose local changes 
 failures: QueryCacheOutboxFailure[];
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L121)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L121)
 
-This round's failures; non-empty means the waterline did not advance
+本轮的失败；非空即意味着水位线没有推进
 
 ---
 
@@ -74,9 +70,9 @@ This round's failures; non-empty means the waterline did not advance
 noop: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L109)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L109)
 
-The number of net operations where the remote state already satisfied the intent and no request was sent
+远端状态已经满足意图、一个请求都没发的净操作数
 
 ---
 
@@ -86,9 +82,9 @@ The number of net operations where the remote state already satisfied the intent
 originalCount: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L101)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L101)
 
-The number of original change rows read
+读到的原始变更行数
 
 ---
 
@@ -98,9 +94,9 @@ The number of original change rows read
 replayed: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L105)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L105)
 
-The number of net operations really sent and succeeded
+真的发出去并成功的净操作数
 
 ---
 
@@ -110,9 +106,9 @@ The number of net operations really sent and succeeded
 repository: object;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L99)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L99)
 
-The repository processed this round
+本轮处理的仓库
 
 #### entity
 
@@ -134,9 +130,9 @@ namespace: string;
 skipped?: string;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L123)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L123)
 
-The reason the whole round was skipped (e.g. the sync switch is turned off)
+整轮被跳过时的原因（例如同步开关被关掉）
 
 ---
 
@@ -146,6 +142,6 @@ The reason the whole round was skipped (e.g. the sync switch is turned off)
 watermark: number | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L111)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L111)
 
-The change id the waterline advanced to; `null` when this round did not advance
+水位线推进到的 change id；本轮没有推进时为 `null`

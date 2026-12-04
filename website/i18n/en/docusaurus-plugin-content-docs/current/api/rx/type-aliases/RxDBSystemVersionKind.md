@@ -4,17 +4,15 @@
 type RxDBSystemVersionKind = 'system schema' | 'change codec';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L136)
+Defined in: [rx/src/system/migration.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L135)
 
-"Which number" to report to users on a version mismatch — the two that belong to **the core itself**.
+版本不匹配时报给用户的「哪个号」——**核心自己的**两个。
 
 ## Remarks
 
-The two numbers evolve independently, so they cannot be merged into one "incompatible version" message: the error a
-user receives must let them answer directly, "should I upgrade the client or run a migration?". `system schema` has a
-migration ladder and can be caught up when behind; `change codec` has none.
+两个号各自独立演进，因此不能合成一句「版本不兼容」：用户拿到的错误必须能直接回答
+「我该升客户端还是该跑迁移」。`system schema` 有迁移阶梯，落后可补；`change codec` 没有。
 
-This once also had `'commit protocol' | 'commit graph schema'` branches, which were moved out together when epic-006
-extracted the package: the core no longer knows the commit concept, and keeping them in a closed union would mean the
-core enumerating version names on behalf of the plugin. The plugin's own numbers moved to
-[RxDBCapabilityVersionKind](../interfaces/RxDBCapabilityVersionKind.md).
+这里曾经还有 `'commit protocol' | 'commit graph schema'` 两支，随 epic-006 抽包一并移出：
+核心不再认识提交概念，把它们留在一个封闭联合里等于核心替插件枚举号名。插件自己的号改走
+[RxDBCapabilityVersionKind](/api/rx/interfaces/RxDBCapabilityVersionKind.md)。

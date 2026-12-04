@@ -1,15 +1,13 @@
 # StorageFilesystemContext
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L155)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L155)
 
-Host information visible when creating a backend instance.
+创建后端实例时可见的宿主信息。
 
 ## Remarks
 
-Carries only the fields **the backend selection needs as criteria**, never the
-RxDB instance: once the seam can get the whole instance, the backend could
-bypass the service layer and read/write the database directly, and the
-transaction boundary between the two would lose its meaning.
+只带**后端选型需要判据的字段**，不传 RxDB 实例：接缝一旦能拿到整个实例，
+后端就能绕过服务层直接读写库，两者的事务边界随即失去意义。
 
 ## Properties
 
@@ -19,13 +17,11 @@ transaction boundary between the two would lose its meaning.
 readonly localAdapterName: string | undefined;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L163)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L163)
 
-The adapter name configured by `sync.local`; `undefined` when no local adapter is configured.
+`sync.local` 配置的适配器名；未配置本地适配器时为 `undefined`。
 
 #### Remarks
 
-The desktop backend uses this to reject the mismatched combination of
-"metadata in browser storage, files in a native directory" — that is exactly
-the "two backup domains" US-504 exists to eliminate, and silently accepting it
-would leave the problem in a different form.
+桌面后端据此拒绝「metadata 在浏览器存储、文件在原生目录」的错配组合 ——
+那正是 US-504 要消除的「两个备份域」，静默接受等于把问题换个形式留下。

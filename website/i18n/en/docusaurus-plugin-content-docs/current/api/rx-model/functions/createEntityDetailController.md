@@ -4,16 +4,16 @@
 function createEntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L185)
+Defined in: [rx-model/src/entity-detail/headless.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L185)
 
-Creates a controller that shares the form draft and the detail lifecycle.
+创建共享表单草稿和详情生命周期控制器。
 
 ## Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `options` | [`EntityDetailControllerOptions`](../interfaces/EntityDetailControllerOptions.md) |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `options` | [`EntityDetailControllerOptions`](/api/rx-model/interfaces/EntityDetailControllerOptions.md) |
 
 ## Returns
 
-[`EntityDetailController`](../classes/EntityDetailController.md)
+[`EntityDetailController`](/api/rx-model/classes/EntityDetailController.md)

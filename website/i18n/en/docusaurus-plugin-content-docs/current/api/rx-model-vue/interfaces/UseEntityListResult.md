@@ -4,15 +4,15 @@ sidebar_label: 'UseEntityListResult⟨T⟩'
 
 # UseEntityListResult`<T>`
 
-Defined in: [packages/rx-model-vue/src/headless.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L69)
+Defined in: [rx-model-vue/src/headless.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L69)
 
-The controller and reactive snapshot of UseEntityListResult.
+UseEntityListResult 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                   | Default type                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of UseEntityListResult.
 readonly controller: EntityListController<T>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L70)
+Defined in: [rx-model-vue/src/headless.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L70)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model-vue/src/headless.ts:70](https://github.com/aiao-i
 readonly snapshot: ShallowRef<EntityListSnapshot<T>>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L71)
+Defined in: [rx-model-vue/src/headless.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L71)

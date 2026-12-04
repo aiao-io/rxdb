@@ -1,8 +1,8 @@
 # AlipayUndocumentedCapabilityError
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L31)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L31)
 
-Thrown at connect time when an undocumented capability the Alipay host depends on is unavailable.
+连接时发现支付宝宿主依赖的某项无文档能力不可用。
 
 ## Extends
 
@@ -20,15 +20,15 @@ new AlipayUndocumentedCapabilityError(
 ): AlipayUndocumentedCapabilityError;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L39)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L39)
 
 #### Parameters
 
-| Parameter    | Type                                                                                                                | Description                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `capability` | \| `"logic-layer-webassembly"` \| `"logic-layer-bigint"` \| `"worker-crypto-random"` \| `"object-prototype-global"` | The missing capability, i.e. the id in the matrix YAML's `undocumented` |
-| `detail`     | `string`                                                                                                            | What was actually observed                                              |
-| `cause?`     | `unknown`                                                                                                           | The underlying exception                                                |
+| Parameter    | Type                                                                                                                | Description                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `capability` | \| `"logic-layer-webassembly"` \| `"logic-layer-bigint"` \| `"worker-crypto-random"` \| `"object-prototype-global"` | 缺失的能力，即矩阵 YAML `undocumented` 里的 id |
+| `detail`     | `string`                                                                                                            | 实际观察到的情况                               |
+| `cause?`     | `unknown`                                                                                                           | 底层异常                                       |
 
 #### Returns
 
@@ -50,9 +50,9 @@ readonly capability:
   | "object-prototype-global";
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L40)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L40)
 
-The missing capability, i.e. the id in the matrix YAML's `undocumented`
+缺失的能力，即矩阵 YAML `undocumented` 里的 id
 
 ---
 
@@ -62,7 +62,7 @@ The missing capability, i.e. the id in the matrix YAML's `undocumented`
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "AlipayUndocumentedCapabilityError" = 'AlipayUndocumentedCapabilityError';
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L32)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L32)
 
 #### Overrides
 
@@ -104,7 +104,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts:32](
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -118,7 +118,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -142,7 +142,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -211,7 +211,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

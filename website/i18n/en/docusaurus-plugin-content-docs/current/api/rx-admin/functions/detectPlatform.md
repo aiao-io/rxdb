@@ -4,18 +4,18 @@
 function detectPlatform(source): ShortcutPlatform;
 ```
 
-Defined in: [shortcuts/combo.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L164)
+Defined in: [shortcuts/combo.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L164)
 
-Determines the running platform.
+判断运行平台。
 
 ## Parameters
 
-| Parameter | Type                                                               | Description                                                      |
-| --------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `source`  | [`PlatformSource`](../interfaces/PlatformSource.md) \| `undefined` | `navigator`; when absent (SSR / tests) it is treated as `other`. |
+| Parameter | Type                                                                          | Description                                   |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| `source`  | [`PlatformSource`](/api/rx-admin/interfaces/PlatformSource.md) \| `undefined` | `navigator`；缺省（SSR / 测试）视为 `other`。 |
 
 ## Returns
 
-[`ShortcutPlatform`](../type-aliases/ShortcutPlatform.md)
+[`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md)
 
-`mac` (including iOS) or `other`.
+`mac`（含 iOS）或 `other`。

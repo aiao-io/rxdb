@@ -1,12 +1,13 @@
 # PGliteRestoreTarget
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L47)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L47)
 
-The restore target: an RxDB instance that is **not yet connected**, plus the adapter options it will use when connecting later.
+恢复目标：一个**尚未连接**的 RxDB 实例，加上它将来连接时使用的 adapter 选项。
 
 ## Remarks
 
-Compatibility (structure fingerprint, extensions, encryption authentication domain) is decided against the target's own configuration, so this must be the same options object later passed to `new RxDBAdapterPGlite(rxdb, options)`.
+兼容性（结构指纹、扩展、加密认证域）按目标自己的配置判定，所以必须和之后
+`new RxDBAdapterPGlite(rxdb, options)` 传入的是同一份选项。
 
 ## Properties
 
@@ -16,7 +17,7 @@ Compatibility (structure fingerprint, extensions, encryption authentication doma
 readonly options: PGliteClientOptions;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L49)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L49)
 
 ---
 
@@ -26,4 +27,4 @@ Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:49
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L48)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L48)

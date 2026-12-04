@@ -1,8 +1,8 @@
 # KVSchemaEntry
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L102)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L102)
 
-Describes the property of a single key in the keyValue schema.
+keyValue 模式中单个键的属性描述
 
 ## Properties
 
@@ -12,9 +12,9 @@ Describes the property of a single key in the keyValue schema.
 label?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L104)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L104)
 
-The display label (defaults to the key name)
+显示标签（默认用键名）
 
 ---
 
@@ -24,9 +24,9 @@ The display label (defaults to the key name)
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L110)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L110)
 
-Whether null is allowed
+是否可以为 null
 
 ---
 
@@ -36,9 +36,9 @@ Whether null is allowed
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L108)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L108)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -48,6 +48,6 @@ Whether it is required
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L106)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L106)
 
-The value type (used for input validation)
+值类型（用于输入验证）

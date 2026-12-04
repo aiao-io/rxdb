@@ -4,6 +4,6 @@
 const ENTITY_REMOTE_REMOVE_EVENT: 'ENTITY_REMOTE_REMOVE';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L38)
+Defined in: [rx/src/rx-events.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L42)
 
-Entity deletion pulled from the remote side; the payload is the full row `data` from before the deletion, see [ENTITY\_REMOTE\_CREATE\_EVENT](ENTITY_REMOTE_CREATE_EVENT.md).
+远端有一行删了；`data` 不保证带删除前的字段，见 [ENTITY\_REMOTE\_CREATE\_EVENT](/api/rx/variables/ENTITY_REMOTE_CREATE_EVENT.md)

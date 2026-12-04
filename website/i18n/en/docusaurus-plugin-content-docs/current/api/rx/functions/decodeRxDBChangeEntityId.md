@@ -4,10 +4,10 @@
 function decodeRxDBChangeEntityId(value): RxDBEntityId;
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:383](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L383)
+Defined in: [rx/src/system/change-codec.ts:383](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L383)
 
-Deserialization of [encodeRxDBChangeEntityId](encodeRxDBChangeEntityId.md). A value without the prefix is treated as "never encoded" and
-returned as-is (compatible with old RxDB data).
+[encodeRxDBChangeEntityId](/api/rx/functions/encodeRxDBChangeEntityId.md) 的反序列化。无前缀视为"未被编码过"，
+直接返回原值（兼容老 RxDB 数据）。
 
 ## Parameters
 
@@ -17,4 +17,4 @@ returned as-is (compatible with old RxDB data).
 
 ## Returns
 
-[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)
+[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)

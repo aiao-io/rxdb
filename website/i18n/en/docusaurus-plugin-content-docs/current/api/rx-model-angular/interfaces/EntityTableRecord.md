@@ -1,11 +1,11 @@
 # EntityTableRecord
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:8
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L8)
 
-Base interface for generic entity table records
+通用实体表记录基础接口
 
-The business layer extends this interface to add domain fields.
-`_`-prefixed fields are internal metadata and are not handled by clipboard/edit operations.
+业务层扩展此接口添加领域字段。
+`_` 前缀字段为内部元数据，不会被剪贴板/编辑操作处理。
 
 ## Indexable
 
@@ -13,7 +13,7 @@ The business layer extends this interface to add domain fields.
 [key: string]: unknown
 ```
 
-Record field values (field name → value)
+记录字段值（字段名 → 值）
 
 ## Properties
 
@@ -23,9 +23,9 @@ Record field values (field name → value)
 _isAddRow?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:14
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L14)
 
-New-row template marker
+新增模板行
 
 ---
 
@@ -35,9 +35,9 @@ New-row template marker
 _readonly?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:12
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L12)
 
-Readonly row (not editable, not draggable, not deletable)
+只读行（不可编辑、不可拖拽、不可删除）
 
 ---
 
@@ -47,9 +47,9 @@ Readonly row (not editable, not draggable, not deletable)
 children?: EntityTableRecord[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:16
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L16)
 
-Tree structure child nodes
+树结构子节点
 
 ---
 
@@ -59,6 +59,6 @@ Tree structure child nodes
 hierarchyState?: "expand" | "collapse";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:18
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L18)
 
-VTable tree node expand state
+VTable 树节点展开状态

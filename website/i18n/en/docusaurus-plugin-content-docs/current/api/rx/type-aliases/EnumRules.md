@@ -8,11 +8,11 @@ sidebar_label: 'EnumRules⟨T, K, VT⟩'
 type EnumRules<T, K, VT> = RuleOperatorNullable<T, K> | RuleEqualNullable<T, K, VT> | RuleIn<T, K, VT>;
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L266)
+Defined in: [rx/src/repository/query.interface.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L266)
 
-Enum
-Enum-type query rules
-Supports: equal, not equal, null, not null, in, notIn
+枚举
+枚举类型查询规则
+支持：等于、不等于、为空、不为空、in、notIn
 
 ## Type Parameters
 

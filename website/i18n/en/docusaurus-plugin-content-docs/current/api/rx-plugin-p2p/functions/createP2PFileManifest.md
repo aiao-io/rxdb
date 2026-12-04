@@ -4,9 +4,9 @@
 function createP2PFileManifest(options): Promise<P2PFileManifest>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L131)
+Defined in: [rx-plugin-p2p/src/chunking.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L131)
 
-Builds an immutable manifest from a randomly-readable byte source.
+从可随机读取的字节源构建不可变清单。
 
 ## Parameters
 
@@ -23,4 +23,4 @@ Builds an immutable manifest from a randomly-readable byte source.
 
 ## Returns
 
-`Promise`&lt;[`P2PFileManifest`](../interfaces/P2PFileManifest.md)&gt;
+`Promise`&lt;[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)&gt;

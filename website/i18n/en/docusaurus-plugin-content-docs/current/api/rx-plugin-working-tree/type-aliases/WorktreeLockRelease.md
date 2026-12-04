@@ -4,9 +4,9 @@
 type WorktreeLockRelease = () => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-locks.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-locks.ts#L15)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-locks.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-locks.ts#L15)
 
-Releases a worktree lock; settles only after the lock is truly returned; repeated calls are no-ops.
+释放一把检出位锁，锁真正还掉之后才落定；重复调用无副作用。
 
 ## Returns
 

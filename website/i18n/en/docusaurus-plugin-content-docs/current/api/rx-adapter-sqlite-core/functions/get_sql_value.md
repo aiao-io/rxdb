@@ -4,15 +4,15 @@
 function get_sql_value(value): string | number | bigint | boolean | number[] | Date | Uint8Array<ArrayBufferLike>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:565](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L565)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:565](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L565)
 
-Gets the SQL value representation.
+获取 SQL 值表示
 
 ## Parameters
 
-| Parameter | Type      | Description          |
-| --------- | --------- | -------------------- |
-| `value`   | `unknown` | The value to convert |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要转换的值  |
 
 ## Returns
 
@@ -24,4 +24,4 @@ Gets the SQL value representation.
 \| `Date`
 \| `Uint8Array`&lt;`ArrayBufferLike`&gt;
 
-The SQL literal string; strings containing NUL return an equivalent `char(0)` concatenation expression
+SQL 字面量字符串；含 NUL 的字符串返回等值的 `char(0)` 拼接表达式

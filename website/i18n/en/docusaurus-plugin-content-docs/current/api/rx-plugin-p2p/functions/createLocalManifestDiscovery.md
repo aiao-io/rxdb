@@ -4,16 +4,16 @@
 function createLocalManifestDiscovery(store): P2PPeerDiscovery;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L48)
+Defined in: [rx-plugin-p2p/src/discovery.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L48)
 
-Creates a discovery implementation usable offline from the local manifest repository.
+由本地清单仓库创建离线可用的发现实现。
 
 ## Parameters
 
-| Parameter | Type                                                 |
-| --------- | ---------------------------------------------------- |
-| `store`   | [`P2PManifestStore`](../classes/P2PManifestStore.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `store`   | [`P2PManifestStore`](/api/rx-plugin-p2p/classes/P2PManifestStore.md) |
 
 ## Returns
 
-[`P2PPeerDiscovery`](../interfaces/P2PPeerDiscovery.md)
+[`P2PPeerDiscovery`](/api/rx-plugin-p2p/interfaces/P2PPeerDiscovery.md)

@@ -1,12 +1,15 @@
 # CommitLogEntry
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L60)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L60)
 
-One commit node in the history.
+历史里的一个提交节点。
 
 ## Remarks
 
-The fields are **a subset** of the `Commit` entity's columns: `operationId` and `contentFingerprint` are deliberately kept out (see this file's header). `id` is renamed to `commitId` and `author` to `authorId`, aligning with CommitResult.commitId and [CommitOptions.authorId](CommitOptions.md#authorid) — one concept should have exactly one name on the public surface.
+字段是 `Commit` 实体列的**一个子集**：`operationId` 与 `contentFingerprint` 被刻意
+挡在外面（见本文件头）。`id` 改叫 `commitId`、`author` 改叫 `authorId`，与
+CommitResult.commitId 和 [CommitOptions.authorId](/api/rx-plugin-working-tree/interfaces/CommitOptions.md#authorid) 对齐——同一个概念在
+公开面上只该有一个名字。
 
 ## Properties
 
@@ -16,9 +19,9 @@ The fields are **a subset** of the `Commit` entity's columns: `operationId` and 
 readonly authorId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L77)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L77)
 
-The committer; `null` when not recorded
+提交者；未记录时为 `null`
 
 ---
 
@@ -28,9 +31,9 @@ The committer; `null` when not recorded
 readonly changeSetCount: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L83)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L83)
 
-The number of change units in this commit
+本次提交的变更单元数
 
 ---
 
@@ -40,9 +43,9 @@ The number of change units in this commit
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L62)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L62)
 
-The commit id
+提交 id
 
 ---
 
@@ -52,9 +55,9 @@ The commit id
 readonly createdAt: Date;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L80)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L80)
 
-The database time
+数据库时间
 
 ---
 
@@ -64,9 +67,9 @@ The database time
 readonly firstParentId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L68)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L68)
 
-The first parent; `null` for the root node
+第一父；根节点为 `null`
 
 ---
 
@@ -76,9 +79,9 @@ The first parent; `null` for the root node
 readonly kind: CommitKind;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L71)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L71)
 
-The commit kind; `baseline` / `branch_baseline` are system root nodes, not user commits
+提交种类；`baseline` / `branch_baseline` 是系统根节点，不是用户提交
 
 ---
 
@@ -88,9 +91,9 @@ The commit kind; `baseline` / `branch_baseline` are system root nodes, not user 
 readonly message: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L74)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L74)
 
-The commit message
+提交消息
 
 ---
 
@@ -100,6 +103,6 @@ The commit message
 readonly parentIds: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L65)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L65)
 
-All parents, in write order; an empty array for the root node, multiple for a merge
+全部父节点，顺序即写入顺序；根节点是空数组，merge 有多个

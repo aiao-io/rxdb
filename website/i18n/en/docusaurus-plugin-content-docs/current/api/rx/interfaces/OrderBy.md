@@ -4,9 +4,9 @@ sidebar_label: 'OrderBy⟨T⟩'
 
 # OrderBy`<T>`
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L8)
+Defined in: [rx/src/repository/query-options.interface.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L8)
 
-Ordering
+排序
 
 ## Type Parameters
 
@@ -22,18 +22,18 @@ Ordering
 field: T;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L12)
+Defined in: [rx/src/repository/query-options.interface.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L12)
 
-The field to order by
+排序字段
 
 ---
 
 ### sort \{#sort\}
 
 ```ts
-sort: 'desc' | 'asc';
+sort: 'asc' | 'desc';
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L17)
+Defined in: [rx/src/repository/query-options.interface.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L17)
 
-Ordering direction
+排序方式

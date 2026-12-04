@@ -22,6 +22,6 @@ type AnyDevToolsMessage =
   | DeleteBranchMessage;
 ```
 
-Defined in: [types.ts:404](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L404)
+Defined in: [types.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L404)
 
-All legal RxDB DevTools messages.
+所有合法 RxDB DevTools 消息。

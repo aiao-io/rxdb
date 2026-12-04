@@ -4,17 +4,14 @@
 type WorktreeAdapterFactory = AdapterFactory;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-options.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L17)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-options.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L17)
 
-Builds the local adapter for a snapshot instance: the same shape as the `rxdb.adapter()` factory.
+给快照实例造本地适配器：形状与 `rxdb.adapter()` 的工厂相同。
 
 ## Remarks
 
-The storage location is determined by the input `db.config.dbName`, one database name per worktree; what it
-builds must be the same backend as the main database.
+存储位置按入参 `db.config.dbName` 定，每个检出位一个库名；造出来的必须与主库是同一种后端。
 
-The main instance's adapter factory cannot be reused as-is: a SharedWorker named after the outer database
-name or a constant, or a Worker client that returns immediately once initialized, would both make the second
-instance quietly connect to the main database. The snapshot instance has an extra fallback of its own: it
-carries a migration registered only on snapshot databases, so a real connection to the main database fails
-at connect time.
+不能照搬主实例的适配器工厂：按外层库名或常量命名的 SharedWorker、已初始化就直接返回的 Worker 客户端，
+都会让第二个实例悄悄连到主库上。快照实例另有一道兜底：它带一条只在快照库上登记的迁移，
+真连到了主库就在连接时失败。

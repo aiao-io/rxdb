@@ -1,12 +1,12 @@
 # IRxDBChange
 
-Defined in: [packages/rx/src/system/system.interface.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L6)
+Defined in: [rx/src/system/system.interface.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L6)
 
-Remote change data interface.
+远程更改数据接口
 
 ## Extended by
 
-- [`RemoteChange`](RemoteChange.md)
+- [`RemoteChange`](/api/rx/interfaces/RemoteChange.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Remote change data interface.
 branchId?: string;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L11)
+Defined in: [rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L11)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:11](https://github.com/a
 clientId?: string;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L17)
+Defined in: [rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L17)
 
 ---
 
@@ -36,10 +36,9 @@ Defined in: [packages/rx/src/system/system.interface.ts:17](https://github.com/a
 createdAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L19)
+Defined in: [rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L19)
 
-The edit moment: when the change was written locally on the originating client. The remote adapter preserves it as-is
-when pushing, and `LWWConflictResolver` compares exactly this.
+编辑时刻：变更在发起端写入本地的时刻。远端适配器推送时原样保留，`LWWConflictResolver` 比的就是它
 
 ---
 
@@ -49,7 +48,7 @@ when pushing, and `LWWConflictResolver` compares exactly this.
 entity: string;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L9)
+Defined in: [rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L9)
 
 ---
 
@@ -59,7 +58,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:9](https://github.com/ai
 entityId: RxDBEntityId;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L10)
+Defined in: [rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L10)
 
 ---
 
@@ -69,7 +68,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:10](https://github.com/a
 id: number;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L7)
+Defined in: [rx/src/system/system.interface.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L7)
 
 ---
 
@@ -79,7 +78,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:7](https://github.com/ai
 inversePatch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L14)
+Defined in: [rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L14)
 
 ---
 
@@ -89,7 +88,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:14](https://github.com/a
 localId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L16)
+Defined in: [rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L16)
 
 ---
 
@@ -99,7 +98,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:16](https://github.com/a
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L8)
+Defined in: [rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L8)
 
 ---
 
@@ -109,7 +108,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:8](https://github.com/ai
 patch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L13)
+Defined in: [rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L13)
 
 ---
 
@@ -119,7 +118,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:13](https://github.com/a
 transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L15)
+Defined in: [rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L15)
 
 ---
 
@@ -129,7 +128,7 @@ Defined in: [packages/rx/src/system/system.interface.ts:15](https://github.com/a
 type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L12)
+Defined in: [rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L12)
 
 ---
 
@@ -139,6 +138,6 @@ Defined in: [packages/rx/src/system/system.interface.ts:12](https://github.com/a
 updatedAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/system.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L21)
+Defined in: [rx/src/system/system.interface.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system.interface.ts#L21)
 
-The last-write moment; in the remote log it is the push moment.
+最后写入时刻；远端日志里是推送时刻

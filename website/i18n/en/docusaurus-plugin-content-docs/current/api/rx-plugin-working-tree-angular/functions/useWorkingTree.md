@@ -4,19 +4,19 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [use-working-tree.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-working-tree.ts#L180)
+Defined in: [use-working-tree.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L180)
 
-Reads and writes the working tree of the current database.
+读写当前数据库的工作树。
 
 ## Returns
 
-[`WorkingTreeResource`](../interfaces/WorkingTreeResource.md)
+[`WorkingTreeResource`](/api/rx-plugin-working-tree-angular/interfaces/WorkingTreeResource.md)
 
-See [WorkingTreeResource](../interfaces/WorkingTreeResource.md)
+见 [WorkingTreeResource](/api/rx-plugin-working-tree-angular/interfaces/WorkingTreeResource.md)
 
 ## Throws
 
-Throws when there is no `provideRxDB`, the database is not ready yet, or creation fails (same semantics as `useRxDB`).
+没有 `provideRxDB`、数据库尚未就绪，或创建失败时抛错（与 `useRxDB` 同语义）
 
 ## Example
 
@@ -24,18 +24,18 @@ Throws when there is no `provideRxDB`, the database is not ready yet, or creatio
 @Component({
   template: `
     @switch (tree.statusState().phase) {
-      @case ('loading') `{ <span>Loading…</span> }`
-      @case ('empty') `{ <span>No uncommitted changes</span> }`
-      @case ('success') `{ <span>{{ tree.statusState().value.entryCount }} uncommitted</span> }`
+      @case ('loading') `{ <span>读取中…</span> }`
+      @case ('empty') `{ <span>没有未提交的改动</span> }`
+      @case ('success') `{ <span>{{ tree.statusState().value.entryCount }} 条未提交</span> }`
     }
-    <button [disabled]="tree.commitState().phase === 'loading'" (click)="save()">Commit</button>
+    <button [disabled]="tree.commitState().phase === 'loading'" (click)="save()">提交</button>
   `
 })
 export class CommitBar {
   readonly tree = useWorkingTree();
   async save(): Promise<void> {
     const status = await this.tree.status();
-    const result = await this.tree.commit('Save', {
+    const result = await this.tree.commit('保存', {
       expectedBranch: {
         branchId: status.branchId,
         activationRevision: status.activationRevision
@@ -45,17 +45,22 @@ export class CommitBar {
       authorId: 'alice',
       operationId: crypto.randomUUID()
     });
-    if (!result.ok) console.warn('Someone else committed first; retry', result.conflict);
+    if (!result.ok) console.warn('别人先提交了，重试即可', result.conflict);
   }
 }
 ```
 
 ## Remarks
 
-**Must be called in the Angular injection context** — it obtains the database via `useRxDB()`. The fourteen state cells live on the signals owned by this call; there is no singleton cache shared across components.
+**必须在 Angular 注入上下文中调用** —— 它经 `useRxDB()` 取库。十四格状态挂在本次调用
+自己的 signal 上，没有跨组件共享的单例缓存。
 
-**The creation entry point itself issues no IO**: all fourteen cells start as `idle`, and the database is only read when a method is actually called. Querying on mount would make every component that only wants `commit()` waste a query round on mount.
+**创建入口本身一次 IO 都不发**：十四格初值全是 `idle`，只有真的调了方法才会去读库。
+挂上就查会让每个只想拿到 `commit()` 的组件在挂载时白发一轮查询。
 
-**No change stream**: state only updates after commands issued through this entry point. Changes written in from other tabs, or writes that go directly through `entity.save()`, will not push a fresh status — call `status()` again when you need the latest value. This faithfully reflects that the core side has no working-tree change stream yet; it is not a skipped step here.
+**没有变更流**：状态只在经本入口发出的命令之后更新。别的标签页写进来的改动、
+直接走 `entity.save()` 的写入，都不会推一份新的 status 过来 —— 需要最新值就再调一次
+`status()`。这是核心侧至今没有工作树变更流的如实反映，不是这里省了一步。
 
-When the database cannot be obtained, it **throws instead of** returning a default value implying "everything is clean": that would disguise "the entry point is not wired up" as "no uncommitted changes" — staying silent exactly when it matters most to speak up.
+数据库取不到时**抛错而不是**返回一份「一切干净」的默认值：那会把「入口没接上」
+伪装成「没有未提交变更」，恰好是最需要出声的时候不出声。

@@ -4,15 +4,15 @@
 function EntityForm(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L161)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L161)
 
-Metadata-driven form component: renders the corresponding input control per field type, supporting create / edit / view modes.
+元数据驱动表单组件：按字段类型渲染对应输入控件，支持 create / edit / view 三模式。
 
 ## Parameters
 
-| Parameter           | Type                                                  |
-| ------------------- | ----------------------------------------------------- |
-| `__namedParameters` | [`EntityFormProps`](../interfaces/EntityFormProps.md) |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `__namedParameters` | [`EntityFormProps`](/api/rx-model-react/interfaces/EntityFormProps.md) |
 
 ## Returns
 

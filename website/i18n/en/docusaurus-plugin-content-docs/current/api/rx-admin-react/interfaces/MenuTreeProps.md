@@ -1,8 +1,8 @@
 # MenuTreeProps
 
-Defined in: [layout/menu-tree.tsx:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/menu-tree.tsx#L122)
+Defined in: [layout/menu-tree.tsx:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L122)
 
-Props of [MenuTree](../functions/MenuTree.md).
+[MenuTree](/api/rx-admin-react/functions/MenuTree.md) 的属性。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [MenuTree](../functions/MenuTree.md).
 readonly extra?: RenderMenuExtra;
 ```
 
-Defined in: [layout/menu-tree.tsx:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/menu-tree.tsx#L128)
+Defined in: [layout/menu-tree.tsx:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L128)
 
-Extra content on the right of menu items.
+菜单项右侧附加内容。
 
 ---
 
@@ -24,9 +24,9 @@ Extra content on the right of menu items.
 readonly nodes: readonly Node[];
 ```
 
-Defined in: [layout/menu-tree.tsx:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/menu-tree.tsx#L124)
+Defined in: [layout/menu-tree.tsx:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L124)
 
-Menu tree.
+菜单树。
 
 ---
 
@@ -36,6 +36,6 @@ Menu tree.
 readonly rail: boolean;
 ```
 
-Defined in: [layout/menu-tree.tsx:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/menu-tree.tsx#L126)
+Defined in: [layout/menu-tree.tsx:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L126)
 
-Collapsed to an icon rail (renders only leaf icons).
+折叠为图标轨（只渲染叶子的图标）。

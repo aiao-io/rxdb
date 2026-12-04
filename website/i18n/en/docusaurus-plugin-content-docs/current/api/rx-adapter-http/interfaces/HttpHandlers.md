@@ -1,12 +1,17 @@
 # HttpHandlers
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L238)
+Defined in: [rx-adapter-http/src/http.interface.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L238)
 
-The handler set for phase A.
+阶段 A 的 handler 集合。
 
 ## Remarks
 
-**Mind the naming direction**: handler fields always carry the `on` prefix, while **method names on the adapter class don't**. `fetchMetadata` / `findByIds` are abstracts on `RxDBAdapterRemoteBase` and must keep the same name; `create` / `update` / `delete` are optional ducks on `QueryCacheRemoteAdapter`, and `QueryCacheEngine` feature-detects with `if (!this.remoteAdapter.create)` before calling — naming the class methods `onCreate` too would make the probe return `false`, silently degrading the write entry points to "create not supported" even though the handler is right there in the config.
+**命名方向要注意**：handler 字段一律带 `on` 前缀，而**适配器类上的方法名不带**。
+`fetchMetadata` / `findByIds` 是 `RxDBAdapterRemoteBase` 的 abstract，必须同名；
+`create` / `update` / `delete` 是 `QueryCacheRemoteAdapter` 的 optional duck，
+`QueryCacheEngine` 先 `if (!this.remoteAdapter.create)` 特性探测再调用——
+把类方法也取成 `onCreate` 会让探测判 `false`，写入口静默退化成「不支持 create」，
+而配置里明明配了 handler。
 
 ## Properties
 
@@ -16,7 +21,7 @@ The handler set for phase A.
 onCreate?: CreateHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L241)
+Defined in: [rx-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L241)
 
 ---
 
@@ -26,7 +31,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:241](https://github.
 onDelete?: DeleteHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L243)
+Defined in: [rx-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L243)
 
 ---
 
@@ -36,7 +41,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:243](https://github.
 onFetchMetadata: FetchMetadataHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L239)
+Defined in: [rx-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L239)
 
 ---
 
@@ -46,7 +51,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:239](https://github.
 onFindByIds: FindByIdsHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L240)
+Defined in: [rx-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L240)
 
 ---
 
@@ -56,9 +61,9 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:240](https://github.
 onIsTableExisted?: IsTableExistedHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L247)
+Defined in: [rx-adapter-http/src/http.interface.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L247)
 
-When unconfigured, reuses `onFetchMetadata` with a `limit: 1` probe
+未配置则复用 `onFetchMetadata` 的 `limit: 1` 探测
 
 ---
 
@@ -68,7 +73,7 @@ When unconfigured, reuses `onFetchMetadata` with a `limit: 1` probe
 onUpdate?: UpdateHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L242)
+Defined in: [rx-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L242)
 
 ---
 
@@ -78,6 +83,6 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:242](https://github.
 onVersion?: VersionHandler;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L245)
+Defined in: [rx-adapter-http/src/http.interface.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L245)
 
-When unconfigured, `version()` throws unsupported; it **must not** fall back to this package's `package.json` version
+未配置则 `version()` 抛 unsupported，**不得**回落到本包 `package.json` 的版本号

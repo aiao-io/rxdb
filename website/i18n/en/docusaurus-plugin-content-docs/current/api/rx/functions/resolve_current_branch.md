@@ -4,32 +4,36 @@
 function resolve_current_branch(branchRepository, rxdb, tableSet?): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/system-repositories.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-repositories.ts#L48)
+Defined in: [rx/src/system/system-repositories.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-repositories.ts#L48)
 
-Resolves the "current branch": the branch held by the table set this instance is mounted on; activates `main` when the primary table set has no active branch, and creates one if `main` does not exist either.
+解析「当前分支」：本实例挂的那套表持有的分支；主表集没有激活分支时激活 `main`，`main` 也不存在则建一个。
 
 ## Parameters
 
-| Parameter          | Type                                                                      | Default value           | Description                                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `branchRepository` | [`LocalRxDBBranchRepository`](../interfaces/LocalRxDBBranchRepository.md) | `undefined`             | The branch repository                                                                                                                                                  |
-| `rxdb`             | [`RxDB`](../classes/RxDB.md)                                              | `undefined`             | The RxDB instance, used only for `worktreeTableSet` and `entityManager.instantiate`                                                                                    |
-| `tableSet?`        | [`WorktreeTableSet`](../classes/WorktreeTableSet.md)                      | `rxdb.worktreeTableSet` | Which table set's held branch to read; defaults to the set this instance is mounted on. Only entities of the primary table set (QueryCache) pass the primary table set |
+| Parameter          | Type                                                                           | Default value           | Description                                                                        |
+| ------------------ | ------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------- |
+| `branchRepository` | [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md) | `undefined`             | 分支仓库                                                                           |
+| `rxdb`             | [`RxDB`](/api/rx/classes/RxDB.md)                                              | `undefined`             | RxDB 实例，只用于 `worktreeTableSet` 与 `entityManager.instantiate`                |
+| `tableSet?`        | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                      | `rxdb.worktreeTableSet` | 读哪一套表持有的分支，缺省是本实例挂的那套；只在主表集的实体（QueryCache）传主表集 |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](../classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) When it is mounted on a writable checkout and the branch held by that table set is already gone.
+[RxDBError](/api/rx/classes/RxDBError.md) 挂在可写检出位上、而那套表持有的分支已经不见了时
 
 ## Throws
 
-[WorktreeBranchHeldError](../classes/WorktreeBranchHeldError.md) When the primary table set has no active branch and `main` is in the hands of a writable checkout.
+[WorktreeBranchHeldError](/api/rx/classes/WorktreeBranchHeldError.md) 主表集没有激活分支、而 `main` 在可写检出位手里时
 
 ## Remarks
 
-It takes only a repository, not a manager: whichever transaction the passed-in repository belongs to is the transaction this logic runs in — the function itself makes no enqueueing decisions. The cold path of [getCurrentBranch](getCurrentBranch.md) and the plugin-side `create_branch` (which already holds a transaction open; going through `getCurrentBranch` again would re-enqueue via the repository bound to the adapter, queueing behind its own transaction — queue concurrency is 1, so it would hang forever) share it.
+只接收仓库、不接收管理器：谁传进来的仓库属于哪个事务，这段逻辑就跑在哪个事务里，
+函数本身不做任何入队决策。[getCurrentBranch](/api/rx/functions/getCurrentBranch.md) 的冷路径与插件侧的 `create_branch`
+（它自己已经开着事务，再走一次 `getCurrentBranch` 会经绑在适配器上的仓库重新入队，
+排在自己这个事务后面，队列并发度 1，永久挂起）共用它。
 
-The lookup is the same caliber as [getCurrentBranch](getCurrentBranch.md), taking `WorktreeTableSet.heldBranchWhere` (US-314 B1.4): when mounted on a writable checkout, the parent branch obtained by creating a branch inside the transaction is the branch held by that table set, not the one activated on the primary checkout.
+查法与 [getCurrentBranch](/api/rx/functions/getCurrentBranch.md) 同口径，取 `WorktreeTableSet.heldBranchWhere`（US-314 B1.4）：挂在可写检出位上时，
+在事务里建分支取到的父分支是那套表持有的分支，不是主检出位激活的那一条。

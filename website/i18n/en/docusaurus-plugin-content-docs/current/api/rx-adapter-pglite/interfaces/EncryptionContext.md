@@ -1,8 +1,10 @@
 # EncryptionContext
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L49)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L49)
 
-Encryption context, threaded through every PGlite helper that may touch encrypted columns. When the database has no encrypted columns the keyring is `null` and the helpers take the plaintext branch. Kept structurally consistent with sqlite-core's `EncryptionContext`.
+加密上下文，贯穿所有可能接触加密列的 PGlite 辅助函数。
+当数据库没有加密列时 keyring 为 `null`，辅助函数走明文分支。
+与 sqlite-core 的 `EncryptionContext` 结构保持一致。
 
 ## Properties
 
@@ -12,9 +14,10 @@ Encryption context, threaded through every PGlite helper that may touch encrypte
 envelopePassthrough?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L57)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L57)
 
-Values of encrypted columns are already envelopes: write them down as-is without encrypting, and throw on any value that is not an envelope (read-only checkouts building snapshots, US-313). Does not touch the keyring when opened.
+加密列的值已是信封：原样写下、不加密，遇到不是信封的值直接抛（只读检出位建快照，US-313）。
+打开时不碰密钥环。
 
 ---
 
@@ -24,7 +27,7 @@ Values of encrypted columns are already envelopes: write them down as-is without
 keyring: Keyring | null;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L50)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L50)
 
 ---
 
@@ -34,7 +37,7 @@ Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:50](https://github.c
 namespace: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L51)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L51)
 
 ---
 
@@ -46,7 +49,7 @@ resolveEntityMetadata?: (entity, namespace) =>
   | undefined;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L52)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L52)
 
 #### Parameters
 
@@ -57,5 +60,5 @@ Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:52](https://github.c
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
 \| `undefined`

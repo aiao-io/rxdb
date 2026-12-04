@@ -1,16 +1,15 @@
 # DevToolsEntityMetadata
 
-Defined in: [connector-types.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L71)
+Defined in: [connector-types.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L71)
 
-The subset of entity metadata that DevTools actually reads.
+DevTools 实际读取的实体元数据子集。
 
 ## Remarks
 
-Deliberately wider than the upstream `EntityMetadata` (`ReadonlyMap<string, unknown>` instead
-of `Map<string, EntityPropertyMetadata>`): the connector only takes `keys()` as the list of
-encrypted field names and never touches the values. The real `EntityMetadata` is assignable to
-this type; that direction is guarded by the compile-time contract in
-`rxdb-contract.spec.ts`.
+有意比上游 `EntityMetadata` 宽（`ReadonlyMap<string, unknown>` 而非
+`Map<string, EntityPropertyMetadata>`）：连接器只取 `keys()` 当作加密字段名单，
+不碰值。真实 `EntityMetadata` 可赋值给本类型，该方向由
+`rx-contract.spec.ts` 的编译契约守住。
 
 ## Properties
 
@@ -20,9 +19,9 @@ this type; that direction is guarded by the compile-time contract in
 readonly computedPropertyMap?: ReadonlyMap<string, unknown>;
 ```
 
-Defined in: [connector-types.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L81)
+Defined in: [connector-types.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L81)
 
-Computed-property metadata; the connector only reads names and display names.
+计算属性元数据；连接器只读取名称与显示名。
 
 ---
 
@@ -32,9 +31,9 @@ Computed-property metadata; the connector only reads names and display names.
 readonly displayName?: string;
 ```
 
-Defined in: [connector-types.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L85)
+Defined in: [connector-types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L85)
 
-The entity's display name.
+实体显示名。
 
 ---
 
@@ -44,9 +43,9 @@ The entity's display name.
 readonly encryptedPropertyMap?: ReadonlyMap<string, unknown>;
 ```
 
-Defined in: [connector-types.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L77)
+Defined in: [connector-types.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L77)
 
-The set of field names declared as encrypted columns; only the keys are read.
+声明为加密列的字段名集合；只读取键。
 
 ---
 
@@ -56,9 +55,9 @@ The set of field names declared as encrypted columns; only the keys are read.
 readonly foreignKeyRelationMap?: ReadonlyMap<string, unknown>;
 ```
 
-Defined in: [connector-types.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L83)
+Defined in: [connector-types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L83)
 
-Foreign key relation metadata; the connector only reads relation types and display names.
+外键关系元数据；连接器只读取关系类型与展示名称。
 
 ---
 
@@ -68,9 +67,9 @@ Foreign key relation metadata; the connector only reads relation types and displ
 readonly name: string;
 ```
 
-Defined in: [connector-types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L73)
+Defined in: [connector-types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L73)
 
-The entity name.
+实体名称。
 
 ---
 
@@ -80,9 +79,9 @@ The entity name.
 readonly namespace?: string;
 ```
 
-Defined in: [connector-types.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L75)
+Defined in: [connector-types.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L75)
 
-The namespace the entity belongs to; treated as `'public'` when omitted.
+实体所属 namespace；省略时按 `'public'` 处理。
 
 ---
 
@@ -92,6 +91,6 @@ The namespace the entity belongs to; treated as `'public'` when omitted.
 readonly propertyMap?: ReadonlyMap<string, unknown>;
 ```
 
-Defined in: [connector-types.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L79)
+Defined in: [connector-types.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L79)
 
-Plain property metadata; the connector only reads the safe field projection.
+普通属性元数据；连接器只读取安全字段投影。

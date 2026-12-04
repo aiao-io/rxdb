@@ -13,9 +13,9 @@ type WorkingTreeQueryState<T> =
   | WorkingTreeErrorState;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L113)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L113)
 
-The observable state of a query: **exactly one more** empty than commands (§4).
+查询的可观测状态：比命令**恰好多一个** empty（§4）。
 
 ## Type Parameters
 
@@ -25,10 +25,8 @@ The observable state of a query: **exactly one more** empty than commands (§4).
 
 ## Remarks
 
-Only five things have empty semantics: `status()` with no uncommitted changes, `diff()` with no changes to
-show, `listCommits()` with no history, `commitChanges()` with no change units (baseline nodes), and
-`restoreSession()` with no unfinished session. The criteria are
-[isWorkingTreeStatusEmpty](../functions/isWorkingTreeStatusEmpty.md),
-[isWorkingTreeDiffEmpty](../functions/isWorkingTreeDiffEmpty.md),
-[isCommitLogPageEmpty](../functions/isCommitLogPageEmpty.md), `isCommitChangeSetPageEmpty()`, and
-[isWorkingTreeRestoreSessionEmpty](../functions/isWorkingTreeRestoreSessionEmpty.md).
+只有五件事有 empty 语义：`status()` 无未提交变更、`diff()` 无可展示改动、
+`listCommits()` 无历史、`commitChanges()` 无变更单元（基线节点）、`restoreSession()`
+无未结束会话。判据分别是 [isWorkingTreeStatusEmpty](/api/rx-plugin-working-tree/functions/isWorkingTreeStatusEmpty.md)、[isWorkingTreeDiffEmpty](/api/rx-plugin-working-tree/functions/isWorkingTreeDiffEmpty.md)、
+[isCommitLogPageEmpty](/api/rx-plugin-working-tree/functions/isCommitLogPageEmpty.md)、`isCommitChangeSetPageEmpty()`、
+[isWorkingTreeRestoreSessionEmpty](/api/rx-plugin-working-tree/functions/isWorkingTreeRestoreSessionEmpty.md)。

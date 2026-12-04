@@ -4,9 +4,9 @@
 function activeGroupIds<T>(nodes, url): string[];
 ```
 
-Defined in: [layout/menu.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L144)
+Defined in: [layout/menu.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L144)
 
-The group ids containing the current URL, used to initially expand the sidebar.
+当前地址所在的分组 id，用于初始展开侧栏。
 
 ## Type Parameters
 
@@ -16,13 +16,13 @@ The group ids containing the current URL, used to initially expand the sidebar.
 
 ## Parameters
 
-| Parameter | Type                                                          | Description      |
-| --------- | ------------------------------------------------------------- | ---------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The menu tree.   |
-| `url`     | `string`                                                      | The current URL. |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
+| `url`     | `string`                                                                 | 当前地址。  |
 
 ## Returns
 
 `string`[]
 
-The ids of the nodes on the path except the leaf.
+路径上除叶子外的节点 id。

@@ -4,17 +4,17 @@
 function transformEntityValueToSql(metadata, entity, opts?): Promise<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L437)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L437)
 
-Converts an entity value into a SQL-compatible format
+将实体值转换为 SQL 兼容格式
 
 ## Parameters
 
-| Parameter  | Type                                                                 | Description                                                                                                                     |
-| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)          | -                                                                                                                               |
-| `entity`   | `object`                                                             | -                                                                                                                               |
-| `opts?`    | [`EncryptionContext`](../interfaces/EncryptionContext.md) & `object` | Optional encryption context; when it contains a keyring, columns with `property.encrypted === true` are encrypted automatically |
+| Parameter  | Type                                                                                     | Description                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                               | -                                                                                |
+| `entity`   | `object`                                                                                 | -                                                                                |
+| `opts?`    | [`EncryptionContext`](/api/rx-adapter-pglite/interfaces/EncryptionContext.md) & `object` | 可选加密上下文；当包含 keyring 时，会自动加密 `property.encrypted === true` 的列 |
 
 ## Returns
 

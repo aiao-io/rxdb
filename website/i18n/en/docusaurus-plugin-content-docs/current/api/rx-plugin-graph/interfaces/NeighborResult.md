@@ -4,16 +4,16 @@ sidebar_label: 'NeighborResult⟨T, EdgeInfoType⟩'
 
 # NeighborResult`<T, EdgeInfoType>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L124)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L124)
 
-Graph neighbor query result (basic)
+图邻居查询结果（基础）
 
 ## Type Parameters
 
-| Type Parameter                                                                                  | Default type              |
-| ----------------------------------------------------------------------------------------------- | ------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | -                         |
-| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                         | [`EdgeInfo`](EdgeInfo.md) |
+| Type Parameter                                                                                 | Default type                                              |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -                                                         |
+| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                        | [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md) |
 
 ## Properties
 
@@ -23,9 +23,9 @@ Graph neighbor query result (basic)
 edge: EdgeInfoType;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L133)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L133)
 
-Edge information
+连接边信息
 
 ---
 
@@ -35,13 +35,13 @@ Edge information
 level: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L141)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L141)
 
-Number of hops (distance from the starting node)
+跳数（从起始节点的距离）
 
-- 1: direct neighbor (1 hop)
-- 2: 2-hop neighbor
-- 3: 3-hop neighbor
+- 1: 直接邻居（1跳）
+- 2: 2跳邻居
+- 3: 3跳邻居
 
 ---
 
@@ -51,6 +51,6 @@ Number of hops (distance from the starting node)
 node: InstanceType<T>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L128)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L128)
 
-Neighbor node
+邻居节点

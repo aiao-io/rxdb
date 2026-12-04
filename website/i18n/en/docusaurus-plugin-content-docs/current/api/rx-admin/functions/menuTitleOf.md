@@ -4,9 +4,9 @@
 function menuTitleOf<T>(nodes, url): string | undefined;
 ```
 
-Defined in: [layout/menu.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L87)
+Defined in: [layout/menu.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L87)
 
-The menu title for the current URL.
+当前地址对应的菜单标题。
 
 ## Type Parameters
 
@@ -16,13 +16,13 @@ The menu title for the current URL.
 
 ## Parameters
 
-| Parameter | Type                                                          | Description      |
-| --------- | ------------------------------------------------------------- | ---------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The menu tree.   |
-| `url`     | `string`                                                      | The current URL. |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
+| `url`     | `string`                                                                 | 当前地址。  |
 
 ## Returns
 
 `string` \| `undefined`
 
-The leaf node's title; returns `undefined` when there is no match.
+叶子节点标题；没有匹配返回 `undefined`。

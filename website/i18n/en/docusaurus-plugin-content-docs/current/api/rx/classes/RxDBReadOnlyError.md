@@ -1,18 +1,18 @@
 # RxDBReadOnlyError
 
-Defined in: [packages/rx/src/RxDBError.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L230)
+Defined in: [rx/src/RxDBError.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L238)
 
-A public write entrance was called on a read-only instance (US-313)
+只读实例上调用了公开写入口（US-313）
 
 ## Remarks
 
-Thrown before the write permission judgment and the primary-side selection: no write should even start on a read-only instance, regardless of the entity's declared write permissions.
-Like US-027's permissions it is only fail-fast — the adapter and executor layers do not judge, and writes that hit the adapter directly must be blocked by the adapter itself
-(the working tree plugin's read-only checkout installs a separate read-only hook and engine seal on the snapshot database).
+在写权限判定与选主端之前抛出：只读实例上任何写都不该开始，与实体声明的写权限无关。
+与 US-027 的权限一样只是快速失败——适配器与执行器层不判定，直接打到适配器的写要由适配器自己拦
+（工作树插件的只读检出位在快照库上另装只读钩子与引擎封印）。
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -22,14 +22,14 @@ Like US-027's permissions it is only fail-fast — the adapter and executor laye
 new RxDBReadOnlyError(operation, entity?): RxDBReadOnlyError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L231)
+Defined in: [rx/src/RxDBError.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L241)
 
 #### Parameters
 
-| Parameter   | Type     | Description                                                                                                    |
-| ----------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `operation` | `string` | The rejected write entrance, e.g. `create`, `update`, `delete`, `reorder`, `mutations`, `notifyExternalUpdate` |
-| `entity?`   | `string` | The name of the entity being written; `undefined` for bulk write entrances with more than one entity           |
+| Parameter   | Type     | Description                                                                                   |
+| ----------- | -------- | --------------------------------------------------------------------------------------------- |
+| `operation` | `string` | 被拒的写入口，如 `create`、`update`、`delete`、`reorder`、`mutations`、`notifyExternalUpdate` |
+| `entity?`   | `string` | 被写的实体名；批量写入口不止一个实体时为 `undefined`                                          |
 
 #### Returns
 
@@ -37,7 +37,7 @@ Defined in: [packages/rx/src/RxDBError.ts:231](https://github.com/aiao-io/rxdb/b
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -47,11 +47,21 @@ Defined in: [packages/rx/src/RxDBError.ts:231](https://github.com/aiao-io/rxdb/b
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### code \{#code\}
+
+```ts
+readonly code: "RX_READ_ONLY";
+```
+
+Defined in: [rx/src/RxDBError.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L239)
 
 ---
 
@@ -61,9 +71,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity?: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L235)
+Defined in: [rx/src/RxDBError.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L245)
 
-The name of the entity being written; `undefined` for bulk write entrances with more than one entity
+被写的实体名；批量写入口不止一个实体时为 `undefined`
 
 ---
 
@@ -73,11 +83,11 @@ The name of the entity being written; `undefined` for bulk write entrances with 
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -87,11 +97,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -101,9 +111,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly operation: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L233)
+Defined in: [rx/src/RxDBError.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L243)
 
-The rejected write entrance, e.g. `create`, `update`, `delete`, `reorder`, `mutations`, `notifyExternalUpdate`
+被拒的写入口，如 `create`、`update`、`delete`、`reorder`、`mutations`、`notifyExternalUpdate`
 
 ---
 
@@ -113,11 +123,11 @@ The rejected write entrance, e.g. `create`, `update`, `delete`, `reorder`, `muta
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -127,7 +137,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -141,7 +151,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -151,7 +161,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -210,7 +220,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -220,7 +230,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -239,4 +249,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

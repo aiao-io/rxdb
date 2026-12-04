@@ -1,16 +1,16 @@
 # ResolveScopeInput
 
-Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/scope-resolver.ts#L13)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L13)
 
-Resolves the collection scope participating in aggregation.
+解析参与聚合的 collection 范围。
 
-Priority (top-down, intersecting level by level):
+优先级（自上而下，逐级求交集）：
 
-1. `candidates`: the set of collection names that have `searchable` fields (already schema-validated)
-2. `excludedCollections`: plugin-level global exclusion ([SearchPluginOptions.excludedCollections](SearchPluginOptions.md#excludedcollections))
-3. `requested`: the explicit allowlist of a single call's [SearchOptions.collections](SearchOptions.md#collections); when not passed, equivalent to 1∩2
+1. `candidates`：拥有 `searchable` 字段（已通过 schema 校验）的 collection 名集合
+2. `excludedCollections`：插件级全局排除（[SearchPluginOptions.excludedCollections](/api/rx-plugin-search/interfaces/SearchPluginOptions.md#excludedcollections)）
+3. `requested`：单次调用 [SearchOptions.collections](/api/rx-plugin-search/interfaces/SearchOptions.md#collections) 显式 allowlist；未传时等价 1∩2
 
-This function is pure logic (no side effects, no DB access), which makes it easy to cover with unit tests and reuse at runtime.
+该函数为纯逻辑（无副作用、无 DB 访问），便于单测覆盖与运行时复用。
 
 ## Properties
 
@@ -20,7 +20,7 @@ This function is pure logic (no side effects, no DB access), which makes it easy
 readonly candidates: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/scope-resolver.ts#L14)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L14)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:14](https://gi
 readonly excludedCollections?: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/scope-resolver.ts#L15)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L15)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:15](https://gi
 readonly requested?: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/scope-resolver.ts#L16)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L16)

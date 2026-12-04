@@ -4,7 +4,6 @@
 type SearchQueryLimitKind = 'queryLength' | 'tokenCount' | 'tokenLength';
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L176)
+Defined in: [rx-plugin-search/src/types.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L176)
 
-The query compilation budget is exceeded; no SQL is executed, observable via
-error$, and the caller can prompt the user to shorten the input.
+查询编译预算超限；不会执行 SQL，可通过 error$ 观察并由调用方提示用户缩短输入。

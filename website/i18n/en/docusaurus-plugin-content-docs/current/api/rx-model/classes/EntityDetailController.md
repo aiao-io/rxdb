@@ -1,8 +1,8 @@
 # EntityDetailController
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L32)
+Defined in: [rx-model/src/entity-detail/headless.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L32)
 
-Tabs, draft, save, and cancel state of the detail page.
+详情页的 Tab、草稿、保存与取消状态。
 
 ## Constructors
 
@@ -12,13 +12,13 @@ Tabs, draft, save, and cancel state of the detail page.
 new EntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L52)
+Defined in: [rx-model/src/entity-detail/headless.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L52)
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `options` | [`EntityDetailControllerOptions`](../interfaces/EntityDetailControllerOptions.md) |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `options` | [`EntityDetailControllerOptions`](/api/rx-model/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns
 
@@ -32,9 +32,9 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:52](https://github.
 readonly form: EntityFormController;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L45)
+Defined in: [rx-model/src/entity-detail/headless.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L45)
 
-The shared form controller used by the same detail instance.
+同一详情实例使用的共享表单控制器。
 
 ## Accessors
 
@@ -46,13 +46,13 @@ The shared form controller used by the same detail instance.
 get snapshot(): EntityDetailSnapshot;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L48)
+Defined in: [rx-model/src/entity-detail/headless.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L48)
 
-Reads the current state of the detail page.
+读取详情页当前状态。
 
 ##### Returns
 
-[`EntityDetailSnapshot`](../interfaces/EntityDetailSnapshot.md)
+[`EntityDetailSnapshot`](/api/rx-model/interfaces/EntityDetailSnapshot.md)
 
 ## Methods
 
@@ -62,9 +62,9 @@ Reads the current state of the detail page.
 cancel(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L88)
+Defined in: [rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L88)
 
-Restores the most recent host input and invalidates the old session that is still saving.
+恢复最近宿主输入，并使正在保存的旧会话失效。
 
 #### Returns
 
@@ -78,9 +78,9 @@ Restores the most recent host input and invalidates the old session that is stil
 close(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L140)
+Defined in: [rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L140)
 
-Closes the current detail session so that a late save cannot close a later session.
+关闭当前详情会话，使迟到保存不能关闭后续会话。
 
 #### Returns
 
@@ -94,9 +94,9 @@ Closes the current detail session so that a late save cannot close a later sessi
 dispose(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L154)
+Defined in: [rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L154)
 
-Releases the form subscriptions and resources, preventing late tasks from updating.
+释放表单订阅和资源，阻止迟到任务更新。
 
 #### Returns
 
@@ -110,9 +110,9 @@ Releases the form subscriptions and resources, preventing late tasks from updati
 open(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L147)
+Defined in: [rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L147)
 
-Opens a new detail session.
+打开一个新的详情会话。
 
 #### Returns
 
@@ -126,9 +126,9 @@ Opens a new detail session.
 save(onSave?): Promise<EntityFormSubmitResult>;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L95)
+Defined in: [rx-model/src/entity-detail/headless.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L95)
 
-Persists the current draft; re-entrant calls, stale sessions, and late results after disposal are never written back to the UI.
+持久化当前草稿；重入、过期会话和销毁后的迟到结果均不会回写界面。
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Persists the current draft; re-entrant calls, stale sessions, and late results a
 
 #### Returns
 
-`Promise`&lt;[`EntityFormSubmitResult`](../type-aliases/EntityFormSubmitResult.md)&gt;
+`Promise`&lt;[`EntityFormSubmitResult`](/api/rx-model/type-aliases/EntityFormSubmitResult.md)&gt;
 
 ---
 
@@ -148,9 +148,9 @@ Persists the current draft; re-entrant calls, stale sessions, and late results a
 selectTab(key): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L71)
+Defined in: [rx-model/src/entity-detail/headless.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L71)
 
-Activates a declared tab; an unknown key throws.
+激活已声明的 Tab，未知 key 会抛错。
 
 #### Parameters
 
@@ -178,9 +178,9 @@ setField(field, value):
 };
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L78)
+Defined in: [rx-model/src/entity-detail/headless.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L78)
 
-Modifies a field following the form's strict parsing and read-only constraints.
+沿用表单的严格解析和只读约束修改字段。
 
 #### Parameters
 
@@ -192,12 +192,12 @@ Modifies a field following the form's strict parsing and read-only constraints.
 #### Returns
 
 \| \{
-`event`: [`FormFieldChangeEvent`](../interfaces/FormFieldChangeEvent.md);
+`event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
 `ok`: `true`;
 \}
 \| \{
 `ok`: `false`;
-`result`: [`FormValidationResult`](../interfaces/FormValidationResult.md);
+`result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
 \}
 
 ---
@@ -208,9 +208,9 @@ Modifies a field following the form's strict parsing and read-only constraints.
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L65)
+Defined in: [rx-model/src/entity-detail/headless.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L65)
 
-Subscribes to detail state events and returns an unsubscribe function.
+订阅详情状态事件，返回取消订阅函数。
 
 #### Parameters
 
@@ -230,10 +230,10 @@ Subscribes to detail state events and returns an unsubscribe function.
 validate(): FormValidationResult;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L83)
+Defined in: [rx-model/src/entity-detail/headless.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L83)
 
-Validates the current draft and syncs field errors.
+校验当前草稿并同步字段错误。
 
 #### Returns
 
-[`FormValidationResult`](../interfaces/FormValidationResult.md)
+[`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md)

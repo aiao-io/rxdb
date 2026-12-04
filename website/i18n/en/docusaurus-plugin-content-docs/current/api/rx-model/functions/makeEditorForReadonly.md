@@ -6,17 +6,17 @@ function makeEditorForReadonly(
 ): string | IEditor<any, any> | ((args) => string | IEditor<any, any>) | undefined;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L143)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L143)
 
-Builds an editor function: non-read-only rows use the given editor name, read-only rows return undefined.
+构建编辑器函数：非只读行使用指定编辑器名称，只读行返回 undefined
 
-Used for ColumnDefine.editor to distinguish read-only/editable state at the row level.
+用于 ColumnDefine.editor，以便在行级别区分只读/可编辑状态。
 
 ## Parameters
 
-| Parameter    | Type     | Description                                 |
-| ------------ | -------- | ------------------------------------------- |
-| `editorName` | `string` | The editor name used for non-read-only rows |
+| Parameter    | Type     | Description              |
+| ------------ | -------- | ------------------------ |
+| `editorName` | `string` | 非只读行使用的编辑器名称 |
 
 ## Returns
 
@@ -25,4 +25,4 @@ Used for ColumnDefine.editor to distinguish read-only/editable state at the row 
 \| ((`args`) => `string` \| `IEditor`&lt;`any`, `any`&gt;)
 \| `undefined`
 
-An editor callback that can be attached to ColumnDefine.editor
+可挂载到 ColumnDefine.editor 的编辑器回调

@@ -1,11 +1,11 @@
 # MiniProgramDouyinApi
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L39)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L39)
 
-The Douyin runtime capabilities the adapter needs (the global `tt`).
+adapter 需要的抖音运行时能力（全局 `tt`）。
 
-The user directory comes from `tt.getEnvInfoSync()` (base library 2.21.0+), not `tt.env`: Douyin has marked `tt.env` as deprecated,
-and the developer tools print a deprecation warning on every read of `tt.env.USER_DATA_PATH`. It is named separately so that an object that merely "looks like `wx`" cannot impersonate another platform.
+用户目录取自 `tt.getEnvInfoSync()`（基础库 2.21.0 起），不读 `tt.env`：抖音已把 `tt.env` 标为即将弃用，
+开发者工具每读一次 `tt.env.USER_DATA_PATH` 就打一条弃用警告。单独命名是为了不让「形状像 `wx`」的对象冒充别的平台。
 
 ## Methods
 
@@ -15,9 +15,9 @@ and the developer tools print a deprecation warning on every read of `tt.env.USE
 getEnvInfoSync(): object;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L41)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L41)
 
-Gets environment info synchronously; only `common.USER_DATA_PATH` is used (default `ttfile://user`). Platform-native exceptions are rethrown unchanged.
+同步取环境信息；只用到 `common.USER_DATA_PATH`（默认 `ttfile://user`）。平台原生异常原样抛出。
 
 #### Returns
 
@@ -43,11 +43,11 @@ readonly USER_DATA_PATH: string;
 getFileSystemManager(): MiniProgramFileSystemManager;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L42)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L42)
 
 #### Returns
 
-[`MiniProgramFileSystemManager`](MiniProgramFileSystemManager.md)
+[`MiniProgramFileSystemManager`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md)
 
 ---
 
@@ -57,7 +57,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:42](h
 getRandomValues ? options : unknown;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L43)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L43)
 
 #### Parameters
 

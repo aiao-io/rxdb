@@ -1,15 +1,15 @@
 # SyncType
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L28)
+Defined in: [rx/src/entity/sync-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L28)
 
-Sync type enumeration
-Defines different data sync strategies, controlling how data is synced between local and remote
+同步类型枚举
+定义不同的数据同步策略，控制本地数据和远程数据之间的同步方式
 
-Three sync strategies are supported:
+支持三种同步策略:
 
-- Full: full sync, syncs all data
-- Filter: filtered sync, syncs a subset of data based on filter conditions
-- none: no sync, can be configured to use only local data or only remote data
+- Full: 全量同步，同步所有数据
+- Filter: 条件同步，根据过滤条件同步部分数据
+- none: 不同步，可以配置为只使用本地数据或只使用远程数据
 
 ## Enumeration Members
 
@@ -19,9 +19,9 @@ Three sync strategies are supported:
 Filter: 'filter';
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L37)
+Defined in: [rx/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L37)
 
-Syncs based on filter conditions
+根据过滤条件同步
 
 ---
 
@@ -31,9 +31,9 @@ Syncs based on filter conditions
 Full: 'full';
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L32)
+Defined in: [rx/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L32)
 
-Full sync
+全量同步
 
 ---
 
@@ -43,9 +43,9 @@ Full sync
 None: 'none';
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L58)
+Defined in: [rx/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L58)
 
-No sync
+不同步
 
 ---
 
@@ -55,14 +55,18 @@ No sync
 QueryCache: 'QueryCache';
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L53)
+Defined in: [rx/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L53)
 
-Query cache sync mode: remote authority + local row cache, synced incrementally by query `where`.
+查询缓存同步模式：远端权威 + 本地行缓存，按查询 `where` 增量同步。
 
 #### Remarks
 
-The read path is "diff remote metadata against the local projection → pull only missing/stale → read results from the local row repository", and the write path is remote-then-local. Therefore data under this strategy does **not enter the local changelog**, and there is no conflict resolution on the versioned path — the remote is the single source of truth.
+读路径是「远端元数据 diff 本地投影 → 只拉 missing/stale → 从本地行仓储读结果」，
+写路径是 remote-then-local。因此这条策略下的数据**不进本地 changelog**，
+也没有版本化路径的冲突解决 —— 远端就是唯一事实源。
 
-The sync granularity is the whole `where`, independent of `limit`: it suits bounded result sets narrowed by `where`; narrowing by `limit` causes pull amplification (observe it via `find`'s `onSyncStats.remoteCount`).
+同步粒度是整个 `where`，与 `limit` 无关：适合用 `where` 收窄的有界结果集，
+靠 `limit` 收窄会造成拉取放大（用 `find` 的 `onSyncStats.remoteCount` 观测）。
 
-Both adapters must have the QueryCache capability (local `getMetadataByIds` / `upsertMany` / `deleteByIds`, remote `fetchMetadata` / `findByIds`); without it, constructing the repository throws `RxDBQueryCacheCapabilityError`.
+两侧适配器需具备 QueryCache 能力（本地 `getMetadataByIds` / `upsertMany` / `deleteByIds`，
+远端 `fetchMetadata` / `findByIds`）；缺失时构造仓储即抛 `RxDBQueryCacheCapabilityError`。

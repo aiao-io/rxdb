@@ -4,23 +4,23 @@
 function createDevToolsError(code, options?): DevToolsErrorPayload;
 ```
 
-Defined in: [v2/errors.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L146)
+Defined in: [v2/errors.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L146)
 
-Creates an outgoing error envelope.
+创建对外错误 envelope。
 
 ## Parameters
 
-| Parameter  | Type                                                            | Description                                |
-| ---------- | --------------------------------------------------------------- | ------------------------------------------ |
-| `code`     | [`DevToolsErrorCode`](../type-aliases/DevToolsErrorCode.md)     | A code from the exhaustive union.          |
-| `options?` | [`DevToolsErrorOptions`](../interfaces/DevToolsErrorOptions.md) | Optional `retryable` and redacted message. |
+| Parameter  | Type                                                                          | Description                         |
+| ---------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| `code`     | [`DevToolsErrorCode`](/api/rx-devtools/type-aliases/DevToolsErrorCode.md)     | 穷举联合中的错误码。                |
+| `options?` | [`DevToolsErrorOptions`](/api/rx-devtools/interfaces/DevToolsErrorOptions.md) | 可选的 `retryable` 与脱敏 message。 |
 
 ## Returns
 
-[`DevToolsErrorPayload`](../interfaces/DevToolsErrorPayload.md)
+[`DevToolsErrorPayload`](/api/rx-devtools/interfaces/DevToolsErrorPayload.md)
 
-A [DevToolsErrorPayload](../interfaces/DevToolsErrorPayload.md) in frozen shape.
+冻结形状的 [DevToolsErrorPayload](/api/rx-devtools/interfaces/DevToolsErrorPayload.md)。
 
 ## Throws
 
-TypeError when the message fails redaction validation — better to crash the implementation during development than to send a path out.
+TypeError 当 message 未通过脱敏校验时——宁可让实现崩在开发期，也不把路径发出去。

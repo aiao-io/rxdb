@@ -1,11 +1,11 @@
 # AlipayStandardWasmApi
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L56)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L56)
 
-The subset of the standard `WebAssembly` present in the logic layer.
+逻辑层的标准 `WebAssembly` 子集。
 
-The Alipay docs only mention `MYWebAssembly` inside Workers (instantiating by code package path); the logic layer's standard `WebAssembly` has no documented promise,
-but was measured on both the simulator and iOS: the matrix `undocumented` entry `logic-layer-webassembly`.
+支付宝文档只写了 Worker 里的 `MYWebAssembly`（按代码包路径实例化），逻辑层的标准 `WebAssembly` 没有文档承诺，
+模拟器与 iOS 实测都有：可行性矩阵 `undocumented` 的 `logic-layer-webassembly`。
 
 ## Methods
 
@@ -20,7 +20,7 @@ instantiate(bytes, imports): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L57)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L57)
 
 #### Parameters
 

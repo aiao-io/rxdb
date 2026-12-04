@@ -4,9 +4,9 @@
 const DEVTOOLS_PROVIDER_ERROR_RETRYABLE: object;
 ```
 
-Defined in: [v2/error-mapping.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/error-mapping.ts#L48)
+Defined in: [v2/error-mapping.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L48)
 
-Whether each provider error code is worth retrying by the peer.
+每个 provider 错误码是否值得对端重试。
 
 ## Type Declaration
 
@@ -120,8 +120,8 @@ readonly transfer_size_exceeded: false = false;
 
 ## Remarks
 
-Only codes where "waiting a while might really help" are `true`. Quota exhaustion, illegal paths, and resource conflicts all require a person or an upper layer
-to change the input; marking them retryable would induce the panel to spin in place.
+只有「等一会儿真的可能变好」的码为 `true`。配额耗尽、路径非法、资源冲突都需要人或上层
+改变输入，标成可重试会诱导 panel 空转。
 
-Written as `satisfies Record<DevToolsProviderErrorCode, boolean>`: adding a new error code without taking a stance
-fails to compile outright.
+写成 `satisfies Record<DevToolsProviderErrorCode, boolean>`：新增错误码却忘记表态，
+直接编译失败。

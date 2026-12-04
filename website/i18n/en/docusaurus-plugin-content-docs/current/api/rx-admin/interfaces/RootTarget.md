@@ -1,8 +1,8 @@
 # RootTarget
 
-Defined in: [shell/root-binding.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L4)
+Defined in: [shell/root-binding.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L4)
 
-The minimal contract of the root element (`<html>`).
+根节点（`<html>`）的最小契约。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The minimal contract of the root element (`<html>`).
 readonly style: object;
 ```
 
-Defined in: [shell/root-binding.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L10)
+Defined in: [shell/root-binding.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L10)
 
-The inline styles.
+内联样式。
 
 #### removeProperty()
 
@@ -57,9 +57,9 @@ setProperty(name, value): void;
 removeAttribute(name): void;
 ```
 
-Defined in: [shell/root-binding.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L8)
+Defined in: [shell/root-binding.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L8)
 
-Removes an attribute.
+移除属性。
 
 #### Parameters
 
@@ -79,9 +79,9 @@ Removes an attribute.
 setAttribute(name, value): void;
 ```
 
-Defined in: [shell/root-binding.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L6)
+Defined in: [shell/root-binding.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L6)
 
-Sets an attribute.
+设置属性。
 
 #### Parameters
 

@@ -1,14 +1,18 @@
 # HttpChangeFeedOptions
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:444](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L444)
+Defined in: [rx-adapter-http/src/http.interface.ts:444](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L444)
 
-Configuration for the change-notification channel (SSE) (US-023 D5).
+变更通知通道（SSE）的配置（US-023 D5）。
 
 ## Remarks
 
-**All fields are collected in this object**, not flattened onto [HttpAdapterOptions](HttpAdapterOptions.md): outside `changeFeed` they are meaningless, and flattening would make a dead config like "`onChangeFeedUnavailable` configured but `changeFeed` not" type-legal and never firing.
+**所有字段都收在这个对象里**，不平铺到 [HttpAdapterOptions](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md)：它们离开
+`changeFeed` 都没有意义，平铺会让「配了 `onChangeFeedUnavailable` 却没配
+`changeFeed`」这种永不触发的死配置在类型上合法。
 
-**Authentication can't go through the `auth` hook.** `EventSource` can't send custom headers — that's its spec, not this package's choice. So the notification endpoint can only rely on cookies (via [HttpChangeFeedOptions.withCredentials](#withcredentials)) or credentials baked into the `url`. The adapter's `auth` hook **does not apply** to this connection.
+**认证走不了 `auth` hook。** `EventSource` 发不出自定义 header，这是它的规格而不是
+本包的取舍。因此通知端点只能靠 cookie（配 [HttpChangeFeedOptions.withCredentials](#withcredentials)）
+或把凭据编进 `url`。适配器的 `auth` hook **不作用于**这条连接。
 
 ## Properties
 
@@ -18,13 +22,14 @@ Configuration for the change-notification channel (SSE) (US-023 D5).
 onNotification?: HttpChangeFeedNotificationHook;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:490](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L490)
+Defined in: [rx-adapter-http/src/http.interface.ts:490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L490)
 
-Diagnostic callback when a parseable notification is received (including suppressed self-echoes).
+收到一条读得懂的通知时的诊断回调（含被抑制的自回声）。
 
 #### Remarks
 
-Symmetric with [HttpChangeFeedOptions.onUnavailable](#onunavailable): one reports "the channel is gone", the other "the channel delivered". Without it, channel behavior is completely unchanged. For the rationale see [HttpChangeFeedNotificationReport](HttpChangeFeedNotificationReport.md).
+与 [HttpChangeFeedOptions.onUnavailable](#onunavailable) 对称：一个报「通道没了」，一个报「通道来货了」。
+不配它时通道行为完全不变。理由见 [HttpChangeFeedNotificationReport](/api/rx-adapter-http/interfaces/HttpChangeFeedNotificationReport.md)。
 
 ---
 
@@ -34,26 +39,30 @@ Symmetric with [HttpChangeFeedOptions.onUnavailable](#onunavailable): one report
 onOpen?: HttpChangeFeedOpenHook;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L474)
+Defined in: [rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L474)
 
 **`Experimental`**
 
-Diagnostic callback when the channel connects.
+通道接通时的诊断回调。
 
 #### Remarks
 
-Symmetric with [HttpChangeFeedOptions.onUnavailable](#onunavailable): one reports "the channel is up", the other "the channel is gone"; only the two together answer "is it connected right now" — `RxDBAdapterHttp.changeFeedEnabled` only answers "should it run".
+与 [HttpChangeFeedOptions.onUnavailable](#onunavailable) 对称：一个报「通道通了」，一个报「通道没了」，
+两个合起来才答得了「此刻通没通」——`RxDBAdapterHttp.changeFeedEnabled` 答的只是「要不要跑」。
 
-Trigger semantics:
+触发语义：
 
-- **Fires once per `open` event dispatched by `EventSource`**: first connection, reconnects after this package's backoff takes over, and the browser's native reconnects are all treated the same, at the same moment as "connection success = full invalidation" (D7). `connect()` / `startChangeFeed()` themselves don't fire it — they only initiate the connection.
-- **Fires after this connection's full invalidation**: by the time the callback runs, every subscribed entity's invalidation has already been handed to core.
-- **It says "connected right now", not "this connection is stable"**: if the backend closes immediately after accepting, this callback and `onUnavailable` will alternate; the backoff counter still only resets once a connection survives one backoff period, not on connect.
-- A late `open` arriving after `stopChangeFeed()` / `disconnect()` does not fire.
+- **`EventSource` 每派发一次 `open` 就报一次**：首次连接、本包退避接管后的重连、浏览器原生
+  重连一视同仁，与「连接成功 = 全量失效」（D7）是同一个时刻。`connect()` /
+  `startChangeFeed()` 本身不报——它们只是发起连接。
+- **报在这次连接的全量失效之后**：回调被调用时，每个已订阅实体的失效都已交给 core。
+- **它说的是「此刻连上了」，不是「这条连接稳定」**：后端接受连接后立刻关闭时，本回调与
+  `onUnavailable` 会交替出现；退避计数照旧要等连接活过一个退避周期才归零，不因接通而清零。
+- `stopChangeFeed()` / `disconnect()` 之后迟到的 `open` 不报。
 
-Without it, channel behavior is completely unchanged. Thrown errors are discarded; for the rationale see [HttpChangeFeedOpenHook](../type-aliases/HttpChangeFeedOpenHook.md).
+不配它时通道的行为完全不变。抛出的错误被丢弃，理由见 [HttpChangeFeedOpenHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedOpenHook.md)。
 
-Like [HttpAdapterOptions.changeFeed](HttpAdapterOptions.md#changefeed), outside the 1.0 compatibility promise.
+随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
 
 ---
 
@@ -63,13 +72,14 @@ Like [HttpAdapterOptions.changeFeed](HttpAdapterOptions.md#changefeed), outside 
 onUnavailable?: HttpChangeFeedUnavailableHook;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:482](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L482)
+Defined in: [rx-adapter-http/src/http.interface.ts:482](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L482)
 
-Diagnostic callback when the channel becomes unavailable.
+通道不可用时的诊断回调。
 
 #### Remarks
 
-Without it, channel behavior is completely unchanged (backoff and reconnect as usual) — it just has no mouth. And since D5 explicitly forbids polling degradation, this callback is the only outlet for "can't connect". Thrown errors are discarded; for the rationale see [HttpChangeFeedUnavailableHook](../type-aliases/HttpChangeFeedUnavailableHook.md).
+不配它时通道的行为完全不变（照常退避重连），只是没有嘴——而 D5 明确不给轮询降级，
+「连不上」的唯一出口就是这个回调。抛出的错误被丢弃，理由见 [HttpChangeFeedUnavailableHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md)。
 
 ---
 
@@ -79,9 +89,9 @@ Without it, channel behavior is completely unchanged (backoff and reconnect as u
 reconnectBaseDelayMs?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L450)
+Defined in: [rx-adapter-http/src/http.interface.ts:450](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L450)
 
-Starting delay for backoff reconnects (milliseconds). Default `1000`; must be a finite positive integer
+退避重连的起步延迟（毫秒）。默认 `1000`；必须是 finite 正整数
 
 ---
 
@@ -91,9 +101,9 @@ Starting delay for backoff reconnects (milliseconds). Default `1000`; must be a 
 reconnectMaxDelayMs?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:452](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L452)
+Defined in: [rx-adapter-http/src/http.interface.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L452)
 
-Delay cap for backoff reconnects (milliseconds). Default `30000`; must be a finite positive integer and no smaller than the starting delay
+退避重连的延迟上限（毫秒）。默认 `30000`；必须是 finite 正整数且不小于起步延迟
 
 ---
 
@@ -103,9 +113,9 @@ Delay cap for backoff reconnects (milliseconds). Default `30000`; must be a fini
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L446)
+Defined in: [rx-adapter-http/src/http.interface.ts:446](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L446)
 
-The SSE endpoint: an absolute URL, or a path relative to `baseUrl`
+SSE 端点：绝对 URL，或相对于 `baseUrl` 的路径
 
 ---
 
@@ -115,6 +125,6 @@ The SSE endpoint: an absolute URL, or a path relative to `baseUrl`
 withCredentials?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:448](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L448)
+Defined in: [rx-adapter-http/src/http.interface.ts:448](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L448)
 
-Whether cross-origin connections carry cookies, passed through to `EventSource`. Default `false`
+跨源连接是否携带 cookie，透传给 `EventSource`。默认 `false`

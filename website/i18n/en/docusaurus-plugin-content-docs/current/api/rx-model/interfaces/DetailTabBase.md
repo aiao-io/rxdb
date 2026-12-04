@@ -1,13 +1,13 @@
 # DetailTabBase
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L15)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L15)
 
-Base configuration for detail page tabs
+详情页标签基础配置
 
 ## Extended by
 
-- [`DetailFormTab`](DetailFormTab.md)
-- [`DetailTableTab`](DetailTableTab.md)
+- [`DetailFormTab`](/api/rx-model/interfaces/DetailFormTab.md)
+- [`DetailTableTab`](/api/rx-model/interfaces/DetailTableTab.md)
 
 ## Properties
 
@@ -17,9 +17,9 @@ Base configuration for detail page tabs
 key: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L17)
 
-Unique identifier of the tab
+标签唯一标识
 
 ---
 
@@ -29,9 +29,9 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L19)
 
-Display name of the tab
+标签显示名称
 
 ---
 
@@ -41,6 +41,6 @@ Display name of the tab
 type: DetailTabType;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L21)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L21)
 
-Tab type
+标签类型

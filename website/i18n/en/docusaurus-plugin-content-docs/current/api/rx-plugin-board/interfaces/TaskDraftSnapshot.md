@@ -1,8 +1,8 @@
 # TaskDraftSnapshot
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L26)
+Defined in: [rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L26)
 
-Snapshot taken when the detail view opens: compared against at save time.
+详情打开时的快照：保存时对照复核。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Snapshot taken when the detail view opens: compared against at save time.
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L30)
+Defined in: [rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L30)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:30](https://github.c
 readonly description: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L28)
+Defined in: [rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L28)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:28](https://github.c
 readonly dueDate: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L29)
+Defined in: [rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L29)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:29](https://github.c
 readonly labelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L31)
+Defined in: [rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L31)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:31](https://github.c
 readonly title: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L27)
+Defined in: [rx-plugin-board/src/detail-service.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L27)

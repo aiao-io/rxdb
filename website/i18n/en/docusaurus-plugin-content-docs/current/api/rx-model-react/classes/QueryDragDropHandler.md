@@ -1,14 +1,14 @@
 # QueryDragDropHandler
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L51)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L51)
 
-Drag state manager (same class as the Angular side; signal → subscription model, consumed on the React side via useSyncExternalStore).
+拖拽状态管理器（Angular 侧同款类；signal → 订阅模型，React 侧经 useSyncExternalStore 消费）。
 
 ## Remarks
 
-Angular's constructor takes `moveItemFn` directly; on the React side the service instance becomes ready during effects,
-but the drag manager must be created on first render (React Compiler rules forbid creating closures that read refs during render),
-so `moveItemFn` becomes an optional constructor parameter plus late binding via `setMoveItemFn` — behavior is equivalent.
+Angular 的构造函数直接收 `moveItemFn`；React 侧服务实例在 effect 期就绪，
+拖拽管理器又必须在首次渲染创建（React Compiler 规则禁止在渲染期创建读取 ref 的闭包），
+因此 `moveItemFn` 改为可选构造参数 + `setMoveItemFn` 后期绑定 —— 行为等价。
 
 ## Constructors
 
@@ -18,7 +18,7 @@ so `moveItemFn` becomes an optional constructor parameter plus late binding via 
 new QueryDragDropHandler(moveItemFn?): QueryDragDropHandler;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L56)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L56)
 
 #### Parameters
 
@@ -42,9 +42,9 @@ drop(
 ): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L96)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L96)
 
-Drops: calls moveItemFn and resets; resets silently when moveItemFn throws (e.g. cyclic nesting rejected by the service layer).
+放置：调用 moveItemFn 并复位；moveItemFn 抛错（如循环嵌套被服务层拒绝）时静默复位。
 
 #### Parameters
 
@@ -66,9 +66,9 @@ Drops: calls moveItemFn and resets; resets silently when moveItemFn throws (e.g.
 end(): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L106)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L106)
 
-Ends the drag (resets state).
+结束拖拽（复位状态）。
 
 #### Returns
 
@@ -82,13 +82,13 @@ Ends the drag (resets state).
 getState(): QueryDragDropState;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L66)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L66)
 
-Current state snapshot.
+当前状态快照。
 
 #### Returns
 
-[`QueryDragDropState`](../interfaces/QueryDragDropState.md)
+[`QueryDragDropState`](/api/rx-model-react/interfaces/QueryDragDropState.md)
 
 ---
 
@@ -98,9 +98,9 @@ Current state snapshot.
 leave(): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L91)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L91)
 
-Clears the target but keeps the dragged item.
+清掉目标但保留被拖项。
 
 #### Returns
 
@@ -119,18 +119,18 @@ over(
 ): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L84)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L84)
 
-Records the target and drop mode (a deeper over wins: shallow events do not overwrite a deeper target).
+记录目标与放置模式（更深层的 over 优先：浅层事件不覆盖深层目标）。
 
 #### Parameters
 
-| Parameter      | Type                                                |
-| -------------- | --------------------------------------------------- |
-| `targetItemId` | `string`                                            |
-| `dropMode`     | [`QueryDropMode`](../type-aliases/QueryDropMode.md) |
-| `isValid`      | `boolean`                                           |
-| `depth`        | `number`                                            |
+| Parameter      | Type                                                                 |
+| -------------- | -------------------------------------------------------------------- |
+| `targetItemId` | `string`                                                             |
+| `dropMode`     | [`QueryDropMode`](/api/rx-model-react/type-aliases/QueryDropMode.md) |
+| `isValid`      | `boolean`                                                            |
+| `depth`        | `number`                                                             |
 
 #### Returns
 
@@ -144,7 +144,7 @@ Records the target and drop mode (a deeper over wins: shallow events do not over
 reset(): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L110)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L110)
 
 #### Returns
 
@@ -158,9 +158,9 @@ Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.t
 setMoveItemFn(moveItemFn): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L61)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L61)
 
-Binds / replaces the moveItem implementation.
+绑定 / 替换 moveItem 实现。
 
 #### Parameters
 
@@ -180,9 +180,9 @@ Binds / replaces the moveItem implementation.
 start(itemId): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L79)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L79)
 
-Records the dragged item.
+记录被拖项。
 
 #### Parameters
 
@@ -202,9 +202,9 @@ Records the dragged item.
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L71)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L71)
 
-Subscribes to state changes (useSyncExternalStore's subscribe).
+订阅状态变更（useSyncExternalStore 的 subscribe）。
 
 #### Parameters
 

@@ -1,19 +1,18 @@
 # WorktreeTableSetMismatchError
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L249)
+Defined in: [rx/src/system/worktree-table-set.ts:249](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L249)
 
-The entity to write was not created or read on the table set this instance currently mounts; the write is rejected (US-314 B2.4).
+要写的实体不是在本实例此刻挂的那套表上建出、读出的，写被拒（US-314 B2.4）。
 
 ## Remarks
 
-The re-mount (`mountWorktreeTableSet`) cleared the entity identity cache, but the caller may still be holding entity objects from before the re-mount (forms, draft caches).
-Saving them as-is would write into the other table set: an entity created on the main checkout would land in the checkout's shadow tables,
-and a row read from the main tables would overwrite the same-id row in the shadow tables with main-table values.
-Re-read (or re-create) on the currently mounted table set before saving; mounting back to the set it was created on also allows saving.
+换挂（`mountWorktreeTableSet`）清掉了实体身份缓存，可调用方手里还可能攥着换挂之前的实体对象（表单、草稿缓存）。
+照存的话它会写进另一套表：主检出位上新建的实体存进检出位的影子表，主表上读出的行拿主表上的值改影子表里同 id 的那一行。
+在挂着的那套表上重新读出来（或重新建）再存；挂回建出它的那套表也能存。
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -27,15 +26,15 @@ new WorktreeTableSetMismatchError(
 ): WorktreeTableSetMismatchError;
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L253)
+Defined in: [rx/src/system/worktree-table-set.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L253)
 
 #### Parameters
 
-| Parameter         | Type               | Description                                                                                                                                         |
-| ----------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`          | `string`           | The entity, `<namespace>.<name>`                                                                                                                    |
-| `entityTableSet`  | `string` \| `null` | Which table set this entity's writes originally landed on: the shadow table set's suffix, `null` for the main table set                             |
-| `mountedTableSet` | `string` \| `null` | Which table set its writes land on under the table set this instance currently mounts: the shadow table set's suffix, `null` for the main table set |
+| Parameter         | Type               | Description                                                             |
+| ----------------- | ------------------ | ----------------------------------------------------------------------- |
+| `entity`          | `string`           | 实体，`<namespace>.<name>`                                              |
+| `entityTableSet`  | `string` \| `null` | 这个实体的写当初落在哪套表：影子表集的后缀，主表集为 `null`             |
+| `mountedTableSet` | `string` \| `null` | 本实例此刻挂的那套表上它的写落在哪套表：影子表集的后缀，主表集为 `null` |
 
 #### Returns
 
@@ -43,7 +42,7 @@ Defined in: [packages/rx/src/system/worktree-table-set.ts:253](https://github.co
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -53,11 +52,11 @@ Defined in: [packages/rx/src/system/worktree-table-set.ts:253](https://github.co
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -67,9 +66,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "worktree_table_set_mismatch" = 'worktree_table_set_mismatch';
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L251)
+Defined in: [rx/src/system/worktree-table-set.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L251)
 
-Stable error code, always `'worktree_table_set_mismatch'`
+稳定错误码，恒为 `'worktree_table_set_mismatch'`
 
 ---
 
@@ -79,9 +78,9 @@ Stable error code, always `'worktree_table_set_mismatch'`
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:255](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L255)
+Defined in: [rx/src/system/worktree-table-set.ts:255](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L255)
 
-The entity, `<namespace>.<name>`
+实体，`<namespace>.<name>`
 
 ---
 
@@ -91,9 +90,9 @@ The entity, `<namespace>.<name>`
 readonly entityTableSet: string | null;
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L257)
+Defined in: [rx/src/system/worktree-table-set.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L257)
 
-Which table set this entity's writes originally landed on: the shadow table set's suffix, `null` for the main table set
+这个实体的写当初落在哪套表：影子表集的后缀，主表集为 `null`
 
 ---
 
@@ -103,11 +102,11 @@ Which table set this entity's writes originally landed on: the shadow table set'
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -117,9 +116,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly mountedTableSet: string | null;
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L259)
+Defined in: [rx/src/system/worktree-table-set.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L259)
 
-Which table set its writes land on under the table set this instance currently mounts: the shadow table set's suffix, `null` for the main table set
+本实例此刻挂的那套表上它的写落在哪套表：影子表集的后缀，主表集为 `null`
 
 ---
 
@@ -129,11 +128,11 @@ Which table set its writes land on under the table set this instance currently m
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -143,11 +142,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -157,7 +156,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -171,7 +170,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -181,7 +180,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -240,7 +239,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -250,7 +249,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -269,4 +268,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

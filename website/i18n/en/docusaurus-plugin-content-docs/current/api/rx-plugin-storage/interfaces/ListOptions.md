@@ -1,8 +1,8 @@
 # ListOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L59)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L59)
 
-Metadata list query options.
+metadata 列表查询选项。
 
 ## Properties
 
@@ -12,17 +12,15 @@ Metadata list query options.
 path?: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L68)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L68)
 
-The directory to list; omitted means the whole database.
+要列出的目录，省略即整库。
 
 #### Remarks
 
-`''` and `'/'` are equivalent and both mean the root directory — both are
-normalized to `'/'` by [normalizeDirectoryPath](../functions/normalizeDirectoryPath.md).
-For "the root directory and all its subdirectories", pass
-[ListOptions.recursive](#recursive) explicitly and do not express it by
-omitting `path` (STOR-005).
+`''` 与 `'/'` 等价，都表示根目录 —— 二者都会被 [normalizeDirectoryPath](/api/rx-plugin-storage/functions/normalizeDirectoryPath.md) 规范化为 `'/'`。
+想要「根目录及其全部子目录」请显式传 [ListOptions.recursive](#recursive)，
+不要靠省略 `path` 来表达（STOR-005）。
 
 ---
 
@@ -32,15 +30,14 @@ omitting `path` (STOR-005).
 recursive?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L76)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L76)
 
-Whether to also return subdirectories.
+是否连同子目录一起返回。
 
 #### Default Value
 
-false (only the direct files under `path`)
+false（只返回 `path` 下的直属文件）
 
 #### Remarks
 
-Meaningless when `path` is omitted: without a directory restriction, all
-metadata in the whole database is returned anyway.
+省略 `path` 时本选项无意义：不限定目录本就返回整库全部 metadata。

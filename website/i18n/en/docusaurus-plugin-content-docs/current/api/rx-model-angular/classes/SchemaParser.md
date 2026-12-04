@@ -1,9 +1,9 @@
 # SchemaParser
 
-Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:42
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L42)
 
-Schema parsing service
-Converts RxDB EntityMetadata into field metadata usable by the QueryBuilder
+Schema 解析服务
+负责将 RxDB EntityMetadata 转换为 QueryBuilder 可用的字段元数据
 
 ## Constructors
 
@@ -13,13 +13,13 @@ Converts RxDB EntityMetadata into field metadata usable by the QueryBuilder
 new SchemaParser(options?): SchemaParser;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:46
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L46)
 
 #### Parameters
 
-| Parameter  | Type                                                          | Description                                                                                |
-| ---------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `options?` | [`SchemaParserOptions`](../interfaces/SchemaParserOptions.md) | Parser configuration (including the cache for recursive parsing of relation target fields) |
+| Parameter  | Type                                                                             | Description                              |
+| ---------- | -------------------------------------------------------------------------------- | ---------------------------------------- |
+| `options?` | [`SchemaParserOptions`](/api/rx-model-angular/interfaces/SchemaParserOptions.md) | 解析器配置（含关系目标字段递归解析缓存） |
 
 #### Returns
 
@@ -33,21 +33,21 @@ Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.
 parse(metadata): FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:60
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L60)
 
-Parses field metadata from EntityMetadata
+从 EntityMetadata 解析字段元数据
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description          |
-| ---------- | ----------------------------------------------------------- | -------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | RxDB entity metadata |
+| Parameter  | Type                                                       | Description     |
+| ---------- | ---------------------------------------------------------- | --------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | RxDB 实体元数据 |
 
 #### Returns
 
-[`FieldMetadata`](../interfaces/FieldMetadata.md)[]
+[`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)[]
 
-Array of field metadata
+字段元数据数组
 
 #### Example
 
@@ -65,18 +65,18 @@ const fields = parser.parse(userMetadata);
 parseMany(metadataMap): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:67
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L67)
 
-Parses multiple EntityMetadata in bulk
+从多个 EntityMetadata 批量解析
 
 #### Parameters
 
-| Parameter     | Type                                                                                                       | Description                         |
-| ------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;&gt; | Mapping of entity names to metadata |
+| Parameter     | Type                                                                                                      | Description            |
+| ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;&gt; | 实体名称到元数据的映射 |
 
 #### Returns
 
-`Map`&lt;`string`, [`FieldMetadata`](../interfaces/FieldMetadata.md)[]&gt;
+`Map`&lt;`string`, [`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)[]&gt;
 
-Mapping of entity names to field arrays
+实体名称到字段数组的映射

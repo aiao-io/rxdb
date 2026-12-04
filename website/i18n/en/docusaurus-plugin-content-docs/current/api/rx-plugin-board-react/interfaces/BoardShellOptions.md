@@ -1,8 +1,8 @@
 # BoardShellOptions
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:63
+Defined in: [rx-plugin-board/dist/board-shell.d.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/board-shell.d.ts#L63)
 
-Host configuration of [BoardShellController](../../rx-plugin-board/classes/BoardShellController.md).
+[BoardShellController](/api/rx-plugin-board/classes/BoardShellController.md) 的宿主配置。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Host configuration of [BoardShellController](../../rx-plugin-board/classes/Board
 readonly adapterName: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:71
+Defined in: [rx-plugin-board/dist/board-shell.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/board-shell.d.ts#L71)
 
-Local adapter name (the one registered with `rxdb.adapter(name, …)`).
+本地适配器名（`rxdb.adapter(name, …)` 注册的那个）。
 
 ---
 
@@ -24,9 +24,11 @@ Local adapter name (the one registered with `rxdb.adapter(name, …)`).
 readonly createRxdb: (dbName) => RxDB;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:69
+Defined in: [rx-plugin-board/dist/board-shell.d.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/board-shell.d.ts#L69)
 
-Creates a **not-yet-connected** board instance by database name: entities, plugins and the local adapter named [BoardShellOptions.adapterName](#adaptername) are installed by the host; the database name is assigned by the shell. The adapter must support backup / restore ([BoardBackupAdapter](../../rx-plugin-board/interfaces/BoardBackupAdapter.md)); the first supported combination is the sqlite-wasm main-thread `vfs: 'idb'` (US-537).
+按库名建一个**尚未连接**的看板实例：实体、插件与名为 [BoardShellOptions.adapterName](#adaptername) 的本地适配器由宿主装好，
+库名由外壳分配。适配器须支持备份 / 恢复（[BoardBackupAdapter](/api/rx-plugin-board/interfaces/BoardBackupAdapter.md)）；首轮支持组合是 sqlite-wasm 主线程
+`vfs: 'idb'`（US-537）。
 
 #### Parameters
 
@@ -36,7 +38,7 @@ Creates a **not-yet-connected** board instance by database name: entities, plugi
 
 #### Returns
 
-[`RxDB`](../../rx/classes/RxDB.md)
+[`RxDB`](/api/rx/classes/RxDB.md)
 
 ---
 
@@ -46,15 +48,15 @@ Creates a **not-yet-connected** board instance by database name: entities, plugi
 readonly onRxdbActivated?: (rxdb) => void;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:75
+Defined in: [rx-plugin-board/dist/board-shell.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/board-shell.d.ts#L75)
 
-Host callback after the active board switch completes; temporary instances used for backup and cleanup do not trigger it.
+活动看板切换完成后的宿主回调；备份与清理使用的临时实例不会触发。
 
 #### Parameters
 
-| Parameter | Type                               |
-| --------- | ---------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -68,9 +70,9 @@ Host callback after the active board switch completes; temporary instances used 
 readonly runtime?: BoardShellRuntime;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:77
+Defined in: [rx-plugin-board/dist/board-shell.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/board-shell.d.ts#L77)
 
-Browser capabilities (defaults to [browserBoardShellRuntime](../../rx-plugin-board/functions/browserBoardShellRuntime.md)).
+浏览器能力（默认 [browserBoardShellRuntime](/api/rx-plugin-board/functions/browserBoardShellRuntime.md)）。
 
 ---
 
@@ -80,15 +82,15 @@ Browser capabilities (defaults to [browserBoardShellRuntime](../../rx-plugin-boa
 readonly seed?: (rxdb) => Promise<void>;
 ```
 
-Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:73
+Defined in: [rx-plugin-board/dist/board-shell.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/board-shell.d.ts#L73)
 
-Demo data loader (e.g. `seedReleaseBoardDataset`); when omitted, no demo data entry is provided.
+演示数据装载函数（如 `seedReleaseBoardDataset`）；不传则不提供演示数据入口。
 
 #### Parameters
 
-| Parameter | Type                               |
-| --------- | ---------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 

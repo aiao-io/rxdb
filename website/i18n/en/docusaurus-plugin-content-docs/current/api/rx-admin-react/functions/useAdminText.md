@@ -4,26 +4,26 @@
 function useAdminText(): (key, params?) => string;
 ```
 
-Defined in: [context.tsx:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L62)
+Defined in: [context.tsx:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L62)
 
-Translation function; re-renders when the language or catalog changes.
+翻译函数，语言或目录变化时重新渲染。
 
 ## Returns
 
-The function that translates shell copy.
+翻译外壳文案的函数。
 
 ```ts
 (key, params?): string;
 ```
 
-Translates shell copy.
+翻译外壳文案。
 
 ### Parameters
 
-| Parameter | Type                                | Description     |
-| --------- | ----------------------------------- | --------------- |
-| `key`     | `string`                            | The copy key.   |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU parameters. |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 ### Returns
 

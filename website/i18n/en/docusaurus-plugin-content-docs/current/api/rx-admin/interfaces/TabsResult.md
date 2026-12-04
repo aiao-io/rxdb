@@ -1,8 +1,8 @@
 # TabsResult
 
-Defined in: [tabs/tabs-ops.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L24)
+Defined in: [tabs/tabs-ops.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L24)
 
-The result of a tab operation: the new state, plus the URL to navigate to after the current tab is closed.
+页签操作的结果：新状态，以及关闭当前页签后应跳转到的地址。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The result of a tab operation: the new state, plus the URL to navigate to after 
 readonly next?: string | null;
 ```
 
-Defined in: [tabs/tabs-ops.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L28)
+Defined in: [tabs/tabs-ops.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L28)
 
-The next URL when the active tab is closed; `null` means no tab to go to, decided by the caller (usually back to the home page).
+活动页签被关闭时的下一个地址；`null` 表示无页签可去，由调用方决定（通常回首页）。
 
 ---
 
@@ -24,6 +24,6 @@ The next URL when the active tab is closed; `null` means no tab to go to, decide
 readonly state: TabsState;
 ```
 
-Defined in: [tabs/tabs-ops.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L26)
+Defined in: [tabs/tabs-ops.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L26)
 
-The new state.
+新状态。

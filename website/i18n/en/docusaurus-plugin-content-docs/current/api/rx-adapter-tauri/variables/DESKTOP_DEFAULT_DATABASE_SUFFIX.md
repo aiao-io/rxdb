@@ -4,11 +4,11 @@
 const DESKTOP_DEFAULT_DATABASE_SUFFIX: '.sqlite3' = '.sqlite3';
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:11
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L11)
 
-Suffix appended when deriving the logical file name from the RxDB database name.
+由 RxDB 数据库名推导逻辑文件名时补的后缀。
 
 ## Remarks
 
-The extension exists so users can tell at a glance in their own app data directory that this is a
-SQLite file, rather than a pile of bare names with no apparent purpose.
+带扩展名是为了让用户在自己的应用数据目录里一眼认出这是个 SQLite 文件，
+而不是一堆看不出用途的裸名字。

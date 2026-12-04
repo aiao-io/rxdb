@@ -1,8 +1,8 @@
 # EntityConstraintDriftReport
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L28)
+Defined in: [rx/src/system/constraint-drift.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L28)
 
-Drift comparison input for one entity table.
+一张实体表的漂移比对输入。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Drift comparison input for one entity table.
 actual: readonly string[];
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L38)
+Defined in: [rx/src/system/constraint-drift.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L38)
 
-Actual constraint names in the database (already filtered to the comparison scope by the adapter)
+库里实际的约束名（适配器已过滤到比对范围内）
 
 ---
 
@@ -24,9 +24,9 @@ Actual constraint names in the database (already filtered to the comparison scop
 entity: string;
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L30)
+Defined in: [rx/src/system/constraint-drift.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L30)
 
-Entity name (the `name` in the metadata)
+实体名（元数据里的 `name`）
 
 ---
 
@@ -36,9 +36,9 @@ Entity name (the `name` in the metadata)
 expected: readonly string[];
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L36)
+Defined in: [rx/src/system/constraint-drift.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L36)
 
-Constraint names deterministically generated from the metadata (`ck_` / `uq_` / `ex_`, assembled by the adapter in this dialect's object shape)
+元数据确定性生成的约束名（`ck_` / `uq_` / `ex_`，由适配器按本方言的对象形态拼好）
 
 ---
 
@@ -48,9 +48,9 @@ Constraint names deterministically generated from the metadata (`ck_` / `uq_` / 
 tableMissing: boolean;
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L34)
+Defined in: [rx/src/system/constraint-drift.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L34)
 
-The table itself does not exist in the catalog (missing table). Reported separately from "table exists but constraints differ" (fail-fast).
+表本身在目录里不存在（缺表）。与「有表但约束不一致」分开点名（fail-fast）。
 
 ---
 
@@ -60,6 +60,6 @@ The table itself does not exist in the catalog (missing table). Reported separat
 tableName: string;
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L32)
+Defined in: [rx/src/system/constraint-drift.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L32)
 
-Table name (the `tableName` in the metadata)
+表名（元数据里的 `tableName`）

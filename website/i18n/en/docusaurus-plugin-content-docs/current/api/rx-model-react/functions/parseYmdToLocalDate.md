@@ -4,18 +4,19 @@
 function parseYmdToLocalDate(ymd): Date | null;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/date.d.ts:15
+Defined in: [rx-model/dist/query-builder/utils/date.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/date.d.ts#L15)
 
-Parses a YYYY-MM-DD string into a Date in the local timezone.
+将 YYYY-MM-DD 字符串解析为本地时区的 Date。
 
 ## Parameters
 
-| Parameter | Type                              | Description                          |
-| --------- | --------------------------------- | ------------------------------------ |
-| `ymd`     | `string` \| `null` \| `undefined` | The date string in YYYY-MM-DD format |
+| Parameter | Type                              | Description                 |
+| --------- | --------------------------------- | --------------------------- |
+| `ymd`     | `string` \| `null` \| `undefined` | YYYY-MM-DD 格式的日期字符串 |
 
 ## Returns
 
 `Date` \| `null`
 
-A Date object at 00:00:00 of that day in the local timezone; returns null when the input is empty, the number of segments is not 3, any segment's parseInt result is NaN, or it is not a real calendar date (`2023-02-29`, `2024-04-31`, `2024-13-01`)
+本地时区当天 00:00:00 的 Date 对象；输入为空、段数不为 3、任一段 parseInt 结果为 NaN，
+或不是存在的日历日期（`2023-02-29`、`2024-04-31`、`2024-13-01`）时返回 null

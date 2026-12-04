@@ -1,8 +1,8 @@
 # EntityFieldConfig
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L58)
+Defined in: [rx-model/src/entity-field.utils.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L58)
 
-An entity field configuration.
+实体字段配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ An entity field configuration.
 displayName: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L62)
+Defined in: [rx-model/src/entity-field.utils.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L62)
 
-The display name
+显示名称
 
 ---
 
@@ -24,10 +24,10 @@ The display name
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L95)
+Defined in: [rx-model/src/entity-field.utils.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L95)
 
-Whether it is an encrypted column.
-This key is only emitted when the metadata declares `encrypted: true`.
+是否为加密列
+仅在元数据声明 `encrypted: true` 时输出该键
 
 ---
 
@@ -37,9 +37,9 @@ This key is only emitted when the metadata declares `encrypted: true`.
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L74)
+Defined in: [rx-model/src/entity-field.utils.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L74)
 
-The allowed values of an enum type
+枚举类型的可选值
 
 ---
 
@@ -49,9 +49,9 @@ The allowed values of an enum type
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L60)
+Defined in: [rx-model/src/entity-field.utils.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L60)
 
-The field name
+字段名
 
 ---
 
@@ -61,10 +61,10 @@ The field name
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L85)
+Defined in: [rx-model/src/entity-field.utils.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L85)
 
-The field semantic annotation (only affects display and control selection, not the runtime value type).
-This key is only emitted when the metadata declares `format`.
+字段语义标注（只影响展示与控件选择，不改变运行时值类型）
+仅在元数据声明 `format` 时输出该键
 
 ---
 
@@ -74,9 +74,9 @@ This key is only emitted when the metadata declares `format`.
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L76)
+Defined in: [rx-model/src/entity-field.utils.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L76)
 
-The schema of a key-value type field
+键值类型字段的 Schema
 
 ---
 
@@ -86,9 +86,9 @@ The schema of a key-value type field
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L68)
+Defined in: [rx-model/src/entity-field.utils.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L68)
 
-Whether it can be null
+是否可为空
 
 ---
 
@@ -98,10 +98,10 @@ Whether it can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L90)
+Defined in: [rx-model/src/entity-field.utils.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L90)
 
-Display metadata (label / color / disabled) of enum/multi-select values, keyed by a subset of `enum`.
-This key is only emitted when the metadata declares `options`.
+枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
+仅在元数据声明 `options` 时输出该键
 
 ---
 
@@ -111,9 +111,9 @@ This key is only emitted when the metadata declares `options`.
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L66)
+Defined in: [rx-model/src/entity-field.utils.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L66)
 
-Whether it is read-only
+是否只读
 
 ---
 
@@ -123,9 +123,9 @@ Whether it is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L78)
+Defined in: [rx-model/src/entity-field.utils.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L78)
 
-The name of the entity the relation field points to
+关系字段关联的实体名
 
 ---
 
@@ -135,9 +135,9 @@ The name of the entity the relation field points to
 relatedNamespace?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L80)
+Defined in: [rx-model/src/entity-field.utils.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L80)
 
-The namespace of the entity the relation field points to
+关系字段关联实体的命名空间
 
 ---
 
@@ -147,9 +147,9 @@ The namespace of the entity the relation field points to
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L70)
+Defined in: [rx-model/src/entity-field.utils.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L70)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -159,9 +159,9 @@ Whether it is required
 type: EntityFieldType;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L64)
+Defined in: [rx-model/src/entity-field.utils.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L64)
 
-The field type
+字段类型
 
 ---
 
@@ -171,6 +171,6 @@ The field type
 unique?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L72)
+Defined in: [rx-model/src/entity-field.utils.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L72)
 
-Whether it is unique
+是否唯一

@@ -1,18 +1,18 @@
 # TagsEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L21)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L21)
 
-Tags (array) input editor
+标签（数组）输入编辑器
 
-The overlay shows tag chips + an input box, suitable for editing stringArray / numberArray types.
+浮层显示标签芯片 + 输入框，适合编辑 stringArray / numberArray 类型。
 
-- Enter or comma: add the current input as a new tag
-- Backspace (when the input box is empty): remove the last tag
-- Clicking ×: remove the corresponding tag
-- Escape: cancel (restore the original tags)
-- Click outside / Tab: commit the current input (if any) and close
+- Enter 或逗号：添加当前输入为新标签
+- Backspace（输入框为空时）：移除最后一个标签
+- 点击 × ：移除对应标签
+- Escape：取消（恢复原始标签）
+- 点击外部 / Tab：提交当前输入（若有内容）并关闭
 
-In number mode (TagsMode='number') only valid numbers are accepted.
+数字模式下（TagsMode='number'）仅接受有效数字。
 
 ## Implements
 
@@ -26,15 +26,15 @@ In number mode (TagsMode='number') only valid numbers are accepted.
 new TagsEditor(mode?): TagsEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L40)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L40)
 
-Creates a tags editor
+创建标签编辑器
 
 #### Parameters
 
-| Parameter | Type                                      | Default value | Description                               |
-| --------- | ----------------------------------------- | ------------- | ----------------------------------------- |
-| `mode?`   | [`TagsMode`](../type-aliases/TagsMode.md) | `'string'`    | Tags mode, 'string' (default) or 'number' |
+| Parameter | Type                                                 | Default value | Description                           |
+| --------- | ---------------------------------------------------- | ------------- | ------------------------------------- |
+| `mode?`   | [`TagsMode`](/api/rx-model/type-aliases/TagsMode.md) | `'string'`    | 标签模式，'string'（默认）或 'number' |
 
 #### Returns
 
@@ -48,9 +48,9 @@ Creates a tags editor
 readonly editorType: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L33)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L33)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 ## Methods
 
@@ -60,9 +60,9 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): string[] | number[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L158)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L158)
 
-Returns the tags array; returns a number array in number mode
+返回标签数组；number 模式下返回数字数组
 
 #### Returns
 
@@ -80,9 +80,9 @@ Returns the tags array; returns a number array in number mode
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L172)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L172)
 
-Checks whether the target element is inside this editor's overlay
+判断目标元素是否位于本编辑器浮层内
 
 #### Parameters
 
@@ -106,9 +106,9 @@ Checks whether the target element is inside this editor's overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L166)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L166)
 
-Removes the overlay and unbinds the global click events
+移除浮层并解绑全局点击事件
 
 #### Returns
 
@@ -126,9 +126,9 @@ Removes the overlay and unbinds the global click events
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L46)
+Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/tags-editor.ts#L46)
 
-Pops up the tag editing overlay, parses the initial tags from the cell value, and binds interaction events
+弹出标签编辑浮层，从单元格值解析初始标签并绑定交互事件
 
 #### Parameters
 

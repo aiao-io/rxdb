@@ -4,9 +4,9 @@
 function openOpfsWithRetry<T>(open, options): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L56)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L56)
 
-Opens an OPFS database; retries on a backoff sequence when the open fails with code `SQLITE_CANTOPEN`, or when creating a new VFS hits a temporary handle that has not been closed.
+打开 OPFS 库；打开失败码为 `SQLITE_CANTOPEN`、或新建 VFS 时撞上没关的临时句柄时，按退避序列重试。
 
 ## Type Parameters
 
@@ -16,17 +16,17 @@ Opens an OPFS database; retries on a backoff sequence when the open fails with c
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                                       |
-| --------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `open`    | () => `Promise`&lt;`T`&gt;                                      | One complete open (creates a new VFS and connection each time)    |
-| `options` | [`OpfsOpenRetryOptions`](../interfaces/OpfsOpenRetryOptions.md) | See [OpfsOpenRetryOptions](../interfaces/OpfsOpenRetryOptions.md) |
+| Parameter | Type                                                                                     | Description                                                                               |
+| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `open`    | () => `Promise`&lt;`T`&gt;                                                               | 一次完整的打开（每次都新建 VFS 与连接）                                                   |
+| `options` | [`OpfsOpenRetryOptions`](/api/rx-adapter-sqlite-core/interfaces/OpfsOpenRetryOptions.md) | 见 [OpfsOpenRetryOptions](/api/rx-adapter-sqlite-core/interfaces/OpfsOpenRetryOptions.md) |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-The result of `open`
+`open` 的结果
 
 ## Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) When retries are exhausted and the handle is still held, or when the probe itself fails and cannot determine whether it is held; the last open error is attached to `cause`
+[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 重试用尽、句柄仍被占用时，或探针自己失败、判不出占用时；最后一次的打开错误挂在 `cause` 上

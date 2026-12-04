@@ -4,18 +4,18 @@
 function isDevToolsV2Message(value): value is DevToolsV2Message;
 ```
 
-Defined in: [v2/wire.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L395)
+Defined in: [v2/wire.ts:395](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L395)
 
-A strict inner guard: checks whether a value is a fully valid v2 message.
+严内层 guard：判断值是否为一条完全合法的 v2 消息。
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `value`   | `unknown` | The value to check. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 
 `value is DevToolsV2Message`
 
-`true` when the shell, session consistency and payload all pass.
+外壳、session 一致性与 payload 全部通过时为 `true`。

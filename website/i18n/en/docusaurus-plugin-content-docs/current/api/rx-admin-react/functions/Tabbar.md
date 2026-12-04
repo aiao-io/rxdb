@@ -4,13 +4,13 @@
 function Tabbar(): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [tabbar/tabbar.tsx:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/tabbar/tabbar.tsx#L58)
+Defined in: [tabbar/tabbar.tsx:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabbar/tabbar.tsx#L58)
 
-Tab bar: multiple tabs, pinning, drag / keyboard reordering, context menu, middle-click close, wheel horizontal scrolling.
+页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。
 
 ## Returns
 
 \| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
 \| `null`
 
-The tab bar element; empty when the preference turns it off or when there are no tabs yet.
+页签栏元素；偏好关闭或还没有页签时为空。

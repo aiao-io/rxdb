@@ -4,18 +4,18 @@
 function isRecord(value): value is UnknownRecord;
 ```
 
-Defined in: [preferences/merge.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/merge.ts#L32)
+Defined in: [preferences/merge.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/merge.ts#L32)
 
-Checks whether a value is a plain object.
+判断是否为普通对象。
 
 ## Parameters
 
 | Parameter | Type      | Description |
 | --------- | --------- | ----------- |
-| `value`   | `unknown` | Any value.  |
+| `value`   | `unknown` | 任意值。    |
 
 ## Returns
 
 `value is UnknownRecord`
 
-Whether it is a plain object (non-null, non-array).
+是普通对象（非 null、非数组）。

@@ -1,8 +1,8 @@
 # RemoteChangeRejection
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L72)
+Defined in: [rx/src/rx-adapter.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L75)
 
-The reason the remote rejected a local change.
+远端拒绝一条本地变更的原因
 
 ## Properties
 
@@ -12,9 +12,9 @@ The reason the remote rejected a local change.
 code: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L74)
+Defined in: [rx/src/rx-adapter.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L77)
 
-Database SQLSTATE, e.g. `42501`.
+数据库 SQLSTATE，例如 `42501`
 
 ---
 
@@ -28,9 +28,9 @@ dependsOn?:
 };
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L82)
+Defined in: [rx/src/rx-adapter.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L85)
 
-When `reason = 'dependency'`, points to the parent entity; gives the constraint name when it cannot be located.
+`reason = 'dependency'` 时指向父实体；无法定位时给出约束名
 
 ---
 
@@ -40,9 +40,9 @@ When `reason = 'dependency'`, points to the parent entity; gives the constraint 
 entity: RemoteEntityRef;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L80)
+Defined in: [rx/src/rx-adapter.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L83)
 
-The rejected entity.
+被拒的实体
 
 ---
 
@@ -52,9 +52,9 @@ The rejected entity.
 message: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L78)
+Defined in: [rx/src/rx-adapter.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L81)
 
-The remote's raw message.
+远端原始消息
 
 ---
 
@@ -64,6 +64,6 @@ The remote's raw message.
 reason: 'denied' | 'gone' | 'dependency';
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L76)
+Defined in: [rx/src/rx-adapter.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L79)
 
-Classification: permission denied / the target row no longer exists / the depended-on entity is unavailable.
+归类：权限拒绝 / 目标行已不存在 / 依赖的实体不可用

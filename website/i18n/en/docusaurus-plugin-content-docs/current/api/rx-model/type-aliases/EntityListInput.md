@@ -11,12 +11,12 @@ type EntityListInput<T> = Pick<
 >;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L68)
+Defined in: [rx-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L68)
 
-Inputs the list can update with the host, synced via `syncInput`; `load` and the write callbacks are read only at construction.
+列表可随宿主更新的输入，经 `syncInput` 同步；`load` 与写入回调只在构造时读取。
 
 ## Type Parameters
 
-| Type Parameter                                                                    | Default type                          |
-| --------------------------------------------------------------------------------- | ------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](EntityInstance.md) | [`EntityInstance`](EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |

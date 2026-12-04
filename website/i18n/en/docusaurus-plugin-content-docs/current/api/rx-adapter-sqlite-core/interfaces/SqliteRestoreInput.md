@@ -1,8 +1,8 @@
 # SqliteRestoreInput
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L49)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L49)
 
-All the context needed for one restore, provided by the adapter.
+恢复一次需要的全部上下文，由 adapter 提供。
 
 ## Properties
 
@@ -12,7 +12,7 @@ All the context needed for one restore, provided by the adapter.
 readonly adapterName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L52)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L52)
 
 ---
 
@@ -22,13 +22,13 @@ Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.
 readonly createClient: () => Promise<SqliteClientLike>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L55)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L55)
 
-Opens a new connection to the target database with the adapter's current configuration.
+按 adapter 当前配置打开目标库的一个新连接。
 
 #### Returns
 
-`Promise`&lt;[`SqliteClientLike`](SqliteClientLike.md)&gt;
+`Promise`&lt;[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
 
 ---
 
@@ -38,9 +38,9 @@ Opens a new connection to the target database with the adapter's current configu
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L51)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L51)
 
-The target instance: will be `init()`-ed, but must not be connected yet.
+目标实例：会被 `init()`，但必须尚未连接。
 
 ---
 
@@ -50,9 +50,9 @@ The target instance: will be `init()`-ed, but must not be connected yet.
 readonly shadowTablesWritable: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L57)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L57)
 
-Whether the target can write shadow tables; when it cannot, archives containing shadow tables are rejected before being written to the target.
+目标能否写影子表；不能时含影子表的归档在写入目标之前被拒绝。
 
 ---
 
@@ -62,4 +62,4 @@ Whether the target can write shadow tables; when it cannot, archives containing 
 readonly storage: SqliteSupportedBackupStorage;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L53)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L53)

@@ -1,8 +1,8 @@
 # RxDBBranchSwitchContext
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L131)
+Defined in: [rx/src/rx-plugin-system.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L131)
 
-The context received by [RxDBSystemContribution.prepareBranchSwitch](RxDBSystemContribution.md#preparebranchswitch)
+[RxDBSystemContribution.prepareBranchSwitch](/api/rx/interfaces/RxDBSystemContribution.md#preparebranchswitch) 拿到的上下文
 
 ## Properties
 
@@ -12,9 +12,9 @@ The context received by [RxDBSystemContribution.prepareBranchSwitch](RxDBSystemC
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L142)
+Defined in: [rx/src/rx-plugin-system.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L142)
 
-The current branch id; `null` when there is no active branch at all
+当前分支 id；一条 active 分支都没有时为 `null`
 
 ---
 
@@ -24,14 +24,14 @@ The current branch id; `null` when there is no active branch at all
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L139)
+Defined in: [rx/src/rx-plugin-system.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L139)
 
-The executor of **the switch transaction itself**
+**切换事务本身**的执行器
 
 #### Remarks
 
-What is read and written here lives and dies with the switch that follows: throwing rolls back the whole thing, leaving no half-switched working tree behind.
-Being able to write does not mean one should — see [RxDBSystemContribution.prepareBranchSwitch](RxDBSystemContribution.md#preparebranchswitch).
+这里读到的与写下的，跟接下来那次切换同生共死：抛出即整次回滚，不会留下半棵切过去的工作树。
+能写并不意味着该写——见 [RxDBSystemContribution.prepareBranchSwitch](/api/rx/interfaces/RxDBSystemContribution.md#preparebranchswitch)。
 
 ---
 
@@ -43,9 +43,9 @@ readonly preconditions:
   | undefined;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L148)
+Defined in: [rx/src/rx-plugin-system.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L148)
 
-The preconditions proposed by the caller; `undefined` when none were proposed, which is the same thing as an empty object
+调用方提出的前置条件；没提出时是 `undefined`，与空对象是同一件事
 
 ---
 
@@ -55,6 +55,6 @@ The preconditions proposed by the caller; `undefined` when none were proposed, w
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L145)
+Defined in: [rx/src/rx-plugin-system.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L145)
 
-The id of the branch to switch to
+要切过去的分支 id

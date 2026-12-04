@@ -1,14 +1,17 @@
 # EntitySyncResolver
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
 
-The **single** resolution entry point for an entity's effective sync configuration.
+实体生效同步配置的**唯一**解析入口。
 
 ## Remarks
 
-The priority is fixed: **the instance's explicit override for that entity \> the entity decorator's `sync` \> the database default `sync`**, and it is implemented in exactly one place, [createEntitySyncResolver](../functions/createEntitySyncResolver.md). Every sync consumer in core and plugins (primary adapter selection, metadata validation, repository construction, bulk-write routing, push/pull scheduling, sync state) reads through it — the moment each reads `metadata.sync` back on its own, the same entity would belong to two different strategies in different subsystems.
+优先级固定为：**实例对该实体的显式覆盖 \> 实体装饰器的 `sync` \> 数据库默认 `sync`**，
+且只写在 [createEntitySyncResolver](/api/rx/functions/createEntitySyncResolver.md) 一处。核心与插件的每个同步消费者（主适配器选择、
+元数据校验、仓储构造、批量写路由、推拉调度、同步状态）都经它取值 —— 各自回读
+`metadata.sync` 的那一刻，同一个实体就会在不同子系统里归属两种策略。
 
-Each RxDB instance holds its own copy ([RxDB.entitySync](../classes/RxDB.md#entitysync)); overrides take effect only for that instance.
+每个 RxDB 实例持有自己的一份（[RxDB.entitySync](/api/rx/classes/RxDB.md#entitysync)），覆盖只对该实例生效。
 
 ## Properties
 
@@ -18,9 +21,9 @@ Each RxDB instance holds its own copy ([RxDB.entitySync](../classes/RxDB.md#enti
 readonly databaseSync: SyncOptions | undefined;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
 
-The database-level default `sync` (`rxdb.config.sync`)
+数据库级默认 `sync`（`rxdb.config.sync`）
 
 ## Methods
 
@@ -30,25 +33,27 @@ The database-level default `sync` (`rxdb.config.sync`)
 resolve(target): SyncOptions | undefined;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
 
-Resolves the effective sync configuration of the target entity.
+解析目标实体的生效同步配置。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                        |
-| --------- | --------------------------------------------------------- | ---------------------------------- |
-| `target`  | [`EntitySyncTarget`](../type-aliases/EntitySyncTarget.md) | An entity class or entity metadata |
+| Parameter | Type                                                           | Description        |
+| --------- | -------------------------------------------------------------- | ------------------ |
+| `target`  | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
 
-[`SyncOptions`](../type-aliases/SyncOptions.md) \| `undefined`
+[`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| `undefined`
 
-The effective configuration; `undefined` when neither the entity nor the database has one
+生效配置；实体与数据库都没有配置时为 `undefined`
 
 #### Remarks
 
-Returns the selected configuration as-is, without the inheritance special case of [EntitySyncResolver.resolveType](#resolvetype): when inheriting the database default `None + local + remote`, the `type` here is still `None`, while `resolveType` classifies it as `full`. To determine the sync type, use `resolveType`, not the `.type` here.
+返回的是选中的那份配置原样，不含 [EntitySyncResolver.resolveType](#resolvetype) 的继承特例：
+继承数据库默认 `None + local + remote` 时这里的 `type` 仍是 `None`，而 `resolveType`
+判为 `full`。要判同步类型用 `resolveType`，别读这里的 `.type`。
 
 ---
 
@@ -58,22 +63,23 @@ Returns the selected configuration as-is, without the inheritance special case o
 resolveType(target): RepositorySyncType;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
 
-Resolves the effective sync type of the target entity.
+解析目标实体的生效同步类型。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                        |
-| --------- | --------------------------------------------------------- | ---------------------------------- |
-| `target`  | [`EntitySyncTarget`](../type-aliases/EntitySyncTarget.md) | An entity class or entity metadata |
+| Parameter | Type                                                           | Description        |
+| --------- | -------------------------------------------------------------- | ------------------ |
+| `target`  | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
 
-[`RepositorySyncType`](../type-aliases/RepositorySyncType.md)
+[`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md)
 
-The sync type, classified by the same measure as [getSyncType](../functions/getSyncType.md)
+同步类型，判定口径与 [getSyncType](/api/rx/functions/getSyncType.md) 相同
 
 #### Remarks
 
-The `None + local + remote ⇒ full` special case applies only when "inheriting the database default configuration"; overrides are **explicit** declarations just like the decorator, and are classified literally.
+只有「继承数据库默认配置」时才适用 `None + local + remote ⇒ full` 那条特例；
+覆盖与装饰器一样是**显式**声明，按字面判定。

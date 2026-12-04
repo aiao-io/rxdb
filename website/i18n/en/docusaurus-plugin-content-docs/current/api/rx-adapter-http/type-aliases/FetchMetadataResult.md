@@ -9,15 +9,15 @@ type FetchMetadataResult =
     };
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L90)
+Defined in: [rx-adapter-http/src/http.interface.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L90)
 
-Single-page parse result, returned as a **discriminated** union of two shapes.
+单页解析结果，两种形态**判别式**返回。
 
 ## Union Members
 
-[`QueryCacheEntityMetadata`](../../rx/interfaces/QueryCacheEntityMetadata.md)[]
+[`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[]
 
-Shape 1 (`offset`): short-page termination (`rows.length < limit` means the last page)
+形态 1（`offset`）：短页终止（`rows.length < limit` 即末页）
 
 ---
 
@@ -30,10 +30,14 @@ Shape 1 (`offset`): short-page termination (`rows.length < limit` means the last
 }
 ```
 
-Shape 2 (`token`): token termination (`nextPageToken === undefined` means the last page)
+形态 2（`token`）：token 终止（`nextPageToken === undefined` 即末页）
 
 ## Remarks
 
-The adapter locks the pagination mode of a query by the **first page's return shape**; switching shapes mid-query throws (`HttpPaginationError`, `reason: 'shape_switch'`) — mixing the two would let the termination criteria override each other, which is exactly the silent truncation this package exists to prevent.
+适配器按**首页的返回形状**锁定本次查询的翻页模式，中途换形态即抛错
+（`HttpPaginationError`，`reason: 'shape_switch'`）——混用会让两条终止判据互相盖掉，
+正是本包要防的静默截断。
 
-The object shape's key is `nextPageToken`. Returning the pre-rename `nextCursor` is judged a contract error on the spot (`HttpHandlerContractError`) rather than read as `undefined`: the latter would mean "first page is the last page", leaving the whole table with only its first page and no error anywhere.
+对象形态的键叫 `nextPageToken`。返回改名前的 `nextCursor` 会被当场判为契约错误
+（`HttpHandlerContractError`）而**不是**读成 `undefined`：后者等于首页即末页，
+整表只剩第一页而全程不报错。

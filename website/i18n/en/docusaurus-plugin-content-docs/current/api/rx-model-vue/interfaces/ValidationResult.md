@@ -1,8 +1,8 @@
 # ValidationResult
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:76
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L76)
 
-Validation result
+验证结果
 
 ## Properties
 
@@ -12,9 +12,9 @@ Validation result
 errors?: ValidationError[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:84
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L84)
 
-List of errors
+错误列表
 
 ---
 
@@ -24,6 +24,6 @@ List of errors
 valid: boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:80
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L80)
 
-Whether the value is valid
+是否有效

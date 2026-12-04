@@ -4,6 +4,6 @@
 const RESTORING_MARKER_KEY: 'rxdb-board-restoring' = 'rxdb-board-restoring';
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L21)
+Defined in: [rx-plugin-board/src/board-storage.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L21)
 
-Restoring marker key (localStorage): the signal source for the cross-page write gate (US-539 AC#5).
+恢复中标记键（localStorage）：跨页写门禁的信号源（US-539 AC#5）。

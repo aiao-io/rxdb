@@ -1,18 +1,21 @@
 # WorkingTreeCredentials
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L78)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L78)
 
-The three positions the caller captured at read time (FR-020/FR-031).
+调用方在读取时捕获的三个位（FR-020/FR-031）。
 
 ## Remarks
 
-`commit()` and `discard()`'s option types both inherit it rather than writing the three fields once each: two declarations eventually diverge at some future addition, while "both commands use the same credential set" is exactly what lets the caller feed one `status()` result to both.
+`commit()` 与 `discard()` 的选项类型都继承它，而不是各写一遍三个字段：两份声明迟早会在
+某次增补时分岔，而「两个命令用同一组凭据」正是调用方能把一次 `status()` 的结果同时喂给
+它们的前提。
 
-All three fields are **required**. Defaults would let the caller skip some comparison, and skipping any one falls back into the degenerate shape described in point 1 above.
+三个字段**全部必填**。给默认值等于让调用方可以跳过某一次比较，而跳过哪一次都会落回
+上面第 1 条描述的那个退化形态。
 
 ## Extended by
 
-- [`CommitOptions`](CommitOptions.md)
+- [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md)
 
 ## Properties
 
@@ -22,9 +25,9 @@ All three fields are **required**. Defaults would let the caller skip some compa
 readonly expectedBranch: ActiveBranchToken;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L80)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L80)
 
-The active branch identity at capture time
+捕获时的 active 分支身份
 
 ---
 
@@ -34,9 +37,9 @@ The active branch identity at capture time
 readonly expectedHeadRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L83)
 
-The HEAD advance revision at capture time
+捕获时的 HEAD 推进 revision
 
 ---
 
@@ -46,6 +49,6 @@ The HEAD advance revision at capture time
 readonly expectedWorkingTreeRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L86)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L86)
 
-The working tree revision at capture time
+捕获时的工作树 revision

@@ -1,12 +1,12 @@
 # PullRepositoryResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L485)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L497)
 
-Pull repository result.
+拉取仓库结果
 
 ## Extends
 
-- [`SyncProgress`](SyncProgress.md)
+- [`SyncProgress`](/api/rx/interfaces/SyncProgress.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ Pull repository result.
 applied: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L519)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:531](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L531)
 
-The number of changes successfully applied locally (after compaction).
+成功应用到本地的变更数量（压缩后）
 
 ---
 
@@ -28,9 +28,9 @@ The number of changes successfully applied locally (after compaction).
 compacted: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:514](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L514)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:526](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L526)
 
-The number of changes compacted/discarded.
+被压缩/丢弃的变更数量
 
 ---
 
@@ -40,9 +40,9 @@ The number of changes compacted/discarded.
 conflictsDeferred: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L534)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:546](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L546)
 
-The number of conflicts deferred for manual handling.
+延后手动处理的冲突数量
 
 ---
 
@@ -52,9 +52,9 @@ The number of conflicts deferred for manual handling.
 conflictsResolved: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:529](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L529)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:541](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L541)
 
-The number of automatically resolved conflicts.
+自动解决的冲突数量
 
 ---
 
@@ -64,9 +64,9 @@ The number of automatically resolved conflicts.
 error?: Error;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L499)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:511](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L511)
 
-The error when the repository sync failed.
+仓库同步失败时的错误信息
 
 ---
 
@@ -76,15 +76,15 @@ The error when the repository sync failed.
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L549)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:561](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L561)
 
-All repositories whose sync failed in this call (including the target repository itself), in execution order.
+本次调用中所有同步失败的仓库（含目标仓自身），按执行顺序排列
 
 #### Remarks
 
-Required rather than optional: an optional field would make callers write `result.failures ?? []` as a
-fallback, but "the field is missing" and "nothing failed" are two different things. Being skipped by strategy
-(`skipped`) does not count as a failure and does not enter this list.
+必填而非可选：可选字段会让调用方写 `result.failures ?? []` 兜底，
+而「字段缺失」和「没有失败」是两件事。按策略跳过（`skipped`）不算失败，
+不进本清单。
 
 ---
 
@@ -94,9 +94,9 @@ fallback, but "the field is missing" and "nothing failed" are two different thin
 hasMore: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L524)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:536](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L536)
 
-Whether there are more changes to pull.
+是否还有更多变更需要拉取
 
 ---
 
@@ -106,15 +106,15 @@ Whether there are more changes to pull.
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
-Whether remote changes rewrote local entity data.
+是否有远端变更改写了本地实体数据
 
-When true, the undo/redo history boundary is no longer valid and the undo history must be cleared.
+为 true 表示 undo/redo 的历史边界已经失效，必须清空撤销历史。
 
 #### Inherited from
 
-[`SyncProgress`](SyncProgress.md).[`historyInvalidated`](SyncProgress.md#historyinvalidated)
+[`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`historyInvalidated`](/api/rx/interfaces/SyncProgress.md#historyinvalidated)
 
 ---
 
@@ -124,16 +124,15 @@ When true, the undo/redo history boundary is no longer valid and the undo histor
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
-Whether any write has been persisted (watermark advance / `remoteId` backfill / change application —
-any one of them).
+是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 
-When true, part of this sync's results will **not** be rolled back, and a retry continues from the current watermark.
+为 true 表示本次同步的部分成果**不会**被回滚，重试要从当前水位线继续。
 
 #### Inherited from
 
-[`SyncProgress`](SyncProgress.md).[`persistedProgress`](SyncProgress.md#persistedprogress)
+[`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`persistedProgress`](/api/rx/interfaces/SyncProgress.md#persistedprogress)
 
 ---
 
@@ -143,9 +142,9 @@ When true, part of this sync's results will **not** be rolled back, and a retry 
 pulled: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:509](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L509)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:521](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L521)
 
-The number of changes pulled from the remote (before compaction).
+从远程拉取的变更数量（压缩前）
 
 ---
 
@@ -155,9 +154,9 @@ The number of changes pulled from the remote (before compaction).
 relatedResults?: PullRepositoryResult[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:539](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L539)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:551](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L551)
 
-Results of the related repositories (when includeRelated=true).
+关联仓库的结果（includeRelated=true 时）
 
 ---
 
@@ -167,9 +166,9 @@ Results of the related repositories (when includeRelated=true).
 repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L489)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:501](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L501)
 
-Repository identifier.
+仓库标识符
 
 ---
 
@@ -179,9 +178,9 @@ Repository identifier.
 skipped?: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L504)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:516](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L516)
 
-The reason the repository was skipped.
+仓库被跳过的原因
 
 ---
 
@@ -191,6 +190,6 @@ The reason the repository was skipped.
 success?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:494](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L494)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:506](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L506)
 
-Whether the repository sync succeeded.
+仓库同步是否成功

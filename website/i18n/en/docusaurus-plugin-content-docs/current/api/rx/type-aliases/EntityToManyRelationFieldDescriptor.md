@@ -4,9 +4,9 @@
 type EntityToManyRelationFieldDescriptor = EntityRelationFieldDescriptorBase & object;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L307)
+Defined in: [rx/src/entity/entity-field.utils.ts:307](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L307)
 
-`1:m` / `m:n` relation: multi-valued, no writable foreign-key column, and the semantics are "join / remove".
+`1:m` / `m:n` 关系：多值，没有可写外键列，语义是「加入 / 移出」。
 
 ## Type Declaration
 

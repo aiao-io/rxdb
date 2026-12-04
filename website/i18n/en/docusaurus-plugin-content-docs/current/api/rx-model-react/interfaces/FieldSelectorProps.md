@@ -1,8 +1,8 @@
 # FieldSelectorProps
 
-Defined in: [packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L16)
+Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L16)
 
-Props of [FieldSelector](../functions/FieldSelector.md).
+[FieldSelector](/api/rx-model-react/functions/FieldSelector.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [FieldSelector](../functions/FieldSelector.md).
 fields: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L18)
+Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L18)
 
-List of available fields.
+可用字段列表。
 
 ---
 
@@ -24,9 +24,9 @@ List of available fields.
 onFieldChange?: (field) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L24)
+Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L24)
 
-Selection callback.
+选中回调。
 
 #### Parameters
 
@@ -46,9 +46,9 @@ Selection callback.
 placeholder?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L22)
+Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L22)
 
-Placeholder text; defaults to 'Select field'.
+占位文案，缺省 `'选择字段'`。
 
 ---
 
@@ -58,6 +58,6 @@ Placeholder text; defaults to 'Select field'.
 selectedField?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L20)
+Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L20)
 
-The currently selected field.
+当前选中字段。

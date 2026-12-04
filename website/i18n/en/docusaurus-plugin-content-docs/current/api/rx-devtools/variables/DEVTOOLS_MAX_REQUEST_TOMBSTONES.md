@@ -4,15 +4,15 @@
 const DEVTOOLS_MAX_REQUEST_TOMBSTONES: 4096;
 ```
 
-Defined in: [v2/constants.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L54)
+Defined in: [v2/constants.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L54)
 
-Per-session cap on terminal request ID tombstones.
+单 session 终态 request ID 墓碑上限。
 
 ## Remarks
 
-"Terminal IDs must not be reused" has to be implemented with **bounded** tombstones. An unbounded set would let a long session's memory grow
-monotonically with the request count, and that growth is completely invisible in functional tests. Once the cap is reached, new registrations return
-`session_budget_exhausted`, and the panel re-handshakes for a new session.
+「终态 ID 不得复用」必须用**有界**墓碑实现。无界集合会让长 session 的内存随请求数
+单调增长，而这条增长在功能测试里完全看不见。达到上限后新登记返回
+`session_budget_exhausted`，由 panel 重新握手换取新 session。
 
-This is also the **total number of distinct request IDs a single session can admit**: admission counts in-flight requests against the watermark,
-reserving a terminal slot for every admitted ID (see `#admit` in `session.ts`).
+这同时是**单 session 能接纳的不同 request ID 总数**：准入把在途也算进水位，
+为每条已准入的 ID 预留终态槽（见 `session.ts` 的 `#admit`）。

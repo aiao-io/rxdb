@@ -4,15 +4,15 @@
 function formatMetadataViolations(errors): string;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:799](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L799)
+Defined in: [rx/src/entity/metadata-validate.ts:958](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L958)
 
-Renders the violations aggregated across entities into a single exception message.
+把跨实体聚合后的违规渲染成单条异常消息。
 
 ## Parameters
 
-| Parameter | Type                                                                                         | Description                       |
-| --------- | -------------------------------------------------------------------------------------------- | --------------------------------- |
-| `errors`  | readonly [`EntityMetadataValidationError`](../interfaces/EntityMetadataValidationError.md)[] | The list of aggregated violations |
+| Parameter | Type                                                                                              | Description      |
+| --------- | ------------------------------------------------------------------------------------------------- | ---------------- |
+| `errors`  | readonly [`EntityMetadataValidationError`](/api/rx/interfaces/EntityMetadataValidationError.md)[] | 已聚合的违规列表 |
 
 ## Returns
 

@@ -1,8 +1,8 @@
 # FieldExtractorConfig
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:32
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L32)
 
-Field extractor configuration
+字段提取器配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Field extractor configuration
 relationQueryDeep?: number;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:34
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L34)
 
-Relation query depth, defaults to 4
+关系查询深度，默认 4
 
 ---
 
@@ -24,6 +24,6 @@ Relation query depth, defaults to 4
 systemFields?: string[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:36
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L36)
 
-List of system fields, defaults to ['id', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy']
+系统字段列表，默认 ['id', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy']

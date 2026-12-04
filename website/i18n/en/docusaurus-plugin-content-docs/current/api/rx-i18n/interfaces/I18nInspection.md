@@ -1,8 +1,8 @@
 # I18nInspection
 
-Defined in: [inspection.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L34)
+Defined in: [inspection.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L34)
 
-Directly serializable inspection snapshot detached from runtime mutable state.
+脱离运行时可变状态、可直接序列化的检视快照。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Directly serializable inspection snapshot detached from runtime mutable state.
 readonly availableLocales: readonly string[];
 ```
 
-Defined in: [inspection.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L38)
+Defined in: [inspection.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L38)
 
-Locales that have catalogs.
+已有目录的语言。
 
 ---
 
@@ -24,9 +24,9 @@ Locales that have catalogs.
 readonly locale: string;
 ```
 
-Defined in: [inspection.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L36)
+Defined in: [inspection.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L36)
 
-Currently effective locale.
+当前生效语言。
 
 ---
 
@@ -36,9 +36,9 @@ Currently effective locale.
 readonly messages: readonly I18nInspectedMessage[];
 ```
 
-Defined in: [inspection.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L40)
+Defined in: [inspection.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L40)
 
-All catalog rows including overridden versions.
+包含被覆盖版本的全部目录行。
 
 ---
 
@@ -48,6 +48,6 @@ All catalog rows including overridden versions.
 readonly missingMessages: readonly I18nInspectedMissingMessage[];
 ```
 
-Defined in: [inspection.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/inspection.ts#L42)
+Defined in: [inspection.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/inspection.ts#L42)
 
-Missing keys after the queued diagnostic writes complete.
+已排队诊断写入完成后的缺失 key。

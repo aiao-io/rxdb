@@ -4,18 +4,18 @@
 function isDocumentDarkMode(): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-theme.ts#L84)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L84)
 
-Determines whether the current document is in dark mode.
+判断当前文档是否处于暗色模式
 
 ## Returns
 
 `boolean`
 
-true when a dark theme or system dark mode is active; returns false in non-browser environments
+暗色主题或系统暗色时为 true；非浏览器环境返回 false
 
 ## Remarks
 
-Reads the root node's computed `color-scheme` first: every daisyUI theme (dracula, night, business, ...)
-declares it, so this is not limited to themes named `dark`. When it cannot be read (`normal` / `light dark` / no style engine),
-it falls back to whether `data-theme` is exactly `dark` / `light`, and finally follows the system `prefers-color-scheme`.
+优先读根节点计算样式的 `color-scheme`：daisyUI 的每个主题（dracula、night、business……）
+都会声明它，因此不局限于名为 `dark` 的主题。读不到（`normal` / `light dark` / 无样式引擎）
+时再看 `data-theme` 是否恰为 `dark` / `light`，最后跟随系统 `prefers-color-scheme`。

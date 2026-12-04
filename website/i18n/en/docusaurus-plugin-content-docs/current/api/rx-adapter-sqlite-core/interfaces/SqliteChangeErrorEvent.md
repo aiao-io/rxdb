@@ -1,14 +1,16 @@
 # SqliteChangeErrorEvent
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L77)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L77)
 
-Change-handling failure event.
+变更处理失败事件
 
 ## Remarks
 
-Change handling is an async path triggered by SQLite `update_hook` **outside the call stack**; there is no caller to catch exceptions (SQLC-012). Receiving this event means the entity events for the batch of rows in `rowIds` were **not dispatched**: the local cache and cross-tab state may already be inconsistent with the database, and the recovery strategy (re-query, invalidate, prompt the user) is up to the application layer.
+变更处理是 SQLite `update_hook` 触发的**脱离调用栈**的异步路径，没有调用方可以接住异常
+（SQLC-012）。收到本事件意味着 `rowIds` 这批行的实体事件**没有派发出去**：本地缓存与
+跨 Tab 状态可能已经和库里不一致，恢复策略（重查、失效、提示用户）由应用层决定。
 
-Degrades to `console.error` when there are no listeners, consistent with historical behavior.
+没有任何监听器时降级为 `console.error`，与历史行为一致。
 
 ## Properties
 
@@ -18,9 +20,9 @@ Degrades to `console.error` when there are no listeners, consistent with histori
 readonly error: unknown;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L79)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L79)
 
-The failure cause, unwrapped
+失败原因，未经包装
 
 ---
 
@@ -30,9 +32,9 @@ The failure cause, unwrapped
 readonly phase: SqliteChangeErrorPhase;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L85)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L85)
 
-The phase in which the failure occurred
+失败发生的阶段
 
 ---
 
@@ -42,9 +44,9 @@ The phase in which the failure occurred
 readonly rowIds: readonly bigint[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L83)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L83)
 
-The rows that could not be dispatched
+未能派发出去的行
 
 ---
 
@@ -54,6 +56,6 @@ The rows that could not be dispatched
 readonly tableName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L81)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L81)
 
-The physical table name where the error occurred (including the `<namespace>$` prefix)
+出错的物理表名（含 `<namespace>$` 前缀）

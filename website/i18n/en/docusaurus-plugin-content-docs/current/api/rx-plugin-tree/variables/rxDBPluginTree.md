@@ -4,23 +4,25 @@
 const rxDBPluginTree: Plugin<RxDBPluginTreeOptions>;
 ```
 
-Defined in: [rxdb-plugin-tree/src/plugin.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/plugin.ts#L111)
+Defined in: [rx-plugin-tree/src/plugin.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L111)
 
-Factory of [RxDBPluginTree](../classes/RxDBPluginTree.md), passed to `RxDB.use()`.
+[RxDBPluginTree](/api/rx-plugin-tree/classes/RxDBPluginTree.md) 的工厂，交给 `RxDB.use()`。
 
 ## Remarks
 
-Applications registering tree entities (extending `TreeAdjacencyListEntityBase` or annotated with `@TreeEntity`) **must** install it: without it, `repository: 'TreeRepository'` finds no repository at registration time and entity initialization throws immediately (the contract lives in `__tests__/contracts/missing-plugin-error.spec.ts`) — it never silently degrades to a plain repository.
+注册树实体（继承 `TreeAdjacencyListEntityBase` 或 `@TreeEntity` 标注）的应用**必须**
+装它：没装时 `repository: 'TreeRepository'` 在注册期找不到仓储，实体初始化直接抛错
+（契约见 `__tests__/contracts/missing-plugin-error.spec.ts`），不会静默降级成普通仓储。
 
 ## Param
 
 **db**
 
-The host `RxDB` instance, injected by `use()`
+宿主 `RxDB` 实例，由 `use()` 注入
 
 ## Returns
 
-The plugin instance
+插件实例
 
 ## Example
 

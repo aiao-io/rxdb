@@ -4,19 +4,17 @@
 type WorkingTreeSwitchBranchOptions = RxDBBranchSwitchPreconditions;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L34)
 
-The optional second parameter of `switchBranch()` (FR-017, contracts/core-api.md §6).
+`switchBranch()` 的可选第二形参（FR-017、contracts/core-api.md §6）。
 
 ## Remarks
 
-It is **the same type** as the core's [RxDBBranchSwitchPreconditions](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md),
-not a copy of it: the shape must live in the core so `VersionManager.switchBranch()` gets completion right at
-the method declaration, while the meaning can only be explained by this capability (both fields' criteria sit
-on tables this plugin contributes). The alias leaves **only one declaration** for the two places — so the type
-assertion in `switch-branch-options.spec.ts` that says "exactly these two fields, no more no less" also guards
-the core side.
+是核心 [RxDBBranchSwitchPreconditions](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) 的**同一个类型**，不是它的副本：形状必须在核心
+才能让 `VersionManager.switchBranch()` 在方法声明处就带上补全，含义则只有本能力解释得了
+（两个字段的判据都在本插件贡献的表上）。别名让两处**只有一处声明**——`switch-branch-options.spec.ts`
+上那条「不多不少就这两个字段」的类型断言因此同时看住了核心那一侧。
 
-The adapter's `SwitchBranchOptions` (`packages/rx/src/rxdb-adapter.ts`) is **not reused**: that one is
-`{ branchId, actions }`, an argument of a different layer; leaking it into the public API would show users the
-adapter's internal shape and force them to assemble a `SwitchVersionActions` themselves just to call it.
+**不复用**适配器的 `SwitchBranchOptions`（`packages/rx/src/rx-adapter.ts`）：后者是
+`{ branchId, actions }`，是另一层的入参；漏进公开 API 等于让用户看见适配器的内部形状，
+还得自己造一份 `SwitchVersionActions` 才调得动。

@@ -1,24 +1,24 @@
 # CommitEncryptedAtRestError
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L142)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L142)
 
-An encrypted column's value did not enter the commit in its at-rest form (FR-038).
+一个加密列的值没有以落库形态进入 commit（FR-038）。
 
 ## Remarks
 
-It carries only **identity and location**: namespace, entity name, entity primary key, unit id, column name, property name, cause.
-**It does not carry the value itself** — diagnostics such as `errorSurfaceOf` serialize the error's own properties wholesale,
-and the rejected value here is very likely plaintext; including it would mean writing plaintext into logs.
+携带的全部是**身份与位置**：命名空间、实体名、实体主键、单元 id、列名、属性名、成因。
+**不带那个值本身**——`errorSurfaceOf` 之类的诊断会把错误的自有属性整体序列化，
+而这里被拒的值恰好有很大概率就是明文，带上它等于把明文写进日志。
 
-The entity primary key is safe to include: `@aiao/rx-adapter-encrypted`'s `validateEncryptedPropertyMetadata`
-forbids declaring the primary key as an encrypted column, so `entityId` is never an encrypted field value.
+实体主键可以带：`@aiao/rx-adapter-encrypted` 的 `validateEncryptedPropertyMetadata`
+禁止把主键声明成加密列，所以 `entityId` 永远不是加密字段值。
 
-There is no corresponding [CommitErrorCode](../type-aliases/CommitErrorCode.md): that code table is pinned by `commit-error-codes.spec.ts` to
-"exactly eight, no more, no less", while this error is pre-write argument validation, not a database state the caller needs to branch on.
+没有对应的 [CommitErrorCode](/api/rx-plugin-working-tree/type-aliases/CommitErrorCode.md)：那张码表由 `commit-error-codes.spec.ts` 钉成
+「恰好八条，不多不少」，而本错误是写入前的入参校验，不是调用方需要分支处理的库状态。
 
 ## Extends
 
-- [`RxDBError`](../../rx/classes/RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -36,21 +36,21 @@ new CommitEncryptedAtRestError(
 ): CommitEncryptedAtRestError;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L152)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L152)
 
-Constructed only by `assertColumnEncryptedAtRest` in this file during its per-column scan.
+只由本文件的 `assertColumnEncryptedAtRest` 在逐列扫描时构造。
 
 #### Parameters
 
-| Parameter   | Type                                                                            | Description                                                                       |
-| ----------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `namespace` | `string`                                                                        | The target entity's namespace                                                     |
-| `entity`    | `string`                                                                        | The target entity name                                                            |
-| `entityId`  | `string`                                                                        | The target entity primary key                                                     |
-| `unitId`    | `string`                                                                        | The change unit the hit belongs to                                                |
-| `column`    | [`CommitPatchColumn`](../type-aliases/CommitPatchColumn.md)                     | The column the hit is in                                                          |
-| `property`  | `string`                                                                        | The encrypted property name at the hit                                            |
-| `reason`    | [`CommitEncryptedAtRestReason`](../type-aliases/CommitEncryptedAtRestReason.md) | See [CommitEncryptedAtRestReason](../type-aliases/CommitEncryptedAtRestReason.md) |
+| Parameter   | Type                                                                                                     | Description                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `namespace` | `string`                                                                                                 | 目标实体的命名空间                                                                                        |
+| `entity`    | `string`                                                                                                 | 目标实体名                                                                                                |
+| `entityId`  | `string`                                                                                                 | 目标实体主键                                                                                              |
+| `unitId`    | `string`                                                                                                 | 命中处所属的变更单元                                                                                      |
+| `column`    | [`CommitPatchColumn`](/api/rx-plugin-working-tree/type-aliases/CommitPatchColumn.md)                     | 命中处所在的列                                                                                            |
+| `property`  | `string`                                                                                                 | 命中处的加密属性名                                                                                        |
+| `reason`    | [`CommitEncryptedAtRestReason`](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) | 见 [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) |
 
 #### Returns
 
@@ -58,14 +58,14 @@ Constructed only by `assertColumnEncryptedAtRest` in this file during its per-co
 
 #### Remarks
 
-All seven fields are parameter properties, so the invariant "the error's own properties are exactly identity and location, and only identity and location"
-can be verified at the signature level. Anyone wanting to add context to the error must change this signature rather than `Object.assign`
-a field onto it at the throw site — the latter produces no compile error whatsoever, yet is enough to let the rejected value
-(very likely plaintext) leak out through diagnostic serialization, and keeping it from leaking is the very reason this class exists (see the class comment).
+七项全部走参数属性，于是「错误的自有属性恰好是身份与位置、且只有身份与位置」这条不变量
+在签名上就能核对完。想往错误里补上下文的人必须动这份签名，而不是在抛出点 `Object.assign`
+一个字段上去——后者不产生任何编译错误，却足以让被拒的那个值（很可能正是明文）
+随诊断序列化流出去，而不让它流出去正是本类存在的理由（见类注释）。
 
 #### Overrides
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`constructor`](../../rx/classes/RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -75,11 +75,11 @@ a field onto it at the throw site — the latter produces no compile error whats
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`cause`](../../rx/classes/RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -89,9 +89,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly column: CommitPatchColumn;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L162)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L162)
 
-The column the hit is in
+命中处所在的列
 
 ---
 
@@ -101,9 +101,9 @@ The column the hit is in
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L156)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L156)
 
-The target entity name
+目标实体名
 
 ---
 
@@ -113,9 +113,9 @@ The target entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L158)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L158)
 
-The target entity primary key
+目标实体主键
 
 ---
 
@@ -125,11 +125,11 @@ The target entity primary key
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`message`](../../rx/classes/RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -139,11 +139,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`name`](../../rx/classes/RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -153,9 +153,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L154)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L154)
 
-The target entity's namespace
+目标实体的命名空间
 
 ---
 
@@ -165,9 +165,9 @@ The target entity's namespace
 readonly property: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L164)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L164)
 
-The encrypted property name at the hit
+命中处的加密属性名
 
 ---
 
@@ -177,9 +177,9 @@ The encrypted property name at the hit
 readonly reason: CommitEncryptedAtRestReason;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L166)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L166)
 
-See [CommitEncryptedAtRestReason](../type-aliases/CommitEncryptedAtRestReason.md)
+见 [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md)
 
 ---
 
@@ -189,11 +189,11 @@ See [CommitEncryptedAtRestReason](../type-aliases/CommitEncryptedAtRestReason.md
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stack`](../../rx/classes/RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -203,9 +203,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly unitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L160)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L160)
 
-The change unit the hit belongs to
+命中处所属的变更单元
 
 ---
 
@@ -215,7 +215,7 @@ The change unit the hit belongs to
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -229,7 +229,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stackTraceLimit`](../../rx/classes/RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -239,7 +239,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -298,7 +298,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`captureStackTrace`](../../rx/classes/RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -308,7 +308,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -327,4 +327,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`prepareStackTrace`](../../rx/classes/RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

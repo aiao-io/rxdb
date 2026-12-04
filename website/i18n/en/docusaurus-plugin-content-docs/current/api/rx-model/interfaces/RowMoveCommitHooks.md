@@ -1,8 +1,8 @@
 # RowMoveCommitHooks
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L118)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L118)
 
-Hooks for interacting with the UI when a row drag-and-drop is committed to storage
+行拖放落库时与界面交互的钩子
 
 ## Properties
 
@@ -12,9 +12,9 @@ Hooks for interacting with the UI when a row drag-and-drop is committed to stora
 readonly enabled: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L120)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L120)
 
-Whether the list allows drag-and-drop ordering at the moment of the drop (the verdict of [canReorderEntityList](../functions/canReorderEntityList.md))
+放下这一刻列表是否允许拖拽排序（[canReorderEntityList](/api/rx-model/functions/canReorderEntityList.md) 的结论）
 
 ## Methods
 
@@ -24,15 +24,15 @@ Whether the list allows drag-and-drop ordering at the moment of the drop (the ve
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L122)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L122)
 
-Commit the reorder to storage, typically `repository.reorder(move.id, { prevId, nextId })`
+落库重排，通常是 `repository.reorder(move.id, { prevId, nextId })`
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `move`    | [`RowMoveEvent`](RowMoveEvent.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `move`    | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
@@ -46,9 +46,9 @@ Commit the reorder to storage, typically `repository.reorder(move.id, { prevId, 
 restore(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L124)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L124)
 
-Restore the table rows to the most recently committed order
+把表格行恢复成最近一次已提交的顺序
 
 #### Returns
 
@@ -62,9 +62,9 @@ Restore the table rows to the most recently committed order
 setError(error): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L128)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L128)
 
-Show (or clear with `null`) the commit error
+显示（或用 `null` 清除）落库错误
 
 #### Parameters
 
@@ -84,9 +84,9 @@ Show (or clear with `null`) the commit error
 setPending(pending): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L126)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L126)
 
-Reorder-in-progress state change
+重排进行中状态变化
 
 #### Parameters
 

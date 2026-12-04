@@ -4,19 +4,19 @@
 function matchText(query, text): MatchResult | null;
 ```
 
-Defined in: [palette/fuzzy.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L77)
+Defined in: [palette/fuzzy.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L77)
 
-Fuzzy match: the query is split on whitespace into several terms, and every term must match; contiguous substrings outrank scattered subsequences, with bonuses for starts and word boundaries.
+模糊匹配：查询按空白拆成多个词，每个词都必须命中；连续子串优于离散子序列，开头与词边界加分。
 
 ## Parameters
 
-| Parameter | Type     | Description                |
-| --------- | -------- | -------------------------- |
-| `query`   | `string` | The query text.            |
-| `text`    | `string` | The text to match against. |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `query`   | `string` | 查询文本。     |
+| `text`    | `string` | 被匹配的文本。 |
 
 ## Returns
 
-[`MatchResult`](../interfaces/MatchResult.md) \| `null`
+[`MatchResult`](/api/rx-admin/interfaces/MatchResult.md) \| `null`
 
-The match result; returns `null` when any term misses or the query is empty.
+命中结果；任一词未命中或查询为空返回 `null`。

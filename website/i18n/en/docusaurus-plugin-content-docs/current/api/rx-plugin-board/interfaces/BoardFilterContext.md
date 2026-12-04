@@ -1,8 +1,8 @@
 # BoardFilterContext
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L53)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L53)
 
-Completion context: the labels and columns of the current board.
+补全上下文：当前板的标签与列。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Completion context: the labels and columns of the current board.
 readonly columns: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L55)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L55)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:55](https://git
 readonly labels: readonly object[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L54)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L54)

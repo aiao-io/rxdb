@@ -1,8 +1,8 @@
 # ReplayerProps
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L10)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L10)
 
-The props of [Replayer](../variables/Replayer.md): inputs share names with `mountReplayer`, and the two callbacks correspond to the core view's `onTimeChange` / `onCommitRestore`.
+[Replayer](/api/rx-plugin-replay-react/variables/Replayer.md) 的 props：输入与 `mountReplayer` 同名，两个回调对应核心视图的 `onTimeChange` / `onCommitRestore`。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The props of [Replayer](../variables/Replayer.md): inputs share names with `moun
 readonly initialTime?: number;
 ```
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L16)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L16)
 
-The moment to land on after loading completes (ms relative to the session start, default 0); changing it afterwards is equivalent to `seek()`.
+加载完成后落到的时刻（相对会话起点的 ms，默认 0）；之后再改等价于 `seek()`。
 
 ---
 
@@ -24,15 +24,15 @@ The moment to land on after loading completes (ms relative to the session start,
 readonly onCommitRestore?: (event) => void;
 ```
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L20)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L20)
 
-The restore result after clicking a commit marker (success, one of the four rejections, or a thrown error).
+点 commit 标记后的恢复结果（成功、四种拒绝或抛错）。
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `event`   | [`ReplayerCommitRestoreEvent`](ReplayerCommitRestoreEvent.md) |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `event`   | [`ReplayerCommitRestoreEvent`](/api/rx-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) |
 
 #### Returns
 
@@ -46,9 +46,9 @@ The restore result after clicking a commit marker (success, one of the four reje
 readonly onTimeChange?: (timeMs) => void;
 ```
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L18)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L18)
 
-Fired when playback / seeking changes the replay time.
+播放 / 跳转导致回放时刻变化。
 
 #### Parameters
 
@@ -68,9 +68,9 @@ Fired when playback / seeking changes the replay time.
 readonly replay: ReplayManager;
 ```
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L12)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L12)
 
-The recording facade (`rxdb.replay`). Switching instances reloads.
+录制门面（`rxdb.replay`）。换实例会重新加载。
 
 ---
 
@@ -80,6 +80,6 @@ The recording facade (`rxdb.replay`). Switching instances reloads.
 readonly sessionId: string;
 ```
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L14)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L14)
 
-The session to replay. Switching sessions reloads without rebuilding the component.
+要回放的会话。换会话会重新加载，不重建组件。

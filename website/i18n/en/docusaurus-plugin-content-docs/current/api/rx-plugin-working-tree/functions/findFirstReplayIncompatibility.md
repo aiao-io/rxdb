@@ -4,28 +4,31 @@
 function findFirstReplayIncompatibility(executor, codec, path): Promise<RestoreIncompatibility | undefined>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L259)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L259)
 
-Finds the first incompatible node along an **already-selected** path.
+沿一条**已选定**的路径找首个不兼容节点。
 
 ## Parameters
 
-| Parameter  | Type                                                                            | Description                                                                |
-| ---------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)             | The current transaction executor                                           |
-| `codec`    | [`WorkingTreePatchCodecContext`](../interfaces/WorkingTreePatchCodecContext.md) | The metadata resolution context; only `resolveTargetMetadata` is used here |
-| `path`     | readonly `string`[]                                                             | The replay path, in replay order                                           |
+| Parameter  | Type                                                                                                     | Description                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                                       | 当前事务执行器                                       |
+| `codec`    | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文；这里只用到 `resolveTargetMetadata` |
+| `path`     | readonly `string`[]                                                                                      | 重放路径，按重放顺序                                 |
 
 ## Returns
 
 `Promise`&lt;
-\| [`RestoreIncompatibility`](../interfaces/RestoreIncompatibility.md)
+\| [`RestoreIncompatibility`](/api/rx-plugin-working-tree/interfaces/RestoreIncompatibility.md)
 \| `undefined`&gt;
 
-The first incompatible node, `undefined` when all are compatible
+首个不兼容节点，全兼容则 `undefined`
 
 ## Remarks
 
-Returns on the first hit and **does not keep reading later nodes** — FR-050's "during the check, no later ChangeSet may be decoded or written" has this `return` as its physical meaning here.
+命中即返回，**不继续读后面的节点**——FR-050 那句「检查期间不得解码或写入后续 ChangeSet」
+在这里的物理含义就是这个 `return`。
 
-It is exported separately for `restore-command.ts`: that module already called [selectRestoreReplayPath](selectRestoreReplayPath.md) once for "is the target reachable", and running [checkRestoreCompatibility](checkRestoreCompatibility.md) again would traverse the whole parent chain a second time, while nothing can change between the two traversals (same transaction).
+单独导出是给 `restore-command.ts` 用的：它已经为「目标可不可达」调过一次
+[selectRestoreReplayPath](/api/rx-plugin-working-tree/functions/selectRestoreReplayPath.md)，再走一遍 [checkRestoreCompatibility](/api/rx-plugin-working-tree/functions/checkRestoreCompatibility.md) 会把整条父链
+重新遍历一次，而那两次遍历之间没有任何东西能变（同一个事务）。

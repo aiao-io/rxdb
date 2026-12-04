@@ -4,15 +4,15 @@
 function declaresStorageConstraints(metadata): boolean;
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L83)
+Defined in: [rx/src/system/constraint-drift.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L83)
 
-Whether the entity declares any declarative storage constraints (CHECK / conditional unique index / range exclusion, including inherited ones).
+实体是否声明了任何声明式存储约束（CHECK / 条件唯一索引 / 区间排他，含继承来的）。
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns
 
@@ -20,4 +20,5 @@ Whether the entity declares any declarative storage constraints (CHECK / conditi
 
 ## Remarks
 
-Both the capability judgment (AC#6: an adapter without drift checking reports unsupported) and the SQLite host version threshold (AC#7) rely on it: applications that declare nothing are unaffected by either gate.
+能力判定（AC#6：适配器没有漂移检查即报不支持）与 SQLite 宿主版本门槛（AC#7）都以它为准：
+一项都没声明的应用不受这两道门影响。

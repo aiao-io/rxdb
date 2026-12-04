@@ -1,8 +1,8 @@
 # DrawerModelInput
 
-Defined in: [preferences/drawer-model.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L84)
+Defined in: [preferences/drawer-model.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L84)
 
-The input of [buildDrawerModel](../functions/buildDrawerModel.md).
+[buildDrawerModel](/api/rx-admin/functions/buildDrawerModel.md) 的输入。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The input of [buildDrawerModel](../functions/buildDrawerModel.md).
 readonly items: readonly PreferenceItem[];
 ```
 
-Defined in: [preferences/drawer-model.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L88)
+Defined in: [preferences/drawer-model.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L88)
 
-The preference items (built-in + extensions).
+偏好项（内置 + 扩展）。
 
 ---
 
@@ -24,9 +24,9 @@ The preference items (built-in + extensions).
 readonly prefs: AdminPreferences;
 ```
 
-Defined in: [preferences/drawer-model.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L86)
+Defined in: [preferences/drawer-model.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L86)
 
-The current preferences.
+当前偏好。
 
 ---
 
@@ -36,9 +36,9 @@ The current preferences.
 readonly sources: Readonly<Record<PreferenceOptionSource, readonly PreferenceOption[]>>;
 ```
 
-Defined in: [preferences/drawer-model.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L92)
+Defined in: [preferences/drawer-model.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L92)
 
-Option sources that can only be determined at runtime.
+运行时才能确定的选项来源。
 
 ---
 
@@ -48,9 +48,9 @@ Option sources that can only be determined at runtime.
 readonly translate: (key) => string;
 ```
 
-Defined in: [preferences/drawer-model.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L90)
+Defined in: [preferences/drawer-model.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L90)
 
-The translation function.
+翻译函数。
 
 #### Parameters
 
@@ -70,9 +70,9 @@ The translation function.
 readonly write: (path, value) => void;
 ```
 
-Defined in: [preferences/drawer-model.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L94)
+Defined in: [preferences/drawer-model.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L94)
 
-Writes a preference.
+写入偏好。
 
 #### Parameters
 

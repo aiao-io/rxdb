@@ -4,6 +4,7 @@
 const PG_MAX_PARAMS: 65535 = 65535;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L193)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L193)
 
-Maximum number of parameters per query in the PostgreSQL protocol (int16). Large bulk data is sliced by column count to avoid exceeding the limit in INSERT ... VALUES (...).
+PostgreSQL 协议单次查询最大参数数量（int16）。
+按列数将大批量数据切片，避免 INSERT ... VALUES (...) 超限。

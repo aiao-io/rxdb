@@ -4,7 +4,7 @@
 type SyncOptions = SyncFull | SyncFilter | SyncQueryCache | Remote | Local | SyncDisabled;
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:184](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L184)
+Defined in: [rx/src/entity/sync-options.interface.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L184)
 
-Sync configuration union type
-Contains all possible sync configuration types
+同步配置联合类型
+包含所有可能的同步配置类型

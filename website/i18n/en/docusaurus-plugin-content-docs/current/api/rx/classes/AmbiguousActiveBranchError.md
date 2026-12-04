@@ -1,20 +1,20 @@
 # AmbiguousActiveBranchError
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L160)
+Defined in: [rx/src/system/active-branch-guard.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L160)
 
-More than one row in `RxDBBranch.activated` is true.
+`RxDBBranch.activated` 有多行为真。
 
 ## Remarks
 
-The first-enable migration rolls the **whole migration back** when hit (FR-048). The guard itself does **not** "pick one to keep":
-with two active rows, "who is the current branch" has no answer, and the wrongly guessed half would be written into the
-commit graph as another branch's history while the user sees nothing wrong.
+首次启用迁移命中即**整条迁移回滚**（FR-048）。守卫自己**不**「挑一个留下」：
+两行 active 时「当前分支是谁」没有答案，猜错的那一半会被当成另一条分支的历史写进
+提交图，而用户看不到任何异常。
 
-It only carries the branch ids — the diagnosis must answer "which two conflict", not what is inside them.
+携带的只有分支 id——诊断要回答的是「哪两条打架」，不是它们里面有什么。
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -24,13 +24,13 @@ It only carries the branch ids — the diagnosis must answer "which two conflict
 new AmbiguousActiveBranchError(branchIds): AmbiguousActiveBranchError;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L175)
+Defined in: [rx/src/system/active-branch-guard.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L175)
 
 #### Parameters
 
-| Parameter   | Type                | Description                                              |
-| ----------- | ------------------- | -------------------------------------------------------- |
-| `branchIds` | readonly `string`[] | The ids of all active branches, sorted lexicographically |
+| Parameter   | Type                | Description                           |
+| ----------- | ------------------- | ------------------------------------- |
+| `branchIds` | readonly `string`[] | 全部 active 分支的 id，已按字典序排好 |
 
 #### Returns
 
@@ -38,7 +38,7 @@ Defined in: [packages/rx/src/system/active-branch-guard.ts:175](https://github.c
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -48,9 +48,9 @@ Defined in: [packages/rx/src/system/active-branch-guard.ts:175](https://github.c
 readonly branchIds: readonly string[];
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L177)
+Defined in: [rx/src/system/active-branch-guard.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L177)
 
-The ids of all active branches, sorted lexicographically
+全部 active 分支的 id，已按字典序排好
 
 ---
 
@@ -60,11 +60,11 @@ The ids of all active branches, sorted lexicographically
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -74,19 +74,19 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "ambiguous_active_branch" = 'ambiguous_active_branch';
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L173)
+Defined in: [rx/src/system/active-branch-guard.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L173)
 
-Stable error code, always `'ambiguous_active_branch'`
+稳定错误码，恒为 `'ambiguous_active_branch'`
 
 #### Remarks
 
-A literal rather than `CommitErrorCode.ambiguous_active_branch`: that code table ships with the commit capability into
-`@aiao/rx-plugin-working-tree`, while this guard is a branch topology invariant that stays in the core. The core depending
-on a plugin for a single string would make "not installing the plugin" impossible again.
+字面量而非 `CommitErrorCode.ambiguous_active_branch`：那张码表随提交能力走进
+`@aiao/rx-plugin-working-tree`，而本守卫是分支拓扑不变量、留在核心。核心为了
+一个字符串反向依赖插件，等于把「不装插件」这件事又变成不可能。
 
-The two sides cannot drift: the code table is a const object, not an `enum` (see the rationale stated by the plugin-side
-`commit-error-codes.ts`), so the members' static types are ordinary string literals, making this literal value-compatible with `CommitErrorCode`;
-and the code table side has a test pinning the key-value pairs to be byte-for-byte identical.
+两边不会漂：码表是 const 对象不是 `enum`（见插件侧 `commit-error-codes.ts` 自陈的
+理由），成员的静态类型就是普通字符串字面量，因此本字面量与 `CommitErrorCode` 逐值兼容；
+且码表那侧有一条钉死键值逐字相同的测试。
 
 ---
 
@@ -96,11 +96,11 @@ and the code table side has a test pinning the key-value pairs to be byte-for-by
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -110,11 +110,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -124,11 +124,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -138,7 +138,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -152,7 +152,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -162,7 +162,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -221,7 +221,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -231,7 +231,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -250,4 +250,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

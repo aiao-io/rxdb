@@ -1,8 +1,8 @@
 # UseEntityFormResult
 
-Defined in: [packages/rx-model-vue/src/entity-form/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-form/headless.ts#L11)
+Defined in: [rx-model-vue/src/entity-form/headless.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-form/headless.ts#L11)
 
-The controller and reactive snapshot of UseEntityFormResult.
+UseEntityFormResult 的控制器与响应式快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The controller and reactive snapshot of UseEntityFormResult.
 readonly controller: EntityFormController;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-form/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-form/headless.ts#L12)
+Defined in: [rx-model-vue/src/entity-form/headless.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-form/headless.ts#L12)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-model-vue/src/entity-form/headless.ts:12](https://githu
 readonly snapshot: ShallowRef<EntityFormSnapshot>;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-form/headless.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-form/headless.ts#L13)
+Defined in: [rx-model-vue/src/entity-form/headless.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-form/headless.ts#L13)

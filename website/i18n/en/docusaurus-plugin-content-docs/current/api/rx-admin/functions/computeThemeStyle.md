@@ -4,18 +4,18 @@
 function computeThemeStyle(prefs): Record<string, string>;
 ```
 
-Defined in: [theme/style.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/style.ts#L40)
+Defined in: [theme/style.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/style.ts#L40)
 
-Computes the overrides to write to the root node's `style` (custom properties or plain CSS property names).
+计算要写入根节点 `style` 的覆盖项（自定义属性或普通 CSS 属性名）。
 
 ## Parameters
 
-| Parameter | Type                                                    | Description      |
-| --------- | ------------------------------------------------------- | ---------------- |
-| `prefs`   | [`AdminPreferences`](../interfaces/AdminPreferences.md) | The preferences. |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `prefs`   | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。      |
 
 ## Returns
 
 `Record`&lt;`string`, `string`&gt;
 
-Property name to value; entries whose preference is "follow theme" are omitted.
+属性名到值；偏好为「跟随主题」的项不出现。

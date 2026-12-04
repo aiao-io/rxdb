@@ -1,8 +1,8 @@
 # DevToolsSnapshotLock
 
-Defined in: [native/native-snapshot-source.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L47)
+Defined in: [native/native-snapshot-source.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L47)
 
-The storage-global exclusive lock.
+storage 全局独占锁。
 
 ## Methods
 
@@ -12,9 +12,9 @@ The storage-global exclusive lock.
 run<TValue>(signal, task): Promise<DevToolsSnapshotLockResult<TValue>>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L60)
+Defined in: [native/native-snapshot-source.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L60)
 
-Acquires the exclusive lock and runs `task` inside it.
+取得独占锁并在锁内运行 `task`。
 
 #### Type Parameters
 
@@ -24,17 +24,19 @@ Acquires the exclusive lock and runs `task` inside it.
 
 #### Parameters
 
-| Parameter | Type                            | Description                                   |
-| --------- | ------------------------------- | --------------------------------------------- |
-| `signal`  | `AbortSignal`                   | The abort signal.                             |
-| `task`    | () => `Promise`&lt;`TValue`&gt; | The materialization executed inside the lock. |
+| Parameter | Type                            | Description      |
+| --------- | ------------------------------- | ---------------- |
+| `signal`  | `AbortSignal`                   | 中止信号。       |
+| `task`    | () => `Promise`&lt;`TValue`&gt; | 锁内执行的物化。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsSnapshotLockResult`](../type-aliases/DevToolsSnapshotLockResult.md)&lt;`TValue`&gt;&gt;
+`Promise`&lt;[`DevToolsSnapshotLockResult`](/api/rx-devtools/type-aliases/DevToolsSnapshotLockResult.md)&lt;`TValue`&gt;&gt;
 
-The result from inside the lock, the loss of lock ownership, or an abort while waiting or inside the lock.
+锁内结果、锁归属丢失，或等锁/锁内被中止。
 
 #### Remarks
 
-`lost` and `aborted` are reported separately because they mean different things to the host (the former must give up the lease, the latter must stop waiting), even though both reduce to "does not hold at this moment" for this module. Waiting for the lock must respond to `signal`: both the 15-second deadline and explicit cancellation can only interrupt it through that.
+`lost` 与 `aborted` 分开报，是因为它们对宿主的含义不同（前者要放弃租约，后者要停止等待），
+尽管两者对本模块都归结为「这个时点不成立」。等锁必须响应 `signal`：15 秒 deadline
+与显式取消都只能通过它中断。

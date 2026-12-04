@@ -4,18 +4,29 @@
 type WorkingTreeResource = Readonly<WorkingTreeAsyncStates> & WorkingTreeCommands;
 ```
 
-Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-react/src/use-working-tree.ts#L62)
+Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L62)
 
-The working tree entry returned by [useWorkingTree](../functions/useWorkingTree.md) in the current render.
+[useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。
 
 ## Remarks
 
-The fourteen state fields map one-to-one to core's `WorkingTreeAsyncStates`, and their values are plain read-only values that can be destructured directly. The signatures of the fourteen methods are identical to the same-named methods on the plugin package's `WorkingTreeManager` (the `switchBranch` one is on `VersionManager`) — inputs and return values all use the types from `@aiao/rx-plugin-working-tree`; this package does **not redefine them** (tri-framework-api.md §1).
+十四个状态字段与核心的 `WorkingTreeAsyncStates` 一一对应，取值就是普通只读值，可以直接
+解构。十四个方法的签名与插件包 `WorkingTreeManager`（`switchBranch` 那一个是 `VersionManager`）
+上的同名方法完全一致 —— 入参与返回值用的都是 `@aiao/rx-plugin-working-tree` 那一份类型，
+本包**不重定义**（tri-framework-api.md §1）。
 
-Method references are **stable** (the same closure set is reused across renders for the same database), so they can safely go into `useEffect` / `useMemo` dependency arrays; state fields produce a new object on every phase change, which is exactly what drives re-renders.
+方法**引用稳定**（同一个库跨 render 复用同一组闭包），因此可以安全地放进 `useEffect`
+/ `useMemo` 的依赖数组；状态字段则随每一次相位变化产生新对象，这正是重渲染的触发源。
 
-Equivalent implementations across all three frameworks: Angular `useWorkingTree()` (`Signal`), Vue `useWorkingTree()` (`ComputedRef`) — identical field names, method names, and semantics; only the container shape differs. When `RxDBProvider` gets a new database, the fourteen slots return to their initial state and late results from the old database are discarded. The Angular / Vue entries bind to the database at creation time; switching databases means rebuilding the component.
+三端等价实现：Angular `useWorkingTree()`（`Signal`）、Vue `useWorkingTree()`
+（`ComputedRef`），字段名、方法名与语义完全一致，只是容器形态不同。`RxDBProvider` 换了库时
+十四格回到初态，旧库迟到的结果丢弃；Angular / Vue 的入口绑定创建时的库，换库靠重建组件。
 
-The four rejection causes of `restore()` come back as **return values**, not exceptions, so `restoreState` has **no empty** either: "rejected" and "nothing restored" are results, not "no result". The empty of `restoreSessionState` has exactly one meaning — the current branch has no unfinished restore session; a `conflicted` session is still **not** empty: it still occupies the unique index and still blocks the next restore.
+`restore()` 的四个被拒成因走**返回值**而不是异常，`restoreState` 因此也**没有 empty**：
+「被拒」与「一条都没恢复」都是结果，不是「没有结果」。`restoreSessionState` 的空则只有一个
+含义 —— 当前分支没有未结束的恢复会话；`conflicted` 的会话照样**不是**空，它仍占着唯一索引、
+仍拦着下一次恢复。
 
-`WorkingTreeSwitchBranchOptions` for `switchBranch(branchId, options?)` comes in via T123: omitting the second argument is byte-for-byte identical to today (unconditional switch); `{ requireClean: true }` against a non-empty working tree **throws** `WorkingTreeDirtyError` — rejection is not a return value because at that moment the branch was not switched at all.
+`switchBranch(branchId, options?)` 的 `WorkingTreeSwitchBranchOptions` 由 T123 接进来：
+不传第二参时与今天逐字节一致（无条件切换），`{ requireClean: true }` 在工作树非空时**抛**
+`WorkingTreeDirtyError` —— 被拒不是返回值，因为那一刻分支根本没切。

@@ -1,10 +1,10 @@
 # RepositorySyncErrorEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:615](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L615)
+Defined in: [rx/src/rx-events.ts:620](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L620)
 
-Repository sync error event
+Repository 同步错误事件
 
-Fired when a repository sync operation fails
+当 repository 同步操作失败时触发
 
 ## Constructors
 
@@ -19,16 +19,16 @@ new RepositorySyncErrorEvent(
 ): RepositorySyncErrorEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:618](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L618)
+Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L623)
 
 #### Parameters
 
-| Parameter   | Type                                                                    | Description       |
-| ----------- | ----------------------------------------------------------------------- | ----------------- |
-| `direction` | [`RepositorySyncDirection`](../type-aliases/RepositorySyncDirection.md) | Sync direction    |
-| `namespace` | `string`                                                                | Namespace         |
-| `entity`    | `string`                                                                | Entity name       |
-| `error`     | `Error`                                                                 | Error information |
+| Parameter   | Type                                                                         | Description |
+| ----------- | ---------------------------------------------------------------------------- | ----------- |
+| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向    |
+| `namespace` | `string`                                                                     | 命名空间    |
+| `entity`    | `string`                                                                     | 实体名称    |
+| `error`     | `Error`                                                                      | 错误信息    |
 
 #### Returns
 
@@ -42,9 +42,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:618](https://github.com/aiao-io/rxdb
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:620](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L620)
+Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L625)
 
-Sync direction
+同步方向
 
 ---
 
@@ -54,9 +54,9 @@ Sync direction
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:624](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L624)
+Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L629)
 
-Entity name
+实体名称
 
 ---
 
@@ -66,9 +66,9 @@ Entity name
 readonly error: Error;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:626](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L626)
+Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L631)
 
-Error information
+错误信息
 
 ---
 
@@ -78,9 +78,9 @@ Error information
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:622](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L622)
+Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L627)
 
-Namespace
+命名空间
 
 ---
 
@@ -90,4 +90,4 @@ Namespace
 readonly type: "REPOSITORY_SYNC_ERROR" = REPOSITORY_SYNC_ERROR_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:616](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L616)
+Defined in: [rx/src/rx-events.ts:621](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L621)

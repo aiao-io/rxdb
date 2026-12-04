@@ -8,15 +8,15 @@ function parseCheckConstraintViolation(cause):
   | undefined;
 ```
 
-Defined in: [packages/rx/src/system/check-violation.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/check-violation.ts#L45)
+Defined in: [rx/src/system/check-violation.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/check-violation.ts#L45)
 
-Parses the constraint name of a CHECK violation out of the raw database error.
+从原始数据库错误里解析 CHECK 违约的约束名。
 
 ## Parameters
 
-| Parameter | Type      | Description                         |
-| --------- | --------- | ----------------------------------- |
-| `cause`   | `unknown` | The raw error thrown by the adapter |
+| Parameter | Type      | Description          |
+| --------- | --------- | -------------------- |
+| `cause`   | `unknown` | 适配器抛出的原始错误 |
 
 ## Returns
 
@@ -25,4 +25,4 @@ Parses the constraint name of a CHECK violation out of the raw database error.
 \}
 \| `undefined`
 
-The constraint name; `undefined` when it is not a CHECK violation
+约束名；不是 CHECK 违约时返回 `undefined`

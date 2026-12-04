@@ -4,11 +4,11 @@
 type DevToolsMutationPolicy = 'allow' | 'omit';
 ```
 
-Defined in: [v2/authorization.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L102)
+Defined in: [v2/authorization.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L102)
 
-Whether the owner opts in to write operations separately.
+owner 是否为写操作单独开口。
 
 ## Remarks
 
-Omitted means read-only. The `full` tier does not imply "writes allowed" — the tier says "how many kinds of things this connection may do",
-while the policy says "whether the owner opened writes for this run"; the two switches serve different decision makers.
+省略即只读。`full` 档并不隐含「允许写」——档位说的是「这个连接被允许做多重的事」，
+policy 说的是「owner 是否为这次运行打开了写入」，两个开关服务于不同的决策者。

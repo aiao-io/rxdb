@@ -1,13 +1,13 @@
 # DetailTabBase
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:9
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L9)
 
-Base configuration of a detail page tab
+详情页标签基础配置
 
 ## Extended by
 
-- [`DetailFormTab`](DetailFormTab.md)
-- [`DetailTableTab`](DetailTableTab.md)
+- [`DetailFormTab`](/api/rx-model-angular/interfaces/DetailFormTab.md)
+- [`DetailTableTab`](/api/rx-model-angular/interfaces/DetailTableTab.md)
 
 ## Properties
 
@@ -17,9 +17,9 @@ Base configuration of a detail page tab
 key: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L11)
 
-Unique identifier of the tab
+标签唯一标识
 
 ---
 
@@ -29,9 +29,9 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L13)
 
-Display name of the tab
+标签显示名称
 
 ---
 
@@ -41,6 +41,6 @@ Display name of the tab
 type: DetailTabType;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:15
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L15)
 
-Tab type
+标签类型

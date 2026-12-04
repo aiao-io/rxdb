@@ -4,22 +4,22 @@
 function validateSqliteNumericOption(name, value, defaultValue, options?): number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L57)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L57)
 
-Validates integer numeric options of the SQLite client.
+校验 SQLite 客户端的整数数值选项。
 
 ## Parameters
 
-| Parameter            | Type                           | Description                    |
-| -------------------- | ------------------------------ | ------------------------------ |
-| `name`               | `string`                       | Option name                    |
-| `value`              | `unknown`                      | Runtime input value            |
-| `defaultValue`       | `number`                       | Default used when not provided |
-| `options?`           | \{ `allowZero?`: `boolean`; \} | Whether zero is allowed        |
-| `options.allowZero?` | `boolean`                      | -                              |
+| Parameter            | Type                           | Description          |
+| -------------------- | ------------------------------ | -------------------- |
+| `name`               | `string`                       | 选项名               |
+| `value`              | `unknown`                      | 运行时输入值         |
+| `defaultValue`       | `number`                       | 未提供时使用的默认值 |
+| `options?`           | \{ `allowZero?`: `boolean`; \} | 是否允许零           |
+| `options.allowZero?` | `boolean`                      | -                    |
 
 ## Returns
 
 `number`
 
-The validated integer value
+已校验的整数值

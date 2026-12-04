@@ -4,20 +4,20 @@
 function useSearch(source, options?): UseSearchReturn;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L115)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L115)
 
-Adapts the reactive output of `SearchHandle` into a Vue composable.
+将 `SearchHandle` 的响应式输出适配为 Vue composable。
 
 ## Parameters
 
-| Parameter  | Type                                                                                       | Description                                                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`   | `MaybeRefOrGetter`&lt;[`SearchSourceLike`](../interfaces/SearchSourceLike.md)&gt;          | The data source exposing a `search()` method (`RxDB` / `RxCollection`); accepts a value / `Ref` / getter and rebuilds the handle when the resolved value changes                                   |
-| `options?` | `MaybeRefOrGetter`&lt;[`SearchOptions`](../interfaces/SearchOptions.md) \| `undefined`&gt; | Per-call [SearchOptions](../interfaces/SearchOptions.md); accepts a value / `Ref` / getter and rebuilds the handle on semantic changes (`collections` / `debounce` / `pageSize` / `snippetLength`) |
+| Parameter  | Type                                                                                                              | Description                                                                                                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`   | `MaybeRefOrGetter`&lt;[`SearchSourceLike`](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md)&gt;          | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）； 接受值 / `Ref` / getter，解析值变化时重建 handle                                                                                      |
+| `options?` | `MaybeRefOrGetter`&lt;[`SearchOptions`](/api/rx-plugin-search-vue/interfaces/SearchOptions.md) \| `undefined`&gt; | 单次调用级 [SearchOptions](/api/rx-plugin-search-vue/interfaces/SearchOptions.md)；接受值 / `Ref` / getter， 语义变化（`collections` / `debounce` / `pageSize` / `snippetLength`）时重建 handle |
 
 ## Returns
 
-[`UseSearchReturn`](../interfaces/UseSearchReturn.md)
+[`UseSearchReturn`](/api/rx-plugin-search-vue/interfaces/UseSearchReturn.md)
 
 ## Example
 

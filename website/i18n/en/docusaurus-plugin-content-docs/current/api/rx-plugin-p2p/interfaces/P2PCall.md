@@ -1,8 +1,8 @@
 # P2PCall
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L19)
+Defined in: [rx-plugin-p2p/src/session/session.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L19)
 
-The call content of a request.
+一次请求的调用内容。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The call content of a request.
 readonly method: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L21)
+Defined in: [rx-plugin-p2p/src/session/session.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L21)
 
-The method name within the protocol.
+协议内的方法名。
 
 ---
 
@@ -24,9 +24,9 @@ The method name within the protocol.
 readonly params?: P2PJsonValue;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L23)
+Defined in: [rx-plugin-p2p/src/session/session.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L23)
 
-JSON parameters, defaulting to `null`.
+JSON 参数，缺省为 `null`。
 
 ---
 
@@ -36,6 +36,6 @@ JSON parameters, defaulting to `null`.
 readonly payload?: Uint8Array<ArrayBufferLike>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L25)
+Defined in: [rx-plugin-p2p/src/session/session.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L25)
 
-Binary payload, defaulting to empty.
+二进制负载，缺省为空。

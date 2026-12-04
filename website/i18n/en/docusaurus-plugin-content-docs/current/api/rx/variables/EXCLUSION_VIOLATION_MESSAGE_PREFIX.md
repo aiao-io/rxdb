@@ -4,6 +4,6 @@
 const EXCLUSION_VIOLATION_MESSAGE_PREFIX: 'rxdb:exclusion_violation:' = 'rxdb:exclusion_violation:';
 ```
 
-Defined in: [packages/rx/src/system/exclusion-violation.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-violation.ts#L30)
+Defined in: [rx/src/system/exclusion-violation.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-violation.ts#L30)
 
-Prefix of the `RAISE` message of the SQLite exclusion trigger (the PG-side plugin trigger uses the same `rxdb:<kind>:<detail>` format).
+SQLite 排他触发器 `RAISE` 消息的前缀（PG 侧插件触发器也用同一格式 `rxdb:<kind>:<detail>`）。

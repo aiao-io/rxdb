@@ -1,16 +1,21 @@
 # WorkspaceFlushError
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L132)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L132)
 
-`flush()` failed because some drafts cannot be structured-cloned.
+`flush()` 因部分草稿无法结构化克隆而失败。
 
 ## Remarks
 
-RWS-FRESH-02: workspace drafts hold "entities the user is editing", whose field types are defined by the business; the plugin has no control over them — functions / DOM nodes / `Proxy` / class instances all make `structuredClone` throw.
+RWS-FRESH-02：workspace 草稿存的是「用户正在编辑的实体」，字段类型由业务定义，
+插件对它没有约束力 —— 函数 / DOM 节点 / `Proxy` / class 实例都会让 `structuredClone` 抛错。
 
-Failures of this kind **do not affect the other drafts in the same batch**: the clone pre-check happens outside the transaction, bad records never enter the transaction, and the remaining drafts land on disk as usual. But the caller must know **which one** failed, otherwise the only remedy, RxDBPluginWorkspace.discard, has nothing to act on — the old implementation only rejected with a `DataCloneError` carrying no key, leaving the caller no option but to wipe the whole workspace.
+这类失败**不影响同批其他草稿**：克隆预检发生在事务之外，坏记录进不了事务，
+其余草稿照常落盘。但调用方必须知道**是哪一条**，否则唯一的补救手段
+RxDBPluginWorkspace.discard 无从下手 —— 旧实现只 reject 出一个不带 key 的
+`DataCloneError`，调用方除了清空整个工作区别无办法。
 
-Two ways to handle it: retry after changing the fields on the entities named by [cacheIds](#cacheids) to cloneable values, or call `discard()` for those `cacheId`s to drop the drafts.
+处置方式二选一：把 [cacheIds](#cacheids) 对应实体上的字段改成可克隆的值后重试，
+或对这些 `cacheId` 调用 `discard()` 丢弃该草稿。
 
 ## Extends
 
@@ -24,14 +29,14 @@ Two ways to handle it: retry after changing the fields on the entities named by 
 new WorkspaceFlushError(cacheIds, cause): WorkspaceFlushError;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L140)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L140)
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description                                     |
-| ---------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `cacheIds` | readonly `` `${string}:${string}:${string}-${string}-${string}-${string}-${string}` ``[] | Primary keys of drafts that failed to persist   |
-| `cause`    | `unknown`                                                                                | The cause of the first structured clone failure |
+| Parameter  | Type                                                                                     | Description            |
+| ---------- | ---------------------------------------------------------------------------------------- | ---------------------- |
+| `cacheIds` | readonly `` `${string}:${string}:${string}-${string}-${string}-${string}-${string}` ``[] | 未能落盘的草稿主键     |
+| `cause`    | `unknown`                                                                                | 首个结构化克隆失败原因 |
 
 #### Returns
 
@@ -49,9 +54,9 @@ Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https:
 readonly cacheIds: readonly `${string}:${string}:${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L134)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L134)
 
-Drafts that failed to persist — the other drafts in the same batch were written successfully.
+未能落盘的草稿 —— 同批其余草稿已成功写入。
 
 ---
 
@@ -61,7 +66,7 @@ Drafts that failed to persist — the other drafts in the same batch were writte
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -75,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -89,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -103,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -117,7 +122,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -141,7 +146,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -210,7 +215,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

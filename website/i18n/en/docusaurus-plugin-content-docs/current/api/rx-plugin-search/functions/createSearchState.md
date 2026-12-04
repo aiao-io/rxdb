@@ -4,22 +4,24 @@
 function createSearchState(): object;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L59)
+Defined in: [rx-plugin-search/src/core/search-state.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L59)
 
-Creates a brand-new search state machine.
+创建一个全新的搜索状态机。
 
-Implementation notes: pure-function transitions on top of a `BehaviorSubject<SearchStateSnapshot>`. All public transition methods compute the next frame via reduce and push it to subscribers; state$ / `error$` / `hasMore$` are derived via `map + distinctUntilChanged` to avoid duplicate emits.
+实现说明：基于 `BehaviorSubject<SearchStateSnapshot>` 的纯函数转移。所有公开转移
+方法都会通过 reduce 计算下一帧并 push 给订阅者；state$ / `error$` /
+`hasMore$` 通过 `map + distinctUntilChanged` 派生，避免重复 emit。
 
-State machine rules (identical to data-model.md §6):
+状态机规则（与 data-model.md §6 完全一致）：
 
-- Initial `idle`
-- `idle → loading`: `beginQuery(non-empty)`
-- `loading → success`: `resolveResults(non-empty, hasMore)`
-- `loading → empty`: `resolveResults([], _)`
-- `loading → error`: `rejectQuery(err)`
-- `error → loading`: `retry()`
-- Any state + `clear()` → `idle`, clears results/error/hasMore
-- Any state + `beginQuery(empty)` → `idle` (**not via loading, not into empty**)
+- 初始 `idle`
+- `idle → loading`：`beginQuery(non-empty)`
+- `loading → success`：`resolveResults(non-empty, hasMore)`
+- `loading → empty`：`resolveResults([], _)`
+- `loading → error`：`rejectQuery(err)`
+- `error → loading`：`retry()`
+- 任意状态 + `clear()` → `idle`，清空 results/error/hasMore
+- 任意状态 + `beginQuery(empty)` → `idle`（**不经 loading，不进 empty**）
 
 ## Returns
 
@@ -29,7 +31,7 @@ State machine rules (identical to data-model.md §6):
 error$: Observable<SearchExecutionError | undefined>;
 ```
 
-Derived error stream; undefined on empty query / normal completion
+error 派生流；空查询/正常完成时为 undefined
 
 ### hasMore$
 
@@ -37,7 +39,7 @@ Derived error stream; undefined on empty query / normal completion
 hasMore$: Observable<boolean>;
 ```
 
-Derived hasMore stream
+hasMore 派生流
 
 ### results$
 
@@ -45,7 +47,7 @@ Derived hasMore stream
 results$: Observable<readonly Readonly<SearchResult>[]>;
 ```
 
-Derived results stream
+results 派生流
 
 ### snapshot
 
@@ -53,11 +55,11 @@ Derived results stream
 snapshot: () => (SearchStateSnapshot = current);
 ```
 
-The current frame (synchronous read)
+当前帧（同步读取）
 
 #### Returns
 
-[`SearchStateSnapshot`](../interfaces/SearchStateSnapshot.md)
+[`SearchStateSnapshot`](/api/rx-plugin-search/interfaces/SearchStateSnapshot.md)
 
 ### state$
 
@@ -65,7 +67,7 @@ The current frame (synchronous read)
 state$: Observable<SearchState>;
 ```
 
-BehaviorSubject-derived stream of the state field; emits the current value immediately upon subscription
+状态字段的 BehaviorSubject 派生流；订阅即立刻 emit 当前值
 
 ### beginQuery()
 
@@ -73,13 +75,13 @@ BehaviorSubject-derived stream of the state field; emits the current value immed
 beginQuery(query): void;
 ```
 
-Enters loading; an empty query (empty after trim) short-circuits back to idle and clears all derived fields.
+进入 loading；空查询（trim 后为空）短路回 idle，清空所有派生字段。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                |
-| --------- | -------- | ---------------------------------------------------------- |
-| `query`   | `string` | The raw query string (passed in after setQuery → debounce) |
+| Parameter | Type     | Description                                           |
+| --------- | -------- | ----------------------------------------------------- |
+| `query`   | `string` | 原始查询字符串（已经过 setQuery → debounce 之后传入） |
 
 #### Returns
 
@@ -91,7 +93,7 @@ Enters loading; an empty query (empty after trim) short-circuits back to idle an
 clear(): void;
 ```
 
-Clears → `idle`. Releases results/error/hasMore.
+清空 → `idle`。释放 results/error/hasMore。
 
 #### Returns
 
@@ -103,7 +105,7 @@ Clears → `idle`. Releases results/error/hasMore.
 destroy(): void;
 ```
 
-Destroys the underlying Subject (releasing GC); behavior of all methods is undefined after destruction, and the caller is responsible for ensuring it is no longer used.
+销毁底层 Subject（释放 GC）；销毁后所有方法行为未定义，调用方负责确保不再使用。
 
 #### Returns
 
@@ -115,13 +117,13 @@ Destroys the underlying Subject (releasing GC); behavior of all methods is undef
 rejectQuery(error): void;
 ```
 
-Query failed; enters `error`, keeps the previous results and hasMore.
+查询失败；进入 `error`，保留上一次 results 与 hasMore。
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
-| `error`   | [`SearchExecutionError`](../classes/SearchExecutionError.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `error`   | [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md) |
 
 #### Returns
 
@@ -133,14 +135,14 @@ Query failed; enters `error`, keeps the previous results and hasMore.
 resolveResults(results, hasMore): void;
 ```
 
-Query settled successfully; empty array → `empty`, otherwise → `success`.
+查询成功结算；空数组 → `empty`，否则 → `success`。
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `results` | readonly [`SearchResult`](../interfaces/SearchResult.md)[] |
-| `hasMore` | `boolean`                                                  |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `results` | readonly [`SearchResult`](/api/rx-plugin-search/interfaces/SearchResult.md)[] |
+| `hasMore` | `boolean`                                                                     |
 
 #### Returns
 
@@ -152,8 +154,8 @@ Query settled successfully; empty array → `empty`, otherwise → `success`.
 retry(): void;
 ```
 
-In the `error` state, calling `retry()` → back to `loading`, clears the error.
-A no-op when called outside the `error` state (defensive; callers outside the state machine should ensure it is not abused).
+在 `error` 状态发起 `retry()` → 回到 `loading`，清空 error。
+非 `error` 状态调用为 no-op（防御性，状态机外部应保证不滥用）。
 
 #### Returns
 

@@ -1,17 +1,17 @@
 # RxDBBranchSwitchTakeoverContext
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L162)
+Defined in: [rx/src/rx-plugin-system.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L162)
 
-The context received by [RxDBSystemContribution.takeOverBranchSwitch](RxDBSystemContribution.md#takeoverbranchswitch)
+[RxDBSystemContribution.takeOverBranchSwitch](/api/rx/interfaces/RxDBSystemContribution.md#takeoverbranchswitch) 拿到的上下文
 
 ## Remarks
 
-There is exactly one difference from [RxDBBranchSwitchContext](RxDBBranchSwitchContext.md), and that one difference decides the division of labor between the two hooks:
-**there is no `executor` here**. The first two things a takeover side must do (pulling the remote snapshot, persisting page by page) cannot fit into any
-switch transaction — network I/O holding a write transaction would lock the whole database until timeout, and the whole point of page-by-page persistence is
-"survives a mid-way crash", the exact opposite of "lives and dies together". So the takeover side finishes them outside the transaction first, and as the last step
-initiates `adapter.switchBranch()` itself, putting the commit barrier into that switch's `prepare` —
-materialization and active switch in one transaction; either both land, or neither does.
+与 [RxDBBranchSwitchContext](/api/rx/interfaces/RxDBBranchSwitchContext.md) 的差别只有一处，而那一处决定了两个钩子的分工：
+**这里没有 `executor`**。接管方要做的前两件事（拉远端快照、逐页落库）塞不进任何一次
+切换事务——网络 I/O 握着写事务不放会把整个库锁到超时，而逐页落库的全部意义就是
+「崩在中途也留得住」，与「同生共死」正相反。所以接管方先在事务外把它们做完，最后一步
+再由它自己发起 `adapter.switchBranch()`，把提交屏障放进那次切换的 `prepare` 里——
+物化与切 active 同一个事务，要么都落、要么都不落。
 
 ## Properties
 
@@ -21,9 +21,9 @@ materialization and active switch in one transaction; either both land, or neith
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L164)
+Defined in: [rx/src/rx-plugin-system.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L164)
 
-The current branch id; `null` when there is no active branch at all
+当前分支 id；一条 active 分支都没有时为 `null`
 
 ---
 
@@ -35,9 +35,9 @@ readonly preconditions:
   | undefined;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L170)
+Defined in: [rx/src/rx-plugin-system.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L170)
 
-The preconditions proposed by the caller; `undefined` when none were proposed, which is the same thing as an empty object
+调用方提出的前置条件；没提出时是 `undefined`，与空对象是同一件事
 
 ---
 
@@ -47,6 +47,6 @@ The preconditions proposed by the caller; `undefined` when none were proposed, w
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L167)
+Defined in: [rx/src/rx-plugin-system.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L167)
 
-The id of the branch to switch to
+要切过去的分支 id

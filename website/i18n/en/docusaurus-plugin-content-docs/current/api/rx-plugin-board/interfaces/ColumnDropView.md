@@ -1,8 +1,8 @@
 # ColumnDropView
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L132)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L132)
 
-View for horizontal dragging of a column header: the column header rectangle plus the complete column order within the board.
+列头横向拖动的视图：列头矩形 + 板内完整列序。
 
 ## Properties
 
@@ -12,7 +12,7 @@ View for horizontal dragging of a column header: the column header rectangle plu
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L133)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L133)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:133](https://github
 readonly rect: object;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L134)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L134)
 
 #### left
 

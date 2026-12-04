@@ -8,9 +8,9 @@ sidebar_label: 'EventListener⟨T⟩'
 type EventListener<T> = (data) => void;
 ```
 
-Defined in: [packages/utils/src/tools/event.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/tools/event.ts#L7)
+Defined in: [utils/src/tools/event.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L7)
 
-An event listener.
+事件监听器。
 
 ## Type Parameters
 

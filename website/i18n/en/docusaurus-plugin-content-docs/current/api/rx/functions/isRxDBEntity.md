@@ -4,28 +4,30 @@
 function isRxDBEntity<T>(target): target is InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L116)
+Defined in: [rx/src/rx-utils.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L116)
 
-Checks whether something is an RxDB entity.
+检查是否为 RxDB 实体。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `target`  | `unknown` | The object to check |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `target`  | `unknown` | 要检查的对象 |
 
 ## Returns
 
 `target is InstanceType<T>`
 
-Returns `true` if it is an entity, otherwise `false`.
+是实体返回 `true`，否则返回 `false`
 
 ## Remarks
 
-This is the **only** entry that must "not throw when the lookup misses", so it does not go through [getEntityStatus](getEntityStatus.md) but reads the `STATUS` slot directly itself. The return value was also changed from `target && ...` (which echoes the input back on falsy values) to a real `boolean`, and it is declared as a type guard.
+这是**唯一**需要「查不到也不抛」的入口，所以它不走 [getEntityStatus](/api/rx/functions/getEntityStatus.md)，
+自己直接读 `STATUS` 槽位。返回值也从 `target && ...`（假值时把入参原样吐回来）
+改成真正的 `boolean`，并声明为类型守卫。

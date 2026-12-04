@@ -1,14 +1,18 @@
 # RawWriteJudgmentContext
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L53)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L53)
 
-The judgment context of one raw call
+一次 raw 调用的判定上下文
 
 ## Remarks
 
-`domain` is injected — the judgment carries no list of its own. Keeping its own copy is the second truth spec.md explicitly forbids, and this particular one is the definition of "which tables are protected"; drift costs silent pass-through.
+`domain` 是注入的——判定不自带清单。自带一份就是 spec.md 明令禁止的第二份真相，而这一份恰好是
+「哪些表受保护」的定义，漂移的代价是静默放行。
 
-**Not the same thing as the core's `RawWriteContext`, hence a different name.** That one is the **seam** between the adapter and the core (capability bit + a forwarding entry); this one is the judgment's **input** (the domain). Sharing a name would turn "can what the adapter hands out be fed directly into the judgment" into a field-by-field recollection problem, and both happen to have `capabilityEnabled` — structural typing would then silently pass in some directions.
+**与核心的 `RawWriteContext` 不是一回事，所以不同名。** 那一个是适配器与核心之间的**接缝**
+（能力位 + 一个转交入口），这一个是判定的**输入**（域）。同名会让「适配器交出来的
+那份能不能直接喂给判定」变成要逐字段回忆的问题，而两者恰好都有 `capabilityEnabled`——
+结构类型于是会在某些方向上悄悄放行。
 
 ## Properties
 
@@ -18,9 +22,9 @@ The judgment context of one raw call
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L55)
 
-Does this database have the commit capability enabled; not enabled means step 1 passes it through
+这个数据库启用提交能力了吗；未启用即第 1 步放行
 
 ---
 
@@ -30,6 +34,6 @@ Does this database have the commit capability enabled; not enabled means step 1 
 readonly domain: VersionedDomainView;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L58)
 
-The versioned domain view, the same list as from `buildVersionedDomain()`
+版本化域视图，来自 `buildVersionedDomain()` 的同一份清单

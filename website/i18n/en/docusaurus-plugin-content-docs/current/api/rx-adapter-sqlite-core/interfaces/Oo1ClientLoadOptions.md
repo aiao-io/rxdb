@@ -1,8 +1,9 @@
 # Oo1ClientLoadOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L61)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L61)
 
-Runtime options accepted by `Oo1ClientBase.init`. Subclasses can extend via generics (e.g. `WaSqliteLoadOptions extends Oo1ClientLoadOptions`).
+`Oo1ClientBase.init` 接受的运行期选项。
+子类可通过泛型扩展（如 `WaSqliteLoadOptions extends Oo1ClientLoadOptions`）。
 
 ## Properties
 
@@ -12,7 +13,7 @@ Runtime options accepted by `Oo1ClientBase.init`. Subclasses can extend via gene
 batchTimeout?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L64)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L64)
 
 ---
 
@@ -22,7 +23,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:64](https://gi
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L63)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L63)
 
 ---
 
@@ -32,7 +33,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:63](https://gi
 opfs?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L62)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L62)
 
 ---
 
@@ -42,7 +43,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:62](https://gi
 opfsFallback?: OpfsFallback;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L66)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L66)
 
 #### Default
 

@@ -4,15 +4,15 @@ sidebar_label: 'DevToolsV2Envelope⟨TType⟩'
 
 # DevToolsV2Envelope`<TType>`
 
-Defined in: [v2/wire.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L196)
+Defined in: [v2/wire.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L196)
 
-The v2 envelope of a single message type.
+单一消息类型的 v2 envelope。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                          | Default type                                                        |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| <a id="type-parameter-ttype"></a> `TType` _extends_ [`DevToolsV2MessageType`](../type-aliases/DevToolsV2MessageType.md) | [`DevToolsV2MessageType`](../type-aliases/DevToolsV2MessageType.md) |
+| Type Parameter                                                                                                                        | Default type                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-ttype"></a> `TType` _extends_ [`DevToolsV2MessageType`](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md) | [`DevToolsV2MessageType`](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md) |
 
 ## Properties
 
@@ -22,7 +22,7 @@ The v2 envelope of a single message type.
 readonly direction: DevToolsV2Direction;
 ```
 
-Defined in: [v2/wire.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L199)
+Defined in: [v2/wire.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L199)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [v2/wire.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly payload: DevToolsV2PayloadMap[TType];
 ```
 
-Defined in: [v2/wire.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L203)
+Defined in: [v2/wire.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L203)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [v2/wire.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly protocol: 2;
 ```
 
-Defined in: [v2/wire.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L198)
+Defined in: [v2/wire.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L198)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [v2/wire.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly sequence: number;
 ```
 
-Defined in: [v2/wire.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L205)
+Defined in: [v2/wire.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L205)
 
 ---
 
@@ -62,9 +62,9 @@ Defined in: [v2/wire.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly sessionId: string | null;
 ```
 
-Defined in: [v2/wire.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L202)
+Defined in: [v2/wire.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L202)
 
-A UUID v4 after negotiation completes; `null` only for `PROTOCOL_HELLO`.
+协商完成后为 UUID v4；仅 `PROTOCOL_HELLO` 为 `null`。
 
 ---
 
@@ -74,7 +74,7 @@ A UUID v4 after negotiation completes; `null` only for `PROTOCOL_HELLO`.
 readonly source: "@aiao/rx-devtools";
 ```
 
-Defined in: [v2/wire.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L197)
+Defined in: [v2/wire.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L197)
 
 ---
 
@@ -84,7 +84,7 @@ Defined in: [v2/wire.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly timestamp: number;
 ```
 
-Defined in: [v2/wire.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L204)
+Defined in: [v2/wire.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L204)
 
 ---
 
@@ -94,4 +94,4 @@ Defined in: [v2/wire.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly type: TType;
 ```
 
-Defined in: [v2/wire.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L200)
+Defined in: [v2/wire.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L200)

@@ -1,8 +1,8 @@
 # KeyValueEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L24)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L24)
 
-KeyValue (`Record<string, unknown>`) editor — Schema mode only
+KeyValue（`Record<string, unknown>`）editor — Schema mode only
 
 - Key is always a dropdown derived from schema definition
 - Value input type adapts to the key's schema type
@@ -22,15 +22,15 @@ KeyValue (`Record<string, unknown>`) editor — Schema mode only
 new KeyValueEditor(schema?): KeyValueEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L45)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L45)
 
-Creates a KeyValue editor
+创建 KeyValue 编辑器
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description                                                            |
-| --------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `schema?` | \| `Record`&lt;`string`, [`KVSchemaEntry`](../interfaces/KVSchemaEntry.md)&gt; \| `null` | Optional key schema definition; enters free mode when omitted or empty |
+| Parameter | Type                                                                                                | Description                                    |
+| --------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `schema?` | \| `Record`&lt;`string`, [`KVSchemaEntry`](/api/rx-model/interfaces/KVSchemaEntry.md)&gt; \| `null` | 可选的键 Schema 定义；不传或为空时进入自由模式 |
 
 #### Returns
 
@@ -44,9 +44,9 @@ Creates a KeyValue editor
 readonly editorType: "key-value-editor" = 'key-value-editor';
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L38)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L38)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 ## Methods
 
@@ -56,9 +56,9 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L207)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L207)
 
-Returns the key-value object currently being edited
+返回当前编辑的键值对象
 
 #### Returns
 
@@ -76,9 +76,9 @@ Returns the key-value object currently being edited
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L218)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L218)
 
-Checks whether the target element belongs to the editor overlay
+判断目标元素是否属于编辑器浮层
 
 #### Parameters
 
@@ -102,9 +102,9 @@ Checks whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L212)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L212)
 
-Ends editing: aborts pending listeners and cleans up the overlay
+结束编辑：中止未决监听并清理浮层
 
 #### Returns
 
@@ -122,9 +122,9 @@ Ends editing: aborts pending listeners and cleans up the overlay
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L50)
+Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L50)
 
-Opens the editor: builds the key-value editing overlay and fills rows from the initial value / schema
+打开编辑器：构建键值对编辑浮层并按初始值 / Schema 填充行
 
 #### Parameters
 

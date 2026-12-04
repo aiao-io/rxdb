@@ -4,9 +4,9 @@
 function useEntityDialog<TResult, TData>(options?): UseEntityDialogResult<TResult, TData>;
 ```
 
-Defined in: [packages/rx-model-react/src/headless.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L138)
+Defined in: [rx-model-react/src/headless.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L138)
 
-React dialog lifecycle binding.
+React 对话框生命周期绑定。
 
 ## Type Parameters
 
@@ -17,10 +17,10 @@ React dialog lifecycle binding.
 
 ## Parameters
 
-| Parameter  | Type                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| `options?` | [`EntityDialogControllerOptions`](../interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
+| Parameter  | Type                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`EntityDialogControllerOptions`](/api/rx-model-react/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 ## Returns
 
-[`UseEntityDialogResult`](../interfaces/UseEntityDialogResult.md)&lt;`TResult`, `TData`&gt;
+[`UseEntityDialogResult`](/api/rx-model-react/interfaces/UseEntityDialogResult.md)&lt;`TResult`, `TData`&gt;

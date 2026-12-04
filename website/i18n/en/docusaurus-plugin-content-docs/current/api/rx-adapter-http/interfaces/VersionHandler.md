@@ -1,8 +1,8 @@
 # VersionHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L209)
+Defined in: [rx-adapter-http/src/http.interface.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L209)
 
-Protocol mapping for `version()`.
+`version()` 的协议 mapping。
 
 ## Methods
 
@@ -12,9 +12,9 @@ Protocol mapping for `version()`.
 parse(body): string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L212)
+Defined in: [rx-adapter-http/src/http.interface.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L212)
 
-Parses the **remote server version**, consistent with the sqlite / pglite / supabase adapters
+解析出**远端服务端版本**，与 sqlite / pglite / supabase 三家口径一致
 
 #### Parameters
 
@@ -34,8 +34,8 @@ Parses the **remote server version**, consistent with the sqlite / pglite / supa
 request(): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L210)
+Defined in: [rx-adapter-http/src/http.interface.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L210)
 
 #### Returns
 
-[`HttpRequestSpec`](HttpRequestSpec.md)
+[`HttpRequestSpec`](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)

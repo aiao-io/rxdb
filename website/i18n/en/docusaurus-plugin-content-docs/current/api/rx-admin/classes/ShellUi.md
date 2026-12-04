@@ -1,12 +1,12 @@
 # ShellUi
 
-Defined in: [layout/ui-state.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L29)
+Defined in: [layout/ui-state.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L29)
 
-Holder of the shell's transient UI state and its actions.
+外壳瞬时界面状态的持有者与动作集合。
 
 ## Implements
 
-- [`ReadableStore`](../interfaces/ReadableStore.md)&lt;[`ShellUiState`](../interfaces/ShellUiState.md)&gt;
+- [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;[`ShellUiState`](/api/rx-admin/interfaces/ShellUiState.md)&gt;
 
 ## Constructors
 
@@ -30,19 +30,19 @@ new ShellUi(): ShellUi;
 get changes$(): Observable<ShellUiState>;
 ```
 
-Defined in: [layout/ui-state.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L38)
+Defined in: [layout/ui-state.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L38)
 
-Replays the current state and pushes subsequent changes.
+回放当前状态并推送后续变更。
 
 ##### Returns
 
-`Observable`&lt;[`ShellUiState`](../interfaces/ShellUiState.md)&gt;
+`Observable`&lt;[`ShellUiState`](/api/rx-admin/interfaces/ShellUiState.md)&gt;
 
-An observable that replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更的可观察对象。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`changes$`](../interfaces/ReadableStore.md#changes)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
 ---
 
@@ -54,19 +54,19 @@ An observable that replays the current value and pushes subsequent changes.
 get value(): ShellUiState;
 ```
 
-Defined in: [layout/ui-state.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L33)
+Defined in: [layout/ui-state.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L33)
 
-Snapshot of the current state.
+当前状态的快照。
 
 ##### Returns
 
-[`ShellUiState`](../interfaces/ShellUiState.md)
+[`ShellUiState`](/api/rx-admin/interfaces/ShellUiState.md)
 
-Synchronous snapshot of the current value.
+当前值的同步快照。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`value`](../interfaces/ReadableStore.md#value)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`value`](/api/rx-admin/interfaces/ReadableStore.md#value)
 
 ## Methods
 
@@ -76,9 +76,9 @@ Synchronous snapshot of the current value.
 refresh(): void;
 ```
 
-Defined in: [layout/ui-state.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L94)
+Defined in: [layout/ui-state.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L94)
 
-Refreshes the current page: increments the refresh counter, and the content area rebuilds from it.
+刷新当前页面：递增刷新计数，内容区据此重建。
 
 #### Returns
 
@@ -92,15 +92,15 @@ Refreshes the current page: increments the refresh counter, and the content area
 setDrawer(open): void;
 ```
 
-Defined in: [layout/ui-state.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L60)
+Defined in: [layout/ui-state.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L60)
 
-Sets the mobile sidebar drawer.
+设置移动端侧栏抽屉。
 
 #### Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `open`    | `boolean` | Whether it is open. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `open`    | `boolean` | 是否打开。  |
 
 #### Returns
 
@@ -114,15 +114,15 @@ Sets the mobile sidebar drawer.
 setHoverExpanded(expanded): void;
 ```
 
-Defined in: [layout/ui-state.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L68)
+Defined in: [layout/ui-state.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L68)
 
-Sets the collapsed sidebar's hover expansion.
+设置折叠侧栏的悬停展开。
 
 #### Parameters
 
-| Parameter  | Type      | Description             |
-| ---------- | --------- | ----------------------- |
-| `expanded` | `boolean` | Whether it is expanded. |
+| Parameter  | Type      | Description |
+| ---------- | --------- | ----------- |
+| `expanded` | `boolean` | 是否展开。  |
 
 #### Returns
 
@@ -136,15 +136,15 @@ Sets the collapsed sidebar's hover expansion.
 setMaximized(maximized): void;
 ```
 
-Defined in: [layout/ui-state.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L81)
+Defined in: [layout/ui-state.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L81)
 
-Sets content maximization.
+设置内容最大化。
 
 #### Parameters
 
-| Parameter   | Type      | Description              |
-| ----------- | --------- | ------------------------ |
-| `maximized` | `boolean` | Whether it is maximized. |
+| Parameter   | Type      | Description  |
+| ----------- | --------- | ------------ |
+| `maximized` | `boolean` | 是否最大化。 |
 
 #### Returns
 
@@ -158,15 +158,15 @@ Sets content maximization.
 setNavigating(navigating): void;
 ```
 
-Defined in: [layout/ui-state.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L102)
+Defined in: [layout/ui-state.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L102)
 
-Marks navigation as in progress.
+标记导航进行中。
 
 #### Parameters
 
-| Parameter    | Type      | Description                |
-| ------------ | --------- | -------------------------- |
-| `navigating` | `boolean` | Whether it is in progress. |
+| Parameter    | Type      | Description  |
+| ------------ | --------- | ------------ |
+| `navigating` | `boolean` | 是否进行中。 |
 
 #### Returns
 
@@ -180,15 +180,15 @@ Marks navigation as in progress.
 setPreferencesOpen(open): void;
 ```
 
-Defined in: [layout/ui-state.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L89)
+Defined in: [layout/ui-state.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L89)
 
-Opens / closes the preferences drawer.
+打开 / 关闭偏好抽屉。
 
 #### Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `open`    | `boolean` | Whether it is open. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `open`    | `boolean` | 是否打开。  |
 
 #### Returns
 
@@ -202,25 +202,25 @@ Opens / closes the preferences drawer.
 subscribe(listener): () => void;
 ```
 
-Defined in: [layout/ui-state.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L47)
+Defined in: [layout/ui-state.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L47)
 
-Subscribes to subsequent changes.
+订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description      |
-| ---------- | ------------------- | ---------------- |
-| `listener` | (`value`) => `void` | Change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-An unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`subscribe`](../interfaces/ReadableStore.md#subscribe)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
 ---
 
@@ -230,9 +230,9 @@ An unsubscribe function.
 toggleDrawer(): void;
 ```
 
-Defined in: [layout/ui-state.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L52)
+Defined in: [layout/ui-state.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L52)
 
-Toggles the mobile sidebar drawer.
+切换移动端侧栏抽屉。
 
 #### Returns
 
@@ -246,9 +246,9 @@ Toggles the mobile sidebar drawer.
 toggleMaximize(): void;
 ```
 
-Defined in: [layout/ui-state.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L73)
+Defined in: [layout/ui-state.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L73)
 
-Toggles content maximization.
+切换内容最大化。
 
 #### Returns
 

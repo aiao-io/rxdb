@@ -4,15 +4,15 @@
 function assertSystemEntityPermissions(systemEntities): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L180)
+Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L286)
 
-Asserts that all three write operations of every system table are declared as `'system'`.
+断言每张系统表三个写操作都声明为 `'system'`
 
 ## Parameters
 
-| Parameter        | Type                                                     | Description                                                                               |
-| ---------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `systemEntities` | readonly [`EntityType`](../type-aliases/EntityType.md)[] | The list of system tables for this instance (the four core tables + plugin contributions) |
+| Parameter        | Type                                                          | Description                               |
+| ---------------- | ------------------------------------------------------------- | ----------------------------------------- |
+| `systemEntities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 本实例的系统表清单（核心五张 + 插件贡献） |
 
 ## Returns
 
@@ -20,10 +20,10 @@ Asserts that all three write operations of every system table are declared as `'
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when a table is missing a declaration; the message names each table and the operation it is missing
+[RxDBError](/api/rx/classes/RxDBError.md) 有表漏声明，消息点名每张表与它缺的操作
 
 ## Remarks
 
-System tables rely on **explicit declarations** rather than "automatically tighten because it is a system table": automatic tightening would leave plugin authors unable to see what
-constraints their tables are subject to, while UI hiding and the facade's interception both read the same declarations. A missing entry breaks right here, instead of letting
-the user delete a sync watermark row in the entity management UI.
+系统表靠的是**显式声明**而不是「是系统表就自动收紧」：自动收紧会让插件作者看不出自己的表
+受什么约束，而 UI 的隐藏、门面的拦截读的都是同一份声明。漏写一个就在这里破，而不是等
+用户在实体管理界面里删掉一行同步水位。

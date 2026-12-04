@@ -1,8 +1,8 @@
 # PaletteState
 
-Defined in: [palette/controller.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L66)
+Defined in: [palette/controller.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L66)
 
-The command palette state.
+命令面板状态。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The command palette state.
 readonly failed: readonly string[];
 ```
 
-Defined in: [palette/controller.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L74)
+Defined in: [palette/controller.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L74)
 
-The ids of the asynchronous sources whose search failed.
+搜索失败的异步源标识。
 
 ---
 
@@ -24,9 +24,9 @@ The ids of the asynchronous sources whose search failed.
 readonly groups: PaletteGroup[];
 ```
 
-Defined in: [palette/controller.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L76)
+Defined in: [palette/controller.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L76)
 
-The grouped results.
+分组结果。
 
 ---
 
@@ -36,9 +36,9 @@ The grouped results.
 readonly loading: boolean;
 ```
 
-Defined in: [palette/controller.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L72)
+Defined in: [palette/controller.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L72)
 
-An asynchronous source is searching.
+有异步源正在搜索。
 
 ---
 
@@ -48,9 +48,9 @@ An asynchronous source is searching.
 readonly mode: "recent" | "results";
 ```
 
-Defined in: [palette/controller.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L82)
+Defined in: [palette/controller.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L82)
 
-`recent`: recent usage / suggestions on an empty query; `results`: the query results.
+`recent`：空查询时的最近使用 / 建议；`results`：查询结果。
 
 ---
 
@@ -60,9 +60,9 @@ Defined in: [palette/controller.ts:82](https://github.com/aiao-io/rxdb/blob/b523
 readonly open: boolean;
 ```
 
-Defined in: [palette/controller.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L68)
+Defined in: [palette/controller.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L68)
 
-Whether it is open.
+是否打开。
 
 ---
 
@@ -72,9 +72,9 @@ Whether it is open.
 readonly query: string;
 ```
 
-Defined in: [palette/controller.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L70)
+Defined in: [palette/controller.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L70)
 
-The query text.
+查询文本。
 
 ---
 
@@ -84,9 +84,9 @@ The query text.
 readonly selectedIndex: number;
 ```
 
-Defined in: [palette/controller.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L80)
+Defined in: [palette/controller.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L80)
 
-The index of the selected entry.
+选中项下标。
 
 ---
 
@@ -96,6 +96,6 @@ The index of the selected entry.
 readonly total: number;
 ```
 
-Defined in: [palette/controller.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L78)
+Defined in: [palette/controller.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L78)
 
-The total number of results.
+结果总数。

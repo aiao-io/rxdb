@@ -14,11 +14,11 @@ type DevToolsAuthorization =
     };
 ```
 
-Defined in: [v2/authorization.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L125)
+Defined in: [v2/authorization.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L125)
 
-Authorization verdict.
+授权结论。
 
 ## Remarks
 
-The distinction between `silent-drop` and `rejected` is load-bearing: the former must produce no outbound frames, no provider calls,
-and no resource allocation; the latter must send back a structured error.
+`silent-drop` 与 `rejected` 的区别是承重的：前者不得产生任何出站帧、任何 provider 调用、
+任何资源分配；后者要回一条结构化错误。

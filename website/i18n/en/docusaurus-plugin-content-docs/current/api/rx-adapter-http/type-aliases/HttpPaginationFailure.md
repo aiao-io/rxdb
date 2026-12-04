@@ -4,6 +4,6 @@
 type HttpPaginationFailure = 'shape_switch' | 'page_token_not_advancing' | 'empty_page_limit' | 'max_pages';
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L138)
+Defined in: [rx-adapter-http/src/errors.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L138)
 
-The four causes of pagination fail-fast (US-212 AC#7).
+翻页 fail-fast 的四种成因（US-212 AC#7）。

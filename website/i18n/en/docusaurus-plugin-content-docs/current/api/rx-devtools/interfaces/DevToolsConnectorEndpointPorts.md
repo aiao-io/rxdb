@@ -1,8 +1,8 @@
 # DevToolsConnectorEndpointPorts
 
-Defined in: [v2/endpoint.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L91)
+Defined in: [v2/endpoint.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L91)
 
-The construction ports of the endpoint.
+端点的构造端口。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction ports of the endpoint.
 readonly capability: DevToolsCapability;
 ```
 
-Defined in: [v2/endpoint.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L97)
+Defined in: [v2/endpoint.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L97)
 
-The tier locally configured by the connector owner; the value echoed on the wire does not count.
+connector owner 本地配置的档位；wire 上回显的值不作数。
 
 ---
 
@@ -24,9 +24,9 @@ The tier locally configured by the connector owner; the value echoed on the wire
 readonly clock: DevToolsClock;
 ```
 
-Defined in: [v2/endpoint.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L95)
+Defined in: [v2/endpoint.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L95)
 
-The only injection point for all time limits.
+全部时限的唯一注入点。
 
 ---
 
@@ -36,9 +36,9 @@ The only injection point for all time limits.
 readonly legacyHandshake: AnyDevToolsMessage;
 ```
 
-Defined in: [v2/endpoint.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L103)
+Defined in: [v2/endpoint.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L103)
 
-The eager v1 handshake constructed by the owner; the endpoint only decides when it goes out.
+owner 自己构造的 eager v1 握手；端点只决定它何时出门。
 
 ---
 
@@ -48,9 +48,9 @@ The eager v1 handshake constructed by the owner; the endpoint only decides when 
 readonly mutationPolicy: DevToolsMutationPolicy;
 ```
 
-Defined in: [v2/endpoint.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L99)
+Defined in: [v2/endpoint.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L99)
 
-The write switch locally configured by the connector owner.
+connector owner 本地配置的写入开关。
 
 ---
 
@@ -60,9 +60,9 @@ The write switch locally configured by the connector owner.
 readonly providers: DevToolsProviderRegistry;
 ```
 
-Defined in: [v2/endpoint.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L101)
+Defined in: [v2/endpoint.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L101)
 
-The provider seams.
+provider 接缝。
 
 ---
 
@@ -72,15 +72,15 @@ The provider seams.
 readonly send: (message) => void;
 ```
 
-Defined in: [v2/endpoint.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L93)
+Defined in: [v2/endpoint.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L93)
 
-The outbound callback; both the v1 legacy handshake and v2 frames go through here.
+出站回调；v1 legacy 握手与 v2 帧都走这里。
 
 #### Parameters
 
-| Parameter | Type                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| `message` | [`DevToolsConnectorNegotiationMessage`](../type-aliases/DevToolsConnectorNegotiationMessage.md) |
+| Parameter | Type                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `message` | [`DevToolsConnectorNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) |
 
 #### Returns
 
@@ -94,6 +94,6 @@ The outbound callback; both the v1 legacy handshake and v2 frames go through her
 readonly supportedVersions?: readonly number[];
 ```
 
-Defined in: [v2/endpoint.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L105)
+Defined in: [v2/endpoint.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L105)
 
-Overrides the protocol version list declared by this end; defaults to `[2, 1]`.
+覆盖本端声明的协议版本列表，默认 `[2, 1]`。

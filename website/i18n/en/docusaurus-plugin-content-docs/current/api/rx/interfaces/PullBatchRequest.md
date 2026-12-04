@@ -1,16 +1,16 @@
 # PullBatchRequest
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L34)
+Defined in: [rx/src/rx-adapter.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L37)
 
-The watermark request for a **single entity** within one bulk pull
+一次批量拉取里针对**单个实体**的水位线请求
 
 ## Remarks
 
-Each entity carries its own `sinceId` rather than the whole database sharing one: change-log ids are globally monotonic,
-but the sync progress of different entities is not level (some tables are newly created, others already caught up). A shared minimum watermark
-would re-download changes already fetched; a shared maximum watermark would miss changes of lagging tables.
+之所以按实体各带一个 `sinceId` 而不是全库共用一个：变更日志是全局单调 id，
+但各实体的同步进度并不齐平（有的表刚建、有的已经追到最新）。共用最小水位
+会把已经拿过的变更重新下载一遍，共用最大水位则会漏掉落后表的变更。
 
-When `namespace` is omitted, the adapter resolves it from the current database's default namespace.
+`namespace` 省略时由适配器按当前库的默认命名空间解析。
 
 ## Properties
 
@@ -20,7 +20,7 @@ When `namespace` is omitted, the adapter resolves it from the current database's
 entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L36)
+Defined in: [rx/src/rx-adapter.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L39)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:36](https://github.com/aiao-io/rxdb
 namespace?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L35)
+Defined in: [rx/src/rx-adapter.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L38)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:35](https://github.com/aiao-io/rxdb
 sinceId: number;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L37)
+Defined in: [rx/src/rx-adapter.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L40)

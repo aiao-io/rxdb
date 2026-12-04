@@ -1,8 +1,8 @@
 # SearchError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L121)
+Defined in: [rx-plugin-search/src/types.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L121)
 
-The error base class of `@aiao/rx-plugin-search`.
+`@aiao/rx-plugin-search` 错误基类。
 
 ## Extends
 
@@ -10,14 +10,14 @@ The error base class of `@aiao/rx-plugin-search`.
 
 ## Extended by
 
-- [`SearchBackendCapabilityError`](SearchBackendCapabilityError.md)
-- [`SearchEncryptedFieldError`](SearchEncryptedFieldError.md)
-- [`SearchExecutionError`](SearchExecutionError.md)
-- [`SearchSchemaMismatchError`](SearchSchemaMismatchError.md)
-- [`SearchUnsupportedAdapterError`](SearchUnsupportedAdapterError.md)
-- [`SearchExecutionError`](../../rx-plugin-search-angular/classes/SearchExecutionError.md)
-- [`SearchExecutionError`](../../rx-plugin-search-react/classes/SearchExecutionError.md)
-- [`SearchExecutionError`](../../rx-plugin-search-vue/classes/SearchExecutionError.md)
+- [`SearchBackendCapabilityError`](/api/rx-plugin-search/classes/SearchBackendCapabilityError.md)
+- [`SearchEncryptedFieldError`](/api/rx-plugin-search/classes/SearchEncryptedFieldError.md)
+- [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md)
+- [`SearchSchemaMismatchError`](/api/rx-plugin-search/classes/SearchSchemaMismatchError.md)
+- [`SearchUnsupportedAdapterError`](/api/rx-plugin-search/classes/SearchUnsupportedAdapterError.md)
+- [`SearchExecutionError`](/api/rx-plugin-search-angular/classes/SearchExecutionError.md)
+- [`SearchExecutionError`](/api/rx-plugin-search-react/classes/SearchExecutionError.md)
+- [`SearchExecutionError`](/api/rx-plugin-search-vue/classes/SearchExecutionError.md)
 
 ## Constructors
 
@@ -27,14 +27,14 @@ The error base class of `@aiao/rx-plugin-search`.
 new SearchError(message, name?): SearchError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L130)
+Defined in: [rx-plugin-search/src/types.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L130)
 
 #### Parameters
 
-| Parameter | Type     | Default value   | Description                                                                                                                                                                                                                                                                                                                                                                          |
-| --------- | -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `message` | `string` | `undefined`     | The error message                                                                                                                                                                                                                                                                                                                                                                    |
-| `name?`   | `string` | `'SearchError'` | The stable public identifier of this error class, which **must** be a literal. `new.target.name` cannot be written here: that reads the constructor identity, and after minification it degrades to single letters like `"b"` / `"x"`. Source-level unit tests are immune to this (source is not mangled); the degradation only shows in the artifacts installed into user projects. |
+| Parameter | Type     | Default value   | Description                                                                                                                                                                                                               |
+| --------- | -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message` | `string` | `undefined`     | 错误信息                                                                                                                                                                                                                  |
+| `name?`   | `string` | `'SearchError'` | 该错误类的稳定公开标识，**必须**是字面量。 这里不能写 `new.target.name`：那读的是构造函数身份，minify 一过就退化成 `"b"` / `"x"` 这种单字母。源码单测对此免疫（源码不会被 mangle）， 退化只在装进用户项目的产物里才现形。 |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:130](https://github.com/aiao
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -132,7 +132,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -201,7 +201,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

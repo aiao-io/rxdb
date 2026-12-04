@@ -6,9 +6,9 @@
 function __decorateClass<TTarget>(decorators, target, key?, kind?): TTarget;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L157)
+Defined in: [rx/src/rx-utils.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L157)
 
-Applies decorators in order (from last to first) per decorator semantics, returning the final result.
+按装饰器语义依次（从后往前）应用装饰器，返回最终结果。
 
 ### Type Parameters
 
@@ -18,22 +18,22 @@ Applies decorators in order (from last to first) per decorator semantics, return
 
 ### Parameters
 
-| Parameter    | Type                           | Description                                                                                                 |
-| ------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `decorators` | readonly `DecoratorFunction`[] | The decorator list; when a decorator returns a falsy value, the result of the previous step is carried over |
-| `target`     | `TTarget`                      | The class being decorated (class decorator) or the object holding the member                                |
-| `key?`       | `PropertyKey`                  | The member name; unused in the class decorator branch                                                       |
-| `kind?`      | `0`                            | Omitted or 0: class decorator, returns the decorated class                                                  |
+| Parameter    | Type                           | Description                                      |
+| ------------ | ------------------------------ | ------------------------------------------------ |
+| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表；某个装饰器返回假值时沿用上一步的结果 |
+| `target`     | `TTarget`                      | 被装饰的类（类装饰器）或成员所在的对象           |
+| `key?`       | `PropertyKey`                  | 成员名；类装饰器分支不用                         |
+| `kind?`      | `0`                            | 省略或 0：类装饰器，返回装饰后的类               |
 
 ### Returns
 
 `TTarget`
 
-The decorated class
+装饰后的类
 
 ### Remarks
 
-The return type branches on `kind`, consistent with the runtime; entity code produced by client generators only uses the class decorator branch.
+返回类型按 `kind` 分支，与运行时一致；客户端生成器产出的实体代码只用类装饰器分支。
 
 ### Example
 
@@ -48,24 +48,24 @@ Todo = __decorateClass([Entity({ name: 'Todo', properties: [] })], Todo);
 function __decorateClass(decorators, target, key, kind): PropertyDescriptor | undefined;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L172)
+Defined in: [rx/src/rx-utils.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L172)
 
-The member decorator branch: the initial value is the own property descriptor of `key` on `target`.
+成员装饰器分支：初值是 `target` 上 `key` 的自有属性描述符。
 
 ### Parameters
 
-| Parameter    | Type                           | Description                   |
-| ------------ | ------------------------------ | ----------------------------- |
-| `decorators` | readonly `DecoratorFunction`[] | The decorator list            |
-| `target`     | `object`                       | The object holding the member |
-| `key`        | `PropertyKey`                  | The member name               |
-| `kind`       | `1`                            | 1                             |
+| Parameter    | Type                           | Description    |
+| ------------ | ------------------------------ | -------------- |
+| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表     |
+| `target`     | `object`                       | 成员所在的对象 |
+| `key`        | `PropertyKey`                  | 成员名         |
+| `kind`       | `1`                            | 1              |
 
 ### Returns
 
 `PropertyDescriptor` \| `undefined`
 
-The decorated property descriptor; `undefined` when `target` has no such member and no decorator gave a new value
+装饰后的属性描述符；`target` 上没有该成员、且装饰器都没给出新值时为 `undefined`
 
 ## Call Signature
 
@@ -73,21 +73,21 @@ The decorated property descriptor; `undefined` when `target` has no such member 
 function __decorateClass(decorators, target, key, kind): unknown;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L187)
+Defined in: [rx/src/rx-utils.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L187)
 
-The field decorator branch (`kind` greater than 1): there is no initial value.
+字段装饰器分支（`kind` 大于 1）：没有初值。
 
 ### Parameters
 
-| Parameter    | Type                           | Description                     |
-| ------------ | ------------------------------ | ------------------------------- |
-| `decorators` | readonly `DecoratorFunction`[] | The decorator list              |
-| `target`     | `object`                       | The object holding the field    |
-| `key`        | `PropertyKey`                  | The field name                  |
-| `kind`       | `number`                       | A decorator kind greater than 1 |
+| Parameter    | Type                           | Description         |
+| ------------ | ------------------------------ | ------------------- |
+| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表          |
+| `target`     | `object`                       | 字段所在的对象      |
+| `key`        | `PropertyKey`                  | 字段名              |
+| `kind`       | `number`                       | 大于 1 的装饰器种类 |
 
 ### Returns
 
 `unknown`
 
-The return value of the last decorator that gave a value; `undefined` when no decorator gave one
+最后一个给出值的装饰器的返回值；装饰器都没给出值时为 `undefined`

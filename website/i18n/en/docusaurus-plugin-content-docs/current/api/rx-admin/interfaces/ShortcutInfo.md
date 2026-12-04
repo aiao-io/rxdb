@@ -1,8 +1,8 @@
 # ShortcutInfo
 
-Defined in: [shortcuts/registry.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L58)
+Defined in: [shortcuts/registry.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L58)
 
-Information about a shortcut listed in the UI.
+界面列出的快捷键信息。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Information about a shortcut listed in the UI.
 readonly combo: string;
 ```
 
-Defined in: [shortcuts/registry.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L62)
+Defined in: [shortcuts/registry.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L62)
 
-The key-combination text.
+组合键文本。
 
 ---
 
@@ -24,9 +24,9 @@ The key-combination text.
 readonly enabled: boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L72)
+Defined in: [shortcuts/registry.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L72)
 
-Whether it is enabled (the master switch is on and it has not been individually disabled).
+是否启用（总开关开启且未被单独关闭）。
 
 ---
 
@@ -36,9 +36,9 @@ Whether it is enabled (the master switch is on and it has not been individually 
 readonly id: string;
 ```
 
-Defined in: [shortcuts/registry.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L60)
+Defined in: [shortcuts/registry.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L60)
 
-The identifier.
+标识。
 
 ---
 
@@ -48,9 +48,9 @@ The identifier.
 readonly keys: string[];
 ```
 
-Defined in: [shortcuts/registry.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L68)
+Defined in: [shortcuts/registry.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L68)
 
-The key caps.
+键帽。
 
 ---
 
@@ -60,9 +60,9 @@ The key caps.
 readonly label?: string;
 ```
 
-Defined in: [shortcuts/registry.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L66)
+Defined in: [shortcuts/registry.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L66)
 
-The description literal.
+说明字面量。
 
 ---
 
@@ -72,9 +72,9 @@ The description literal.
 readonly labelKey?: string;
 ```
 
-Defined in: [shortcuts/registry.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L64)
+Defined in: [shortcuts/registry.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L64)
 
-The translation key for the description.
+说明翻译键。
 
 ---
 
@@ -84,6 +84,6 @@ The translation key for the description.
 readonly text: string;
 ```
 
-Defined in: [shortcuts/registry.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L70)
+Defined in: [shortcuts/registry.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L70)
 
-The key-cap text joined into a single line.
+连成一行的键帽文本。

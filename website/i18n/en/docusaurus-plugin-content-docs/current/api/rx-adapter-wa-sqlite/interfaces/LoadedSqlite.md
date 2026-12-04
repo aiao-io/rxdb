@@ -1,8 +1,8 @@
 # LoadedSqlite
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L299)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L299)
 
-Return value of [waSqliteLoad](../functions/sqliteLoad.md): the initialized SQLite API and its registered VFS.
+[waSqliteLoad](/api/rx-adapter-wa-sqlite/functions/sqliteLoad.md) 的返回值：已初始化的 SQLite API 及其注册的 VFS。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Return value of [waSqliteLoad](../functions/sqliteLoad.md): the initialized SQLi
 lockPolicy?: string;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L304)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:304](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L304)
 
-The VFS's lock policy (e.g. `shared+hint`), letting the client decide whether to send `PRAGMA write_hint;` before BEGIN.
+VFS 的锁策略（如 `shared+hint`），供客户端决定是否需要在 BEGIN 前发送 `PRAGMA write_hint;`。
 
 ---
 
@@ -24,7 +24,7 @@ The VFS's lock policy (e.g. `shared+hint`), letting the client decide whether to
 sqlite3: SQLiteAPI;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:300](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L300)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:300](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L300)
 
 ---
 
@@ -34,6 +34,6 @@ Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:300](https:/
 vfs: SQLiteVFS;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L302)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:302](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L302)
 
-The VFS instance registered via `sqlite3.vfs_register`; the caller is responsible for calling `close()` on disconnect to release the IndexedDB/OPFS handles.
+已通过 `sqlite3.vfs_register` 注册的 VFS 实例；调用方负责在 disconnect 时 `close()` 以释放 IndexedDB/OPFS 句柄。

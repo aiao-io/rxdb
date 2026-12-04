@@ -4,24 +4,24 @@
 function validateForm(fields, data, i18n?): FormValidationResult;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/form-validation.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/form-validation.ts#L32)
+Defined in: [rx-model/src/entity-form/form-validation.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/form-validation.ts#L32)
 
-Validates the whole form data
+校验整份表单数据
 
 ## Parameters
 
-| Parameter | Type                                                    | Description       |
-| --------- | ------------------------------------------------------- | ----------------- |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field config |
-| `data`    | [`EntityFormData`](../interfaces/EntityFormData.md)     | Form data         |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md)               | -                 |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| `data`    | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md)     | 表单数据     |
+| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)               | -            |
 
 ## Returns
 
-[`FormValidationResult`](../interfaces/FormValidationResult.md)
+[`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md)
 
-The validation result (whether it passed and the error list)
+校验结果（是否通过及错误列表）
 
 ## Remarks
 
-Read-only and hidden fields do not take part in validation
+只读与隐藏字段不参与校验

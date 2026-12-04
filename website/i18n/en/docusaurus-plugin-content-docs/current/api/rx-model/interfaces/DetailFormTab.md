@@ -1,12 +1,12 @@
 # DetailFormTab
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L27)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L27)
 
-Form tab configuration (shows the entity's basic information form)
+表单标签配置（展示实体的基本信息表单）
 
 ## Extends
 
-- [`DetailTabBase`](DetailTabBase.md)
+- [`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ Form tab configuration (shows the entity's basic information form)
 key: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L17)
 
-Unique identifier of the tab
+标签唯一标识
 
 #### Inherited from
 
-[`DetailTabBase`](DetailTabBase.md).[`key`](DetailTabBase.md#key)
+[`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`key`](/api/rx-model/interfaces/DetailTabBase.md#key)
 
 ---
 
@@ -32,13 +32,13 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L19)
 
-Display name of the tab
+标签显示名称
 
 #### Inherited from
 
-[`DetailTabBase`](DetailTabBase.md).[`label`](DetailTabBase.md#label)
+[`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`label`](/api/rx-model/interfaces/DetailTabBase.md#label)
 
 ---
 
@@ -48,10 +48,10 @@ Display name of the tab
 type: 'form';
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L29)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L29)
 
-Tab type: form
+标签类型：表单
 
 #### Overrides
 
-[`DetailTabBase`](DetailTabBase.md).[`type`](DetailTabBase.md#type)
+[`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`type`](/api/rx-model/interfaces/DetailTabBase.md#type)

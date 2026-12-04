@@ -1,8 +1,8 @@
 # P2PProtocol
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L59)
+Defined in: [rx-plugin-p2p/src/session/session.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L59)
 
-A protocol supported by the local side.
+本端支持的一个协议。
 
 ## Properties
 
@@ -14,20 +14,20 @@ readonly handle: (request) =>
   | Promise<P2PHandlerResult>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L67)
+Defined in: [rx-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L67)
 
-Handles a request from the peer; throwing [P2PRequestError](../classes/P2PRequestError.md) replies with its code, any other error replies with `internal`.
+处理对端的请求；抛 [P2PRequestError](/api/rx-plugin-p2p/classes/P2PRequestError.md) 时按其 code 应答，其它错误按 `internal` 应答。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `request` | [`P2PInboundRequest`](P2PInboundRequest.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `request` | [`P2PInboundRequest`](/api/rx-plugin-p2p/interfaces/P2PInboundRequest.md) |
 
 #### Returns
 
-\| [`P2PHandlerResult`](P2PHandlerResult.md)
-\| `Promise`&lt;[`P2PHandlerResult`](P2PHandlerResult.md)&gt;
+\| [`P2PHandlerResult`](/api/rx-plugin-p2p/interfaces/P2PHandlerResult.md)
+\| `Promise`&lt;[`P2PHandlerResult`](/api/rx-plugin-p2p/interfaces/P2PHandlerResult.md)&gt;
 
 ---
 
@@ -37,9 +37,9 @@ Handles a request from the peer; throwing [P2PRequestError](../classes/P2PReques
 readonly maxConcurrentRequests?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L65)
+Defined in: [rx-plugin-p2p/src/session/session.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L65)
 
-Number of inbound requests handled simultaneously, 1-32, default 8; the rest queue, and a slot stays occupied when its reply cannot be sent.
+同时处理的入站请求数，1～32，缺省 8；超出的排队，应答发不出去时名额一直占着。
 
 ---
 
@@ -49,9 +49,9 @@ Number of inbound requests handled simultaneously, 1-32, default 8; the rest que
 readonly name: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L61)
+Defined in: [rx-plugin-p2p/src/session/session.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L61)
 
-Protocol name, for example `p2p.files`; declared in hello.
+协议名，例如 `p2p.files`；在 hello 里声明。
 
 ---
 
@@ -61,6 +61,6 @@ Protocol name, for example `p2p.files`; declared in hello.
 readonly version: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L63)
+Defined in: [rx-plugin-p2p/src/session/session.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L63)
 
-Protocol version (positive integer); supported only when both ends have the same version.
+协议版本（正整数）；两端版本相同才算支持。

@@ -4,6 +4,6 @@
 const ENTITY_OPERATIONS: readonly EntityOperation[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L22)
+Defined in: [rx/src/entity/entity-permissions.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L24)
 
-The full set of constrained write operations; the order is also the order used for error reporting and backfilling.
+受约束的写操作全集，顺序即报错与补齐的顺序

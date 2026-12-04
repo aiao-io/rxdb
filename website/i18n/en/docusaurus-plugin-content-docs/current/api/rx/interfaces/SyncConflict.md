@@ -1,12 +1,12 @@
 # SyncConflict
 
-Defined in: [packages/rx/src/sync-state.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L35)
+Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L35)
 
-A conflict record with the moment it happened
+带发生时刻的冲突记录
 
 ## Extends
 
-- [`SyncConflictReport`](SyncConflictReport.md)
+- [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ A conflict record with the moment it happened
 at: Date;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L37)
+Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L37)
 
-The moment of judgment
+判定时刻
 
 ---
 
@@ -28,13 +28,13 @@ The moment of judgment
 entity: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L25)
+Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L25)
 
-Entity name
+实体名
 
 #### Inherited from
 
-[`SyncConflictReport`](SyncConflictReport.md).[`entity`](SyncConflictReport.md#entity)
+[`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`entity`](/api/rx/interfaces/SyncConflictReport.md#entity)
 
 ---
 
@@ -44,13 +44,13 @@ Entity name
 entityId: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L27)
+Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L27)
 
-The primary key of the entity involved in the judgment
+判定涉及的实体主键
 
 #### Inherited from
 
-[`SyncConflictReport`](SyncConflictReport.md).[`entityId`](SyncConflictReport.md#entityid)
+[`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`entityId`](/api/rx/interfaces/SyncConflictReport.md#entityid)
 
 ---
 
@@ -60,13 +60,13 @@ The primary key of the entity involved in the judgment
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L23)
+Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L23)
 
-Entity namespace
+实体命名空间
 
 #### Inherited from
 
-[`SyncConflictReport`](SyncConflictReport.md).[`namespace`](SyncConflictReport.md#namespace)
+[`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`namespace`](/api/rx/interfaces/SyncConflictReport.md#namespace)
 
 ---
 
@@ -76,10 +76,10 @@ Entity namespace
 winner: 'local' | 'remote';
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L29)
+Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L29)
 
-Who won: `remote` means the local changes made while offline were discarded
+谁赢了：`remote` 意味着离线期间的本地改动被丢弃
 
 #### Inherited from
 
-[`SyncConflictReport`](SyncConflictReport.md).[`winner`](SyncConflictReport.md#winner)
+[`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`winner`](/api/rx/interfaces/SyncConflictReport.md#winner)

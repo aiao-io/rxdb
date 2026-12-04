@@ -1,17 +1,17 @@
 # SupabaseAdapterOptions
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L34)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L153)
 
-Supabase Adapter configuration options
+Supabase Adapter 配置选项
 
-Two initialization approaches are supported:
+支持两种初始化方式：
 
-1. Pass URL + Key; the adapter creates the client internally
-2. Pass an existing SupabaseClient instance to reuse the current client
+1. 传入 URL + Key，适配器内部创建客户端
+2. 传入已有的 SupabaseClient 实例，复用现有客户端
 
 ## Extends
 
-- [`IRxDBAdapterOptions`](../../rx/type-aliases/IRxDBAdapterOptions.md)
+- [`IRxDBAdapterOptions`](/api/rx/type-aliases/IRxDBAdapterOptions.md)
 
 ## Properties
 
@@ -21,9 +21,9 @@ Two initialization approaches are supported:
 client?: SupabaseClient<any, "public", "public", any, any>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L42)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L161)
 
-The custom Supabase client (taking priority over URL + Key)
+自定义 Supabase 客户端（优先级高于 URL + Key）
 
 ---
 
@@ -33,21 +33,19 @@ The custom Supabase client (taking priority over URL + Key)
 rlsCheck?: boolean | SupabaseRlsCheckOptions;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L56)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L175)
 
-Runs the RLS self-check at connect.
+连接时执行 RLS 自检。
 
-- `false`: disables the self-check
-- `true` / `undefined`: uses the default RPC `rxdb_check_rls`, warning on failure without interrupting the connection
-- `object`: customizes the RPC, failure mode, or the checked table list
+- `false`: 禁用自检
+- `true` / `undefined`: 使用默认 RPC `rxdb_check_rls`，失败时告警但不中断连接
+- `object`: 自定义 RPC、失败模式或检查表列表
 
 #### Remarks
 
-The self-check only confirms target tables exist and have RLS enabled. The
-transaction-write RPCs run with `SECURITY INVOKER`, so target-table privileges
-and RLS policies are judged by the caller's identity, with no `FORCE ROW LEVEL
-SECURITY` requirement. The self-check does not verify policy contents, auth
-claims, tenant ownership, or table-level grants.
+自检只确认目标表存在且已启用 RLS。事务写 RPC 以 `SECURITY INVOKER` 执行，
+因而目标表权限和 RLS policy 都按调用者身份判定，不要求 `FORCE ROW LEVEL SECURITY`。
+自检不验证 policy 内容、认证 claims、tenant ownership 或表级 grants。
 
 ---
 
@@ -57,9 +55,9 @@ claims, tenant ownership, or table-level grants.
 supabaseKey?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L39)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L158)
 
-The Supabase API key (used with supabaseUrl)
+Supabase API Key（与 supabaseUrl 配合使用）
 
 ---
 
@@ -69,6 +67,6 @@ The Supabase API key (used with supabaseUrl)
 supabaseUrl?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L36)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L155)
 
-The Supabase project URL (used with supabaseKey)
+Supabase 项目 URL（与 supabaseKey 配合使用）

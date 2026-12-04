@@ -4,9 +4,9 @@
 type RxDBEntityId = string | number | bigint;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L61)
+Defined in: [rx/src/entity/entity.interface.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L61)
 
-The public runtime type of an RxDB entity primary key.
+RxDB 实体主键的公共运行时类型。
 
-`bigint` primary keys must fit in the signed 64-bit range and are persisted only by local adapters that support the
-type. `binary` is not allowed as a primary key.
+`bigint` 主键必须位于有符号 64 位范围内，并仅由支持该类型的本地 adapter
+持久化。binary 不允许作为主键。

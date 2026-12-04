@@ -4,27 +4,27 @@
 function createWebRTCTransport(channel, options?): P2PByteTransport;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/webrtc-transport.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L114)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L114)
 
-Browser WebRTC DataChannel adapter; DataChannel provides DTLS encryption on its own.
+浏览器 WebRTC DataChannel 适配器；DataChannel 自带 DTLS 加密。
 
 ## Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `channel`  | [`P2PDataChannelLike`](../interfaces/P2PDataChannelLike.md)               |
-| `options?` | [`P2PWebRTCTransportOptions`](../interfaces/P2PWebRTCTransportOptions.md) |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `channel`  | [`P2PDataChannelLike`](/api/rx-plugin-p2p/interfaces/P2PDataChannelLike.md)               |
+| `options?` | [`P2PWebRTCTransportOptions`](/api/rx-plugin-p2p/interfaces/P2PWebRTCTransportOptions.md) |
 
 ## Returns
 
-[`P2PByteTransport`](../interfaces/P2PByteTransport.md)
+[`P2PByteTransport`](/api/rx-plugin-p2p/interfaces/P2PByteTransport.md)
 
 ## Remarks
 
-Frames are fragmented at the message limit: the first byte of each message is 0 when more fragments follow and 1 for the final fragment, so large chunks are not constrained by the SCTP message limit.
-Sending is serialized; while the channel is still establishing it waits for `open`, and when the send buffer exceeds 1 MiB it waits for `bufferedamountlow`.
-Any failure (error event, close, non-binary message, illegal fragmentation) closes the channel and removes the listeners; the first failure reason is kept to the end.
+帧按消息上限分片：每条消息首字节 0 表示后面还有分片、1 表示末片，大块不受 SCTP 消息上限约束。
+发送串行进行；通道还在建立时等 `open`，发送缓冲超过 1 MiB 时等 `bufferedamountlow`。
+任何失败（错误事件、关闭、非二进制消息、非法分片）都会关闭通道并摘掉监听，首个失败原因保留到底。
 
 ## Throws
 
-RangeError `maxMessageSize` is smaller than 1024 bytes or not an integer
+RangeError `maxMessageSize` 小于 1024 字节或不是整数

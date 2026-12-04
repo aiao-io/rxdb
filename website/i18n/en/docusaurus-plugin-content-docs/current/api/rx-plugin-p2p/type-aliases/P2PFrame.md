@@ -45,9 +45,9 @@ type P2PFrame =
     };
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L27)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L27)
 
-A session frame: JSON metadata plus a binary payload; only requests and replies carry payloads.
+会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。
 
 ## Union Members
 
@@ -69,7 +69,7 @@ A session frame: JSON metadata plus a binary payload; only requests and replies 
 readonly credential: string;
 ```
 
-The sender's identity credential, issued by the auth host and bound to this connection.
+发送方的身份凭据，由认证宿主签发并绑定到本连接。
 
 #### instanceId
 
@@ -77,7 +77,7 @@ The sender's identity credential, issued by the auth host and bound to this conn
 readonly instanceId: string;
 ```
 
-The sender's running instance identifier.
+发送方的运行实例标识。
 
 #### kind
 
@@ -85,7 +85,7 @@ The sender's running instance identifier.
 readonly kind: "hello";
 ```
 
-Connection negotiation: the first frame each side sends.
+建连协商：双方各自发出的第一帧。
 
 #### protocols
 
@@ -93,7 +93,7 @@ Connection negotiation: the first frame each side sends.
 readonly protocols: Readonly<Record<string, number>>;
 ```
 
-The protocols the sender supports: protocol name to version.
+发送方支持的协议：协议名到版本。
 
 #### session
 
@@ -101,7 +101,7 @@ The protocols the sender supports: protocol name to version.
 readonly session: number;
 ```
 
-Session protocol version.
+会话协议版本。
 
 ---
 
@@ -124,7 +124,7 @@ Session protocol version.
 readonly id: number;
 ```
 
-Request number assigned by the sender, unique within this session.
+发送方分配、在本会话内唯一的请求号。
 
 #### kind
 
@@ -132,7 +132,7 @@ Request number assigned by the sender, unique within this session.
 readonly kind: "request";
 ```
 
-A request.
+请求。
 
 #### method
 
@@ -140,7 +140,7 @@ A request.
 readonly method: string;
 ```
 
-The method name within the protocol.
+协议内的方法名。
 
 #### params
 
@@ -148,7 +148,7 @@ The method name within the protocol.
 readonly params: P2PJsonValue;
 ```
 
-JSON parameters.
+JSON 参数。
 
 #### payload
 
@@ -156,7 +156,7 @@ JSON parameters.
 readonly payload: Uint8Array;
 ```
 
-Binary payload.
+二进制负载。
 
 #### protocol
 
@@ -164,7 +164,7 @@ Binary payload.
 readonly protocol: string;
 ```
 
-Protocol name.
+协议名。
 
 ---
 
@@ -185,7 +185,7 @@ Protocol name.
 readonly id: number;
 ```
 
-The corresponding request number.
+对应的请求号。
 
 #### kind
 
@@ -193,7 +193,7 @@ The corresponding request number.
 readonly kind: "response";
 ```
 
-A successful reply.
+成功应答。
 
 #### payload
 
@@ -201,7 +201,7 @@ A successful reply.
 readonly payload: Uint8Array;
 ```
 
-Binary payload.
+二进制负载。
 
 #### result
 
@@ -209,7 +209,7 @@ Binary payload.
 readonly result: P2PJsonValue;
 ```
 
-JSON result.
+JSON 结果。
 
 ---
 
@@ -230,7 +230,7 @@ JSON result.
 readonly code: string;
 ```
 
-Stable rejection reason.
+稳定的拒绝原因。
 
 #### id
 
@@ -238,7 +238,7 @@ Stable rejection reason.
 readonly id: number;
 ```
 
-The corresponding request number.
+对应的请求号。
 
 #### kind
 
@@ -246,7 +246,7 @@ The corresponding request number.
 readonly kind: "error";
 ```
 
-A failed reply.
+失败应答。
 
 #### message
 
@@ -254,7 +254,7 @@ A failed reply.
 readonly message: string;
 ```
 
-Diagnosable error text (truncated to the protocol limit when encoded).
+可诊断的错误文本（编码时截断到协议上限）。
 
 ---
 
@@ -273,7 +273,7 @@ Diagnosable error text (truncated to the protocol limit when encoded).
 readonly id: number;
 ```
 
-The number of the abandoned request.
+被放弃的请求号。
 
 #### kind
 
@@ -281,7 +281,7 @@ The number of the abandoned request.
 readonly kind: "cancel";
 ```
 
-The requester abandons a request.
+请求方放弃一次请求。
 
 ---
 
@@ -299,7 +299,7 @@ The requester abandons a request.
 readonly kind: "ping";
 ```
 
-Heartbeat.
+心跳。
 
 ---
 
@@ -317,7 +317,7 @@ Heartbeat.
 readonly kind: "pong";
 ```
 
-Heartbeat reply.
+心跳回应。
 
 ---
 
@@ -336,7 +336,7 @@ Heartbeat reply.
 readonly kind: "bye";
 ```
 
-Ends the session.
+结束会话。
 
 #### reason
 
@@ -344,4 +344,4 @@ Ends the session.
 readonly reason: string;
 ```
 
-The end reason, for example `closed`, `unauthorized`, `duplicate`.
+结束原因，例如 `closed`、`unauthorized`、`duplicate`。

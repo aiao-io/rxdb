@@ -12,6 +12,6 @@ type BranchNotMaterializedReason =
   | 'page_conflict';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L89)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L89)
 
-The cause of a rejected materialization; the caller decides based on it whether to retry, pull again, or give up.
+一次物化被拒的成因；调用方据此决定重试、重新拉一遍还是放弃。

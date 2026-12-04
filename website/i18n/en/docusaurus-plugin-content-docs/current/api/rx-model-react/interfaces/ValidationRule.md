@@ -1,8 +1,8 @@
 # ValidationRule
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:6
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L6)
 
-Validation rule
+验证规则
 
 ## Properties
 
@@ -12,9 +12,9 @@ Validation rule
 appliesTo?: PropertyType[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:14
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L14)
 
-Field types the rule applies to (optional; undefined means it applies to all types)
+适用的字段类型（可选，undefined 表示适用于所有类型）
 
 ---
 
@@ -24,9 +24,9 @@ Field types the rule applies to (optional; undefined means it applies to all typ
 message: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:18
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L18)
 
-Error message
+错误消息
 
 ---
 
@@ -36,9 +36,9 @@ Error message
 messageKey?: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:20
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L20)
 
-Key in the built-in text catalog.
+内置文案目录键。
 
 ---
 
@@ -48,9 +48,9 @@ Key in the built-in text catalog.
 name: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:10
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L10)
 
-Rule name
+规则名称
 
 ---
 
@@ -60,18 +60,18 @@ Rule name
 validate: context => boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:25
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L25)
 
-Validation function
+验证函数
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `context` | [`ValidationContext`](ValidationContext.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `context` | [`ValidationContext`](/api/rx-model-react/interfaces/ValidationContext.md) |
 
 #### Returns
 
 `boolean`
 
-true means pass, false means fail
+true 表示通过，false 表示失败

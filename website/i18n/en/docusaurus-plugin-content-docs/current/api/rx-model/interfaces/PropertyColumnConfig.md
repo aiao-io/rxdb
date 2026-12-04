@@ -1,8 +1,8 @@
 # PropertyColumnConfig
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L54)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L54)
 
-Configuration required to build a property column
+构建属性列所需的配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Configuration required to build a property column
 enumItems?: readonly EnumItem[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L68)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L68)
 
-Full enum item definitions (used when type=enum; supports text internationalization and icons; takes precedence over enumValues)
+枚举项完整定义（type=enum 时使用，支持 text 国际化、icon 图标；优先级高于 enumValues）
 
 ---
 
@@ -24,9 +24,9 @@ Full enum item definitions (used when type=enum; supports text internationalizat
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L66)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L66)
 
-Enum value list (used when type=enum; the short form without icons/i18n)
+枚举值列表（type=enum 时使用，不含图标/i18n 时的简短形式）
 
 ---
 
@@ -36,9 +36,9 @@ Enum value list (used when type=enum; the short form without icons/i18n)
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L58)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L58)
 
-Field name (key in the record)
+字段名（record 中的键）
 
 ---
 
@@ -48,9 +48,9 @@ Field name (key in the record)
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L80)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L80)
 
-Field semantic annotation (determines the display form and editor choice; does not change the runtime value type)
+字段语义标注（决定展示形态与编辑器选择，不改变运行时值类型）
 
 ---
 
@@ -60,9 +60,9 @@ Field semantic annotation (determines the display form and editor choice; does n
 i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L56)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L56)
 
-Component translation and formatting runtime.
+组件翻译与格式化运行时。
 
 ---
 
@@ -72,9 +72,9 @@ Component translation and formatting runtime.
 keyValueSchema?: Record<string, KVSchemaEntry>;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L76)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L76)
 
-keyValue property schema — defines the allowed keys and their value types
+keyValue 属性 Schema—定义允许的键以及对应的值类型
 
 ---
 
@@ -84,9 +84,9 @@ keyValue property schema — defines the allowed keys and their value types
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L70)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L70)
 
-Whether null is allowed (used when type=enum)
+是否允许 null（type=enum 时使用）
 
 ---
 
@@ -96,9 +96,9 @@ Whether null is allowed (used when type=enum)
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L84)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L84)
 
-Display metadata for enum/multi-select values (label / color / disabled); the keys are a subset of `enum`
+枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
 
 ---
 
@@ -108,9 +108,9 @@ Display metadata for enum/multi-select values (label / color / disabled); the ke
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L64)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L64)
 
-Property-level read-only: the whole column gets no editor (boolean columns disable the toggle), and keyboard toggling, clipboard paste, and Delete clearing are also refused
+属性级只读：整列不挂编辑器（布尔列禁用开关），键盘切换、剪贴板粘贴、Delete 清空同样拒写
 
 ---
 
@@ -120,12 +120,12 @@ Property-level read-only: the whole column gets no editor (boolean columns disab
 relatedItems?: RelatedEntityItem[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L91)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L91)
 
-Related-entity candidate list (used for oneToOne / manyToOne types)
+关联实体候选列表（oneToOne / manyToOne 类型使用）
 
-Each item contains `id` (the foreign key value) and `displayName` (the cell display text).
-Pass a new list again when the column updates to refresh the editor options.
+每项包含 `id`（外键值）和 `displayName`（单元格显示文本）。
+列更新时重新传入新列表即可刷新编辑器选项。
 
 ---
 
@@ -135,16 +135,16 @@ Pass a new list again when the column updates to refresh the editor options.
 relatedItemsProvider?: () => RelatedEntityItem[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L98)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L98)
 
-Dynamic provider of related-entity candidates (takes precedence over relatedItems)
+关联实体候选动态 provider（优先级高于 relatedItems）
 
-Called each time a cell renders or an editor opens and can return the latest candidate list.
-Suitable for scenarios where the business layer needs to query related entities dynamically at runtime.
+每次单元格渲染或编辑器打开时调用，可返回最新的候选列表。
+适合业务层需要运行时动态查询关联实体的场景。
 
 #### Returns
 
-[`RelatedEntityItem`](RelatedEntityItem.md)[]
+[`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[]
 
 ---
 
@@ -154,9 +154,9 @@ Suitable for scenarios where the business layer needs to query related entities 
 sort?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L74)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L74)
 
-Whether ordering is enabled
+是否启用排序
 
 ---
 
@@ -166,9 +166,9 @@ Whether ordering is enabled
 title?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L60)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L60)
 
-Column title (defaults to field)
+列标题（默认用 field）
 
 ---
 
@@ -178,9 +178,9 @@ Column title (defaults to field)
 type: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L62)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L62)
 
-Property type
+属性类型
 
 ---
 
@@ -190,6 +190,6 @@ Property type
 width?: number | "auto";
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L72)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L72)
 
-Column width (default 'auto'; uuid type defaults to 320)
+列宽（默认 'auto'，uuid 类型默认 320）

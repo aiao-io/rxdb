@@ -1,17 +1,18 @@
 # ConnectorDatabasePorts
 
-Defined in: [connector-providers.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L141)
+Defined in: [connector-providers.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L141)
 
-The entry ports for the `database` domain; **all three are mandatory**.
+`database` 领域的接入口；**三项缺一不可**。
 
 ## Remarks
 
-Written as a single unit rather than three individually optional fields, so that "half-wired" does not exist at the type level:
+写成一个整体而不是三个各自可选的字段，是为了让「接了一半」在类型上就不存在：
 
-- Without `getEntityMetadata` there is no way to know which fields are ciphertext, the masking table computes to an empty set, and query results and events push the ciphertext columns **as-is** to the panel;
-- Without `emitEvent` an `events` subscription can be established but events have nowhere to go, and the panel keeps waiting for a frame that never comes.
+- 没有 `getEntityMetadata` 就不知道哪些字段是密文，遮罩表会算成空集，查询结果与事件把
+  密文列**原样**推给面板；
+- 没有 `emitEvent` 则 `events` 订阅建得起来、事件却无处可去，面板会一直等一条不会来的帧。
 
-Both cases must manifest as "this domain is not declared" rather than "declared but does one thing less".
+两种情况都必须表现为「不宣告这个领域」，而不是「宣告之后少做一件事」。
 
 ## Properties
 
@@ -21,9 +22,9 @@ Both cases must manifest as "this domain is not declared" rather than "declared 
 emitEvent: (eventType, data) => void;
 ```
 
-Defined in: [connector-providers.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L147)
+Defined in: [connector-providers.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L147)
 
-Pushes an already-masked RxDB event to the peer; usually wired to the v2 endpoint's `emitEvent`.
+把一条已遮罩的 RxDB 事件推给对端；通常接 v2 端点的 `emitEvent`。
 
 #### Parameters
 
@@ -44,9 +45,9 @@ Pushes an already-masked RxDB event to the peer; usually wired to the v2 endpoin
 getEntityMetadata: GetEntityMetadataFn;
 ```
 
-Defined in: [connector-providers.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L145)
+Defined in: [connector-providers.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L145)
 
-The entity metadata reading function (usually `getEntityMetadata` from `@aiao/rx`).
+实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。
 
 ---
 
@@ -56,10 +57,10 @@ The entity metadata reading function (usually `getEntityMetadata` from `@aiao/rx
 getRxDB: () => DevToolsRxDB | undefined;
 ```
 
-Defined in: [connector-providers.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L143)
+Defined in: [connector-providers.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L143)
 
-Gets the current RxDB instance; returning `undefined` means it has not been initialized yet (the operation answers `provider_unavailable`).
+取当前 RxDB 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。
 
 #### Returns
 
-[`DevToolsRxDB`](../type-aliases/DevToolsRxDB.md) \| `undefined`
+[`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md) \| `undefined`

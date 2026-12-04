@@ -4,15 +4,15 @@ sidebar_label: 'GraphPath⟨T⟩'
 
 # GraphPath`<T>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L304)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:304](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L304)
 
-Graph path result
+图路径结果
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -22,9 +22,9 @@ Graph path result
 edges: object[];
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L314)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L314)
 
-Edge array along the path (in order)
+路径上的边数组（按顺序）
 
 #### properties?
 
@@ -60,9 +60,9 @@ weight?: number | null;
 length: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L324)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L324)
 
-Path length (number of hops)
+路径长度（跳数）
 
 ---
 
@@ -72,10 +72,10 @@ Path length (number of hops)
 nodes: (InstanceType < T) > [];
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L309)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:309](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L309)
 
-Node array along the path (in order)
-Includes the source node and the target node
+路径上的节点数组（按顺序）
+包括源节点和目标节点
 
 ---
 
@@ -85,6 +85,6 @@ Includes the source node and the target node
 totalWeight?: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:329](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L329)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:329](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L329)
 
-Total weight (when edge weights are enabled)
+总权重（如果启用了边权重）

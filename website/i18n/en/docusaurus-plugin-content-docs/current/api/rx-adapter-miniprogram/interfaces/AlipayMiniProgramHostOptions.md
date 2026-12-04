@@ -1,8 +1,8 @@
 # AlipayMiniProgramHostOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L22)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L22)
 
-Parameters of [createAlipayMiniProgramHost](../functions/createAlipayMiniProgramHost.md).
+[createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md) 的参数。
 
 ## Properties
 
@@ -12,12 +12,12 @@ Parameters of [createAlipayMiniProgramHost](../functions/createAlipayMiniProgram
 readonly randomWorker: AlipayRandomWorker;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L29)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L29)
 
-The Worker running the bundled `alipay-random-worker.js`: the logic layer has no secure random source at all; only Workers have `crypto.getRandomValues`.
+跑着包内 `alipay-random-worker.js` 的 Worker：逻辑层没有任何安全随机源，只有 Worker 里有 `crypto.getRandomValues`。
 
-Created via `my.createWorker('workers/index.js', { useExperimentalWorker: true })`;
-declare the directory under `workers` in `app.json`, and skip transpilation in `mini.project.json`'s `transpile.script.ignore`.
+由 `my.createWorker('workers/index.js', { useExperimentalWorker: true })` 建出，
+要在 `app.json` 的 `workers` 声明目录、在 `mini.project.json` 的 `transpile.script.ignore` 里跳过转译。
 
 ---
 
@@ -27,10 +27,10 @@ declare the directory under `workers` in `app.json`, and skip transpilation in `
 readonly runtimeGlobal?: typeof globalThis;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L40)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L40)
 
-The real global object; see [MiniProgramHost.runtimeGlobal](MiniProgramHost.md#runtimeglobal); when absent, the environment's `globalThis` is used if present (iOS real devices),
-otherwise (developer tools simulator) it is recovered through a getter on `Object.prototype`.
+真实全局对象，见 [MiniProgramHost.runtimeGlobal](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md#runtimeglobal)；缺省时环境有 `globalThis` 就用它（iOS 真机），
+没有（开发者工具模拟器）就经 `Object.prototype` getter 找出来。
 
 ---
 
@@ -40,8 +40,8 @@ otherwise (developer tools simulator) it is recovered through a getter on `Objec
 readonly webAssembly: AlipayStandardWasmApi | undefined;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L35)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L35)
 
-The logic layer's standard `WebAssembly`; pass `undefined` when it cannot be obtained, and the runtime bootstrap reports the missing `logic-layer-webassembly`.
+逻辑层的标准 `WebAssembly`；拿不到就传 `undefined`，引导运行时时以 `logic-layer-webassembly` 缺失报错。
 
-Passed explicitly rather than the host reading the free variable: when the logic layer lacks this global, reading it throws a `ReferenceError` directly.
+显式传入而不是由宿主读自由变量：逻辑层没有这个全局时读它会直接抛 `ReferenceError`。

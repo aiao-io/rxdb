@@ -4,6 +4,6 @@
 type TabbarStyle = 'chrome' | 'plain' | 'card' | 'brisk';
 ```
 
-Defined in: [preferences/types.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L14)
+Defined in: [preferences/types.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L14)
 
-Tab styles.
+页签风格。

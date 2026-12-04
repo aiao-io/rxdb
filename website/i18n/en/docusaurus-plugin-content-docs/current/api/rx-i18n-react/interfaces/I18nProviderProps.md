@@ -1,8 +1,8 @@
 # I18nProviderProps
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L19)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L19)
 
-The inputs of the i18n provider.
+国际化 provider 的输入。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The inputs of the i18n provider.
 readonly children?: ReactNode;
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L23)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L23)
 
-The components sharing this runtime.
+共享此运行时的组件。
 
 ---
 
@@ -24,6 +24,6 @@ The components sharing this runtime.
 readonly value: I18n;
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L21)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L21)
 
-The runtime held and destroyed by the caller.
+由调用方持有和销毁的运行时。

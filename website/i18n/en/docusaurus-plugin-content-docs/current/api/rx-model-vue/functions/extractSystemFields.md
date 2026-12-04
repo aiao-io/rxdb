@@ -4,23 +4,23 @@
 function extractSystemFields(metadata, i18n?): EntityFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:76
+Defined in: [rx-model/dist/entity-field.utils.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L76)
 
-Extracts system field configs from entity metadata
+从实体元数据中提取系统字段配置
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | -               |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `i18n?`    | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)   | -           |
 
 ## Returns
 
-[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+[`EntityFieldConfig`](/api/rx-model-vue/interfaces/EntityFieldConfig.md)[]
 
-List of system field configs
+系统字段配置列表
 
 ## Remarks
 
-Always includes the readonly id field, and adds timestamp and audit fields according to the properties actually present in the metadata
+始终包含只读的 id 字段，并按元数据中实际存在的属性补充时间戳与审计字段

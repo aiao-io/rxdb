@@ -32,6 +32,6 @@ type BoardWriteEvent =
     };
 ```
 
-Defined in: packages/rx-plugin-board/dist/write-notifier.d.ts:9
+Defined in: [rx-plugin-board/dist/write-notifier.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/write-notifier.d.ts#L9)
 
-Write state machine events: the persisted outcome of moves and in-column sorting (committed on success / failed with a reason).
+写入状态机事件：移动与本列排序的落库结果（成功已提交 / 失败带原因）。

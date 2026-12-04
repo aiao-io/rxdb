@@ -4,30 +4,30 @@
 function findCurrentSyncRecord(rxdb, namespace, entity, tableSet?): Promise<RxDBSync | undefined>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-record-utils.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-record-utils.ts#L50)
+Defined in: [rx/src/sync-contract/sync-record-utils.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-record-utils.ts#L50)
 
 **`Internal`**
 
-Reads a repository's sync record on the **current branch** (read-only, does not create).
+读取某个 repository 在**当前分支**上的同步记录（只读，不创建）
 
 ## Parameters
 
-| Parameter   | Type                                                 | Default value           | Description                                                                                                                                                       |
-| ----------- | ---------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rxdb`      | [`RxDB`](../classes/RxDB.md)                         | `undefined`             | The RxDB instance                                                                                                                                                 |
-| `namespace` | `string`                                             | `undefined`             | The namespace                                                                                                                                                     |
-| `entity`    | `string`                                             | `undefined`             | The entity name                                                                                                                                                   |
-| `tableSet?` | [`WorktreeTableSet`](../classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | Which table set's held branch to look the record up by; defaults to the set this instance is attached to; the QueryCache outbound queue passes the main table set |
+| Parameter   | Type                                                      | Default value           | Description                                                                   |
+| ----------- | --------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md)                         | `undefined`             | RxDB 实例                                                                     |
+| `namespace` | `string`                                                  | `undefined`             | 命名空间                                                                      |
+| `entity`    | `string`                                                  | `undefined`             | 实体名                                                                        |
+| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | 按哪一套表持有的分支找记录，缺省是本实例挂的那套；QueryCache 出站队列传主表集 |
 
 ## Returns
 
-`Promise`&lt;[`RxDBSync`](../classes/RxDBSync.md) \| `undefined`&gt;
+`Promise`&lt;[`RxDBSync`](/api/rx/classes/RxDBSync.md) \| `undefined`&gt;
 
-The sync record; `undefined` when it has never synced (the record has not been lazily created yet)
+同步记录；从未同步过（记录尚未懒创建）时返回 `undefined`
 
 ## Remarks
 
-Eligibility judgments (pullIneligibility / pushIneligibility) need `enabled`,
-but they must happen **before touching the remote**, while the call site of [getOrCreateSyncRecord](getOrCreateSyncRecord.md) is inside the pull/push flow —
-already too late. This is deliberately read-only, no creation: writing a system record during the judgment phase would turn "asking whether syncing is allowed"
-into a write transaction.
+资格判定（pullIneligibility / pushIneligibility）需要 `enabled`，
+但它必须发生在**碰远端之前**，而 [getOrCreateSyncRecord](/api/rx/functions/getOrCreateSyncRecord.md) 的调用点在拉/推流程内部、
+已经晚了。这里刻意只读不创建：判定阶段就写一条系统记录，会让「问一句能不能同步」
+变成一次写事务。

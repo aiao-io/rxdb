@@ -4,15 +4,15 @@
 function assertColdReplayInvariant(input): void;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:365](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L365)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:365](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L365)
 
-Verifies the cold replay invariant
+核验冷重放不变量
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description                                                                    |
-| --------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `input`   | [`ColdReplayInvariantInput`](../interfaces/ColdReplayInvariantInput.md) | The HEAD projection, all units, and the actual contents of the business tables |
+| Parameter | Type                                                                                             | Description                         |
+| --------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| `input`   | [`ColdReplayInvariantInput`](/api/rx-plugin-working-tree/interfaces/ColdReplayInvariantInput.md) | HEAD 投影、全部单元、业务表实际内容 |
 
 ## Returns
 
@@ -20,16 +20,16 @@ Verifies the cold replay invariant
 
 ## Throws
 
-[ColdReplayMismatchError](../classes/ColdReplayMismatchError.md) when the replay result does not match the business tables
+[ColdReplayMismatchError](/api/rx-plugin-working-tree/classes/ColdReplayMismatchError.md) 重放结果与业务表对不上
 
 ## Throws
 
-[WorkingTreeReplayCorruptionError](../classes/WorkingTreeReplayCorruptionError.md) when a unit violates a folding invariant
+[WorkingTreeReplayCorruptionError](/api/rx-plugin-working-tree/classes/WorkingTreeReplayCorruptionError.md) 单元违反折叠不变量
 
 ## Remarks
 
-Called at the end of every capture suite test case. It returns silently on equality — no "passed" line is
-printed, because in the logs of 6 backends × a dozen groups, success lines only drown the failure lines.
+捕获套件每组用例的末尾调用它。相等时静默返回——不打印「通过」，因为 6 个后端 × 十几组的日志里，
+成功行只会淹没失败行。
 
 ## Example
 

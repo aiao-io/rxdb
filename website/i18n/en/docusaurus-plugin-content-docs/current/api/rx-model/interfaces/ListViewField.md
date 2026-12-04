@@ -1,8 +1,8 @@
 # ListViewField
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L21)
+Defined in: [rx-model/src/entity-list/list-view.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L21)
 
-A configurable data field and its query capabilities.
+可配置的数据字段及查询能力。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A configurable data field and its query capabilities.
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L23)
+Defined in: [rx-model/src/entity-list/list-view.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L23)
 
-Field name.
+字段名。
 
 ---
 
@@ -24,9 +24,9 @@ Field name.
 sortable: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L27)
+Defined in: [rx-model/src/entity-list/list-view.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L27)
 
-Whether database ordering and grouping are supported.
+是否支持数据库排序与分组。
 
 ---
 
@@ -36,6 +36,6 @@ Whether database ordering and grouping are supported.
 title: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L25)
+Defined in: [rx-model/src/entity-list/list-view.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L25)
 
-Display name.
+显示名称。

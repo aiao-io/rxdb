@@ -1,8 +1,8 @@
 # UpdateContext
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L157)
+Defined in: [rx-adapter-http/src/http.interface.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L157)
 
-Context for the `update` write entry point. `data` is the partial fields given by the caller, for the same reason as [CreateContext](CreateContext.md).
+`update` 写入口的上下文。`data` 是调用方给的部分字段，理由同 [CreateContext](/api/rx-adapter-http/interfaces/CreateContext.md)。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Context for the `update` write entry point. `data` is the partial fields given b
 data: unknown;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L160)
+Defined in: [rx-adapter-http/src/http.interface.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L160)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:160](https://github.
 entityName: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L158)
+Defined in: [rx-adapter-http/src/http.interface.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L158)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:158](https://github.
 id: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L159)
+Defined in: [rx-adapter-http/src/http.interface.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L159)

@@ -109,8 +109,8 @@ test('links use the configured site and keep only the homepage path; unpublished
 
 test('baseUrl prefixes every site link', () => {
   const rendered = render({ siteUrl: 'https://docs.example.test/rx/' });
-  assert.match(rendered.index, /https:\/\/docs\.example\.test\/rxdb\/docs\/adapters\/pglite/);
-  assert.match(rendered.index, /https:\/\/docs\.example\.test\/rxdb\/llms-full\.txt/);
+  assert.match(rendered.index, /https:\/\/docs.example.test\/rx\/docs\/adapters\/pglite/);
+  assert.match(rendered.index, /https:\/\/docs.example.test\/rx\/llms-full\.txt/);
 });
 
 test('retired packages and notes are marked; plugins render as an unordered set', () => {

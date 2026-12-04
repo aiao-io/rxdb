@@ -1,8 +1,8 @@
 # UploadOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L45)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L45)
 
-File upload options.
+文件上传选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ File upload options.
 overwrite?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L49)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L49)
 
-Whether to replace the content in place and increment `contentVersion` when the same path already exists.
+同路径已存在时是否原位替换内容并递增 `contentVersion`。
 
 ---
 
@@ -24,6 +24,6 @@ Whether to replace the content in place and increment `contentVersion` when the 
 path?: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L47)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L47)
 
-The target directory; defaults to the root directory `/`.
+目标目录；默认值为根目录 `/`。

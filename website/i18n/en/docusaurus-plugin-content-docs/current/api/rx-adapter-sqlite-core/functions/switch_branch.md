@@ -4,20 +4,22 @@
 function switch_branch(adapter, options): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/switch\_branch.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L254)
+Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:254](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L254)
 
-Switches the current active branch and applies the required data migration.
+切换当前活跃分支并应用所需的数据迁移。
 
-The whole flow completes within a single transaction: resolve the target branch → the target branch is not held by a writable checkout → [SwitchBranchOptions.prepare](../../rx/interfaces/SwitchBranchOptions.md#prepare) pre-validation → remove triggers → data migration → update the RxDBChange sequence → rebuild triggers + update the activated flag, guaranteeing atomicity; events are dispatched after the commit succeeds.
+整个流程在单事务内完成：解析目标分支 → 目标分支没被可写检出位持有 →
+[SwitchBranchOptions.prepare](/api/rx/interfaces/SwitchBranchOptions.md#prepare) 前置校验 → 移除触发器 → 数据迁移 → 更新 RxDBChange 序列 →
+重建触发器 + 更新 activated 标志，保证原子性；事件在提交成功后派发。
 
-When `branchId` is omitted (stay on the current branch, only applying actions), no hold check is performed and no branch table writes happen; triggers are only re-attached for the current branch.
+省略 `branchId`（留在当前分支，只套用 actions）时不查持有、不写分支表，只按当前分支重挂触发器。
 
 ## Parameters
 
-| Parameter | Type                                                                | Description                                                                                                    |
-| --------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `adapter` | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)      | The SQLite adapter                                                                                             |
-| `options` | [`SwitchBranchOptions`](../../rx/interfaces/SwitchBranchOptions.md) | Contains the optional target branchId (omitted = "stay on the current active branch") and SwitchVersionActions |
+| Parameter | Type                                                                                    | Description                                                                  |
+| --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                                                |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md)                      | 包含可选的目标 branchId（省略即「留在当前激活分支」）与 SwitchVersionActions |
 
 ## Returns
 
@@ -25,8 +27,8 @@ When `branchId` is omitted (stay on the current branch, only applying actions), 
 
 ## Throws
 
-WorktreeBranchHeldError When the target branch is held by a writable checkout; thrown as-is, with not a single row touched
+WorktreeBranchHeldError 目标分支在可写检出位手里时；原样抛出，一行都没动
 
 ## Throws
 
-Any in-transaction SQL error (triggers rollback)
+任意事务内 SQL 错误（触发回滚）

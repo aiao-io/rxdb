@@ -1,8 +1,8 @@
 # P2PManifestRepository
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L65)
+Defined in: [rx-plugin-p2p/src/discovery.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L65)
 
-The manifest repository interface for the sync layer to adapt.
+供同步层适配的清单仓库接口。
 
 ## Properties
 
@@ -14,9 +14,9 @@ readonly findHolders: (contentHash) =>
   | Promise<readonly P2PManifestRecord[]>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L71)
+Defined in: [rx-plugin-p2p/src/discovery.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L71)
 
-All holder records of a content.
+某内容的全部持有声明。
 
 #### Parameters
 
@@ -26,8 +26,8 @@ All holder records of a content.
 
 #### Returns
 
-\| readonly [`P2PManifestRecord`](P2PManifestRecord.md)[]
-\| `Promise`&lt;readonly [`P2PManifestRecord`](P2PManifestRecord.md)[]&gt;
+\| readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]
+\| `Promise`&lt;readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]&gt;
 
 ---
 
@@ -37,9 +37,9 @@ All holder records of a content.
 readonly revoke: (contentHash, holderId, revokedAt?) => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L69)
+Defined in: [rx-plugin-p2p/src/discovery.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L69)
 
-Revokes a holder record; `revokedAt` is the revocation moment on the holder's clock.
+撤回一条持有声明；`revokedAt` 为持有方时钟上的撤回时刻。
 
 #### Parameters
 
@@ -61,15 +61,15 @@ Revokes a holder record; `revokedAt` is the revocation moment on the holder's cl
 readonly upsert: (record) => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L67)
+Defined in: [rx-plugin-p2p/src/discovery.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L67)
 
-Writes a holder record.
+写入一条持有声明。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `record`  | [`P2PManifestRecord`](P2PManifestRecord.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 #### Returns
 

@@ -1,17 +1,17 @@
 # QueryBuilderTheme
 
-Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L13)
+Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L13)
 
-QueryBuilder theme interface
+QueryBuilder 主题接口
 
 ## Description
 
-Defines the component types for each UI slot, allowing them to be replaced with implementations from different UI libraries
+定义各 UI 插槽的组件类型，允许替换为不同的 UI 库实现
 
-Theme components must follow these conventions:
+主题组件需遵循以下约定：
 
-- accept standard signal inputs (field, operator, value, etc.)
-- support both output() events and optional onXxx callback inputs (for NgComponentOutlet)
+- 接受标准 signal inputs（字段、操作符、值等）
+- 同时支持 output() 事件和可选的 onXxx 回调 input（供 NgComponentOutlet 使用）
 
 ## Properties
 
@@ -21,9 +21,9 @@ Theme components must follow these conventions:
 fieldSelector: Type<unknown>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L15)
+Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L15)
 
-Field selector component
+字段选择器组件
 
 ---
 
@@ -33,9 +33,9 @@ Field selector component
 operatorSelector: Type<unknown>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L17)
+Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L17)
 
-Operator selector component
+操作符选择器组件
 
 ---
 
@@ -45,6 +45,6 @@ Operator selector component
 valueInput: Type<unknown>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L19)
+Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L19)
 
-Value input component
+值输入组件

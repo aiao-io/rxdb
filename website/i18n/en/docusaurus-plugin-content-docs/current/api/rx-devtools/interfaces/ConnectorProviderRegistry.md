@@ -1,19 +1,17 @@
 # ConnectorProviderRegistry
 
-Defined in: [connector-providers.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L157)
+Defined in: [connector-providers.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L157)
 
-The registry assembled in-page.
+页内装配出来的 registry。
 
 ## Remarks
 
-Has one [dispose](#dispose) more than [DevToolsProviderRegistry](DevToolsProviderRegistry.md):
-the `database` provider attaches 25 event listeners on the RxDB instance, and if only the
-endpoint were torn down without the subscriptions, a replaced instance could never be collected
-because the listeners are still attached.
+比 [DevToolsProviderRegistry](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md) 多一个 [dispose](#dispose)：`database` provider 会在 RxDB 实例上
+挂 25 个事件监听，只拆端点不拆订阅的话，被替换掉的实例会因为监听器还在而无法回收。
 
 ## Extends
 
-- [`DevToolsProviderRegistry`](DevToolsProviderRegistry.md)
+- [`DevToolsProviderRegistry`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md)
 
 ## Properties
 
@@ -23,13 +21,13 @@ because the listeners are still attached.
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L61)
+Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L61)
 
-The descriptors of providers present in this session; their order is the order on the wire.
+本 session 存在的 provider 声明；顺序即 wire 上的顺序。
 
 #### Inherited from
 
-[`DevToolsProviderRegistry`](DevToolsProviderRegistry.md).[`descriptors`](DevToolsProviderRegistry.md#descriptors)
+[`DevToolsProviderRegistry`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md).[`descriptors`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md#descriptors)
 
 ## Methods
 
@@ -39,9 +37,9 @@ The descriptors of providers present in this session; their order is the order o
 createChunkSink(name): DevToolsChunkSink;
 ```
 
-Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L71)
+Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L71)
 
-Opens a chunked disk sink for one transfer; only a legal COMPLETE commits it.
+为一次传输开一个分块落盘接收器；只有合法 COMPLETE 会 commit。
 
 #### Parameters
 
@@ -51,11 +49,11 @@ Opens a chunked disk sink for one transfer; only a legal COMPLETE commits it.
 
 #### Returns
 
-[`DevToolsChunkSink`](DevToolsChunkSink.md)
+[`DevToolsChunkSink`](/api/rx-devtools/interfaces/DevToolsChunkSink.md)
 
 #### Inherited from
 
-[`DevToolsProviderRegistry`](DevToolsProviderRegistry.md).[`createChunkSink`](DevToolsProviderRegistry.md#createchunksink)
+[`DevToolsProviderRegistry`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md).[`createChunkSink`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md#createchunksink)
 
 ---
 
@@ -65,39 +63,35 @@ Opens a chunked disk sink for one transfer; only a legal COMPLETE commits it.
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L87)
+Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L87)
 
-Opens a byte source for one successful `files.download`.
+为一次已成功的 `files.download` 开一个字节来源。
 
 #### Parameters
 
-| Parameter   | Type     | Description                                  |
-| ----------- | -------- | -------------------------------------------- |
-| `requestId` | `string` | The REQUEST ID that triggered this download. |
+| Parameter   | Type     | Description                 |
+| ----------- | -------- | --------------------------- |
+| `requestId` | `string` | 触发这次下载的 REQUEST ID。 |
 
 #### Returns
 
-[`DevToolsChunkSource`](DevToolsChunkSource.md) \| `undefined`
+[`DevToolsChunkSource`](/api/rx-devtools/interfaces/DevToolsChunkSource.md) \| `undefined`
 
-The byte source to put on the wire, or `undefined`.
+要送上 wire 的字节来源，或 `undefined`。
 
 #### Remarks
 
-Returning `undefined` means the **bytes were already delivered at the source side** (in the
-browser, OPFS is saved by the page itself; see item 2 of the module header of
-`browser/opfs-files-provider.ts`), not that "this provider does not support download" — the
-latter is already stated in the descriptor's `operations`, where the authorization layer stops
-it first, so it never gets to express itself here. Sharing one null value between the two makes
-"not wired" and "deliberately not streaming" look identical at the endpoint.
+返回 `undefined` 的含义是**字节已在源侧交付**（浏览器 OPFS 由页面自己保存，见
+`browser/opfs-files-provider.ts` 模块头第 2 条），而不是「这个 provider 不支持下载」——
+后者在 descriptor 的 `operations` 里就已经说清楚了，授权层会先一步拦下，轮不到这里表达。
+两者共用一个空值会让「没接线」和「有意不流式」在端点看来完全一样。
 
-Using `requestId` rather than minting another ID as the key: the only reliable basis for the
-provider to recognize "the file I just agreed to download" is that call itself, and the
-transferId does not exist yet at this moment (the endpoint mints it only after this method
-returns).
+用 `requestId` 而不是另铸一个 ID 作键：provider 认回「我刚答应下载的那个文件」唯一可靠的
+依据就是那次调用本身，而 transferId 此刻还不存在（它由端点在本方法返回之后才铸造）。
 
 #### Inherited from
 
-[`DevToolsProviderRegistry`](DevToolsProviderRegistry.md).[`createChunkSource`](DevToolsProviderRegistry.md#createchunksource)
+[`DevToolsProviderRegistry`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md).[`createChunkSource`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md#createchunksource)
 
 ---
 
@@ -107,9 +101,9 @@ returns).
 dispose(): void;
 ```
 
-Defined in: [connector-providers.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L159)
+Defined in: [connector-providers.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L159)
 
-Releases all subscriptions held by this assembly; idempotent.
+回收本次装配持有的全部订阅；幂等。
 
 #### Returns
 
@@ -123,9 +117,9 @@ Releases all subscriptions held by this assembly; idempotent.
 provider(domain): DevToolsProvider;
 ```
 
-Defined in: [v2/endpoint.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L69)
+Defined in: [v2/endpoint.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L69)
 
-Fetches the provider of a domain.
+取某个领域的 provider。
 
 #### Parameters
 
@@ -135,14 +129,13 @@ Fetches the provider of a domain.
 
 #### Returns
 
-[`DevToolsProvider`](DevToolsProvider.md)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
 #### Remarks
 
-Does not return `undefined`: an unavailable domain is answered by the provider itself with
-`provider_unavailable`, while an absent domain is stopped at the authorization layer with
-`provider_unsupported` — the two cannot be merged into one null value.
+不返回 `undefined`：领域不可用由 provider 自己答 `provider_unavailable`，
+「领域缺席」则在授权层就以 `provider_unsupported` 拦下，两者不能混成一个空值。
 
 #### Inherited from
 
-[`DevToolsProviderRegistry`](DevToolsProviderRegistry.md).[`provider`](DevToolsProviderRegistry.md#provider)
+[`DevToolsProviderRegistry`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md).[`provider`](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md#provider)

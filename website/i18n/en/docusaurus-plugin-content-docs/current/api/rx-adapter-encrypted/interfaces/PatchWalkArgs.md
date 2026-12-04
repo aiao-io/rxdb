@@ -1,8 +1,8 @@
 # PatchWalkArgs
 
-Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L7)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L7)
 
-Entity identity, primary key, and keyring required to encrypt/decrypt undo/redo change patches.
+undo/redo change patch 加解密所需的实体身份、主键和 keyring。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Entity identity, primary key, and keyring required to encrypt/decrypt undo/redo 
 entity: EntityMetadata;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L8)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L8)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:8](https://githu
 keyring: Keyring;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L11)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L11)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:11](https://gith
 patch: Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L10)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L10)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:10](https://gith
 primaryKeyString: RxDBEntityId;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L9)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L9)

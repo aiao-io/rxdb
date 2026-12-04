@@ -1,16 +1,22 @@
 # DevToolsChunkSink
 
-Defined in: [provider/types.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L92)
+Defined in: [provider/types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L92)
 
-The byte sink for chunked transfers.
+分块传输的字节下沉口。
 
 ## Remarks
 
-Only [commit](#commit) can promote a temporary file to a real one; every other terminal state must go through [discard](#discard). Implementations must not accumulate the whole file between `write` and `commit`.
+只有 [commit](#commit) 能让临时文件转正；其余任何终态都必须走 [discard](#discard)。
+实现不得在 `write` 与 `commit` 之间累积整文件。
 
-All three methods return `Promise<void>` rather than `void`: OPFS, Node and Rust disk writes are all **asynchronous I/O**, and a synchronous signature forces the implementation either to swallow the promise (a write failure is completely invisible on the protocol, the state machine keeps advancing the offset, and the final commit produces a file that is a few chunks short) or to buffer everything in memory and write once (exactly what constraint 2 forbids). With a promise returned, the state machine can wait for this chunk to actually hit disk before acknowledging it, and a slow disk naturally keeps frames queued — **backpressure is given by this signature, not something an implementation can add on its own**.
+三个方法都返回 `Promise<void>`，而不是 `void`：OPFS、Node 与 Rust 的落盘全是**异步 I/O**，
+同步签名逼着实现要么把 promise 吞掉（写失败在协议上完全不可见，状态机照常推进 offset，
+最后 commit 出一个短了几块的文件），要么在内存里攒够再一次性写（正是第 2 条约束要禁的事）。
+返回 promise 之后，状态机能等这一块真的落盘再认账，磁盘慢就自然地把帧压在队列里——
+**背压是这个签名给的，不是实现能自己补出来的**。
 
-Failures are expressed with **reject**, not an error union: there is no semantic difference for the caller to branch on, and once any chunk cannot be written, this transfer has only one path — discard + a structured error.
+失败用 **reject** 表达，不是返回错误联合：这里没有可供调用方分支处理的语义差别，
+任何一块写不下去，这条传输就只有一条路——discard + 结构化错误。
 
 ## Methods
 
@@ -20,15 +26,15 @@ Failures are expressed with **reject**, not an error union: there is no semantic
 commit(): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L109)
+Defined in: [provider/types.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L109)
 
-Promotes the temporary file to the real file. Called only after a COMPLETE that passes full validation.
+把临时文件提交为正式文件。仅在完整校验通过的 COMPLETE 之后调用。
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-Resolves after the target file has actually been promoted; on reject the caller moves to [discard](#discard).
+目标文件确实转正后 resolve；reject 时调用方会转去 [discard](#discard)。
 
 ---
 
@@ -38,19 +44,19 @@ Resolves after the target file has actually been promoted; on reject the caller 
 discard(): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L119)
+Defined in: [provider/types.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L119)
 
-Discards the temporary file and all intermediate state.
+丢弃临时文件与全部中间状态。
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-Resolves after cleanup completes.
+清理完成后 resolve。
 
 #### Remarks
 
-Must be idempotent: cancellation, the two timeouts, write failures and dispose can all trigger it.
+必须幂等：取消、两道超时、写失败与 dispose 都可能触发它。
 
 ---
 
@@ -60,22 +66,22 @@ Must be idempotent: cancellation, the two timeouts, write failures and dispose c
 write(data): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L102)
+Defined in: [provider/types.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L102)
 
-Writes one chunk of decoded bytes.
+写入一块已解码的字节。
 
 #### Parameters
 
-| Parameter | Type         | Description                                             |
-| --------- | ------------ | ------------------------------------------------------- |
-| `data`    | `Uint8Array` | The bytes of this chunk; the caller no longer holds it. |
+| Parameter | Type         | Description                  |
+| --------- | ------------ | ---------------------------- |
+| `data`    | `Uint8Array` | 本块字节；调用方不再持有它。 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-Resolves after this chunk has actually hit disk; a reject voids this transfer.
+本块确实落盘后 resolve；reject 即这条传输作废。
 
 #### Remarks
 
-The state machine guarantees **serial** calls: no next chunk arrives before the previous one resolves, so implementations need no queueing of their own.
+状态机保证**串行**调用：上一块 resolve 之前不会有下一块进来，实现无需自己排队。

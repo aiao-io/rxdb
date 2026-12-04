@@ -1,8 +1,8 @@
 # DevToolsAuthorizationInput
 
-Defined in: [v2/authorization.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L105)
+Defined in: [v2/authorization.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L105)
 
-The input of an operation authorization; all three configuration items come from the local side, and `domain` / `operation` come from the wire.
+一次操作授权的输入；三项配置全部来自本地，`domain` / `operation` 来自 wire。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The input of an operation authorization; all three configuration items come from
 readonly capability: DevToolsCapability;
 ```
 
-Defined in: [v2/authorization.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L107)
+Defined in: [v2/authorization.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L107)
 
-The locally configured tier.
+本地配置的档位。
 
 ---
 
@@ -24,9 +24,9 @@ The locally configured tier.
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [v2/authorization.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L111)
+Defined in: [v2/authorization.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L111)
 
-The provider declarations existing in this session.
+本 session 存在的 provider 声明。
 
 ---
 
@@ -36,9 +36,9 @@ The provider declarations existing in this session.
 readonly domain: "database" | "files" | "settings";
 ```
 
-Defined in: [v2/authorization.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L113)
+Defined in: [v2/authorization.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L113)
 
-The requested domain.
+请求的领域。
 
 ---
 
@@ -48,9 +48,9 @@ The requested domain.
 readonly mutationPolicy: DevToolsMutationPolicy;
 ```
 
-Defined in: [v2/authorization.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L109)
+Defined in: [v2/authorization.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L109)
 
-The locally configured write switch.
+本地配置的写入开关。
 
 ---
 
@@ -60,6 +60,6 @@ The locally configured write switch.
 readonly operation: string;
 ```
 
-Defined in: [v2/authorization.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L115)
+Defined in: [v2/authorization.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L115)
 
-The requested operation name; on the wire it may be any string.
+请求的操作名；wire 上可能是任意字符串。

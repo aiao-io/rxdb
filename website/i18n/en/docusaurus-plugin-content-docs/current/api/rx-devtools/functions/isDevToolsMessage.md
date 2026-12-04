@@ -4,9 +4,9 @@
 function isDevToolsMessage(data): data is AnyDevToolsMessage;
 ```
 
-Defined in: [types.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L644)
+Defined in: [types.ts:644](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L644)
 
-Strictly validates the message envelope, direction, known type, and command payload.
+严格校验消息 envelope、方向、已知类型和命令 payload。
 
 ## Parameters
 

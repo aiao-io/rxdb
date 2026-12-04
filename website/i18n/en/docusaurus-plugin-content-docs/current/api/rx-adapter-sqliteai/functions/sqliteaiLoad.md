@@ -4,22 +4,21 @@
 function sqliteaiLoad(options?): Promise<Oo1Static>;
 ```
 
-Defined in: [packages/rx-adapter-sqliteai/src/sqliteai-load.utils.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqliteai/src/sqliteai-load.utils.ts#L46)
+Defined in: [rx-adapter-sqliteai/src/sqliteai-load.utils.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai-load.utils.ts#L46)
 
-Loads the SqliteAI WASM module (with module-level caching).
+加载 SqliteAI WASM 模块（带模块级缓存）。
 
-The first call downloads and initializes the WASM; later calls reuse the cached
-`Oo1Static`. If a new call needs the OPFS proxy patch and the cached module
-never enabled it, it reloads once to apply the patch.
+第一次调用会下载并初始化 WASM；之后调用复用缓存的 `Oo1Static`。
+若新调用需要 OPFS proxy patch 而缓存模块未启用过，会重新加载一次以应用 patch。
 
 ## Parameters
 
-| Parameter  | Type                                                            | Description                                                  |
-| ---------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
-| `options?` | [`SqliteaiLoadOptions`](../type-aliases/SqliteaiLoadOptions.md) | The load options (including OPFS / wasmPath / printErr etc.) |
+| Parameter  | Type                                                                                  | Description                                  |
+| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `options?` | [`SqliteaiLoadOptions`](/api/rx-adapter-sqliteai/type-aliases/SqliteaiLoadOptions.md) | 加载选项（含 OPFS / wasmPath / printErr 等） |
 
 ## Returns
 
-`Promise`&lt;[`Oo1Static`](../../rx-adapter-sqlite-core/interfaces/Oo1Static.md)&gt;
+`Promise`&lt;[`Oo1Static`](/api/rx-adapter-sqlite-core/interfaces/Oo1Static.md)&gt;
 
-The shared `Oo1Static` instance
+共享的 `Oo1Static` 实例

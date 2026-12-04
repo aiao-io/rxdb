@@ -1,8 +1,8 @@
 # TabItem
 
-Defined in: [tabs/tabs-ops.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L2)
+Defined in: [tabs/tabs-ops.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L2)
 
-A tab.
+一个页签。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A tab.
 readonly key: string;
 ```
 
-Defined in: [tabs/tabs-ops.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L4)
+Defined in: [tabs/tabs-ops.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L4)
 
-The unique key, equal to the path with the query string and hash removed.
+唯一键，等于去掉查询串与哈希的路径。
 
 ---
 
@@ -24,9 +24,9 @@ The unique key, equal to the path with the query string and hash removed.
 readonly pinned: boolean;
 ```
 
-Defined in: [tabs/tabs-ops.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L10)
+Defined in: [tabs/tabs-ops.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L10)
 
-Pinned: cannot be closed and is ordered first.
+固定：不可被关闭，排在最前。
 
 ---
 
@@ -36,9 +36,9 @@ Pinned: cannot be closed and is ordered first.
 readonly title: string;
 ```
 
-Defined in: [tabs/tabs-ops.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L8)
+Defined in: [tabs/tabs-ops.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L8)
 
-The title.
+标题。
 
 ---
 
@@ -48,6 +48,6 @@ The title.
 readonly url: string;
 ```
 
-Defined in: [tabs/tabs-ops.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L6)
+Defined in: [tabs/tabs-ops.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L6)
 
-The navigation URL.
+跳转地址。

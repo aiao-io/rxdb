@@ -4,9 +4,9 @@
 function normalizeRelativeOpfsPath(path): string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/paths.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/paths.ts#L94)
+Defined in: [rx-plugin-storage/src/paths.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L94)
 
-Normalizes a storage path to an OPFS-relative path without a leading `/`.
+把 storage 路径规范化为不带开头 `/` 的 OPFS 相对路径。
 
 ## Parameters
 
@@ -20,5 +20,4 @@ Normalizes a storage path to an OPFS-relative path without a leading `/`.
 
 ## Throws
 
-[StorageInvalidPathError](../classes/StorageInvalidPathError.md) is thrown when
-the path contains an illegal segment.
+[StorageInvalidPathError](/api/rx-plugin-storage/classes/StorageInvalidPathError.md) 路径包含非法段时抛出。

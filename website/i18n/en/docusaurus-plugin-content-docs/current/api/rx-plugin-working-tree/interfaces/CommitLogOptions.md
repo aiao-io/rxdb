@@ -1,12 +1,13 @@
 # CommitLogOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L37)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L37)
 
-The input of one `listCommits()` (contracts/core-api.md §5).
+一次 `listCommits()` 的入参（contracts/core-api.md §5）。
 
 ## Remarks
 
-**All optional, and no `branchId`**: see this file's header. The four fields correspond character-for-character to `list-commits.ts`'s `ListCommitsOptions`; the one missing is exactly `branchId`.
+**全部可选，且没有 `branchId`**：见本文件头。四个字段与 `list-commits.ts` 的
+`ListCommitsOptions` 逐字对应，少的那一个正是 `branchId`。
 
 ## Properties
 
@@ -16,9 +17,9 @@ The input of one `listCommits()` (contracts/core-api.md §5).
 readonly entity?: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L48)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L48)
 
-Only commits that touched this entity
+只要动过这个实体的提交
 
 ---
 
@@ -28,9 +29,9 @@ Only commits that touched this entity
 readonly limit?: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L39)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L39)
 
-At most how many to return from the HEAD end; without it, the whole reachable history is returned
+从 HEAD 端起最多返回多少条；不给则返回整条可达历史
 
 ---
 
@@ -40,9 +41,9 @@ At most how many to return from the HEAD end; without it, the whole reachable hi
 readonly since?: Date;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L42)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L42)
 
-Only commits whose database time ≥ it
+只要数据库时间 ≥ 它的提交
 
 ---
 
@@ -52,6 +53,6 @@ Only commits whose database time ≥ it
 readonly until?: Date;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L45)
+Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L45)
 
-Only commits whose database time ≤ it
+只要数据库时间 ≤ 它的提交

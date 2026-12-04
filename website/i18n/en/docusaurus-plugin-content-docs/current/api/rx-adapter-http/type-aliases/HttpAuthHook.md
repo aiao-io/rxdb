@@ -4,9 +4,9 @@
 type HttpAuthHook = () => Record<string, string> | Promise<Record<string, string>>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L257)
+Defined in: [rx-adapter-http/src/http.interface.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L257)
 
-auth hook: injects token / headers.
+auth hook：注入 token / header。
 
 ## Returns
 
@@ -15,4 +15,5 @@ auth hook: injects token / headers.
 
 ## Remarks
 
-Called by the adapter **before a request goes out**, so "if the hook throws, the request is not sent" is something this package can guarantee (AC#16). No OAuth flow is built in.
+由适配器**在发请求前**调用，因此「hook 抛错则请求不发出」可由本包担保（AC#16）。
+本包不内置 OAuth 流程。

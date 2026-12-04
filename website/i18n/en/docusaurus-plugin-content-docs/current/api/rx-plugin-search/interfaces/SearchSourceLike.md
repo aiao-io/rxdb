@@ -1,10 +1,11 @@
 # SearchSourceLike
 
-Defined in: [packages/rx-plugin-search/src/types.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L112)
+Defined in: [rx-plugin-search/src/types.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L112)
 
-The minimal data-source shape (`RxDB` / `RxCollection`) that exposes a `search()` method.
+暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。
 
-The three framework bindings (Angular / React / Vue) share this constraint to avoid duplicate declarations drifting apart. `query` accepts only `string`: Observable inputs are bridged by the caller inside the source.
+三端绑定层（Angular / React / Vue）共用此约束，避免重复声明导致漂移。
+`query` 仅接受 `string`：Observable 输入由调用方在 source 内部桥接。
 
 ## Methods
 
@@ -14,15 +15,15 @@ The three framework bindings (Angular / React / Vue) share this constraint to av
 search(query, options?): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L113)
+Defined in: [rx-plugin-search/src/types.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L113)
 
 #### Parameters
 
-| Parameter  | Type                                |
-| ---------- | ----------------------------------- |
-| `query`    | `string`                            |
-| `options?` | [`SearchOptions`](SearchOptions.md) |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `query`    | `string`                                                             |
+| `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 
-[`SearchHandle`](SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-search/interfaces/SearchHandle.md)

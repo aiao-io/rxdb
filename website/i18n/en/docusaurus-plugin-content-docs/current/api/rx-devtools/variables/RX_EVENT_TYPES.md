@@ -4,6 +4,6 @@
 const RX_EVENT_TYPES: readonly (keyof RxDBEventMap)[];
 ```
 
-Defined in: [connector-events.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-events.ts#L47)
+Defined in: [connector-events.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-events.ts#L47)
 
-The event types actually subscribed to (keys whose value is `true` in RX\_EVENT\_SUBSCRIPTIONS).
+实际订阅的事件类型（RX\_EVENT\_SUBSCRIPTIONS 中值为 `true` 的键）。

@@ -1,6 +1,6 @@
-# rxdb-adapter-encrypted
+# rx-adapter-encrypted
 
-Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rx/README.md).
+Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](/api/rx/README.md).
 Plugs into the SQLite-core / PGlite / wa-sqlite / sqliteai adapters with
 zero-plaintext-at-rest guarantees on the structural database files,
 change log, query cache and history snapshots.
@@ -179,65 +179,65 @@ MIT
 
 ## Classes
 
-| Class                                                                 | Description                                                                                |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [EncryptedConfigurationError](classes/EncryptedConfigurationError.md) | Configuration errors in the schema / initialization / lifecycle phases.                    |
-| [EncryptedDecryptError](classes/EncryptedDecryptError.md)             | Envelope-layer failure on read.                                                            |
-| [EncryptedError](classes/EncryptedError.md)                           | Abstract base class of all errors thrown by `@aiao/rx-adapter-encrypted`.                  |
-| [EncryptedLockedError](classes/EncryptedLockedError.md)               | Triggered when the encrypt / decrypt path is entered while `Keyring.isLocked`.             |
-| [EncryptedQueryError](classes/EncryptedQueryError.md)                 | A query references encrypted columns.                                                      |
-| [EncryptedUnlockError](classes/EncryptedUnlockError.md)               | `unlock()` key verification or provider distribution failed, or was cancelled by `lock()`. |
-| [Keyring](classes/Keyring.md)                                         | Database-level AES-GCM-256 key lifecycle and cell envelope encrypter / decrypter.          |
+| Class                                                                                           | Description                                                   |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [EncryptedConfigurationError](/api/rx-adapter-encrypted/classes/EncryptedConfigurationError.md) | Schema / 初始化 / 生命周期阶段的配置错误。                    |
+| [EncryptedDecryptError](/api/rx-adapter-encrypted/classes/EncryptedDecryptError.md)             | 读取时信封层失败。                                            |
+| [EncryptedError](/api/rx-adapter-encrypted/classes/EncryptedError.md)                           | `@aiao/rx-adapter-encrypted` 抛出的所有错误的抽象基类。       |
+| [EncryptedLockedError](/api/rx-adapter-encrypted/classes/EncryptedLockedError.md)               | 在 `Keyring.isLocked` 时进入 encrypt / decrypt 路径触发。     |
+| [EncryptedQueryError](/api/rx-adapter-encrypted/classes/EncryptedQueryError.md)                 | 查询引用了加密列。                                            |
+| [EncryptedUnlockError](/api/rx-adapter-encrypted/classes/EncryptedUnlockError.md)               | `unlock()` 密钥校验或 provider 分发失败，或被 `lock()` 取消。 |
+| [Keyring](/api/rx-adapter-encrypted/classes/Keyring.md)                                         | 数据库级 AES-GCM-256 密钥生命周期与单元格信封加解密器。       |
 
 ## Interfaces
 
-| Interface                                                          | Description                                                                                                                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [CryptoEnvelope](interfaces/CryptoEnvelope.md)                     | Fields of a decoded AES-GCM envelope. Binary fields are all independent `Uint8Array`s.                                                                     |
-| [CryptoKeyUnlockOptions](interfaces/CryptoKeyUnlockOptions.md)     | Unlock via an AES-GCM-256 `CryptoKey` with encrypt/decrypt usage.                                                                                          |
-| [DecryptArgs](interfaces/DecryptArgs.md)                           | Cell decryption parameters. The entity namespace, table, column and typed primary key must match the AAD identity used at encryption time.                 |
-| [EncryptArgs](interfaces/EncryptArgs.md)                           | Cell encryption parameters. Besides the plaintext bytes, the remaining fields together form the v2 AAD identity and must match exactly at decryption time. |
-| [EncryptedAwareEntity](interfaces/EncryptedAwareEntity.md)         | Minimal entity metadata shape required for schema and query safety validation.                                                                             |
-| [EncryptedErrorInit](interfaces/EncryptedErrorInit.md)             | Structured context shared by all encryption errors. All fields are safe for error triage.                                                                  |
-| [KeyBytesUnlockOptions](interfaces/KeyBytesUnlockOptions.md)       | Unlock via exactly 32 bytes of raw AES-GCM-256 key.                                                                                                        |
-| [KeyProviderUnlockOptions](interfaces/KeyProviderUnlockOptions.md) | Obtain a `CryptoKey` or 32-byte raw key through an async provider. Provider failures are wrapped structurally.                                             |
-| [KeyringRow](interfaces/KeyringRow.md)                             | The row persisted in the `rxdb_db_keyring` table.                                                                                                          |
-| [KeyringStorageBinding](interfaces/KeyringStorageBinding.md)       | Implemented by each adapter (sqlite-core, pglite …) to read and write the keyring singleton row.                                                           |
-| [PassphraseUnlockOptions](interfaces/PassphraseUnlockOptions.md)   | Unlock parameters that derive a PBKDF2 passphrase and verify the persisted keyring.                                                                        |
-| [PatchWalkArgs](interfaces/PatchWalkArgs.md)                       | Entity identity, primary key and keyring needed to encrypt/decrypt undo/redo change patches.                                                               |
+| Interface                                                                                    | Description                                                                          |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [CryptoEnvelope](/api/rx-adapter-encrypted/interfaces/CryptoEnvelope.md)                     | 解码后的 AES-GCM 信封字段。二进制字段均为独立的 `Uint8Array`。                       |
+| [CryptoKeyUnlockOptions](/api/rx-adapter-encrypted/interfaces/CryptoKeyUnlockOptions.md)     | 通过具备 encrypt/decrypt usage 的 AES-GCM-256 `CryptoKey` 解锁。                     |
+| [DecryptArgs](/api/rx-adapter-encrypted/interfaces/DecryptArgs.md)                           | 单元格解密参数。实体 namespace、表、列和类型化主键必须与加密时的 AAD 身份一致。      |
+| [EncryptArgs](/api/rx-adapter-encrypted/interfaces/EncryptArgs.md)                           | 单元格加密参数。除明文字节外，其余字段共同组成 v2 AAD 身份，解密时必须完全一致。     |
+| [EncryptedAwareEntity](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md)         | schema 与查询安全校验所需的最小实体元数据形状。                                      |
+| [EncryptedErrorInit](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md)             | 所有加密错误共享的结构化上下文。字段均可安全用于错误分诊。                           |
+| [KeyBytesUnlockOptions](/api/rx-adapter-encrypted/interfaces/KeyBytesUnlockOptions.md)       | 通过恰好 32 字节的原始 AES-GCM-256 密钥解锁。                                        |
+| [KeyProviderUnlockOptions](/api/rx-adapter-encrypted/interfaces/KeyProviderUnlockOptions.md) | 通过异步 provider 获取 `CryptoKey` 或 32 字节原始密钥。provider 失败会被结构化包装。 |
+| [KeyringRow](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)                             | 持久化在 `rxdb_db_keyring` 表中的那一行。                                            |
+| [KeyringStorageBinding](/api/rx-adapter-encrypted/interfaces/KeyringStorageBinding.md)       | 由各 adapter（sqlite-core、pglite …）实现，用于读写 keyring 单例行。                 |
+| [PassphraseUnlockOptions](/api/rx-adapter-encrypted/interfaces/PassphraseUnlockOptions.md)   | 通过 PBKDF2 passphrase 派生并校验持久化 keyring 的解锁参数。                         |
+| [PatchWalkArgs](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md)                       | undo/redo change patch 加解密所需的实体身份、主键和 keyring。                        |
 
 ## Type Aliases
 
-| Type Alias                                                         | Description                                                                                                                            |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [EncryptedEntityResolver](type-aliases/EncryptedEntityResolver.md) | Resolves relation target metadata by entity name and optional namespace. Returning `undefined` makes cross-entity queries fail-closed. |
-| [EncryptedErrorCode](type-aliases/EncryptedErrorCode.md)           | Union of all concrete subclasses' `code` literals.                                                                                     |
-| [EnvelopeVersion](type-aliases/EnvelopeVersion.md)                 | Envelope versions that can be parsed; new writes always use v2, v1 is read only for explicit migration.                                |
-| [LegacyEnvelopePolicy](type-aliases/LegacyEnvelopePolicy.md)       | Read policy for v1 entity envelopes; all new writes always produce v2.                                                                 |
-| [UnlockOptions](type-aliases/UnlockOptions.md)                     | One of four mutually exclusive key sources, optionally with idle-lock and legacy-envelope migration policies.                          |
+| Type Alias                                                                                   | Description                                                                                |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [EncryptedEntityResolver](/api/rx-adapter-encrypted/type-aliases/EncryptedEntityResolver.md) | 按实体名与可选 namespace 解析关系目标元数据。返回 `undefined` 会使跨实体查询 fail-closed。 |
+| [EncryptedErrorCode](/api/rx-adapter-encrypted/type-aliases/EncryptedErrorCode.md)           | 所有具体子类 `code` 字面量的联合类型。                                                     |
+| [EnvelopeVersion](/api/rx-adapter-encrypted/type-aliases/EnvelopeVersion.md)                 | 可被解析的信封版本；新写入固定使用 v2，v1 仅供显式迁移读取。                               |
+| [LegacyEnvelopePolicy](/api/rx-adapter-encrypted/type-aliases/LegacyEnvelopePolicy.md)       | v1 实体信封读取策略；所有新写入始终生成 v2。                                               |
+| [UnlockOptions](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md)                     | 四种互斥密钥来源之一，可附带空闲锁定与旧信封迁移策略。                                     |
 
 ## Variables
 
-| Variable                                             | Description                                                     |
-| ---------------------------------------------------- | --------------------------------------------------------------- |
-| [ENVELOPE\_ALG](variables/ENVELOPE_ALG.md)           | The frozen current algorithm label.                             |
-| [ENVELOPE\_VERSION](variables/ENVELOPE_VERSION.md)   | The frozen current envelope version.                            |
-| [VERIFIER\_SENTINEL](variables/VERIFIER_SENTINEL.md) | Fixed plaintext used for the keyring verifier probe encryption. |
+| Variable                                                                       | Description                             |
+| ------------------------------------------------------------------------------ | --------------------------------------- |
+| [ENVELOPE\_ALG](/api/rx-adapter-encrypted/variables/ENVELOPE_ALG.md)           | 冻结的当前算法标签。                    |
+| [ENVELOPE\_VERSION](/api/rx-adapter-encrypted/variables/ENVELOPE_VERSION.md)   | 冻结的当前信封版本。                    |
+| [VERIFIER\_SENTINEL](/api/rx-adapter-encrypted/variables/VERIFIER_SENTINEL.md) | keyring verifier 探测加密用的固定明文。 |
 
 ## Functions
 
-| Function                                                                                                      | Description                                                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [buildAAD](functions/buildAAD.md)                                                                             | -                                                                                                                                                                                                                  |
-| [createKeyring](functions/createKeyring.md)                                                                   | Creates an initially locked [Keyring](classes/Keyring.md) bound to the given database authentication domain and persistent storage.                                                                                |
-| [decodeEnvelope](functions/decodeEnvelope.md)                                                                 | -                                                                                                                                                                                                                  |
-| [deserializeFromEnvelope](functions/deserializeFromEnvelope.md)                                               | Restores authenticated plaintext bytes back to business values by the property type at persistence time.                                                                                                           |
-| [encodeEnvelope](functions/encodeEnvelope.md)                                                                 | -                                                                                                                                                                                                                  |
-| [envelopePlaintextPatches](functions/envelopePlaintextPatches.md)                                             | Walks the top-level keys of a plaintext patch; for keys present in `entity.encryptedPropertyMap`, replaces the value with the envelope string produced by `keyring.encrypt`. Unencrypted keys are copied directly. |
-| [isEnvelope](functions/isEnvelope.md)                                                                         | -                                                                                                                                                                                                                  |
-| [serializeForEnvelope](functions/serializeForEnvelope.md)                                                     | Encodes a single non-null business value into envelope plaintext bytes by property type.                                                                                                                           |
-| [unenvelopePlaintextPatches](functions/unenvelopePlaintextPatches.md)                                         | Inverse of `envelopePlaintextPatches`: decrypts top-level envelope strings back to plaintext. Used when applying undo/redo `inversePatch`.                                                                         |
-| [validateEncryptedPropertyMetadata](functions/validateEncryptedPropertyMetadata.md)                           | Validates that encrypted properties cannot participate in primary key, foreign key, index, unique, sortable, computed columns or FTS.                                                                              |
-| [validateEncryptedQuery](functions/validateEncryptedQuery.md)                                                 | Maps RxDB query parameters to the generic encrypted-query validator.                                                                                                                                               |
-| [validateFTSRegistrationAgainstEncryptedColumns](functions/validateFTSRegistrationAgainstEncryptedColumns.md) | Rejects registering encrypted columns into an FTS index.                                                                                                                                                           |
-| [validateQueryAgainstEncryptedColumns](functions/validateQueryAgainstEncryptedColumns.md)                     | Rejects filtering, ordering, grouping or explicit projection over encrypted columns.                                                                                                                               |
+| Function                                                                                                                                | Description                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [buildAAD](/api/rx-adapter-encrypted/functions/buildAAD.md)                                                                             | -                                                                                                                                         |
+| [createKeyring](/api/rx-adapter-encrypted/functions/createKeyring.md)                                                                   | 创建初始锁定、绑定指定数据库认证域与持久化存储的 [Keyring](/api/rx-adapter-encrypted/classes/Keyring.md)。                                |
+| [decodeEnvelope](/api/rx-adapter-encrypted/functions/decodeEnvelope.md)                                                                 | -                                                                                                                                         |
+| [deserializeFromEnvelope](/api/rx-adapter-encrypted/functions/deserializeFromEnvelope.md)                                               | 按持久化时的属性类型把已认证明文字节还原为业务值。                                                                                        |
+| [encodeEnvelope](/api/rx-adapter-encrypted/functions/encodeEnvelope.md)                                                                 | -                                                                                                                                         |
+| [envelopePlaintextPatches](/api/rx-adapter-encrypted/functions/envelopePlaintextPatches.md)                                             | 遍历明文补丁的顶层键；对于 `entity.encryptedPropertyMap` 中存在的键， 将值替换为 `keyring.encrypt` 生成的信封字符串。未加密的键直接复制。 |
+| [isEnvelope](/api/rx-adapter-encrypted/functions/isEnvelope.md)                                                                         | -                                                                                                                                         |
+| [serializeForEnvelope](/api/rx-adapter-encrypted/functions/serializeForEnvelope.md)                                                     | 按属性类型把单个非空业务值编码为信封明文字节。                                                                                            |
+| [unenvelopePlaintextPatches](/api/rx-adapter-encrypted/functions/unenvelopePlaintextPatches.md)                                         | `envelopePlaintextPatches` 的逆操作：将顶层信封字符串解密回明文。 应用于 undo/redo 的 `inversePatch` 时使用。                             |
+| [validateEncryptedPropertyMetadata](/api/rx-adapter-encrypted/functions/validateEncryptedPropertyMetadata.md)                           | 校验加密属性不能参与主键、外键、索引、唯一、排序、计算列或 FTS。                                                                          |
+| [validateEncryptedQuery](/api/rx-adapter-encrypted/functions/validateEncryptedQuery.md)                                                 | 把 RxDB 查询参数映射到通用加密查询校验器。                                                                                                |
+| [validateFTSRegistrationAgainstEncryptedColumns](/api/rx-adapter-encrypted/functions/validateFTSRegistrationAgainstEncryptedColumns.md) | 拒绝把加密列注册进 FTS 索引。                                                                                                             |
+| [validateQueryAgainstEncryptedColumns](/api/rx-adapter-encrypted/functions/validateQueryAgainstEncryptedColumns.md)                     | 拒绝在加密列上过滤、排序、分组或显式投影。                                                                                                |

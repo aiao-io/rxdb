@@ -4,26 +4,25 @@
 type AdapterFactory = (rxDB) => Promise<IRxDBAdapter> | IRxDBAdapter;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1138)
+Defined in: [rx/src/rx-adapter.ts:1217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1217)
 
-Adapter factory: this is what `RxDB.adapter()` registers, not an already-built adapter instance
+适配器工厂：`RxDB.adapter()` 登记的就是它，而不是已经建好的适配器实例
 
 ## Parameters
 
-| Parameter | Type                         |
-| --------- | ---------------------------- |
-| `rxDB`    | [`RxDB`](../classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxDB`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Returns
 
-\| `Promise`&lt;[`IRxDBAdapter`](../interfaces/IRxDBAdapter.md)&gt;
-\| [`IRxDBAdapter`](../interfaces/IRxDBAdapter.md)
+\| `Promise`&lt;[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)&gt;
+\| [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)
 
 ## Remarks
 
-A factory rather than an instance is registered so that adapter construction is deferred to `RxDB.connect()` — building
-an instance usually means opening files, requesting OPFS handles, and loading WASM, none of which should happen during
-module evaluation.
+登记工厂而非实例，是为了让适配器的构造推迟到 `RxDB.connect()`——建实例往往要打开文件、
+申请 OPFS 句柄、加载 WASM，这些都不该在模块求值期发生。
 
-The return value may be sync or a `Promise`, so adapters that need `await import()` to lazily load WASM and purely
-synchronous adapters share one registration path.
+返回值允许同步也允许 `Promise`，于是需要 `await import()` 懒加载 WASM 的适配器
+和纯同步构造的适配器共用一条登记路径。

@@ -1,8 +1,8 @@
 # TableClipboardManager
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:81
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L81)
 
-Internal clipboard manager — wraps system clipboard API interaction + internal backup
+内部剪贴板管理器 — 封装系统剪贴板 API 交互 + 内部备份
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new TableClipboardManager(): TableClipboardManager;
 copy(table, columns?): Promise<void>;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:84
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L84)
 
-Copies the current selection to the system clipboard and writes it into the internal backup
+复制当前选区到系统剪贴板，并写入内部备份
 
 #### Parameters
 
@@ -47,9 +47,9 @@ Copies the current selection to the system clipboard and writes it into the inte
 paste(table, columns?): Promise<PendingWrite[]>;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:86
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L86)
 
-Pastes: when the system clipboard text differs from the last write, parses it as text; otherwise falls back to the internal backup and writes by column matching
+粘贴：系统剪贴板文本与上次写入不同时按文本解析，否则退回内部备份按列匹配写入
 
 #### Parameters
 
@@ -60,4 +60,4 @@ Pastes: when the system clipboard text differs from the last write, parses it as
 
 #### Returns
 
-`Promise`&lt;[`PendingWrite`](../interfaces/PendingWrite.md)[]&gt;
+`Promise`&lt;[`PendingWrite`](/api/rx-model-react/interfaces/PendingWrite.md)[]&gt;

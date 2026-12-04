@@ -1,8 +1,8 @@
 # DevToolsTransferChunkPayload
 
-Defined in: [v2/wire.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L163)
+Defined in: [v2/wire.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L163)
 
-The `TRANSFER_CHUNK` payload.
+`TRANSFER_CHUNK` 载荷。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The `TRANSFER_CHUNK` payload.
 readonly chunkIndex: number;
 ```
 
-Defined in: [v2/wire.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L165)
+Defined in: [v2/wire.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L165)
 
 ---
 
@@ -22,9 +22,9 @@ Defined in: [v2/wire.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly dataBase64: string;
 ```
 
-Defined in: [v2/wire.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L168)
+Defined in: [v2/wire.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L168)
 
-RFC 4648 standard alphabet + canonical padding; **canonicity is judged by the transfer state machine**, see the note below.
+RFC 4648 标准字母表 + 规范填充；**规范性由 transfer 状态机判定**，见下方说明。
 
 ---
 
@@ -34,7 +34,7 @@ RFC 4648 standard alphabet + canonical padding; **canonicity is judged by the tr
 readonly offset: number;
 ```
 
-Defined in: [v2/wire.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L166)
+Defined in: [v2/wire.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L166)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [v2/wire.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly transferId: string;
 ```
 
-Defined in: [v2/wire.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L164)
+Defined in: [v2/wire.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L164)

@@ -4,23 +4,21 @@
 type RxDBPluginDependency = 'adapter:local' | 'adapter:remote' | `plugin:${Uncapitalize<string>}`;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L51)
+Defined in: [rx/src/rx-plugin.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L51)
 
-Dependencies that a plugin can declare, a **closed set of values**.
+插件可声明的依赖，**封闭取值**。
 
 ## Remarks
 
-There are only three kinds of values: a local adapter, a remote adapter, and another plugin referenced by name.
-The reason it is deliberately not open to arbitrary strings (US-015 INV-1): the dependency key is both a
-compile-time contract and a runtime lookup key. Once opened up, a misspelled key shows up on both sides only as
-"the dependency is never satisfied" — the plugin silently fails to install, and the caller gets no compile-time
-hint at all.
+取值只有三类：本地适配器、远端适配器、以及按名字引用的另一个插件。之所以不开放成任意字符串
+（US-015 INV-1）：依赖键同时是编译期契约与运行期查表键，放开之后拼错的键在两侧都只表现为
+「依赖永远不满足」——插件静默不装，而调用方拿不到任何编译期提示。
 
-The `plugin:` prefix is required; the bare name `'search'` and the capitalized `'plugin:Search'` both fail to compile:
-the former collides with built-in resource keys that may be added in the future, and the latter is inconsistent with
-the `Uncapitalize<string>` of [IRxDBPlugin.name](../interfaces/IRxDBPlugin.md#name), so the lookup is guaranteed to miss.
+`plugin:` 前缀是必需的，裸名 `'search'` 与大写开头的 `'plugin:Search'` 都编译不过：
+前者与未来可能新增的内置资源键撞名，后者与 [IRxDBPlugin.name](/api/rx/interfaces/IRxDBPlugin.md#name) 的 `Uncapitalize<string>`
+不一致，查表必然落空。
 
-There are two readiness criteria, and both mean "usable" rather than "present":
+就绪判据分两种，语义都是「可用」而不是「存在」：
 
-- `adapter:*` — the adapter's bootstrap chain (migration, table creation, index reconcile) has finished
-- `plugin:*` — the plugin has entered `active`
+- `adapter:*` —— 该适配器的引导链（迁移、建表、索引 reconcile）已经跑完
+- `plugin:*` —— 该插件已进入 `active`

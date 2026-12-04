@@ -4,19 +4,19 @@
 function closeRight(state, key): TabsResult;
 ```
 
-Defined in: [tabs/tabs-ops.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L162)
+Defined in: [tabs/tabs-ops.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L162)
 
-Closes the unpinned tabs to the right of the given tab.
+关闭指定页签右侧的非固定页签。
 
 ## Parameters
 
-| Parameter | Type                                      | Description            |
-| --------- | ----------------------------------------- | ---------------------- |
-| `state`   | [`TabsState`](../interfaces/TabsState.md) | The current state.     |
-| `key`     | `string`                                  | The reference tab key. |
+| Parameter | Type                                                 | Description  |
+| --------- | ---------------------------------------------------- | ------------ |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。   |
+| `key`     | `string`                                             | 基准页签键。 |
 
 ## Returns
 
-[`TabsResult`](../interfaces/TabsResult.md)
+[`TabsResult`](/api/rx-admin/interfaces/TabsResult.md)
 
-The new state and a possible navigation URL.
+新状态与可能的跳转地址。

@@ -4,28 +4,28 @@
 function getOrCreateSyncRecord(repoSyncRepo, params, instantiate): Promise<RxDBSync>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-record-utils.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-record-utils.ts#L124)
+Defined in: [rx/src/sync-contract/sync-record-utils.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-record-utils.ts#L124)
 
-Fetches (or creates on first use) the sync watermark record for a repository/branch.
+取出（或首次创建）某个 repository/branch 的同步水位记录
 
 ## Parameters
 
-| Parameter      | Type                                                                                               |
-| -------------- | -------------------------------------------------------------------------------------------------- |
-| `repoSyncRepo` | [`IRepository`](../interfaces/IRepository.md)&lt;_typeof_ [`RxDBSync`](../classes/RxDBSync.md)&gt; |
-| `params`       | `GetOrCreateSyncRecordParams`                                                                      |
-| `instantiate`  | () => [`RxDBSync`](../classes/RxDBSync.md)                                                         |
+| Parameter      | Type                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `repoSyncRepo` | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;_typeof_ [`RxDBSync`](/api/rx/classes/RxDBSync.md)&gt; |
+| `params`       | `GetOrCreateSyncRecordParams`                                                                                |
+| `instantiate`  | () => [`RxDBSync`](/api/rx/classes/RxDBSync.md)                                                              |
 
 ## Returns
 
-`Promise`&lt;[`RxDBSync`](../classes/RxDBSync.md)&gt;
+`Promise`&lt;[`RxDBSync`](/api/rx/classes/RxDBSync.md)&gt;
 
 ## Remarks
 
-There is no atomicity between `find` and `create`: concurrent first-time syncs on the same repository (for example triggering
-push and pull at the same time — `HistoryManager.syncing()` only sets a boolean flag, it does not serialize) would leave both
-tasks finding no record and both calling create.
+`find` 与 `create` 之间没有原子性：同一个 repository 上并发的首次同步（例如同时触发
+push 和 pull —— `HistoryManager.syncing()` 只置了一个布尔标志，并不串行化）会让两个
+任务都查不到记录、都去 create。
 
-The `id` is `${namespace}:${entity}:${branchId}`, which is itself the primary key, so duplicate rows cannot be written;
-the cost is that the later one reliably hits a primary key conflict and the whole sync fails. Here, after a failed create, it re-reads by primary key once:
-if the record is already there, reuse it (meaning it was a race); otherwise rethrow as-is (meaning it was a genuine write failure).
+`id` 就是 `${namespace}:${entity}:${branchId}`，本身是主键，所以写不出重复行；
+代价是后到的那次稳定撞主键冲突，整条同步随之失败。这里在 create 失败后按主键重读一次：
+记录已经在了就复用（说明是竞态），否则原样抛出（说明是真的写失败）。

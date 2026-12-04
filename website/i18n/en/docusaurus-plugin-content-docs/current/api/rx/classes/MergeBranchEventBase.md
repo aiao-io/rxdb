@@ -1,19 +1,19 @@
 # MergeBranchEventBase
 
-Defined in: [packages/rx/src/rxdb-events.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L446)
+Defined in: [rx/src/rx-events.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L451)
 
-Common payload of the three branch merge events
+三个分支合并事件的共同载荷
 
 ## Remarks
 
-Like [SwitchBranchEventBase](SwitchBranchEventBase.md), carries no `type`, pinned by the subclasses.
-Both branch names are **names** rather than ids, used directly for user-facing messages.
+与 [SwitchBranchEventBase](/api/rx/classes/SwitchBranchEventBase.md) 同样不带 `type`，由子类钉死。
+两个分支名都是**名称**而不是 id，直接用于面向用户的提示。
 
 ## Extended by
 
-- [`MergeBranchBeginEvent`](MergeBranchBeginEvent.md)
-- [`MergeBranchCommitEvent`](MergeBranchCommitEvent.md)
-- [`MergeBranchFailedEvent`](MergeBranchFailedEvent.md)
+- [`MergeBranchBeginEvent`](/api/rx/classes/MergeBranchBeginEvent.md)
+- [`MergeBranchCommitEvent`](/api/rx/classes/MergeBranchCommitEvent.md)
+- [`MergeBranchFailedEvent`](/api/rx/classes/MergeBranchFailedEvent.md)
 
 ## Constructors
 
@@ -23,14 +23,14 @@ Both branch names are **names** rather than ids, used directly for user-facing m
 new MergeBranchEventBase(sourceBranch, targetBranch): MergeBranchEventBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L447)
+Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L452)
 
 #### Parameters
 
-| Parameter      | Type     | Description        |
-| -------------- | -------- | ------------------ |
-| `sourceBranch` | `string` | Source branch name |
-| `targetBranch` | `string` | Target branch name |
+| Parameter      | Type     | Description  |
+| -------------- | -------- | ------------ |
+| `sourceBranch` | `string` | 源分支名称   |
+| `targetBranch` | `string` | 目标分支名称 |
 
 #### Returns
 
@@ -44,9 +44,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb
 readonly sourceBranch: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L449)
+Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L454)
 
-Source branch name
+源分支名称
 
 ---
 
@@ -56,6 +56,6 @@ Source branch name
 readonly targetBranch: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L451)
+Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L456)
 
-Target branch name
+目标分支名称

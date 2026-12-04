@@ -4,9 +4,9 @@
 function parseReplayMarker(event): ReplayMarker | null;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/markers.ts#L65)
+Defined in: [rx-plugin-replay/src/markers.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/markers.ts#L65)
 
-Parses an rrweb event into a marker of this plugin.
+把一条 rrweb 事件解析成本插件的标记。
 
 ## Parameters
 
@@ -16,10 +16,10 @@ Parses an rrweb event into a marker of this plugin.
 
 ## Returns
 
-[`ReplayMarker`](../type-aliases/ReplayMarker.md) \| `null`
+[`ReplayMarker`](/api/rx-plugin-replay/type-aliases/ReplayMarker.md) \| `null`
 
-Not a Custom event, or the tag is not one of this plugin's three tags → `null`
+不是 Custom 事件、或 tag 不是本插件的三种之一 → `null`
 
 ## Throws
 
-[RxDBReplayError](../classes/RxDBReplayError.md) `invalid_marker`: the tag is one of this plugin's, but the payload shape is wrong
+[RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md) `invalid_marker`：tag 是本插件的，但 payload 形状不对

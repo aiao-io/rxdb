@@ -1,8 +1,8 @@
 # BoardWriteNotifier
 
-Defined in: [packages/rx-plugin-board/src/write-notifier.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/write-notifier.ts#L20)
+Defined in: [rx-plugin-board/src/write-notifier.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/write-notifier.ts#L20)
 
-Write event notifier: the three framework bindings and tests subscribe to the same event stream.
+写入事件通知器：三端绑定与测试订阅同一份事件流。
 
 ## Constructors
 
@@ -24,7 +24,7 @@ new BoardWriteNotifier(): BoardWriteNotifier;
 readonly events$: Observable<BoardWriteEvent>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/write-notifier.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/write-notifier.ts#L23)
+Defined in: [rx-plugin-board/src/write-notifier.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/write-notifier.ts#L23)
 
 ## Methods
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-plugin-board/src/write-notifier.ts:23](https://github.c
 complete(): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/write-notifier.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/write-notifier.ts#L29)
+Defined in: [rx-plugin-board/src/write-notifier.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/write-notifier.ts#L29)
 
 #### Returns
 
@@ -48,13 +48,13 @@ Defined in: [packages/rx-plugin-board/src/write-notifier.ts:29](https://github.c
 next(event): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/write-notifier.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/write-notifier.ts#L25)
+Defined in: [rx-plugin-board/src/write-notifier.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/write-notifier.ts#L25)
 
 #### Parameters
 
-| Parameter | Type                                                    |
-| --------- | ------------------------------------------------------- |
-| `event`   | [`BoardWriteEvent`](../type-aliases/BoardWriteEvent.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `event`   | [`BoardWriteEvent`](/api/rx-plugin-board/type-aliases/BoardWriteEvent.md) |
 
 #### Returns
 

@@ -1,8 +1,8 @@
 # SyncResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L140)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L140)
 
-The result of a sync operation (pull + push combined)
+Sync 操作结果（pull + push 组合）
 
 ## Properties
 
@@ -12,9 +12,9 @@ The result of a sync operation (pull + push combined)
 pullResult: PullResult;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L144)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L144)
 
-Pull operation result
+Pull 操作结果
 
 ---
 
@@ -24,6 +24,6 @@ Pull operation result
 pushResult: PushResult;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L149)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L149)
 
-Push operation result
+Push 操作结果

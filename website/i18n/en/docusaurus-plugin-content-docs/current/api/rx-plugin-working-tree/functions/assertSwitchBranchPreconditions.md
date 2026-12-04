@@ -4,16 +4,16 @@
 function assertSwitchBranchPreconditions(executor, options?): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
+Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
 
-Validates the preconditions the caller **explicitly stated** (FR-017, FR-020).
+校验调用方**显式提出**的那些前置条件（FR-017、FR-020）。
 
 ## Parameters
 
-| Parameter  | Type                                                                                      | Description                                                            |
-| ---------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)                       | The caller's read-only transaction executor                            |
-| `options?` | [`RxDBBranchSwitchPreconditions`](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md) | The preconditions stated by the caller; not passing any states nothing |
+| Parameter  | Type                                                                                     | Description                        |
+| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                       | 调用方那个只读事务的执行器         |
+| `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) | 调用方提出的前置条件；不传即不表态 |
 
 ## Returns
 
@@ -21,16 +21,20 @@ Validates the preconditions the caller **explicitly stated** (FR-017, FR-020).
 
 ## Throws
 
-[WorkingTreeDirtyError](../classes/WorkingTreeDirtyError.md) when `requireClean: true` and the current branch is not empty
+[WorkingTreeDirtyError](/api/rx-plugin-working-tree/classes/WorkingTreeDirtyError.md) `requireClean: true` 且当前分支非空时
 
 ## Throws
 
-[StaleActiveBranchError](../classes/StaleActiveBranchError.md) when `expectedActivationRevision` disagrees with the database
+[StaleActiveBranchError](/api/rx-plugin-working-tree/classes/StaleActiveBranchError.md) `expectedActivationRevision` 与库里的对不上时
 
 ## Remarks
 
-**Issues not a single statement when no condition is stated.** Not "read then ignore": that read would be added to the cost of every switch, and what is read back would eventually get used "as a convenience" — a step no test can guard against.
+**没提出任何条件时一条语句都不发。** 不是「读了再忽略」：那次读会被加进每一次切换的成本，
+而读回来的东西迟早会被「顺手」用上——那一步没有任何测试拦得住。
 
-`requireClean: false` and not passing it are the same thing. Conversely treating "field present" as "check it" (`options.requireClean !== undefined` and the like) turns explicitly turning it off into turning the check on.
+`requireClean: false` 与不传是同一件事。反过来把「字段存在」当成「要检查」
+（`options.requireClean !== undefined` 之类）的话，显式关闭反而打开了检查。
 
-The clean criterion takes only the `WorkingTreeState.entryCount` column, not a scan of the entry table: scanning loses the constant time SC-001 requires and lets the criterion drift from `status().clean` — on the day it drifts, the summary says clean and the switch says dirty, leaving the user no way out.
+clean 的判据只取 `WorkingTreeState.entryCount` 这一列，不扫条目表：扫表既丢掉 SC-001 要的
+常数时间，也让判据与 `status().clean` 从此可以漂移——漂移的那天，摘要说干净、切换说脏，
+用户没有任何出路。

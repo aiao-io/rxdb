@@ -4,15 +4,15 @@
 function isWorkingTreeRestoreSessionEmpty(session): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:301](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L301)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:301](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L301)
 
-The empty form of `restoreSession()`: the current branch has no unfinished restore session.
+`restoreSession()` 的空：当前分支没有未结束的恢复会话。
 
 ## Parameters
 
-| Parameter | Type                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `session` | \| [`WorkingTreeRestoreSessionInfo`](../interfaces/WorkingTreeRestoreSessionInfo.md) \| `null` |
+| Parameter | Type                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `session` | \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md) \| `null` |
 
 ## Returns
 
@@ -20,6 +20,10 @@ The empty form of `restoreSession()`: the current branch has no unfinished resto
 
 ## Remarks
 
-It judges **whether this row exists**, not whether it is healthy. Judging by `status === 'active'` makes a `conflicted` session silently vanish from the panel — while it still occupies `activeKey`'s unique index, still blocks the next restore, and still needs the user to resolve it. The only exit for "is it still valid" is the `restoring` / `conflicted` bits of `status()` (see `status.ts`), not recomputing it here.
+判的是**这一行在不在**，不是它健不健康。按 `status === 'active'` 判的话，`conflicted`
+的会话会在面板上凭空消失——而它仍占着 `activeKey` 的唯一索引、仍拦着下一次 restore、
+仍要用户处理掉。「还成不成立」的唯一出口是 `status()` 的 `restoring` / `conflicted`
+两位（见 `status.ts`），不在这里重算一遍。
 
-A `=== null` row deserves a name too: writing it separately in each of the three bindings means one of them eventually writes the version above, and the same database shows "restoring" in Angular and "no restore" in Vue.
+一行 `=== null` 也值得一个名字：三端各写一遍的话，迟早有一端写成上面那个版本，
+于是同一个库在 Angular 上显示「恢复中」、在 Vue 上显示「没有恢复」。

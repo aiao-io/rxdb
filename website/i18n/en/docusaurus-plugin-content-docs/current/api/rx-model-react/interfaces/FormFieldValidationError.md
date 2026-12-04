@@ -1,8 +1,8 @@
 # FormFieldValidationError
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:82
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L82)
 
-Form field validation error
+表单字段校验错误
 
 ## Properties
 
@@ -12,9 +12,9 @@ Form field validation error
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:84
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L84)
 
-Name of the field with the error
+出错字段名
 
 ---
 
@@ -24,9 +24,9 @@ Name of the field with the error
 message: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:86
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L86)
 
-Error message
+错误提示信息
 
 ---
 
@@ -36,9 +36,9 @@ Error message
 reason?: object;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:88
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L88)
 
-Deterministic validation source used to regenerate the message in the current language.
+用于按当前语言重新生成文案的确定性校验来源。
 
 #### kind
 
@@ -46,7 +46,7 @@ Deterministic validation source used to regenerate the message in the current la
 kind: 'validation' | 'parse';
 ```
 
-Distinguishes field constraint validation from input parse failure.
+区分字段约束校验与输入解析失败。
 
 #### value
 
@@ -54,4 +54,4 @@ Distinguishes field constraint validation from input parse failure.
 value: unknown;
 ```
 
-The original field value when this error occurred.
+产生该错误时的原始字段值。

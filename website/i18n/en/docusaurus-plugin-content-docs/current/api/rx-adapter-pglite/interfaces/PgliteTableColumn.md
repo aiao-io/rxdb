@@ -1,9 +1,9 @@
 # PgliteTableColumn
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L75)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L75)
 
-PGlite database table column information interface
-Contains all fields of the PostgreSQL information_schema.columns view
+PGlite 数据库表列信息接口
+包含 PostgreSQL information_schema.columns 视图的所有字段
 
 ## Properties
 
@@ -13,9 +13,9 @@ Contains all fields of the PostgreSQL information_schema.columns view
 character_maximum_length?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L93)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L93)
 
-Maximum length of a character type
+字符类型的最大长度
 
 ---
 
@@ -25,9 +25,9 @@ Maximum length of a character type
 character_octet_length?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L95)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L95)
 
-Byte length of a character type
+字符类型的字节长度
 
 ---
 
@@ -37,9 +37,9 @@ Byte length of a character type
 character_set_catalog?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L109)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L109)
 
-Character set catalog
+字符集目录
 
 ---
 
@@ -49,9 +49,9 @@ Character set catalog
 character_set_name?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L113)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L113)
 
-Character set name
+字符集名称
 
 ---
 
@@ -61,9 +61,9 @@ Character set name
 character_set_schema?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L111)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L111)
 
-Character set schema
+字符集模式
 
 ---
 
@@ -73,9 +73,9 @@ Character set schema
 collation_catalog?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L115)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L115)
 
-Collation catalog
+排序规则目录
 
 ---
 
@@ -85,9 +85,9 @@ Collation catalog
 collation_name?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L119)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L119)
 
-Collation name
+排序规则名称
 
 ---
 
@@ -97,9 +97,9 @@ Collation name
 collation_schema?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L117)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L117)
 
-Collation schema
+排序规则模式
 
 ---
 
@@ -109,9 +109,9 @@ Collation schema
 column_default: unknown;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L87)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L87)
 
-Default value of the column
+列的默认值
 
 ---
 
@@ -121,9 +121,9 @@ Default value of the column
 column_name: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L83)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L83)
 
-Column name
+列名称
 
 ---
 
@@ -133,9 +133,9 @@ Column name
 constraint_type: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L165)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L165)
 
-Constraint type
+约束类型
 
 ---
 
@@ -145,9 +145,9 @@ Constraint type
 data_type: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L91)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L91)
 
-Data type
+数据类型
 
 ---
 
@@ -157,9 +157,9 @@ Data type
 datetime_precision?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L103)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L103)
 
-Precision of a date-time type
+日期时间类型的精度
 
 ---
 
@@ -169,9 +169,9 @@ Precision of a date-time type
 domain_catalog?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L121)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L121)
 
-Domain catalog
+域目录
 
 ---
 
@@ -181,9 +181,9 @@ Domain catalog
 domain_name?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L125)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L125)
 
-Domain name
+域名称
 
 ---
 
@@ -193,9 +193,9 @@ Domain name
 domain_schema?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L123)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L123)
 
-Domain schema
+域模式
 
 ---
 
@@ -205,9 +205,9 @@ Domain schema
 dtd_identifier: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L141)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L141)
 
-Data type descriptor identifier
+数据类型描述符标识符
 
 ---
 
@@ -217,9 +217,9 @@ Data type descriptor identifier
 generation_expression?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L161)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L161)
 
-Generation expression of a generated column
+生成列表达式
 
 ---
 
@@ -229,9 +229,9 @@ Generation expression of a generated column
 identity_cycle: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L157)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L157)
 
-Whether the identity column cycles
+标识列是否循环
 
 ---
 
@@ -241,9 +241,9 @@ Whether the identity column cycles
 identity_generation?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L147)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L147)
 
-Generation mode of the identity column
+标识列生成方式
 
 ---
 
@@ -253,9 +253,9 @@ Generation mode of the identity column
 identity_increment?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L151)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L151)
 
-Increment of the identity column
+标识列增量
 
 ---
 
@@ -265,9 +265,9 @@ Increment of the identity column
 identity_maximum?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L153)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L153)
 
-Maximum value of the identity column
+标识列最大值
 
 ---
 
@@ -277,9 +277,9 @@ Maximum value of the identity column
 identity_minimum?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L155)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L155)
 
-Minimum value of the identity column
+标识列最小值
 
 ---
 
@@ -289,9 +289,9 @@ Minimum value of the identity column
 identity_start?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L149)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L149)
 
-Start value of the identity column
+标识列起始值
 
 ---
 
@@ -301,9 +301,9 @@ Start value of the identity column
 interval_precision?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L107)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L107)
 
-Interval precision
+间隔精度
 
 ---
 
@@ -313,9 +313,9 @@ Interval precision
 interval_type?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L105)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L105)
 
-Interval type
+间隔类型
 
 ---
 
@@ -325,9 +325,9 @@ Interval type
 is_generated: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L159)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L159)
 
-Whether the column is generated
+是否为生成列
 
 ---
 
@@ -337,9 +337,9 @@ Whether the column is generated
 is_identity: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L145)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L145)
 
-Whether the column is an identity column
+是否为标识列
 
 ---
 
@@ -349,9 +349,9 @@ Whether the column is an identity column
 is_nullable: 'YES' | 'NO';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L89)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L89)
 
-Whether the column can be NULL
+列是否可为 NULL
 
 ---
 
@@ -361,9 +361,9 @@ Whether the column can be NULL
 is_self_referencing: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L143)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L143)
 
-Whether it is self-referencing
+是否自引用
 
 ---
 
@@ -373,9 +373,9 @@ Whether it is self-referencing
 is_updatable: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L163)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L163)
 
-Whether it is updatable
+是否可更新
 
 ---
 
@@ -385,9 +385,9 @@ Whether it is updatable
 maximum_cardinality?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L139)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L139)
 
-Maximum cardinality
+最大基数
 
 ---
 
@@ -397,9 +397,9 @@ Maximum cardinality
 numeric_precision?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L97)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L97)
 
-Precision of a numeric type
+数值类型的精度
 
 ---
 
@@ -409,9 +409,9 @@ Precision of a numeric type
 numeric_precision_radix?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L99)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L99)
 
-Radix of the numeric precision
+数值精度的基数
 
 ---
 
@@ -421,9 +421,9 @@ Radix of the numeric precision
 numeric_scale?: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L101)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L101)
 
-Scale of a numeric type
+数值类型的小数位数
 
 ---
 
@@ -433,9 +433,9 @@ Scale of a numeric type
 ordinal_position: number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L85)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L85)
 
-Ordinal position of the column within the table
+列在表中的顺序位置
 
 ---
 
@@ -445,9 +445,9 @@ Ordinal position of the column within the table
 scope_catalog?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L133)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L133)
 
-Scope catalog
+作用域目录
 
 ---
 
@@ -457,9 +457,9 @@ Scope catalog
 scope_name?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L137)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L137)
 
-Scope name
+作用域名称
 
 ---
 
@@ -469,9 +469,9 @@ Scope name
 scope_schema?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L135)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L135)
 
-Scope schema
+作用域模式
 
 ---
 
@@ -481,9 +481,9 @@ Scope schema
 table_catalog: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L77)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L77)
 
-Database catalog name
+数据库目录名称
 
 ---
 
@@ -493,9 +493,9 @@ Database catalog name
 table_name: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L81)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L81)
 
-Table name
+表名称
 
 ---
 
@@ -505,9 +505,9 @@ Table name
 table_schema: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L79)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L79)
 
-Database schema name
+数据库模式名称
 
 ---
 
@@ -517,9 +517,9 @@ Database schema name
 udt_catalog: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L127)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L127)
 
-User-defined type catalog
+用户定义类型目录
 
 ---
 
@@ -529,9 +529,9 @@ User-defined type catalog
 udt_name: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L131)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L131)
 
-User-defined type name
+用户定义类型名称
 
 ---
 
@@ -541,6 +541,6 @@ User-defined type name
 udt_schema: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L129)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L129)
 
-User-defined type schema
+用户定义类型模式

@@ -4,17 +4,17 @@
 function createWechatFileVFS(module, options): MiniProgramFileVFS;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:559](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L559)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:559](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L559)
 
-Creates a single-connection, rollback-journal WeChat synchronous file VFS; the WeChat wrapper of `createMiniProgramFileVFS`.
+创建单连接、回滚日志模式的微信同步文件 VFS；`createMiniProgramFileVFS` 的微信封装。
 
 ## Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
-| `module`  | [`WaSqliteEmscriptenModule`](../interfaces/WaSqliteEmscriptenModule.md) |
-| `options` | [`WechatFileVFSOptions`](../interfaces/WechatFileVFSOptions.md)         |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `module`  | [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md) |
+| `options` | [`WechatFileVFSOptions`](/api/rx-adapter-miniprogram/interfaces/WechatFileVFSOptions.md)         |
 
 ## Returns
 
-[`MiniProgramFileVFS`](../interfaces/MiniProgramFileVFS.md)
+[`MiniProgramFileVFS`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFS.md)

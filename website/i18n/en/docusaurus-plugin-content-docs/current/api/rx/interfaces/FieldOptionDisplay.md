@@ -1,14 +1,13 @@
 # FieldOptionDisplay
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L168)
+Defined in: [rx/src/entity/cascade-options.interface.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L168)
 
-Display metadata of a single enum option.
+单个枚举选项的展示元数据。
 
 ## Remarks
 
-The single source of truth for option values is the `enum` array; this interface only carries display
-information: deleting, disabling, or renaming a `label` cannot break existing data. `disabled` only affects
-display, not the enum's validity.
+选项值的唯一真相源是 `enum` 数组，本接口只承载展示信息：删除、禁用或重命名 `label`
+都不能破坏已有数据。`disabled` 只影响展示，不改变枚举合法性。
 
 ## Properties
 
@@ -18,7 +17,7 @@ display, not the enum's validity.
 color?: string;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L170)
+Defined in: [rx/src/entity/cascade-options.interface.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L170)
 
 ---
 
@@ -28,7 +27,7 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:170](https://gi
 disabled?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L171)
+Defined in: [rx/src/entity/cascade-options.interface.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L171)
 
 ---
 
@@ -38,4 +37,4 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:171](https://gi
 label?: string;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L169)
+Defined in: [rx/src/entity/cascade-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L169)

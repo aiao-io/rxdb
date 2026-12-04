@@ -4,16 +4,17 @@
 function createSystemClock(): DevToolsClock;
 ```
 
-Defined in: [v2/clock.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/clock.ts#L61)
+Defined in: [v2/clock.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L61)
 
-A real clock based on the host's `Date.now` / `setTimeout`.
+基于宿主 `Date.now` / `setTimeout` 的真实时钟。
 
 ## Returns
 
-[`DevToolsClock`](../interfaces/DevToolsClock.md)
+[`DevToolsClock`](/api/rx-devtools/interfaces/DevToolsClock.md)
 
-A [DevToolsClock](../interfaces/DevToolsClock.md) that delegates directly to the host timers.
+一个直接委托宿主计时器的 [DevToolsClock](/api/rx-devtools/interfaces/DevToolsClock.md)。
 
 ## Remarks
 
-The default for production paths (the `DevToolsConnector` and the panel negotiation side). Tests and the conformance driver should use `createFakeClock()` from `@aiao/rx-devtools/testing` instead.
+生产路径（`DevToolsConnector` 与 panel 协商端）的默认值。测试与 conformance driver
+应改用 `@aiao/rx-devtools/testing` 的 `createFakeClock()`。

@@ -4,19 +4,19 @@
 function pathToPatch(path, value): UnknownRecord;
 ```
 
-Defined in: [preferences/merge.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/merge.ts#L172)
+Defined in: [preferences/merge.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/merge.ts#L172)
 
-Turns a dotted-path value into a patch object.
+把点分路径的值转成补丁对象。
 
 ## Parameters
 
-| Parameter | Type      | Description      |
-| --------- | --------- | ---------------- |
-| `path`    | `string`  | The dotted path. |
-| `value`   | `unknown` | The value.       |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `path`    | `string`  | 点分路径。  |
+| `value`   | `unknown` | 值。        |
 
 ## Returns
 
 `UnknownRecord`
 
-A patch that can be passed to [applyPatch](applyPatch.md).
+可交给 [applyPatch](/api/rx-admin/functions/applyPatch.md) 的补丁。

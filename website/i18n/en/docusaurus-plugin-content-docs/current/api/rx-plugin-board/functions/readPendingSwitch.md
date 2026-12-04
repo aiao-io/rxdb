@@ -4,15 +4,15 @@
 function readPendingSwitch(storage): string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L36)
+Defined in: [rx-plugin-board/src/board-storage.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L36)
 
-Pending switch database name; no record = no restore awaiting read-back.
+待切换库名；无记录 = 没有待读回的恢复。
 
 ## Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `storage` | [`BoardStorage`](../interfaces/BoardStorage.md) |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
 
 ## Returns
 

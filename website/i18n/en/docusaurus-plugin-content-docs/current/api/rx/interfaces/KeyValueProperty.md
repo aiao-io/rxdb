@@ -1,15 +1,14 @@
 # KeyValueProperty
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:436](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L436)
+Defined in: [rx/src/entity/property-types.interface.ts:436](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L436)
 
 keyValue
-An object storing key-value pairs, suitable for simple configuration items or dynamic property collections.
+存储键值对的对象，适用于简单的配置项或动态属性集合
 
 ## Remarks
 
-The difference from [JSONProperty](JSONProperty.md) is that it **requires `properties` to be declared up
-front**: the value is still stored in one column as a whole, but the type and default value of each key are
-known, so it can participate in type inference. Use JSON only when the structure is not fixed.
+与 [JSONProperty](/api/rx/interfaces/JSONProperty.md) 的区别是它**要求预先声明** `properties`：值仍整体存一列，
+但每个键的类型与默认值是已知的，于是能参与类型推断。结构不固定时才用 JSON。
 
 ## Extends
 
@@ -23,11 +22,10 @@ known, so it can participate in type inference. Use JSON only when the structure
 check?: PropertyCheckRule;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L95)
+Defined in: [rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L95)
 
-Property-level CHECK constraint (syntactic sugar): a [PropertyCheckRule](../type-aliases/PropertyCheckRule.md)
-with `field` omitted, compiled into an entity-level CHECK named after the property; like entity-level `checks`,
-it participates in inheritance overriding by `name`.
+属性级 CHECK 约束（语法糖）：一条省略 `field` 的 [PropertyCheckRule](/api/rx/type-aliases/PropertyCheckRule.md)，
+编译成以属性名为 `name` 的实体级 CHECK，与实体级 `checks` 同按 `name` 参与继承覆盖。
 
 #### Example
 
@@ -47,10 +45,10 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L37)
+Defined in: [rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L37)
 
-The column name in the database.
-When omitted, it is the same as `name`.
+数据库中的列名称
+没有填写就是 name 一样
 
 #### Inherited from
 
@@ -66,7 +64,7 @@ default?:
   | (() => KeyValue);
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:438](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L438)
+Defined in: [rx/src/entity/property-types.interface.ts:438](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L438)
 
 ---
 
@@ -76,14 +74,14 @@ Defined in: [packages/rx/src/entity/property-types.interface.ts:438](https://git
 displayName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L43)
+Defined in: [rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L43)
 
-Display name.
+显示名称
 
 #### Example
 
 ```ts
-('User', 'Order item');
+('用户', '订单项');
 ```
 
 #### Inherited from
@@ -98,13 +96,13 @@ Display name.
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L84)
+Defined in: [rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L84)
 
-Whether this is an encrypted column (transparent field-level encryption).
+是否为加密列（透明字段级加密）
 
-Encrypted by `@aiao/rx-adapter-encrypted` with AES-GCM-256 before writing, and transparently decrypted
-after reading. An encrypted column cannot also be:
-a primary key / foreign key / unique / sortable / index / computed property / FTS column.
+由 `@aiao/rx-adapter-encrypted` 在写入前用 AES-GCM-256 加密、
+读取后透明解密。加密列不能同时是：
+主键 / 外键 / 唯一 / 可排序 / 索引 / 计算属性 / FTS 列。
 
 #### Default
 
@@ -124,10 +122,10 @@ false;
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L31)
+Defined in: [rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L31)
 
-Name.
-An English word not starting with a capital letter; may only contain English words and underscores.
+名字
+非大写开头的英文单词，只能包含英文单词和下划线
 
 #### Inherited from
 
@@ -141,9 +139,9 @@ An English word not starting with a capital letter; may only contain English wor
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L64)
+Defined in: [rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L64)
 
-Whether NULL is allowed.
+是否可以为 NULL
 
 #### Default
 
@@ -163,7 +161,7 @@ false;
 properties: KeyValuePropertyMetadata[];
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L439)
+Defined in: [rx/src/entity/property-types.interface.ts:439](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L439)
 
 ---
 
@@ -173,11 +171,11 @@ Defined in: [packages/rx/src/entity/property-types.interface.ts:439](https://git
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L58)
+Defined in: [rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L58)
 
-Whether it is read-only.
-If true, this column is written only once at creation; its value is not updated when the row is updated.
-If false, its value is updated when the row is updated.
+是否为只读
+如果为 true 那么这个数据只有创建的时候写一次，在更新数据时，这个列的值不会被更新
+如果为 false 那么在更新数据时这个列的值会被更新
 
 #### Default
 
@@ -197,12 +195,12 @@ false;
 required?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L73)
+Defined in: [rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L73)
 
-Whether it is required.
-Used for frontend validation.
-If true, a value must be provided for this column when creating data.
-Empty strings and empty arrays are not allowed; the number 0 is allowed.
+是否为必填
+用于前端验证
+如果为 true 那么在创建数据时这个列必须提供值
+空字符串，空数组都不允许，数字 0 允许
 
 #### Default
 
@@ -222,7 +220,7 @@ false;
 type: 'keyValue' | keyValue;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L437)
+Defined in: [rx/src/entity/property-types.interface.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L437)
 
 ---
 
@@ -232,10 +230,10 @@ Defined in: [packages/rx/src/entity/property-types.interface.ts:437](https://git
 unique?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L50)
+Defined in: [rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L50)
 
-Whether it is unique.
-If true, duplicate values are not allowed.
+是否唯一
+如果为 true 那么这个数据得值不允许重复
 
 #### Default
 

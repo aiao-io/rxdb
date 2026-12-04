@@ -4,25 +4,25 @@
 function useFindDescendants<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree-react/src/use-tree.ts#L23)
+Defined in: [use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-tree.ts#L23)
 
-Finds all descendants of a tree entity.
+查找树实体的全部后代。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](../../rx-plugin-tree/type-aliases/TreeEntityType.md) |
+| Type Parameter                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](/api/rx-plugin-tree/type-aliases/TreeEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                    | Description                                      |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                                     | The tree entity type.                            |
-| `options`    | [`UseOptions`](../../rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | The tree query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                                  | Description                |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `EntityType` | `T`                                                                                                                                                                   | 树实体类型。               |
+| `options`    | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | 树查询选项或幂等 factory。 |
 
 ## Returns
 
-[`RxDBResource`](../../rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-The query resource of the descendant entity array.
+后代实体数组的查询资源。

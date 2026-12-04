@@ -1,20 +1,20 @@
 # WorkingTreeCaptureHook
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L123)
+Defined in: [rx/src/capture/capture-interceptor.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L123)
 
-The hand-off interface through which the capture runtime takes over the four mount points
+捕获运行时接管四个挂载点的转交口
 
 ## Remarks
 
-Every method receives a `next` — the primitive **not yet invoked**. Thus "adjudicate first / take the watermark first, then execute the business write"
-is the only possible shape in the type system, and the "reject synchronously before returning an Observable" required by `gateBulkWrite` has somewhere to be realized:
-the return type of [interceptBulkWrite](#interceptbulkwrite) is a bare `Observable<void>`, and the `next` it receives
-may never be called even once.
+每个方法都收一个 `next`——**还没被调用的**原语。于是「先判定 / 先取水位线，再执行业务写」
+在类型上就是唯一写法，`gateBulkWrite` 所要求的「返回 Observable 之前同步拒绝」也才有地方
+落实：[interceptBulkWrite](#interceptbulkwrite) 的返回类型是裸的 `Observable<void>`，它拿到的 `next`
+可以一次都不调用。
 
-Every method also receives a `host` — the actual `this` of this call. The mount point is installed on the **instance**, and the same instance gets called again
-through the executor facade (`executor.mergeChanges` is exactly
-`adapter.mergeChanges.call(facade, …)`); dropping the `host` would rewrite an inside-transaction call into an outside-transaction
-call, with the consequence of self-locking rather than an error.
+每个方法还都收一个 `host`——本次调用的实际 `this`。挂载点装在**实例**上，而同一个实例会经
+executor 门面被再次调用（`executor.mergeChanges` 就是
+`adapter.mergeChanges.call(facade, …)`）；把 `host` 丢掉就等于把事务内的调用改写成事务外的
+调用，后果是自锁而不是报错。
 
 ## Methods
 
@@ -24,16 +24,16 @@ call, with the consequence of self-locking rather than an error.
 bindMountTarget(target, raw): void;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L136)
+Defined in: [rx/src/capture/capture-interceptor.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L136)
 
-Claims the installation host and its copy of the unintercepted primitives; called once immediately after [installWorkingTreeCapture](../functions/installWorkingTreeCapture.md)
+认领安装宿主与它那份未拦截原语；[installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 之后立刻调用一次
 
 #### Parameters
 
-| Parameter | Type                                                                                | Description                                                                                                            |
-| --------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `target`  | [`WorkingTreeCaptureMountTarget`](../type-aliases/WorkingTreeCaptureMountTarget.md) | The adapter instance the mount points were installed on; also the scope key of adapter-level write intent declarations |
-| `raw`     | [`RawWritePrimitives`](RawWritePrimitives.md)                                       | The five primitives before interception                                                                                |
+| Parameter | Type                                                                                     | Description                                                  |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 被装上挂载点的适配器实例；同时是适配器级写意图声明的作用域键 |
+| `raw`     | [`RawWritePrimitives`](/api/rx/interfaces/RawWritePrimitives.md)                         | 未经拦截的五个原语                                           |
 
 #### Returns
 
@@ -41,10 +41,10 @@ Claims the installation host and its copy of the unintercepted primitives; calle
 
 #### Remarks
 
-Both things are known only to the installer, and both are needed by the runtime: `target` is
-the scope identity used by [declareTrustedWrite](../functions/declareTrustedWrite.md) — the callers of mount points 2 / 3 declare their intents on the adapter,
-and the runtime must hold the same object to look them up; `raw` is the only safe entry for capture to issue writes itself,
-going through the intercepted copy would immediately recurse back into the mount point itself.
+两样东西都只有安装方知道，而两样运行时都要：`target` 是
+[declareTrustedWrite](/api/rx/functions/declareTrustedWrite.md) 用的作用域身份——挂载点 2 / 3 的调用方把意图声明在适配器上，
+运行时得拿同一个对象才查得到；`raw` 则是捕获自己发写的唯一安全入口，
+走被拦截的那份会立刻递归回挂载点自己。
 
 ---
 
@@ -58,42 +58,42 @@ gateExternalNotify<T>(
 ): T;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L205)
+Defined in: [rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L205)
 
-Hand-off gate 2: one `notifyExternalUpdate()` (row 11 of the write entry semantics matrix)
+转交门 2：一次 `notifyExternalUpdate()`（写入口语义矩阵行 11）
 
 #### Type Parameters
 
-| Type Parameter                    | Description                                                                 |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` | The return type of the notification body; passed through as-is when allowed |
+| Type Parameter                    | Description                      |
+| --------------------------------- | -------------------------------- |
+| <a id="type-parameter-t"></a> `T` | 通知体的返回类型；放行时原样透传 |
 
 #### Parameters
 
-| Parameter    | Type                    | Description                                           |
-| ------------ | ----------------------- | ----------------------------------------------------- |
-| `entityName` | `string`                | The name of the entity being notified                 |
-| `namespace`  | `string` \| `undefined` | Used directly when known; `rxdb` means a system table |
-| `notify`     | () => `T`               | The notification body, **not yet invoked**            |
+| Parameter    | Type                    | Description                   |
+| ------------ | ----------------------- | ----------------------------- |
+| `entityName` | `string`                | 被通知的实体名                |
+| `namespace`  | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
+| `notify`     | () => `T`               | **还没被调用的**通知体        |
 
 #### Returns
 
 `T`
 
-The return value of `notify()` itself
+`notify()` 的返回值本身
 
 #### Throws
 
-Thrown when the target is a versioned business entity; in that case no event is dispatched at all
+目标是版本化业务实体时抛出；此时一条事件都不会派发
 
 #### Remarks
 
-It sits on this contract for the same reason as [gateRawWrite](#gaterawwrite): core's `notifyExternalUpdate()` can intercept
-itself, but it cannot answer "which class does this entity belong to" — that requires asking the domain, and the domain is capture's. Core therefore only hands over the entity identity,
-leaving the whole "which class, and does row 11 allow or reject that class" judgment to the runtime.
+与 [gateRawWrite](#gaterawwrite) 同一个理由挂在这张契约上：核心的 `notifyExternalUpdate()` 拦得住
+自己，却回答不了「这个实体归哪一类」——那要问域，而域是捕获的。核心因此只交出实体身份，
+把「归哪类、这一类在行 11 上是放是拒」整段留给运行时。
 
-**The gate wraps the notification body, it is not an assertion added after the notification**: what is received is a not-yet-invoked callback, so "adjudicate first" is
-the only possible shape in the type system; written as dispatch-then-check, the rejection could not stop the event from already having gone out.
+**门包着通知体，不是通知之后补的一句断言**：拿到的是还没被调用的回调，「先判定」于是在
+类型上就是唯一写法；写成先派发再检查的话，拒绝也阻止不了事件已经发出去。
 
 ---
 
@@ -103,39 +103,39 @@ the only possible shape in the type system; written as dispatch-then-check, the 
 gateRawWrite<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L185)
+Defined in: [rx/src/capture/capture-interceptor.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L185)
 
-Hand-off gate 1: one raw write statement (the 4-step adjudication of adapter-contract.md §2)
+转交门 1：一条 raw 写语句（adapter-contract.md §2 的 4 步判定）
 
 #### Type Parameters
 
-| Type Parameter                      | Description                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` | The return type of the statement executor; passed through as-is when allowed |
+| Type Parameter                      | Description                          |
+| ----------------------------------- | ------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` | 语句执行体的返回类型；放行时原样透传 |
 
 #### Parameters
 
-| Parameter | Type                              | Description                                     |
-| --------- | --------------------------------- | ----------------------------------------------- |
-| `sql`     | `string`                          | The raw text of the statement to be adjudicated |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt; | The executor, **not yet invoked**               |
+| Parameter | Type                              | Description            |
+| --------- | --------------------------------- | ---------------------- |
+| `sql`     | `string`                          | 待判定的语句原文       |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt; | **还没被调用的**执行体 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The return value of `execute()` itself
+`execute()` 的返回值本身
 
 #### Throws
 
-Thrown when the target lands on a versioned business table and satisfies no allow condition; in that case `execute` is never called even once
+目标落在版本化业务表且不满足任何放行条件时抛出；此时 `execute` 一次都不会被调用
 
 #### Remarks
 
-`rawQuery?()` is an **optional method** on the adapter interface, and core cannot wrap it on the adapter's behalf the way it does for the four mount points,
-so adjudication can only be done by each adapter's own implementation calling [gateRawWrite](#gaterawwrite). And what that function has left in core is a single dispatch line:
-the capability bit false → allow directly, true → hand off to here. **Not a single word of the adjudication implementation is in core** — it recognizes statement lexemes,
-the six physical shapes of table names and trusted intents, all three of which change with the capture rules.
+`rawQuery?()` 是适配器接口上的**可选方法**，核心包没法像四个挂载点那样替适配器包住它，
+判定只能由各适配器自己的实现调用 [gateRawWrite](#gaterawwrite)。而那个函数在核心里只剩一句分派：
+能力位为假直接放行，为真转交到这里。**判定实现一个字都不在核心**——它认的是语句词法、
+表名的六种物理形态与受信意图，三样都随捕获规则变。
 
 ---
 
@@ -150,18 +150,18 @@ interceptBulkWrite(
 ): Observable<void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L163)
+Defined in: [rx/src/capture/capture-interceptor.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L163)
 
-Mount point 4: the gate of `upsertMany` / `deleteByIds`
+挂载点 4：`upsertMany` / `deleteByIds` 的门禁
 
 #### Parameters
 
-| Parameter    | Type                                                              |
-| ------------ | ----------------------------------------------------------------- |
-| `host`       | [`WorkingTreeWriteHost`](WorkingTreeWriteHost.md)                 |
-| `next`       | () => `Observable`&lt;`void`&gt;                                  |
-| `entityName` | `string`                                                          |
-| `operation`  | [`InterceptedBulkWrite`](../type-aliases/InterceptedBulkWrite.md) |
+| Parameter    | Type                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `host`       | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)   |
+| `next`       | () => `Observable`&lt;`void`&gt;                                       |
+| `entityName` | `string`                                                               |
+| `operation`  | [`InterceptedBulkWrite`](/api/rx/type-aliases/InterceptedBulkWrite.md) |
 
 #### Returns
 
@@ -181,19 +181,19 @@ interceptMergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L147)
+Defined in: [rx/src/capture/capture-interceptor.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L147)
 
-Mount point 2: the local `mergeChanges` (the same-name remote overload is not in this list; it lives on `RxDBAdapterRemoteBase`)
+挂载点 2：本地 `mergeChanges`（远端同名重载不在此列，它在 `RxDBAdapterRemoteBase` 上）
 
 #### Parameters
 
-| Parameter          | Type                                                             |
-| ------------------ | ---------------------------------------------------------------- |
-| `host`             | [`WorkingTreeWriteHost`](WorkingTreeWriteHost.md)                |
-| `next`             | [`MergeChangesNext`](../type-aliases/MergeChangesNext.md)        |
-| `actions`          | [`SwitchVersionActions`](SwitchVersionActions.md)                |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                        |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
+| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)        |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 #### Returns
 
@@ -211,17 +211,17 @@ interceptSwitchBranch(
 ): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L156)
+Defined in: [rx/src/capture/capture-interceptor.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L156)
 
-Mount point 3: branch materialization / redo invalidation / undo-redo application
+挂载点 3：分支物化 / redo 失效 / undo-redo 应用
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `host`    | [`WorkingTreeWriteHost`](WorkingTreeWriteHost.md) |
-| `next`    | (`options`) => `Promise`&lt;`void`&gt;            |
-| `options` | [`SwitchBranchOptions`](SwitchBranchOptions.md)   |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `host`    | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`    | (`options`) => `Promise`&lt;`void`&gt;                               |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md)   |
 
 #### Returns
 
@@ -240,18 +240,18 @@ interceptTransaction(
 ): Promise<unknown>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L139)
+Defined in: [rx/src/capture/capture-interceptor.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L139)
 
-Mount point 1: the atomic boundary where a whole transaction shares one `unitId`
+挂载点 1：整事务共享一个 `unitId` 的原子边界
 
 #### Parameters
 
-| Parameter         | Type                                                     |
-| ----------------- | -------------------------------------------------------- |
-| `host`            | [`WorkingTreeWriteHost`](WorkingTreeWriteHost.md)        |
-| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt; |
-| `fun`             | [`TransactionFun`](../type-aliases/TransactionFun.md)    |
-| `transactionLog?` | `boolean`                                                |
+| Parameter         | Type                                                                 |
+| ----------------- | -------------------------------------------------------------------- |
+| `host`            | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;             |
+| `fun`             | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md)           |
+| `transactionLog?` | `boolean`                                                            |
 
 #### Returns
 

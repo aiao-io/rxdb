@@ -1,8 +1,8 @@
 # RelationPair
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L54)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L54)
 
-One segment of a relation path: the metadata of the entity the relation belongs to, plus the relation itself.
+关系路径上的一段：关系所属实体的 metadata 与关系本身
 
 ## Properties
 
@@ -12,7 +12,7 @@ One segment of a relation path: the metadata of the entity the relation belongs 
 metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L55)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L55)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:55](h
 relation: EntityRelationMetadata;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L56)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L56)

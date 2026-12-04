@@ -4,15 +4,15 @@
 function buildBackfillSql(plan): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L187)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L187)
 
-Backfill SQL: external-content FTS5 tables bind the primary key via rowid; stringArray fields go through a json_each subquery.
+回填 SQL：外部内容 FTS5 表用 rowid 绑定主键；stringArray 字段走 json_each 子查询。
 
 ## Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `plan`    | [`FtsInstallPlan`](../interfaces/FtsInstallPlan.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `plan`    | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
 
 ## Returns
 

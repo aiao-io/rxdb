@@ -4,36 +4,44 @@
 function requiredQueryCacheColumns(metadata): ReadonlyMap<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L118)
+Defined in: [rx-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L118)
 
-Computes the columns "a remote row must carry": those that are NOT NULL on the local table **and have no default value available at table creation time**.
+算出「远端行必须自带」的列：本地表上 NOT NULL 且**建表时拿不到默认值**的那些。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 ## Returns
 
 `ReadonlyMap`&lt;`string`, `string`&gt;
 
-Property name (or relation name) → physical column name; carrying any one of them counts as carrying the full set
+属性名（或关系名）→ 物理列名；行里带其中任一个都算带齐
 
 ## Remarks
 
-Each criterion is aligned one by one with `_create_table_column_sql` and `_create_table_relations_sql` in `table/create_table_sql.ts` — whatever is built there is judged here, **and both places must change together**.
+判据逐条对齐 `table/create_table_sql.ts` 的 `_create_table_column_sql` 与
+`_create_table_relations_sql` —— 那里怎么建，这里就怎么判，**两处必须同改**。
 
-Property columns:
+属性列：
 
-- `nullable` true → the DDL has no `NOT NULL`, missing is fine;
-- **`integer` primary key** → `serial PRIMARY KEY`; `serial` implies `nextval()`, omitted means auto-increment;
-- **other primary keys (`uuid` / `string` / `bigint`) are still required**: the PG-side DDL only emits `"id" uuid PRIMARY KEY` and does not add `DEFAULT (lower(hex(randomblob(16))))` the way sqlite does; exempting them the sqlite way would let rows with a missing id reach PostgreSQL before failing. **This is the first divergence between the two backends.**
-- literal `default` → goes into the DDL's `DEFAULT` clause (three exceptions, see hasUsableDefault).
-  **Encrypted columns are a fourth exception, but still count as omittable**: their default value is plaintext and does not go into the DDL (see `create_table_sql`); the persistence path fills it in and wraps it into an envelope before encryption (`omittedEncryptedDefaults` in `upsert_many_sql.ts`).
+- `nullable` 为真 → 建出来没有 `NOT NULL`，缺了无所谓；
+- **`integer` 主键** → `serial PRIMARY KEY`，`serial` 隐含 `nextval()`，省略即自增；
+- **其余主键（`uuid` / `string` / `bigint`）仍是必填**：PG 侧的 DDL 只发
+  `"id" uuid PRIMARY KEY`，不像 sqlite 那样补 `DEFAULT (lower(hex(randomblob(16))))`；
+  照 sqlite 豁免会让缺 id 的行走到 PostgreSQL 才报错。**这是两个后端的第一处分歧。**
+- 字面量 `default` → 进 DDL 的 `DEFAULT` 子句（三条例外见 hasUsableDefault）。
+  **加密列是第四处例外，但照样算可缺省**：它的默认值是明文，不进 DDL（见 `create_table_sql`），
+  改由落地路径在加密前补上、封成信封（`upsert_many_sql.ts` 的 `omittedEncryptedDefaults`）。
 
-Relation columns (only `ONE_TO_ONE` / `MANY_TO_ONE` occupy a physical column):
+关系列（只有 `ONE_TO_ONE` / `MANY_TO_ONE` 才占一个物理列）：
 
-- `relation.nullable` → the DDL emits no `NOT NULL`, exempt;
-- **`SET NULL` is not exempt**: `_create_table_relations_sql` only looks at `relation.nullable`; a non-nullable relation column still gets `NOT NULL` even with `ON DELETE SET NULL` (the sqlite side has `mustBeNullable` downgrading it to nullable). **This is the second divergence between the two backends**, and it is a known defect of this backend's table creation rather than a design difference — see the `@fileoverview` of this file.
-- a literal `default` is exempt only for `MANY_TO_ONE` — the DDL's `DEFAULT` clause is embedded inside `kind === MANY_TO_ONE`; for `ONE_TO_ONE` not a single character of the default value makes it into the create statement.
+- `relation.nullable` → DDL 不发 `NOT NULL`，豁免；
+- **`SET NULL` 不豁免**：`_create_table_relations_sql` 只看 `relation.nullable`，
+  非空关系列即使带 `ON DELETE SET NULL` 也照发 `NOT NULL`（sqlite 侧有 `mustBeNullable`
+  把它降级为可空）。**这是两个后端的第二处分歧**，且是本后端建表的已知缺陷而非设计差异
+  —— 见本文件 `@fileoverview`。
+- 字面量 `default` 只对 `MANY_TO_ONE` 豁免 —— DDL 的 `DEFAULT` 子句嵌在
+  `kind === MANY_TO_ONE` 里，`ONE_TO_ONE` 的默认值一个字都不进建表语句。

@@ -4,15 +4,15 @@
 const BATCH_TIMEOUT: object;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-client.utils.d.ts:20
+Defined in: [rx-adapter-sqlite-core/dist/sqlite-client.utils.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/sqlite-client.utils.d.ts#L20)
 
-Change-event batch timeout tiers (milliseconds).
-Shorter means lower latency but more frequent CPU wakeups; longer saves power but delays UI responses.
+变更事件批处理超时档位（毫秒）。
+越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。
 
-- `IMMEDIATE` (0): synchronous dispatch, only for test scenarios
-- `FAST` (4): coalesced within about one frame
-- `BALANCED` (16): default, about one frame (60fps)
-- `POWER_SAVE` (50): mobile / background scenarios
+- `IMMEDIATE` (0): 同步派发，仅在测试场景使用
+- `FAST` (4): 约一帧内合并
+- `BALANCED` (16): 默认值，约一帧（60fps）
+- `POWER_SAVE` (50): 移动端 / 后台场景
 
 ## Type Declaration
 

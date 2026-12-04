@@ -1,8 +1,8 @@
 # DevToolsV2HandshakePayload
 
-Defined in: [v2/wire.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L115)
+Defined in: [v2/wire.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L115)
 
-v2 `HANDSHAKE` payload.
+v2 `HANDSHAKE` 载荷。
 
 ## Properties
 
@@ -12,7 +12,7 @@ v2 `HANDSHAKE` payload.
 readonly capabilities: DevToolsHandshakeCapabilities;
 ```
 
-Defined in: [v2/wire.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L118)
+Defined in: [v2/wire.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L118)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [v2/wire.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly protocolVersion: 2;
 ```
 
-Defined in: [v2/wire.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L116)
+Defined in: [v2/wire.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L116)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [v2/wire.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly sessionId: string;
 ```
 
-Defined in: [v2/wire.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L117)
+Defined in: [v2/wire.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L117)

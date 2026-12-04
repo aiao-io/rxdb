@@ -1,8 +1,8 @@
 # MultiSelectFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L133)
+Defined in: [rx/src/entity/cascade-options.interface.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L133)
 
-Multi-select. The carrier is [StringArrayProperty](StringArrayProperty.md), whose `enum` is required in this case.
+多项选择。载体是 [StringArrayProperty](/api/rx/interfaces/StringArrayProperty.md)，此时其 `enum` 必填。
 
 ## Properties
 
@@ -12,4 +12,4 @@ Multi-select. The carrier is [StringArrayProperty](StringArrayProperty.md), whos
 kind: 'multiSelect';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L134)
+Defined in: [rx/src/entity/cascade-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L134)

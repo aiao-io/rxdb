@@ -4,16 +4,16 @@
 function shouldUsePreparedStatementPath(sql): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L34)
+Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L34)
 
-Determines whether to use the prepared statement path (instead of batch exec).
+判断是否应当走 prepared statement 路径（而非批量 exec）。
 
-Returns true only when all conditions are met:
+满足全部条件才返回 true：
 
-- It is a single statement (contains no `;` after normalization)
-- It is a SELECT/EXPLAIN, or DML with a RETURNING clause (a result set is needed)
+- 是单条语句（normalize 后不含 `;`）
+- 是 SELECT/EXPLAIN，或 DML 含 RETURNING 子句（需要返回结果集）
 
-Multi-statement / plain DML goes through the exec path, avoiding the extra prepare overhead.
+多语句 / 纯 DML 走 exec 路径，避免 prepare 的额外开销。
 
 ## Parameters
 

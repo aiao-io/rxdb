@@ -4,9 +4,9 @@ sidebar_label: 'BreadcrumbItem⟨TIcon⟩'
 
 # BreadcrumbItem`<TIcon>`
 
-Defined in: [layout/menu.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L22)
+Defined in: [layout/menu.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L22)
 
-A breadcrumb item.
+面包屑项。
 
 ## Type Parameters
 
@@ -22,9 +22,9 @@ A breadcrumb item.
 readonly icon?: TIcon;
 ```
 
-Defined in: [layout/menu.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L28)
+Defined in: [layout/menu.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L28)
 
-The icon.
+图标。
 
 ---
 
@@ -34,9 +34,9 @@ The icon.
 readonly id: string;
 ```
 
-Defined in: [layout/menu.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L24)
+Defined in: [layout/menu.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L24)
 
-The identifier.
+标识。
 
 ---
 
@@ -46,9 +46,9 @@ The identifier.
 readonly label: string;
 ```
 
-Defined in: [layout/menu.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L26)
+Defined in: [layout/menu.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L26)
 
-The text.
+文本。
 
 ---
 
@@ -58,6 +58,6 @@ The text.
 readonly route?: string;
 ```
 
-Defined in: [layout/menu.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L30)
+Defined in: [layout/menu.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L30)
 
-The URL; without a URL, or as the last item, it is not clickable.
+地址；无地址或最后一项不可点击。

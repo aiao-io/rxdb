@@ -4,10 +4,11 @@
 const REPOSITORY_SYNC_BEGIN_EVENT: 'REPOSITORY_SYNC_BEGIN';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L171)
+Defined in: [rx/src/rx-events.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L175)
 
-Sync of a single repository started.
+单个仓库的同步开始
 
 ## Remarks
 
-This is a different granularity from [SYNC\_BEGIN\_EVENT](SYNC_BEGIN_EVENT.md): this family is emitted per repository, driving per-table progress displays such as "which table is syncing right now".
+与 [SYNC\_BEGIN\_EVENT](/api/rx/variables/SYNC_BEGIN_EVENT.md) 是两个粒度：这一族按仓库逐个发，
+用来驱动「哪张表正在同步」这类逐表进度显示。

@@ -1,22 +1,22 @@
 # SyncStateHub
 
-Defined in: [packages/rx/src/sync-state.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L158)
+Defined in: [rx/src/sync-state.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L164)
 
-Sync state aggregator
+同步状态汇聚器
 
 ## Remarks
 
-The three upstream streams are read-only; `syncing` / `lastError` / `lastConflict` / `lastRejections` are actively reported by the push-back chain
-([beginRound](#beginround), [reportError](#reporterror), [reportConflict](#reportconflict), etc.).
+上游三条流只读；`syncing` / `lastError` / `lastConflict` / `lastRejections` 由回推链主动上报
+（[beginRound](#beginround)、[reportError](#reporterror)、[reportConflict](#reportconflict) 等）。
 
-[destroy](#destroy) only disconnects the upstream subscriptions and does not close [state$](#state) — if closed, framework components
-still mounted at the moment of destruction would read a completed stream and render an empty panel. Keeping the last snapshot is closer to the truth.
+[destroy](#destroy) 只断开上游订阅，不关闭 [state$](#state) —— 关掉的话，销毁瞬间
+还挂在上面的框架组件会读到一个已完成的流，渲染成空面板。保留最后一份快照更接近事实。
 
 ## Example
 
 ```ts
 const sub = rxdb.syncState.state$.subscribe(state => {
-  banner.textContent = state.online ? `pending ${state.pendingCount}` : 'offline';
+  banner.textContent = state.online ? `待推 ${state.pendingCount}` : '离线';
 });
 ```
 
@@ -28,13 +28,13 @@ const sub = rxdb.syncState.state$.subscribe(state => {
 new SyncStateHub(sources): SyncStateHub;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L181)
+Defined in: [rx/src/sync-state.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L187)
 
 #### Parameters
 
-| Parameter | Type                                                    |
-| --------- | ------------------------------------------------------- |
-| `sources` | [`SyncStateSources`](../interfaces/SyncStateSources.md) |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `sources` | [`SyncStateSources`](/api/rx/interfaces/SyncStateSources.md) |
 
 #### Returns
 
@@ -48,9 +48,9 @@ Defined in: [packages/rx/src/sync-state.ts:181](https://github.com/aiao-io/rxdb/
 readonly state$: Observable<SyncState>;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L174)
+Defined in: [rx/src/sync-state.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L180)
 
-The aggregated snapshot stream; subscribing yields the current value immediately
+汇总快照流；订阅即得当前值
 
 ## Accessors
 
@@ -62,13 +62,13 @@ The aggregated snapshot stream; subscribing yields the current value immediately
 get snapshot(): SyncState;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L177)
+Defined in: [rx/src/sync-state.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L183)
 
-The current snapshot, for synchronous read scenarios where subscribing is inconvenient
+当前快照，供不便订阅的同步读取场景使用
 
 ##### Returns
 
-[`SyncState`](../interfaces/SyncState.md)
+[`SyncState`](/api/rx/interfaces/SyncState.md)
 
 ## Methods
 
@@ -78,9 +78,9 @@ The current snapshot, for synchronous read scenarios where subscribing is inconv
 beginRound(): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L305)
+Defined in: [rx/src/sync-state.ts:311](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L311)
 
-A push-back round begins
+一轮回推开始
 
 #### Returns
 
@@ -94,29 +94,29 @@ A push-back round begins
 bindPullableRefresh(refresh): () => void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L267)
+Defined in: [rx/src/sync-state.ts:273](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L273)
 
-Wires up the executor of "recompute the pending pull count" and returns an unbind function
+接上「重算待拉数」的执行者，返回解绑函数
 
 #### Parameters
 
-| Parameter | Type         | Description                                                                                             |
-| --------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `refresh` | () => `void` | The callback that performs the recomputation, usually a wrapper of `SyncManager.refreshPullableCount()` |
+| Parameter | Type         | Description                                                        |
+| --------- | ------------ | ------------------------------------------------------------------ |
+| `refresh` | () => `void` | 执行重算的回调，通常是 `SyncManager.refreshPullableCount()` 的包装 |
 
 #### Returns
 
-The unbind function
+解绑函数
 
 () => `void`
 
 #### Remarks
 
-Same structure and same rationale as [bindPushableCount](#bindpushablecount): the executor follows the **connection epoch** (`scoped` plugins),
-while this aggregator follows the instance, so it can only be wired up by plugins at install time and unwired at release time.
+与 [bindPushableCount](#bindpushablecount) 同构、同理由：执行者跟随**连接纪元**（`scoped` 插件），
+而本汇聚器跟随实例，只能由插件在安装时接上、在释放时解开。
 
-The callback **must not throw and must not return pending rejections**: this is a fire-and-forget signal hop,
-with neither a caller to catch errors nor a place to retry. Error handling belongs to the executor itself.
+回调**不得抛出、不得返回待处理的拒绝**：这里是即发即忘的信号跳板，
+既没有调用方能接住错误，也没有位置能重试。错误处理归执行者自己。
 
 ---
 
@@ -126,32 +126,32 @@ with neither a caller to catch errors nor a place to retry. Error handling belon
 bindPushableCount(source$): () => void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L222)
+Defined in: [rx/src/sync-state.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L228)
 
-Wires up the pending push count stream of the changelog path and returns an unbind function
+接上 changelog 路径的待推数流，返回解绑函数
 
 #### Parameters
 
-| Parameter | Type                         | Description                                                            |
-| --------- | ---------------------------- | ---------------------------------------------------------------------- |
-| `source$` | `Observable`&lt;`number`&gt; | The pending push count stream, usually `HistoryManager.pushableCount$` |
+| Parameter | Type                         | Description                                      |
+| --------- | ---------------------------- | ------------------------------------------------ |
+| `source$` | `Observable`&lt;`number`&gt; | 待推数流，通常是 `HistoryManager.pushableCount$` |
 
 #### Returns
 
-The unbind function: disconnects the subscription and zeroes this path's reading
+解绑函数：断订阅并把这一路的读数清零
 
 () => `void`
 
 #### Remarks
 
-**Not a constructor parameter**: the changelog path lives entirely inside `@aiao/rx-plugin-history` (US-025 phase C),
-its lifecycle is the **connection epoch** (`scoped` plugins are installed at `connect()` and released in reverse order with the scope on disconnect),
-while this aggregator follows the instance and survives across disconnections — the panel must keep showing the last reading during disconnection.
-The two have different lifetimes, so it can only be wired up by the plugin at install time and unwired at release time.
+**不是构造参数**：changelog 路径整个住在 `@aiao/rx-plugin-history` 里（US-025 阶段 C），
+它的生命周期是**连接纪元**（`scoped` 插件在 `connect()` 时安装、断连时随作用域逆序释放），
+而本汇聚器跟随实例、跨断连存活 —— 面板要在断连期间继续显示上一份读数。
+两者寿命不同，只能由插件在安装时接上、在释放时解开。
 
-On unbind it **zeroes instead of keeping the last number**: once the plugin is gone, nothing behind that number maintains it anymore;
-keeping it would make "history plugin not installed" and "installed but nothing pending" look identical on the panel.
-The QueryCache outbox count goes through [reportOutboxCount](#reportoutboxcount) and is not affected here.
+解绑时**清零而不是保留最后一个数**：插件都拆了，那个数字背后已经没有任何东西在维护它；
+留着会让「没装历史插件」和「装了但一条都没待推」在面板上长得一模一样。
+QueryCache 出站数走 [reportOutboxCount](#reportoutboxcount)，不受这里影响。
 
 ---
 
@@ -161,9 +161,9 @@ The QueryCache outbox count goes through [reportOutboxCount](#reportoutboxcount)
 destroy(): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:344](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L344)
+Defined in: [rx/src/sync-state.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L350)
 
-Disconnects the upstream subscriptions; [state$](#state) keeps the last snapshot
+断开上游订阅；[state$](#state) 保留最后一份快照
 
 #### Returns
 
@@ -177,9 +177,9 @@ Disconnects the upstream subscriptions; [state$](#state) keeps the last snapshot
 endRound(): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L310)
+Defined in: [rx/src/sync-state.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L316)
 
-A push-back round ends, whether it succeeded or not
+一轮回推结束，无论成败
 
 #### Returns
 
@@ -193,15 +193,15 @@ A push-back round ends, whether it succeeded or not
 reportConflict(report): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L325)
+Defined in: [rx/src/sync-state.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L331)
 
-Reports one conflict determination
+上报一次冲突判定
 
 #### Parameters
 
-| Parameter | Type                                                        |
-| --------- | ----------------------------------------------------------- |
-| `report`  | [`SyncConflictReport`](../interfaces/SyncConflictReport.md) |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
+| `report`  | [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md) |
 
 #### Returns
 
@@ -215,9 +215,9 @@ Reports one conflict determination
 reportError(error): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L315)
+Defined in: [rx/src/sync-state.ts:321](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L321)
 
-Reports one failure of this round
+上报本轮的一次失败
 
 #### Parameters
 
@@ -237,9 +237,9 @@ Reports one failure of this round
 reportOfflineWrite(): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L299)
+Defined in: [rx/src/sync-state.ts:305](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L305)
 
-Reports one offline write enqueued
+上报一次离线写入队
 
 #### Returns
 
@@ -247,8 +247,8 @@ Reports one offline write enqueued
 
 #### Remarks
 
-The write path only knows it just enqueued one and not the total — counting the whole table again for a certain `+1` means trading a database read for an already-known answer.
-The authoritative value is given by the recomputation when the push-back finishes.
+写路径只知道自己刚排了一条，不知道总数 —— 为了一个确定的 `+1` 再去数一遍全表，
+是拿一次库读换一个已知的答案。权威值由回推收尾时的重算给出。
 
 ---
 
@@ -258,9 +258,9 @@ The authoritative value is given by the recomputation when the push-back finishe
 reportOutboxCount(count): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L288)
+Defined in: [rx/src/sync-state.ts:294](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L294)
 
-Reports the current outbox pending push count of the QueryCache path (absolute value)
+上报 QueryCache 路径当前的出站待推数（绝对值）
 
 #### Parameters
 
@@ -274,11 +274,11 @@ Reports the current outbox pending push count of the QueryCache path (absolute v
 
 #### Remarks
 
-This number only changes on two occasions: an offline write enqueued ([reportOfflineWrite](#reportofflinewrite)), and a push-back round
-advancing the watermark. Both report, so "reporting per event" is complete here rather than a compromise on a live stream.
+这个数只在两个时机会变：离线写入队（[reportOfflineWrite](#reportofflinewrite)），以及一轮回推
+推进了水位线。两处都会上报，因此「按事件上报」在这里是完备的，而不是对实时流的将就。
 
-The division of labor with [reportOfflineWrite](#reportofflinewrite): that one only knows "one more"; this is the authoritative value recounted
-when the push-back finishes and entirely overwrites the previously accumulated number.
+与 [reportOfflineWrite](#reportofflinewrite) 的分工：那个只知道「又多一条」，这个是回推收尾时
+重数一遍的权威值，会把此前累加出来的数整个覆盖掉。
 
 ---
 
@@ -288,15 +288,15 @@ when the push-back finishes and entirely overwrites the previously accumulated n
 reportRejections(rejections): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L338)
+Defined in: [rx/src/sync-state.ts:344](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L344)
 
-Reports one push round's rejection list
+上报一轮推送的被拒列表
 
 #### Parameters
 
-| Parameter    | Type                                                         | Description                                                                  |
-| ------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `rejections` | readonly [`SyncRejection`](../interfaces/SyncRejection.md)[] | The entities rejected this round; stored into the snapshot as-is, not copied |
+| Parameter    | Type                                                              | Description                          |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------ |
+| `rejections` | readonly [`SyncRejection`](/api/rx/interfaces/SyncRejection.md)[] | 本轮被拒的实体；原样存入快照，不复制 |
 
 #### Returns
 
@@ -304,8 +304,8 @@ Reports one push round's rejection list
 
 #### Remarks
 
-Called by `@aiao/rx-plugin-sync`'s push repository after the local commit succeeds; not reported when the commit fails.
-An empty array means "nothing rejected this round", not "cleared": a rejection is a historical fact and, like [reportConflict](#reportconflict), is kept until the next round's rejection.
+由 `@aiao/rx-plugin-sync` 的推送仓库在本地提交成功之后调用；提交失败不上报。
+空数组是「这一轮没有被拒」，不是「清空」：被拒是历史事实，与 [reportConflict](#reportconflict) 同理保留到下一轮被拒。
 
 ---
 
@@ -315,9 +315,9 @@ An empty array means "nothing rejected this round", not "cleared": a rejection i
 reportSuccess(): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L320)
+Defined in: [rx/src/sync-state.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L326)
 
-Reports a round with no failures throughout and clears the previous error
+上报一轮全程无失败，清掉上一次的错误
 
 #### Returns
 
@@ -331,9 +331,9 @@ Reports a round with no failures throughout and clears the previous error
 requestPullableRefresh(): void;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L250)
+Defined in: [rx/src/sync-state.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L256)
 
-Requests a recomputation of the pending pull count
+请求重算待拉数
 
 #### Returns
 
@@ -341,11 +341,11 @@ Requests a recomputation of the pending pull count
 
 #### Remarks
 
-Called by the **remote adapter** after the realtime subscription recovers (the `SUBSCRIBED` callback of `@aiao/rx-adapter-supabase`):
-during the outage the local side heard none of the changes accumulated remotely, and re-subscribing only guarantees
-"audible from now on" without backfilling history, so it must go back and recount by each repository's watermark.
+由**远端适配器**在实时订阅恢复后调用（`@aiao/rx-adapter-supabase` 的
+`SUBSCRIBED` 回调）：断线期间远端攒下的变更本地一条都没听见，重新订阅只保证
+「从现在起听得见」，不补历史，所以必须回头按各仓库的水位线重数一遍。
 
-**It is only a request, not an execution.** The logic that actually recounts reads each repository's sync memory and lives entirely inside
-`@aiao/rx-plugin-history` (US-025 phase C); the adapter must not know it — and vice versa.
-Without the history plugin installed this is a **no-op**: the pending pull count is unmaintained anyway, and requesting a recomputation
-with no home should not blow up the realtime subscription's recovery path.
+**只是个请求，不是执行**。真正重数的那段逻辑要读各仓库的同步记忆，整个住在
+`@aiao/rx-plugin-history` 里（US-025 阶段 C），适配器不许认识它 —— 反过来也一样。
+没装历史插件时这里是**无操作**：待拉数本来就无人维护，请求一个没有归宿的重算
+不该让实时订阅的恢复路径炸掉。

@@ -1,20 +1,19 @@
 # DevToolsNativeFilesystem
 
-Defined in: [native/native-files-provider.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L66)
+Defined in: [native/native-files-provider.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L66)
 
-The minimal file capabilities the provider needs from the host.
+provider 需要宿主提供的最小文件能力。
 
 ## Remarks
 
-Deliberately does **not reuse** `StorageFilesystem` from `@aiao/rx-plugin-storage`: that
-interface was reverse-engineered from the call sites of `RxdbFileStorage` (move, lock backends,
-whole-Blob reads) — devtools needs none of those, while it lacks the one thing devtools must
-have: the size and time of directory entries. Depending on that package would also drag the
-desktop transport layer into a package that must bundle into a browser bundle. The assembly
-layer wires the two together (see US-504's `@aiao/rx-plugin-storage/desktop`).
+刻意**不复用** `@aiao/rx-plugin-storage` 的 `StorageFilesystem`：那个接口是按
+`RxdbFileStorage` 的调用点反推出来的（移动、锁后端、Blob 整读），devtools 一条都不需要，
+却少一件它必须有的东西——目录项的大小与时间。让 devtools 依赖那个包还会把桌面传输层
+拖进一个要能打进浏览器 bundle 的包里。装配层负责把两者对接（见 US-504 的
+`@aiao/rx-plugin-storage/desktop`）。
 
-**The input is a validated sequence of segments, not a path string**: a string invites the
-implementation to parse it again, and parsing again gives `..` another chance to take effect.
+**入参是已校验的段序列，不是路径字符串**：字符串会诱导实现方再解析一次，而再解析一次
+就是再给一次 `..` 生效的机会。
 
 ## Methods
 
@@ -24,10 +23,9 @@ implementation to parse it again, and parsing again gives `..` another chance to
 createDirectory(segments): Promise<void>;
 ```
 
-Defined in: [native/native-files-provider.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L72)
+Defined in: [native/native-files-provider.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L72)
 
-Creates the directory, creating parent directories as needed. If it already exists the provider
-detects and rejects it first; implementations do not need to handle conflicts.
+建目录；父目录一并创建。已存在时由 provider 先探测并拒绝，实现方不必处理冲突。
 
 #### Parameters
 
@@ -47,10 +45,9 @@ detects and rejects it first; implementations do not need to handle conflicts.
 list(segments): Promise<readonly DevToolsNativeEntry[]>;
 ```
 
-Defined in: [native/native-files-provider.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L68)
+Defined in: [native/native-files-provider.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L68)
 
-Lists the direct entries of a directory; an empty segment sequence denotes the plugin's
-dedicated root.
+列出目录的直属条目；空段序列表示插件专用根。
 
 #### Parameters
 
@@ -60,7 +57,7 @@ dedicated root.
 
 #### Returns
 
-`Promise`&lt;readonly [`DevToolsNativeEntry`](DevToolsNativeEntry.md)[]&gt;
+`Promise`&lt;readonly [`DevToolsNativeEntry`](/api/rx-devtools/interfaces/DevToolsNativeEntry.md)[]&gt;
 
 ---
 
@@ -70,9 +67,9 @@ dedicated root.
 openRead(segments): Promise<DevToolsChunkSource>;
 ```
 
-Defined in: [native/native-files-provider.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L76)
+Defined in: [native/native-files-provider.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L76)
 
-Opens a byte source for on-demand reading.
+打开按需读取的字节源。
 
 #### Parameters
 
@@ -82,7 +79,7 @@ Opens a byte source for on-demand reading.
 
 #### Returns
 
-`Promise`&lt;[`DevToolsChunkSource`](DevToolsChunkSource.md)&gt;
+`Promise`&lt;[`DevToolsChunkSource`](/api/rx-devtools/interfaces/DevToolsChunkSource.md)&gt;
 
 ---
 
@@ -92,9 +89,9 @@ Opens a byte source for on-demand reading.
 openWrite(segments): Promise<DevToolsChunkSink>;
 ```
 
-Defined in: [native/native-files-provider.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L84)
+Defined in: [native/native-files-provider.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L84)
 
-Opens a write.
+打开一次写入。
 
 #### Parameters
 
@@ -104,13 +101,12 @@ Opens a write.
 
 #### Returns
 
-`Promise`&lt;[`DevToolsChunkSink`](DevToolsChunkSink.md)&gt;
+`Promise`&lt;[`DevToolsChunkSink`](/api/rx-devtools/interfaces/DevToolsChunkSink.md)&gt;
 
 #### Remarks
 
-The contract matches [DevToolsChunkSink](DevToolsChunkSink.md): the target file must not be
-visible to other readers before `commit()`, and `discard()` must clean up all temporary
-artifacts. AC#47's "no half-written files on failure/cancel/timeout" rests on this clause.
+契约与 [DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md) 一致：`commit()` 之前目标文件不得对其他读者可见，
+`discard()` 必须清干净临时产物。AC#47 的「失败/取消/超时无半写文件」就落在这一条上。
 
 ---
 
@@ -120,9 +116,9 @@ artifacts. AC#47's "no half-written files on failure/cancel/timeout" rests on th
 remove(segments): Promise<void>;
 ```
 
-Defined in: [native/native-files-provider.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L74)
+Defined in: [native/native-files-provider.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L74)
 
-Recursively removes a file or directory.
+递归删除文件或目录。
 
 #### Parameters
 
@@ -142,9 +138,9 @@ Recursively removes a file or directory.
 stat(segments): Promise<DevToolsNativeEntry | undefined>;
 ```
 
-Defined in: [native/native-files-provider.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L70)
+Defined in: [native/native-files-provider.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L70)
 
-Fetches a single entry; `undefined` when it does not exist.
+取单个条目；不存在时为 `undefined`。
 
 #### Parameters
 
@@ -154,4 +150,4 @@ Fetches a single entry; `undefined` when it does not exist.
 
 #### Returns
 
-`Promise`&lt;[`DevToolsNativeEntry`](DevToolsNativeEntry.md) \| `undefined`&gt;
+`Promise`&lt;[`DevToolsNativeEntry`](/api/rx-devtools/interfaces/DevToolsNativeEntry.md) \| `undefined`&gt;

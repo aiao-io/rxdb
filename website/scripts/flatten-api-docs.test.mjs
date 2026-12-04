@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import {
+  fixMediaFileInternalLinks,
   plainTextMediaPackageLinks,
   rewriteMediaFileLinks,
   rewriteMediaPackageLinks,
@@ -132,4 +136,32 @@ test('已是绝对路径或外链的链接原样保留', () => {
   const content = '见 [绝对链接](/api/rx/classes/RxDB.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
 
   assert.equal(rewriteRelativeApiLinks(content, 'rx/functions/foo.md'), content);
+});
+
+test('_media 内复制文档的互链解析回真实站点页，解析不到则降级纯文本', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'flatten-media-'));
+  try {
+    const apiDir = join(root, 'api');
+    const docsDir = join(root, 'docs');
+    await mkdir(join(apiDir, '_media'), { recursive: true });
+    await mkdir(join(docsDir, 'migration'), { recursive: true });
+    await mkdir(join(docsDir, 'collaboration'), { recursive: true });
+    await writeFile(join(docsDir, 'migration', 'history-sync-plugins.md'), '原件');
+    await writeFile(join(docsDir, 'migration', 'querycache-plugin.md'), '目标页');
+    await writeFile(join(docsDir, 'collaboration', 'sync.md'), '目标页');
+    await writeFile(
+      join(apiDir, '_media', 'history-sync-plugins.md'),
+      '见 [QueryCache 读引擎拆包](/api/_media/querycache-plugin.md)、[同步策略](/api/collaboration/sync.md) 与 [不存在](/api/_media/ghost.md#x)。'
+    );
+
+    await fixMediaFileInternalLinks(apiDir, docsDir);
+
+    const fixed = await readFile(join(apiDir, '_media', 'history-sync-plugins.md'), 'utf8');
+    assert.equal(
+      fixed,
+      '见 [QueryCache 读引擎拆包](/migration/querycache-plugin.md)、[同步策略](/collaboration/sync.md) 与 不存在。'
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

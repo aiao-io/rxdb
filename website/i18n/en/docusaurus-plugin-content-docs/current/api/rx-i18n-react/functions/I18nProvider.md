@@ -4,18 +4,18 @@
 function I18nProvider(props): ReactElement;
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L31)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L31)
 
-Provides the runtime to child components; destruction is the caller's responsibility.
+为子组件提供运行时，销毁责任归调用方。
 
 ## Parameters
 
-| Parameter | Type                                                      | Description                           |
-| --------- | --------------------------------------------------------- | ------------------------------------- |
-| `props`   | [`I18nProviderProps`](../interfaces/I18nProviderProps.md) | The runtime and the child components. |
+| Parameter | Type                                                                      | Description      |
+| --------- | ------------------------------------------------------------------------- | ---------------- |
+| `props`   | [`I18nProviderProps`](/api/rx-i18n-react/interfaces/I18nProviderProps.md) | 运行时与子组件。 |
 
 ## Returns
 
 `ReactElement`
 
-The provider element.
+provider 元素。

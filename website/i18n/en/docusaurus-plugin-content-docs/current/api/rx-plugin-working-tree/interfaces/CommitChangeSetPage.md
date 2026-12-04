@@ -1,8 +1,8 @@
 # CommitChangeSetPage
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-changes.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L18)
+Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L18)
 
-One page returned by commitChanges: all change units of one commit, in write order.
+commitChanges 返回的一页：一个 commit 的全部变更单元，按写入顺序。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One page returned by commitChanges: all change units of one commit, in write ord
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-changes.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L20)
+Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L20)
 
-Which commit is being read; character-for-character identical to the input
+读的是哪个 commit；与入参逐字相同
 
 ---
 
@@ -24,6 +24,6 @@ Which commit is being read; character-for-character identical to the input
 readonly entries: readonly CommitChangeUnitContent[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-changes.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L22)
+Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L22)
 
-The commit's change units; ascending by `sequence`, already decoded through the codec
+该 commit 的变更单元；按 `sequence` 升序，已过 codec 解码

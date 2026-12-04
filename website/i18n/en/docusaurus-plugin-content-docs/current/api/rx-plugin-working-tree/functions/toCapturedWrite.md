@@ -4,20 +4,20 @@
 function toCapturedWrite(change, unitId, origin): CapturedWrite;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L138)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L138)
 
-Folds one change log entry into a write awaiting capture
+把一条变更日志折成一次待捕获的写
 
 ## Parameters
 
-| Parameter | Type                                                          | Description                                                          |
-| --------- | ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `change`  | [`ChangeCaptureSource`](../interfaces/ChangeCaptureSource.md) | The change log column set                                            |
-| `unitId`  | `string`                                                      | The unit id of this atomic boundary; shared by the whole transaction |
-| `origin`  | [`WriteEntryOrigin`](../type-aliases/WriteEntryOrigin.md)     | Where this write came from                                           |
+| Parameter | Type                                                                                   | Description                             |
+| --------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
+| `change`  | [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md) | 变更日志列集                            |
+| `unitId`  | `string`                                                                               | 本次原子边界的单元 id；整事务共用同一个 |
+| `origin`  | [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md)     | 该写的来源                              |
 
 ## Returns
 
-[`CapturedWrite`](../interfaces/CapturedWrite.md)
+[`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)
 
-[CapturedWrite](../interfaces/CapturedWrite.md)
+[CapturedWrite](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)

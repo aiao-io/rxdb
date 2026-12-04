@@ -4,21 +4,23 @@ sidebar_label: 'RxDBMutationsMap⟨T⟩'
 
 # RxDBMutationsMap`<T>`
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L147)
+Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L150)
 
-All changes to be persisted in one transaction, grouped by "create / delete / update"
+一次事务内要落库的全部变更，按「建 / 删 / 改」分好组
 
 ## Remarks
 
-Uses `Set` instead of arrays: the same entity instance can be collected by multiple paths in one flush (cascades, reverse relation maintenance). Deduplication relies on identity rather than caller discipline, otherwise the same row would be written twice.
+用 `Set` 而不是数组：同一个实体实例在一次刷写里可能被多条路径收集到（级联、关系反向维护），
+去重靠身份而不是靠调用方自律，否则同一行会被写两遍。
 
-The execution order of the three groups is decided by the adapter, not expressed by this structure — foreign key constraints require creates before their references and deletes after the referenced rows, and that is the responsibility of the adapter's `mutations()` implementation.
+三组的执行顺序由适配器决定而不是由本结构表达——外键约束要求建在引用之前、删在被引用之后，
+那是适配器 `mutations()` 实现的职责。
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                  |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -28,7 +30,7 @@ The execution order of the three groups is decided by the adapter, not expressed
 create: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L148)
+Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L151)
 
 ---
 
@@ -38,7 +40,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:148](https://github.com/aiao-io/rxd
 remove: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L149)
+Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L152)
 
 ---
 
@@ -48,4 +50,4 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:149](https://github.com/aiao-io/rxd
 update: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L150)
+Defined in: [rx/src/rx-adapter.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L153)

@@ -1,12 +1,12 @@
 # RxDBOptions
 
-Defined in: [packages/rx/src/rxdb.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L83)
+Defined in: [rx/src/rx.interface.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L84)
 
-Top-level RxDB configuration.
+RxDB 顶层配置
 
-The shape consumed by the `RxDB` constructor. **dbName + entities** are initialization prerequisites;
-the remaining fields fall back to sensible defaults when omitted: no `migrations` is equivalent to an empty array;
-`sync` is required because an RxDB that never syncs has almost no business value.
+`RxDB` 构造器消费的形状。**dbName + entities** 是初始化前置条件，
+其余字段缺省时走合理兜底：没有 `migrations` 等同于空数组；
+`sync` 必填是因为不同步的 RxDB 几乎无业务价值。
 
 ## Properties
 
@@ -16,12 +16,12 @@ the remaining fields fall back to sensible defaults when omitted: no `migrations
 context?: RxDBContext;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L167)
+Defined in: [rx/src/rx.interface.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L188)
 
-Environment context.
+环境上下文
 
-`userId` is used to fill the `createdBy` / `updatedBy` audit fields, and `clientId` is used to recognize changes originating from this client during sync.
-At runtime the whole object can be replaced via the `RxDB.context` setter (`clientId` is merged and preserved).
+`userId` 用来填 `createdBy` / `updatedBy` 审计字段，`clientId` 用来在同步时认出本端发出的变更。
+运行时可通过 `RxDB.context` setter 整体替换（`clientId` 会被合并保留）。
 
 ---
 
@@ -31,14 +31,14 @@ At runtime the whole object can be replaced via the `RxDB.context` setter (`clie
 dbName: string;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L91)
+Defined in: [rx/src/rx.interface.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L92)
 
-Database name.
+数据库名称
 
 #### Remarks
 
-The namespace of the same physical SQLite file. RxDB automatically appends an `@<RX_DB_NAME_SUFFIX>`
-suffix to avoid colliding with older databases as versions evolve — what the business side passes in is the user-readable "logical name".
+同一物理 SQLite 文件的命名空间。RxDB 会自动追加 `@<RX_DB_NAME_SUFFIX>`
+后缀以避免版本演进时与旧库冲突 —— 业务方传进来的就是用户可读的"逻辑名"。
 
 ---
 
@@ -48,13 +48,41 @@ suffix to avoid colliding with older databases as versions evolve — what the b
 entities: EntityType[];
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L100)
+Defined in: [rx/src/rx.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L101)
 
-All entities.
+所有实体
 
-**The same type may appear only once** in the list; the decorators deduplicate but do not guarantee order.
-Many-to-many junction tables (see `./entity/many-to-many-entity.ts`) do not need to appear here —
-`SchemaManager.init()` appends them automatically while resolving relations.
+列表里**同一类型只能出现一次**；装饰器会去重但不保证顺序。
+多对多中间表（见 `./entity/many-to-many-entity.ts`）不需要出现在这里，
+`SchemaManager.init()` 会在解析关系时自动追加。
+
+---
+
+### identity? \{#identity\}
+
+```ts
+identity?: RxDBIdentity;
+```
+
+Defined in: [rx/src/rx.interface.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L180)
+
+本地库所属的身份（US-035）
+
+#### Remarks
+
+声明之后，本库绑定这个身份：
+
+- **打开时核对**：库里记着它属于谁，对不上就拒绝连接并抛 `RxDBIdentityMismatchError`，一行数据都不动，
+  离线同样生效。新库在建库时记下身份；本功能之前建的库没有绑定，第一次带身份打开时就地绑定；
+- **与远端交换数据前核对**：同步与 QueryCache 每次碰远端之前都问远端适配器当前调用者是谁
+  （`RxDBAdapterRemoteBase.callerIdentity()`），对不上就停下，一个请求都不发。
+
+不声明时不启用这套机制，行为与没有这个功能时一致，包括打开一个已经绑定了某个身份的库。
+不提供自动改绑：身份不匹配只有一种处置，就是换到该身份自己的库，库名用
+`getRxDBIdentityDatabaseName()` 按身份算。
+
+构造时校验并取自有副本；两个字段都必须是非空字符串，未登录要显式写 `RX_ANONYMOUS_SUBJECT`。
+防的是误混，不是保密：本地库不加密时，能读浏览器存储的人仍然读得到每个身份的库。
 
 ---
 
@@ -64,12 +92,12 @@ Many-to-many junction tables (see `./entity/many-to-many-entity.ts`) do not need
 migrations?: MigrationType[];
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L134)
+Defined in: [rx/src/rx.interface.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L135)
 
-Upgrade scripts.
+升级脚本
 
-Executed in `name.localeCompare` order; ones that have already run are skipped;
-idempotency is controlled by the records in the `RxDBMigration` table.
+按 `name.localeCompare` 顺序执行，已存在的会被跳过；
+与 `RxDBMigration` 表的记录做幂等控制。
 
 ---
 
@@ -79,14 +107,14 @@ idempotency is controlled by the records in the `RxDBMigration` table.
 multiInstance?: boolean;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L109)
+Defined in: [rx/src/rx.interface.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L110)
 
-Whether to enable database event coordination between multiple JavaScript realms.
+是否启用多个 JavaScript realm 之间的数据库事件协调。
 
 #### Remarks
 
-Defaults to `true`; coordinates multiple browser tabs via `BroadcastChannel` and Web Locks.
-The WeChat Mini Program logic layer has only a single realm and lacks these Web APIs, so it must be explicitly set to `false`.
+默认 `true`，通过 `BroadcastChannel` 与 Web Locks 协调多个浏览器 tab。
+微信小程序逻辑层只有单 realm 且没有这些 Web API，必须显式设为 `false`。
 
 ---
 
@@ -96,24 +124,22 @@ The WeChat Mini Program logic layer has only a single realm and lacks these Web 
 readOnly?: boolean;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L126)
+Defined in: [rx/src/rx.interface.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L127)
 
-Read-only instance.
+只读实例
 
 #### Remarks
 
-When `true`, the public write entry points (`Repository.create/update/remove/reorder`, the `EntityManager` batch writes and
-`notifyExternalUpdate`, and the entity instances' `save()` / `remove()`) throw [RxDBReadOnlyError](../classes/RxDBReadOnlyError.md)
-before the write-permission check. Like the US-027 permissions, this is fail-fast only: the adapter and executor layers do not enforce it. Defaults to `false`.
+为 `true` 时，公开写入口（`Repository.create/update/remove/reorder`、`EntityManager` 的批量写与
+`notifyExternalUpdate`、实体实例的 `save()` / `remove()`）在写权限判定之前抛 [RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md)。
+与 US-027 的权限一样只是快速失败：适配器与执行器层不判定。默认 `false`。
 
-A read-only instance is treated as a view next to a writable instance: when one entity class is registered on both
-(core system entities are registered on every instance), static calls such as `RxDBBranch.find()` resolve to the writable
-one and no longer report a multi-instance error.
+只读实例被当作可写实例旁边的视图：一个实体类同时登记在两者上时（核心系统实体每个实例都登记），
+`RxDBBranch.find()` 这类静态调用落到可写的那个，不再报多实例。
 
-A bare construction without context goes through the same resolution: calling `new RxDBBranch()` and then `save()` inside
-code running in a read-only instance assigns the entity to the writable instance, and the write lands in **its** database —
-the read-only instance's write guard never sees it. To create an entity on the read-only instance, go through its
-`entityManager.instantiate()` / `createEntityRef()`.
+无上下文的裸构造走同一条解析：在只读实例的代码里 `new RxDBBranch()` 再 `save()`，实体归的是可写实例，
+写会落进**它的**库，只读实例的写防线看不见这一笔。要在只读实例上建实体，经它的
+`entityManager.instantiate()` / `createEntityRef()`。
 
 ---
 
@@ -123,11 +149,11 @@ the read-only instance's write guard never sees it. To create an entity on the r
 sync: SyncOptions;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L141)
+Defined in: [rx/src/rx.interface.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L142)
 
-Default sync configuration.
+默认的同步配置
 
-Each repository's [SyncType](../enumerations/SyncType.md) inherits from this, and undeclared fields fall through to the global defaults.
+各仓库的 [SyncType](/api/rx/enumerations/SyncType.md) 会从这里继承，未声明的字段落到全局兜底。
 
 ---
 
@@ -137,23 +163,20 @@ Each repository's [SyncType](../enumerations/SyncType.md) inherits from this, an
 syncOverrides?: readonly EntitySyncOverride[];
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L159)
+Defined in: [rx/src/rx.interface.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L160)
 
-This instance's sync configuration overrides for specific entities.
+本实例对指定实体的同步配置覆盖
 
 #### Remarks
 
-Precedence: **this override \> the entity decorator's `sync` \> the default `sync` above**. Each override provides a complete
-`SyncOptions`; once selected it replaces the whole object without field merging. An override belongs only to this instance
-and does not modify entity metadata, so the same entity class can follow different strategies on different instances
-(e.g. browser QueryCache, server-side purely local).
+生效优先级：**本条覆盖 \> 实体装饰器的 `sync` \> 上面的默认 `sync`**。每条覆盖提供完整的
+`SyncOptions`，选中后整体替换，不做字段合并。覆盖只属于本实例，不修改实体元数据，
+同一实体类可以在不同实例里走不同策略（如浏览器 QueryCache、服务端纯本地）。
 
-Validated and snapshotted at construction: the target must be a business entity in `entities` (system tables,
-auto-generated junction entities, and unregistered entities are all rejected), the same entity may not appear twice,
-and `sync` must satisfy the required fields of the selected `type` (both sides for Full / Filter / QueryCache,
-and the `remote.filter` function for Filter); violations throw [RxDBSyncOverrideError](../classes/RxDBSyncOverrideError.md).
-Mutating the passed object afterwards does not affect this instance.
+构造时校验并快照：目标必须是 `entities` 里的业务实体（系统表、自动生成的中间实体、
+未注册实体都拒绝），同一实体不能出现两次，`sync` 必须满足所选 `type` 的必填项（Full /
+Filter / QueryCache 两侧都要，Filter 要 `remote.filter` 函数）；违规抛
+[RxDBSyncOverrideError](/api/rx/classes/RxDBSyncOverrideError.md)。之后改动传入的对象不影响本实例。
 
-Overrides do not create adapters or install plugins: adapters are still registered only from the default `sync`,
-and the adapter name on either side of an override must match the corresponding side of the default `sync`;
-QueryCache and other strategies in an override still require the library-level adapters and corresponding plugins on both sides as usual.
+覆盖不创建适配器、不安装插件：适配器仍只从默认 `sync` 注册，覆盖里某侧的适配器名
+必须与默认 `sync` 同侧一致；覆盖里的 QueryCache 等策略照常要求库级两侧适配器与对应插件。

@@ -4,21 +4,25 @@ sidebar_label: 'InfiniteScrollResource⟨T⟩'
 
 # InfiniteScrollResource`<T>`
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L84)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L84)
 
-Infinite scroll resource.
+无限滚动资源。
 
 ## Remarks
 
-RAN-014: the state fields are all `ComputedRef`s, not writable `Ref`s — earlier, `isLoading` / `error` / `hasMore` exposed the internal `ref`s directly, so a caller's single line of `resource.isLoading.value = false` could make the state machine disagree with the actual subscription, and the next `loadMore` would overwrite it back without warning. The three frameworks' semantics were aligned accordingly: Angular uses `asReadonly()` (RAN-009), React returns values directly.
+RAN-014：状态字段一律是 ComputedRef 而非可写 `Ref` —— 早先 `isLoading` /
+`error` / `hasMore` 直接把内部 `ref` 暴露出去，调用方一句 `resource.isLoading.value = false`
+就能把状态机改成与实际订阅不符的样子，且下一次 `loadMore` 会毫无预警地覆盖回去。
+三端语义就此对齐：Angular 用 `asReadonly()`（RAN-009），React 直接返回值。
 
-Unlike the basic hooks' [RxDBResource](RxDBResource.md), here every field is itself a `ComputedRef`, so **destructuring is safe** (`const { value, loadMore } = useInfiniteScroll(...)`).
+与基础 hooks 的 [RxDBResource](/api/rx-vue/interfaces/RxDBResource.md) 不同，这里每个字段本身就是 `ComputedRef`，
+**解构是安全的**（`const { value, loadMore } = useInfiniteScroll(...)`）。
 
 ## Type Parameters
 
-| Type Parameter                    | Description           |
-| --------------------------------- | --------------------- |
-| <a id="type-parameter-t"></a> `T` | Entity instance type. |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
+| <a id="type-parameter-t"></a> `T` | 实体实例类型。 |
 
 ## Properties
 
@@ -28,9 +32,10 @@ Unlike the basic hooks' [RxDBResource](RxDBResource.md), here every field is its
 error: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L102)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L102)
 
-The most recent failure's error, passing through the underlying `Error` as-is (non-`Error` payloads are wrapped into real `Error`s). Cleared at the entry of every `loadMore` / `refresh`.
+最近一次失败的错误，原样透传底层 `Error`（非 `Error` 载荷会被包成真正的 `Error`）。
+每次 `loadMore` / `refresh` 入口清空。
 
 ---
 
@@ -40,9 +45,10 @@ The most recent failure's error, passing through the underlying `Error` as-is (n
 hasMore: ComputedRef<boolean>;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L107)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L107)
 
-Whether another page is possibly available. Decided by the **last page**: `true` when that page is full. Always `false` when the page capacity is non-positive (`limit <= 0` or `NaN`); a stream that completes without any next also converges to `false`.
+是否可能还有下一页。由**最后一页**决定：该页装满即为 `true`。
+页容量非正（`limit <= 0` 或 `NaN`）永远为 `false`；一次 next 都没有就 complete 也收敛为 `false`。
 
 ---
 
@@ -52,9 +58,10 @@ Whether another page is possibly available. Decided by the **last page**: `true`
 isEmpty: ComputedRef<boolean>;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L93)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L93)
 
-Whether it is "loading done and there really is no data": mounted, database ready, no error, empty list and not loading. Always `false` on error or while loading, so it is never true at the same time as `error`.
+是否「加载完成且确实没有数据」：已挂载、数据库就绪、无错误、列表为空且不在加载中。
+出错或加载中一律为 `false`，因此它不会与 `error` 同时为真。
 
 ---
 
@@ -64,9 +71,9 @@ Whether it is "loading done and there really is no data": mounted, database read
 isLoading: ComputedRef<boolean>;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L97)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L97)
 
-Whether a user-initiated load is in progress. Self-healing re-anchoring of live queries (see RVU-004) does not count.
+是否有一次用户发起的加载在进行中。活查询自愈式重锚（见 RVU-004）不计入。
 
 ---
 
@@ -76,9 +83,10 @@ Whether a user-initiated load is in progress. Self-healing re-anchoring of live 
 loadMore: () => void;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L112)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L112)
 
-Loads the next page using the current last entity as the cursor. A no-op while loading, when there is no next page, before mount, or when the database is not ready — safe to use for automatic bottom-hitting.
+以当前最后一个实体为游标加载下一页。
+正在加载、没有下一页、尚未挂载或数据库未就绪时是空操作，可安全用于自动触底。
 
 #### Returns
 
@@ -92,9 +100,9 @@ Loads the next page using the current last entity as the cursor. A no-op while l
 refresh: () => void;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L116)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L116)
 
-Discards all pages and subscriptions and restarts loading from the first page. A no-op before mount.
+丢弃所有页与订阅，从第一页重新开始加载。未挂载时是空操作。
 
 #### Returns
 
@@ -108,6 +116,6 @@ Discards all pages and subscriptions and restarts loading from the first page. A
 value: ComputedRef<T[]>;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L88)
+Defined in: [rx-vue/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/useInfiniteScroll.ts#L88)
 
-The entity list concatenated from all loaded pages; each entity is processed with `markRaw` and will not be recursively proxied by Vue.
+已加载各页拼接后的实体列表；每个实体经 `markRaw` 处理，不会被 Vue 递归代理。

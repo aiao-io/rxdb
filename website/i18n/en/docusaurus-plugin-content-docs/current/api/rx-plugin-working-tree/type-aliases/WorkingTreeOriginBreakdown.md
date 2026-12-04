@@ -4,13 +4,12 @@
 type WorkingTreeOriginBreakdown = Readonly<Record<WriteEntryOrigin, number>>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L38)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L38)
 
-The distribution of uncommitted entries by origin.
+未提交条目按来源的分布。
 
 ## Remarks
 
-The key set follows [WriteEntryOrigin](WriteEntryOrigin.md) rather than two hand-written fields: when the
-origin value domain grows in the future, missing the update here would make entries of the new origin
-silently vanish from the summary, while `entryCount` still counts them — leaving the user staring at a state
-of "three units, but the two origins add up to two".
+键集跟着 [WriteEntryOrigin](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md) 走而不是手写两个字段：来源取值域将来增补时，
+漏改这里会让新来源的条目在摘要里凭空消失，而 `entryCount` 照旧把它们算进去——
+用户看到一个「三个单元、两个来源加起来只有两个」的状态。

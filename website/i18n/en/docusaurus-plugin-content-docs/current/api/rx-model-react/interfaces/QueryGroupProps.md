@@ -1,8 +1,8 @@
 # QueryGroupProps
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L137)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L137)
 
-Props of [QueryGroup](../functions/QueryGroup.md).
+[QueryGroup](/api/rx-model-react/functions/QueryGroup.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [QueryGroup](../functions/QueryGroup.md).
 allowCollapse?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L151)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L151)
 
-Whether the group can be expanded/collapsed, defaults to `true`.
+是否允许展开/收起组，缺省 `true`。
 
 ---
 
@@ -24,9 +24,9 @@ Whether the group can be expanded/collapsed, defaults to `true`.
 depth?: number;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L145)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L145)
 
-Nesting depth, defaults to `0`.
+嵌套深度，缺省 `0`。
 
 ---
 
@@ -36,9 +36,9 @@ Nesting depth, defaults to `0`.
 dragDropHandler?: QueryDragDropHandler;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L149)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L149)
 
-Drag state manager; when absent, the drag handle is not rendered.
+拖拽状态管理器；缺省时不渲染拖拽手柄。
 
 ---
 
@@ -48,9 +48,9 @@ Drag state manager; when absent, the drag handle is not rendered.
 errors?: ValidationError[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L143)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L143)
 
-List of validation errors.
+校验错误列表。
 
 ---
 
@@ -60,9 +60,9 @@ List of validation errors.
 fields: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L141)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L141)
 
-Field list.
+字段列表。
 
 ---
 
@@ -72,9 +72,9 @@ Field list.
 group: UIRuleGroup;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L139)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L139)
 
-Rule group.
+规则组。
 
 ---
 
@@ -84,9 +84,9 @@ Rule group.
 maxDepth?: number;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L147)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L147)
 
-Maximum nesting level, defaults to `5`.
+最大嵌套层级，缺省 `5`。
 
 ---
 
@@ -96,9 +96,9 @@ Maximum nesting level, defaults to `5`.
 onAddGroup?: (parentId) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L155)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L155)
 
-Add a child group.
+添加子组。
 
 #### Parameters
 
@@ -118,17 +118,17 @@ Add a child group.
 onAddRule?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L153)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L153)
 
-Add a rule.
+添加规则。
 
 #### Parameters
 
-| Parameter        | Type                                                                             |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `event`          | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](UIRule.md), `"id"`&gt;; \} |
-| `event.parentId` | `string`                                                                         |
-| `event.rule`     | `Omit`&lt;[`UIRule`](UIRule.md), `"id"`&gt;                                      |
+| Parameter        | Type                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| `event`          | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;; \} |
+| `event.parentId` | `string`                                                                                                        |
+| `event.rule`     | `Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;                                      |
 
 #### Returns
 
@@ -142,9 +142,9 @@ Add a rule.
 onRemoveItem?: (id) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L157)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L157)
 
-Delete a rule or group.
+删除规则或组。
 
 #### Parameters
 
@@ -164,9 +164,9 @@ Delete a rule or group.
 onUpdateCombinator?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L161)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L161)
 
-Update the combinator.
+更新组合器。
 
 #### Parameters
 
@@ -188,17 +188,17 @@ Update the combinator.
 onUpdateRule?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L159)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L159)
 
-Update a rule.
+更新规则。
 
 #### Parameters
 
-| Parameter       | Type                                                                     |
-| --------------- | ------------------------------------------------------------------------ |
-| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](UIRule.md)&gt;; \} |
-| `event.id`      | `string`                                                                 |
-| `event.updates` | `Partial`&lt;[`UIRule`](UIRule.md)&gt;                                   |
+| Parameter       | Type                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md)&gt;; \} |
+| `event.id`      | `string`                                                                                                |
+| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns
 

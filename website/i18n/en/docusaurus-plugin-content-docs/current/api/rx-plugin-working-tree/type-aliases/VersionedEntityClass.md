@@ -4,12 +4,11 @@
 type VersionedEntityClass = 'tracked' | 'untracked';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L61)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L61)
 
-The classification of an entity within the versioned domain
+实体在版本化域中的归类
 
 ## Remarks
 
-Only two values, because "partially tracked" cannot be expressed: an entity's net changes can either be
-replayed or not. Field-level exemptions are handled by
-[VersionedDomain.isUntrackedField](../interfaces/VersionedDomain.md#isuntrackedfield), not at this layer.
+只有两个取值，因为「部分 tracked」表达不了：一个实体要么它的净变化能被重放，要么不能。
+字段粒度的豁免由 [VersionedDomain.isUntrackedField](/api/rx-plugin-working-tree/interfaces/VersionedDomain.md#isuntrackedfield) 负责，不在这一层。

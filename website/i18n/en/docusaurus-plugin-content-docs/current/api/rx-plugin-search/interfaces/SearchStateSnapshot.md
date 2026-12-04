@@ -1,8 +1,8 @@
 # SearchStateSnapshot
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L10)
+Defined in: [rx-plugin-search/src/core/search-state.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L10)
 
-Internal snapshot of the state machine (contains all observable derived fields).
+状态机内部快照（包含所有可观察派生字段）。
 
 ## Properties
 
@@ -14,7 +14,7 @@ error:
   | undefined;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L13)
+Defined in: [rx-plugin-search/src/core/search-state.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L13)
 
 ---
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-search/src/core/search-state.ts:13](https://gith
 hasMore: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L14)
+Defined in: [rx-plugin-search/src/core/search-state.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L14)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-plugin-search/src/core/search-state.ts:14](https://gith
 results: readonly Readonly<SearchResult>[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L12)
+Defined in: [rx-plugin-search/src/core/search-state.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L12)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [packages/rx-plugin-search/src/core/search-state.ts:12](https://gith
 state: SearchState;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L11)
+Defined in: [rx-plugin-search/src/core/search-state.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L11)

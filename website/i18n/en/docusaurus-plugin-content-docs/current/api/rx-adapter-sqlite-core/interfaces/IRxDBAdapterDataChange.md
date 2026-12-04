@@ -1,8 +1,8 @@
 # IRxDBAdapterDataChange
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L102)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L102)
 
-RxDB adapter data change interface.
+RxDB adapter 数据变更接口
 
 ## Properties
 
@@ -12,7 +12,7 @@ RxDB adapter data change interface.
 recordAt: Date;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L104)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L104)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:104](h
 rowIds: bigint[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L103)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L103)

@@ -1,14 +1,13 @@
 # SyncBranchesResult
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L19)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L19)
 
-The result of one round of [SyncManager.syncBranches](SyncManager.md#syncbranches).
+[SyncManager.syncBranches](/api/rx-plugin-sync/interfaces/SyncManager.md#syncbranches) 一轮的结果。
 
 ## Remarks
 
-`created + updated + skipped.length` does not necessarily equal `total`:
-branches that exist locally and were already marked `remote` long ago count
-neither as `updated` nor enter `skipped`.
+`created + updated + skipped.length` 不一定等于 `total`：本地已有、且早已标了 `remote` 的
+分支既不计 `updated`，也不进 `skipped`。
 
 ## Properties
 
@@ -18,9 +17,9 @@ neither as `updated` nor enter `skipped`.
 created: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L21)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L21)
 
-The number of remote branches newly created locally this round.
+本轮在本地新建的远端分支数。
 
 ---
 
@@ -30,31 +29,22 @@ The number of remote branches newly created locally this round.
 skipped: string[];
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L43)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L43)
 
-The remote branch ids **not created** this round — see the entry under the same id in [skipReasons](#skipreasons) for the specific reason.
+本轮**未创建**的远端分支 id —— 具体原因见同一个 id 在 [skipReasons](#skipreasons) 里的条目。
 
-A branch may be skipped because of its own problem (an unusable id, or the
-fork-point change not yet pulled locally so it cannot be translated into a
-local id), or simply because its parent was skipped this round — in the latter
-case this branch itself is fully qualified, but the parent does not land this
-round, and if it were still created as usual, its `parentId` would be a
-dangling foreign key pointing at a "parent that does not exist this round"
-(`rxdb_branch.parentId` is a foreign key whose check is deferred by
-`PRAGMA defer_foreign_keys` until COMMIT, which would then roll back the whole
-transaction, taking every branch that should have succeeded this round with
-it). The three causes share one `skipped` channel because handling is the same
-for the caller: this id has no local branch this round, and that is all.
+一条分支被跳过，可能是它自己的问题（id 不可用、或分叉点变更还没拉到本地翻译不出本地
+id），也可能单纯因为它的父本轮被跳过——后一种情形下这条分支自身完全合格，但父本轮
+不会落库，若仍然照常创建，它的 `parentId` 就是一条指向「本轮不存在的父」的悬空外键
+（`rxdb_branch.parentId` 是 `PRAGMA defer_foreign_keys` 延迟到 COMMIT 才检查的外键，
+届时会回滚整个事务，连同本轮所有本该成功的分支）。三种成因统一走同一条 `skipped`
+通道，因为对调用方而言处理方式是一样的：这个 id 本轮没有对应的本地分支，仅此而已。
 
-**Skipping leaves no persistent mark**: every round fully re-pulls remote
-branches and re-judges from scratch, and `skipped` and [skipReasons](#skipreasons)
-only report this round. `unresolved-from-change-id` heals itself once the
-fork-point change is pulled locally, and the `ancestor-skipped` hanging under
-it heals along; `invalid-id`, on the other hand, re-pulls and re-skips every
-round until the remote changes, occupying a slot forever — callers tell the two
-kinds apart via [skipReasons](#skipreasons). Whether to keep a persistent
-"known bad row" mark is registered in `requirements/roadmap.md` under
-"architecture items deferred by the epic-006 review".
+**跳过不留持久标记**：每轮都全量重拉远端分支、从头再判一遍，`skipped` 与
+[skipReasons](#skipreasons) 只报这一轮。`unresolved-from-change-id` 在分叉点变更拉到本地后自愈，
+挂在它下面的 `ancestor-skipped` 随之自愈；`invalid-id` 则远端不改就每轮重拉、重跳，
+一直占位——调用方要区分这两类，看 [skipReasons](#skipreasons)。要不要记一个持久的「已知坏行」
+标记，登记在 `requirements/roadmap.md`「epic-006 评审顺延的架构项」。
 
 ---
 
@@ -64,15 +54,13 @@ kinds apart via [skipReasons](#skipreasons). Whether to keep a persistent
 skipReasons: Record<string, SyncBranchSkipReason>;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L52)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L52)
 
-The specific skip reason for each id in `skipped`; the keys cover every item of `skipped`, one to one.
+`skipped` 里每一个 id 对应的具体跳过原因；key 覆盖 `skipped` 的每一项，一一对应。
 
-A separate field instead of stuffing the reason into the `skipped` array
-itself: the shape `skipped: string[]` is already consumed by external parties
-as an "id list", and changing it to an object array is a breaking change;
-`Record<id, reason>` is purely additive, and existing callers reading only
-`skipped` are unaffected.
+单开一个字段而不是把原因塞进 `skipped` 数组本身：`skipped: string[]` 这个形状已经被
+外部当「id 列表」消费，改成对象数组是破坏性变更；`Record<id, reason>` 是纯增量，
+只读 `skipped` 的既有调用方不受影响。
 
 ---
 
@@ -82,9 +70,9 @@ as an "id list", and changing it to an object array is a breaking change;
 total: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L25)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L25)
 
-The total number of branches the remote handed back this round, including the skipped ones.
+远端本轮交回的分支总数，含被跳过的。
 
 ---
 
@@ -94,6 +82,6 @@ The total number of branches the remote handed back this round, including the sk
 updated: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L23)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L23)
 
-The number of branches that exist locally and got their `remote: true` mark filled in this round.
+本地已有、本轮补上 `remote: true` 标记的分支数。

@@ -1,8 +1,8 @@
 # P2PLocalContent
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L17)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L17)
 
-A file held by the local side.
+本端持有的一个文件。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A file held by the local side.
 readonly manifest: P2PFileManifest;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L19)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L19)
 
-The local manifest; the chunk size may differ from the requester's, and fetching uses the requester's byte ranges.
+本端的清单；块大小可以与请求方不同，取数按请求方的字节区间。
 
 ---
 
@@ -24,9 +24,9 @@ The local manifest; the chunk size may differ from the requester's, and fetching
 readonly readRange: (offset, size) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L21)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L21)
 
-Reads a byte range of the local file.
+读本地文件的字节区间。
 
 #### Parameters
 

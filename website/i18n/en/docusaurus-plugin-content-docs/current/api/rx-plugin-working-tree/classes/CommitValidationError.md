@@ -1,19 +1,19 @@
 # CommitValidationError
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L80)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L80)
 
-Arguments failed validation; thrown **before any read or write**.
+入参没过校验；**在任何读写之前**抛出。
 
 ## Remarks
 
-The error carries only [CommitValidationError.reason](#reason) and [CommitValidationError.kind](#kind),
-**no argument values whatsoever**. A common caller-side logging pattern serializes the whole error object
-(`JSON.stringify(error, Object.getOwnPropertyNames(error))`); carrying message / patch would mean copying
-encrypted columns' plaintext into the log (FR-038).
+错误里只带 [CommitValidationError.reason](#reason) 与 [CommitValidationError.kind](#kind)，
+**不带任何入参值**。调用方常见的日志写法会把错误对象整个序列化
+（`JSON.stringify(error, Object.getOwnPropertyNames(error))`），带上 message / patch
+就等于把加密列的明文抄进日志（FR-038）。
 
 ## Extends
 
-- [`RxDBError`](../../rx/classes/RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -23,16 +23,16 @@ encrypted columns' plaintext into the log (FR-038).
 new CommitValidationError(reason, kind): CommitValidationError;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L89)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L89)
 
-Constructed only by `assertValidCommitInput` in this file, and **before** any read or write.
+只由本文件的 `assertValidCommitInput` 构造，且**早于**任何读写。
 
 #### Parameters
 
-| Parameter | Type                                                                  | Description                                               |
-| --------- | --------------------------------------------------------------------- | --------------------------------------------------------- |
-| `reason`  | [`CommitValidationReason`](../type-aliases/CommitValidationReason.md) | The discriminable rejection reason                        |
-| `kind`    | [`CommitKind`](../type-aliases/CommitKind.md)                         | The kind of the commit at fault; contains no user content |
+| Parameter | Type                                                                                           | Description                        |
+| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `reason`  | [`CommitValidationReason`](/api/rx-plugin-working-tree/type-aliases/CommitValidationReason.md) | 可判别的拒绝原因                   |
+| `kind`    | [`CommitKind`](/api/rx-plugin-working-tree/type-aliases/CommitKind.md)                         | 出问题的提交类型；不含任何用户内容 |
 
 #### Returns
 
@@ -40,13 +40,13 @@ Constructed only by `assertValidCommitInput` in this file, and **before** any re
 
 #### Remarks
 
-It receives the two enums "which constraint" and "which kind of commit", not the violating argument —
-this is where the class comment's "no argument values" lands in the signature: both parameters' value
-domains are finite literal sets, so serializing the entire error object cannot leak user content either.
+收的是「哪条约束」与「哪类提交」两个枚举，而不是违规的那个入参——这就是类注释那条
+「不带任何入参值」在签名上的落点：两个参数的取值域都是有限字面量集合，
+于是把整个错误对象序列化也带不出用户内容。
 
 #### Overrides
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`constructor`](../../rx/classes/RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -56,11 +56,11 @@ domains are finite literal sets, so serializing the entire error object cannot l
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`cause`](../../rx/classes/RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -70,9 +70,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly kind: CommitKind;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L93)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L93)
 
-The kind of the commit at fault; contains no user content
+出问题的提交类型；不含任何用户内容
 
 ---
 
@@ -82,11 +82,11 @@ The kind of the commit at fault; contains no user content
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`message`](../../rx/classes/RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -96,11 +96,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`name`](../../rx/classes/RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -110,9 +110,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: CommitValidationReason;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L91)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L91)
 
-The discriminable rejection reason
+可判别的拒绝原因
 
 ---
 
@@ -122,11 +122,11 @@ The discriminable rejection reason
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stack`](../../rx/classes/RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -136,7 +136,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -150,7 +150,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stackTraceLimit`](../../rx/classes/RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -160,7 +160,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -219,7 +219,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`captureStackTrace`](../../rx/classes/RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -229,7 +229,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -248,4 +248,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`prepareStackTrace`](../../rx/classes/RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

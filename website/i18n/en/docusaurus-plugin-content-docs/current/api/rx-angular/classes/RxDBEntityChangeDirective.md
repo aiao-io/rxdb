@@ -1,27 +1,31 @@
 # RxDBEntityChangeDirective
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L61)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx-change-detector.directive.ts#L61)
 
-RxDB entity change directive
-If you use `changeDetection: ChangeDetectionStrategy.OnPush`, changes while typing do not trigger Angular's rendering mechanism; this directive provides real-time rendering
+RxDB 实体变化指令
+如果你使用了 `changeDetection: ChangeDetectionStrategy.OnPush`
+那么正在输入的变化不会触发 angular 渲染机制，使用这个指令可以实现实时渲染
 
 ## Example
 
-Use this directive when edits to an entity need live previews in multiple places
+当修改实体时，需要在多个地方预览修改变化时，可以使用这个指令
 
 ```html
-<!-- Re-render immediately on every patch -->
+<!-- 每次 patch 都立即重渲染 -->
 <div [rxdbChangeDetector]="todo">{{ todo.title }}</div>
 
-<!-- Re-render only after input has been quiet for 200ms -->
+<!-- 输入停止 200ms 后才重渲染 -->
 <div [debounceTime]="200" [rxdbChangeDetector]="todo">{{ todo.title }}</div>
 ```
 
 ## Remarks
 
-`debounceTime` and `auditTime` are both in milliseconds, defaulting to `0`; when both are set they apply **in series**, in the order `debounceTime → auditTime` (RAN-015).
+`debounceTime` 与 `auditTime` 单位均为毫秒，默认 `0`；
+两者同时设置时**串联**生效，顺序为 `debounceTime → auditTime`（RAN-015）。
 
-Only **positive finite values** are attached to the pipeline: `0` (the default), negative values, `NaN` and `Infinity` all count as disabling the corresponding operator. When both windows are disabled, patches pass through synchronously and the OnPush view can complete its `markForCheck` within the current change detection cycle (RAN-011).
+只有**正有限值**才会挂入管道：`0`（默认）、负值、`NaN`、`Infinity` 一律视为
+禁用对应 operator。两个窗口都禁用时 patch 同步透传，OnPush 视图能在当前
+变更周期内完成 `markForCheck`（RAN-011）。
 
 ## Constructors
 
@@ -31,7 +35,7 @@ Only **positive finite values** are attached to the pipeline: `0` (the default),
 new RxDBEntityChangeDirective(): RxDBEntityChangeDirective;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L92)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx-change-detector.directive.ts#L92)
 
 #### Returns
 
@@ -45,15 +49,16 @@ Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:92](https://gith
 readonly auditTime: InputSignal<number>;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L90)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx-change-detector.directive.ts#L90)
 
-Sampling window, in **milliseconds**. Default `0` means no sampling.
+采样窗口，**单位毫秒**。默认 `0` 表示不采样。
 
 #### Remarks
 
-Same semantics as RxJS `auditTime`: only the last value within the window is let through, providing a stable refresh throttle for continuous input. When set together with [debounceTime](#debouncetime), the two apply **in series**, with the pipeline order `debounceTime → auditTime`.
+语义同 RxJS `auditTime`：窗口内只放行最后一个值，可为持续输入提供稳定的刷新节流。
+与 [debounceTime](#debouncetime) 同时设置时两者**串联**，管道顺序为 `debounceTime → auditTime`。
 
-Only positive finite values take effect; `0`, negative values, `NaN` and `Infinity` mean the operator is not attached (RAN-011).
+仅正有限值生效；`0`、负值、`NaN`、`Infinity` 表示不挂入该 operator（RAN-011）。
 
 ---
 
@@ -63,15 +68,16 @@ Only positive finite values take effect; `0`, negative values, `NaN` and `Infini
 readonly debounceTime: InputSignal<number>;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L79)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx-change-detector.directive.ts#L79)
 
-Debounce window, in **milliseconds**. Default `0` means no debounce (every patch triggers one change detection synchronously).
+防抖窗口，**单位毫秒**。默认 `0` 表示不防抖（每次 patch 都同步触发一次变更检测）。
 
 #### Remarks
 
-Same semantics as RxJS `debounceTime`: patches are let through only after input has been quiet for this long; no rendering during continuous input. When set together with [auditTime](#audittime), the two apply **in series** (debounce first, then audit), not as either/or.
+语义同 RxJS `debounceTime`：安静满该时长才放行，持续输入期间不触发渲染。
+与 [auditTime](#audittime) 同时设置时两者**串联**（先 debounce 再 audit），不是二选一。
 
-Only positive finite values take effect; `0`, negative values, `NaN` and `Infinity` mean the operator is not attached (RAN-011).
+仅正有限值生效；`0`、负值、`NaN`、`Infinity` 表示不挂入该 operator（RAN-011）。
 
 ---
 
@@ -81,6 +87,6 @@ Only positive finite values take effect; `0`, negative values, `NaN` and `Infini
 readonly rxdbChangeDetector: InputSignal<any>;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L68)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx-change-detector.directive.ts#L68)
 
-The entity instance to observe. No subscription is created while it is `undefined` (safe to bind entities that are not loaded yet).
+要监听的实体实例。为 `undefined` 时不建立订阅（可安全地绑定尚未加载的实体）。

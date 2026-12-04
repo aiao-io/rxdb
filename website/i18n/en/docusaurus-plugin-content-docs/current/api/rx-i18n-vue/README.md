@@ -1,43 +1,56 @@
-# rxdb-i18n-vue
+# rx-i18n-vue
 
-The Vue binding for `@aiao/rx-i18n`. The runtime is created by the application; in persistent mode call `await runtime.init()` first, then render the components that depend on the language.
+Use an application-owned `I18n` runtime in Vue. If `runtime` uses database persistence, await `runtime.init()` before rendering the component tree. This workspace includes a runnable Vue example.
 
-```ts
-import { provideI18n, useI18n } from '@aiao/rx-i18n-vue';
-
-// in the setup of an ancestor component
-provideI18n(runtime);
-
-// in the setup of a descendant component
-const { t, locale, setLocale } = useI18n();
-// template: {{ t('greeting') }} / {{ locale }}
+```sh
+pnpm nx serve rxdb-admin-template-vue
 ```
 
-`useI18n(runtime?)` returns `t`, `resolve`, `locale`, `availableLocales`, `setLocale`, `formatNumber`, `formatDate`, `formatRelativeTime`. An explicit argument takes precedence over the provider; it throws immediately when there is no provider and no runtime was passed.
+Provide the runtime in an ancestor component’s setup function.
 
-`locale` / `availableLocales` are `Signal`s in Angular, current state values in React, and read-only `Ref` / `ComputedRef` in Vue. Catalog updates also re-render components that use `t()`. All subscriptions are cleaned up when the binding is destroyed; destroying the runtime is the application's responsibility.
+```ts
+import { provideI18n } from '@aiao/rx-i18n-vue';
 
-`useI18nRuntime()` only returns the current provider's runtime, `undefined` when missing; `useI18nOptional()` additionally establishes a reactive binding and likewise returns `undefined` when missing. These two entry points are for components that opt into i18n optionally.
+provideI18n(runtime);
+```
 
-`resolve(key, namespace?)` inspects the message source and the language that matched, without recording missing diagnostics; when the catalog or language changes, the framework binding recomputes the UI that consumes it.
+Read it in a descendant component.
+
+```vue
+<script lang="ts" setup>
+import { useI18n } from '@aiao/rx-i18n-vue';
+
+const { t, locale, setLocale } = useI18n();
+</script>
+
+<template>
+  <button @click="setLocale('en')">{{ locale }}: {{ t('greeting') }}</button>
+</template>
+```
+
+`useI18n(runtime?)` subscribes to language and catalog changes. An explicit runtime takes precedence over the provider. Use `useI18nOptional()` in components where the provider is optional, or `useI18nRuntime()` to read just the runtime. Both return `undefined` when the provider is absent.
+
+The binding exposes `t`, `resolve`, `locale`, `availableLocales`, `setLocale`, `formatNumber`, `formatDate`, and `formatRelativeTime`. `resolve(key, namespace?)` reports the matching locale and message source without recording a missing-message diagnostic. Vue exposes locale state through readonly refs that templates unwrap. The binding releases subscriptions on teardown. The application owns `runtime.destroy()`.
+
+[简体中文](https://github.com/aiao-io/rxdb/blob/main/packages/rx-i18n-vue/README.zh-CN.md)
 
 ## Interfaces
 
-| Interface                                | Description                           |
-| ---------------------------------------- | ------------------------------------- |
-| [I18nBinding](interfaces/I18nBinding.md) | The Vue native reactive i18n binding. |
+| Interface                                                 | Description                |
+| --------------------------------------------------------- | -------------------------- |
+| [I18nBinding](/api/rx-i18n-vue/interfaces/I18nBinding.md) | Vue 原生响应式国际化绑定。 |
 
 ## Variables
 
-| Variable                  | Description                                     |
-| ------------------------- | ----------------------------------------------- |
-| [I18N](variables/I18N.md) | The i18n runtime in the current component tree. |
+| Variable                                   | Description                  |
+| ------------------------------------------ | ---------------------------- |
+| [I18N](/api/rx-i18n-vue/variables/I18N.md) | 当前组件树中的国际化运行时。 |
 
 ## Functions
 
-| Function                                        | Description                                                                                                |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [provideI18n](functions/provideI18n.md)         | Provides the runtime to descendant components; destruction is the caller's responsibility.                 |
-| [useI18n](functions/useI18n.md)                 | Subscribes to the current i18n runtime; the subscription is cleaned up when the effect scope is destroyed. |
-| [useI18nOptional](functions/useI18nOptional.md) | Subscribes to an optional provider; no subscription is created when missing.                               |
-| [useI18nRuntime](functions/useI18nRuntime.md)   | Optionally reads the current provider's runtime.                                                           |
+| Function                                                         | Description                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------- |
+| [provideI18n](/api/rx-i18n-vue/functions/provideI18n.md)         | 为后代组件提供运行时，销毁责任归调用方。             |
+| [useI18n](/api/rx-i18n-vue/functions/useI18n.md)                 | 订阅当前国际化运行时，随 effect scope 销毁清理订阅。 |
+| [useI18nOptional](/api/rx-i18n-vue/functions/useI18nOptional.md) | 订阅可选的 provider，缺少时不创建订阅。              |
+| [useI18nRuntime](/api/rx-i18n-vue/functions/useI18nRuntime.md)   | 可选读取当前 provider 的运行时。                     |

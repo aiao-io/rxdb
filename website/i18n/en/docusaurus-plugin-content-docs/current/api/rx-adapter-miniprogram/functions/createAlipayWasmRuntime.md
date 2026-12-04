@@ -4,20 +4,20 @@
 function createAlipayWasmRuntime(my, webAssembly): MiniProgramWasmRuntime;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts#L113)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts#L113)
 
-The wasm runtime of the Alipay logic layer: fetches bytes via readAlipayCodePackageWasm and hands them to the standard `WebAssembly.instantiate`.
+支付宝逻辑层的 wasm 运行时：按 readAlipayCodePackageWasm 取字节，交给标准 `WebAssembly.instantiate`。
 
-The Alipay docs only mention `MYWebAssembly` inside Workers; the logic layer's standard `WebAssembly` is what was actually measured
-(the matrix `undocumented` entry `logic-layer-webassembly`). Creating the runtime does not read files; both file-read and source-selection errors become rejections.
+支付宝文档只写了 Worker 里的 `MYWebAssembly`，逻辑层的标准 `WebAssembly` 是实测到的
+（可行性矩阵 `undocumented` 的 `logic-layer-webassembly`）。建运行时不读文件，读文件与选源的错误都变成 reject。
 
 ## Parameters
 
-| Parameter     | Type                                                                                                                               | Description                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `my`          | `Pick`&lt;[`MiniProgramAlipayApi`](../interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | The Alipay global `my`                   |
-| `webAssembly` | [`AlipayStandardWasmApi`](../interfaces/AlipayStandardWasmApi.md)                                                                  | The logic layer's standard `WebAssembly` |
+| Parameter     | Type                                                                                                                                                        | Description                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `my`          | `Pick`&lt;[`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | 支付宝全局 `my`            |
+| `webAssembly` | [`AlipayStandardWasmApi`](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md)                                                                  | 逻辑层的标准 `WebAssembly` |
 
 ## Returns
 
-[`MiniProgramWasmRuntime`](../interfaces/MiniProgramWasmRuntime.md)
+[`MiniProgramWasmRuntime`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmRuntime.md)

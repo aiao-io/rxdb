@@ -14,7 +14,7 @@ import {
 
 const credentials = { accountId: 'test-account', apiToken: 'test-token' };
 const apiBase = 'https://api.cloudflare.com/client/v4/accounts/test-account/pages/projects';
-const project = { name: 'rxdb', production_branch: 'main', subdomain: 'rx-test.pages.dev' };
+const project = { name: 'rxdb', production_branch: 'main', subdomain: 'rxdb-test.pages.dev' };
 
 function apiMock(t, replies) {
   const calls = [];
@@ -62,7 +62,7 @@ test('生产分支不是 main 时拒绝发布', async t => {
 
 test('已关联域名返回实际验证状态，不重复创建', async t => {
   const domain = { name: 'rxdb.aiao.io', status: 'pending' };
-  const calls = apiMock(t, [{ result: domain, endpoint: '/rx/domains/rxdb.aiao.io' }]);
+  const calls = apiMock(t, [{ result: domain, endpoint: '/rxdb/domains/rxdb.aiao.io' }]);
   assert.deepEqual(await bindDomain(credentials), domain);
   assert.equal(calls.length, 1);
 });
@@ -70,11 +70,11 @@ test('已关联域名返回实际验证状态，不重复创建', async t => {
 test('域名不存在时关联到 Pages 项目', async t => {
   const domain = { name: 'rxdb.aiao.io', status: 'pending' };
   const calls = apiMock(t, [
-    { status: 404, success: false, endpoint: '/rx/domains/rxdb.aiao.io' },
-    { result: domain, endpoint: '/rx/domains' }
+    { status: 404, success: false, endpoint: '/rxdb/domains/rxdb.aiao.io' },
+    { result: domain, endpoint: '/rxdb/domains' }
   ]);
   assert.deepEqual(await bindDomain(credentials), domain);
-  assert.ok(calls[1].url.endsWith('/pages/projects/rx/domains'));
+  assert.ok(calls[1].url.endsWith('/pages/projects/rxdb/domains'));
   assert.deepEqual(JSON.parse(calls[1].body), { name: 'rxdb.aiao.io' });
 });
 
@@ -229,8 +229,8 @@ function deployment(n, { branch = 'pr-224', environment = 'preview', status = 's
   };
 }
 
-const listEndpoint = page => `/rx/deployments?env=preview&per_page=25&page=${page}`;
-const deleteEndpoint = n => `/rx/deployments/${deployment(n).id}?force=true`;
+const listEndpoint = page => `/rxdb/deployments?env=preview&per_page=25&page=${page}`;
+const deleteEndpoint = n => `/rxdb/deployments/${deployment(n).id}?force=true`;
 
 test('发布后保留本次与上次成功预览，先收集所有分页再删除', async t => {
   const calls = apiMock(t, [

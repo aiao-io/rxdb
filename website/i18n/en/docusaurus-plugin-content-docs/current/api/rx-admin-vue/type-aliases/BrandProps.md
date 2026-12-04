@@ -4,6 +4,6 @@
 type BrandProps = Record<string, never>;
 ```
 
-Defined in: [types.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L37)
+Defined in: [types.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L37)
 
-Props of [Brand](../variables/AdminShellProvider.md): the Vue version has no props; the icon shown when there is no logo image goes through the `icon` slot.
+[Brand](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性：Vue 版没有属性，没有 Logo 图片时显示的图标走 `icon` 插槽。

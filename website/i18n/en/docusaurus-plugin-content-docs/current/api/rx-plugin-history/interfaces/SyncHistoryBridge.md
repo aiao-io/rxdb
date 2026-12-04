@@ -1,14 +1,14 @@
 # SyncHistoryBridge
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L33)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L33)
 
 **`Internal`**
 
-The history-side capabilities visible to the sync plugin.
+同步插件可见的历史侧能力。
 
 ## Remarks
 
-Provided by `VersionManager.syncBridge` and taken over by `SyncManager` at construction.
+由 `VersionManager.syncBridge` 提供，`SyncManager` 在构造时接过去。
 
 ## Properties
 
@@ -18,15 +18,15 @@ Provided by `VersionManager.syncBridge` and taken over by `SyncManager` at const
 readonly pushInFlight: PushInFlightRegistry;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L42)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L42)
 
-The registry of "which changes are currently flying to the remote".
+「哪些变更此刻正在飞往远端」的登记处。
 
 #### Remarks
 
-The only meeting point of push and undo, owned by [VersionManager](VersionManager.md) — the undo side reads it via
-`rxdb.versionManager.pushInFlight`, the push side claims ranges via this bridge.
-Both sides must read the same instance; see [PushInFlightRegistry](../classes/PushInFlightRegistry.md).
+push 与 undo 唯一的会合点，主人是 [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md) —— undo 侧经
+`rxdb.versionManager.pushInFlight` 读它，push 侧经本桥认领区间。
+两边读的必须是同一个实例，见 [PushInFlightRegistry](/api/rx-plugin-history/classes/PushInFlightRegistry.md)。
 
 ## Methods
 
@@ -36,21 +36,21 @@ Both sides must read the same instance; see [PushInFlightRegistry](../classes/Pu
 beginPullableSettlement(): number;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L72)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L72)
 
-Issues a settlement token before a pull begins.
+pull 开始前签发结算令牌。
 
 #### Returns
 
 `number`
 
-The token, handed back to [settlePull](#settlepull) / [settleAbortedPull](#settleabortedpull) /
+令牌，交回 [settlePull](#settlepull) / [settleAbortedPull](#settleabortedpull) /
 [reconcilePullableCount](#reconcilepullablecount)
 
 #### Remarks
 
-Must be taken **before** the pull is actually initiated: remote events arriving during the pull describe new changes after the snapshot,
-and the settlement must be able to tell them apart — otherwise the "fully synced" reset would swallow them along with everything else.
+必须在真正发起 pull **之前**取：拉取期间到达的远端事件描述的是快照之后的新变更，
+结算时要能看出来，否则「完整同步」的归零会把它们一起吞掉。
 
 ---
 
@@ -60,19 +60,19 @@ and the settlement must be able to tell them apart — otherwise the "fully sync
 captureUndoHistory(branchId): () => void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L60)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L60)
 
-Captures the source branch's current undo session; the callback invalidates only that generation's session, even after re-mounting.
+捕获来源分支当前撤销会话；回调在换挂后仍只使该代会话失效。
 
 #### Parameters
 
-| Parameter  | Type     | Description                           |
-| ---------- | -------- | ------------------------------------- |
-| `branchId` | `string` | The source branch being read for sync |
+| Parameter  | Type     | Description        |
+| ---------- | -------- | ------------------ |
+| `branchId` | `string` | 同步读取的来源分支 |
 
 #### Returns
 
-The invalidation callback of the source branch
+来源分支的失效回调
 
 () => `void`
 
@@ -84,9 +84,9 @@ The invalidation callback of the source branch
 clearUndoHistory(): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L52)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L52)
 
-Clears the current branch's undo/redo after merging with the remote — the pre-merge content can no longer be undone
+与远端合并之后清空当前分支的 undo/redo —— 合并前的内容已经 undo 不回去了
 
 #### Returns
 
@@ -100,15 +100,15 @@ Clears the current branch's undo/redo after merging with the remote — the pre-
 incrementPullableCount(count): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L107)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L109)
 
-Accumulates the pullable count when remote events arrive.
+远端事件到达时累加待拉计数。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                                |
-| --------- | -------- | -------------------------------------------------------------------------- |
-| `count`   | `number` | The number of items in this event belonging to the currently active branch |
+| Parameter | Type     | Description                      |
+| --------- | -------- | -------------------------------- |
+| `count`   | `number` | 本次事件里属于当前激活分支的条数 |
 
 #### Returns
 
@@ -119,23 +119,26 @@ Accumulates the pullable count when remote events arrive.
 ### reconcilePullableCount() \{#reconcilepullablecount\}
 
 ```ts
-reconcilePullableCount(token, count): void;
+reconcilePullableCount(token, count): boolean;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L100)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L102)
 
-Calibrates the pullable count against the remote watermarks.
+用远端水位线校准待拉计数。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                                  |
-| --------- | -------- | ---------------------------------------------------------------------------- |
-| `token`   | `number` | The token issued by [beginPullableSettlement](#beginpullablesettlement)      |
-| `count`   | `number` | The total pullable count computed from each repository's persisted watermark |
+| Parameter | Type     | Description                                                    |
+| --------- | -------- | -------------------------------------------------------------- |
+| `token`   | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `count`   | `number` | 按各仓库持久化水位线算出的待拉总数                             |
 
 #### Returns
 
-`void`
+`boolean`
+
+用上了为 `true`；令牌签发之后有 pull 结算过（或会话重置）时为 `false`：
+这次数的是拉取之前的游标，计数不动，调用方该重算（US-233）
 
 ---
 
@@ -145,16 +148,16 @@ Calibrates the pullable count against the remote watermarks.
 settleAbortedPull(token, pulled): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L92)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L92)
 
-Settles the pullable count by the part of a throwing pull that already landed.
+按一次抛错 pull 已落库的部分结算待拉计数。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                                   |
-| --------- | -------- | ----------------------------------------------------------------------------- |
-| `token`   | `number` | The token issued by [beginPullableSettlement](#beginpullablesettlement)       |
-| `pulled`  | `number` | The number of items that actually landed before the error, 0 when none landed |
+| Parameter | Type     | Description                                                    |
+| --------- | -------- | -------------------------------------------------------------- |
+| `token`   | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `pulled`  | `number` | 抛错前已经真实落库的条数，一条都没落时传 0                     |
 
 #### Returns
 
@@ -162,7 +165,7 @@ Settles the pullable count by the part of a throwing pull that already landed.
 
 #### Remarks
 
-The token must be returned, otherwise the generation stays at its old value forever and every later settlement is judged as "concurrent".
+令牌必须收回，否则代次永远停在旧值，后续结算全被判成「并发」。
 
 ---
 
@@ -176,17 +179,17 @@ settlePull(
 ): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L81)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L81)
 
-Settles the pullable count by the actual coverage of a successful pull.
+按一次成功 pull 的实际覆盖范围结算待拉计数。
 
 #### Parameters
 
-| Parameter | Type                                                               | Description                                                             |
-| --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `token`   | `number`                                                           | The token issued by [beginPullableSettlement](#beginpullablesettlement) |
-| `options` | [`PullOptions`](../../rx/interfaces/PullOptions.md) \| `undefined` | The options the pull was initiated with                                 |
-| `result`  | [`PullResult`](../../rx/interfaces/PullResult.md)                  | The pull's result                                                       |
+| Parameter | Type                                                              | Description                                                    |
+| --------- | ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| `token`   | `number`                                                          | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `options` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) \| `undefined` | 发起 pull 时的选项                                             |
+| `result`  | [`PullResult`](/api/rx/interfaces/PullResult.md)                  | pull 的结果                                                    |
 
 #### Returns
 
@@ -200,9 +203,9 @@ Settles the pullable count by the actual coverage of a successful pull.
 syncing<T>(fn): Promise<T>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/sync-history-bridge.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/sync-history-bridge.ts#L49)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L49)
 
-Executes in a reentrant sync context: local writes produced inside it do not enter the undo/redo stacks.
+在可重入同步上下文中执行：期间产生的本地写入不进 undo/redo 栈。
 
 #### Type Parameters
 
@@ -212,9 +215,9 @@ Executes in a reentrant sync context: local writes produced inside it do not ent
 
 #### Parameters
 
-| Parameter | Type                       | Description     |
-| --------- | -------------------------- | --------------- |
-| `fn`      | () => `Promise`&lt;`T`&gt; | The sync action |
+| Parameter | Type                       | Description |
+| --------- | -------------------------- | ----------- |
+| `fn`      | () => `Promise`&lt;`T`&gt; | 同步动作    |
 
 #### Returns
 

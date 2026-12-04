@@ -1,8 +1,8 @@
 # WatermarkOptions
 
-Defined in: [widgets/watermark.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/watermark.ts#L2)
+Defined in: [widgets/watermark.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L2)
 
-The parameters of a watermark tile unit.
+水印平铺单元的参数。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The parameters of a watermark tile unit.
 readonly alpha: number;
 ```
 
-Defined in: [widgets/watermark.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/watermark.ts#L6)
+Defined in: [widgets/watermark.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L6)
 
-The opacity.
+透明度。
 
 ---
 
@@ -24,9 +24,9 @@ The opacity.
 readonly height: number;
 ```
 
-Defined in: [widgets/watermark.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/watermark.ts#L10)
+Defined in: [widgets/watermark.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L10)
 
-The unit height (px).
+单元高度（px）。
 
 ---
 
@@ -36,9 +36,9 @@ The unit height (px).
 readonly rotate: number;
 ```
 
-Defined in: [widgets/watermark.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/watermark.ts#L4)
+Defined in: [widgets/watermark.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L4)
 
-The rotation angle (degrees).
+旋转角度（度）。
 
 ---
 
@@ -48,6 +48,6 @@ The rotation angle (degrees).
 readonly width: number;
 ```
 
-Defined in: [widgets/watermark.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/watermark.ts#L8)
+Defined in: [widgets/watermark.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L8)
 
-The unit width (px).
+单元宽度（px）。

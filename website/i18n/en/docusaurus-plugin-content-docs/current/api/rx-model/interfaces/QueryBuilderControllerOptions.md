@@ -4,13 +4,13 @@ sidebar_label: 'QueryBuilderControllerOptions⟨T⟩'
 
 # QueryBuilderControllerOptions`<T>`
 
-Defined in: [packages/rx-model/src/query-builder/services/headless.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L35)
+Defined in: [rx-model/src/query-builder/services/headless.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L35)
 
-Options for creating the query state machine.
+创建查询状态机的选项。
 
 ## Extends
 
-- [`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md)&lt;`T`&gt;
+- [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt;
 
 ## Type Parameters
 
@@ -26,13 +26,13 @@ Options for creating the query state machine.
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L49)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L49)
 
-The configuration options
+配置选项
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`config`](QueryBuilderServiceOptions.md#config)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`config`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#config)
 
 ---
 
@@ -42,13 +42,13 @@ The configuration options
 fields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L44)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L44)
 
-The field metadata
+字段元数据
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`fields`](QueryBuilderServiceOptions.md#fields)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`fields`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#fields)
 
 ---
 
@@ -58,13 +58,13 @@ The field metadata
 i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L30)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L30)
 
-The copy runtime.
+文案运行时。
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`i18n`](QueryBuilderServiceOptions.md#i18n)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`i18n`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#i18n)
 
 ---
 
@@ -74,13 +74,13 @@ The copy runtime.
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L39)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L39)
 
-The initial RxDB Query
+初始 RxDB Query
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`initialQuery`](QueryBuilderServiceOptions.md#initialquery)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`initialQuery`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#initialquery)
 
 ---
 
@@ -90,13 +90,13 @@ The initial RxDB Query
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L34)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L34)
 
-The initial query state
+初始查询状态
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`initialState`](QueryBuilderServiceOptions.md#initialstate)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`initialState`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#initialstate)
 
 ---
 
@@ -106,13 +106,13 @@ The initial query state
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L54)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L54)
 
-A custom operator registry
+自定义操作符注册表
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`operatorRegistry`](QueryBuilderServiceOptions.md#operatorregistry)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`operatorRegistry`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#operatorregistry)
 
 ---
 
@@ -122,13 +122,13 @@ A custom operator registry
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L64)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L64)
 
-A custom converter
+自定义转换器
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`queryConverter`](QueryBuilderServiceOptions.md#queryconverter)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`queryConverter`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#queryconverter)
 
 ---
 
@@ -138,7 +138,7 @@ A custom converter
 readonly readonly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/headless.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L36)
+Defined in: [rx-model/src/query-builder/services/headless.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L36)
 
 ---
 
@@ -148,10 +148,10 @@ Defined in: [packages/rx-model/src/query-builder/services/headless.ts:36](https:
 validationService?: ValidationService;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L59)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L59)
 
-A custom validation service
+自定义校验服务
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`validationService`](QueryBuilderServiceOptions.md#validationservice)
+[`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`validationService`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#validationservice)

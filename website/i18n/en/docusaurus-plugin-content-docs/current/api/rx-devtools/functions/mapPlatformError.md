@@ -4,23 +4,23 @@
 function mapPlatformError(origin, error): DevToolsErrorPayload;
 ```
 
-Defined in: [v2/error-mapping.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/error-mapping.ts#L159)
+Defined in: [v2/error-mapping.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L159)
 
-Maps a platform exception to a provider error payload.
+把一个平台异常映射成 provider 错误载荷。
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                              |
-| --------- | --------------------------------------------------------------- | -------------------------------------------------------- |
-| `origin`  | [`DevToolsErrorOrigin`](../type-aliases/DevToolsErrorOrigin.md) | The platform the caller is on; no sniffing is performed. |
-| `error`   | `unknown`                                                       | An arbitrary value thrown or returned by the platform.   |
+| Parameter | Type                                                                          | Description                  |
+| --------- | ----------------------------------------------------------------------------- | ---------------------------- |
+| `origin`  | [`DevToolsErrorOrigin`](/api/rx-devtools/type-aliases/DevToolsErrorOrigin.md) | 调用方所处的平台，不做嗅探。 |
+| `error`   | `unknown`                                                                     | 平台抛出或回传的任意值。     |
 
 ## Returns
 
-[`DevToolsErrorPayload`](../interfaces/DevToolsErrorPayload.md)
+[`DevToolsErrorPayload`](/api/rx-devtools/interfaces/DevToolsErrorPayload.md)
 
-One of the codes in the exhaustive union, plus the retryability determined by [DEVTOOLS\_PROVIDER\_ERROR\_RETRYABLE](../variables/DEVTOOLS_PROVIDER_ERROR_RETRYABLE.md).
+穷尽联合里的一个码，外加由 [DEVTOOLS\_PROVIDER\_ERROR\_RETRYABLE](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_ERROR_RETRYABLE.md) 决定的可重试性。
 
 ## Remarks
 
-The result **does not include** `message`; the platform's message, stack and original error code never leave the boundary.
+结果**不含** `message`；平台的消息、栈与原始错误码一律不出门。

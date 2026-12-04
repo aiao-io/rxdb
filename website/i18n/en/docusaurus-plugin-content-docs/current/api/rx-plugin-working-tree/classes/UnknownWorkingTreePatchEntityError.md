@@ -1,13 +1,13 @@
 # UnknownWorkingTreePatchEntityError
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L75)
 
-Error thrown by the encoding side when the target entity is not registered in this process.
+目标实体未在本进程注册时，编码端抛出的错误。
 
 ## Remarks
 
-A class of its own rather than a bare `Error`, so the catching path can treat it separately from
-"patch shape is wrong" (TypeError): the former is a registry problem, the latter a data problem.
+单独一个类而不是裸 `Error`，是为了让捕获路径能把它与"patch 形状不对"
+（TypeError）分开处理：前者是注册表问题，后者是数据问题。
 
 ## Extends
 
@@ -21,16 +21,16 @@ A class of its own rather than a bare `Error`, so the catching path can treat it
 new UnknownWorkingTreePatchEntityError(target): UnknownWorkingTreePatchEntityError;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L96)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L96)
 
-Constructed at each side's metadata lookup failure: [encodeWorkingTreePatch](../functions/encodeWorkingTreePatch.md)
-in this file, and `assertCommitUnitsEncryptedAtRest` in `commit-codec.ts`.
+由编解码两侧各自的元数据查表失败处构造：本文件的 [encodeWorkingTreePatch](/api/rx-plugin-working-tree/functions/encodeWorkingTreePatch.md)，
+以及 `commit-codec.ts` 的 `assertCommitUnitsEncryptedAtRest`。
 
 #### Parameters
 
-| Parameter | Type                                                                | Description                                   |
-| --------- | ------------------------------------------------------------------- | --------------------------------------------- |
-| `target`  | [`WorkingTreePatchTarget`](../interfaces/WorkingTreePatchTarget.md) | The `namespace` / `entity` columns on the row |
+| Parameter | Type                                                                                         | Description                        |
+| --------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `target`  | [`WorkingTreePatchTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchTarget.md) | 行上的 `namespace` / `entity` 两列 |
 
 #### Returns
 
@@ -38,9 +38,8 @@ in this file, and `assertCommitUnitsEncryptedAtRest` in `commit-codec.ts`.
 
 #### Remarks
 
-`target` only goes into the message and is not kept as an own property: these two columns are **table
-structure**, not user content; keeping them would just copy what is already in the message, and every extra
-own property is one more path for data to leak out through diagnostic serialization.
+`target` 只进文案、不留成自有属性：这两列是**表结构**而不是用户内容，留下来也只是
+把已经在 message 里的东西再抄一份，而每多一个自有属性就多一条随诊断序列化外流的路。
 
 #### Overrides
 
@@ -54,7 +53,7 @@ own property is one more path for data to leak out through diagnostic serializat
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -68,7 +67,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -82,15 +81,15 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnknownWorkingTreePatchEntityError" = 'UnknownWorkingTreePatchEntityError';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L84)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L84)
 
-The discriminator, always `'UnknownWorkingTreePatchEntityError'`
+判别位，恒为 `'UnknownWorkingTreePatchEntityError'`
 
 #### Remarks
 
-Written as an `override readonly` field rather than assigned in the constructor: the cross-realm side (logs,
-reporting) cannot receive this process's class and can only discriminate by name; `readonly` turns "could the
-name be changed by a later assignment" into a compile-time question instead of a debugging-time one.
+写成 `override readonly` 字段而不是在构造器里赋值：跨 realm 的一端（日志、上报）
+接不到本进程的类，只能按名判别；`readonly` 让「名字会不会被后来的赋值改掉」
+变成编译期问题而不是排查期问题。
 
 #### Overrides
 
@@ -104,7 +103,7 @@ name be changed by a later assignment" into a compile-time question instead of a
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -118,7 +117,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -142,7 +141,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -211,7 +210,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

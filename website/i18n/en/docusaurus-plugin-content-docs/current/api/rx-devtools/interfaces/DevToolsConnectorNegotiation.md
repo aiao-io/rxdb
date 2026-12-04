@@ -1,8 +1,8 @@
 # DevToolsConnectorNegotiation
 
-Defined in: [v2/negotiation-connector.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L64)
+Defined in: [v2/negotiation-connector.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L64)
 
-The connector negotiation machine.
+connector 协商机。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The connector negotiation machine.
 readonly negotiatedVersion: number | null;
 ```
 
-Defined in: [v2/negotiation-connector.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L70)
+Defined in: [v2/negotiation-connector.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L70)
 
-The highest common version negotiated with the peer; `null` when there is no intersection.
+与对端协商出的最高共同版本；无交集时为 `null`。
 
 ---
 
@@ -24,9 +24,9 @@ The highest common version negotiated with the peer; `null` when there is no int
 readonly rejectedFrames: number;
 ```
 
-Defined in: [v2/negotiation-connector.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L72)
+Defined in: [v2/negotiation-connector.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L72)
 
-The number of frames rejected by the state machine.
+被状态机拒绝的帧数。
 
 ---
 
@@ -36,9 +36,9 @@ The number of frames rejected by the state machine.
 readonly sessionId: string;
 ```
 
-Defined in: [v2/negotiation-connector.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L68)
+Defined in: [v2/negotiation-connector.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L68)
 
-The session identity of this transport connection, minted at construction.
+本次 transport connection 的 session 身份，构造时即铸造。
 
 ---
 
@@ -48,9 +48,9 @@ The session identity of this transport connection, minted at construction.
 readonly state: DevToolsConnectorNegotiationState;
 ```
 
-Defined in: [v2/negotiation-connector.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L66)
+Defined in: [v2/negotiation-connector.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L66)
 
-The current state.
+当前状态。
 
 ## Methods
 
@@ -60,9 +60,9 @@ The current state.
 dispose(): void;
 ```
 
-Defined in: [v2/negotiation-connector.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L86)
+Defined in: [v2/negotiation-connector.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L86)
 
-Stops responding.
+停止响应。
 
 #### Returns
 
@@ -76,15 +76,15 @@ Stops responding.
 receive(frame): void;
 ```
 
-Defined in: [v2/negotiation-connector.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L84)
+Defined in: [v2/negotiation-connector.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L84)
 
-Processes one frame of inbound messages.
+处理一帧入站消息。
 
 #### Parameters
 
-| Parameter | Type      | Description                          |
-| --------- | --------- | ------------------------------------ |
-| `frame`   | `unknown` | A parsed, unvalidated inbound value. |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `frame`   | `unknown` | 已解析、未校验的入站值。 |
 
 #### Returns
 
@@ -98,9 +98,9 @@ Processes one frame of inbound messages.
 start(): void;
 ```
 
-Defined in: [v2/negotiation-connector.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L78)
+Defined in: [v2/negotiation-connector.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L78)
 
-Sends the eager legacy HANDSHAKE.
+发出 eager legacy HANDSHAKE。
 
 #### Returns
 
@@ -108,4 +108,4 @@ Sends the eager legacy HANDSHAKE.
 
 #### Throws
 
-TypeError when started repeatedly or after dispose.
+TypeError 当重复启动或已 dispose 时。

@@ -4,16 +4,16 @@
 function assertRxDBBackupCompatible(manifest, expected): void;
 ```
 
-Defined in: [packages/rx/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-manifest.ts#L138)
+Defined in: [rx/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-manifest.ts#L138)
 
-Judges whether an archive can be restored to the target configuration.
+判定归档能否恢复到目标配置。
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                         |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `manifest` | [`RxDBBackupManifest`](../interfaces/RxDBBackupManifest.md)           | The result of [parseRxDBBackupManifest](parseRxDBBackupManifest.md) |
-| `expected` | [`RxDBBackupCompatibility`](../interfaces/RxDBBackupCompatibility.md) | The target side's expectations                                      |
+| Parameter  | Type                                                                       | Description                                                                    |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)           | [parseRxDBBackupManifest](/api/rx/functions/parseRxDBBackupManifest.md) 的结果 |
+| `expected` | [`RxDBBackupCompatibility`](/api/rx/interfaces/RxDBBackupCompatibility.md) | 目标侧期望                                                                     |
 
 ## Returns
 
@@ -21,7 +21,10 @@ Judges whether an archive can be restored to the target configuration.
 
 ## Remarks
 
-Equality checks: adapter name, engine, engine data compatibility key, system table structure version, change codec version, entity structure fingerprint; when the archive carries a constraint fingerprint, it must be equal too (archives from 0.0.28 and earlier lack this entry and only compare the other items). Extensions only require that everything the archive uses is provided by the target. The RxDB version, the full engine version, the source storage backend, and the creation time are recorded but not compared. An encrypted archive requires the target's auth domain to be exactly the same (`auth_domain_mismatch`); one side encrypted and the other not reports `incompatible_archive`.
+相等性检查：adapter 名、引擎、引擎数据兼容键、系统表结构版本、变更编码版本、实体结构指纹；
+归档带约束指纹时它也要相等（0.0.28 及更早的归档没有这一项，只比其余各项）。
+扩展只要求归档用到的全部由目标提供。RxDB 版本、引擎完整版本、源存储后端、创建时间只记录不比较。
+加密归档要求目标认证域完全相同（`auth_domain_mismatch`），一边加密一边不加密报 `incompatible_archive`。
 
 ## Throws
 

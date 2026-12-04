@@ -4,15 +4,15 @@ sidebar_label: 'RepositoryQueryExtensions⟨T⟩'
 
 # RepositoryQueryExtensions`<T>`
 
-Defined in: [packages/rx/src/repository/QueryManager.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.interface.ts#L75)
+Defined in: [rx/src/repository/QueryManager.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L75)
 
-Query tasks appended by Repository plugins through module extension.
+由 Repository 插件通过模块扩展追加的查询任务。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -22,7 +22,7 @@ Query tasks appended by Repository plugins through module extension.
 readonly __extensionBrand: object;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.interface.ts#L76)
+Defined in: [rx/src/repository/QueryManager.interface.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L76)
 
 #### entityType
 

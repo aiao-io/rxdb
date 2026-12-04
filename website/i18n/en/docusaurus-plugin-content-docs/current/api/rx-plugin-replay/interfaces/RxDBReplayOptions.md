@@ -1,8 +1,8 @@
 # RxDBReplayOptions
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L32)
+Defined in: [rx-plugin-replay/src/options.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L32)
 
-Options of `rxdb.use(rxDBPluginReplay, options)`.
+`rxdb.use(rxDBPluginReplay, options)` 的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options of `rxdb.use(rxDBPluginReplay, options)`.
 readonly createRecordingDb: ReplayRecordingDbFactory;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L34)
+Defined in: [rx-plugin-replay/src/options.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L34)
 
-Recording database factory, required. See [ReplayRecordingDbFactory](../type-aliases/ReplayRecordingDbFactory.md).
+录制库工厂，必填。见 [ReplayRecordingDbFactory](/api/rx-plugin-replay/type-aliases/ReplayRecordingDbFactory.md)。
 
 ---
 
@@ -24,9 +24,9 @@ Recording database factory, required. See [ReplayRecordingDbFactory](../type-ali
 readonly flush?: object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L43)
+Defined in: [rx-plugin-replay/src/options.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L43)
 
-Event storage cadence: a flush happens whenever the first condition is met.
+事件落库节奏：先到哪个条件就冲刷一次。
 
 #### intervalMs?
 
@@ -34,7 +34,7 @@ Event storage cadence: a flush happens whenever the first condition is met.
 readonly intervalMs?: number;
 ```
 
-Maximum buffering time. @defaultValue 1000
+最长缓冲时间。@defaultValue 1000
 
 #### maxEvents?
 
@@ -42,7 +42,7 @@ Maximum buffering time. @defaultValue 1000
 readonly maxEvents?: number;
 ```
 
-Maximum buffered event count. @defaultValue 200
+最多缓冲条数。@defaultValue 200
 
 ---
 
@@ -52,9 +52,9 @@ Maximum buffered event count. @defaultValue 200
 readonly limits?: object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L36)
+Defined in: [rx-plugin-replay/src/options.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L36)
 
-Size limits, measured in UTF-8 bytes after `JSON.stringify`. Old data is never deleted automatically when a limit is exceeded.
+体积上限，按 `JSON.stringify` 后的 UTF-8 字节计。超限绝不自动删除旧数据。
 
 #### sessionBytes?
 
@@ -62,7 +62,7 @@ Size limits, measured in UTF-8 bytes after `JSON.stringify`. Old data is never d
 readonly sessionBytes?: number;
 ```
 
-Per-session limit; when exceeded the session stops recording and is marked `truncated`. @defaultValue 16 MiB
+单会话上限；超出时该会话停止录制并标为 `truncated`。@defaultValue 16 MiB
 
 #### storeBytes?
 
@@ -70,7 +70,7 @@ Per-session limit; when exceeded the session stops recording and is marked `trun
 readonly storeBytes?: number;
 ```
 
-Total recording database limit; starting a new session is refused once reached. Must be ≥ `sessionBytes`. @defaultValue 128 MiB
+录制库总量上限；达到后拒绝开始新会话。必须 ≥ `sessionBytes`。@defaultValue 128 MiB
 
 ---
 
@@ -80,6 +80,6 @@ Total recording database limit; starting a new session is refused once reached. 
 readonly record?: RxDBReplayRecordOptions;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L50)
+Defined in: [rx-plugin-replay/src/options.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L50)
 
-Masking / blocking options; `maskAllInputs` defaults to `true`.
+脱敏 / 屏蔽选项，`maskAllInputs` 默认 `true`。

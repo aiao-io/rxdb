@@ -1,10 +1,10 @@
-# rxdb-admin-angular
+# rx-admin-angular
 
-Angular binding of `@aiao/rx-admin`: `rxdb-admin-layout` (sidebar / header / tab bar / content area / footer), the preferences drawer, the command palette, the lock screen and the watermark. All are standalone components, `OnPush` + signals, with zero zone dependencies; the DOM structure, class names and `data-testid` match the React / Vue bindings.
+`@aiao/rx-admin` 的 Angular 绑定：`rx-admin-layout`（侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚）、偏好抽屉、命令面板、锁屏与水印。全部是独立组件，`OnPush` + signals，零 zone 依赖；DOM 结构、类名与 `data-testid` 与 React / Vue 绑定一致。
 
-## Styles
+## 样式
 
-The application needs to enable Tailwind and daisyUI itself. Import this package's Tailwind source registration and the shell style contract (the latter comes from the core package) in the style entry:
+需要应用自己启用 Tailwind 与 daisyUI。在样式入口引入本包的 Tailwind 源注册和外壳样式契约（后者来自核心包）：
 
 ```css
 @import 'tailwindcss';
@@ -19,18 +19,18 @@ The application needs to enable Tailwind and daisyUI itself. Import this package
 }
 ```
 
-The themes in `createAdminShell({ themes })` must match the daisyUI themes enabled here.
+`createAdminShell({ themes })` 里的主题必须与这里启用的 daisyUI 主题一致。
 
-## Integration
+## 接入
 
-When creating the shell, use `AdminIcon` (the icon input of `@lucide/angular`) as the icon type, and put `provideAdminShell(shell)` into the application's providers. It binds the browser during environment initialization (before any component renders), so the theme and layout variables are in place on the first frame, and unbinds when the injector is destroyed:
+创建外壳时图标类型用 `AdminIcon`（`@lucide/angular` 的图标输入），并把 `provideAdminShell(shell)` 放进应用的 providers。它在环境初始化时（早于任何组件渲染）绑定浏览器，主题、布局变量第一帧就位，注入器销毁时解除：
 
 ```ts
 import { createAdminShell } from '@aiao/rx-admin';
 import { provideAdminShell, type AdminIcon } from '@aiao/rx-admin-angular';
 
 export const shell = createAdminShell<AdminIcon>({
-  brand: { title: 'Workspace' },
+  brand: { title: '工作台' },
   navigate: url => void router.navigateByUrl(url)
 });
 
@@ -42,105 +42,105 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
   selector: 'app-root',
   imports: [AdminLayoutComponent, AdminPageDirective, LucideDynamicIcon, RouterOutlet],
   template: `
-    <rxdb-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
+    <rx-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
       <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
       <router-outlet *rxdbAdminPage />
-    </rxdb-admin-layout>
+    </rx-admin-layout>
     <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
   `
 })
 export class App {
-  readonly menu = MENU; // Stable reference: creating a new array on every change detection would repeatedly trigger shell updates
+  readonly menu = MENU; // 稳定引用：每次变更检测都新建数组会反复触发外壳更新
   readonly Database = LucideDatabase;
   readonly url = signal('/');
   readonly navigating = signal(false);
 }
 ```
 
-## `rxdb-admin-layout`
+## `rx-admin-layout`
 
-| Input / projection            | Description                                                                             |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `menu`                        | `MenuNode<AdminIcon>[]` navigation menu; must be a stable reference                     |
-| `url`                         | Current address (path + query string); tabs / title sync on change                      |
-| `navigating`                  | Navigation in progress, drives the top progress bar and loading overlay                 |
-| `menuExtra`                   | `TemplateRef` for extra content on the right of menu items; `let-node` is the menu node |
-| Default projection            | Page content; see "Refresh" below                                                       |
-| `[brandIcon]`                 | Brand icon when there is no Logo image                                                  |
-| `[headerStart]`/`[headerEnd]` | Extension content before / after the header widget area                                 |
+| 输入 / 投影                   | 说明                                                      |
+| ----------------------------- | --------------------------------------------------------- |
+| `menu`                        | `MenuNode<AdminIcon>[]` 导航菜单，须是稳定引用            |
+| `url`                         | 当前地址（路径 + 查询串），变化时同步页签 / 标题          |
+| `navigating`                  | 导航进行中，驱动顶部进度条与加载遮罩                      |
+| `menuExtra`                   | 菜单项右侧附加内容的 `TemplateRef`，`let-node` 是菜单节点 |
+| 默认投影                      | 页面内容；见下文「刷新」                                  |
+| `[brandIcon]`                 | 没有 Logo 图片时的品牌图标                                |
+| `[headerStart]`/`[headerEnd]` | 顶栏部件区之前 / 之后的扩展内容                           |
 
-**Refresh = remount.** The "Refresh" item in the header and tab context menus must recreate the page content, but Angular's `<ng-content>` projected content belongs to the parent view, so the layout cannot rebuild it. Put the page content inside `*rxdbAdminPage` (like the `<router-outlet *rxdbAdminPage />` example above), and the layout instantiates it as a template: on refresh the old instance is destroyed and a new one is created. When projecting content directly (without the directive), refresh only rebuilds the `.admin-page` container; the projected content itself is not rebuilt.
+**刷新 = 重挂载。** 顶栏与页签右键的「刷新」要重新创建页面内容，但 Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建它。把页面内容放进 `*rxdbAdminPage`（如上例的 `<router-outlet *rxdbAdminPage />`）后，布局以模板方式实例化它，刷新时旧实例销毁、新实例创建。直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，投影内容本身不会被重建。
 
-The "Skip to main content" link focuses the content area instead of following `href="#layout-content"`: the `<base href>` of Angular applications resolves a plain anchor to "root path + anchor", causing a full page navigation.
+「跳到主要内容」链接会聚焦内容区而不是跟随 `href="#layout-content"`：Angular 应用的 `<base href>` 会把纯锚点解析成「根路径 + 锚点」，造成整页跳转。
 
-## Injection functions
+## 注入函数
 
-Must be called in an injection context (constructor or field initializer):
+须在注入上下文（构造函数或字段初始化器）中调用：
 
-- `injectAdminShell()`: reads the nearest shell, throws when `provideAdminShell` is missing.
-- `injectAdminStore(store)`: bridges any readable store exposed by the shell into a `Signal` (`shell.preferences`, `shell.layout`, `shell.tabs`…), unsubscribing when the current injection context is destroyed.
-- `injectAdminText()`: the function that translates shell text; calling it in a template, `computed` or `effect` establishes a signal dependency on the text revision, so `OnPush` components also re-render after a language switch.
+- `injectAdminShell()`：读取最近的外壳，缺少 `provideAdminShell` 时抛错。
+- `injectAdminStore(store)`：把外壳暴露的任一可读存储桥接为 `Signal`（`shell.preferences`、`shell.layout`、`shell.tabs`……），随注入上下文销毁而退订。
+- `injectAdminText()`：翻译外壳文案的函数；在模板、`computed` 或 `effect` 里调用时建立对文案修订号的 signal 依赖，语言切换后 `OnPush` 组件也会重新渲染。
 
 ```ts
 readonly prefs = injectAdminStore(shell.preferences);
 readonly pageSize = computed(() => this.prefs().extension['searchPageSize'] as number);
 ```
 
-`shell.attach()` is idempotent but not counted: with the same shell `provideAdminShell`ed in multiple injectors, destroying any one injector unbinds everything.
+`shell.attach()` 幂等但不计数：同一个外壳在多个注入器里 `provideAdminShell`，任一注入器销毁都会解除全部绑定。
 
-## Other exports
+## 其他导出
 
-`AdminSidebarComponent` / `AdminBrandComponent`, `AdminHeaderComponent` / `AdminHeaderMenuComponent` / `AdminBreadcrumbComponent`, `AdminTabbarComponent`, `AdminHeaderWidgetsComponent`, `AdminPreferencesDrawerComponent`, `AdminCommandPaletteComponent`, `AdminLockScreenComponent`, `AdminWatermarkComponent`, `AdminFooterComponent`, `AdminMenuTreeComponent` can all be used standalone to build a custom shell; `AdminLayoutComponent` is their default composition. The command palette, preferences drawer and lock screen use the native `<dialog>`; focus trap, Esc and backdrop inertness are handled by the browser.
+`AdminSidebarComponent` / `AdminBrandComponent`、`AdminHeaderComponent` / `AdminHeaderMenuComponent` / `AdminBreadcrumbComponent`、`AdminTabbarComponent`、`AdminHeaderWidgetsComponent`、`AdminPreferencesDrawerComponent`、`AdminCommandPaletteComponent`、`AdminLockScreenComponent`、`AdminWatermarkComponent`、`AdminFooterComponent`、`AdminMenuTreeComponent` 都可单独使用，用来搭建自定义外壳；`AdminLayoutComponent` 是它们的默认组合。命令面板、偏好抽屉与锁屏使用原生 `<dialog>`，焦点陷阱、Esc 与背景惰性由浏览器负责。
 
-RxDB Admin Angular - Angular binding of the admin shell
-Layout (sidebar / header / tab bar / content area / footer), preferences drawer, command palette, lock screen and watermark,
-all driven by the `@aiao/rx-admin` shell runtime; same functionality and same DOM contract as the React / Vue bindings (shared `admin.css`).
+RxDB Admin Angular - 后台外壳的 Angular 绑定
+布局（侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚）、偏好抽屉、命令面板、锁屏与水印，
+全部由 `@aiao/rx-admin` 的外壳运行时驱动；与 React / Vue 绑定同功能同 DOM 契约（共享 `admin.css`）。
 
 ## Classes
 
-| Class                                                                         | Description                                                                                                                                                                                                                                                                                                                                 |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [AdminBrandComponent](classes/AdminBrandComponent.md)                         | Brand area: Logo image, icon and app name; clicking returns home. Not rendered when preferences hide the Logo. Shows the `icon` template when there is no Logo image (`AdminLayoutComponent` forwards the `[brandIcon]` slot here).                                                                                                         |
-| [AdminBreadcrumbComponent](classes/AdminBreadcrumbComponent.md)               | Breadcrumb: the path of the current page in the menu. Not rendered when preferences hide it, when there is only one level that is required to be hidden, or when nothing matches.                                                                                                                                                           |
-| [AdminCommandPaletteComponent](classes/AdminCommandPaletteComponent.md)       | Command palette: aggregates menus, commands and sources registered by the application (such as full-text search); keyboard up/down selection, Enter executes. Rendered as a native modal `<dialog>`; the input is a combobox and the results are a listbox.                                                                                 |
-| [AdminFooterComponent](classes/AdminFooterComponent.md)                       | Footer: copyright information and ICP filing number. Not rendered when the layout does not show the footer.                                                                                                                                                                                                                                 |
-| [AdminHeaderComponent](classes/AdminHeaderComponent.md)                       | Header: menu toggle, brand (in header layout), horizontal menu, breadcrumb and widgets. Not rendered when content is maximized.                                                                                                                                                                                                             |
-| [AdminHeaderMenuComponent](classes/AdminHeaderMenuComponent.md)               | Horizontal menu of top navigation: groups expand children on hover, and the current page is highlighted.                                                                                                                                                                                                                                    |
-| [AdminHeaderWidgetsComponent](classes/AdminHeaderWidgetsComponent.md)         | Header widget area: renders the search, theme, language, timezone, fullscreen, refresh, lock screen and settings entries in the preference order with the preference visibility.                                                                                                                                                            |
-| [AdminLayoutComponent](classes/AdminLayoutComponent.md)                       | Admin shell layout: sidebar / header / tab bar / content area / footer, plus the preferences drawer, command palette, lock screen and watermark. Layout mode, sizes and visibility are all driven by shell preferences; router-library-agnostic — the application only passes the current address and navigates in the `navigate` callback. |
-| [AdminLockScreenComponent](classes/AdminLockScreenComponent.md)               | Lock screen: a modal `<dialog>` covers the UI, Esc cannot close it; requires setting a password first when none is set, and a forgotten password can be reset (data is unaffected). The `<dialog>` stays closed when not locked.                                                                                                            |
-| [AdminMenuTreeComponent](classes/AdminMenuTreeComponent.md)                   | Sidebar menu tree: groups are collapsible (accordion driven by preferences), the current page is highlighted, and the tree flattens to an icon rail when collapsed.                                                                                                                                                                         |
-| [AdminPageDirective](classes/AdminPageDirective.md)                           | Marks the page content of `AdminLayoutComponent` so "Refresh" can recreate it.                                                                                                                                                                                                                                                              |
-| [AdminPreferencesDrawerComponent](classes/AdminPreferencesDrawerComponent.md) | Preferences drawer: five tabs driven by the schema, with reset / copy / import configuration in the footer. Rendered as a native modal `<dialog>`; focus trap, Esc and backdrop inertness are handled by the browser.                                                                                                                       |
-| [AdminSidebarComponent](classes/AdminSidebarComponent.md)                     | Sidebar: brand, menu tree, collapse button, width drag; hover to expand when collapsed, a drawer on mobile. Not rendered when the layout does not need a sidebar.                                                                                                                                                                           |
-| [AdminTabbarComponent](classes/AdminTabbarComponent.md)                       | Tab bar: multiple tabs, pinning, drag / keyboard reordering, context menu, middle-click close, wheel horizontal scrolling. Not rendered when preferences disable it or there are no tabs yet.                                                                                                                                               |
-| [AdminWatermarkComponent](classes/AdminWatermarkComponent.md)                 | Watermark: a tiled rotated-text overlay that intercepts no interaction. Not rendered when preferences disable it or the text is empty.                                                                                                                                                                                                      |
+| Class                                                                                               | Description                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AdminBrandComponent](/api/rx-admin-angular/classes/AdminBrandComponent.md)                         | 品牌区：Logo 图片、图标与应用名，点击回首页。偏好关闭 Logo 时不渲染。 没有 Logo 图片时显示 `icon` 模板（`AdminLayoutComponent` 把 `[brandIcon]` 插槽转交到这里）。                            |
+| [AdminBreadcrumbComponent](/api/rx-admin-angular/classes/AdminBreadcrumbComponent.md)               | 面包屑：当前页在菜单中的路径。偏好关闭、只有一级且要求隐藏、或没有匹配时不渲染。                                                                                                              |
+| [AdminCommandPaletteComponent](/api/rx-admin-angular/classes/AdminCommandPaletteComponent.md)       | 命令面板：聚合菜单、命令与应用注册的来源（如全文搜索），键盘上下选择、回车执行。 以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。                                              |
+| [AdminFooterComponent](/api/rx-admin-angular/classes/AdminFooterComponent.md)                       | 页脚：版权信息与备案号。布局不显示页脚时不渲染。                                                                                                                                              |
+| [AdminHeaderComponent](/api/rx-admin-angular/classes/AdminHeaderComponent.md)                       | 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。                                                                                                              |
+| [AdminHeaderMenuComponent](/api/rx-admin-angular/classes/AdminHeaderMenuComponent.md)               | 顶部导航的水平菜单：分组悬停展开子项，当前页高亮。                                                                                                                                            |
+| [AdminHeaderWidgetsComponent](/api/rx-admin-angular/classes/AdminHeaderWidgetsComponent.md)         | 顶栏部件区：按偏好的顺序与显隐渲染搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口。                                                                                                        |
+| [AdminLayoutComponent](/api/rx-admin-angular/classes/AdminLayoutComponent.md)                       | 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。 |
+| [AdminLockScreenComponent](/api/rx-admin-angular/classes/AdminLockScreenComponent.md)               | 锁屏：模态 `<dialog>` 遮住界面，Esc 不能关闭；未设置密码时先要求设置，忘记密码可重置（数据不受影响）。 未锁定时 `<dialog>` 保持关闭。                                                         |
+| [AdminMenuTreeComponent](/api/rx-admin-angular/classes/AdminMenuTreeComponent.md)                   | 侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。                                                                                                                  |
+| [AdminPageDirective](/api/rx-admin-angular/classes/AdminPageDirective.md)                           | 标记 `AdminLayoutComponent` 的页面内容，让「刷新」能重新创建它。                                                                                                                              |
+| [AdminPreferencesDrawerComponent](/api/rx-admin-angular/classes/AdminPreferencesDrawerComponent.md) | 偏好抽屉：由 schema 驱动的五个页签，页脚提供重置 / 复制 / 导入配置。 以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。                                                       |
+| [AdminSidebarComponent](/api/rx-admin-angular/classes/AdminSidebarComponent.md)                     | 侧栏：品牌、菜单树、折叠按钮、宽度拖拽；折叠时可悬停展开，移动端是抽屉。布局不需要侧栏时不渲染。                                                                                              |
+| [AdminTabbarComponent](/api/rx-admin-angular/classes/AdminTabbarComponent.md)                       | 页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。偏好关闭或还没有页签时不渲染。                                                                                       |
+| [AdminWatermarkComponent](/api/rx-admin-angular/classes/AdminWatermarkComponent.md)                 | 水印：平铺的旋转文字覆盖层，不拦截任何交互。偏好关闭或文案为空时不渲染。                                                                                                                      |
 
 ## Interfaces
 
-| Interface                                          | Description                                                                               |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [MenuExtraContext](interfaces/MenuExtraContext.md) | Context of the extra-content template of menu items: `let-node` is the current menu node. |
+| Interface                                                                | Description                                             |
+| ------------------------------------------------------------------------ | ------------------------------------------------------- |
+| [MenuExtraContext](/api/rx-admin-angular/interfaces/MenuExtraContext.md) | 菜单项附加内容模板的上下文：`let-node` 即当前菜单节点。 |
 
 ## Type Aliases
 
-| Type Alias                                             | Description                                                                                                                                                                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [AdminIcon](type-aliases/AdminIcon.md)                 | Icon type used by menu, breadcrumb and command palette entries: the icon input of `@lucide/angular` (icon class, icon data or icon name). Use it as the generic parameter when creating the shell: `createAdminShell<AdminIcon>({ ... })`. |
-| [MenuExtraTemplate](type-aliases/MenuExtraTemplate.md) | Extra-content template on the right of menu items (badge, count).                                                                                                                                                                          |
+| Type Alias                                                                   | Description                                                                                                                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AdminIcon](/api/rx-admin-angular/type-aliases/AdminIcon.md)                 | 菜单、面包屑与命令面板条目使用的图标类型：`@lucide/angular` 的图标输入（图标类、图标数据或图标名）。 创建外壳时以它作为泛型参数：`createAdminShell<AdminIcon>({ ... })`。 |
+| [MenuExtraTemplate](/api/rx-admin-angular/type-aliases/MenuExtraTemplate.md) | 菜单项右侧的附加内容模板（徽标、计数）。                                                                                                                                  |
 
 ## Variables
 
-| Variable                                 | Description                              |
-| ---------------------------------------- | ---------------------------------------- |
-| [ADMIN\_SHELL](variables/ADMIN_SHELL.md) | The admin shell in the current injector. |
+| Variable                                                       | Description              |
+| -------------------------------------------------------------- | ------------------------ |
+| [ADMIN\_SHELL](/api/rx-admin-angular/variables/ADMIN_SHELL.md) | 当前注入器中的后台外壳。 |
 
 ## Functions
 
-| Function                                                | Description                                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [injectAdminShell](functions/injectAdminShell.md)       | Reads the nearest shell; must be called in an injection context.                                                                                                                                                                                                                                  |
-| [injectAdminStore](functions/injectAdminStore.md)       | Bridges a readable store of the shell into a signal: templates / `computed` depending on it recompute when the value changes; unsubscribes when the current injection context is destroyed. Must be called in an injection context (constructor or field initializer).                            |
-| [injectAdminText](functions/injectAdminText.md)         | The translation function. Calling it in a template, `computed` or `effect` establishes a signal dependency on `shell.text`, so OnPush + zoneless components also re-render after language or catalog changes. Must be called in an injection context.                                             |
-| [interceptNavigation](functions/interceptNavigation.md) | A plain left click is taken over by the shell as SPA navigation; modified keys and the middle button are still handed to the browser (opening a new tab).                                                                                                                                         |
-| [provideAdminShell](functions/provideAdminShell.md)     | Provides the shell and binds it to the browser during environment initialization (shortcuts, theme, layout variables, title), unbinding when the injector is destroyed. Environment initialization happens before any component's first render, so no theme flash occurs; `attach` is idempotent. |
+| Function                                                                      | Description                                                                                                                                                              |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [injectAdminShell](/api/rx-admin-angular/functions/injectAdminShell.md)       | 读取最近的外壳，须在注入上下文中调用。                                                                                                                                   |
+| [injectAdminStore](/api/rx-admin-angular/functions/injectAdminStore.md)       | 把外壳的可读存储桥接为 signal：值变化时依赖它的模板 / `computed` 重新计算；随当前注入上下文销毁而退订。 须在注入上下文（构造函数或字段初始化器）中调用。                 |
+| [injectAdminText](/api/rx-admin-angular/functions/injectAdminText.md)         | 翻译函数。在模板、`computed` 或 `effect` 里调用时会建立对 `shell.text` 的信号依赖， 因此语言或目录变化后，OnPush + zoneless 的组件也会重新渲染。须在注入上下文中调用。   |
+| [interceptNavigation](/api/rx-admin-angular/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。                                                                                            |
+| [provideAdminShell](/api/rx-admin-angular/functions/provideAdminShell.md)     | 提供外壳，并在环境初始化时把外壳绑定到浏览器（快捷键、主题、布局变量、标题），注入器销毁时解除。 环境初始化早于任何组件的首次渲染，因此不会出现主题闪烁；`attach` 幂等。 |

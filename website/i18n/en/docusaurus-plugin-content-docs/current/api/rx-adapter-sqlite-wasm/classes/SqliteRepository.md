@@ -4,23 +4,23 @@ sidebar_label: 'SqliteRepository⟨T⟩'
 
 # SqliteRepository`<T>`
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:6
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L6)
 
-Repository for operating on entities
+操作实体仓库
 
 ## Extends
 
-- [`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md)&lt;`T`&gt;
+- [`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Implements
 
-- [`IRepository`](../../rx/interfaces/IRepository.md)&lt;`T`&gt;
+- [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;
 
 ## Constructors
 
@@ -30,14 +30,14 @@ Repository for operating on entities
 new SqliteRepository<T>(adapter, EntityType): SqliteRepository<T>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:11
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts#L11)
 
 #### Parameters
 
-| Parameter    | Type                                                              |
-| ------------ | ----------------------------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSqliteBase`](../interfaces/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T`                                                               |
+| Parameter    | Type                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-wasm/interfaces/RxDBAdapterSqliteBase.md) |
+| `EntityType` | `T`                                                                                        |
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`constructor`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#constructor)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`constructor`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#constructor)
 
 ## Properties
 
@@ -55,11 +55,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 protected adapter: RxDBAdapterSqliteBase;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:9
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts#L9)
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`adapter`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#adapter)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`adapter`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#adapter)
 
 ---
 
@@ -69,11 +69,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 readonly EntityType: T;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L20)
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`EntityType`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#entitytype)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`EntityType`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#entitytype)
 
 ---
 
@@ -83,11 +83,11 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 readonly metadata: EntityMetadata;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:10
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts#L10)
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`metadata`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#metadata)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`metadata`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#metadata)
 
 ---
 
@@ -97,11 +97,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L19)
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`rxdb`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#rxdb)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`rxdb`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#rxdb)
 
 ---
 
@@ -111,19 +111,19 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:29
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L29)
 
-List of "static method names" declared by subclasses, used to inject methods like `User.findOne(...)`
-onto the entity class (attached during [EntityManager.init](../../rx/interfaces/EntityManager.md#init)).
+子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
+注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
 
 #### Remarks
 
-Declared as a class field `static` rather than assigned in the constructor — field initialization merges **bottom-up**
-along the `extends` chain, so a subclass-defined `_STATIC_METHODS` is never lost; runtime reflection reads the field of the current class.
+用类字段 `static` 而非构造器里赋值 —— 字段初始化在 `extends` 链上是**自底向上**
+合并的，所以子类定义的 `_STATIC_METHODS` 不会丢；运行时反射取的是当前类的字段。
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`_STATIC_METHODS`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#_static_methods)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`_STATIC_METHODS`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#_static_methods)
 
 ## Accessors
 
@@ -135,14 +135,14 @@ along the `extends` chain, so a subclass-defined `_STATIC_METHODS` is never lost
 get static staticMethods(): string[];
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L37)
 
-All static method names declared by the current class (including every level of the inheritance chain)
+当前类（含继承链上各层）声明的全部静态方法名
 
 ##### Remarks
 
-**Does not** accumulate along the prototype chain: each subclass writes its own `_STATIC_METHODS`, avoiding runtime
-reflection surfacing names like the ancestors' `get` / `findOne` only to be accidentally overridden again by a descendant.
+**没有**沿原型链累加：每个子类自己写一份 `_STATIC_METHODS`，避免运行时
+反射出祖先的 `get` / `findOne` 这类名字后，再被后代意外覆盖一次。
 
 ##### Returns
 
@@ -150,7 +150,7 @@ reflection surfacing names like the ancestors' `get` / `findOne` only to be acci
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`staticMethods`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#staticmethods)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`staticMethods`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#staticmethods)
 
 ## Methods
 
@@ -164,17 +164,17 @@ addQueryCache(
 ): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:19
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts#L19)
 
-Add cache
+添加缓存
 
 #### Parameters
 
-| Parameter             | Type                                                                                    | Description                                                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sqliteSuccessResult` | [`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | -                                                                                                                                                |
-| `forcedUpdate?`       | `boolean`                                                                               | Force refresh: updates the data even when data already exists, needed when data has been modified                                                |
-| `submissions?`        | `SqliteWriteSubmissions`&lt;`T`&gt;                                                     | Write-receipt specific: the submission records of this write (indexed by the written entity); backfill preserves edits made after the submission |
+| Parameter             | Type                                                                                   | Description                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | -                                                                                |
+| `forcedUpdate?`       | `boolean`                                                                              | 强制刷新，在数据有的情况下也会更新数据，在修改数据的情况下需要                   |
+| `submissions?`        | `SqliteWriteSubmissions`&lt;`T`&gt;                                                    | 写入回执专用：本次写入的提交记录（按被写的实体索引），回填时保留提交之后的新编辑 |
 
 #### Returns
 
@@ -182,7 +182,7 @@ Add cache
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`addQueryCache`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#addquerycache)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`addQueryCache`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#addquerycache)
 
 ---
 
@@ -192,25 +192,25 @@ Add cache
 count(options): Promise<number>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:27
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L27)
 
-Query the number of entities
+查询实体数量
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | Query options (see [CountOptions](../../rx/interfaces/CountOptions.md) for details) |
+| Parameter | Type                                                                                        | Description                                                         |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
 
 `Promise`&lt;`number`&gt;
 
-Number of rows matching the condition
+满足条件的行数
 
 #### Implementation of
 
-[`IRepository`](../../rx/interfaces/IRepository.md).[`count`](../../rx/interfaces/IRepository.md#count)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`count`](/api/rx/interfaces/IRepository.md#count)
 
 ---
 
@@ -220,25 +220,25 @@ Number of rows matching the condition
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:28
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L28)
 
-Create an entity
+创建实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                                        |
-| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt; | Entity instance (usually created by [EntityManager.instantiate](../../rx/interfaces/EntityManager.md#instantiate)) |
+| Parameter | Type                      | Description                                                                                          |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after persistence completes; **not** the same reference as the argument (implementations may swap in a new instance)
+持久化完成后的实体；与入参**不是**同一引用（实现可换新实例）
 
 #### Implementation of
 
-[`IRepository`](../../rx/interfaces/IRepository.md).[`create`](../../rx/interfaces/IRepository.md#create)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`create`](/api/rx/interfaces/IRepository.md#create)
 
 ---
 
@@ -248,31 +248,31 @@ The entity after persistence completes; **not** the same reference as the argume
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L50)
 
-Create (or reuse) an entity reference
+创建（或复用）一个实体引用
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                                   |
-| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `data`    | [`EntityUpdateData`](../../rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | Initial field values; the `id` is auto-generated when omitted |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
-[`EntityInstanceType`](../../rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+[`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 
-The entity instance attached to the [EntityManager](../../rx/interfaces/EntityManager.md) cache
+已挂到 [EntityManager](/api/rx/interfaces/EntityManager.md) 缓存里的实体实例
 
 #### Remarks
 
-Whether or not the `id` argument already exists in the cache, the cached instance is **preferentially** returned (refresh by overwrite);
-routing through `rxdb.entityManager.createEntityRef` reuses the same reference semantics, avoiding
-two out-of-sync clones across different call stacks.
+不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
+走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+不同调用栈里拿到的是两个状态不同步的克隆。
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`createEntityRef`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#createentityref)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`createEntityRef`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#createentityref)
 
 ---
 
@@ -282,37 +282,37 @@ two out-of-sync clones across different call stacks.
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:26
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L26)
 
-Read entities by query conditions and merge the result rows into the identity map.
+按查询条件读实体，并把结果行合进身份映射。
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description      |
-| --------- | ------------------------------------------------------------------------------------------- | ---------------- |
-| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | Query conditions |
+| Parameter | Type                                                                                       | Description |
+| --------- | ------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件    |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-Entities for the result rows (cache hits return the same reference)
+结果行对应的实体（命中缓存的返回同一引用）
 
 #### Remarks
 
-Backfill goes through [SqliteRepositoryBase.mergeQueryCache](../../rx-adapter-wa-sqlite/classes/SqliteRepository.md#mergequerycache) rather than `addQueryCache(result)`:
-with `forcedUpdate = false` the latter **only creates new entities and never touches cached ones**, so after any write that bypasses the ORM
-(the HEAD CAS of the commit graph, CAS with commit capability enabled) lands in the database, `find()` in this process can only read
-the stale value in the cache — the CAS clearly pushed `headRevision` to 1, yet reads still return 0, so the next commit
-always hits `head_revision_conflict`. The PGlite side backfills on every read, so the same code behaves
-differently on the two backends.
+回填走 [SqliteRepositoryBase.mergeQueryCache](/api/rx-adapter-wa-sqlite/classes/SqliteRepository.md#mergequerycache) 而不是 `addQueryCache(result)`：
+后者在 `forcedUpdate = false` 下**只建新实体、不碰已缓存的**，于是任何绕过 ORM 的写
+（提交图的 HEAD CAS、启用提交能力的 CAS）落库之后，本进程再怎么 `find()` 都只读得到
+缓存里那份旧值——CAS 明明把 `headRevision` 推到了 1，读回来还是 0，下一次提交因此
+永远撞 `head_revision_conflict`。PGlite 那一端每次读都回填，同一段代码在两个后端上
+结果不同。
 
-Neither is `addQueryCache(result, true)` used: that is a full-row overwrite + zeroing `modified`, which writes the user's unsaved
-edits into the baseline and then silently clears them (see `entity-status.ts#applyExternal`).
+也不用 `addQueryCache(result, true)`：那是整行覆盖 + `modified` 归零，会把用户尚未
+保存的编辑写进基线后静默清空（见 `entity-status.ts#applyExternal`）。
 
 #### Implementation of
 
-[`IRepository`](../../rx/interfaces/IRepository.md).[`find`](../../rx/interfaces/IRepository.md#find)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`find`](/api/rx/interfaces/IRepository.md#find)
 
 ---
 
@@ -322,7 +322,7 @@ edits into the baseline and then silently clears them (see `entity-status.ts#app
 findByRowIds(rowIds, forceRefresh?): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:12
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts#L12)
 
 #### Parameters
 
@@ -337,7 +337,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`findByRowIds`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#findbyrowids)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`findByRowIds`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#findbyrowids)
 
 ---
 
@@ -347,13 +347,13 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 findOne(options): Promise<InstanceType<T> | undefined>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:8
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L8)
 
 #### Parameters
 
-| Parameter | Type                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOneOptions"`&gt; |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOneOptions"`&gt; |
 
 #### Returns
 
@@ -367,13 +367,13 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.t
 get(id): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:7
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L7)
 
 #### Parameters
 
-| Parameter | Type                                                                                   |
-| --------- | -------------------------------------------------------------------------------------- |
-| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
 
 #### Returns
 
@@ -389,26 +389,26 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L57)
 
-Look up an entity by ID in the current process's entity cache
+按 ID 在当前进程的实体缓存中查找实体
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description        |
-| --------- | -------------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-\| [`EntityInstanceType`](../../rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 \| `undefined`
 
-Returns the instance on a cache hit, `undefined` on a miss (**without** triggering a database query)
+缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`getEntityRef`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#getentityref)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`getEntityRef`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#getentityref)
 
 ---
 
@@ -418,30 +418,30 @@ Returns the instance on a cache hit, `undefined` on a miss (**without** triggeri
 hasEntityRef(id): boolean;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L68)
 
-Determine whether the current process's entity cache contains the given ID
+判定当前进程的实体缓存里是否有指定 ID
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description        |
-| --------- | -------------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
 `boolean`
 
-`true` on a cache hit, otherwise `false`
+缓存命中返回 `true`，否则 `false`
 
 #### Remarks
 
-Equivalent to `getEntityRef(id) !== undefined`, provided separately so hot paths such as "batch prewarming" and
-"delta sync" save the cost of one reference creation / state read.
+等价于 `getEntityRef(id) !== undefined`，单独提供是为了让"批量预热"和
+"差异同步"等热点路径省掉一次引用创建 / 取状态的开销。
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`hasEntityRef`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#hasentityref)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`hasEntityRef`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#hasentityref)
 
 ---
 
@@ -451,33 +451,33 @@ Equivalent to `getEntityRef(id) !== undefined`, provided separately so hot paths
 protected mergeQueryCache(sqliteSuccessResult): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:33
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts#L33)
 
-Merge result rows into the identity map: clean entities are refreshed row-wide, dirty entities avoid clobbering unsaved edits field by field.
+把结果行合进身份映射：干净实体整行刷新，脏实体逐字段避让未保存的编辑。
 
 #### Parameters
 
-| Parameter             | Type                                                                                    | Description                |
-| --------------------- | --------------------------------------------------------------------------------------- | -------------------------- |
-| `sqliteSuccessResult` | [`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | The result set of a SELECT |
+| Parameter             | Type                                                                                   | Description          |
+| --------------------- | -------------------------------------------------------------------------------------- | -------------------- |
+| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | 一次 SELECT 的结果集 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-Entities for the result rows (cache hits return the same reference)
+结果行对应的实体（命中缓存的返回同一引用）
 
 #### Remarks
 
-The division of labor with [addQueryCache](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#addquerycache) is "read" vs "write": the write path (`create` / `update`) knows
-what it just wrote, so a full-row overwrite with `forcedUpdate` is correct there; the read path receives rows written by **someone else**, which may
-land on an entity a user is currently editing, so only the `state.modified ? mergeExternal : replace`
-pair of strategies applies — this is exactly the semantics of `entity-status.ts#applyExternal`, which explicitly lists "query result backfill"
-as one of the three paths that must be distinguished.
+与 [addQueryCache](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#addquerycache) 的分工是「读」与「写」：写路径（`create` / `update`）知道自己
+刚刚写了什么，用 `forcedUpdate` 整行盖回去是对的；读路径拿到的是**别人**写的行，可能
+落在一个用户正在编辑的实体上，只能用 `state.modified ? mergeExternal : replace`
+这一对策略——这正是 `entity-status.ts#applyExternal` 的语义，它把「查询结果回填」
+明确列为必须分流的三条路径之一。
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`mergeQueryCache`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#mergequerycache)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`mergeQueryCache`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#mergequerycache)
 
 ---
 
@@ -487,25 +487,25 @@ as one of the three paths that must be distinguished.
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:30
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L30)
 
-Delete an entity
+删除实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                            |
-| --------- | ------------------------- | -------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity to delete (located by `id`) |
+| Parameter | Type                      | Description                  |
+| --------- | ------------------------- | ---------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after deletion completes (fields cleared, `local` set to `false`)
+删除完成后的实体（字段清空、`local` 置为 `false`）
 
 #### Implementation of
 
-[`IRepository`](../../rx/interfaces/IRepository.md).[`remove`](../../rx/interfaces/IRepository.md#remove)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`remove`](/api/rx/interfaces/IRepository.md#remove)
 
 ---
 
@@ -515,26 +515,26 @@ The entity after deletion completes (fields cleared, `local` set to `false`)
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:29
+Defined in: [rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts#L29)
 
-Update an entity
+更新实体
 
 #### Parameters
 
-| Parameter | Type                                       | Description                                                |
-| --------- | ------------------------------------------ | ---------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | The entity to update (provides `id` and the latest fields) |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | Field-level patch; fields not listed are left unchanged    |
+| Parameter | Type                                       | Description                          |
+| --------- | ------------------------------------------ | ------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after persistence completes
+持久化完成后的实体
 
 #### Implementation of
 
-[`IRepository`](../../rx/interfaces/IRepository.md).[`update`](../../rx/interfaces/IRepository.md#update)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`update`](/api/rx/interfaces/IRepository.md#update)
 
 ---
 
@@ -544,16 +544,16 @@ The entity after persistence completes
 updateEntity(entity, update): void;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L80)
 
-Overwrite entity fields with `update`
+用 `update` 覆盖实体字段
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                      |
-| --------- | ------------------------- | -------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | Target entity                                                                    |
-| `update`  | `InstanceType`&lt;`T`&gt; | Fields to write; the primary key `id` is also assigned (for hydration scenarios) |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 
@@ -561,10 +561,10 @@ Overwrite entity fields with `update`
 
 #### Remarks
 
-Goes through [EntityStatus.applyExternal](../../rx/interfaces/EntityStatus.md#applyexternal), ensuring dirty tracking and patch generation take the same path,
-and that an entity with unsaved edits is avoided field by field rather than overwritten row-wide — a live query's batch backfill can hit entities the user has already modified,
-and an unconditional `replace` would silently eat those edits.
+走 [EntityStatus.applyExternal](/api/rx/interfaces/EntityStatus.md#applyexternal)，保证 dirty tracking 与 patch 生成走的是同一条路径，
+且实体有未保存编辑时逐字段避让而不是整行覆盖 —— 活查询整批回填会命中已被用户改过的实体，
+无条件 `replace` 会静默吃掉那些编辑。
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`updateEntity`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#updateentity)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`updateEntity`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#updateentity)

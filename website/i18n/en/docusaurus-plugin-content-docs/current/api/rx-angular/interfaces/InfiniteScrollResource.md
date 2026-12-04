@@ -4,15 +4,20 @@ sidebar_label: 'InfiniteScrollResource⟨T⟩'
 
 # InfiniteScrollResource`<T>`
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L20)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L20)
 
-Angular infinite scroll resource.
+Angular 无限滚动资源。
 
 ## Remarks
 
-Field semantics are aligned item by item with the React side's `InfiniteScrollResource` (`@aiao/rx-react`); the only difference is that every field here is a Signal — same feature, same API across all three frameworks (RAN-015).
+字段语义与 React 侧的 `InfiniteScrollResource`（`@aiao/rx-react`）逐项对齐，
+差别只在于这里每个字段都是 Signal —— 三框架同功能同 API（RAN-015）。
 
-RAN-009: `isLoading` / `error` / `hasMore` were previously declared as `WritableSignal`, exposing the internal state machine's write entry points to consumers — writing `false` into `isLoading` externally bypasses `loadMore`'s concurrency guard, and writing `true` into `hasMore` skips the final page. They are now narrowed to read-only `Signal`; state can only change through `loadMore` / `refresh`, symmetric with the "returns plain values" read-only semantics on the React side.
+RAN-009：`isLoading` / `error` / `hasMore` 早先声明为 `WritableSignal`，
+把内部状态机的写入口暴露给了消费者 —— 外部把 `isLoading` 强改成 `false`
+就能绕过 `loadMore` 的并发 guard，把 `hasMore` 改成 `true` 就能越过终页。
+现已收窄为只读 `Signal`，状态只能经 `loadMore` / `refresh` 改变，
+与 React 侧「返回纯值」的只读语义对称。
 
 ## Type Parameters
 
@@ -28,9 +33,9 @@ RAN-009: `isLoading` / `error` / `hasMore` were previously declared as `Writable
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L28)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L28)
 
-The most recent load error; cleared by the next successful load.
+最近一次加载错误；下一次成功加载会清空它。
 
 ---
 
@@ -40,9 +45,9 @@ The most recent load error; cleared by the next successful load.
 readonly hasMore: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L30)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L30)
 
-Whether a next page may still exist. Set to `false` once a page returns fewer than a full page.
+是否仍可能存在下一页。返回不足一页即置 `false`。
 
 ---
 
@@ -52,9 +57,9 @@ Whether a next page may still exist. Set to `false` once a page returns fewer th
 readonly isEmpty: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L24)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L24)
 
-The first load has completed and the result is empty. Always `false` before the first load completes.
+已完成首次加载且结果为空。首次加载完成前恒为 `false`。
 
 ---
 
@@ -64,9 +69,9 @@ The first load has completed and the result is empty. Always `false` before the 
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L26)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L26)
 
-Whether a new page is currently being loaded.
+当前是否正在加载新页面。
 
 ---
 
@@ -76,9 +81,9 @@ Whether a new page is currently being loaded.
 readonly loadMore: () => void;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L32)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L32)
 
-Loads the next page. No-op while `isLoading` is true or `hasMore` is false.
+加载下一页。`isLoading` 为真或 `hasMore` 为假时为 no-op。
 
 #### Returns
 
@@ -92,9 +97,9 @@ Loads the next page. No-op while `isLoading` is true or `hasMore` is false.
 readonly refresh: () => void;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L34)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L34)
 
-Clears the current pages and reloads the first page.
+清空当前页面并重新加载第一页。
 
 #### Returns
 
@@ -108,6 +113,6 @@ Clears the current pages and reloads the first page.
 readonly value: Signal<T[]>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L22)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L22)
 
-Entities from the loaded pages merged together.
+已加载页面合并后的实体。

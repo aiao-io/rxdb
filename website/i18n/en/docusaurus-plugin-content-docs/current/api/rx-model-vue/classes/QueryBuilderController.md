@@ -4,13 +4,13 @@ sidebar_label: 'QueryBuilderController⟨T⟩'
 
 # QueryBuilderController`<T>`
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:34
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L34)
 
-UI-free facade wrapper over the existing QueryBuilderService.
+对现有 QueryBuilderService 的无 UI 外观包装。
 
 ## Remarks
 
-All rule conversion and validation is still performed by QueryBuilderService, avoiding a second set of query semantics.
+所有规则转换和校验仍由 QueryBuilderService 完成，避免出现第二套查询语义。
 
 ## Type Parameters
 
@@ -26,13 +26,13 @@ All rule conversion and validation is still performed by QueryBuilderService, av
 new QueryBuilderController<T>(options?): QueryBuilderController<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:38
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L38)
 
 #### Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `options?` | [`QueryBuilderControllerOptions`](../interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `options?` | [`QueryBuilderControllerOptions`](/api/rx-model-vue/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -48,13 +48,13 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:38
 get snapshot(): QueryBuilderSnapshot<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:37
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L37)
 
-Reads a query snapshot isolated from internal state.
+读取与内部状态隔离的查询快照。
 
 ##### Returns
 
-[`QueryBuilderSnapshot`](../interfaces/QueryBuilderSnapshot.md)&lt;`T`&gt;
+[`QueryBuilderSnapshot`](/api/rx-model-vue/interfaces/QueryBuilderSnapshot.md)&lt;`T`&gt;
 
 ## Methods
 
@@ -64,9 +64,9 @@ Reads a query snapshot isolated from internal state.
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:46
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L46)
 
-Adds an AND or OR rule group, following the existing nesting limit.
+新增 AND 或 OR 规则组，沿用现有嵌套限制。
 
 #### Parameters
 
@@ -87,16 +87,16 @@ Adds an AND or OR rule group, following the existing nesting limit.
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:44
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L44)
 
-Adds a rule in the target group and returns the rule ID.
+在目标组中新增规则，返回规则 ID。
 
 #### Parameters
 
-| Parameter        | Type                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| `parentGroupId?` | `string` \| `null`                                                                                          |
-| `rule?`          | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](../type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
+| Parameter        | Type                                                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `parentGroupId?` | `string` \| `null`                                                                                                         |
+| `rule?`          | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model-vue/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
 
@@ -110,9 +110,9 @@ Adds a rule in the target group and returns the rule ID.
 clear(): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:56
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L56)
 
-Clears the rules and creates a new empty root group.
+清空规则并建立新的空根组。
 
 #### Returns
 
@@ -126,9 +126,9 @@ Clears the rules and creates a new empty root group.
 dispose(): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:64
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L64)
 
-Releases the query service subscription and destroys the internal service.
+解除查询服务订阅并销毁内部服务。
 
 #### Returns
 
@@ -142,15 +142,15 @@ Releases the query service subscription and destroys the internal service.
 fromRxDBQuery(query): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:58
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L58)
 
-Loads an RxDB query and assigns rule IDs via the existing converter.
+载入 RxDB 查询并由现有转换器分配规则 ID。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`   | \| [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](../interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `query`   | \| [`RuleGroup`](/api/rx-model-vue/type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model-vue/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -168,9 +168,9 @@ moveItem(
 ): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:54
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L54)
 
-Moves a rule or group to the specified position in the target group.
+将规则或分组移动到目标组的指定位置。
 
 #### Parameters
 
@@ -192,9 +192,9 @@ Moves a rule or group to the specified position in the target group.
 remove(itemId): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:52
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L52)
 
-Deletes a rule or a non-root rule group.
+删除规则或非根规则组。
 
 #### Parameters
 
@@ -214,15 +214,15 @@ Deletes a rule or a non-root rule group.
 setFields(fields): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:42
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L42)
 
-Replaces the field metadata and re-validates existing rules.
+替换字段元数据并重新校验现有规则。
 
 #### Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `fields`  | [`FieldMetadata`](../interfaces/FieldMetadata.md)[] |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `fields`  | [`FieldMetadata`](/api/rx-model-vue/interfaces/FieldMetadata.md)[] |
 
 #### Returns
 
@@ -236,9 +236,9 @@ Replaces the field metadata and re-validates existing rules.
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:40
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L40)
 
-Subscribes to query state events and returns an unsubscribe function.
+订阅查询状态事件，返回取消订阅函数。
 
 #### Parameters
 
@@ -258,13 +258,13 @@ Subscribes to query state events and returns an unsubscribe function.
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:60
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L60)
 
-Converts the current state into an RxDB query and returns an isolated copy.
+将当前状态转换为 RxDB 查询并返回隔离副本。
 
 #### Returns
 
-[`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`T`&gt;
+[`RuleGroup`](/api/rx-model-vue/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
 ---
 
@@ -274,9 +274,9 @@ Converts the current state into an RxDB query and returns an isolated copy.
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:50
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L50)
 
-Updates a rule group's AND or OR combination.
+更新规则组的 AND 或 OR 组合方式。
 
 #### Parameters
 
@@ -297,16 +297,16 @@ Updates a rule group's AND or OR combination.
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:48
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L48)
 
-Modifies the specified rule's field, operator or value.
+修改指定规则的字段、操作符或值。
 
 #### Parameters
 
-| Parameter | Type                                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                                                    |
-| `updates` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](../type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
+| Parameter | Type                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `ruleId`  | `string`                                                                                                                   |
+| `updates` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model-vue/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
 
@@ -320,10 +320,10 @@ Modifies the specified rule's field, operator or value.
 validate(): ValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:62
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L62)
 
-Validates the current rule tree and returns field-localized errors.
+校验当前规则树并返回字段定位错误。
 
 #### Returns
 
-[`ValidationResult`](../interfaces/ValidationResult.md)
+[`ValidationResult`](/api/rx-model-vue/interfaces/ValidationResult.md)

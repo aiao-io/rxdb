@@ -1,19 +1,19 @@
 # SwitchBranchEventBase
 
-Defined in: [packages/rx/src/rxdb-events.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L417)
+Defined in: [rx/src/rx-events.ts:422](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L422)
 
-Common payload of the three branch switch events
+三个分支切换事件的共同载荷
 
 ## Remarks
 
-Carries no `type`, so it is not itself a dispatchable event — `type` is pinned by each of the three subclasses,
-and the keys of [RxDBEventMap](../interfaces/RxDBEventMap.md) rely on that literal type.
+不带 `type`，因此它本身不是可派发的事件——`type` 由三个子类各自钉死，
+[RxDBEventMap](/api/rx/interfaces/RxDBEventMap.md) 的键靠的就是那个字面量类型。
 
 ## Extended by
 
-- [`SwitchBranchBeginEvent`](SwitchBranchBeginEvent.md)
-- [`SwitchBranchCommitEvent`](SwitchBranchCommitEvent.md)
-- [`SwitchBranchRollbackEvent`](SwitchBranchRollbackEvent.md)
+- [`SwitchBranchBeginEvent`](/api/rx/classes/SwitchBranchBeginEvent.md)
+- [`SwitchBranchCommitEvent`](/api/rx/classes/SwitchBranchCommitEvent.md)
+- [`SwitchBranchRollbackEvent`](/api/rx/classes/SwitchBranchRollbackEvent.md)
 
 ## Constructors
 
@@ -23,13 +23,13 @@ and the keys of [RxDBEventMap](../interfaces/RxDBEventMap.md) rely on that liter
 new SwitchBranchEventBase(branchName): SwitchBranchEventBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L418)
+Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
 | Parameter    | Type     | Description |
 | ------------ | -------- | ----------- |
-| `branchName` | `string` | Branch name |
+| `branchName` | `string` | 分支名称    |
 
 #### Returns
 
@@ -43,6 +43,6 @@ Defined in: [packages/rx/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb
 readonly branchName: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L420)
+Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L425)
 
-Branch name
+分支名称

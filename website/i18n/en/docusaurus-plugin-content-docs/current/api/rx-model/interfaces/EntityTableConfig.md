@@ -1,8 +1,8 @@
 # EntityTableConfig
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L71)
+Defined in: [rx-model/src/entity-table/interfaces.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L71)
 
-Table configuration
+表格配置
 
 ## Properties
 
@@ -12,6 +12,6 @@ Table configuration
 tooltipDelay?: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L73)
+Defined in: [rx-model/src/entity-table/interfaces.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L73)
 
-Delay for cell error tooltips (milliseconds), default 800
+单元格错误 tooltip 延迟（毫秒），默认 800

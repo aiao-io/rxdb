@@ -4,23 +4,23 @@
 function applySystemText(table, text, columns?): PendingWrite[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:58
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L58)
 
-Collects pending write operations from system clipboard text (TSV).
-Boolean columns automatically convert text to booleans (true/1/yes and their localized equivalents → true, false/0/no/empty → false),
-unrecognizable values are skipped; enum columns skip values not in menuList; rows/columns are reused cyclically when there are not enough.
-Skips readonly rows, new rows and non-writable columns (column-level readonly, system / selection / action columns).
+从系统剪贴板文本（TSV）收集待写入操作。
+布尔列自动将文本转为布尔值（true/1/yes/是 → true，false/0/no/否/空 → false），
+无法识别的值跳过；枚举列跳过不在 menuList 中的值；行/列数不足时循环复用。
+跳过只读行、新增行与不可写列（列级只读、系统 / 选择 / 操作列）。
 
 ## Parameters
 
-| Parameter  | Type                                           | Description                                                                                                             |
-| ---------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `table`    | `ListTableAll`                                 | The target table instance                                                                                               |
-| `text`     | `string`                                       | System clipboard text (TSV format, rows split by \n, columns by \t)                                                     |
-| `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | List of column definitions (optional), used to read column property types, enum options and column-level readonly flags |
+| Parameter  | Type                                           | Description                                                    |
+| ---------- | ---------------------------------------------- | -------------------------------------------------------------- |
+| `table`    | `ListTableAll`                                 | 目标表格实例                                                   |
+| `text`     | `string`                                       | 系统剪贴板文本（TSV 格式，按 \n 分行、\t 分列）                |
+| `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | 列定义列表（可选），用于读取列属性类型、枚举选项与列级只读标记 |
 
 ## Returns
 
-[`PendingWrite`](../interfaces/PendingWrite.md)[]
+[`PendingWrite`](/api/rx-model-vue/interfaces/PendingWrite.md)[]
 
-List of pending write operations
+待写入操作列表

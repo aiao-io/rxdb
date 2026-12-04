@@ -1,8 +1,8 @@
 # SearchOptions
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:7
+Defined in: [rx-plugin-search/dist/types.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L7)
 
-Tunable parameters of a single search request; can override the [SearchPluginOptions](../../rx-plugin-search/interfaces/SearchPluginOptions.md) global defaults.
+单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。
 
 ## Properties
 
@@ -12,9 +12,10 @@ Tunable parameters of a single search request; can override the [SearchPluginOpt
 collections?: readonly string[];
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:18
+Defined in: [rx-plugin-search/dist/types.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L18)
 
-Limits the collections taking part in aggregation (accepts entity names or table names); defaults to aggregating all searchable collections outside the plugin-level exclusion rules. Throws when it contains unknown names or when the resolved scope is empty (fail-fast).
+限定参与聚合的 collection（接受实体名或表名）；默认聚合插件级排除规则之外的
+全部 searchable collection。包含未知名称或解析后范围为空时抛错（fail-fast）。
 
 ---
 
@@ -24,9 +25,9 @@ Limits the collections taking part in aggregation (accepts entity names or table
 debounce?: number;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:9
+Defined in: [rx-plugin-search/dist/types.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L9)
 
-Input debounce window (ms); default 300, pass `0` to disable debouncing
+输入防抖窗口（ms）；默认 300，传 `0` 关闭防抖
 
 ---
 
@@ -36,9 +37,9 @@ Input debounce window (ms); default 300, pass `0` to disable debouncing
 initialQuery?: string;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:20
+Defined in: [rx-plugin-search/dist/types.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L20)
 
-The initial query executed immediately when the subscription is first established
+订阅初次建立时立即执行的初始查询
 
 ---
 
@@ -48,9 +49,9 @@ The initial query executed immediately when the subscription is first establishe
 pageSize?: number;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:11
+Defined in: [rx-plugin-search/dist/types.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L11)
 
-Number of results per page; default 50
+单页返回条数；默认 50
 
 ---
 
@@ -60,6 +61,6 @@ Number of results per page; default 50
 snippetLength?: number;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:13
+Defined in: [rx-plugin-search/dist/types.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L13)
 
-Hit snippet length (characters); default 120
+命中片段长度（字符数）；默认 120

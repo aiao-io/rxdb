@@ -1,8 +1,8 @@
 # DevToolsEntityFieldOption
 
-Defined in: [types.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L257)
+Defined in: [types.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L257)
 
-Safe display options for enum values.
+枚举值的安全展示选项。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Safe display options for enum values.
 color?: string;
 ```
 
-Defined in: [types.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L259)
+Defined in: [types.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L259)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [types.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 disabled?: boolean;
 ```
 
-Defined in: [types.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L260)
+Defined in: [types.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L260)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [types.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 label?: string;
 ```
 
-Defined in: [types.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L258)
+Defined in: [types.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L258)

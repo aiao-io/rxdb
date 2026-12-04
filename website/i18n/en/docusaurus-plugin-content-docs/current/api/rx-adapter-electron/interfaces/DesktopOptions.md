@@ -1,13 +1,13 @@
 # DesktopOptions
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:13
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L13)
 
-Desktop adapter options.
+桌面适配器选项。
 
 ## Extends
 
-- [`IRxDBAdapterOptions`](../../rx/type-aliases/IRxDBAdapterOptions.md)
-- [`SqliteBaseOptions`](../../rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md)
+- [`IRxDBAdapterOptions`](/api/rx/type-aliases/IRxDBAdapterOptions.md)
+- [`SqliteBaseOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md)
 
 ## Properties
 
@@ -17,14 +17,14 @@ Desktop adapter options.
 batchTimeout?: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L38)
 
-Debounce window for change events (milliseconds); when omitted, the host's default is used.
+变更事件的防抖窗口（毫秒），省略时用 host 的默认值。
 
 #### Remarks
 
-Same semantics as the wasm adapters' option of the same name: consecutive writes within the window merge into one dispatch.
-Make it smaller to lower response latency, larger to reduce wakeups; however it is configured, one batch accumulates at most `MAX_BATCH_WAIT_MS`.
+与 wasm 适配器的同名选项同义：窗口内的连续写入合并成一次派发。
+调小它降低响应延迟，调大它减少唤醒次数；无论怎么配，一批最多攒 `MAX_BATCH_WAIT_MS`。
 
 ---
 
@@ -34,15 +34,15 @@ Make it smaller to lower response latency, larger to reduce wakeups; however it 
 databaseName?: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L30)
 
-Overrides the logical database name.
+覆盖逻辑数据库名。
 
 #### Remarks
 
-When omitted, derived as `${rxdb.config.dbName}${DEFAULT_DATABASE_SUFFIX}`.
-It is a **logical name within the app's scope**, not a path; only the host knows the physical location (AC#3).
-Specify it explicitly only when taking over an existing database, or when several RxDB instances need to share the same file.
+省略时按 `${rxdb.config.dbName}${DEFAULT_DATABASE_SUFFIX}` 推导。
+它是**应用作用域内的逻辑名**，不是路径；物理位置只有 host 知道（AC#3）。
+接管一个已存在的库、或多个 RxDB 实例要共用同一个文件时才需要显式指定。
 
 ---
 
@@ -52,11 +52,11 @@ Specify it explicitly only when taking over an existing database, or when severa
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
+Defined in: [rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts#L92)
 
 #### Inherited from
 
-[`SqliteBaseOptions`](../../rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md).[`repositories`](../../rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md#repositories)
+[`SqliteBaseOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md).[`repositories`](/api/rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md#repositories)
 
 ---
 
@@ -66,11 +66,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
 transport?: DesktopHostTransport;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:21
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L21)
 
-Transport used to communicate with the host.
+与 host 通信的传输层。
 
 #### Remarks
 
-When omitted, read from the global injected by preload (see `resolveDesktopHostTransport`).
-Passing it explicitly is mainly for tests and for hosts outside the renderer (workers, Node integration tests).
+省略时从 preload 注入的全局读取（见 `resolveDesktopHostTransport`）。
+显式传入主要用于测试，以及 renderer 之外的宿主（worker、Node 集成测试）。

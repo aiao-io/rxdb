@@ -1,8 +1,8 @@
 # SidebarProps
 
-Defined in: [layout/sidebar.tsx:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/sidebar.tsx#L107)
+Defined in: [layout/sidebar.tsx:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L107)
 
-Props of [Sidebar](../functions/Sidebar.md).
+[Sidebar](/api/rx-admin-react/functions/Sidebar.md) 的属性。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [Sidebar](../functions/Sidebar.md).
 readonly brandIcon?: ReactNode;
 ```
 
-Defined in: [layout/sidebar.tsx:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/sidebar.tsx#L111)
+Defined in: [layout/sidebar.tsx:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L111)
 
-Brand icon.
+品牌图标。
 
 ---
 
@@ -24,9 +24,9 @@ Brand icon.
 readonly menu: readonly MenuNode<ReactNode>[];
 ```
 
-Defined in: [layout/sidebar.tsx:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/sidebar.tsx#L109)
+Defined in: [layout/sidebar.tsx:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L109)
 
-Menu tree.
+菜单树。
 
 ---
 
@@ -36,6 +36,6 @@ Menu tree.
 readonly renderMenuExtra?: RenderMenuExtra;
 ```
 
-Defined in: [layout/sidebar.tsx:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/sidebar.tsx#L113)
+Defined in: [layout/sidebar.tsx:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L113)
 
-Extra content on the right of menu items.
+菜单项右侧附加内容。

@@ -4,21 +4,21 @@
 function snapshotSelection(table, columns?): ClipboardContent | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:27
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L27)
 
-Snapshots the current VTable selection as clipboard content.
+将当前 VTable 选区快照为剪贴板内容。
 
-Skips: the header row, readonly rows, new rows, and meta-field columns (`_` prefix).
+跳过：表头行、只读行、新增行、元字段列（`_` 前缀）。
 
 ## Parameters
 
-| Parameter  | Type                                           | Description                                                                   |
-| ---------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| `table`    | `ListTableAll`                                 | The target table instance                                                     |
-| `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | The column definition list (optional), used to read the column property types |
+| Parameter  | Type                                           | Description                            |
+| ---------- | ---------------------------------------------- | -------------------------------------- |
+| `table`    | `ListTableAll`                                 | 目标表格实例                           |
+| `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | 列定义列表（可选），用于读取列属性类型 |
 
 ## Returns
 
-[`ClipboardContent`](../type-aliases/ClipboardContent.md) \| `null`
+[`ClipboardContent`](/api/rx-model-angular/type-aliases/ClipboardContent.md) \| `null`
 
-The clipboard snapshot; returns null when there are no copyable cells
+剪贴板快照；无可复制单元格时返回 null

@@ -4,20 +4,20 @@
 function resolveLocateFile(options?): ((name) => string) | undefined;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L90)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L90)
 
-Resolves the Emscripten `locateFile` hook.
+解析 Emscripten `locateFile` 钩子。
 
-Priority: `locateFile` \> `wasmPath` (wrapped into a function) \> undefined (use the default relative path).
+优先级：`locateFile` \> `wasmPath`（包装成函数）\> undefined（用默认相对路径）。
 
 ## Parameters
 
-| Parameter  | Type                                                | Description  |
-| ---------- | --------------------------------------------------- | ------------ |
-| `options?` | [`Oo1LoadOptions`](../interfaces/Oo1LoadOptions.md) | Load options |
+| Parameter  | Type                                                                         | Description |
+| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项    |
 
 ## Returns
 
 ((`name`) => `string`) \| `undefined`
 
-A `locateFile` function passable to Emscripten, or undefined
+可传给 Emscripten 的 `locateFile` 函数，或 undefined

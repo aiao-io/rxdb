@@ -1,8 +1,8 @@
 # PaletteGroup
 
-Defined in: [palette/controller.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L54)
+Defined in: [palette/controller.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L54)
 
-A group of results.
+结果分组。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A group of results.
 readonly entries: PaletteEntry[];
 ```
 
-Defined in: [palette/controller.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L62)
+Defined in: [palette/controller.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L62)
 
-The results.
+结果。
 
 ---
 
@@ -24,9 +24,9 @@ The results.
 readonly id: string;
 ```
 
-Defined in: [palette/controller.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L56)
+Defined in: [palette/controller.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L56)
 
-The source identifier.
+来源标识。
 
 ---
 
@@ -36,9 +36,9 @@ The source identifier.
 readonly label?: string;
 ```
 
-Defined in: [palette/controller.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L60)
+Defined in: [palette/controller.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L60)
 
-The title literal.
+标题字面量。
 
 ---
 
@@ -48,6 +48,6 @@ The title literal.
 readonly labelKey?: string;
 ```
 
-Defined in: [palette/controller.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L58)
+Defined in: [palette/controller.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L58)
 
-The title translation key.
+标题翻译键。

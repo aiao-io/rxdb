@@ -12,10 +12,10 @@ type DevToolsProviderResult =
     };
 ```
 
-Defined in: [provider/types.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L167)
+Defined in: [provider/types.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L167)
 
-Result of a single provider call.
+一次 provider 调用的结果。
 
 ## Remarks
 
-The failure branch carries an **already mapped, already redacted** error; raw platform exceptions must never reach this point.
+失败分支携带的是**已映射、已脱敏**的错误；平台原生异常不得穿透到这里。

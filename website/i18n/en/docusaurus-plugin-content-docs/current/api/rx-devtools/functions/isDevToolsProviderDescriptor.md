@@ -4,18 +4,18 @@
 function isDevToolsProviderDescriptor(value): value is DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/descriptor.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L163)
+Defined in: [provider/descriptor.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L163)
 
-Checks whether a value is a legal provider descriptor.
+判断值是否为合法的 provider descriptor。
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `value`   | `unknown` | The value to check. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 
 `value is DevToolsProviderDescriptor`
 
-`true` when exact-key, kind matches the domain, operations are ordered with no duplicates, and limits are self-consistent.
+exact-key、kind 与领域匹配、操作有序无重、限额自洽时为 `true`。

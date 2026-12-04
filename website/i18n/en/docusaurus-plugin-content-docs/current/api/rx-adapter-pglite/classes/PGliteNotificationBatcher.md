@@ -1,12 +1,12 @@
 # PGliteNotificationBatcher
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L60)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L60)
 
-Aggregates raw NOTIFY messages into [PGliteChangeEvent](../interfaces/PGliteChangeEvent.md).
+把裸 NOTIFY 聚合成 [PGliteChangeEvent](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md)。
 
 ## Remarks
 
-Deduplicates by `type + table + id`, groups by `type + table`, and dispatches all at once when the window expires or exceeds its limit.
+按 `type + table + id` 去重，按 `type + table` 分组，窗口到期或超限时一次性派发。
 
 ## Constructors
 
@@ -16,13 +16,13 @@ Deduplicates by `type + table + id`, groups by `type + table`, and dispatches al
 new PGliteNotificationBatcher(options): PGliteNotificationBatcher;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L87)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L87)
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `options` | [`PGliteNotificationBatcherOptions`](../interfaces/PGliteNotificationBatcherOptions.md) |
+| Parameter | Type                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| `options` | [`PGliteNotificationBatcherOptions`](/api/rx-adapter-pglite/interfaces/PGliteNotificationBatcherOptions.md) |
 
 #### Returns
 
@@ -38,9 +38,9 @@ Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:87](h
 get batchTimeout(): number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L73)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L73)
 
-Trailing debounce interval (milliseconds).
+trailing 防抖间隔（毫秒）。
 
 ##### Returns
 
@@ -56,9 +56,9 @@ Trailing debounce interval (milliseconds).
 get hasScheduledFlush(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L83)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L83)
 
-Whether there is currently a debounce timer that has not yet expired.
+当前是否有一个还没到期的防抖定时器。
 
 ##### Returns
 
@@ -74,9 +74,9 @@ Whether there is currently a debounce timer that has not yet expired.
 get pendingCount(): number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L78)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L78)
 
-Number of row events not yet dispatched.
+尚未分发的行事件数量。
 
 ##### Returns
 
@@ -90,16 +90,16 @@ Number of row events not yet dispatched.
 accept(channel, payload): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L100)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L100)
 
-Accepts a NOTIFY message.
+收下一条 NOTIFY。
 
 #### Parameters
 
-| Parameter | Type     | Description                                |
-| --------- | -------- | ------------------------------------------ |
-| `channel` | `string` | Channel name, shaped like `<table>_notify` |
-| `payload` | `string` | JSON text written by the trigger           |
+| Parameter | Type     | Description                   |
+| --------- | -------- | ----------------------------- |
+| `channel` | `string` | 频道名，形如 `<table>_notify` |
+| `payload` | `string` | 触发器写入的 JSON 文本        |
 
 #### Returns
 
@@ -113,9 +113,9 @@ Accepts a NOTIFY message.
 clear(): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L166)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L166)
 
-Discards all events in the window without dispatching. Used on disconnect.
+丢弃窗口内的全部事件，不派发。用于断开连接。
 
 #### Returns
 
@@ -129,9 +129,9 @@ Discards all events in the window without dispatching. Used on disconnect.
 flush(): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L140)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L140)
 
-Dispatches all events in the window immediately and clears the window; any scheduled debounce timer is cancelled too.
+立即派发窗口内的全部事件并清空窗口；已排的防抖定时器一并取消。
 
 #### Returns
 

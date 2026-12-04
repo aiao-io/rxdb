@@ -1,27 +1,25 @@
 # MixedVersionedCacheTransactionError
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L258)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L258)
 
-QueryCache entities and other entities were mixed into the same transaction unit
+QueryCache 实体与其余实体混进了同一个事务单元
 
 ## Remarks
 
-Extends the existing [RxDBMixedVersionedCacheTransactionError](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md)
-instead of creating a new class: spec.md names it as the carrier, so existing `catch` branches and `instanceof`
-checks keep matching, and the `cacheEntities` / `versionedEntities` arrays remain readable as usual. What is
-added here is something **only the streaming guard knows** — which two entities collided. The parent class's
-array shape serves the batch path that "scans the whole batch once and then reports", a path on which "which
-operation hit it" does not exist as a concept. The two fields keep the parent's naming on both sides: the
-"versioned" side is every entity outside QueryCache, matching the core's `isQueryCacheBatch` split.
+继承既有的 [RxDBMixedVersionedCacheTransactionError](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md) 而不是另起一个类：spec.md 指定
+承载者就是它，既有的 `catch` 分支与 `instanceof` 判断因此继续命中，`cacheEntities` /
+`versionedEntities` 两个数组照常可读。这里加的是**流式守卫才知道的东西**——撞上的是哪两个
+实体。父类的数组形态服务于「整批扫一遍再报」的批量路径，那条路径上没有「第几次操作撞的」
+这个概念。两个字段沿用父类的两边命名：「versioned」一边是 QueryCache 之外的全部实体，
+与核心 `isQueryCacheBatch` 的分法一致。
 
-Throwing rolls back the entire transaction: the two write semantics are irreconcilable (other entities write a
-local transaction; QueryCache entities write to the remote first and then land in a discardable cache), and the
-same batch would otherwise end up "half in a local transaction, half already sent to the remote". The rollback
-is guaranteed by the adapter (throw ⇒ rollback), not by this class.
+抛出即回滚整个事务：两者写语义不可调和（其余实体写本地事务，QueryCache 实体
+先写远端再落可丢弃缓存），同批只会得到「一半进了本地事务、一半先去了远端」。回滚由适配器保证
+（throw ⇒ rollback），不由本类负责。
 
 ## Extends
 
-- [`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md)
+- [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md)
 
 ## Constructors
 
@@ -31,16 +29,16 @@ is guaranteed by the adapter (throw ⇒ rollback), not by this class.
 new MixedVersionedCacheTransactionError(versionedEntityName, cacheEntityName): MixedVersionedCacheTransactionError;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L267)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L267)
 
-Constructed only by `createTransactionGuard()` at the moment an entity **from the other side first appears**.
+只由 `createTransactionGuard()` 在**另一边的实体刚出现**的那一刻构造。
 
 #### Parameters
 
-| Parameter             | Type     | Description                                                             |
-| --------------------- | -------- | ----------------------------------------------------------------------- |
-| `versionedEntityName` | `string` | The name of the first non-QueryCache entity hit within this transaction |
-| `cacheEntityName`     | `string` | The name of the first QueryCache entity hit within this transaction     |
+| Parameter             | Type     | Description                          |
+| --------------------- | -------- | ------------------------------------ |
+| `versionedEntityName` | `string` | 本事务内先撞上的非 QueryCache 实体名 |
+| `cacheEntityName`     | `string` | 本事务内先撞上的 QueryCache 实体名   |
 
 #### Returns
 
@@ -48,14 +46,13 @@ Constructed only by `createTransactionGuard()` at the moment an entity **from th
 
 #### Remarks
 
-The two parameters are each side's **first hit**, not the full set (see `createTransactionGuard` for why).
-Each is wrapped into a single-element array when handed to the parent: the parent's two arrays serve the
-batch path that "scans the whole batch once and then reports", while the streaming guard has no full set to
-hand over at all.
+两个参数取的是各自**先撞上的那一个**，不是全集（理由见 `createTransactionGuard`）。
+转交父类时各自包成单元素数组：父类那两个数组的形状服务于「整批扫一遍再报」的批量路径，
+而流式守卫这边根本没有全集可交。
 
 #### Overrides
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`constructor`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#constructor)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`constructor`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#constructor)
 
 ## Properties
 
@@ -65,13 +62,13 @@ hand over at all.
 readonly cacheEntities: readonly string[];
 ```
 
-Defined in: packages/rx/dist/RxDBError.d.ts:192
+Defined in: [rx/dist/RxDBError.d.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/RxDBError.d.ts#L196)
 
-The names of the entities in this batch that go through QueryCache
+本批中走 QueryCache 的实体名
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cacheEntities`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#cacheentities)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cacheEntities`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#cacheentities)
 
 ---
 
@@ -81,9 +78,9 @@ The names of the entities in this batch that go through QueryCache
 readonly cacheEntityName: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:271](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L271)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:271](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L271)
 
-The name of the first QueryCache entity hit within this transaction
+本事务内先撞上的 QueryCache 实体名
 
 ---
 
@@ -93,11 +90,11 @@ The name of the first QueryCache entity hit within this transaction
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cause`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#cause)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cause`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#cause)
 
 ---
 
@@ -107,15 +104,15 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "mixed_versioned_cache_transaction" = "mixed_versioned_cache_transaction";
 ```
 
-Defined in: packages/rx/dist/RxDBError.d.ts:196
+Defined in: [rx/dist/RxDBError.d.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/RxDBError.d.ts#L200)
 
-The stable error code specified by US-306 FR-046; see this class for why a literal is written instead of taking it from the code table
+US-306 FR-046 指定的稳定错误码；写字面量而非取自码表的理由见本类
 
 #### Remarks
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`code`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#code)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`code`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#code)
 
 ---
 
@@ -125,11 +122,11 @@ The stable error code specified by US-306 FR-046; see this class for why a liter
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`message`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#message)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`message`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#message)
 
 ---
 
@@ -139,11 +136,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`name`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#name)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`name`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#name)
 
 ---
 
@@ -153,11 +150,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stack`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#stack)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stack`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#stack)
 
 ---
 
@@ -167,13 +164,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly versionedEntities: readonly string[];
 ```
 
-Defined in: packages/rx/dist/RxDBError.d.ts:194
+Defined in: [rx/dist/RxDBError.d.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/RxDBError.d.ts#L198)
 
-The names of the entities in this batch that go through versioned sync
+本批中走版本化同步的实体名
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`versionedEntities`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#versionedentities)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`versionedEntities`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#versionedentities)
 
 ---
 
@@ -183,9 +180,9 @@ The names of the entities in this batch that go through versioned sync
 readonly versionedEntityName: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L269)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L269)
 
-The name of the first non-QueryCache entity hit within this transaction
+本事务内先撞上的非 QueryCache 实体名
 
 ---
 
@@ -195,7 +192,7 @@ The name of the first non-QueryCache entity hit within this transaction
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -209,7 +206,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stackTraceLimit`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#stacktracelimit)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stackTraceLimit`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#stacktracelimit)
 
 ## Methods
 
@@ -219,7 +216,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -278,7 +275,7 @@ a();
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`captureStackTrace`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#capturestacktrace)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`captureStackTrace`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#capturestacktrace)
 
 ---
 
@@ -288,7 +285,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -307,4 +304,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`prepareStackTrace`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#preparestacktrace)
+[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`prepareStackTrace`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#preparestacktrace)

@@ -1,6 +1,6 @@
 # RxDBError
 
-Defined in: [packages/rx/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L1)
+Defined in: [rx/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L1)
 
 ## Extends
 
@@ -8,44 +8,47 @@ Defined in: [packages/rx/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/blo
 
 ## Extended by
 
-- [`RxDBBackupError`](RxDBBackupError.md)
-- [`EntityRelationResolutionError`](EntityRelationResolutionError.md)
-- [`RxDBPartialSyncError`](RxDBPartialSyncError.md)
-- [`RxDBQueryCacheCapabilityError`](RxDBQueryCacheCapabilityError.md)
-- [`RxDBLocalAdapterCapabilityError`](RxDBLocalAdapterCapabilityError.md)
-- [`RxDBMissingPluginError`](RxDBMissingPluginError.md)
-- [`RxDBMixedVersionedCacheTransactionError`](RxDBMixedVersionedCacheTransactionError.md)
-- [`RxDBReadOnlyError`](RxDBReadOnlyError.md)
-- [`NetworkOfflineError`](NetworkOfflineError.md)
-- [`RxDBPluginDependencyCycleError`](RxDBPluginDependencyCycleError.md)
-- [`RxDBCheckViolationError`](RxDBCheckViolationError.md)
-- [`RxDBExclusionViolationError`](RxDBExclusionViolationError.md)
-- [`RxDBConstraintDriftError`](RxDBConstraintDriftError.md)
-- [`RxDBPluginAmbiguousDependencyError`](RxDBPluginAmbiguousDependencyError.md)
-- [`InvalidBranchIdError`](InvalidBranchIdError.md)
-- [`AmbiguousActiveBranchError`](AmbiguousActiveBranchError.md)
-- [`NoActiveBranchError`](NoActiveBranchError.md)
-- [`WorktreeBranchHeldError`](WorktreeBranchHeldError.md)
-- [`WorktreeTableSetMismatchError`](WorktreeTableSetMismatchError.md)
-- [`PermissionDeniedError`](PermissionDeniedError.md)
-- [`RxDBMissingPrimaryAdapterError`](RxDBMissingPrimaryAdapterError.md)
-- [`RxDBMixedPrimaryAdapterError`](RxDBMixedPrimaryAdapterError.md)
-- [`RxDBSyncOverrideError`](RxDBSyncOverrideError.md)
-- [`SortOrderError`](SortOrderError.md)
-- [`RxDBDependencyFailedError`](RxDBDependencyFailedError.md)
-- [`BranchNotMaterializedError`](../../rx-plugin-working-tree/classes/BranchNotMaterializedError.md)
-- [`ColdReplayMismatchError`](../../rx-plugin-working-tree/classes/ColdReplayMismatchError.md)
-- [`CommitEncryptedAtRestError`](../../rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)
-- [`CommitValidationError`](../../rx-plugin-working-tree/classes/CommitValidationError.md)
-- [`StaleActiveBranchError`](../../rx-plugin-working-tree/classes/StaleActiveBranchError.md)
-- [`WorkingTreeCapabilityDisabledError`](../../rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md)
-- [`WorkingTreeDirtyError`](../../rx-plugin-working-tree/classes/WorkingTreeDirtyError.md)
-- [`WorkingTreeEntryCountMismatchError`](../../rx-plugin-working-tree/classes/WorkingTreeEntryCountMismatchError.md)
-- [`WorkingTreeReplayCorruptionError`](../../rx-plugin-working-tree/classes/WorkingTreeReplayCorruptionError.md)
-- [`WorkingTreeWriteRejectedError`](../../rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md)
-- [`WorktreeUnavailableError`](../../rx-plugin-working-tree/classes/WorktreeUnavailableError.md)
-- [`RxDBCrossScopeTransactionError`](../../rx-plugin-history/classes/RxDBCrossScopeTransactionError.md)
-- [`RemoteBackendMismatchError`](../../rx-plugin-sync/classes/RemoteBackendMismatchError.md)
+- [`RxDBBackupError`](/api/rx/classes/RxDBBackupError.md)
+- [`EntityRelationResolutionError`](/api/rx/classes/EntityRelationResolutionError.md)
+- [`RxDBPartialSyncError`](/api/rx/classes/RxDBPartialSyncError.md)
+- [`RxDBQueryCacheCapabilityError`](/api/rx/classes/RxDBQueryCacheCapabilityError.md)
+- [`RxDBLocalAdapterCapabilityError`](/api/rx/classes/RxDBLocalAdapterCapabilityError.md)
+- [`RxDBMissingPluginError`](/api/rx/classes/RxDBMissingPluginError.md)
+- [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md)
+- [`RxDBReadOnlyError`](/api/rx/classes/RxDBReadOnlyError.md)
+- [`NetworkOfflineError`](/api/rx/classes/NetworkOfflineError.md)
+- [`RxDBPluginDependencyCycleError`](/api/rx/classes/RxDBPluginDependencyCycleError.md)
+- [`RxDBCheckViolationError`](/api/rx/classes/RxDBCheckViolationError.md)
+- [`RxDBExclusionViolationError`](/api/rx/classes/RxDBExclusionViolationError.md)
+- [`RxDBConstraintDriftError`](/api/rx/classes/RxDBConstraintDriftError.md)
+- [`RxDBPluginAmbiguousDependencyError`](/api/rx/classes/RxDBPluginAmbiguousDependencyError.md)
+- [`InvalidBranchIdError`](/api/rx/classes/InvalidBranchIdError.md)
+- [`AmbiguousActiveBranchError`](/api/rx/classes/AmbiguousActiveBranchError.md)
+- [`NoActiveBranchError`](/api/rx/classes/NoActiveBranchError.md)
+- [`WorktreeBranchHeldError`](/api/rx/classes/WorktreeBranchHeldError.md)
+- [`WorktreeTableSetMismatchError`](/api/rx/classes/WorktreeTableSetMismatchError.md)
+- [`PermissionDeniedError`](/api/rx/classes/PermissionDeniedError.md)
+- [`RxDBMissingPrimaryAdapterError`](/api/rx/classes/RxDBMissingPrimaryAdapterError.md)
+- [`RxDBMixedPrimaryAdapterError`](/api/rx/classes/RxDBMixedPrimaryAdapterError.md)
+- [`RxDBSyncOverrideError`](/api/rx/classes/RxDBSyncOverrideError.md)
+- [`SortOrderError`](/api/rx/classes/SortOrderError.md)
+- [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md)
+- [`RxDBDependencyFailedError`](/api/rx/classes/RxDBDependencyFailedError.md)
+- [`BranchNotMaterializedError`](/api/rx-plugin-working-tree/classes/BranchNotMaterializedError.md)
+- [`ColdReplayMismatchError`](/api/rx-plugin-working-tree/classes/ColdReplayMismatchError.md)
+- [`CommitEncryptedAtRestError`](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)
+- [`CommitValidationError`](/api/rx-plugin-working-tree/classes/CommitValidationError.md)
+- [`StaleActiveBranchError`](/api/rx-plugin-working-tree/classes/StaleActiveBranchError.md)
+- [`WorkingTreeCapabilityDisabledError`](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md)
+- [`WorkingTreeDirtyError`](/api/rx-plugin-working-tree/classes/WorkingTreeDirtyError.md)
+- [`WorkingTreeEntryCountMismatchError`](/api/rx-plugin-working-tree/classes/WorkingTreeEntryCountMismatchError.md)
+- [`WorkingTreeReplayCorruptionError`](/api/rx-plugin-working-tree/classes/WorkingTreeReplayCorruptionError.md)
+- [`WorkingTreeWriteRejectedError`](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md)
+- [`WorktreeUnavailableError`](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md)
+- [`RxDBCrossScopeTransactionError`](/api/rx-plugin-history/classes/RxDBCrossScopeTransactionError.md)
+- [`RemoteBackendMismatchError`](/api/rx-plugin-sync/classes/RemoteBackendMismatchError.md)
+- [`RxDBBucketCleanupBlockedError`](/api/rx-plugin-sync/classes/RxDBBucketCleanupBlockedError.md)
+- [`RxDBForeignKeyCycleError`](/api/rx-plugin-sync/classes/RxDBForeignKeyCycleError.md)
 
 ## Constructors
 
@@ -55,7 +58,7 @@ Defined in: [packages/rx/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/blo
 new RxDBError(message, options?): RxDBError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L2)
+Defined in: [rx/src/RxDBError.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L2)
 
 #### Parameters
 
@@ -80,7 +83,7 @@ Defined in: [packages/rx/src/RxDBError.ts:2](https://github.com/aiao-io/rxdb/blo
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -94,7 +97,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -108,7 +111,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -122,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -136,7 +139,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -160,7 +163,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -229,7 +232,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

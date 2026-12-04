@@ -1,19 +1,19 @@
 # VersionManager
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L62)
+Defined in: [rx-plugin-history/src/VersionManager.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L62)
 
-Version manager
+版本管理器
 
-Responsible for managing the database's branches, undo/redo and version history:
+负责管理数据库的分支、撤销/重做与版本历史：
 
-- branch management (create, delete, switch, merge), plus comparing two branches and previewing a merge without switching
-- undo/redo operations (database level)
-- automatic invalidation of the redo stack (when new operations arrive)
+- 分支管理（创建、删除、切换、合并），以及不切换就对比两条分支、预览一次合并
+- 撤销/重做操作（数据库级别）
+- Redo 栈的自动失效（当有新操作时）
 
 ## Remarks
 
-Push/pull sync is **not** here. After US-025 phase D it lives on `@aiao/rx-plugin-sync`'s
-`SyncManager`, and the two sides meet only through the single narrow interface [VersionManager.syncBridge](#syncbridge).
+推拉同步**不在**这里。US-025 阶段 D 之后它住在 `@aiao/rx-plugin-sync` 的
+`SyncManager` 上，两边只经 [VersionManager.syncBridge](#syncbridge) 这一张窄接口相遇。
 
 ## Properties
 
@@ -23,19 +23,19 @@ Push/pull sync is **not** here. After US-025 phase D it lives on `@aiao/rx-plugi
 readonly pushInFlight: PushInFlightRegistry;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L87)
+Defined in: [rx-plugin-history/src/VersionManager.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L87)
 
 **`Internal`**
 
-The registry of "which changes are currently flying to the remote".
+「哪些变更此刻正在飞往远端」的登记处。
 
 #### Remarks
 
-The only meeting point of push and undo. Push claims ranges before the remote round trip, and undo treats claimed ranges as pushed —
-without it, an undo inside the round-trip window would fork local and remote permanently; see [PushInFlightRegistry](../classes/PushInFlightRegistry.md).
+push 与 undo 唯一的会合点。push 在远端往返之前认领区间，undo 把认领区间当成已推 ——
+没有它，往返窗口内的一次撤销会造成本地与远端永久分叉，见 [PushInFlightRegistry](/api/rx-plugin-history/classes/PushInFlightRegistry.md)。
 
-It hangs on `VersionManager` because both sides only meet through it: `pushRepository(vm, …)` gets it directly,
-`HistoryManager` gets it via `rxdb.versionManager`. Its lifetime follows the instance and is never shared across instances.
+挂在 `VersionManager` 上是因为两边都只经它相遇：`pushRepository(vm, …)` 直接拿到它，
+`HistoryManager` 经 `rxdb.versionManager` 拿到它。生命周期跟随实例，不跨实例共享。
 
 ---
 
@@ -45,9 +45,9 @@ It hangs on `VersionManager` because both sides only meet through it: `pushRepos
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L132)
+Defined in: [rx-plugin-history/src/VersionManager.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L159)
 
-The host instance
+宿主实例
 
 ---
 
@@ -57,16 +57,16 @@ The host instance
 readonly syncBridge: SyncHistoryBridge;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L98)
+Defined in: [rx-plugin-history/src/VersionManager.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L98)
 
 **`Internal`**
 
-The small slice of history capabilities handed to the sync plugin.
+交给同步插件的那一小块历史能力。
 
 #### Remarks
 
-Passes closures instead of `this.historyManager`: `init()` rebuilds the manager after a disconnect-reconnect,
-and the bridge must fetch it fresh every time; see createSyncHistoryBridge.
+传闭包而不是 `this.historyManager`：`init()` 会在断连重连后重建管理器，
+桥必须每次现取，见 createSyncHistoryBridge。
 
 ## Accessors
 
@@ -78,16 +78,16 @@ and the bridge must fetch it fresh every time; see createSyncHistoryBridge.
 get pullableCount$(): Observable<number>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L120)
+Defined in: [rx-plugin-history/src/VersionManager.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L147)
 
-Stream of the number of remote changes waiting to be pulled
+远程待 pull 的变更数量流
 
-Accumulated by listening to remote events (INSERT/UPDATE/DELETE):
+通过监听远程事件（INSERT/UPDATE/DELETE）累计：
 
-- count +1 when a remote change event arrives
-- count resets to 0 after a pull completes
+- 收到远程变更事件时计数+1
+- pull 完成后计数重置为 0
 
-Used by the UI to show "N remote updates available to pull"
+用于 UI 显示"有 N 条远程更新可拉取"
 
 ##### Returns
 
@@ -103,18 +103,58 @@ Used by the UI to show "N remote updates available to pull"
 get pushableCount$(): Observable<number>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L107)
+Defined in: [rx-plugin-history/src/VersionManager.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L108)
 
-Stream of the number of pushable changes
+可 push 的记录数量流
 
-Tracks the number of effective local unpushed changes in real time:
+实时追踪本地未推送的有效变更，按记录数计：同一事务的变更算一条（一次 `saveMany()` 批量添加 10 条是 1），
+不在事务里的变更各算一条，与操作历史的条数一致：
 
-- excludes reverted changes (revertChangeId != null)
-- excludes changes pulled from the remote (remoteId != null)
+- 排除已撤销的变更（revertChangeId != null）
+- 排除从远程 pull 来的变更（remoteId != null）
 
 ##### Returns
 
 `Observable`&lt;`number`&gt;
+
+---
+
+### pushableHistories$ \{#pushablehistories\}
+
+#### Get Signature
+
+```ts
+get pushableHistories$(): Observable<HistoryItem[]>;
+```
+
+Defined in: [rx-plugin-history/src/VersionManager.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L134)
+
+待推送清单流（US-317）
+
+推送会推的本机修改，按 [VersionManager.pushableCount$](#pushablecount) 同一口径成项：一个事务一项、不在事务里的变更各一项，
+最新在前；每项的 `changes` 带着各自的 `patch` / `inversePatch`，可以直接画出改之前与改之后。
+每次写入、撤销、重做、推送或拉取稳定之后，清单长度等于待推数。
+
+##### Remarks
+
+与会话内的 `history().histories$` 不同：上次打开时没推的修改也在这里，只存本地（没有推送资格）的实体不在这里。
+只在有人订阅时查询。
+
+每次重查都是全量、不分页：清单长度要等于待推数，截断就对不上。代价随待推积压增长——离线攒了大量修改时，
+每次写入之后都要把全部待推变更连同 `patch` / `inversePatch` 读一遍。只在真要展示清单时订阅，只要数字用
+[VersionManager.pushableCount$](#pushablecount)。
+
+##### Example
+
+```ts
+rxdb.versionManager.pushableHistories$.subscribe(items => {
+  outgoing.textContent = `推送会带上 ${items.length} 项修改`;
+});
+```
+
+##### Returns
+
+`Observable`&lt;[`HistoryItem`](/api/rx/interfaces/HistoryItem.md)[]&gt;
 
 ## Methods
 
@@ -124,39 +164,39 @@ Tracks the number of effective local unpushed changes in real time:
 compareBranches(fromBranchId, toBranchId): Promise<BranchComparison>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:495](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L495)
+Defined in: [rx-plugin-history/src/VersionManager.ts:522](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L522)
 
-Compares the entity differences of two branches' current states, without switching the active branch or writing to the database.
+对比两条分支当前状态的实体差异，不切换 active 分支、不写库。
 
 #### Parameters
 
-| Parameter      | Type     | Description      |
-| -------------- | -------- | ---------------- |
-| `fromBranchId` | `string` | The start branch |
-| `toBranchId`   | `string` | The end branch   |
+| Parameter      | Type     | Description |
+| -------------- | -------- | ----------- |
+| `fromBranchId` | `string` | 起点分支    |
+| `toBranchId`   | `string` | 终点分支    |
 
 #### Returns
 
-`Promise`&lt;[`BranchComparison`](BranchComparison.md)&gt;
+`Promise`&lt;[`BranchComparison`](/api/rx-plugin-history/interfaces/BranchComparison.md)&gt;
 
-The differing entities; `entries` is an empty array when both sides are identical (including the same branch)
+有差异的实体；两侧一样（含同一条分支）时 `entries` 为空数组
 
 #### Throws
 
-RxDBError When either branch does not exist
+RxDBError 任一分支不存在时
 
 #### Remarks
 
-An entry's `patch` is the value at the endpoint and `inversePatch` the value at the start point, the same semantics as the working tree's `diff()`.
-Values come from the change log as-is, undecoded; bookkeeping fields such as `remoteId` and audit times (`ENTITY_BOOKKEEPING_FIELDS`) are not differences.
+条目的 `patch` 是终点上的值、`inversePatch` 是起点上的值，与工作树 `diff()` 同一个语义。
+取值原样来自变更日志，不解码；`remoteId` 与审计时间这类簿记字段（`ENTITY_BOOKKEEPING_FIELDS`）不算差异。
 
-Mounted on a writable checkout, only members of that table set are compared, same rule as [previewMerge](#previewmerge): entities not in the shadow table set (entities synced by QueryCache)
-stay untouched when switching branches in the checkout, and listing them would contradict what switching actually reads.
+挂在可写检出位上只对比这套表的成员，与 [previewMerge](#previewmerge) 同一口径：不进影子表集的实体（QueryCache 同步的实体）
+在检出位里切分支时不动，列出它们就与切过去读到的对不上。
 
 #### Example
 
 ```ts
-// what feature changed relative to the current branch main
+// feature 相对当前分支 main 改了什么
 const { entries } = await rxdb.versionManager.compareBranches('main', 'feature');
 for (const entry of entries) console.log(entry.operation, entry.entity, entry.entityId, entry.patch);
 ```
@@ -169,20 +209,20 @@ for (const entry of entries) console.log(entry.operation, entry.entity, entry.en
 createBranch(branchId, fromChangeId?): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L268)
+Defined in: [rx-plugin-history/src/VersionManager.ts:295](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L295)
 
-Creates a new branch
+创建新分支
 
 #### Parameters
 
-| Parameter       | Type     | Description                                  |
-| --------------- | -------- | -------------------------------------------- |
-| `branchId`      | `string` | The branch id                                |
-| `fromChangeId?` | `number` | Which changeId to create the new branch from |
+| Parameter       | Type     | Description                |
+| --------------- | -------- | -------------------------- |
+| `branchId`      | `string` | 分支 id                    |
+| `fromChangeId?` | `number` | 从哪个 changeId 创建新分支 |
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
 ---
 
@@ -192,9 +232,9 @@ Creates a new branch
 destroy(): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L237)
+Defined in: [rx-plugin-history/src/VersionManager.ts:264](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L264)
 
-Removes all event listeners and subscriptions and destroys the HistoryManager.
+摘掉全部事件监听与订阅，并销毁 HistoryManager。
 
 #### Returns
 
@@ -202,8 +242,8 @@ Removes all event listeners and subscriptions and destroys the HistoryManager.
 
 #### Remarks
 
-Idempotent. Transaction depth and generation are reset together: teardown may happen mid-transaction, and keeping the counters
-would make the next epoch believe it starts inside an unsettled transaction.
+幂等。事务深度与代次一并清零：拆卸可能发生在事务中途，留着计数会让下一个纪元
+以为自己开局就在一笔未结的事务里。
 
 ---
 
@@ -213,23 +253,23 @@ would make the next epoch believe it starts inside an unsettled transaction.
 getCurrentBranch(): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:617](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L617)
+Defined in: [rx-plugin-history/src/VersionManager.ts:649](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L649)
 
-Gets the current branch; activates (or creates) `main` when no branch is active.
+取当前分支；没有激活分支时激活（或新建）`main`。
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
 #### Remarks
 
-The two-stage split is intentional:
+分两段是有意的：
 
-- **hot path** (an active branch already exists) opens no transaction. Every event in the sync plugin's remote event pipeline calls it
-  (`sync-listeners`' `filterByBranch`); wrapping the whole thing in a transaction would fix concurrency,
-  but would make every read contend for the concurrency-1 write queue slot.
-- only the **cold path** (no active branch found) opens a transaction and **re-runs the check inside it** (double check).
-  Otherwise two concurrent calls would both reach `create` and the second would fail on the primary key.
+- **热路径**（已有激活分支）不开事务。同步插件的远端事件链路里每条事件都要调它
+  （`sync-listeners` 的 `filterByBranch`），把整段包进事务能修好并发，
+  但会让每次读都去抢并发度 1 的写队列槽位。
+- **冷路径**（查不到激活分支）才开事务，并在事务内**重做一遍检查**（双重检查）。
+  否则两个并发调用会双双走到 `create`，第二个撞主键报错。
 
 ---
 
@@ -243,24 +283,24 @@ getLocalRepositories(): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L588)
+Defined in: [rx-plugin-history/src/VersionManager.ts:620](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L620)
 
-Gets the system table repositories on the local adapter.
+取本地适配器上的系统表仓库。
 
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`LocalRxDBAdapter`](../../rx/type-aliases/LocalRxDBAdapter.md);
-`branchRepository`: [`LocalRxDBBranchRepository`](../../rx/interfaces/LocalRxDBBranchRepository.md);
-`changeRepository`: [`LocalRxDBChangeRepository`](../../rx/interfaces/LocalRxDBChangeRepository.md);
+`adapter`: [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md);
+`branchRepository`: [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md);
+`changeRepository`: [`LocalRxDBChangeRepository`](/api/rx/interfaces/LocalRxDBChangeRepository.md);
 \}&gt;
 
-`branchRepository` / `changeRepository` together with the local adapter they belong to
+`branchRepository` / `changeRepository` 与它们所属的本地适配器
 
 #### Remarks
 
-Re-resolved via `localAdapter$` every time, never cached: the adapter changes with connection epochs, and a cached copy
-would point at the dismantled old instance after a reconnect.
+每次都经 `localAdapter$` 重新解析，不缓存：适配器随连接纪元换，缓下来的那一份
+会在重连之后指向已拆的旧实例。
 
 ---
 
@@ -274,24 +314,24 @@ getRemoteRepositories(): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:601](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L601)
+Defined in: [rx-plugin-history/src/VersionManager.ts:633](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L633)
 
-Gets the system table repositories on the remote adapter.
+取远端适配器上的系统表仓库。
 
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`RemoteRxDBAdapter`](../../rx/type-aliases/RemoteRxDBAdapter.md);
-`branchRepository`: [`RemoteRxDBBranchRepository`](../../rx/interfaces/RemoteRxDBBranchRepository.md);
-`changeRepository`: [`RemoteRxDBChangeRepository`](../../rx/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
+`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
+`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
 \}&gt;
 
-`branchRepository` / `changeRepository` together with the remote adapter they belong to
+`branchRepository` / `changeRepository` 与它们所属的远端适配器
 
 #### Remarks
 
-Without a configured remote, `remoteAdapter$` never emits and the call hangs forever — intentionally: the sync path
-is only taken when a remote is configured anyway, and returning an empty shell would only defer the "no remote configured" report to a deeper place.
+未配置远端时 `remoteAdapter$` 不发值，调用会一直挂着 —— 这是有意的：同步路径
+本来就只在配了远端时才走，返回一个空壳只会把「没配远端」推迟到更深的地方才报。
 
 ---
 
@@ -301,38 +341,45 @@ is only taken when a remote is configured anyway, and returning an empty shell w
 history<T>(options?): HistoryScopeAPI;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:558](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L558)
+Defined in: [rx-plugin-history/src/VersionManager.ts:590](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L590)
 
-Gets the history API for a specific scope
+获取特定作用域的历史记录 API
 
 #### Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                             | Description                                                                                                                                                                                            |
-| ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `options?` | `T` \| `InstanceType`&lt;`T`&gt; | Scope options: - no argument → database scope (the whole database) - an EntityType class → repository scope (all records of that entity) - an entity instance → entity scope (that instance's history) |
+| Parameter  | Type                                                                                                 | Description                                                                                                                                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options?` | \| `T` \| `InstanceType`&lt;`T`&gt; \| readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 作用域选项： - 不传参数 → database 作用域（整个数据库） - EntityType 类 → repository 作用域（该实体的所有记录） - EntityType 类数组 → repositories 作用域（这几个实体合起来，两端都在其中的多对多中间表一并列入，US-316） - 实体实例 → entity 作用域（该实例的历史） |
 
 #### Returns
 
-[`HistoryScopeAPI`](../../rx/interfaces/HistoryScopeAPI.md)
+[`HistoryScopeAPI`](/api/rx/interfaces/HistoryScopeAPI.md)
 
-The unified history API interface
+统一的历史记录 API 接口
+
+#### Throws
+
+RxDBError 传入空数组时：空数组不是整库作用域，要整库请不带参数
 
 #### Example
 
 ```ts
-// database level
+// 数据库级别
 const dbHistory = versionManager.history();
 
-// repository level (all User records)
+// 仓库级别（所有 User 记录）
 const userHistory = versionManager.history(User);
 
-// entity level (a single user)
+// 几个仓库合起来：跨客户与证件的事务能整条撤销，别的实体不受影响
+const ordersHistory = versionManager.history([Customer, IdCard, Order]);
+
+// 实体级别（单个用户）
 const entityHistory = versionManager.history(userInstance);
 ```
 
@@ -344,9 +391,9 @@ const entityHistory = versionManager.history(userInstance);
 init(): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L148)
+Defined in: [rx-plugin-history/src/VersionManager.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L175)
 
-Attaches the transaction and local-write event listeners and starts recording history.
+挂上事务与本地写入的事件监听，开始记历史。
 
 #### Returns
 
@@ -354,13 +401,13 @@ Attaches the transaction and local-write event listeners and starts recording hi
 
 #### Remarks
 
-Pairs with [VersionManager.destroy](#destroy) and is reentrant: the `HistoryManager` destroyed by the previous round
-has already torn down its subscriptions, so a new one is built here instead of reusing the old — reusing would feed the new epoch's
-changes into an already-completed stream.
+与 [VersionManager.destroy](#destroy) 成对，可重入：上一轮 `destroy()` 过的
+`HistoryManager` 已经拆掉了订阅，这里重建一个而不是复用 —— 复用等于把新纪元的
+变更喂给一条已 complete 的流。
 
-Issues no adapter reads or writes and does not connect the instance (the branch stream only queries when `connected$` is true), so it can
-(and must) run before the bootstrap chain: `HistoryManager`'s branch stream must be subscribed before the first `rxdb_change` event,
-and installed late, that batch of changes misses history.
+不发任何适配器读写，也不会把实例连起来（分支流等 `connected$` 为真才查），因此可以
+（也必须）早于引导链跑：`HistoryManager` 的分支流要赶在第一条 `rxdb_change` 事件之前
+订阅上，装晚了那一批变更就不进历史。
 
 ---
 
@@ -370,48 +417,48 @@ and installed late, that batch of changes misses history.
 mergeBranch(sourceBranchId, options?): Promise<MergeBranchResult>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:440](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L440)
+Defined in: [rx-plugin-history/src/VersionManager.ts:467](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L467)
 
-Merges a branch
+合并分支
 
-Merges the source branch's changes into the currently active branch (the target branch).
+将源分支的变更合并到当前激活分支（目标分支）。
 
 #### Parameters
 
-| Parameter        | Type                                                              | Description          |
-| ---------------- | ----------------------------------------------------------------- | -------------------- |
-| `sourceBranchId` | `string`                                                          | The source branch ID |
-| `options?`       | [`MergeBranchOptions`](../../rx/interfaces/MergeBranchOptions.md) | Merge options        |
+| Parameter        | Type                                                             | Description |
+| ---------------- | ---------------------------------------------------------------- | ----------- |
+| `sourceBranchId` | `string`                                                         | 源分支 ID   |
+| `options?`       | [`MergeBranchOptions`](/api/rx/interfaces/MergeBranchOptions.md) | 合并选项    |
 
 #### Returns
 
-`Promise`&lt;[`MergeBranchResult`](../../rx/interfaces/MergeBranchResult.md)&gt;
+`Promise`&lt;[`MergeBranchResult`](/api/rx/interfaces/MergeBranchResult.md)&gt;
 
-The merge result
+合并结果
 
 #### Remarks
 
-Supports two strategies:
+支持两种策略：
 
-- `squash` (default): compresses all of the source branch's changes into a minimal operation set applied at once; the target branch gets one group of change records
-- `normal`: applies the source branch's changes one by one; each change produces an independent change record on the target branch (preserving historical detail)
+- `squash`（默认）：将源分支所有变更压缩为最小操作集后一次性应用，目标分支只产生一组变更记录
+- `normal`：逐条应用源分支变更，每条变更在目标分支产生独立的变更记录（保留历史细节）
 
-The undo/redo history is cleared after merging, because a merge is irreversible.
-Optionally deletes the source branch after merging with `deleteSource: true`.
+合并后会清空 undo/redo 历史，因为合并操作不可逆。
+可选通过 `deleteSource: true` 在合并后删除源分支。
 
 #### Example
 
 ```typescript
-// squash merge (default)
+// 压缩合并（默认）
 const result = await rxdb.versionManager.mergeBranch('feature-x');
 console.log(`Merged ${result.merged} changes`);
 
-// normal merge
+// 普通合并
 const result = await rxdb.versionManager.mergeBranch('feature-x', {
   strategy: 'normal'
 });
 
-// delete the source branch after merging
+// 合并后删除源分支
 const result = await rxdb.versionManager.mergeBranch('feature-x', {
   deleteSource: true
 });
@@ -425,31 +472,31 @@ const result = await rxdb.versionManager.mergeBranch('feature-x', {
 previewMerge(sourceBranchId, options?): Promise<MergePreview>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:523](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L523)
+Defined in: [rx-plugin-history/src/VersionManager.ts:550](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L550)
 
-Previews what merging a branch into the current active branch would land, without writing to the database.
+预览把一条分支合并进当前 active 分支会落什么，不写库。
 
 #### Parameters
 
-| Parameter        | Type                                            | Description                                                                                                 |
-| ---------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `sourceBranchId` | `string`                                        | The source branch                                                                                           |
-| `options?`       | [`MergePreviewOptions`](MergePreviewOptions.md) | See [MergePreviewOptions](MergePreviewOptions.md); entries and `merged` are computed per the merge strategy |
+| Parameter        | Type                                                                              | Description                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `sourceBranchId` | `string`                                                                          | 源分支                                                                                                            |
+| `options?`       | [`MergePreviewOptions`](/api/rx-plugin-history/interfaces/MergePreviewOptions.md) | 见 [MergePreviewOptions](/api/rx-plugin-history/interfaces/MergePreviewOptions.md)；按合并策略计算条目与 `merged` |
 
 #### Returns
 
-`Promise`&lt;[`MergePreview`](MergePreview.md)&gt;
+`Promise`&lt;[`MergePreview`](/api/rx-plugin-history/interfaces/MergePreview.md)&gt;
 
-The entities the merge would land, a `merged` count consistent with the subsequent [mergeBranch](#mergebranch), and the overwrite annotations
+合并会落的实体、与随后 [mergeBranch](#mergebranch) 一致的 `merged` 计数，以及覆盖标注
 
 #### Throws
 
-RxDBError When there is no active branch, when merging into itself, or when the source branch does not exist — the same error message as [mergeBranch](#mergebranch)
+RxDBError 没有 active 分支、合并进自己或源分支不存在时，与 [mergeBranch](#mergebranch) 同一句报错
 
 #### Remarks
 
-A merge is a one-way overwrite: business fields changed on the target branch since the fork are overwritten by the source branch's values, entities the source deleted disappear together with the target's edits,
-and source branch updates on entities the target deleted are no-ops. Each entry's `conflict` marks these situations; see [MergePreviewConflict](../type-aliases/MergePreviewConflict.md).
+合并是单向覆盖：目标分支分叉以来改过的业务字段会被源分支的值盖掉，源删了的实体连同目标的修改一起没了，
+目标删了的实体上的源分支更新会落空。每个条目的 `conflict` 标出这几种情形，见 [MergePreviewConflict](/api/rx-plugin-history/type-aliases/MergePreviewConflict.md)。
 
 #### Example
 
@@ -467,11 +514,11 @@ if (overwritten.length === 0) await rxdb.versionManager.mergeBranch('feature');
 refreshChildForks(): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L283)
+Defined in: [rx-plugin-history/src/VersionManager.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L310)
 
 **`Internal`**
 
-The branch topology changed; re-queries the child fork points used by the undo / redo views (US-315).
+分支拓扑变了，重查撤销 / 重做视图用的子分支分叉点（US-315）。
 
 #### Returns
 
@@ -479,8 +526,8 @@ The branch topology changed; re-queries the child fork points used by the undo /
 
 #### Remarks
 
-This class's own create, delete, merge and switch already call it; provided for plugins that write branch rows through other paths (the working tree plugin's create-branch-from-commit).
-The branch table writes no change log, so live queries cannot see these writes — an explicit notification is required. It only affects the views: `undo()` / `redo()` re-query right before executing anyway.
+本类自己的建、删、合并、切分支已经调过；给经别的路径写分支行的插件用（工作树插件的从提交建分支）。
+分支表不写变更日志，活查询看不见这些写，只能显式通知。只影响视图：`undo()` / `redo()` 执行前本来就现查。
 
 ---
 
@@ -490,15 +537,15 @@ The branch table writes no change log, so live queries cannot see these writes �
 removeBranch(branchId): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:291](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L291)
+Defined in: [rx-plugin-history/src/VersionManager.ts:318](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L318)
 
-Deletes a branch
+删除分支
 
 #### Parameters
 
-| Parameter  | Type     | Description   |
-| ---------- | -------- | ------------- |
-| `branchId` | `string` | The branch id |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `branchId` | `string` | 分支 id     |
 
 #### Returns
 
@@ -512,9 +559,9 @@ Deletes a branch
 resetSessionState(): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L257)
+Defined in: [rx-plugin-history/src/VersionManager.ts:284](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L284)
 
-Invalidates the history context accumulated in this connection: clears the undo sessions and pullable counts of all branches.
+作废本连接积累的历史上下文：清空全部分支的 undo 会话与待拉计数。
 
 #### Returns
 
@@ -522,8 +569,8 @@ Invalidates the history context accumulated in this connection: clears the undo 
 
 #### Remarks
 
-For scenarios like switching databases / reconnecting where "the local data has been wholly replaced". It clears **all** branches, not just the
-current one — the whole data source was replaced, and the rows pointed at by the other branches' undo entries are likewise gone.
+供切库 / 重连这类「本地数据整体换了一份」的场景调用。清的是**全部**分支而不只是
+当前分支 —— 换掉的是整个数据源，其它分支上那些 undo 条目指向的行同样已经不在了。
 
 ---
 
@@ -533,31 +580,31 @@ current one — the whole data source was replaced, and the rows pointed at by t
 restoreEntity<T>(entity, options): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:572](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L572)
+Defined in: [rx-plugin-history/src/VersionManager.ts:604](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L604)
 
-Restores a deleted entity
+恢复被删除的实体
 
-Re-inserts the entity from the `inversePatch` in the RxDBChange record;
-the restore operation itself generates a new RxDBChange record (which can be pushed to the remote).
+根据 RxDBChange 记录中的 inversePatch 重新插入实体，
+恢复操作本身会生成新的 RxDBChange 记录（可被 push 到远程）。
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                  | Description                                                                           |
-| --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                                             | The deleted entity instance (needs to carry the metadata)                             |
-| `options` | [`RestoreEntityOptions`](../../rx/interfaces/RestoreEntityOptions.md) | Restore options, including the changeId (the ID of the DELETE-type RxDBChange record) |
+| Parameter | Type                                                                 | Description                                                 |
+| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                                            | 被删除的实体实例（需要包含 metadata 信息）                  |
+| `options` | [`RestoreEntityOptions`](/api/rx/interfaces/RestoreEntityOptions.md) | 恢复选项，包含 changeId（DELETE 类型的 RxDBChange 记录 ID） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The restored entity instance
+恢复后的实体实例
 
 ---
 
@@ -567,16 +614,16 @@ The restored entity instance
 switchBranch(branchId, preconditions?): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/VersionManager.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/VersionManager.ts#L315)
+Defined in: [rx-plugin-history/src/VersionManager.ts:342](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/VersionManager.ts#L342)
 
-Switches to the given branch
+切换到指定分支
 
 #### Parameters
 
-| Parameter        | Type                                                                                      | Description                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `branchId`       | `string`                                                                                  | The target branch ID                                                                                              |
-| `preconditions?` | [`RxDBBranchSwitchPreconditions`](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md) | [Optional] conditions that must hold before switching; when omitted, behavior is byte-for-byte the same as before |
+| Parameter        | Type                                                                                     | Description                                            |
+| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `branchId`       | `string`                                                                                 | 目标分支 ID                                            |
+| `preconditions?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) | 【可选】切换前要成立的条件；不传时行为与以往逐字节一致 |
 
 #### Returns
 
@@ -584,13 +631,13 @@ Switches to the given branch
 
 #### Remarks
 
-The redo stack is cleared automatically after switching branches, because redo history is no longer valid on the new branch.
-If the target branch is the current branch, it returns directly, avoiding unnecessary work.
+切换分支后会自动清空 redo 栈，因为 redo 历史在新分支中不再有效。
+如果目标分支与当前分支相同，则直接返回，避免不必要的操作。
 
-The second parameter is a **pure extension**: no existing call site needs to change, and omitting it states nothing. Made default-on,
-`switchBranch(id)` would start throwing on any database with uncommitted changes — and the history subsystem itself calls it
-(undo/redo replay, redo invalidation), where the working tree is never empty, so default-on would make undo unusable whenever there are changes.
+第二形参是**纯扩展**：既有调用点一个都不用改，不传即不表态。做成默认开启的话，
+`switchBranch(id)` 会在任何有未提交改动的库上开始抛错——而历史子系统自己就在调它
+（undo/redo 回放、redo 失效），那些路径上工作树恒非空，默认开启等于让 undo 在有改动时不可用。
 
-The conditions are validated by a **capability plugin**; this method reads none of their fields: the criteria are
-the tables contributed by `@aiao/rx-plugin-working-tree`, which this package neither knows nor should know.
-The reverse direction (this package importing that plugin) is a dependency cycle that nx's graph plugin would reject `run-many` on immediately.
+条件由**能力插件**校验，本方法一个字段都不读：判据是
+`@aiao/rx-plugin-working-tree` 贡献的那几张表，这里既不认识也不该认识它们。
+反方向（本包 import 那个插件）是条依赖环，nx 的图插件会把 `run-many` 当场拒掉。

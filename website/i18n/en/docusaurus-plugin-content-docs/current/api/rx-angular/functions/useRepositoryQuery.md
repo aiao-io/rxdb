@@ -4,29 +4,29 @@
 function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L45)
+Defined in: [rx-angular/src/hooks.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L45)
 
-Converts an entity repository's Observable query into a lazy Angular Signal resource.
+将实体仓库的 Observable 查询转换为惰性 Angular Signal 资源。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                 |
-| <a id="type-parameter-rt"></a> `RT`                                                             |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-toptions"></a> `TOptions`                                                |
+| <a id="type-parameter-rt"></a> `RT`                                                            |
 
 ## Parameters
 
-| Parameter      | Type                                                            | Description                                                        |
-| -------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `EntityType`   | `T`                                                             | Entity type                                                        |
-| `method`       | `string`                                                        | Name of the repository's static query method                       |
-| `defaultValue` | `RT`                                                            | Default value before the first subscription                        |
-| `options`      | [`UseOptions`](../type-aliases/UseOptions.md)&lt;`TOptions`&gt; | Query parameters or a reactive function returning query parameters |
+| Parameter      | Type                                                                         | Description                        |
+| -------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| `EntityType`   | `T`                                                                          | 实体类型                           |
+| `method`       | `string`                                                                     | 仓库静态查询方法名                 |
+| `defaultValue` | `RT`                                                                         | 首次订阅前的默认值                 |
+| `options`      | [`UseOptions`](/api/rx-angular/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询参数或返回查询参数的响应式函数 |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`RT`&gt;
+[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`RT`&gt;
 
-Signals for the query value, error and loading state
+查询值、错误与加载状态 signals

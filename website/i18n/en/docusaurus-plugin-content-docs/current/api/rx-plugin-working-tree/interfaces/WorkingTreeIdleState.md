@@ -1,8 +1,8 @@
 # WorkingTreeIdleState
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L46)
 
-Nobody has issued this call yet.
+还没人发起过这次调用。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Nobody has issued this call yet.
 readonly phase: "idle";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L48)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L48)
 
-The discriminant
+判别位

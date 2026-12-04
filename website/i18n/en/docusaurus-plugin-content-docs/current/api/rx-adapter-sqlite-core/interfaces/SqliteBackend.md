@@ -1,13 +1,13 @@
 # SqliteBackend
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L55)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L55)
 
-Abstraction interface for SQLite WASM backend implementations.
+SQLite WASM 后端实现的抽象接口。
 
-Implementations:
+实现：
 
-- WaSqliteBackend (packages/rx-adapter-wa-sqlite)
-- SqliteaiBackend (packages/rx-adapter-sqliteai)
+- WaSqliteBackend（packages/rx-adapter-wa-sqlite）
+- SqliteaiBackend（packages/rx-adapter-sqliteai）
 
 ## Methods
 
@@ -17,9 +17,9 @@ Implementations:
 changes(): number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L99)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L99)
 
-Returns the number of rows affected by the most recent INSERT/UPDATE/DELETE.
+返回最近一次 INSERT/UPDATE/DELETE 影响的行数。
 
 #### Returns
 
@@ -33,9 +33,10 @@ Returns the number of rows affected by the most recent INSERT/UPDATE/DELETE.
 close(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L67)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L67)
 
-Closes the database connection and releases resources. Calling any other method after close() must throw.
+关闭数据库连接并释放资源。
+close() 之后调用其他方法必须抛错。
 
 #### Returns
 
@@ -49,16 +50,16 @@ Closes the database connection and releases resources. Calling any other method 
 createFunction(name, fn): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L89)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L89)
 
-Registers a custom scalar SQL function.
+注册自定义标量 SQL 函数。
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                                 |
-| --------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
-| `name`    | `string`                                                                         | Function name usable in SQL (e.g. 'regexp') |
-| `fn`      | (...`args`) => [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md) | The implementation function                 |
+| Parameter | Type                                                                                                      | Description                         |
+| --------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `name`    | `string`                                                                                                  | SQL 中可用的函数名（例如 'regexp'） |
+| `fn`      | (...`args`) => [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md) | 实现函数                            |
 
 #### Returns
 
@@ -72,22 +73,22 @@ Registers a custom scalar SQL function.
 exec(sql, bindings?): Promise<SqliteExecResult>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L75)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L75)
 
-Executes a SQL statement and returns the result.
+执行 SQL 语句并返回结果。
 
 #### Parameters
 
-| Parameter   | Type                                                                | Description                  |
-| ----------- | ------------------------------------------------------------------- | ---------------------------- |
-| `sql`       | `string`                                                            | The SQL statement to execute |
-| `bindings?` | [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)[] | Optional parameter bindings  |
+| Parameter   | Type                                                                                         | Description       |
+| ----------- | -------------------------------------------------------------------------------------------- | ----------------- |
+| `sql`       | `string`                                                                                     | 要执行的 SQL 语句 |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 可选的参数绑定    |
 
 #### Returns
 
-`Promise`&lt;[`SqliteExecResult`](SqliteExecResult.md)&gt;
+`Promise`&lt;[`SqliteExecResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteExecResult.md)&gt;
 
-The execution result including the number of affected rows
+包含受影响行数的执行结果
 
 ---
 
@@ -97,16 +98,16 @@ The execution result including the number of affected rows
 open(filename, options?): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L61)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L61)
 
-Initializes and opens the SQLite database.
+初始化并打开 SQLite 数据库。
 
 #### Parameters
 
-| Parameter  | Type                                              | Description                                           |
-| ---------- | ------------------------------------------------- | ----------------------------------------------------- |
-| `filename` | `string`                                          | Database file name (e.g. ':memory:', '/mydb.sqlite3') |
-| `options?` | [`SqliteBackendOptions`](SqliteBackendOptions.md) | Backend-specific initialization options               |
+| Parameter  | Type                                                                                     | Description                                      |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `filename` | `string`                                                                                 | 数据库文件名（例如 ':memory:'、'/mydb.sqlite3'） |
+| `options?` | [`SqliteBackendOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteBackendOptions.md) | 与后端相关的初始化选项                           |
 
 #### Returns
 
@@ -120,15 +121,16 @@ Initializes and opens the SQLite database.
 setUpdateHook(callback): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L82)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L82)
 
-Registers or unregisters the data-change notification callback. Invoked on INSERT, UPDATE, and DELETE operations.
+注册或注销数据变更通知回调。
+在 INSERT、UPDATE、DELETE 操作时调用。
 
 #### Parameters
 
-| Parameter  | Type                                                                    | Description                                |
-| ---------- | ----------------------------------------------------------------------- | ------------------------------------------ |
-| `callback` | [`UpdateHookCallback`](../type-aliases/UpdateHookCallback.md) \| `null` | The hook function; pass null to unregister |
+| Parameter  | Type                                                                                             | Description            |
+| ---------- | ------------------------------------------------------------------------------------------------ | ---------------------- |
+| `callback` | [`UpdateHookCallback`](/api/rx-adapter-sqlite-core/type-aliases/UpdateHookCallback.md) \| `null` | 钩子函数，传 null 注销 |
 
 #### Returns
 
@@ -142,9 +144,9 @@ Registers or unregisters the data-change notification callback. Invoked on INSER
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L94)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L94)
 
-Returns the SQLite version string.
+返回 SQLite 版本字符串。
 
 #### Returns
 

@@ -4,13 +4,13 @@ sidebar_label: 'EntityBase⟨Id⟩'
 
 # EntityBase`<Id>`
 
-Defined in: [packages/rx/src/entity/entity-base.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L100)
+Defined in: [rx/src/entity/entity-base.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L100)
 
-Entity base class
-All entities that need to sync should extend this class
+实体基类
+所有需要同步的实体都应该继承此类
 
-Provides common entity properties such as ID, creation time, update time, etc.
-Automatically handles the default values and read-only properties of these fields
+提供通用的实体属性，如ID、创建时间、更新时间等
+自动处理这些字段的默认值和只读属性
 
 ## Example
 
@@ -21,41 +21,41 @@ class User extends EntityBase {}
 
 ## Implements
 
-Implements the entity interface
+实现实体接口
 
 ## Extended by
 
-- [`Board`](../../rx-plugin-board/classes/Board.md)
-- [`BoardLabel`](../../rx-plugin-board/classes/BoardLabel.md)
-- [`Column`](../../rx-plugin-board/classes/Column.md)
-- [`Task`](../../rx-plugin-board/classes/Task.md)
-- [`TaskLabel`](../../rx-plugin-board/classes/TaskLabel.md)
-- [`Board`](../../rx-plugin-board-angular/interfaces/Board.md)
-- [`BoardLabel`](../../rx-plugin-board-angular/interfaces/BoardLabel.md)
-- [`Column`](../../rx-plugin-board-angular/interfaces/Column.md)
-- [`Task`](../../rx-plugin-board-angular/interfaces/Task.md)
-- [`Board`](../../rx-plugin-board-react/interfaces/Board.md)
-- [`BoardLabel`](../../rx-plugin-board-react/interfaces/BoardLabel.md)
-- [`Column`](../../rx-plugin-board-react/interfaces/Column.md)
-- [`Task`](../../rx-plugin-board-react/interfaces/Task.md)
-- [`Board`](../../rx-plugin-board-vue/interfaces/Board.md)
-- [`BoardLabel`](../../rx-plugin-board-vue/interfaces/BoardLabel.md)
-- [`Column`](../../rx-plugin-board-vue/interfaces/Column.md)
-- [`Task`](../../rx-plugin-board-vue/interfaces/Task.md)
-- [`P2PFileManifestEntity`](../../rx-plugin-p2p/classes/P2PFileManifestEntity.md)
-- [`GraphEntityBase`](../../rx-plugin-graph/classes/GraphEntityBase.md)
-- [`StorageFileMeta`](../../rx-plugin-storage/classes/StorageFileMeta.md)
-- [`TreeAdjacencyListEntityBase`](../../rx-plugin-tree/classes/TreeAdjacencyListEntityBase.md)
+- [`Board`](/api/rx-plugin-board/classes/Board.md)
+- [`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)
+- [`Column`](/api/rx-plugin-board/classes/Column.md)
+- [`Task`](/api/rx-plugin-board/classes/Task.md)
+- [`TaskLabel`](/api/rx-plugin-board/classes/TaskLabel.md)
+- [`Board`](/api/rx-plugin-board-angular/interfaces/Board.md)
+- [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md)
+- [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md)
+- [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md)
+- [`Board`](/api/rx-plugin-board-react/interfaces/Board.md)
+- [`BoardLabel`](/api/rx-plugin-board-react/interfaces/BoardLabel.md)
+- [`Column`](/api/rx-plugin-board-react/interfaces/Column.md)
+- [`Task`](/api/rx-plugin-board-react/interfaces/Task.md)
+- [`Board`](/api/rx-plugin-board-vue/interfaces/Board.md)
+- [`BoardLabel`](/api/rx-plugin-board-vue/interfaces/BoardLabel.md)
+- [`Column`](/api/rx-plugin-board-vue/interfaces/Column.md)
+- [`Task`](/api/rx-plugin-board-vue/interfaces/Task.md)
+- [`P2PFileManifestEntity`](/api/rx-plugin-p2p/classes/P2PFileManifestEntity.md)
+- [`GraphEntityBase`](/api/rx-plugin-graph/classes/GraphEntityBase.md)
+- [`StorageFileMeta`](/api/rx-plugin-storage/classes/StorageFileMeta.md)
+- [`TreeAdjacencyListEntityBase`](/api/rx-plugin-tree/classes/TreeAdjacencyListEntityBase.md)
 
 ## Type Parameters
 
-| Type Parameter                                                                                  | Default type                      |
-| ----------------------------------------------------------------------------------------------- | --------------------------------- |
-| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](../type-aliases/RxDBEntityId.md) | [`UUID`](../type-aliases/UUID.md) |
+| Type Parameter                                                                                       | Default type                           |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
 
 ## Implements
 
-- [`IEntity`](../interfaces/IEntity.md)
+- [`IEntity`](/api/rx/interfaces/IEntity.md)
 
 ## Constructors
 
@@ -65,10 +65,10 @@ Implements the entity interface
 new EntityBase<Id>(initData?): EntityBase<Id>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L222)
+Defined in: [rx/src/entity/entity-base.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L222)
 
-Entity base class constructor
-Subclasses will have this constructor enhanced by the Entity decorator
+实体基类构造函数
+子类会通过 Entity 装饰器增强此构造函数
 
 #### Parameters
 
@@ -88,14 +88,14 @@ Subclasses will have this constructor enhanced by the Entity decorator
 readonly createdAt: Date;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L111)
+Defined in: [rx/src/entity/entity-base.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L111)
 
-Creation time
-Automatically set to the current time when the entity is created
+创建时间
+实体创建时自动设置为当前时间
 
 #### Implementation of
 
-[`IEntity`](../interfaces/IEntity.md).[`createdAt`](../interfaces/IEntity.md#createdat)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`createdAt`](/api/rx/interfaces/IEntity.md#createdat)
 
 ---
 
@@ -105,14 +105,14 @@ Automatically set to the current time when the entity is created
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L123)
+Defined in: [rx/src/entity/entity-base.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L123)
 
-Creator ID
-Records the user ID that created this entity
+创建者ID
+记录创建此实体的用户ID
 
 #### Implementation of
 
-[`IEntity`](../interfaces/IEntity.md).[`createdBy`](../interfaces/IEntity.md#createdby)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`createdBy`](/api/rx/interfaces/IEntity.md#createdby)
 
 ---
 
@@ -122,14 +122,14 @@ Records the user ID that created this entity
 readonly id: Id;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L105)
+Defined in: [rx/src/entity/entity-base.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L105)
 
-The entity's unique identifier
-An auto-generated UUID, used as the primary key
+实体唯一标识符
+自动生成的UUID，作为主键
 
 #### Implementation of
 
-[`IEntity`](../interfaces/IEntity.md).[`id`](../interfaces/IEntity.md#id)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`id`](/api/rx/interfaces/IEntity.md#id)
 
 ---
 
@@ -139,9 +139,9 @@ An auto-generated UUID, used as the primary key
 remove: () => Promise<EntityBase<Id>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L201)
+Defined in: [rx/src/entity/entity-base.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L201)
 
-Delete
+删除
 
 #### Returns
 
@@ -155,9 +155,9 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L205)
+Defined in: [rx/src/entity/entity-base.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L205)
 
-Reset data
+重置数据
 
 #### Returns
 
@@ -171,9 +171,9 @@ Reset data
 save: () => Promise<EntityBase<Id>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L214)
+Defined in: [rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L214)
 
-Saves the entity.
+保存实体。
 
 #### Returns
 
@@ -181,9 +181,9 @@ Saves the entity.
 
 #### Remarks
 
-This entrance holds no transaction executor and re-enters the adapter queue.
-Awaiting this method inside a transaction callback waits for the current transaction to end; use [TransactionExecutor.getRepository](../interfaces/TransactionExecutor.md#getrepository) instead.
-See [RxDBAdapterLocalBase.transaction](RxDBAdapterLocalBase.md#transaction) for the complete positive and negative examples.
+本入口不持有事务执行器，会重新进入适配器队列。
+事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
+完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
 
 ---
 
@@ -193,14 +193,14 @@ See [RxDBAdapterLocalBase.transaction](RxDBAdapterLocalBase.md#transaction) for 
 readonly updatedAt: Date;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L117)
+Defined in: [rx/src/entity/entity-base.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L117)
 
-Update time
-Automatically set to the current time when the entity is created or updated
+更新时间
+实体创建或更新时自动设置为当前时间
 
 #### Implementation of
 
-[`IEntity`](../interfaces/IEntity.md).[`updatedAt`](../interfaces/IEntity.md#updatedat)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedAt`](/api/rx/interfaces/IEntity.md#updatedat)
 
 ---
 
@@ -210,14 +210,14 @@ Automatically set to the current time when the entity is created or updated
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L129)
+Defined in: [rx/src/entity/entity-base.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L129)
 
-Updater ID
-Records the user ID that last updated this entity
+更新者ID
+记录最后更新此实体的用户ID
 
 #### Implementation of
 
-[`IEntity`](../interfaces/IEntity.md).[`updatedBy`](../interfaces/IEntity.md#updatedby)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedBy`](/api/rx/interfaces/IEntity.md#updatedby)
 
 ---
 
@@ -227,28 +227,28 @@ Records the user ID that last updated this entity
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L193)
+Defined in: [rx/src/entity/entity-base.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L193)
 
-Queries the number of entities
+查询实体数量
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                  |
-| --------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| `this`    | new () => `T`                                                        | -                                            |
-| `options` | [`CountOptions`](../interfaces/CountOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                      | Description               |
+| --------- | ------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                             | -                         |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
 `Observable`&lt;`number`&gt;
 
-The count wrapped in an Observable
+Observable 包装的数量
 
 ---
 
@@ -258,28 +258,28 @@ The count wrapped in an Observable
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L163)
+Defined in: [rx/src/entity/entity-base.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L163)
 
-Queries multiple entities
+查询多个实体
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                               | Description                                                       |
-| --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `this`    | new () => `T`                                                      | -                                                                 |
-| `options` | [`FindOptions`](../interfaces/FindOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition, limit, offset, etc. |
+| Parameter | Type                                                                    | Description                                 |
+| --------- | ----------------------------------------------------------------------- | ------------------------------------------- |
+| `this`    | new () => `T`                                                           | -                                           |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
 
 `Observable`&lt;`T`[]&gt;
 
-An array of entity instances wrapped in an Observable
+Observable 包装的实体实例数组
 
 ---
 
@@ -289,28 +289,28 @@ An array of entity instances wrapped in an Observable
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L173)
+Defined in: [rx/src/entity/entity-base.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L173)
 
-Queries all entities
+查询所有实体
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                     | Description                                                                   |
-| --------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `this`    | new () => `T`                                                            | -                                                                             |
-| `options` | [`FindAllOptions`](../interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition and ordering (no quantity limit) |
+| Parameter | Type                                                                          | Description                                   |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| `this`    | new () => `T`                                                                 | -                                             |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
 
 `Observable`&lt;`T`[]&gt;
 
-An array of entity instances wrapped in an Observable
+Observable 包装的实体实例数组
 
 ---
 
@@ -320,28 +320,28 @@ An array of entity instances wrapped in an Observable
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L183)
+Defined in: [rx/src/entity/entity-base.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L183)
 
-Paginated query via cursor
+通过游标进行分页查询
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description                                                              |
-| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `this`    | new () => `T`                                                                      | -                                                                        |
-| `options` | [`FindByCursorOptions`](../interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | Cursor pagination options, including orderBy and the before/after cursor |
+| Parameter | Type                                                                                    | Description                                   |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `this`    | new () => `T`                                                                           | -                                             |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
 
 `Observable`&lt;`T`[]&gt;
 
-An array of entity instances wrapped in an Observable
+Observable 包装的实体实例数组
 
 ---
 
@@ -351,28 +351,28 @@ An array of entity instances wrapped in an Observable
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L143)
+Defined in: [rx/src/entity/entity-base.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L143)
 
-Finds one entity
+查找一个实体
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                     | Description                                  |
-| --------- | ------------------------------------------------------------------------ | -------------------------------------------- |
-| `this`    | new () => `T`                                                            | -                                            |
-| `options` | [`FindOneOptions`](../interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                          | Description               |
+| --------- | ----------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                                 | -                         |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
 `Observable`&lt;`T` \| `null`&gt;
 
-An entity instance or null wrapped in an Observable
+Observable 包装的实体实例或 null
 
 ---
 
@@ -382,28 +382,28 @@ An entity instance or null wrapped in an Observable
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L153)
+Defined in: [rx/src/entity/entity-base.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L153)
 
-Finds one entity, throws when not found
+查找一个实体，查不到就抛出错误
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                 | Description                                  |
-| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `this`    | new () => `T`                                                                        | -                                            |
-| `options` | [`FindOneOrFailOptions`](../interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                                      | Description               |
+| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                                             | -                         |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
 `Observable`&lt;`T`&gt;
 
-An entity instance wrapped in an Observable
+Observable 包装的实体实例
 
 ---
 
@@ -413,25 +413,25 @@ An entity instance wrapped in an Observable
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-base.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-base.ts#L136)
+Defined in: [rx/src/entity/entity-base.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-base.ts#L136)
 
-Gets an entity by id
+根据 id 获取实体
 
 #### Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type          | Description                    |
-| --------- | ------------- | ------------------------------ |
-| `this`    | new () => `T` | -                              |
-| `id`      | `T`\[`"id"`\] | The entity's unique identifier |
+| Parameter | Type          | Description      |
+| --------- | ------------- | ---------------- |
+| `this`    | new () => `T` | -                |
+| `id`      | `T`\[`"id"`\] | 实体的唯一标识符 |
 
 #### Returns
 
 `Observable`&lt;`T`&gt;
 
-An entity instance wrapped in an Observable
+Observable 包装的实体实例

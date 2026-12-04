@@ -1,12 +1,13 @@
 # DeleteContext
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L170)
+Defined in: [rx-adapter-http/src/http.interface.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L170)
 
-Context for the `delete` write entry point.
+`delete` 写入口的上下文。
 
 ## Remarks
 
-`ids` is always an array: core's duck signature is `delete(entityName, ids: string | string[])`, the single-value branch is normalized by the adapter at the boundary, and handlers only need to handle arrays.
+`ids` 恒为数组：core 的 duck 签名是 `delete(entityName, ids: string | string[])`，
+单值那一支由适配器在边界归一，handler 只需处理数组。
 
 ## Properties
 
@@ -16,7 +17,7 @@ Context for the `delete` write entry point.
 entityName: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L171)
+Defined in: [rx-adapter-http/src/http.interface.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L171)
 
 ---
 
@@ -26,4 +27,4 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:171](https://github.
 ids: string[];
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L172)
+Defined in: [rx-adapter-http/src/http.interface.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L172)

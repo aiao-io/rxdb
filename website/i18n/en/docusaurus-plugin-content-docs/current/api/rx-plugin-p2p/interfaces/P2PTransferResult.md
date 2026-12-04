@@ -1,8 +1,8 @@
 # P2PTransferResult
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L70)
+Defined in: [rx-plugin-p2p/src/transfer.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L70)
 
-Summary after a transfer completes.
+传输完成后的汇总。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Summary after a transfer completes.
 readonly bytesTransferred: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L76)
+Defined in: [rx-plugin-p2p/src/transfer.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L76)
 
-Bytes written to disk (including the part completed before resumption).
+落盘的字节数（含续传前已完成的部分）。
 
 ---
 
@@ -24,9 +24,9 @@ Bytes written to disk (including the part completed before resumption).
 readonly completedChunks: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L74)
+Defined in: [rx-plugin-p2p/src/transfer.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L74)
 
-Chunks written to disk and verified.
+落盘并通过校验的块数。
 
 ---
 
@@ -36,9 +36,9 @@ Chunks written to disk and verified.
 readonly contentHash: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L72)
+Defined in: [rx-plugin-p2p/src/transfer.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L72)
 
-The verified content hash.
+已校验的内容哈希。
 
 ---
 
@@ -48,6 +48,6 @@ The verified content hash.
 readonly sourcesUsed: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L78)
+Defined in: [rx-plugin-p2p/src/transfer.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L78)
 
-The sources that actually delivered valid chunks, ordered by first delivery.
+实际送达过有效块的来源，按首次送达排序。

@@ -1,11 +1,11 @@
 # SearchSourceLike
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:106
+Defined in: [rx-plugin-search/dist/types.d.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L106)
 
-The minimal data source shape exposing a `search()` method (`RxDB` / `RxCollection`).
+暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。
 
-All three framework binding layers (Angular / React / Vue) share this constraint to avoid drift from duplicate declarations.
-`query` only accepts `string`: Observable inputs are bridged by the caller inside the source.
+三端绑定层（Angular / React / Vue）共用此约束，避免重复声明导致漂移。
+`query` 仅接受 `string`：Observable 输入由调用方在 source 内部桥接。
 
 ## Methods
 
@@ -15,15 +15,15 @@ All three framework binding layers (Angular / React / Vue) share this constraint
 search(query, options?): SearchHandle;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:107
+Defined in: [rx-plugin-search/dist/types.d.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L107)
 
 #### Parameters
 
-| Parameter  | Type                                |
-| ---------- | ----------------------------------- |
-| `query`    | `string`                            |
-| `options?` | [`SearchOptions`](SearchOptions.md) |
+| Parameter  | Type                                                                     |
+| ---------- | ------------------------------------------------------------------------ |
+| `query`    | `string`                                                                 |
+| `options?` | [`SearchOptions`](/api/rx-plugin-search-vue/interfaces/SearchOptions.md) |
 
 #### Returns
 
-[`SearchHandle`](SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-search-vue/interfaces/SearchHandle.md)

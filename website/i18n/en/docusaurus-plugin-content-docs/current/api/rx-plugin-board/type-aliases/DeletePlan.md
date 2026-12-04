@@ -4,6 +4,6 @@
 type DeletePlan = TaskDeletePlan | ColumnDeletePlan | BoardDeletePlan;
 ```
 
-Defined in: [packages/rx-plugin-board/src/delete-service.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/delete-service.ts#L55)
+Defined in: [rx-plugin-board/src/delete-service.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L55)
 
-Deletion plan: task / column / board, distinguished by `kind`.
+删除清单：任务 / 列 / 板三种，`kind` 区分。

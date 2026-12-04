@@ -4,10 +4,10 @@
 function i18nEntities(): EntityType[];
 ```
 
-Defined in: [entities.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L131)
+Defined in: [entities.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L131)
 
-Add the returned entities to config.entities before RxDB.init().
+在 RxDB.init() 前把返回的实体加入 config.entities。
 
 ## Returns
 
-[`EntityType`](../../rx/type-aliases/EntityType.md)[]
+[`EntityType`](/api/rx/type-aliases/EntityType.md)[]

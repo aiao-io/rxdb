@@ -4,16 +4,16 @@
 function createEntityFormController(options): EntityFormController;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:136
+Defined in: [rx-model/dist/entity-form/headless.d.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L136)
 
-Factory entry for creating the form state machine.
+创建表单状态机的工厂入口。
 
 ## Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `options` | [`EntityFormControllerOptions`](../interfaces/EntityFormControllerOptions.md) |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `options` | [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns
 
-[`EntityFormController`](../classes/EntityFormController.md)
+[`EntityFormController`](/api/rx-model-vue/classes/EntityFormController.md)

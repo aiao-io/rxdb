@@ -1,14 +1,14 @@
-# rxdb-plugin-working-tree-react
+# rx-plugin-working-tree-react
 
-The React integration layer of [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md). Provides the `useWorkingTree()` hook that adapts the working tree plugin's `WorkingTreeManager` into a React state consumption interface.
+[`@aiao/rx-plugin-working-tree`](/api/rx-plugin-working-tree/README.md) 的 React 集成层。提供 `useWorkingTree()` hook，把工作树插件的 `WorkingTreeManager` 适配为 React 状态消费接口。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-working-tree @aiao/rx-react @aiao/rx-plugin-working-tree-react react rxjs
 ```
 
-## Usage
+## 用法
 
 ```tsx
 import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
@@ -16,7 +16,7 @@ import { useWorkingTree } from '@aiao/rx-plugin-working-tree-react';
 import { RxDBProvider } from '@aiao/rx-react';
 
 const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← must come before connect()
+db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
 await db.connect('sqlite-wasm');
 
 export function CommitBar() {
@@ -24,7 +24,7 @@ export function CommitBar() {
 
   const save = async () => {
     const status = await tree.status();
-    const result = await tree.commit('Save', {
+    const result = await tree.commit('保存', {
       expectedBranch: {
         branchId: status.branchId,
         activationRevision: status.activationRevision
@@ -34,41 +34,47 @@ export function CommitBar() {
       authorId: 'alice',
       operationId: crypto.randomUUID()
     });
-    if (!result.ok) console.warn('Someone else committed first; just retry', result.conflict);
+    if (!result.ok) console.warn('别人先提交了，重试即可', result.conflict);
   };
 
   return (
     <div>
-      `{tree.statusState.phase === 'empty' && <span>No uncommitted changes</span>}` `
-      {tree.statusState.phase === 'success' && <span>{tree.statusState.value.entryCount} uncommitted</span>}`
+      `{tree.statusState.phase === 'empty' && <span>没有未提交的改动</span>}` `
+      {tree.statusState.phase === 'success' && <span>{tree.statusState.value.entryCount} 条未提交</span>}`
       <button disabled={tree.commitState.phase === 'loading'} onClick={() => void save()}>
-        Commit
+        提交
       </button>
     </div>
   );
 }
 ```
 
-`useWorkingTree()` obtains the database via `useRxDB()`, so the component tree must contain `RxDBProvider`. The ten state fields are **plain read-only values** (`Readonly<WorkingTreeAsyncStates>`) and can be destructured directly; the ten methods have **stable references** and can safely go into `useEffect` / `useMemo` dependency arrays.
+`useWorkingTree()` 经 `useRxDB()` 取库，因此组件树里必须有 `RxDBProvider`。十个状态字段是**普通只读值**
+（`Readonly<WorkingTreeAsyncStates>`），可以直接解构；十个方法**引用稳定**，可以安全放进
+`useEffect` / `useMemo` 的依赖数组。
 
-## Checkouts: `useWorktrees()`
+## 检出位：`useWorktrees()`
 
-`useWorktrees()` is the entry to the working tree plugin's `db.workingTree.checkouts`: read-only checkouts (US-313) with `list()` / `open()` / `attach()` / `prune()`, writable checkouts (US-314) with `add()` / `mount()` / `mountMain()` / `release()` / `remove()` / `rename()` — one command per state slot (`listState`, `addState`, … ten slots in total), with signatures matching the plugin's same-named methods. Commands that modify the registry (`open` / `attach` / `prune` / `add` / `mount` / `remove` / `rename`, plus the read-only view's `close()` / `release()` / `refresh()`) re-read the registry once settled; within the same slot, the later request wins. `useWorktrees()` must be called **outside** the nested Provider: the snapshot instance doesn't have the working tree plugin installed.
+`useWorktrees()` 是工作树插件 `db.workingTree.checkouts` 的入口：只读检出位（US-313）的 `list()` / `open()` / `attach()` / `prune()`，
+可写检出位（US-314）的 `add()` / `mount()` / `mountMain()` / `release()` / `remove()` / `rename()`，一个命令一格状态（`listState`、`addState`……共十格），
+签名与插件上的同名方法一致。改了登记表的命令（`open` / `attach` / `prune` / `add` / `mount` / `remove` / `rename`，以及只读视图的
+`close()` / `release()` / `refresh()`）落定之后顺带重读登记表；同一格后发的请求胜出。
+`useWorktrees()` 要在嵌套的 Provider **之外**调用：快照实例没装工作树插件。
 
-`mounted` is the table set this instance is currently mounted on (it only changes after a remount settles): `mounted.isMain` means the main checkout; the registry row whose `tableSetSuffix === mounted.suffix` is the mounted one, and the current branch is the entry whose `activeKey === mounted.holderKey`. After a remount, `useWorkingTree()` does not re-read on its own; subscribe to `mounted` and re-read:
+`mounted` 是本实例此刻挂的那套表（换挂收尾之后才变）：`mounted.isMain` 即主检出位，登记行里 `tableSetSuffix === mounted.suffix` 的那一行就是挂着的，
+当前分支是 `activeKey === mounted.holderKey` 的那一条。换挂之后 `useWorkingTree()` 不会自己重读，订阅 `mounted` 再重读：
 
 ```tsx
 const worktrees = useWorktrees();
 const tree = useWorkingTree();
-// depend on the stable method references: tree itself becomes a new object on every phase change,
-// and putting it in the dependencies would make status() trigger the next round itself
+// 依赖稳定的方法引用：tree 本身随每次相位变化换新对象，放进依赖会让 status() 自己触发下一轮
 useEffect(() => void tree.status(), [tree.status, worktrees.mounted]);
 
 const row = await worktrees.add('feature');
 await worktrees.mount(row.id);
 ```
 
-The view obtained from opening a read-only checkout hands `view.rxdb` to a nested `RxDBProvider`; the query hooks inside and rxdb-model's entity lists work as usual:
+打开只读检出位得到的视图把 `view.rxdb` 交给嵌套的 `RxDBProvider`，里面的查询 hook 与 rx-model 的实体列表照用：
 
 ```tsx
 const worktrees = useWorktrees();
@@ -76,32 +82,44 @@ const view = await worktrees.open({ branchId: 'feature' });
 return <RxDBProvider db={view.rxdb}>{children}</RxDBProvider>;
 ```
 
-When done, `view.close()`: disconnects the read-only instance and deletes the snapshot database and registry entry.
+用完 `view.close()`：断开只读实例、删快照库与登记。
 
-## Three-framework symmetry
+## 三端对称
 
-Angular [`@aiao/rx-plugin-working-tree-angular`](../rx-plugin-working-tree-angular/README.md) /
-React `@aiao/rx-plugin-working-tree-react` (this package) /
-Vue [`@aiao/rx-plugin-working-tree-vue`](../rx-plugin-working-tree-vue/README.md) have
-`useWorkingTree()` and `useWorktrees()` with the **same name, same fields, same method signatures**; only the state container shape differs (`Signal` / render snapshot / `ComputedRef`). Each of the three packages' specs ends with a `tri-framework-api.md §3 checklist guard`, and adding or removing a member on any side turns red.
+Angular [`@aiao/rx-plugin-working-tree-angular`](/api/rx-plugin-working-tree-angular/README.md) /
+React `@aiao/rx-plugin-working-tree-react`（本包） /
+Vue [`@aiao/rx-plugin-working-tree-vue`](/api/rx-plugin-working-tree-vue/README.md) 的
+`useWorkingTree()` 与 `useWorktrees()` **同名、同字段、同方法签名**，只有状态容器形态不同（`Signal` / 渲染快照 / `ComputedRef`）。
+三个包各自的 spec 结尾都带一段 `tri-framework-api.md §3 清单守卫`，任一端加减成员都会红。
 
-The only per-framework difference is **switching databases**: React re-obtains the database on every render — when `RxDBProvider` gets a new `db`, both hooks return to their initial state and late results from the old database are discarded. Angular's injector keeps the same database, so switching means rebuilding the component. Vue obtains the database once in `setup()`; when `provideRxDB()`'s source changes the entry still points at the old database, so add `:key` to components using it to rebuild them with the new database.
+唯一随框架而异的是**换库**：React 每次 render 重新取库，`RxDBProvider` 换了 `db` 时两个 hook 都回到初态、
+旧库迟到的结果丢弃；Angular 注入器里的库不会换，换库就是重建组件；Vue 在 `setup()` 里取一次库，
+`provideRxDB()` 的源换了库时入口仍指着旧库，要跟着换就给用它的组件加 `:key`，让它随库重建。
 
-## Behavioral conventions (same across all three frameworks)
+## 行为约定（三端一致）
 
-- **Creating the entry itself sends no IO at all**: all ten state slots start as `idle`; the database is only read when a method is actually called.
-- **No change stream**: state only updates after commands issued through this entry. Changes written from other tabs, or writes that go directly through `entity.save()`, don't push a new status — call `status()` again for the latest value.
-- When the database is unavailable, it **throws** instead of returning a default "everything is clean".
-- CAS failures of `commit()` come back as a return value (`result.ok === false` with `conflict`), not an exception.
-- The four rejection causes of `restore()` (conflict / dirty working tree / codec incompatibility / unreachable target) also come back as return values, so `restoreState` has **no empty** — "rejected" and "nothing restored" are both results. The empty of `restoreSessionState` has exactly one meaning: the current branch has no unfinished restore session; a `conflicted` session is **not** empty.
-- The rejection of `switchBranch(branchId, options?)` goes the other way, via an **exception**: `{ requireClean: true }` against a non-empty working tree throws `WorkingTreeDirtyError`, and an expired `expectedActivationRevision` throws the core branch precondition error — at that moment the branch was **not switched at all**, and there is no result to hand back. Omitting the second argument is byte-for-byte identical to an unconditional switch (so core's fast path of "not a single statement when no condition was given" still holds). After success it automatically re-reads the status once: that summary belongs to **another** branch. It hangs on core's `VersionManager` rather than `WorkingTreeManager` (contracts/core-api.md §6), which is why all three framework entries take the whole `RxDB` instead of just `db.workingTree`.
+- **创建入口本身一次 IO 都不发**：十格状态初值全是 `idle`，只有真调了方法才去读库。
+- **没有变更流**：状态只在经本入口发出的命令之后更新。别的标签页写进来的改动、直接走
+  `entity.save()` 的写入，都不会推一份新的 status 过来——要最新值就再调一次 `status()`。
+- 拿不到数据库时**抛错**，而不是返回一份「一切干净」的默认值。
+- `commit()` 的 CAS 落败走返回值（`result.ok === false` 且带 `conflict`），不是异常。
+- `restore()` 的四个被拒成因（冲突 / 工作树不干净 / 编解码不兼容 / 目标不可达）同样走返回值，
+  因此 `restoreState` **没有 empty**——「被拒」与「一条都没恢复」都是结果。`restoreSessionState`
+  的空只有一个含义：当前分支没有未结束的恢复会话；`conflicted` 的会话**不是**空。
+- `switchBranch(branchId, options?)` 的被拒反过来走**异常**：`{ requireClean: true }` 撞上非空工作树时
+  抛 `WorkingTreeDirtyError`，`expectedActivationRevision` 过期时抛核心的分支前置条件错误——那一刻分支
+  **根本没切**，没有任何结果可交给调用方。不传第二参与无条件切换逐字节一致（核心那条「一个条件都没提
+  就一条语句都不发」的快路径因此仍然成立）。成功之后自动重读一次 status：那份摘要属于**另一条**分支。
+  它挂在核心的 `VersionManager` 而不是 `WorkingTreeManager` 上（contracts/core-api.md §6），三端入口
+  因此取整个 `RxDB`，而不是只取 `db.workingTree`。
 
-Types and error classes are imported directly from [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md); this package **neither redefines nor re-exports** them (tri-framework-api.md §1).
+类型与错误类一律从 [`@aiao/rx-plugin-working-tree`](/api/rx-plugin-working-tree/README.md) 直接 import，
+本包**不重定义、也不再导出**（tri-framework-api.md §1）。
 
-## Documentation
+## 文档
 
-- Repository home: [https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
-- Working tree and commit capabilities: see [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md)
+- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 工作树与提交能力见 [`@aiao/rx-plugin-working-tree`](/api/rx-plugin-working-tree/README.md)
 
 ## License
 
@@ -109,14 +127,14 @@ Types and error classes are imported directly from [`@aiao/rx-plugin-working-tre
 
 ## Type Aliases
 
-| Type Alias                                                 | Description                                                                                                                                             |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [WorkingTreeResource](type-aliases/WorkingTreeResource.md) | The working tree entry returned by [useWorkingTree](functions/useWorkingTree.md) in the current render.                                                 |
-| [WorktreesResource](type-aliases/WorktreesResource.md)     | The checkout entry returned by [useWorktrees](functions/useWorktrees.md) in the current render (read-only checkouts US-313, writable checkouts US-314). |
+| Type Alias                                                                                   | Description                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [WorkingTreeResource](/api/rx-plugin-working-tree-react/type-aliases/WorkingTreeResource.md) | [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。                                     |
+| [WorktreesResource](/api/rx-plugin-working-tree-react/type-aliases/WorktreesResource.md)     | [useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md) 在当前 render 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。 |
 
 ## Functions
 
-| Function                                      | Description                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [useWorkingTree](functions/useWorkingTree.md) | Reads and writes the current database's working tree.                                |
-| [useWorktrees](functions/useWorktrees.md)     | Reads and writes the current database's checkouts: read-only and writable checkouts. |
+| Function                                                                        | Description                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) | 读写当前数据库的工作树。                         |
+| [useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md)     | 读写当前数据库的检出位：只读检出位与可写检出位。 |

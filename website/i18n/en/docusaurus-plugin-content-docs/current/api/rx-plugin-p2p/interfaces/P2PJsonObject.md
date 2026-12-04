@@ -1,8 +1,8 @@
 # P2PJsonObject
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L18)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L18)
 
-A JSON object that frame metadata can carry.
+帧元数据里可以携带的 JSON 对象。
 
 ## Indexable
 
@@ -10,4 +10,4 @@ A JSON object that frame metadata can carry.
 [key: string]: P2PJsonValue
 ```
 
-Any JSON value.
+任意 JSON 值。

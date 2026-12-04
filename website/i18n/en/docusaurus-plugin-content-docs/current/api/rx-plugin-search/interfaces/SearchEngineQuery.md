@@ -1,8 +1,8 @@
 # SearchEngineQuery
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L39)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L39)
 
-Input to `createSearchEngine().search(...)`.
+`createSearchEngine().search(...)` 入参。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Input to `createSearchEngine().search(...)`.
 readonly compiled: CompiledQuery | null;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L61)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L61)
 
-Compiled query; `null` returns an empty array directly
+已编译查询；`null` 直接返回空数组
 
 ---
 
@@ -24,9 +24,9 @@ Compiled query; `null` returns an empty array directly
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L53)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L53)
 
-Business entity name (for display)
+业务实体名（面向展示）
 
 ---
 
@@ -36,9 +36,9 @@ Business entity name (for display)
 readonly fields: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L57)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L57)
 
-List of fields participating in the search; order = FTS5 column declaration order (column indexes start at 0)
+参与搜索的字段列表；顺序 = FTS5 列声明顺序（列索引从 0 起）
 
 ---
 
@@ -48,9 +48,9 @@ List of fields participating in the search; order = FTS5 column declaration orde
 readonly fieldSpecs?: readonly FtsField[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L59)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L59)
 
-Field metadata, used to build array/scalar-safe snippets
+字段元数据，用于构造 array/scalar 安全 snippet
 
 ---
 
@@ -60,9 +60,9 @@ Field metadata, used to build array/scalar-safe snippets
 readonly offset: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L65)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L65)
 
-In-memory over-fetch offset. Each per-field subquery fetches `offset + pageSize` rows; the SQL OFFSET is fixed at 0
+内存 over-fetch 偏移。每字段子查询取 `offset + pageSize` 行，SQL OFFSET 固定为 0
 
 ---
 
@@ -72,9 +72,9 @@ In-memory over-fetch offset. Each per-field subquery fetches `offset + pageSize`
 readonly pageSize: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L63)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L63)
 
-Upper limit of results per page
+单页结果数上限
 
 ---
 
@@ -84,9 +84,9 @@ Upper limit of results per page
 readonly primaryKey: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L55)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L55)
 
-Primary key column name of the business table (= FTS5 rowid)
+业务表主键列名（= FTS5 rowid）
 
 ---
 
@@ -96,11 +96,13 @@ Primary key column name of the business table (= FTS5 rowid)
 readonly schema?: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L51)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L51)
 
-PostgreSQL schema name (= the entity's `namespace`); ignored by the SQLite backend.
+PostgreSQL schema 名（= 实体的 `namespace`）；SQLite 后端忽略。
 
-Two different ways of landing the same namespace, and not interchangeable with [SearchEngineQuery.sqlTable](#sqltable): the pg adapter creates `"<namespace>"."<table>"`, while the sqlite adapter creates `<namespace>$<table>`.
+与 [SearchEngineQuery.sqlTable](#sqltable) 是同一个 namespace 的两种落法，
+不能互相替代：pg 适配器建的是 `"<namespace>"."<table>"`，
+sqlite 适配器建的是 `<namespace>$<table>`。
 
 ---
 
@@ -110,9 +112,9 @@ Two different ways of landing the same namespace, and not interchangeable with [
 readonly snippetLength?: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L67)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L67)
 
-Snippet length (in characters), default 120
+snippet 长度（字符），默认 120
 
 ---
 
@@ -122,9 +124,9 @@ Snippet length (in characters), default 120
 readonly sqlTable?: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L43)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L43)
 
-SQLite physical table name (including the namespace prefix)
+SQLite 物理表名（含 namespace 前缀）
 
 ---
 
@@ -134,6 +136,6 @@ SQLite physical table name (including the namespace prefix)
 readonly table: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L41)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L41)
 
-Business table name
+业务表名

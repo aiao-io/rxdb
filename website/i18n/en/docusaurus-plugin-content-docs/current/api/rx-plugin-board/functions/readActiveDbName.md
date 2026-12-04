@@ -4,15 +4,15 @@
 function readActiveDbName(storage): string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L26)
+Defined in: [rx-plugin-board/src/board-storage.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L26)
 
-Current active database name; no record = first launch (show the startup selection page).
+当前活动库名；无记录 = 首次启动（显示启动选择页）。
 
 ## Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `storage` | [`BoardStorage`](../interfaces/BoardStorage.md) |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
 
 ## Returns
 

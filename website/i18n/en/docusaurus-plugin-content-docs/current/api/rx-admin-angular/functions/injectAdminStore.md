@@ -4,10 +4,10 @@
 function injectAdminStore<T>(store): Signal<T>;
 ```
 
-Defined in: [rxdb-admin-angular/src/context.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/context.ts#L61)
+Defined in: [rx-admin-angular/src/context.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/context.ts#L61)
 
-Bridges a readable store of the shell into a signal: templates / `computed` depending on it recompute when the value changes; unsubscribes when the current injection context is destroyed.
-Must be called in an injection context (constructor or field initializer).
+把外壳的可读存储桥接为 signal：值变化时依赖它的模板 / `computed` 重新计算；随当前注入上下文销毁而退订。
+须在注入上下文（构造函数或字段初始化器）中调用。
 
 ## Type Parameters
 
@@ -17,12 +17,12 @@ Must be called in an injection context (constructor or field initializer).
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                              |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `store`   | [`ReadableStore`](../../rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | Any readable store exposed by the shell. |
+| Parameter | Type                                                                    | Description              |
+| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| `store`   | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns
 
 `Signal`&lt;`T`&gt;
 
-Read-only signal, with the current snapshot of the store as the initial value.
+只读 signal，初值是存储的当前快照。

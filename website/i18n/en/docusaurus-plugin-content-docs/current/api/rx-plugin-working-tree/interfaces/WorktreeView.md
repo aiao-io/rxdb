@@ -1,8 +1,8 @@
 # WorktreeView
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L103)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L99)
 
-An open read-only checkout.
+一个打开着的只读检出位。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An open read-only checkout.
 readonly id: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L105)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L101)
 
-The checkout id, i.e. the registry row's primary key
+检出位 id，即登记行的主键
 
 ---
 
@@ -24,9 +24,9 @@ The checkout id, i.e. the registry row's primary key
 readonly owner: WorktreeOwner;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L109)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L105)
 
-The ownership
+归属
 
 ---
 
@@ -36,13 +36,13 @@ The ownership
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L116)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L112)
 
-The read-only instance.
+只读实例。
 
 #### Remarks
 
-Public write entries throw `RxDBReadOnlyError`. Entity classes are clones of the main instance's: queries must use the classes swapped in via [WorktreeView.entityOf](#entityof).
+公开写入口抛 `RxDBReadOnlyError`。实体类是主实例的克隆：查询要用 [WorktreeView.entityOf](#entityof) 换过的类。
 
 ---
 
@@ -52,9 +52,9 @@ Public write entries throw `RxDBReadOnlyError`. Entity classes are clones of the
 readonly target: WorktreeTarget;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L107)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L103)
 
-The HEAD given at open time
+打开时给的 HEAD
 
 ## Methods
 
@@ -64,9 +64,9 @@ The HEAD given at open time
 close(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L132)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L128)
 
-Closes the read-only instance, deletes the snapshot database and the registry row; repeated calls have no side effects
+关闭只读实例、删快照库与登记行；重复调用无副作用
 
 #### Returns
 
@@ -80,31 +80,31 @@ Closes the read-only instance, deletes the snapshot database and the registry ro
 entityOf<T>(EntityClass): T;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L124)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L120)
 
-The counterpart class of a main-instance entity class on the read-only instance.
+主实例的实体类在只读实例上的对应类。
 
 #### Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter     | Type | Description                           |
-| ------------- | ---- | ------------------------------------- |
-| `EntityClass` | `T`  | The entity class on the main instance |
+| Parameter     | Type | Description      |
+| ------------- | ---- | ---------------- |
+| `EntityClass` | `T`  | 主实例上的实体类 |
 
 #### Returns
 
 `T`
 
-The clone class with the same namespace and name
+同命名空间、同名的克隆类
 
 #### Throws
 
-[WorktreeUnavailableError](../classes/WorktreeUnavailableError.md) `incomplete_entities`: the snapshot has no such entity
+[WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `incomplete_entities`：快照里没有这个实体
 
 ---
 
@@ -114,15 +114,15 @@ The clone class with the same namespace and name
 refresh(): Promise<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L130)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L126)
 
-Rebuilds from the main database's current state, ownership unchanged.
+按主库现状重建，归属不变。
 
 #### Returns
 
 `Promise`&lt;`WorktreeView`&gt;
 
-The new view; this view closes with it
+新的视图；本视图随之关闭
 
 ---
 
@@ -132,9 +132,9 @@ The new view; this view closes with it
 release(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L139)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L135)
 
-Only closes this read-only instance here and returns the lock; the snapshot database and the registry row stay.
+只关本处的只读实例、还锁，快照库与登记行留着。
 
 #### Returns
 
@@ -142,4 +142,4 @@ Only closes this read-only instance here and returns the lock; the snapshot data
 
 #### Remarks
 
-A persistently owned checkout is later re-opened with [WorktreeManager.attach](../classes/WorktreeManager.md#attach); a session-owned one is left for `prune()` to reclaim.
+持久归属的检出位之后用 [WorktreeManager.attach](/api/rx-plugin-working-tree/classes/WorktreeManager.md#attach) 再打开；会话归属的留给 `prune()` 回收。

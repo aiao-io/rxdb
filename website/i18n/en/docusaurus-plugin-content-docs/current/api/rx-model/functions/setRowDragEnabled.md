@@ -4,16 +4,16 @@
 function setRowDragEnabled(table, enabled): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L87)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L87)
 
-Toggles the table's row drag handle at runtime
+运行时开关表格的行拖动手柄
 
 ## Parameters
 
-| Parameter | Type           | Description                                                                           |
-| --------- | -------------- | ------------------------------------------------------------------------------------- |
-| `table`   | `ListTableAll` | Target table instance (`rowSeriesNumber.dragOrder` must be enabled at table creation) |
-| `enabled` | `boolean`      | When `false`, no row shows the handle                                                 |
+| Parameter | Type           | Description                                              |
+| --------- | -------------- | -------------------------------------------------------- |
+| `table`   | `ListTableAll` | 目标表格实例（建表时需开启 `rowSeriesNumber.dragOrder`） |
+| `enabled` | `boolean`      | `false` 时所有行都不显示手柄                             |
 
 ## Returns
 
@@ -21,4 +21,4 @@ Toggles the table's row drag handle at runtime
 
 ## Remarks
 
-Rebuilds cells only when the state actually changes; collapsing the handle relies on the patch already applied by `patchDragIconForReadonlyRows`.
+只在状态真的变化时重建单元格；手柄的收起依赖 `patchDragIconForReadonlyRows` 已经打过补丁。

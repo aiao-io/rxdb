@@ -1,8 +1,8 @@
 # OperatorRegistryOptions
 
-Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L13)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L13)
 
-The operator registry options.
+操作符注册表选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ The operator registry options.
 operators?: OperatorDefinition[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L18)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L18)
 
-The initial operator set
+初始操作符集合
 
 #### Default
 
@@ -30,9 +30,9 @@ DEFAULT_OPERATORS;
 useDefaultOperators?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L24)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L24)
 
-Whether the default operators are used as the base
+是否使用默认操作符作为基础
 
 #### Default
 

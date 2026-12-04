@@ -4,9 +4,9 @@
 function createQueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:75
+Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L75)
 
-Factory function that creates a QueryConverter instance
+创建 QueryConverter 实例的工厂函数
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Factory function that creates a QueryConverter instance
 
 ## Parameters
 
-| Parameter  | Type                                                              | Description        |
-| ---------- | ----------------------------------------------------------------- | ------------------ |
-| `options?` | [`QueryConverterOptions`](../interfaces/QueryConverterOptions.md) | Conversion options |
+| Parameter  | Type                                                                             | Description |
+| ---------- | -------------------------------------------------------------------------------- | ----------- |
+| `options?` | [`QueryConverterOptions`](/api/rx-model-vue/interfaces/QueryConverterOptions.md) | 转换选项    |
 
 ## Returns
 
-[`QueryConverter`](../classes/QueryConverter.md)&lt;`T`&gt;
+[`QueryConverter`](/api/rx-model-vue/classes/QueryConverter.md)&lt;`T`&gt;
 
-A new QueryConverter instance
+新的 QueryConverter 实例

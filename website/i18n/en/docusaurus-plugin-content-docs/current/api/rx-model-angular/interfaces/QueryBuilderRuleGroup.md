@@ -4,15 +4,15 @@ sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
 
 # QueryBuilderRuleGroup`<T>`
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:73
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L73)
 
-Rule group (reuses the RxDB RuleGroup type + UI metadata)
+规则组（复用 RxDB RuleGroup 类型 + UI 元数据）
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        | Description     |
-| --------------------------------- | ----------------------------------- | --------------- |
-| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | The entity type |
+| Type Parameter                    | Default type                        | Description |
+| --------------------------------- | ----------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型    |
 
 ## Properties
 
@@ -22,9 +22,9 @@ Rule group (reuses the RxDB RuleGroup type + UI metadata)
 combinator: 'and' | 'or';
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:81
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L81)
 
-Logical combinator
+逻辑组合符
 
 ---
 
@@ -34,9 +34,9 @@ Logical combinator
 id: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:77
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L77)
 
-Unique identifier of the rule group
+规则组唯一标识符
 
 ---
 
@@ -48,6 +48,6 @@ rules: (
   | QueryBuilderRule<T>)[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:85
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L85)
 
-Child rule list (supports nesting)
+子规则列表（支持嵌套）

@@ -4,6 +4,6 @@
 const DISPLAY_ONLY_FIELDS: Set<string>;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:7
+Defined in: [rx-model/dist/entity-table/columns/build-editable-columns.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts#L7)
 
-System fields that are display-only (not editable)
+仅展示（不可编辑）的系统字段

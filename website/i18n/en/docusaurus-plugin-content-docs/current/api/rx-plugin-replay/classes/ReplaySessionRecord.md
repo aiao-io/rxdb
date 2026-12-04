@@ -1,13 +1,13 @@
 # ReplaySessionRecord
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L32)
+Defined in: [rx-plugin-replay/src/entities.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L32)
 
-A recording session (table `replay_session`), existing only in the recording database.
+录制会话（表 `replay_session`），只存在于录制库。
 
 ## Remarks
 
-Applications should not read or write this entity directly; always go through `rxdb.replay`. `bytes` / `eventCount` / `nextSeq` / `lastEventAt`
-only advance inside the same transaction that writes the event rows.
+应用不应直接读写本实体，一律经 `rxdb.replay`。`bytes` / `eventCount` / `nextSeq` / `lastEventAt`
+只在写事件行的同一事务里推进。
 
 ## Constructors
 
@@ -29,9 +29,9 @@ new ReplaySessionRecord(): ReplaySessionRecord;
 bytes: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L45)
+Defined in: [rx-plugin-replay/src/entities.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L45)
 
-Sum of the `bytes` of event rows already stored.
+已落库事件行 `bytes` 之和。
 
 ---
 
@@ -41,9 +41,9 @@ Sum of the `bytes` of event rows already stored.
 eventCount: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L43)
+Defined in: [rx-plugin-replay/src/entities.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L43)
 
-Number of event rows already stored (including markers).
+已落库事件行数（含标记）。
 
 ---
 
@@ -53,9 +53,9 @@ Number of event rows already stored (including markers).
 id: string;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L34)
+Defined in: [rx-plugin-replay/src/entities.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L34)
 
-Primary key, `crypto.randomUUID()` at `start()`.
+主键，`start()` 时 `crypto.randomUUID()`。
 
 ---
 
@@ -65,9 +65,9 @@ Primary key, `crypto.randomUUID()` at `start()`.
 lastEventAt: Date | null;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L38)
+Defined in: [rx-plugin-replay/src/entities.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L38)
 
-The largest event timestamp in the last batch successfully stored; `null` when there are no events yet.
+最后一次成功落库那批里最大的事件时间戳；尚无事件时为 `null`。
 
 ---
 
@@ -77,9 +77,9 @@ The largest event timestamp in the last batch successfully stored; `null` when t
 nextSeq: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L47)
+Defined in: [rx-plugin-replay/src/entities.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L47)
 
-Lower bound of the `seq` of the next event to be stored.
+下一条要落库事件的 `seq` 下界。
 
 ---
 
@@ -89,9 +89,9 @@ Lower bound of the `seq` of the next event to be stored.
 startedAt: Date;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L36)
+Defined in: [rx-plugin-replay/src/entities.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L36)
 
-The moment of `start()`.
+`start()` 时刻。
 
 ---
 
@@ -101,7 +101,7 @@ The moment of `start()`.
 status: ReplaySessionStatus;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L39)
+Defined in: [rx-plugin-replay/src/entities.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L39)
 
 ---
 
@@ -111,6 +111,6 @@ Defined in: [packages/rx-plugin-replay/src/entities.ts:39](https://github.com/ai
 truncatedCode: ReplayTruncatedCode | null;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L41)
+Defined in: [rx-plugin-replay/src/entities.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L41)
 
-Always present when `status === 'truncated'`, otherwise `null`.
+`status === 'truncated'` 时必有，否则 `null`。

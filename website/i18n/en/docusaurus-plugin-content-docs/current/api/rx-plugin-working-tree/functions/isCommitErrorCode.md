@@ -4,35 +4,36 @@
 function isCommitErrorCode(value): value is CommitErrorCode;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L211)
+Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:211](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L211)
 
-Judges whether a value is a registered commit error code
+判定一个值是否为已登记的提交错误码
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                    |
-| --------- | --------- | ------------------------------------------------------------------------------ |
-| `value`   | `unknown` | The value to judge, usually the `code` taken off an object caught from `catch` |
+| Parameter | Type      | Description                                      |
+| --------- | --------- | ------------------------------------------------ |
+| `value`   | `unknown` | 待判定的值，通常取自 `catch` 到的对象上的 `code` |
 
 ## Returns
 
 `value is CommitErrorCode`
 
-`true` when it matches [COMMIT\_ERROR\_CODES](../variables/COMMIT_ERROR_CODES.md)
+命中 [COMMIT\_ERROR\_CODES](/api/rx-plugin-working-tree/variables/COMMIT_ERROR_CODES.md) 时为 `true`
 
 ## Remarks
 
-Narrows to [CommitErrorCode](../variables/CommitErrorCode.md), giving callers exhaustiveness checking in a `switch`. Unregistered strings (such as `commit_conflict` — a return value, not an exception) and non-strings are all `false`.
+收窄到 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md)，让调用方能在 `switch` 里拿到穷尽性检查。
+未登记的字符串（如 `commit_conflict`——它是返回值不是异常）与非字符串一律为 `false`。
 
 ## Example
 
 ```ts
 try {
-  await database.commit('Save draft');
+  await database.commit('保存草稿');
 } catch (error) {
   const code: unknown = (error as { code?: unknown }).code;
   if (isCommitErrorCode(code) && code === CommitErrorCode.commit_graph_corrupted) {
-    // The branch is corrupted_read_only: only reading the current projection and exporting diagnostics is possible
+    // 该分支 corrupted_read_only：只能读当前投影与导出诊断
   }
   throw error;
 }

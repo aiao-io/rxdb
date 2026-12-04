@@ -1,11 +1,10 @@
 # ObjectUrlRegistry
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L23)
+Defined in: [rx-plugin-storage/src/object-url.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L23)
 
-Uniformly manages object URL creation and revocation.
+统一管理对象 URL 的创建与回收。
 
-The registry holds the URLs it creates; callers can revoke them one by one, or
-clear them all at once when the host is destroyed.
+注册表持有自己创建的 URL；调用方可逐个 revoke，或在宿主销毁时一次 clear。
 
 ## Constructors
 
@@ -15,16 +14,16 @@ clear them all at once when the host is destroyed.
 new ObjectUrlRegistry(createImpl?, revokeImpl?): ObjectUrlRegistry;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L37)
+Defined in: [rx-plugin-storage/src/object-url.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L37)
 
-Creates the registry.
+创建注册表。
 
 #### Parameters
 
-| Parameter     | Type                 | Description                                                            |
-| ------------- | -------------------- | ---------------------------------------------------------------------- |
-| `createImpl?` | (`blob`) => `string` | The object URL creation function; defaults to `URL.createObjectURL`.   |
-| `revokeImpl?` | (`url`) => `void`    | The object URL revocation function; defaults to `URL.revokeObjectURL`. |
+| Parameter     | Type                 | Description                                         |
+| ------------- | -------------------- | --------------------------------------------------- |
+| `createImpl?` | (`blob`) => `string` | 对象 URL 创建函数，默认使用 `URL.createObjectURL`。 |
+| `revokeImpl?` | (`url`) => `void`    | 对象 URL 回收函数，默认使用 `URL.revokeObjectURL`。 |
 
 #### Returns
 
@@ -40,9 +39,9 @@ Creates the registry.
 get size(): number;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L27)
+Defined in: [rx-plugin-storage/src/object-url.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L27)
 
-The number of object URLs not yet revoked.
+尚未回收的对象 URL 数量。
 
 ##### Returns
 
@@ -56,9 +55,9 @@ The number of object URLs not yet revoked.
 clear(): void;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L67)
+Defined in: [rx-plugin-storage/src/object-url.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L67)
 
-Revokes all object URLs the registry still holds.
+回收注册表仍持有的全部对象 URL。
 
 #### Returns
 
@@ -72,9 +71,9 @@ Revokes all object URLs the registry still holds.
 create(blob): string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L43)
+Defined in: [rx-plugin-storage/src/object-url.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L43)
 
-Creates and registers an object URL.
+创建并登记一个对象 URL。
 
 #### Parameters
 
@@ -94,9 +93,9 @@ Creates and registers an object URL.
 createPreview(blob, type?): StoragePreviewResult;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L50)
+Defined in: [rx-plugin-storage/src/object-url.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L50)
 
-Creates a preview result with a one-shot dispose callback.
+创建带一次性 dispose 回调的预览结果。
 
 #### Parameters
 
@@ -107,7 +106,7 @@ Creates a preview result with a one-shot dispose callback.
 
 #### Returns
 
-[`StoragePreviewResult`](../interfaces/StoragePreviewResult.md)
+[`StoragePreviewResult`](/api/rx-plugin-storage/interfaces/StoragePreviewResult.md)
 
 ---
 
@@ -117,9 +116,9 @@ Creates a preview result with a one-shot dispose callback.
 revoke(url): void;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L61)
+Defined in: [rx-plugin-storage/src/object-url.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L61)
 
-Revokes a registered URL; unknown or already-revoked URLs are a no-op.
+回收已登记的 URL；未知或已回收的 URL 是空操作。
 
 #### Parameters
 

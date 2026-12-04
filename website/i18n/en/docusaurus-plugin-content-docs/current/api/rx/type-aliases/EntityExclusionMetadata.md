@@ -4,7 +4,6 @@
 type EntityExclusionMetadata = EntityExclusionMetadataOptions;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L74)
+Defined in: [rx/src/entity/exclusion-constraint.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L74)
 
-Interval-exclusion metadata after normalization (same shape as
-[EntityExclusionMetadataOptions](../interfaces/EntityExclusionMetadataOptions.md)).
+归一化之后的区间排他元数据（与 [EntityExclusionMetadataOptions](/api/rx/interfaces/EntityExclusionMetadataOptions.md) 同形状）。

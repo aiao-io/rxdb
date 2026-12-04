@@ -1,18 +1,18 @@
 # WorkingTreeWriteHost
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L57)
+Defined in: [rx/src/capture/capture-interceptor.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L57)
 
-The **host** of one write call: the real adapter itself, or the executor facade inside a transaction
+一次写调用的**宿主**：真实适配器本身，或事务内的 executor 门面
 
 ## Remarks
 
-The two are two faces of the same class, differing only in `runInTransaction`: on a real adapter it opens a new queued transaction,
-on the facade it is special-cased into `executor.run()` — reusing the current transaction and **never re-queueing**. The capture runtime must have an executor to write working tree rows,
-and only the host knows whether to open a new one or reuse, so the only correct way to obtain a transaction is
-to ask the host, not to call `adapter.transaction()` yourself.
+两者是同一个类的两副面孔，区别只在 `runInTransaction`：真实适配器上它新开一个排队事务，
+门面上它被特判成 `executor.run()`——复用当前事务且**绝不重新入队**。捕获运行时要写工作树行
+就必须有一个 executor，而「该新开还是该复用」只有宿主知道，所以取事务的唯一正确写法是
+问宿主要，不是自己调 `adapter.transaction()`。
 
-The write primitives' `this` must also be the host: `mergeChanges` passes the received adapter all the way down to internal helpers,
-and binding to the real adapter would send their queries through the queue — while the queue's single slot is occupied by the current transaction, i.e. self-locking.
+写原语的 `this` 也必须是宿主：`mergeChanges` 会把收到的 adapter 一路传给内部 helper，
+绑到真实适配器会让它们的 query 走队列——而此刻队列唯一的槽位正被当前事务占着，即自锁。
 
 ## Methods
 
@@ -22,15 +22,15 @@ and binding to the real adapter would send their queries through the queue — w
 runInTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L59)
+Defined in: [rx/src/capture/capture-interceptor.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L59)
 
-Opens (real adapter) or reuses (executor facade) a transaction
+新开（真实适配器）或复用（executor 门面）一个事务
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](../type-aliases/TransactionFun.md) |
+| Type Parameter                                                                                         |
+| ------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
 
 #### Parameters
 

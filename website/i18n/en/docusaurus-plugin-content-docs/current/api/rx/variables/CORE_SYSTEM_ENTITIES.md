@@ -4,12 +4,15 @@
 const CORE_SYSTEM_ENTITIES: readonly EntityType[];
 ```
 
-Defined in: [packages/rx/src/system/system-entities.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-entities.ts#L19)
+Defined in: [rx/src/system/system-entities.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L20)
 
-System tables shipped with the core; every database has them.
+核心自带的系统表，每个库都有
 
 ## Remarks
 
-**This is a snapshot and does not grow with plugins** — which is exactly why it is the starting point on the **injection** side: the system tables of each database = these four + the ones contributed by the plugins that database has `use()`d (see `RxDB.systemEntities`). Injecting the growing [SYSTEM\_ENTITIES](SYSTEM_ENTITIES.md) would make every database get those tables — and eat their migrations — as long as any single database in the process has installed a contributor.
+**这是一份快照，不随插件增长**——正因如此它才是**注入**那一侧的起点：每个库的系统表
+= 这五张 + 它自己 `use()` 过的插件所贡献的那些（见 `RxDB.systemEntities`）。拿会增长的
+[SYSTEM\_ENTITIES](/api/rx/variables/SYSTEM_ENTITIES.md) 去注入，进程里只要有任何一个库装了贡献方，没装的库也会被建出
+那些表、吃它们的迁移。
 
-The order is the table creation order: `RxDBChange` references `RxDBBranch`.
+顺序即建表顺序：`RxDBChange` 引用 `RxDBBranch`。`RxDBGrantState`（授权快照，US-029）不引用别的表，排在最后。

@@ -4,25 +4,26 @@
 function cleanupIncompleteSqliteRestore(input): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L781)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:781](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L781)
 
-Cleans up an unfinished restore (the page closed mid-restore, or the cleanup itself failed after the restore failed).
+清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
 ## Parameters
 
-| Parameter | Type                                                        | Description     |
-| --------- | ----------------------------------------------------------- | --------------- |
-| `input`   | [`SqliteRestoreInput`](../interfaces/SqliteRestoreInput.md) | Adapter context |
+| Parameter | Type                                                                                 | Description    |
+| --------- | ------------------------------------------------------------------------------------ | -------------- |
+| `input`   | [`SqliteRestoreInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreInput.md) | adapter 上下文 |
 
 ## Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when residue was actually cleaned up
+确实清理了残留时为 `true`
 
 ## Remarks
 
-If the exclusive lock cannot be acquired, the target is being connected to or restored; report `target_busy` instead of deleting a database someone else is using. Without a marker, do nothing — a healthy database is never deleted here. An in-memory target has no residue, so this is always `false`.
+拿不到独占锁说明目标正被连接或正在恢复，报 `target_busy` 而不是去删别人正在用的库。
+没有标记时什么都不做——一个正常的库永远不会被这里删掉。内存目标没有残留可言，恒为 `false`。
 
 ## Throws
 

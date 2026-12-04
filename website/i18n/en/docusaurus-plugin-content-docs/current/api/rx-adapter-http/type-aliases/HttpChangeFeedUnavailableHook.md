@@ -4,15 +4,15 @@
 type HttpChangeFeedUnavailableHook = (report) => void;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:361](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L361)
+Defined in: [rx-adapter-http/src/http.interface.ts:361](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L361)
 
-Diagnostic callback: invoked when the change-notification channel becomes unavailable.
+诊断回调：变更通知通道不可用时被调用。
 
 ## Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
-| `report`  | [`HttpChangeFeedUnavailableReport`](../interfaces/HttpChangeFeedUnavailableReport.md) |
+| Parameter | Type                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| `report`  | [`HttpChangeFeedUnavailableReport`](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md) |
 
 ## Returns
 
@@ -20,4 +20,4 @@ Diagnostic callback: invoked when the change-notification channel becomes unavai
 
 ## Remarks
 
-**Called synchronously, return value ignored, thrown errors discarded**, on the same basis as [HttpEtagUnreadableHook](HttpEtagUnreadableHook.md).
+**同步调用、返回值忽略、抛错被丢弃**，与 [HttpEtagUnreadableHook](/api/rx-adapter-http/type-aliases/HttpEtagUnreadableHook.md) 同一条口径。

@@ -1,8 +1,8 @@
 # EntityTableProps
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L60)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L60)
 
-Props of [EntityTable](../variables/EntityTable.md).
+[EntityTable](/api/rx-model-react/variables/EntityTable.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [EntityTable](../variables/EntityTable.md).
 cellClearable?: (record, field) => boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L78)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L78)
 
-Business-layer callback to decide whether a cell can be cleared (returns false to skip).
+业务层回调判断单元格是否可清空（返回 false 跳过）。
 
 #### Parameters
 
@@ -35,16 +35,16 @@ Business-layer callback to decide whether a cell can be cleared (returns false t
 cellErrorDetector?: (record, field) => string | null;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L74)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L74)
 
-Cell error detector (shows a tooltip on hover).
+单元格错误检测器（悬停时显示 tooltip）。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `record`  | [`EntityTableRecord`](EntityTableRecord.md) |
-| `field`   | `string`                                    |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| `field`   | `string`                                                                   |
 
 #### Returns
 
@@ -58,9 +58,9 @@ Cell error detector (shows a tooltip on hover).
 columns: ColumnsDefine;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L64)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L64)
 
-Column definitions.
+列定义。
 
 ---
 
@@ -70,9 +70,9 @@ Column definitions.
 emptyState?: ReactNode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L84)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L84)
 
-Empty-state slot (replaces the default empty state when provided).
+空态插槽（有内容时替代默认空态）。
 
 ---
 
@@ -82,9 +82,9 @@ Empty-state slot (replaces the default empty state when provided).
 idField?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L68)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L68)
 
-Primary key field name, defaults to `'id'`.
+主键字段名，缺省 `'id'`。
 
 ---
 
@@ -94,9 +94,9 @@ Primary key field name, defaults to `'id'`.
 isDarkMode?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L66)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L66)
 
-Dark mode; when absent, it is detected automatically (data-theme / prefers-color-scheme).
+暗色模式；缺省时自动探测（data-theme / prefers-color-scheme）。
 
 ---
 
@@ -106,9 +106,9 @@ Dark mode; when absent, it is detected automatically (data-theme / prefers-color
 loading?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L76)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L76)
 
-Whether to show the loading state.
+是否显示加载态。
 
 ---
 
@@ -118,9 +118,9 @@ Whether to show the loading state.
 loadingMore?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L82)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L82)
 
-Loading-more state (data already present, small spinner at the bottom, does not block scrolling).
+加载更多中状态（已有数据，底部小 spinner，不拦截滚动）。
 
 ---
 
@@ -130,9 +130,9 @@ Loading-more state (data already present, small spinner at the bottom, does not 
 loadMore?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L80)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L80)
 
-Callback to load more data when the bottom is reached.
+触底时加载更多数据的回调。
 
 #### Returns
 
@@ -146,9 +146,9 @@ Callback to load more data when the bottom is reached.
 nonClearableFields?: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L70)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L70)
 
-Set of fields that cannot be cleared (skipped by Delete clearing).
+不可清空的字段集合（Delete 清空时跳过）。
 
 ---
 
@@ -158,15 +158,15 @@ Set of fields that cannot be cleared (skipped by Delete clearing).
 onBatchUpdated?: (mutations) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L92)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L92)
 
-Batch change (clipboard paste / Delete clearing).
+批量变更（剪贴板粘贴 / Delete 清空）。
 
 #### Parameters
 
-| Parameter   | Type                                      |
-| ----------- | ----------------------------------------- |
-| `mutations` | [`BatchChangeItem`](BatchChangeItem.md)[] |
+| Parameter   | Type                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| `mutations` | [`BatchChangeItem`](/api/rx-model-react/interfaces/BatchChangeItem.md)[] |
 
 #### Returns
 
@@ -180,15 +180,15 @@ Batch change (clipboard paste / Delete clearing).
 onCellChanged?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L86)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L86)
 
-Cell changed.
+单元格变更。
 
 #### Parameters
 
-| Parameter | Type                                    |
-| --------- | --------------------------------------- |
-| `event`   | [`CellChangeEvent`](CellChangeEvent.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `event`   | [`CellChangeEvent`](/api/rx-model-react/interfaces/CellChangeEvent.md) |
 
 #### Returns
 
@@ -202,17 +202,17 @@ Cell changed.
 onIconClicked?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L90)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L90)
 
-Non-delete icon click.
+非删除类图标点击。
 
 #### Parameters
 
-| Parameter      | Type                                                                           |
-| -------------- | ------------------------------------------------------------------------------ |
-| `event`        | \{ `name`: `string`; `record`: [`EntityTableRecord`](EntityTableRecord.md); \} |
-| `event.name`   | `string`                                                                       |
-| `event.record` | [`EntityTableRecord`](EntityTableRecord.md)                                    |
+| Parameter      | Type                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `event`        | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md); \} |
+| `event.name`   | `string`                                                                                                      |
+| `event.record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md)                                    |
 
 #### Returns
 
@@ -226,15 +226,15 @@ Non-delete icon click.
 onRowDeleted?: (record) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L88)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L88)
 
-Row deleted (delete-action icon).
+行删除（delete-action 图标）。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `record`  | [`EntityTableRecord`](EntityTableRecord.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
 
@@ -248,15 +248,15 @@ Row deleted (delete-action icon).
 onRowMoved?: (move) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L98)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L98)
 
-Single-row drag and drop: the dragged row and its neighbors around the drop point (US-028).
+单行拖放：被拖行与落点前后邻居（US-028）。
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `move`    | [`RowMoveEvent`](RowMoveEvent.md) |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
+| `move`    | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
@@ -270,9 +270,9 @@ Single-row drag and drop: the dragged row and its neighbors around the drop poin
 onRowReordered?: (orderedIds) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L94)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L94)
 
-Rows reordered (row drag handle).
+行重排（列头拖拽）。
 
 #### Parameters
 
@@ -292,9 +292,9 @@ Rows reordered (row drag handle).
 onScrollNearBottom?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L100)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L100)
 
-Emitted when the bottom is reached and no loadMore is provided.
+触底且未提供 loadMore 时输出。
 
 #### Returns
 
@@ -308,9 +308,9 @@ Emitted when the bottom is reached and no loadMore is provided.
 onSortClicked?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L102)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L102)
 
-Column header sort click; the business layer takes over query ordering and the table does not sort client-side.
+列头排序点击；业务层接管查询排序，表格不执行客户端排序。
 
 #### Parameters
 
@@ -332,9 +332,9 @@ Column header sort click; the business layer takes over query ordering and the t
 records: EntityTableRecord[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L62)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L62)
 
-Table records.
+表格记录。
 
 ---
 
@@ -344,9 +344,9 @@ Table records.
 rowDragEnabled?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L96)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L96)
 
-Whether to show the row drag handle, defaults to `true`; runtime toggles take effect immediately (the table must be created with `rowSeriesNumber.dragOrder` enabled).
+是否显示行拖动手柄，缺省 `true`；运行时切换即时生效（建表需开启 `rowSeriesNumber.dragOrder`）。
 
 ---
 
@@ -356,6 +356,6 @@ Whether to show the row drag handle, defaults to `true`; runtime toggles take ef
 tableOptions?: Partial<ListTableConstructorOptions>;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/entity-table.tsx:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/entity-table.tsx#L72)
+Defined in: [rx-model-react/src/entity-table/entity-table.tsx:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/entity-table.tsx#L72)
 
-Additional table options passed through to VTable.
+透传给 VTable 的额外表格选项。

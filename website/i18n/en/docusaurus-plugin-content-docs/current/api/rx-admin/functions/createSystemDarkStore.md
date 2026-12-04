@@ -4,21 +4,21 @@
 function createSystemDarkStore(matchMedia): object;
 ```
 
-Defined in: [theme/system-theme.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/system-theme.ts#L11)
+Defined in: [theme/system-theme.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/system-theme.ts#L11)
 
-Observes whether the system is in dark mode.
+观察系统是否处于深色模式。
 
 ## Parameters
 
-| Parameter    | Type                                                         | Description                                                                  |
-| ------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `matchMedia` | [`MatchMedia`](../type-aliases/MatchMedia.md) \| `undefined` | The host's `matchMedia`; when absent (SSR / tests) the mode is always light. |
+| Parameter    | Type                                                                    | Description                                         |
+| ------------ | ----------------------------------------------------------------------- | --------------------------------------------------- |
+| `matchMedia` | [`MatchMedia`](/api/rx-admin/type-aliases/MatchMedia.md) \| `undefined` | 宿主的 `matchMedia`；缺省（SSR / 测试）时恒为浅色。 |
 
 ## Returns
 
 `object`
 
-A read-only store and a stop function.
+只读存储与停止函数。
 
 ### stop
 

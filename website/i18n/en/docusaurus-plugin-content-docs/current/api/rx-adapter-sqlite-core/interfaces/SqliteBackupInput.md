@@ -1,8 +1,8 @@
 # SqliteBackupInput
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L54)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L54)
 
-All the context needed for one backup.
+备份一次需要的全部上下文。
 
 ## Properties
 
@@ -12,7 +12,7 @@ All the context needed for one backup.
 readonly adapterName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L56)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L56)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](htt
 readonly client: SqliteBackupExecutor;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L57)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L57)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](htt
 readonly queue: AsyncQueueExecutor;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L59)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L59)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](htt
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L55)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L55)
 
 ---
 
@@ -52,9 +52,9 @@ Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](htt
 readonly shadowTablesWritable: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L61)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L61)
 
-Whether the same adapter can write shadow tables on restore; when it cannot, databases containing shadow tables are rejected before any byte is written out.
+同一 adapter 恢复时能否写影子表；不能时含影子表的库在写出任何字节前被拒绝。
 
 ---
 
@@ -64,4 +64,4 @@ Whether the same adapter can write shadow tables on restore; when it cannot, dat
 readonly storage: SqliteSupportedBackupStorage;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L58)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L58)

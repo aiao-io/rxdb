@@ -4,12 +4,12 @@
 function createDevToolsBrowserSettingsProvider(): DevToolsProvider;
 ```
 
-Defined in: [browser/settings-provider.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/settings-provider.ts#L38)
+Defined in: [browser/settings-provider.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/settings-provider.ts#L38)
 
-Creates a browser `settings` provider.
+建一个浏览器 `settings` provider。
 
 ## Returns
 
-[`DevToolsProvider`](../interfaces/DevToolsProvider.md)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
-A provider that always returns `export_unsupported` for `export` and `provider_unsupported` for all other operations.
+对 `export` 恒回 `export_unsupported`、对其余操作回 `provider_unsupported` 的 provider。

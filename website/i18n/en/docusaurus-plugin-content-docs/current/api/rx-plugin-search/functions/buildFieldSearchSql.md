@@ -4,15 +4,15 @@
 function buildFieldSearchSql(opts): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L104)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L104)
 
-Single-field search SQL.
+单字段搜索 SQL。
 
-Parameter order (unnamed `?`):
+参数顺序（unnamed `?`）：
 
-1.  `field` — hit column name (written back into results only as a string literal; not part of SQL parsing)
-2.  `snippetLength` — token window limit of the FTS5 snippet
-3.  `matchExpr` — FTS5 MATCH expression
+1.  `field` — 命中列名（仅作为字符串字面量回写到结果，不参与 SQL 解析）
+2.  `snippetLength` — FTS5 snippet 的 token 窗口上限
+3.  `matchExpr` — FTS5 MATCH 表达式
 4.  `limit`
 5.  `offset`
 

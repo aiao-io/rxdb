@@ -8,16 +8,17 @@ sidebar_label: 'GraphWhere⟨T⟩'
 type GraphWhere<T> = RuleGroup<InstanceType<T>> | Partial<Record<Extract<keyof InstanceType<T>, string>, unknown>>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L26)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L26)
 
-Node filter conditions for graph queries
+图查询的节点过滤条件
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Remarks
 
-Only supports fields of the current entity table (simple key-value matching or a RuleGroup), **relation fields are not supported**; use a plain find query when relation filtering is needed
+仅支持当前实体表的字段（简单键值匹配或 RuleGroup），**不支持关系字段**；
+需要关系过滤时请使用普通 find 查询

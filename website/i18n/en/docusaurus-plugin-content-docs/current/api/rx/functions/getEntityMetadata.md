@@ -4,35 +4,35 @@
 function getEntityMetadata<T>(target): EntityMetadata;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L41)
+Defined in: [rx/src/rx-utils.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L41)
 
-Gets the entity metadata.
+获取实体元数据。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                             | Description                         |
-| --------- | -------------------------------- | ----------------------------------- |
-| `target`  | `T` \| `InstanceType`&lt;`T`&gt; | The entity class or entity instance |
+| Parameter | Type                             | Description      |
+| --------- | -------------------------------- | ---------------- |
+| `target`  | `T` \| `InstanceType`&lt;`T`&gt; | 实体类或实体实例 |
 
 ## Returns
 
-[`EntityMetadata`](../type-aliases/EntityMetadata.md)
+[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)
 
-The entity metadata object
+实体元数据对象
 
 ## Throws
 
-RxDBError when `target` is not decorated with `@Entity`
+RxDBError 当 `target` 没有被 `@Entity` 装饰时
 
 ## Remarks
 
-**Throws when not found, does not return `undefined`.** The old implementation used `!` to force `undefined` into `EntityMetadata`,
-so an undecorated object would flow far away with a type-correct `undefined` before exploding,
-with the site and the cause bearing no relation to each other. Only 1 of the 403 call sites in the repository ever null-checked the result —
-the existing convention has always been "what is passed in must be an entity"; fail-fast just makes the declaration true.
+**查不到就抛，不返回 `undefined`。** 旧实现用 `!` 把 `undefined` 压成 `EntityMetadata`，
+于是未装饰对象会带着一个类型正确的 `undefined` 流到很远的地方才炸，
+现场与病因完全对不上。全仓 403 个调用点里只有 1 个对结果判过空 ——
+既有约定本来就是「传进来的必须是实体」，fail-fast 只是让声明变成真的。

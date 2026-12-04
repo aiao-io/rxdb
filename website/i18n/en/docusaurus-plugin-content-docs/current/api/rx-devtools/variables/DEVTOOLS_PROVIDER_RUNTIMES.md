@@ -4,6 +4,6 @@
 const DEVTOOLS_PROVIDER_RUNTIMES: readonly ['browser', 'electron', 'tauri'];
 ```
 
-Defined in: [provider/descriptor.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L26)
+Defined in: [provider/descriptor.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L26)
 
-Provider runtimes; **display only**, must never affect behavior decisions.
+provider 运行时；**只用于显示**，不得参与行为判定。

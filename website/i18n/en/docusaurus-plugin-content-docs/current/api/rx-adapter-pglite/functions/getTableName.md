@@ -4,23 +4,23 @@
 function getTableName(entityName, namespace?): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table-name-resolver.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table-name-resolver.ts#L51)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L51)
 
-Builds a fully qualified table name like `"public"."users"` (with double-quote escaping).
+拼出形如 `"public"."users"` 的完全限定表名（带双引号转义）。
 
 ## Parameters
 
-| Parameter    | Type     | Default value | Description                       |
-| ------------ | -------- | ------------- | --------------------------------- |
-| `entityName` | `string` | `undefined`   | Table name                        |
-| `namespace?` | `string` | `'public'`    | Schema name, defaults to `public` |
+| Parameter    | Type     | Default value | Description              |
+| ------------ | -------- | ------------- | ------------------------ |
+| `entityName` | `string` | `undefined`   | 表名                     |
+| `namespace?` | `string` | `'public'`    | schema 名，默认 `public` |
 
 ## Returns
 
 `string`
 
-A double-quoted `"schema"."table"` string, safe to insert into SQL directly
+双引号包裹的 `"schema"."table"` 字符串，可直接插入 SQL
 
 ## Remarks
 
-Only concatenates strings; does not resolve table sets. Business entities always go through [getTableNameByMetadata](getTableNameByMetadata.md).
+只拼字符串、不判表集。业务实体一律走 [getTableNameByMetadata](/api/rx-adapter-pglite/functions/getTableNameByMetadata.md)。

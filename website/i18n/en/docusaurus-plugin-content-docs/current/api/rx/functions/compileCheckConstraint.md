@@ -4,19 +4,19 @@
 function compileCheckConstraint(metadata, check): CompiledCheckConstraint;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:468](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L468)
+Defined in: [rx/src/entity/check-constraint.ts:468](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L468)
 
-Compiles an entity-level CHECK.
+编译实体级 CHECK。
 
 ## Parameters
 
-| Parameter  | Type                                                                        |
-| ---------- | --------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                       |
-| `check`    | [`EntityCheckMetadataOptions`](../interfaces/EntityCheckMetadataOptions.md) |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       |
+| `check`    | [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md) |
 
 ## Returns
 
-[`CompiledCheckConstraint`](../interfaces/CompiledCheckConstraint.md)
+[`CompiledCheckConstraint`](/api/rx/interfaces/CompiledCheckConstraint.md)
 
-The constraint name and normalized expression; shared by the table-creation DDL of both backends and the drift comparison.
+约束名与规范化表达式；两后端建表 DDL 与漂移比对共用

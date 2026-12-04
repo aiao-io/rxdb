@@ -4,26 +4,27 @@
 function createPanelNegotiation(ports): DevToolsPanelNegotiation;
 ```
 
-Defined in: [v2/negotiation-panel.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L281)
+Defined in: [v2/negotiation-panel.ts:281](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L281)
 
-Creates the panel-side negotiation machine.
+创建 panel 侧协商机。
 
 ## Parameters
 
-| Parameter | Type                                                                              | Description                               |
-| --------- | --------------------------------------------------------------------------------- | ----------------------------------------- |
-| `ports`   | [`DevToolsPanelNegotiationPorts`](../interfaces/DevToolsPanelNegotiationPorts.md) | The send/receive callbacks and the clock. |
+| Parameter | Type                                                                                            | Description      |
+| --------- | ----------------------------------------------------------------------------------------------- | ---------------- |
+| `ports`   | [`DevToolsPanelNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsPanelNegotiationPorts.md) | 收发回调与时钟。 |
 
 ## Returns
 
-[`DevToolsPanelNegotiation`](../interfaces/DevToolsPanelNegotiation.md)
+[`DevToolsPanelNegotiation`](/api/rx-devtools/interfaces/DevToolsPanelNegotiation.md)
 
-A platform-independent negotiation machine.
+平台无关的协商机。
 
 ## Remarks
 
-One instance serves exactly one transport connection. A reconnect must create a new one — reusing it would let the v1 facade's terminal state leak across connections, and the boundary of "terminal state" is exactly the reconnect.
+一个实例只服务一次 transport connection。重连必须重新创建——复用会让 v1 facade 的终态
+跨连接残留，而「终态」的边界正是重连。
 
 ## Throws
 
-TypeError when `supportedVersions` is not a valid version table.
+TypeError 当 `supportedVersions` 不是合法版本表时。

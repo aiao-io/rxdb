@@ -1,8 +1,8 @@
 # EntitySourceGetter
 
-Defined in: [core/RxDBClientGenerator.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L62)
+Defined in: [core/RxDBClientGenerator.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L62)
 
-A read-only getter preserved from the entity source into the generated runtime and declaration files.
+从实体源码保留到生成运行时与声明文件的只读 getter。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A read-only getter preserved from the entity source into the generated runtime a
 readonly docs: string[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L70)
+Defined in: [core/RxDBClientGenerator.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L70)
 
-TSDoc lines appended to the getter declaration.
+追加到 getter 声明上的 TSDoc 行。
 
 ---
 
@@ -24,9 +24,9 @@ TSDoc lines appended to the getter declaration.
 readonly name: string;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L64)
+Defined in: [core/RxDBClientGenerator.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L64)
 
-Name of the getter generated onto the entity.
+生成到实体上的 getter 名称。
 
 ---
 
@@ -36,9 +36,9 @@ Name of the getter generated onto the entity.
 readonly returnType: string;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L66)
+Defined in: [core/RxDBClientGenerator.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L66)
 
-TypeScript return type text of the getter.
+getter 的 TypeScript 返回类型文本。
 
 ---
 
@@ -48,6 +48,6 @@ TypeScript return type text of the getter.
 readonly runtime: string;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L68)
+Defined in: [core/RxDBClientGenerator.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L68)
 
-JavaScript expression text of the getter's runtime implementation.
+getter 运行时实现的 JavaScript 表达式文本。

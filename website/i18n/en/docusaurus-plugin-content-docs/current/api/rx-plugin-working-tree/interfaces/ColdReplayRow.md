@@ -1,12 +1,12 @@
 # ColdReplayRow
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L43)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L43)
 
-One business data row: identity + all column values.
+一行业务数据：身份 + 全部列值。
 
 ## Extends
 
-- [`ColdReplayIdentity`](ColdReplayIdentity.md)
+- [`ColdReplayIdentity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ One business data row: identity + all column values.
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L36)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L36)
 
-The entity name
+实体名
 
 #### Inherited from
 
-[`ColdReplayIdentity`](ColdReplayIdentity.md).[`entity`](ColdReplayIdentity.md#entity)
+[`ColdReplayIdentity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md).[`entity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md#entity)
 
 ---
 
@@ -32,13 +32,13 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L39)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L39)
 
-The entity primary key
+实体主键
 
 #### Inherited from
 
-[`ColdReplayIdentity`](ColdReplayIdentity.md).[`entityId`](ColdReplayIdentity.md#entityid)
+[`ColdReplayIdentity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md).[`entityId`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md#entityid)
 
 ---
 
@@ -48,9 +48,9 @@ The entity primary key
 readonly fields: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L45)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L45)
 
-Column name → column value; a missing key and a key with `null` are **two different things**
+列名 → 列值；缺一个键与该键为 `null` 是**两件事**
 
 ---
 
@@ -60,10 +60,10 @@ Column name → column value; a missing key and a key with `null` are **two diff
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L33)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L33)
 
-The namespace the entity belongs to
+实体所属命名空间
 
 #### Inherited from
 
-[`ColdReplayIdentity`](ColdReplayIdentity.md).[`namespace`](ColdReplayIdentity.md#namespace)
+[`ColdReplayIdentity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md).[`namespace`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md#namespace)

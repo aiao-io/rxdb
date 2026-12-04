@@ -1,8 +1,8 @@
 # BoardFilter
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L38)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L38)
 
-Parsed filter: all conditions ANDed.
+解析后的筛选：全部条件 AND。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Parsed filter: all conditions ANDed.
 readonly terms: readonly BoardFilterTerm[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L40)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L40)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:40](https://git
 readonly text: readonly BoardFilterText[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L39)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L39)

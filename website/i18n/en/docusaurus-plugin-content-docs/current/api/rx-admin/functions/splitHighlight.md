@@ -4,19 +4,19 @@
 function splitHighlight(text, ranges): TextSegment[];
 ```
 
-Defined in: [palette/fuzzy.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L98)
+Defined in: [palette/fuzzy.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L98)
 
-Splits text by match ranges so the UI can render highlights safely (without using innerHTML).
+按命中区间切分文本，供界面安全渲染高亮（不使用 innerHTML）。
 
 ## Parameters
 
-| Parameter | Type                                                     | Description        |
-| --------- | -------------------------------------------------------- | ------------------ |
-| `text`    | `string`                                                 | The original text. |
-| `ranges`  | readonly [`MatchRange`](../type-aliases/MatchRange.md)[] | The match ranges.  |
+| Parameter | Type                                                                | Description |
+| --------- | ------------------------------------------------------------------- | ----------- |
+| `text`    | `string`                                                            | 原文。      |
+| `ranges`  | readonly [`MatchRange`](/api/rx-admin/type-aliases/MatchRange.md)[] | 命中区间。  |
 
 ## Returns
 
-[`TextSegment`](../interfaces/TextSegment.md)[]
+[`TextSegment`](/api/rx-admin/interfaces/TextSegment.md)[]
 
-Alternating unmatched / matched segments.
+交替的未命中 / 命中片段。

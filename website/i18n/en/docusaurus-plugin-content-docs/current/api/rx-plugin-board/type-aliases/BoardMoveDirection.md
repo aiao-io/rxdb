@@ -4,6 +4,6 @@
 type BoardMoveDirection = 'up' | 'down' | 'left' | 'right';
 ```
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/keyboard.ts#L16)
+Defined in: [rx-plugin-board/src/keyboard.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L16)
 
-Card move direction (Alt + arrow keys).
+卡片移动方向（Alt + 方向键）。

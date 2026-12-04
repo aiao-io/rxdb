@@ -1,12 +1,13 @@
 # ExistsSubquery
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L57)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L57)
 
-The where compilation result of an EXISTS subquery.
+EXISTS 子查询的 where 编译结果
 
 ## Remarks
 
-Relation paths in `where` (e.g. `items.productName`) need additional JOINs attached inside the subquery, and JOINs can only be placed after FROM — so the condition and the JOIN must be returned separately (SQLC-010).
+`where` 里的关系路径（`items.productName`）需要在子查询内部再挂 JOIN，
+而 JOIN 只能放在 FROM 后面，因此条件与 JOIN 必须分开返回（SQLC-010）。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Relation paths in `where` (e.g. `items.productName`) need additional JOINs attac
 join: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L66)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L66)
 
-The JOIN clause produced by relation paths inside the subquery (with its own leading space); the empty string when there are no relation paths
+子查询内部关系路径产生的 JOIN 子句（自带前导空格），无关系路径时为空串
 
 ---
 
@@ -28,6 +29,6 @@ The JOIN clause produced by relation paths inside the subquery (with its own lea
 where: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L61)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L61)
 
-The WHERE condition of the subquery
+子查询的 WHERE 条件

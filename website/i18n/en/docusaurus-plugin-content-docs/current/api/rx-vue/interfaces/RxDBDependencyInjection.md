@@ -4,15 +4,15 @@ sidebar_label: 'RxDBDependencyInjection⟨T⟩'
 
 # RxDBDependencyInjection`<T>`
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L43)
+Defined in: [rx-vue/src/rx-vue.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L43)
 
-A set of mutually isolated providers / injectors produced by [makeRxDBDependencyInjector](../functions/makeRxDBDependencyInjector.md).
+[makeRxDBDependencyInjector](/api/rx-vue/functions/makeRxDBDependencyInjector.md) 产出的一组互相隔离的 provider / injector。
 
 ## Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](../../rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Properties
 
@@ -22,9 +22,9 @@ A set of mutually isolated providers / injectors produced by [makeRxDBDependency
 injectRxDB: () => T | undefined;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L47)
+Defined in: [rx-vue/src/rx-vue.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L47)
 
-Injects the current ready database instance; returns `undefined` when there is no provider or it is not ready.
+注入当前已就绪的数据库实例；无 provider 或未就绪时返回 `undefined`。
 
 #### Returns
 
@@ -40,9 +40,9 @@ injectRxDBRef: (quiet?) =>
   | undefined;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L49)
+Defined in: [rx-vue/src/rx-vue.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L49)
 
-Injects the database's reactive reference; returns `undefined` when there is no provider, and does not warn when `quiet` is true.
+注入数据库的响应式引用；无 provider 时返回 `undefined`，`quiet` 为真时不告警。
 
 #### Parameters
 
@@ -63,15 +63,15 @@ Injects the database's reactive reference; returns `undefined` when there is no 
 provideRxDB: (db) => void;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L45)
+Defined in: [rx-vue/src/rx-vue.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L45)
 
-Provides the database on the current component for its descendants to inject.
+在当前组件上提供数据库，供其后代注入。
 
 #### Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
-| `db`      | [`RxDBInput`](../type-aliases/RxDBInput.md)&lt;`T`&gt; |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `db`      | [`RxDBInput`](/api/rx-vue/type-aliases/RxDBInput.md)&lt;`T`&gt; |
 
 #### Returns
 

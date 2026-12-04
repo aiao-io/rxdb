@@ -4,10 +4,11 @@
 const CONFLICT_DETECTED_EVENT: 'CONFLICT_DETECTED';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L129)
+Defined in: [rx/src/rx-events.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L133)
 
-A conflict was detected during sync.
+同步过程中检出冲突
 
 ## Remarks
 
-It only reports the detection — it does not mean sync stops there; how the conflict is handled is decided by the conflict strategy. The part that needs human intervention emits a separate [CONFLICT\_PENDING\_EVENT](CONFLICT_PENDING_EVENT.md).
+只报「检出」，不代表同步就此停下——冲突的处置由冲突策略决定。
+需要人工介入的那一部分另发 [CONFLICT\_PENDING\_EVENT](/api/rx/variables/CONFLICT_PENDING_EVENT.md)。

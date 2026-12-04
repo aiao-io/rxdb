@@ -4,17 +4,17 @@
 function matchesBoardFilter(target, filter, today): boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L239)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L239)
 
-Whether a task matches the filter (all conditions ANDed).
+任务是否命中筛选（全部条件 AND）。
 
 ## Parameters
 
-| Parameter | Type                                                      | Description                                                                    |
-| --------- | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `target`  | [`BoardFilterTarget`](../interfaces/BoardFilterTarget.md) | -                                                                              |
-| `filter`  | [`BoardFilter`](../interfaces/BoardFilter.md)             | -                                                                              |
-| `today`   | `string`                                                  | Local today `YYYY-MM-DD` (the base for relative conditions like `due:overdue`) |
+| Parameter | Type                                                                        | Description                                             |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `target`  | [`BoardFilterTarget`](/api/rx-plugin-board/interfaces/BoardFilterTarget.md) | -                                                       |
+| `filter`  | [`BoardFilter`](/api/rx-plugin-board/interfaces/BoardFilter.md)             | -                                                       |
+| `today`   | `string`                                                                    | 本地今天 `YYYY-MM-DD`（`due:overdue` 等相对条件的基准） |
 
 ## Returns
 

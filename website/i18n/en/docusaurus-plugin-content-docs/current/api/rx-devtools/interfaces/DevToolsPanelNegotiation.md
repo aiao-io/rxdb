@@ -1,8 +1,8 @@
 # DevToolsPanelNegotiation
 
-Defined in: [v2/negotiation-panel.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L56)
+Defined in: [v2/negotiation-panel.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L56)
 
-The panel negotiation machine.
+panel 协商机。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The panel negotiation machine.
 readonly downgraded: boolean;
 ```
 
-Defined in: [v2/negotiation-panel.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L62)
+Defined in: [v2/negotiation-panel.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L62)
 
-Already entered the v1 facade yet saw that the peer actually speaks v2 — hints the user to reconnect to upgrade.
+已进入 v1 facade 却又看到对端其实会说 v2——提示用户重连以升级。
 
 ---
 
@@ -24,9 +24,9 @@ Already entered the v1 facade yet saw that the peer actually speaks v2 — hints
 readonly rejectedFrames: number;
 ```
 
-Defined in: [v2/negotiation-panel.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L68)
+Defined in: [v2/negotiation-panel.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L68)
 
-The number of frames rejected by the state machine; "rejection" is countable, "silence" is not.
+被状态机拒绝的帧数；「拒绝」是可数的，「沉默」不是。
 
 ---
 
@@ -36,9 +36,9 @@ The number of frames rejected by the state machine; "rejection" is countable, "s
 readonly rejection: DevToolsErrorPayload | null;
 ```
 
-Defined in: [v2/negotiation-panel.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L66)
+Defined in: [v2/negotiation-panel.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L66)
 
-The error reported by the peer during negotiation, such as `protocol_unsupported`.
+对端在协商期回报的错误，如 `protocol_unsupported`。
 
 ---
 
@@ -48,9 +48,9 @@ The error reported by the peer during negotiation, such as `protocol_unsupported
 readonly sessionId: string | null;
 ```
 
-Defined in: [v2/negotiation-panel.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L60)
+Defined in: [v2/negotiation-panel.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L60)
 
-The session after successful negotiation; `null` in all other states.
+协商成功后的 session；其余状态为 `null`。
 
 ---
 
@@ -60,9 +60,9 @@ The session after successful negotiation; `null` in all other states.
 readonly stashedHandshake: AnyDevToolsMessage | null;
 ```
 
-Defined in: [v2/negotiation-panel.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L64)
+Defined in: [v2/negotiation-panel.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L64)
 
-The most recently stashed legacy handshake; within the window it is replaced by a later handshake.
+最近一次暂存的 legacy 握手；窗口内会被后到的握手替换。
 
 ---
 
@@ -72,9 +72,9 @@ The most recently stashed legacy handshake; within the window it is replaced by 
 readonly state: DevToolsPanelNegotiationState;
 ```
 
-Defined in: [v2/negotiation-panel.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L58)
+Defined in: [v2/negotiation-panel.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L58)
 
-The current state.
+当前状态。
 
 ## Methods
 
@@ -84,9 +84,9 @@ The current state.
 dispose(): void;
 ```
 
-Defined in: [v2/negotiation-panel.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L82)
+Defined in: [v2/negotiation-panel.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L82)
 
-Cancels the pending window and stops responding.
+取消未决窗口并停止响应。
 
 #### Returns
 
@@ -100,15 +100,15 @@ Cancels the pending window and stops responding.
 receive(frame): void;
 ```
 
-Defined in: [v2/negotiation-panel.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L80)
+Defined in: [v2/negotiation-panel.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L80)
 
-Processes one frame of inbound messages.
+处理一帧入站消息。
 
 #### Parameters
 
-| Parameter | Type      | Description                          |
-| --------- | --------- | ------------------------------------ |
-| `frame`   | `unknown` | A parsed, unvalidated inbound value. |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `frame`   | `unknown` | 已解析、未校验的入站值。 |
 
 #### Returns
 
@@ -122,9 +122,9 @@ Processes one frame of inbound messages.
 start(): void;
 ```
 
-Defined in: [v2/negotiation-panel.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L74)
+Defined in: [v2/negotiation-panel.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L74)
 
-Sends the first `PROTOCOL_HELLO`.
+发出首个 `PROTOCOL_HELLO`。
 
 #### Returns
 
@@ -132,4 +132,4 @@ Sends the first `PROTOCOL_HELLO`.
 
 #### Throws
 
-TypeError when started repeatedly or after dispose.
+TypeError 当重复启动或已 dispose 时。

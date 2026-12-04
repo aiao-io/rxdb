@@ -4,18 +4,18 @@
 function assertMiniProgramPlatformId(value): asserts value is 'wechat' | 'douyin' | 'alipay';
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/host.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/host.ts#L77)
+Defined in: [rx-adapter-miniprogram/src/host.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/host.ts#L77)
 
-Judges the platform id without needing a host: registered ones pass, unregistered ones throw directly. The host path ([resolveMiniProgramHost](resolveMiniProgramHost.md),
-the runtime precheck, the VFS) uses the same judgment, so error messages match verbatim.
+判定平台 id，不需要宿主：已登记的放行，未登记的直接抛错。宿主路径（[resolveMiniProgramHost](/api/rx-adapter-miniprogram/functions/resolveMiniProgramHost.md)、
+运行时预检、VFS）用的是同一个判定，所以报错逐字一致。
 
-For callers that cannot construct a host yet, e.g. an app branching on the build platform judging the Taro platform name directly, with the rejection path for unregistered ones.
+给还造不出宿主的调用方用，比如按构建平台分支的应用拿 Taro 平台名直接判定、未登记的走拒绝路径。
 
 ## Parameters
 
-| Parameter | Type      | Description              |
-| --------- | --------- | ------------------------ |
-| `value`   | `unknown` | The platform id to judge |
+| Parameter | Type      | Description     |
+| --------- | --------- | --------------- |
+| `value`   | `unknown` | 待判定的平台 id |
 
 ## Returns
 
@@ -23,8 +23,8 @@ asserts value is "wechat" \| "douyin" \| "alipay"
 
 ## Throws
 
-[MiniProgramUnsupportedPlatformError](../classes/MiniProgramUnsupportedPlatformError.md) for platforms judged `unsupported` by the feasibility matrix, carrying the blocking items and the judged section
+[MiniProgramUnsupportedPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnsupportedPlatformError.md) 可行性矩阵判 `unsupported` 的平台，带出阻断项与判定章节
 
 ## Throws
 
-[MiniProgramUnknownPlatformError](../classes/MiniProgramUnknownPlatformError.md) for all other unregistered values
+[MiniProgramUnknownPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md) 其余未登记的值

@@ -4,18 +4,18 @@
 function createDevToolsReadOnlySettingsProvider(descriptor): DevToolsProvider;
 ```
 
-Defined in: [provider/read-only-settings.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/read-only-settings.ts#L30)
+Defined in: [provider/read-only-settings.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/read-only-settings.ts#L30)
 
-Creates a read-only `settings` provider from the given descriptor.
+用给定 descriptor 建一个只读 `settings` provider。
 
 ## Parameters
 
-| Parameter    | Type                                                                        | Description                                                                      |
-| ------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `descriptor` | [`DevToolsProviderDescriptor`](../interfaces/DevToolsProviderDescriptor.md) | The settings descriptor of this side; `operations` should contain only `export`. |
+| Parameter    | Type                                                                                      | Description                                                |
+| ------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `descriptor` | [`DevToolsProviderDescriptor`](/api/rx-devtools/interfaces/DevToolsProviderDescriptor.md) | 该端的 settings descriptor；`operations` 只应含 `export`。 |
 
 ## Returns
 
-[`DevToolsProvider`](../interfaces/DevToolsProvider.md)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
-A provider that always returns `export_unsupported` for `export` and `provider_unsupported` for all other operations.
+对 `export` 恒回 `export_unsupported`、对其余操作回 `provider_unsupported` 的 provider。

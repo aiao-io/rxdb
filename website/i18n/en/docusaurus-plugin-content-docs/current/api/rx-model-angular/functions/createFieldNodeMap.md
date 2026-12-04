@@ -4,26 +4,26 @@
 function createFieldNodeMap(tree): Map<string, FieldTreeNode>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:105
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L105)
 
-Creates a mapping from field names to nodes
+创建字段名到节点的映射
 
 ## Parameters
 
-| Parameter | Type                                                | Description    |
-| --------- | --------------------------------------------------- | -------------- |
-| `tree`    | [`FieldTreeNode`](../interfaces/FieldTreeNode.md)[] | The field tree |
+| Parameter | Type                                                                   | Description |
+| --------- | ---------------------------------------------------------------------- | ----------- |
+| `tree`    | [`FieldTreeNode`](/api/rx-model-angular/interfaces/FieldTreeNode.md)[] | 字段树      |
 
 ## Returns
 
-`Map`&lt;`string`, [`FieldTreeNode`](../interfaces/FieldTreeNode.md)&gt;
+`Map`&lt;`string`, [`FieldTreeNode`](/api/rx-model-angular/interfaces/FieldTreeNode.md)&gt;
 
-The mapping from field names to nodes
+字段名到节点的映射
 
 ## Description
 
-Recursively walks the tree structure to create a Map for fast node lookup.
-More efficient than recursing directly for scenarios that need frequent lookups.
+递归遍历树结构，创建一个 Map 用于快速查找节点。
+对于需要频繁查找的场景，比直接递归更高效。
 
 ## Example
 

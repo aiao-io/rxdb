@@ -4,20 +4,20 @@
 function transformValueJsToSqlite(value, property): SQLiteCompatibleType | undefined;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L166)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L166)
 
-Converts JS typed values to SQLite-compatible types
+将 JS 类型值转换为 SQLite 兼容类型
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                              | Description       |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `value`    | `unknown`                                                                                                                                                         | JS value          |
-| `property` | \| [`EntityPropertyMetadata`](../../rx/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](../../rx/type-aliases/KeyValuePropertyMetadata.md) | Property metadata |
+| Parameter  | Type                                                                                                                                                            | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `value`    | `unknown`                                                                                                                                                       | JS 值       |
+| `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md) | 属性元数据  |
 
 ## Returns
 
-\| [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)
+\| [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)
 \| `undefined`
 
-SQLite-compatible value
+SQLite 兼容的值

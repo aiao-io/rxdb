@@ -1,8 +1,8 @@
 # PushRepositoryOptions
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L449)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:461](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L461)
 
-Push repository options.
+推送仓库选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Push repository options.
 batchSize?: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L454)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:466](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L466)
 
-The maximum number of changes per push batch.
+单批次推送的最大变更数
 
 #### Default
 
@@ -30,20 +30,20 @@ The maximum number of changes per push batch.
 includeRelated?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:470](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L470)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:482](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L482)
 
-Whether to include related entities (cascade sync).
+是否包含关联实体（级联同步）
 
-When true:
+为 true 时：
 
-- Automatically pushes all child entities (entities that reference the current entity)
-- In reverse topological order: child -\> parent
-- Example: pushing User automatically pushes Post
+- 连同目标所在的连通分量一起推：它引用的父实体、引用它的子实体，以及沿外键能连到的其余实体
+- 跨仓顺序只由外键决定：删除子先父后，新建与修改父先子后
+- 示例：推送 Post 时会先推它引用的 User，推送 User 时会一并推引用它的 Post
 
-When false:
+为 false 时：
 
-- Only syncs the specified repository
-- May leave the remote data incomplete
+- 仅同步指定的仓库
+- 可能导致远程数据不完整
 
 #### Default
 

@@ -4,14 +4,19 @@
 const CAPABILITY_ENABLED_EVENT: 'CAPABILITY_ENABLED';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L162)
+Defined in: [rx/src/rx-events.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L166)
 
-A capability was just enabled on **another connection** (FR-037).
+某个能力刚在**另一条连接**上被启用（FR-037）。
 
 ## Remarks
 
-Capability bits are one-way latches: they can only be enabled, never disabled. So this event has only one direction too — the side that receives it switches the capability on for this connection; there is no symmetric "disable on receipt".
+能力位是单向的闩：只有启用，没有停用。所以这条事件也只有一个方向 —— 收到它的一端把
+该能力在本连接上接通，不存在与之对称的「收到就拆」。
 
-The payload carries only the capability name — no adapter, no executor, no handle of any kind: only the local connection knows what it takes to switch it on, and the copy sent across connections points at **someone else's** epoch.
+载荷只有能力名，没有适配器、没有执行器、没有任何句柄：接通要用的东西只有本连接自己知道，
+跨连接送过来的那一份指向的是**别人**的纪元。
 
-It is not part of [RxDBEntityEventMap](../interfaces/RxDBEntityEventMap.md): it carries no `entities`, so [isCrossTabEvent](../functions/isCrossTabEvent.md) is always `false` for it. If it were ever piggybacked on the gateway's entity forwarding path it would echo endlessly between the two sides (each echo gets a new `messageId`, which the deduplication window cannot stop). Its cross-connection delivery is done explicitly and one-directionally by RxDBTabsGateway.broadcastCapabilityEnabled.
+不进 [RxDBEntityEventMap](/api/rx/interfaces/RxDBEntityEventMap.md)：它不带 `entities`，[isCrossTabEvent](/api/rx/functions/isCrossTabEvent.md) 对它恒为 `false`，
+一旦被网关的实体转发路径捎带出去就会在两端之间无限回声（每次回声换一个 `messageId`，
+去重窗口拦不住）。它的跨连接投递由 RxDBTabsGateway.broadcastCapabilityEnabled
+显式单向完成。

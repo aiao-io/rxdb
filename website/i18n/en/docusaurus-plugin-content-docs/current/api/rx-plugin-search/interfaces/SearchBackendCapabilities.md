@@ -1,10 +1,12 @@
 # SearchBackendCapabilities
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L38)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L38)
 
-The capability set **self-declared** by a backend.
+后端**自我声明**的能力集合。
 
-Whether an adapter can be used is decided here, not by its name: the registry maps adapter names to backends, the backend declares capabilities, and real availability is verified once more against a live connection at load time by [SearchBackend.assertCapabilities](SearchBackend.md#assertcapabilities). All three layers must pass before it is allowed.
+adapter 能不能用由这里决定，不由名字决定：注册表把 adapter 名映射到后端，
+后端声明能力，真实可用性再由 [SearchBackend.assertCapabilities](/api/rx-plugin-search/interfaces/SearchBackend.md#assertcapabilities) 在装载时
+对着活连接实测一次。三层都通过才放行。
 
 ## Properties
 
@@ -14,9 +16,9 @@ Whether an adapter can be used is decided here, not by its name: the registry ma
 readonly arrayFields: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L46)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L46)
 
-Can expand array columns into indexable text
+能把数组列展开成可索引文本
 
 ---
 
@@ -26,9 +28,9 @@ Can expand array columns into indexable text
 readonly containsFallback: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L44)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L44)
 
-Supports an unindexed infix fallback scan when the whole table has zero hits
+全表零命中时支持无索引的中缀兜底扫描
 
 ---
 
@@ -38,9 +40,9 @@ Supports an unindexed infix fallback scan when the whole table has zero hits
 readonly fullTextIndex: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L40)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L40)
 
-Has full-text matching that can be accelerated by an index (FTS5 virtual tables / GIN + tsvector)
+具备可被索引加速的全文匹配（FTS5 虚拟表 / GIN + tsvector）
 
 ---
 
@@ -50,6 +52,6 @@ Has full-text matching that can be accelerated by an index (FTS5 virtual tables 
 readonly snippet: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L42)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L42)
 
-Can produce highlight snippets directly from the storage layer (`snippet()` / `ts_headline()`)
+能由存储层直接产出高亮片段（`snippet()` / `ts_headline()`）

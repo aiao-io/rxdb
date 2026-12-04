@@ -1,8 +1,8 @@
 # BoardFilterTarget
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L44)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L44)
 
-The filtered task view (assembled by the three frameworks from board / column / label data).
+被筛选的任务视图（三端从板 / 列 / 标签数据组装）。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The filtered task view (assembled by the three frameworks from board / column / 
 readonly columnTitle: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L48)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L48)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:48](https://git
 readonly description: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L46)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L46)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:46](https://git
 readonly dueDate: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L47)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L47)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:47](https://git
 readonly labelNames: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L49)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L49)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:49](https://git
 readonly title: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L45)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L45)

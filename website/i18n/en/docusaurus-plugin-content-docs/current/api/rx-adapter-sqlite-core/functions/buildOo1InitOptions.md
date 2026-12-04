@@ -4,20 +4,20 @@
 function buildOo1InitOptions(options?): Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L240)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L240)
 
-Builds the Emscripten module init object from `Oo1LoadOptions` (fed to `sqlite3InitModule`).
+从 `Oo1LoadOptions` 构造 Emscripten 模块初始化对象（喂给 `sqlite3InitModule`）。
 
-Merges `printErr` / `print` / `locateFile`, using defaultPrintErr when missing.
+合并 `printErr` / `print` / `locateFile`，缺失时使用 defaultPrintErr。
 
 ## Parameters
 
-| Parameter  | Type                                                | Description  |
-| ---------- | --------------------------------------------------- | ------------ |
-| `options?` | [`Oo1LoadOptions`](../interfaces/Oo1LoadOptions.md) | Load options |
+| Parameter  | Type                                                                         | Description |
+| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项    |
 
 ## Returns
 
 `Record`&lt;`string`, `unknown`&gt;
 
-Configuration object that can be passed directly to the sqlite3 module factory
+可直接传给 sqlite3 模块工厂的配置对象

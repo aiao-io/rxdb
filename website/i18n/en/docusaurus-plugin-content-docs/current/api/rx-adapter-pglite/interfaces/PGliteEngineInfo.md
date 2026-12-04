@@ -1,8 +1,8 @@
 # PGliteEngineInfo
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L31)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L31)
 
-Engine version and data format compatibility keys.
+引擎版本与数据格式兼容键。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Engine version and data format compatibility keys.
 readonly compatibility: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L35)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L35)
 
-`postgres-<major>`: PostgreSQL only guarantees data directory interchangeability within the same major version.
+`postgres-<major>`：PostgreSQL 只保证同一大版本内数据目录可互通。
 
 ---
 
@@ -24,6 +24,6 @@ Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:35](h
 readonly version: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L33)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L33)
 
-Raw text of `SHOW server_version`.
+`SHOW server_version` 的原文。

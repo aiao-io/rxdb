@@ -1,21 +1,21 @@
 # RxDBPluginReplay
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L26)
+Defined in: [rx-plugin-replay/src/plugin.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L26)
 
-Main class of `@aiao/rx-plugin-replay`: creates one ReplayRuntime per connection epoch, and stops recording and destroys the recording database when the epoch is released.
+`@aiao/rx-plugin-replay` 主类：每个连接纪元建一个 ReplayRuntime，纪元释放时停录制并销毁录制库。
 
 ## Remarks
 
-Users interact with `rxdb.replay` ([ReplayManager](../interfaces/ReplayManager.md)), which is attached at the moment of `use()` and stays unchanged across epochs;
-between epochs all members reject with `not_installed` — "the plugin is not installed" and "there is no session yet" are two different things and must not both return an empty array.
+使用者面对的是 `rxdb.replay`（[ReplayManager](/api/rx-plugin-replay/interfaces/ReplayManager.md)），它在 `use()` 那一刻挂上，跨纪元不变；
+纪元之间成员一律 reject `not_installed`——「插件没装」与「还没有会话」是两件事，不能都回一个空数组。
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -25,14 +25,14 @@ between epochs all members reject with `not_installed` — "the plugin is not in
 new RxDBPluginReplay(rxdb, options?): RxDBPluginReplay;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L41)
+Defined in: [rx-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L41)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                        |
-| `options?` | [`RxDBReplayOptions`](../interfaces/RxDBReplayOptions.md) |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                            |
+| `options?` | [`RxDBReplayOptions`](/api/rx-plugin-replay/interfaces/RxDBReplayOptions.md) |
 
 #### Returns
 
@@ -40,11 +40,11 @@ Defined in: [packages/rx-plugin-replay/src/plugin.ts:41](https://github.com/aiao
 
 #### Throws
 
-`TypeError` / `RangeError`: invalid options (see resolveReplayOptions); in that case the plugin is not registered
+`TypeError` / `RangeError`：选项非法（见 resolveReplayOptions），此时插件不会被登记
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -54,13 +54,13 @@ Defined in: [packages/rx-plugin-replay/src/plugin.ts:41](https://github.com/aiao
 readonly inject: readonly ["adapter:local"];
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L31)
+Defined in: [rx-plugin-replay/src/plugin.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L31)
 
-Only to align with the connection epoch: the plugin never reads from or writes to the recorded application database.
+只为与连接纪元对齐：插件从不读写被录的应用库。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`inject`](../../rx/interfaces/IRxDBPlugin.md#inject)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
 ---
 
@@ -70,22 +70,22 @@ Only to align with the connection epoch: the plugin never reads from or writes t
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L32)
+Defined in: [rx-plugin-replay/src/plugin.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L32)
 
-Declares that this plugin has migrated to scope teardown.
+声明本插件已迁移到作用域拆卸。
 
 #### Remarks
 
-When the value is `'scoped'`, the host stops after releasing the plugin scope and does **not** call [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy) anymore.
-Dual-version plugins (which must install into both old and new hosts) write both: an old host does not recognize this field and only runs
-`destroy()`; a new host recognizes it and only runs the scope, so neither side cleans up twice.
+取值为 `'scoped'` 时宿主释放完插件作用域就收手，**不再**调用 [IRxDBPlugin.destroy](/api/rx/interfaces/IRxDBPlugin.md#destroy)。
+双版本插件（既要能装进旧宿主又要能装进新宿主）两样都写：旧宿主不认识本字段、只会走
+`destroy()`；新宿主认识，于是只走作用域，两边都不会清理两次。
 
-The reason for an explicit marker instead of checking whether `install.length` has parameters: transpiled output, `Function.prototype.bind`
-and minifiers all rewrite the parameter count, so treating it as a contract leads to misjudgment.
+之所以要显式标记而不是去看 `install.length` 有没有形参：转译产物、`Function.prototype.bind`
+与压缩器都会改写形参个数，把它当契约会误判。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -95,9 +95,9 @@ and minifiers all rewrite the parameter count, so treating it as a contract lead
 readonly manager: ReplayManager;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L36)
+Defined in: [rx-plugin-replay/src/plugin.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L36)
 
-The `rxdb.replay` facade.
+`rxdb.replay` 门面。
 
 ---
 
@@ -107,13 +107,13 @@ The `rxdb.replay` facade.
 readonly name: "replay" = 'replay';
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L29)
+Defined in: [rx-plugin-replay/src/plugin.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L29)
 
-Plugin name, used for logging and host-side error attribution
+插件名，用于日志与宿主侧的错误归因
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -123,9 +123,9 @@ Plugin name, used for logging and host-side error attribution
 readonly options: ResolvedReplayOptions;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L34)
+Defined in: [rx-plugin-replay/src/plugin.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L34)
 
-Options with defaults filled in and validated.
+补齐默认值、校验过的选项。
 
 ---
 
@@ -135,11 +135,11 @@ Options with defaults filled in and validated.
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -149,15 +149,15 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L48)
+Defined in: [rx-plugin-replay/src/plugin.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L48)
 
-Installs the plugin.
+安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                                                                                      |
-| --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md) | Plugin activation scope of this connection epoch; one `acquire()` wraps only one acquisition step that may throw |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -165,11 +165,11 @@ Installs the plugin.
 
 #### Remarks
 
-A throw (including a `Promise` rejection) counts as an installation failure: the host first releases the parts **already registered into `scope`**
-in reverse order, then propagates the original error to `connect()`. Cleanup errors during the rollback are only logged and never mask the installation error.
+抛错（含 `Promise` reject）视为安装失败：宿主会先把**已经登记进 `scope` 的部分**
+逆序释放掉，再把原错误传播给 `connect()`。回滚期间的清理错误只记日志，不会盖掉安装错误。
 
-Implementations may omit the parameter without breaking the contract — `install()` and `install(scope)` both satisfy this interface.
+实现方不写形参不破坏契约——`install()` 与 `install(scope)` 同样满足本接口。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)

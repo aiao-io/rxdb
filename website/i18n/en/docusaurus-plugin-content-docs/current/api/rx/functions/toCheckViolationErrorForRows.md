@@ -4,16 +4,17 @@
 function toCheckViolationErrorForRows(cause, metadata, rows): unknown;
 ```
 
-Defined in: [packages/rx/src/system/check-violation.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/check-violation.ts#L93)
+Defined in: [rx/src/system/check-violation.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/check-violation.ts#L93)
 
-CHECK violation normalization for multi-row batch writes: conflicting values are listed side by side per row (the native message for a batch INSERT does not say which row was hit, so the values of all candidate rows are listed).
+多行批量写入的 CHECK 违约归一化：冲突值按行并列（批量 INSERT 命中哪一行原生消息不说，
+全部候选行的值都列出）。
 
 ## Parameters
 
 | Parameter  | Type                                                             |
 | ---------- | ---------------------------------------------------------------- |
 | `cause`    | `unknown`                                                        |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md)            |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)       |
 | `rows`     | readonly `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;[] |
 
 ## Returns

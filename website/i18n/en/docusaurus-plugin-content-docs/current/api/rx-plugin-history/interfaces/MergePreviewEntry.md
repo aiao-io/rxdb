@@ -1,8 +1,8 @@
 # MergePreviewEntry
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L100)
+Defined in: [rx-plugin-history/src/branch-compare.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L100)
 
-An entity a merge would land on the target branch.
+一次合并会落在目标分支上的一个实体。
 
 ## Properties
 
@@ -14,9 +14,9 @@ readonly conflict:
   | null;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L122)
+Defined in: [rx-plugin-history/src/branch-compare.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L122)
 
-The annotation when the merge hits changes made on the target since the fork; `null` when it does not
+撞上目标分叉以来的改动时的标注；没撞上为 `null`
 
 ---
 
@@ -26,9 +26,9 @@ The annotation when the merge hits changes made on the target since the fork; `n
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L105)
+Defined in: [rx-plugin-history/src/branch-compare.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L105)
 
-Entity name
+实体名
 
 ---
 
@@ -38,9 +38,9 @@ Entity name
 readonly entityId: RxDBEntityId;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L108)
+Defined in: [rx-plugin-history/src/branch-compare.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L108)
 
-Entity primary key
+实体主键
 
 ---
 
@@ -50,9 +50,9 @@ Entity primary key
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L119)
+Defined in: [rx-plugin-history/src/branch-compare.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L119)
 
-The target branch's current value: the fields the patch touches for UPDATE, the whole row for DELETE and INSERT; `null` when the target has no such entity
+目标分支现在的值：UPDATE 为补丁涉及的字段，DELETE 与 INSERT 为整行；目标里没有这个实体时为 `null`
 
 ---
 
@@ -62,9 +62,9 @@ The target branch's current value: the fields the patch touches for UPDATE, the 
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L102)
+Defined in: [rx-plugin-history/src/branch-compare.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L102)
 
-Entity namespace
+实体命名空间
 
 ---
 
@@ -74,9 +74,9 @@ Entity namespace
 readonly operation: BranchDiffOperation;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L111)
+Defined in: [rx-plugin-history/src/branch-compare.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L111)
 
-The operation the merge would land
+合并会落的操作
 
 ---
 
@@ -86,6 +86,6 @@ The operation the merge would land
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L114)
+Defined in: [rx-plugin-history/src/branch-compare.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L114)
 
-The value the merge would write, identical to what `mergeBranch()` writes: the whole row for INSERT, the patch for UPDATE, `null` for DELETE
+合并会写入的值，与 `mergeBranch()` 写的一致：INSERT 为整行，UPDATE 为补丁，DELETE 为 `null`

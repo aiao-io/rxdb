@@ -4,23 +4,27 @@
 function entityDefaultNow(): Date;
 ```
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L152)
+Defined in: [rx/src/entity/entity.utils.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L152)
 
-The "now" inside a default value function.
+默认值函数里的「现在」。
 
 ## Returns
 
 `Date`
 
-The moment of the current fill, or the moment of the call.
+当次填充的时刻，或调用当下的时刻。
 
 ## Remarks
 
-All defaults that call it within the same default fill get **the same moment**: if `createdAt` and `updatedAt` each called `new Date()`, the two calls could cross a millisecond boundary and the two timestamps of a new row would differ by 1ms, randomly breaking the invariant "`updatedAt === createdAt` means never modified".
+同一次默认值填充里所有调用它的默认值拿到**同一个时刻**：`createdAt` 与 `updatedAt`
+各自 `new Date()` 时，两次调用会跨过毫秒边界，新建行的两个时间戳就差 1ms，
+「`updatedAt === createdAt` 即从未改过」这条不变量随机失效。
 
-Each call returns a **new** `Date` instance (a copy, not a shared reference), so the two fields can never alias each other. Calling it outside a fill is just the ordinary current time — there is no shareable moment scope anyway.
+每次返回**新的** `Date` 实例（拷贝而非共享引用），两个字段不会互相别名。
+不在填充期间调用就是普通的当前时刻——它本来就没有可共享的时刻作用域。
 
-Nested fills each hold their own moment (see fillInstant): the inner instance is **another row**, and its "created at" should not be retroactively stamped with the outer moment. After the inner fill ends, the outer one resumes filling with its own moment.
+嵌套填充各自持有自己的时刻（见 fillInstant）：内层实例是**另一行**，
+它的「创建于」不该被外层那一刻追认。内层结束后外层恢复到自己的时刻继续填。
 
 ## Example
 

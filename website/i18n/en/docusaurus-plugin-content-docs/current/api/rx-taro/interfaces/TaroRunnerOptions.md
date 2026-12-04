@@ -1,10 +1,10 @@
 # TaroRunnerOptions
 
-Defined in: [index.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L34)
+Defined in: [index.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L34)
 
 **`Experimental`**
 
-The whole project configuration received by `modifyRunnerOpts`; this plugin only reads/writes `compiler`.
+`modifyRunnerOpts` 拿到的整份项目配置；本插件只读写 `compiler`。
 
 ## Indexable
 
@@ -22,8 +22,8 @@ The whole project configuration received by `modifyRunnerOpts`; this plugin only
 compiler?: string | TaroCompilerOptions;
 ```
 
-Defined in: [index.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L37)
+Defined in: [index.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L37)
 
 **`Experimental`**
 
-The compiler: string, object form, or default (Taro treats it as webpack5).
+编译器：字符串、对象写法，或缺省（Taro 按 webpack5 处理）。

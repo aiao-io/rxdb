@@ -1,53 +1,53 @@
-# rxdb-adapter-sqlite-wasm
+# rx-adapter-sqlite-wasm
 
-RxDB SQLite adapter based on [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm).
+RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。
 
-Shares the core capabilities in `@aiao/rx-adapter-sqlite-core` with `@aiao/rx-adapter-wa-sqlite`; the difference is that the underlying SQLite WASM is provided by the subframe package (a custom wa-sqlite with FTS5 / UPDATE DELETE LIMIT support and built-in typesafe VFS presets).
+与 `@aiao/rx-adapter-wa-sqlite` 共享 `@aiao/rx-adapter-sqlite-core` 中的核心能力；差异在于底层 SQLite WASM 由 subframe 包提供（自定义 wa-sqlite，支持 FTS5 / UPDATE DELETE LIMIT，内置 typesafe VFS 预设）。
 
-## When to use
+## 何时使用
 
-- When you need the enhanced SQLite features provided by subframe (UPDATE/DELETE LIMIT)
-- When you need typesafe VFS presets
-- When you need more flexible VFS selection (including OPFS FileHandle)
+- 需要 subframe 提供的增强 SQLite 特性（UPDATE/DELETE LIMIT）
+- 需要类型安全的 VFS 预设
+- 需要更灵活的 VFS 选择（包括 OPFS FileHandle）
 
-## Comparison with other SQLite adapters
+## 与其他 SQLite 适配器对比
 
-| Feature             | sqlite-wasm               | wa-sqlite     | sqlite-wasm (official)  |
-| ------------------- | ------------------------- | ------------- | ----------------------- |
-| Underlying library  | @subframe7536/sqlite-wasm | wa-sqlite     | @sqlite.org/sqlite-wasm |
-| UPDATE/DELETE LIMIT | ✅                        | ❌            | ❌                      |
-| VFS presets         | Typesafe                  | Manual config | Manual config           |
-| OPFS FileHandle     | ✅                        | ❌            | ✅                      |
-| Package size        | ~800KB                    | ~500KB        | ~1MB                    |
+| 特性                | sqlite-wasm               | wa-sqlite | sqlite-wasm (官方)      |
+| ------------------- | ------------------------- | --------- | ----------------------- |
+| 底层库              | @subframe7536/sqlite-wasm | wa-sqlite | @sqlite.org/sqlite-wasm |
+| UPDATE/DELETE LIMIT | ✅                        | ❌        | ❌                      |
+| VFS 预设            | 类型安全                  | 手动配置  | 手动配置                |
+| OPFS FileHandle     | ✅                        | ❌        | ✅                      |
+| 包大小              | ~800KB                    | ~500KB    | ~1MB                    |
 
-## Supported storage (VFS presets)
+## 支持的存储（VFS 预设）
 
-| `vfs` value  | Description                                       | Runtime environment |
-| ------------ | ------------------------------------------------- | ------------------- |
-| `memory`     | Pure in-memory, `MemoryVFS`                       | Main thread/Worker  |
-| `idb`        | IndexedDB, `IDBBatchAtomicVFS`                    | Main thread/Worker  |
-| `idb-memory` | Memory + IndexedDB mirror, `IDBMirrorVFS`         | Main thread/Worker  |
-| `opfs`       | OPFS, `OPFSCoopSyncVFS`                           | **Worker required** |
-| `fs-handle`  | Local file / OPFS FileHandle, `OPFSAnyContextVFS` | Main thread/Worker  |
+| `vfs` 取值   | 说明                                          | 运行环境        |
+| ------------ | --------------------------------------------- | --------------- |
+| `memory`     | 纯内存，`MemoryVFS`                           | 主线程/Worker   |
+| `idb`        | IndexedDB，`IDBBatchAtomicVFS`                | 主线程/Worker   |
+| `idb-memory` | 内存 + IndexedDB 镜像，`IDBMirrorVFS`         | 主线程/Worker   |
+| `opfs`       | OPFS，`OPFSCoopSyncVFS`                       | **必须 Worker** |
+| `fs-handle`  | 本地文件/OPFS FileHandle，`OPFSAnyContextVFS` | 主线程/Worker   |
 
-## Installation
+## 安装
 
 ```bash
 npm install @aiao/rx @aiao/rx-adapter-sqlite-wasm
-# or
+# 或
 pnpm add @aiao/rx @aiao/rx-adapter-sqlite-wasm
 ```
 
-When running in a Worker / SharedWorker (required by `opfs`), the Worker file needs you to `import { expose } from 'comlink'` yourself,
-so you also need to install comlink — it is an **optional peer dependency** of this package; pnpm in strict mode will not expose core's transitive dependencies to you:
+走 Worker / SharedWorker（`opfs` 强制要求）时，Worker 文件需要你自己 `import { expose } from 'comlink'`，
+因此还要装 comlink —— 它是本包的**可选 peer 依赖**，严格模式的 pnpm 不会把 core 的传递依赖暴露给你：
 
 ```bash
 npm install comlink
-# or
+# 或
 pnpm add comlink
 ```
 
-## Usage
+## 用法
 
 ```ts
 import { RxDB, SyncType } from '@aiao/rx';
@@ -55,7 +55,7 @@ import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 
 const rxdb = new RxDB({
   dbName: 'my-app',
-  entities: [/* entity classes */],
+  entities: [/* 实体类 */],
   sync: {
     local: { adapter: 'sqlite-wasm' },
     type: SyncType.None
@@ -67,7 +67,7 @@ rxdb.adapter('sqlite-wasm', async db => new RxDBAdapterSqlite(db, { vfs: 'idb' }
 await rxdb.connect('sqlite-wasm');
 ```
 
-Running in a Worker (the `opfs` VFS requires a Worker):
+在 Worker 中运行（`opfs` VFS 必须 Worker）：
 
 ```ts
 // sqlite-wasm.worker.ts
@@ -78,7 +78,7 @@ expose(new SqliteClient());
 ```
 
 ```ts
-// Main thread: passing a workerInstance itself selects the Worker transport
+// 主线程：workerInstance 本身即可选择 Worker transport
 rxdb.adapter(
   'sqlite-wasm',
   async db =>
@@ -91,87 +91,87 @@ rxdb.adapter(
 );
 ```
 
-`workerOwnership` defaults to `caller`: the same Worker can establish a new connection after `disconnect`,
-but the caller must eventually call `worker.terminate()`. When creating the Worker inside the adapter factory as in the example above,
-use `client`, so that disconnect or initialization failure releases the Comlink port and terminates the thread.
+`workerOwnership` 默认是 `caller`：同一个 Worker 可在 `disconnect` 后建立新连接，
+但调用方最终必须执行 `worker.terminate()`。像上例一样在 adapter 工厂内创建 Worker 时，
+应使用 `client`，这样断开或初始化失败都会释放 Comlink 端口并终止线程。
 
-When calling `createSqliteClient` directly, `await client.disconnect()` first, then call
-`releaseComlinkProxy(client)` exported from the package root entry; `RxDBAdapterSqlite` already releases the proxy automatically inside `disconnect()`.
+直接调用 `createSqliteClient` 时，先 `await client.disconnect()`，再调用包根入口导出的
+`releaseComlinkProxy(client)`；`RxDBAdapterSqlite` 已在 `disconnect()` 内自动完成代理释放。
 
-### Multiple tabs sharing one connection (SharedWorker)
+### 多个标签页共用一条连接（SharedWorker）
 
-Put one `SqliteClient` in a SharedWorker and `expose` it on every connected port, and multiple tabs share that one connection: transactions are queued by database name behind one cross-tab
-Web Lock (`navigator.locks`), and the transaction left behind by a tab that died mid-transaction is rolled back by the next tab that acquires the lock; when one tab disconnects it only returns its own share,
-the database is closed only when the last one disconnects, and it can connect again afterwards (`SqliteClient.release(owner)`). As with Worker, passing only `sharedWorkerInstance` without writing
-`sharedWorker: true` also selects the SharedWorker transport, with exactly the same queueing and disconnect rules.
+SharedWorker 里放一个 `SqliteClient`、每个连上来的端口都 `expose` 它，多个标签页就共用这一条连接：事务按库名在一把跨标签页的
+Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下的事务由下一个拿到锁的标签页回滚；一个标签页断开只交还自己那一份，
+最后一个断开时才关库，之后还能再连（`SqliteClient.release(owner)`）。与 Worker 一样，只传 `sharedWorkerInstance`、不写
+`sharedWorker: true` 也选中 SharedWorker transport，排队与断开规则完全相同。
 
-## Backup and restore
+## 备份与恢复
 
-`backup()` / `restore()` / `cleanupIncompleteRestore()` are provided by [`@aiao/rx-adapter-sqlite-core`](../rx-adapter-sqlite-core/README.md); see there for their semantics and error codes.
+`backup()` / `restore()` / `cleanupIncompleteRestore()` 由 [`@aiao/rx-adapter-sqlite-core`](/api/rx-adapter-sqlite-core/README.md) 提供，语义与错误码见那里。
 
-| VFS       | Backup / restore                                     |
-| --------- | ---------------------------------------------------- |
-| `memory`  | ✅ in-memory database                                |
-| `idb`     | ✅ IndexedDB, persisted with `journal_mode` `delete` |
-| Other VFS | ❌ `unsupported_combination` (`vfs`)                 |
+| VFS      | 备份 / 恢复                                     |
+| -------- | ----------------------------------------------- |
+| `memory` | ✅ 内存库                                       |
+| `idb`    | ✅ IndexedDB，持久化 `journal_mode` 为 `delete` |
+| 其余 VFS | ❌ `unsupported_combination`（`vfs`）           |
 
-The combinations in the table are only delivered on main-thread connections: when `worker` / `workerInstance` or `sharedWorker` / `sharedWorkerInstance` is set, all three entry points report `unsupported_combination` (`transport`, with `actual` being `worker` or `sharedWorker`) and do not touch the output stream or the archive source.
+表中组合只在主线程连接下交付：设置了 `worker` / `workerInstance` 或 `sharedWorker` / `sharedWorkerInstance` 时，三个入口都报 `unsupported_combination`（`transport`，`actual` 为 `worker` 或 `sharedWorker`），不碰输出流与归档源。
 
-## Full example
+## 完整示例
 
-See the integration examples in [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular).
+参考 [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular) 中的集成示例。
 
 ## Fileoverview
 
-Entry point of the `@aiao/rx-adapter-sqlite-wasm` package.
+`@aiao/rx-adapter-sqlite-wasm` 包入口。
 
-Browser-side @subframe7536/sqlite-wasm adapter. The structure corresponds one-to-one with `rxdb-adapter-wa-sqlite`,
-only the underlying SQLite implementation is replaced by sqlite-wasm plus the derived VFS loading logic.
+浏览器侧 @subframe7536/sqlite-wasm 适配器。结构与 `rx-adapter-wa-sqlite` 一一对应，
+只是底层 SQLite 实现换成 sqlite-wasm + 派生 VFS 加载逻辑。
 
-Entry layering:
+入口分层：
 
-- core shared types and functions (re-exported from `@aiao/rx-adapter-sqlite-core`)
-- the adapter itself, `RxDBAdapterSqlite`
-- the client `SqliteClient`, responsible for the SQLite connection, change interception, and batch dispatch
-- the loading utility `sqliteLoad`: lazily loads the sqlite-wasm artifact according to the chosen VFS
+- core 共享类型与函数（从 `@aiao/rx-adapter-sqlite-core` 再导出）
+- 适配器主体 `RxDBAdapterSqlite`
+- 客户端 `SqliteClient`，负责 SQLite 连接、变更拦截与批量派发
+- 加载工具 `sqliteLoad`：按 VFS 选型懒加载 sqlite-wasm 产物
 
 ## Classes
 
-| Class                                                       | Description                                |
-| ----------------------------------------------------------- | ------------------------------------------ |
-| [RxDBAdapterSqlite](classes/RxDBAdapterSqlite.md)           | Browser @subframe7536/sqlite-wasm adapter. |
-| [RxDBAdapterSqliteError](classes/RxDBAdapterSqliteError.md) | Error class for the RxDB SQLite adapter    |
-| [SqliteClient](classes/SqliteClient.md)                     | Typesafe synchronous event dispatcher.     |
-| [SqliteRepository](classes/SqliteRepository.md)             | Repository for operating on entities       |
+| Class                                                                                   | Description                               |
+| --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [RxDBAdapterSqlite](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqlite.md)           | 浏览器 @subframe7536/sqlite-wasm 适配器。 |
+| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                  |
+| [SqliteClient](/api/rx-adapter-sqlite-wasm/classes/SqliteClient.md)                     | 类型安全的同步事件调度器。                |
+| [SqliteRepository](/api/rx-adapter-sqlite-wasm/classes/SqliteRepository.md)             | 操作实体仓库                              |
 
 ## Interfaces
 
-| Interface                                                    | Description                                                                        |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| [GenerateSqlResult](interfaces/GenerateSqlResult.md)         | SQL generation result: the complete SQL statement and optional parameter bindings. |
-| [RxDBAdapterSqliteBase](interfaces/RxDBAdapterSqliteBase.md) | Backend-agnostic SQLite adapter base class.                                        |
-| [SqliteOptions](interfaces/SqliteOptions.md)                 | SQLite adapter configuration interface                                             |
+| Interface                                                                                | Description                                     |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [GenerateSqlResult](/api/rx-adapter-sqlite-wasm/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
+| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite-wasm/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
+| [SqliteOptions](/api/rx-adapter-sqlite-wasm/interfaces/SqliteOptions.md)                 | SQLite 适配器配置接口                           |
 
 ## Type Aliases
 
-| Type Alias                               | Description                                         |
-| ---------------------------------------- | --------------------------------------------------- |
-| [SupportVFS](type-aliases/SupportVFS.md) | Supported @subframe7536/sqlite-wasm storage presets |
+| Type Alias                                                           | Description                               |
+| -------------------------------------------------------------------- | ----------------------------------------- |
+| [SupportVFS](/api/rx-adapter-sqlite-wasm/type-aliases/SupportVFS.md) | 支持的 @subframe7536/sqlite-wasm 存储预设 |
 
 ## Variables
 
-| Variable                                                                  | Description                                                                       |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [buildRuleGroup](variables/buildRuleGroup.md)                             | Generate the ruleGroup SQL query condition                                        |
-| [ROWID](variables/ROWID.md)                                               | sqlite row id column name                                                         |
-| [SQLITE\_WASM\_VFS\_LIST](variables/SQLITE_WASM_VFS_LIST.md)              | -                                                                                 |
-| [sqliteGetTableName](variables/sqliteGetTableName.md)                     | Compose the physical name of the primary table set: `<namespace>$<logical name>`. |
-| [sqliteGetTableNameByMetadata](variables/sqliteGetTableNameByMetadata.md) | The physical table name of an entity in the given table set.                      |
+| Variable                                                                                              | Description                               |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [buildRuleGroup](/api/rx-adapter-sqlite-wasm/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件               |
+| [ROWID](/api/rx-adapter-sqlite-wasm/variables/ROWID.md)                                               | sqlite 行 id 列名                         |
+| [SQLITE\_WASM\_VFS\_LIST](/api/rx-adapter-sqlite-wasm/variables/SQLITE_WASM_VFS_LIST.md)              | -                                         |
+| [sqliteGetTableName](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableName.md)                     | 拼主表集的物理名：`<命名空间>$<逻辑名>`。 |
+| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。              |
 
 ## Functions
 
-| Function                                                | Description                                        |
-| ------------------------------------------------------- | -------------------------------------------------- |
-| [createSqliteClient](functions/createSqliteClient.md)   | Create and initialize the sqlite-wasm client.      |
-| [releaseComlinkProxy](functions/releaseComlinkProxy.md) | Release the MessagePort held by the Comlink proxy. |
-| [sqliteLoad](functions/sqliteLoad.md)                   | Load and initialize @subframe7536/sqlite-wasm      |
+| Function                                                                            | Description                            |
+| ----------------------------------------------------------------------------------- | -------------------------------------- |
+| [createSqliteClient](/api/rx-adapter-sqlite-wasm/functions/createSqliteClient.md)   | 创建并初始化 sqlite-wasm 客户端。      |
+| [releaseComlinkProxy](/api/rx-adapter-sqlite-wasm/functions/releaseComlinkProxy.md) | 释放 Comlink 代理占用的 MessagePort。  |
+| [sqliteLoad](/api/rx-adapter-sqlite-wasm/functions/sqliteLoad.md)                   | 加载并初始化 @subframe7536/sqlite-wasm |

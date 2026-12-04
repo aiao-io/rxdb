@@ -4,15 +4,15 @@
 function refocusTable(container): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L35)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L35)
 
-After editing ends, returns focus to the VTable root element (the .vtable div with tabindex=0 = ctx.container = table.getElement()) so that arrow-key navigation keeps working.
+编辑结束后将焦点还给 VTable root element（tabindex=0 的 .vtable div = ctx.container = table.getElement()），使方向键导航继续工作
 
 ## Parameters
 
-| Parameter   | Type                                   | Description                  |
-| ----------- | -------------------------------------- | ---------------------------- |
-| `container` | `HTMLElement` \| `null` \| `undefined` | The VTable container element |
+| Parameter   | Type                                   | Description     |
+| ----------- | -------------------------------------- | --------------- |
+| `container` | `HTMLElement` \| `null` \| `undefined` | VTable 容器元素 |
 
 ## Returns
 

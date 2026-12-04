@@ -4,18 +4,18 @@
 const isReadonly: (record) => boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:154
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L154)
 
-Checks whether a record is a read-only row
+检查记录是否为只读行
 
 ## Parameters
 
-| Parameter | Type      | Description             |
-| --------- | --------- | ----------------------- |
-| `record`  | `unknown` | The row record to check |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `record`  | `unknown` | 待检查的行记录 |
 
 ## Returns
 
 `boolean`
 
-Whether it is a read-only row
+是否为只读行

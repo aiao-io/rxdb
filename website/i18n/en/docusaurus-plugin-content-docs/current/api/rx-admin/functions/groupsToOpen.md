@@ -4,12 +4,12 @@
 function groupsToOpen<T>(nodes, url, known?): string[];
 ```
 
-Defined in: [layout/menu.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L172)
+Defined in: [layout/menu.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L172)
 
-The groups that a menu should additionally expand (on first appearance or after a change): among groups not seen before, those declared `expanded`, or those on the current URL's path.
-Groups already seen are not expanded again, so groups the user collapsed are not reopened by menu updates; expanding the group that contains the current page on URL changes is still handled by [activeGroupIds](activeGroupIds.md).
+菜单（首次出现或变化后）需要新增展开的分组：此前没见过的分组里，声明了 `expanded` 的，或者位于当前地址路径上的。
+已见过的分组不重复展开，因此用户收起过的分组不会被菜单更新重新打开；地址变化时展开当前页所在分组仍用 [activeGroupIds](/api/rx-admin/functions/activeGroupIds.md)。
 
-Usage: on first render, bindings pass an empty `known`; afterwards, whenever the menu reference changes, merge the return value into the expanded set and update `known` to `groupIds(nodes)`.
+用法：绑定在首次渲染时传入空的 `known`；之后每次菜单引用变化，把返回值并入展开集合，并把 `known` 更新为 `groupIds(nodes)`。
 
 ## Type Parameters
 
@@ -19,14 +19,14 @@ Usage: on first render, bindings pass an empty `known`; afterwards, whenever the
 
 ## Parameters
 
-| Parameter | Type                                                          | Description            |
-| --------- | ------------------------------------------------------------- | ---------------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The current menu tree. |
-| `url`     | `string`                                                      | The current URL.       |
-| `known?`  | `ReadonlySet`&lt;`string`&gt;                                 | Group ids seen before. |
+| Parameter | Type                                                                     | Description           |
+| --------- | ------------------------------------------------------------------------ | --------------------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 当前菜单树。          |
+| `url`     | `string`                                                                 | 当前地址。            |
+| `known?`  | `ReadonlySet`&lt;`string`&gt;                                            | 此前已见过的分组 id。 |
 
 ## Returns
 
 `string`[]
 
-Group ids to merge into the expanded set.
+需要并入展开集合的分组 id。

@@ -4,18 +4,18 @@
 const getCellRecord: (args) => ColumnRecord | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:140
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L140)
 
-Safely gets the current row record from VTable callback parameters
+通过 VTable 回调参数安全获取当前行记录
 
 ## Parameters
 
-| Parameter | Type                       | Description                |
-| --------- | -------------------------- | -------------------------- |
-| `args`    | `StylePropertyFunctionArg` | VTable callback parameters |
+| Parameter | Type                       | Description     |
+| --------- | -------------------------- | --------------- |
+| `args`    | `StylePropertyFunctionArg` | VTable 回调参数 |
 
 ## Returns
 
 `ColumnRecord` \| `undefined`
 
-The current row record; undefined when it cannot be obtained
+当前行记录；无法获取时返回 undefined

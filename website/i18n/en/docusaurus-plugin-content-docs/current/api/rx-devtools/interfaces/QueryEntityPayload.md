@@ -1,8 +1,8 @@
 # QueryEntityPayload
 
-Defined in: [types.ts:298](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L298)
+Defined in: [types.ts:298](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L298)
 
-The parameters of the entity query command.
+实体查询命令参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The parameters of the entity query command.
 entityName: string;
 ```
 
-Defined in: [types.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L299)
+Defined in: [types.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L299)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [types.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 limit?: number;
 ```
 
-Defined in: [types.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L312)
+Defined in: [types.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L312)
 
 ---
 
@@ -32,12 +32,15 @@ Defined in: [types.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 namespace?: string;
 ```
 
-Defined in: [types.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L311)
+Defined in: [types.ts:311](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L311)
 
-The namespace the entity belongs to.
+实体所属 namespace。
 
 #### Remarks
 
-Upstream uses `namespace:name` as the entity identity, and duplicate names are allowed across different namespaces (see `SchemaManager`). When omitted, if the name is unique across the database the entity is treated as that entity; when duplicate entities exist, a structured error is returned and **no arbitrary pick is made** — picking wrong would query a different database and apply the ciphertext field set of another namespace.
+上游用 `namespace:name` 作实体身份，不同 namespace 下允许重名
+（见 `SchemaManager`）。省略时若名称在全库唯一则按该实体处理；
+存在同名实体时返回结构化错误，**不会**随意挑一个 —— 挑错会查到别的库、
+并套用另一个 namespace 的加密字段集。
 
-It is an optional field for now to stay compatible with older extensions; it will become required in a later breaking version.
+现阶段为可选字段以兼容旧扩展；后续破坏性版本再改为必填。

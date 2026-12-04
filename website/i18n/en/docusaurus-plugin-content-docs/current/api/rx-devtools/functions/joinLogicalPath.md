@@ -4,18 +4,18 @@
 function joinLogicalPath(segments): string;
 ```
 
-Defined in: [provider/logical-path.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/logical-path.ts#L58)
+Defined in: [provider/logical-path.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L58)
 
-Joins validated segments back into a logical path.
+把已校验的段拼回逻辑路径。
 
 ## Parameters
 
-| Parameter  | Type                | Description                                                                                                       |
-| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `segments` | readonly `string`[] | Segments that have passed [parseLogicalPath](parseLogicalPath.md) or [isValidPathSegment](isValidPathSegment.md). |
+| Parameter  | Type                | Description                                                                                                                                                |
+| ---------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `segments` | readonly `string`[] | 已通过 [parseLogicalPath](/api/rx-devtools/functions/parseLogicalPath.md) 或 [isValidPathSegment](/api/rx-devtools/functions/isValidPathSegment.md) 的段。 |
 
 ## Returns
 
 `string`
 
-The logical path in canonical form; the root directory is the empty string.
+规范形式的逻辑路径；根目录为空串。

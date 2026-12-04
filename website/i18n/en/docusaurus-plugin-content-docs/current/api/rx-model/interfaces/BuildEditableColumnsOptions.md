@@ -1,8 +1,8 @@
 # BuildEditableColumnsOptions
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L33)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L34)
 
-Options for building editable columns
+构建可编辑列的选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options for building editable columns
 actionsTitle?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L39)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L40)
 
-Actions column title (default "Actions")
+操作列标题（默认「操作」）
 
 ---
 
@@ -24,9 +24,9 @@ Actions column title (default "Actions")
 createdAtTitle?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L45)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L46)
 
-Created-at column title (default "Created at")
+创建时间列标题（默认「创建时间」）
 
 ---
 
@@ -36,9 +36,25 @@ Created-at column title (default "Created at")
 deleteLabel?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L41)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L42)
 
-Delete button label (default "Delete")
+删除按钮文案（默认「删除」）
+
+---
+
+### grants? \{#grants\}
+
+```ts
+grants?: RxDBGrantSnapshot;
+```
+
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L57)
+
+授权快照（`rxdb.grants.snapshot`，US-029）：规则形式的删除按行判定，见 [deriveRowCapabilities](/api/rx-model/functions/deriveRowCapabilities.md)
+
+#### Remarks
+
+没传时规则形式的行一律不出删除。快照变了要重新构建列，操作列才会按新快照出图标。
 
 ---
 
@@ -48,9 +64,9 @@ Delete button label (default "Delete")
 i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L35)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L36)
 
-Component translation and formatting runtime.
+组件翻译与格式化运行时。
 
 ---
 
@@ -60,9 +76,9 @@ Component translation and formatting runtime.
 readOnly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L49)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L50)
 
-The instance the entity lives in is read-only (`rxdb.readOnly`): no column is editable and the actions column only shows view
+实体所在的实例是只读的（`rxdb.readOnly`）：所有列都不可编辑，操作列只剩查看
 
 ---
 
@@ -72,9 +88,9 @@ The instance the entity lives in is read-only (`rxdb.readOnly`): no column is ed
 relatedItemsProviderFactory?: RelatedItemsProviderFactory;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L37)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L38)
 
-Factory for related-entity candidate providers (returns a provider by foreign key field and related entity name)
+关联实体候选 provider 工厂（按外键字段与关联实体名返回 provider）
 
 ---
 
@@ -84,9 +100,9 @@ Factory for related-entity candidate providers (returns a provider by foreign ke
 updatedAtTitle?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L47)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L48)
 
-Updated-at column title (default "Updated at")
+更新时间列标题（默认「更新时间」）
 
 ---
 
@@ -96,6 +112,6 @@ Updated-at column title (default "Updated at")
 viewLabel?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L43)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L44)
 
-View button label (default "View")
+查看按钮文案（默认「查看」）

@@ -4,10 +4,11 @@
 const PGLITE_EXCLUDED_FILES: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts#L21)
+Defined in: [rx-adapter-pglite/src/backup/pglite-data-dir.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts#L21)
 
-File names excluded from archiving (at any depth).
+不进归档的文件名（任何深度）。
 
 ## Remarks
 
-`postmaster.pid` / `postmaster.opts` are process runtime state; carrying them into the target would make the next startup believe an instance is already running. `pg_internal.init` is the relcache cache, which PostgreSQL deletes and rebuilds at startup, and is also a file explicitly excluded by official base backups.
+`postmaster.pid` / `postmaster.opts` 是进程运行态，带进目标会让下一次启动误以为有实例在跑；
+`pg_internal.init` 是 relcache 缓存，PostgreSQL 启动时会删掉重建，也是官方基础备份明确排除的文件。

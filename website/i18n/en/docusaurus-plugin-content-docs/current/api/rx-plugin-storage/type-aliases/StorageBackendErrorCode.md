@@ -12,12 +12,11 @@ type StorageBackendErrorCode =
   | 'backend_internal_error';
 ```
 
-Defined in: [packages/rx-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/errors.ts#L170)
+Defined in: [rx-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/errors.ts#L170)
 
-The stable discriminator code for backend (including desktop host) failures.
+后端（含桌面 host）失败的稳定判别码。
 
 ## Remarks
 
-A dedicated set of codes instead of reusing error class names: these failures
-must cross IPC, structured clone does not preserve the prototype chain, and the
-receiving side can only discriminate by string codes.
+单独立一套码而不复用错误类名：这些失败要跨 IPC 传递，
+结构化克隆不保留原型链，接收侧只能靠字符串码判别。

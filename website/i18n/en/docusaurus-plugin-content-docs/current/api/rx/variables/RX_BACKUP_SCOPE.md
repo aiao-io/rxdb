@@ -4,6 +4,6 @@
 const RX_BACKUP_SCOPE: RxDBBackupScope;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L28)
+Defined in: [rx/src/backup/backup.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L28)
 
-Frozen constant describing the backup scope.
+冻结的备份范围常量。

@@ -4,36 +4,40 @@
 function provideRxDB(source): EnvironmentProviders;
 ```
 
-Defined in: [rxdb-angular/src/rxdb.provider.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb.provider.ts#L128)
+Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx.provider.ts#L128)
 
-Configures the RxDB instance used by the Angular injector.
+配置 Angular 注入器使用的 RxDB 实例。
 
 ## Parameters
 
-| Parameter | Type                                          | Description                                                 |
-| --------- | --------------------------------------------- | ----------------------------------------------------------- |
-| `source`  | [`RxDBSource`](../type-aliases/RxDBSource.md) | Database instance, a Promise, or a factory returning either |
+| Parameter | Type                                                       | Description                               |
+| --------- | ---------------------------------------------------------- | ----------------------------------------- |
+| `source`  | [`RxDBSource`](/api/rx-angular/type-aliases/RxDBSource.md) | 数据库实例、Promise，或返回二者之一的工厂 |
 
 ## Returns
 
 `EnvironmentProviders`
 
-Angular environment providers
+Angular 环境 providers
 
 ## Remarks
 
-After a synchronous source (an instance, or a factory returning an instance) resolves, `inject(RxDB)` is available immediately, unchanged from before. An asynchronous source is awaited **before bootstrap** by the `provideAppInitializer` registered together with this function, so `inject(RxDB)` under the root injector remains synchronous — callers do not need to write their own initializer.
+同步的 source（实例或返回实例的工厂）解析后 `inject(RxDB)` 立即可用，与改动前一致。
+异步的 source 由本函数一并注册的 `provideAppInitializer` 在 **bootstrap 之前**等完，
+因此根注入器下 `inject(RxDB)` 依旧是同步的 —— 调用方不必自己写 initializer。
 
-Note that `provideAppInitializer` only takes effect in the **root** environment injector. When this function is used in route-level providers, nobody awaits the asynchronous source for you, and `inject(RxDB)` throws NOT\_READY\_MESSAGE; in that scenario use [useRxDBOptional](useRxDBOptional.md) and handle loading yourself.
+注意 `provideAppInitializer` 只在**根**环境注入器生效。把本函数用在路由级 providers 上时，
+异步 source 不会有人替你等，`inject(RxDB)` 会抛 NOT\_READY\_MESSAGE；
+这种场景请改用 [useRxDBOptional](/api/rx-angular/functions/useRxDBOptional.md) 并自行处理 loading。
 
-For the lifecycle, see the "ownership rule" of createHolder.
+生命周期见 createHolder 的「所有权规则」。
 
 ## Example
 
 ```typescript
-// Synchronous factory (most common)
+// 同步工厂（最常见）
 provideRxDB(setup_rx);
 
-// Dynamic import: the desktop branch stays out of the web bundle
+// 动态 import：桌面分支不进 web bundle
 provideRxDB(async () => (await import('./setup_rx_desktop')).default());
 ```

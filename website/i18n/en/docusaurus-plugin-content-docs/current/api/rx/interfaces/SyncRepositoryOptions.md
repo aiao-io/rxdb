@@ -1,8 +1,8 @@
 # SyncRepositoryOptions
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:476](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L476)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:488](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L488)
 
-Sync repository options.
+同步仓库选项
 
 ## Properties
 
@@ -12,7 +12,7 @@ Sync repository options.
 direction?: "push" | "sync" | "pull";
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:477](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L477)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:489](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L489)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:477](http
 pull?: PullRepositoryOptions;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:478](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L478)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L490)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:478](http
 push?: PushRepositoryOptions;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:479](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L479)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:491](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L491)

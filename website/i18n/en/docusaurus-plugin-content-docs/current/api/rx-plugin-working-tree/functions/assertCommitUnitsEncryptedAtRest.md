@@ -4,16 +4,16 @@
 function assertCommitUnitsEncryptedAtRest(context, units): void;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:228](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L228)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L228)
 
-Validates that a batch of change units' encrypted columns are all in their at-rest form (FR-038).
+校验一批变更单元的加密列都已处于落库形态（FR-038）。
 
 ## Parameters
 
-| Parameter | Type                                                                             | Description                                                                                |
-| --------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `context` | [`CommitPatchCodecContext`](../interfaces/CommitPatchCodecContext.md)            | The metadata resolution and at-rest judgment context                                       |
-| `units`   | readonly [`CommitChangeUnitContent`](../interfaces/CommitChangeUnitContent.md)[] | The change units to be committed, **in write order**; baseline commits pass an empty array |
+| Parameter | Type                                                                                                      | Description                                             |
+| --------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `context` | [`CommitPatchCodecContext`](/api/rx-plugin-working-tree/interfaces/CommitPatchCodecContext.md)            | 元数据解析与 at-rest 判定上下文                         |
+| `units`   | readonly [`CommitChangeUnitContent`](/api/rx-plugin-working-tree/interfaces/CommitChangeUnitContent.md)[] | 待提交的变更单元，**按写入顺序**；baseline 提交传空数组 |
 
 ## Returns
 
@@ -21,25 +21,22 @@ Validates that a batch of change units' encrypted columns are all in their at-re
 
 ## Throws
 
-[CommitEncryptedAtRestError](../classes/CommitEncryptedAtRestError.md) when an encrypted column's value is not in at-rest form, or there is no recognizer to judge it
+[CommitEncryptedAtRestError](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md) 某个加密列的值不是落库形态，或没有判定器可判
 
 ## Throws
 
-[UnknownWorkingTreePatchEntityError](../classes/UnknownWorkingTreePatchEntityError.md) when a unit's target entity is not registered in this process
+[UnknownWorkingTreePatchEntityError](/api/rx-plugin-working-tree/classes/UnknownWorkingTreePatchEntityError.md) 某个单元的目标实体未在本进程注册
 
 ## Remarks
 
-**Must be called before computing `contentFingerprint`**; see this file's fileoverview "call order" for why.
+**必须在算 `contentFingerprint` 之前调用**，理由见本文件 fileoverview「调用顺序」。
 
-Only the keys in `metadata.encryptedPropertyMap` are looked at: plaintext in non-encrypted columns is
-supposed to be plaintext, and dragging them into the judgment would force callers to encrypt columns that do
-not need encrypting just to pass the check.
+只看 `metadata.encryptedPropertyMap` 里的那些键：非加密列里的明文本来就该是明文，
+把它们也拖进判定只会让调用方为了过检查去加密不需要加密的列。
 
-It throws when the target entity cannot be resolved, the same criterion as `encodeWorkingTreePatch` — this
-path only runs on the write side, and the premise of writing is that the entity is registered; allowing it
-through as-is would be "no lookup means no check", which is precisely fail-open.
+目标实体解析不到时抛，与 `encodeWorkingTreePatch` 同一口径——这条路径只在写入侧跑，
+而写入的前提就是实体已注册；原样放行等于「查不到就不查」，正是 fail-open。
 
-Baseline commits (`kind: 'baseline'`) carry no change units and therefore have no encryption exposure;
-passing an empty array is a no-op and needs no recognizer. Should anyone one day want to "store an entity
-snapshot on baselines for convenience", they will run into this first — that snapshot must be subject to this
-assertion too.
+baseline 提交（`kind: 'baseline'`）不带任何变更单元，因此没有加密暴露面；
+传空数组是 no-op，也不需要判定器。将来若有人想「顺手给 baseline 存一份实体快照」，
+会先在这里撞上——那份快照必须同样受本断言约束。

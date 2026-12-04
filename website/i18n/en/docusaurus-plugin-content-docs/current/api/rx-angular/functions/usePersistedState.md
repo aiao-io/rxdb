@@ -4,49 +4,55 @@
 function usePersistedState<T>(namespace, name, initialValue, options?): PersistedState<T>;
 ```
 
-Defined in: [rxdb-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-persisted-state.ts#L69)
+Defined in: [rx-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-persisted-state.ts#L69)
 
-Creates (or reuses) a namespaced state persisted to `localStorage`.
+创建（或复用）一份持久化到 `localStorage` 的命名空间状态。
 
 ## Type Parameters
 
-| Type Parameter                    | Description      |
-| --------------------------------- | ---------------- |
-| <a id="type-parameter-t"></a> `T` | State value type |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Parameters
 
-| Parameter      | Type                             | Description                                                                                                                 |
-| -------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `namespace`    | `string`                         | State namespace                                                                                                             |
-| `name`         | `string`                         | Key name; combined with `namespace`, each escaped, to form the persistence key                                              |
-| `initialValue` | `T`                              | Initial value that only takes effect **on first registration**; when a value already exists on disk, the on-disk value wins |
-| `options?`     | `CreateSignalOptions`&lt;`T`&gt; | Options passed to Angular `signal()`, effective only on first registration                                                  |
+| Parameter      | Type                             | Description                                        |
+| -------------- | -------------------------------- | -------------------------------------------------- |
+| `namespace`    | `string`                         | 状态命名空间                                       |
+| `name`         | `string`                         | 键名；与 `namespace` 各自转义后组成持久化键        |
+| `initialValue` | `T`                              | **仅首次注册生效**的初值；盘上已有值时以盘上值为准 |
+| `options?`     | `CreateSignalOptions`&lt;`T`&gt; | 传给 Angular `signal()` 的选项，仅首次注册生效     |
 
 ## Returns
 
-[`PersistedState`](../interfaces/PersistedState.md)&lt;`T`&gt;
+[`PersistedState`](/api/rx-angular/interfaces/PersistedState.md)&lt;`T`&gt;
 
-See [PersistedState](../interfaces/PersistedState.md)
+见 [PersistedState](/api/rx-angular/interfaces/PersistedState.md)
 
 ## Throws
 
-Thrown when the same `namespace + name` was previously registered with a different **value type** (RAN-010)
+同 `namespace + name` 此前以不同**值类型**注册过时抛出（RAN-010）
 
 ## Example
 
 ```ts
 const theme = usePersistedState('my-app', 'theme', 'dark');
 
-theme.value.set('light'); // persisted to 'my-app:theme'
+theme.value.set('light'); // 落盘到 'my-app:theme'
 ```
 
 ## Remarks
 
-**Must be called in an Angular injection context** — the registry is a root service.
+**必须在 Angular 注入上下文中调用** —— 注册表是 root 服务。
 
-This is a **flat-signature adaptation** of [useState](useState.md), not a second persistence implementation: the registry, key format, migration and failure semantics are exactly the same; `usePersistedState(ns, name, init).value` and `useState(ns)(name).signal(init)` return the same signal, and the two forms can be mixed.
+这是 [useState](/api/rx-angular/functions/useState.md) 的**扁平签名适配**，不是第二套持久化实现：注册表、键格式、
+迁移与失败语义完全一致，`usePersistedState(ns, name, init).value` 与
+`useState(ns)(name).signal(init)` 返回的是同一个 signal，两种写法可以混用。
 
-It exists for cross-framework signature alignment (RVU-010): React's rules of hooks do not allow "calling a hook from a method of a returned object", so the curried form of `useState(ns)(name).signal(init)` cannot be reproduced on the React side — hence all three frameworks converge on this flat signature.
+存在的理由是三端签名对齐（RVU-010）：React 的 hooks 规则不允许
+「从返回对象的方法里再调 hook」，`useState(ns)(name).signal(init)` 的柯里化形态
+在 React 侧无法复现，因此三端统一到这个扁平签名上。
 
-Equivalent implementations across all three frameworks: Vue `usePersistedState` (`Ref`), React `usePersistedState` (snapshot + setter). The core of the Vue / React side is `@aiao/utils`'s `PersistedStateRegistry`, which has the **same key format** as this implementation but holds its own in-memory state — when mixing two frameworks on the same page, on-disk data interoperates but in-memory values do not.
+三端等价实现：Vue `usePersistedState`（`Ref`）、React `usePersistedState`（快照 + setter）。
+Vue / React 侧的内核是 `@aiao/utils` 的 `PersistedStateRegistry`，与本实现**键格式一致**
+但各自独立持有内存状态 —— 同一页面里混用两端框架时，盘上数据互通，内存值不互通。

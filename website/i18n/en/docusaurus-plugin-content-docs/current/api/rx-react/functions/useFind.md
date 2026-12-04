@@ -4,25 +4,25 @@
 function useFind<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L222)
+Defined in: [rx-react/src/hooks.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L222)
 
-Finds multiple matching entities.
+查找多个匹配实体。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                             | Description                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                              | Entity type.                                   |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt;&gt; | `find` query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                       | Description                     |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `EntityType` | `T`                                                                                                                                                        | 实体类型。                      |
+| `options`    | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt;&gt; | `find` 查询选项或幂等 factory。 |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-A query resource with an empty array as the initial value.
+以空数组为初值的查询资源。

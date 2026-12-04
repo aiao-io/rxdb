@@ -1,20 +1,20 @@
 # RelatedEntityProvider()
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L110)
+Defined in: [rx-model/src/entity-form/interfaces.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L110)
 
-Related entity data provider
+关联实体数据提供者
 
 ## Remarks
 
-Returns the list of selectable related entities by entity name (and optional namespace)
+根据实体名（与可选命名空间）返回可选的关联实体列表
 
 ```ts
 RelatedEntityProvider(entityName, namespace?): RelatedEntityItem[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L112)
+Defined in: [rx-model/src/entity-form/interfaces.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L112)
 
-Get the items of related entities that can be linked, by entity name (and optional namespace)
+按实体名（与可选命名空间）取得可关联实体条目
 
 ## Parameters
 
@@ -25,4 +25,4 @@ Get the items of related entities that can be linked, by entity name (and option
 
 ## Returns
 
-[`RelatedEntityItem`](RelatedEntityItem.md)[]
+[`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[]

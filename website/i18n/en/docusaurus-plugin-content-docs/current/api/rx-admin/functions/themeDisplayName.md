@@ -4,19 +4,19 @@
 function themeDisplayName(name, translate): string;
 ```
 
-Defined in: [theme/themes.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L109)
+Defined in: [theme/themes.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L109)
 
-The theme's display name: light / dark / follow system go through translation; other theme names are proper nouns, split on hyphens and title-cased.
+主题的显示名：浅色 / 深色 / 跟随系统走翻译，其余主题名是专有名词，按连字符分词并将首字母大写。
 
 ## Parameters
 
-| Parameter   | Type                | Description                 |
-| ----------- | ------------------- | --------------------------- |
-| `name`      | `string`            | The theme name or `system`. |
-| `translate` | (`key`) => `string` | The translation function.   |
+| Parameter   | Type                | Description         |
+| ----------- | ------------------- | ------------------- |
+| `name`      | `string`            | 主题名或 `system`。 |
+| `translate` | (`key`) => `string` | 翻译函数。          |
 
 ## Returns
 
 `string`
 
-The display name.
+显示名。

@@ -1,12 +1,12 @@
 # HttpRequestSpec
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L31)
+Defined in: [rx-adapter-http/src/http.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L31)
 
-The request description a handler produces and **the adapter executes**.
+handler 产出、**适配器执行**的请求描述。
 
 ## Remarks
 
-Auth headers are layered on by the adapter; don't put them here.
+auth header 由适配器叠加，不在这里写。
 
 ## Properties
 
@@ -16,9 +16,9 @@ Auth headers are layered on by the adapter; don't put them here.
 body?: unknown;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L36)
+Defined in: [rx-adapter-http/src/http.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L36)
 
-The adapter handles JSON serialization
+适配器负责 JSON 序列化
 
 ---
 
@@ -28,13 +28,15 @@ The adapter handles JSON serialization
 headers?: Record<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L45)
+Defined in: [rx-adapter-http/src/http.interface.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L45)
 
-Additional headers; on conflict with the auth hook, **the auth hook wins**.
+附加 header；与 auth hook 冲突时 **auth hook 优先**。
 
 #### Remarks
 
-When [HttpAdapterOptions.conditionalRequests](HttpAdapterOptions.md#conditionalrequests) is on, this group **participates in the request fingerprint**: splitting projections by tenant / language on the same URL is safe, and each projection gets its own cache entry. Of the three header groups, only this one enters the fingerprint; for the trade-offs on the other two, see `conditionalRequests`.
+开了 [HttpAdapterOptions.conditionalRequests](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#conditionalrequests) 时，这一组**参与请求指纹**：
+在同一条 URL 上按租户 / 语言分投影是安全的，两个投影各占各的缓存条目。
+三组 header 里只有它进指纹，另外两组的取舍见 `conditionalRequests`。
 
 ---
 
@@ -44,7 +46,7 @@ When [HttpAdapterOptions.conditionalRequests](HttpAdapterOptions.md#conditionalr
 method: HttpMethod;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L34)
+Defined in: [rx-adapter-http/src/http.interface.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L34)
 
 ---
 
@@ -54,6 +56,6 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:34](https://github.c
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L33)
+Defined in: [rx-adapter-http/src/http.interface.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L33)
 
-An absolute URL, or a path relative to `baseUrl`
+绝对 URL，或相对于 `baseUrl` 的路径

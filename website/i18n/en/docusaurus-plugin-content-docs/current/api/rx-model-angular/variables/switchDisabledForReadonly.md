@@ -4,6 +4,6 @@
 const switchDisabledForReadonly: SwitchDisableCallback;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:178
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L178)
 
-Disable the switch: read-only rows cannot be operated on
+禁用 switch：只读行不可操作

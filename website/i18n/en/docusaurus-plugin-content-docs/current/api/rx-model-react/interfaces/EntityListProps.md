@@ -1,8 +1,8 @@
 # EntityListProps
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L159)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L161)
 
-Props of [EntityList](../functions/EntityList.md).
+[EntityList](/api/rx-model-react/functions/EntityList.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [EntityList](../functions/EntityList.md).
 alreadyLinkedIds?: Set<string>;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L185)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L187)
 
-Set of entity IDs that are already linked (filtered out in selection mode).
+已关联的实体 ID 集合（选择模式下过滤掉）。
 
 ---
 
@@ -24,9 +24,9 @@ Set of entity IDs that are already linked (filtered out in selection mode).
 creationChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L175)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L177)
 
-Entity types in the creation chain (namespace:name), used to prevent circular creation.
+创建链路中的实体类型（namespace:name），用于阻断循环创建。
 
 ---
 
@@ -36,9 +36,9 @@ Entity types in the creation chain (namespace:name), used to prevent circular cr
 draftParentEntity?: EntityInstance | null;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L171)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L173)
 
-Draft parent entity (cascade creation scenarios).
+草稿父实体（级联新增场景）。
 
 ---
 
@@ -48,9 +48,9 @@ Draft parent entity (cascade creation scenarios).
 editChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L177)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L179)
 
-Stack of record IDs with an open detail dialog (including ancestor records), to prevent infinite nesting.
+已打开详情对话框的记录 id 栈（含祖先记录），防无限套娃。
 
 ---
 
@@ -60,9 +60,9 @@ Stack of record IDs with an open detail dialog (including ancestor records), to 
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L169)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L171)
 
-Pre-filled foreign key data (passed to the child entity dialog on cascade creation).
+预填充的外键数据（级联新增时传递给子实体对话框）。
 
 ---
 
@@ -72,9 +72,9 @@ Pre-filled foreign key data (passed to the child entity dialog on cascade creati
 fixedQuery?: FilterQuery;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L165)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L167)
 
-Fixed query condition, AND-combined with the user's filter condition (used for relationship property filtering).
+固定查询条件，与用户筛选条件做 AND 合并（用于关系属性过滤）。
 
 ---
 
@@ -84,9 +84,9 @@ Fixed query condition, AND-combined with the user's filter condition (used for r
 initialFilter?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L167)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L169)
 
-Initial filter condition passed in from external navigation (a JSON string).
+外部导航传入的初始筛选条件（JSON 字符串）。
 
 ---
 
@@ -96,9 +96,9 @@ Initial filter condition passed in from external navigation (a JSON string).
 mode?: "select" | "default";
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L183)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L185)
 
-List mode: default = normal list, select = selection mode (with a checkbox column).
+列表模式：default=普通列表, select=选择模式（带 checkbox 列）。
 
 ---
 
@@ -108,9 +108,9 @@ List mode: default = normal list, select = selection mode (with a checkbox colum
 name: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L163)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L165)
 
-Entity name (required).
+实体名（必填）。
 
 ---
 
@@ -120,9 +120,9 @@ Entity name (required).
 namespace: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L161)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L163)
 
-Entity namespace (required).
+实体命名空间（必填）。
 
 ---
 
@@ -132,9 +132,9 @@ Entity namespace (required).
 onSelectionCancelled?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L191)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L193)
 
-Selection mode: fired when the selection is cancelled.
+选择模式：取消选择时触发。
 
 #### Returns
 
@@ -148,15 +148,15 @@ Selection mode: fired when the selection is cancelled.
 onSelectionConfirmed?: (entities) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L189)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:191](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L191)
 
-Selection mode: fired when the selection is confirmed, carrying the selected entity instances.
+选择模式：确认选择时触发，携带选中的实体实例。
 
 #### Parameters
 
-| Parameter  | Type                                                    |
-| ---------- | ------------------------------------------------------- |
-| `entities` | [`EntityInstance`](../type-aliases/EntityInstance.md)[] |
+| Parameter  | Type                                                                     |
+| ---------- | ------------------------------------------------------------------------ |
+| `entities` | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md)[] |
 
 #### Returns
 
@@ -170,15 +170,15 @@ Selection mode: fired when the selection is confirmed, carrying the selected ent
 onViewEntity?: (record) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L187)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:189](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L189)
 
-Fired when the "View" button is clicked, carrying the corresponding row record.
+点击「查看」按钮时触发，携带对应行记录。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `record`  | [`EntityTableRecord`](EntityTableRecord.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
 
@@ -192,9 +192,9 @@ Fired when the "View" button is clicked, carrying the corresponding row record.
 parentEntity?: EntityInstance | null;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L181)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L183)
 
-Parent entity instance (used for M2M relationship operations).
+父实体实例（用于 M2M 关系操作）。
 
 ---
 
@@ -204,9 +204,9 @@ Parent entity instance (used for M2M relationship operations).
 parentRelationName?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L173)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L175)
 
-Name of the relationship property on the parent entity (e.g. 'children').
+父实体上关系属性名（如 'children'）。
 
 ---
 
@@ -216,6 +216,6 @@ Name of the relationship property on the parent entity (e.g. 'children').
 relationKind?: RelationKind;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L179)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L181)
 
-Relationship kind (enables the selection mode entry when MANY_TO_MANY).
+关系类型（MANY_TO_MANY 时启用选择模式入口）。

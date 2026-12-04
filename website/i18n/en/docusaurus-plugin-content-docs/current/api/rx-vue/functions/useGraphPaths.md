@@ -4,37 +4,37 @@
 function useGraphPaths<T>(EntityType, options): RxDBResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L439)
+Defined in: [rx-vue/src/hooks.ts:439](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L439)
 
-Finds the paths between two entities in a graph
+查找图中两个实体之间的路径
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                  | Description                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                                   | Entity class                                      |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findPathsOptions"`&gt;&gt; | Path query options (fromId, toId, maxDepth, etc.) |
+| Parameter    | Type                                                                                                                                                          | Description                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `EntityType` | `T`                                                                                                                                                           | 实体类                                    |
+| `options`    | [`UseOptions`](/api/rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findPathsOptions"`&gt;&gt; | 路径查询选项（fromId、toId、maxDepth 等） |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](../interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
+[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-vue/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-vue/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
 
-A reactive resource object containing the paths
+包含路径的响应式资源对象
 
 ## Example
 
 ```typescript
-// Hold it as a whole: the resource is a reactive object; destructuring gives a one-time snapshot (see RxDBResource)
+// 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 RxDBResource）
 const paths = useGraphPaths(User, {
   fromId: 'user-1',
   toId: 'user-2',
   maxDepth: 5
 });
-// In templates use paths.value / paths.isLoading
+// 模板里用 paths.value / paths.isLoading
 ```

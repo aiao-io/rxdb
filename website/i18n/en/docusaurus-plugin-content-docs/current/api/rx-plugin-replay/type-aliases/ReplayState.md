@@ -21,10 +21,10 @@ type ReplayState =
     };
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L35)
+Defined in: [rx-plugin-replay/src/types.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L35)
 
-Value of `rxdb.replay.state$`.
+`rxdb.replay.state$` 的值。
 
 ## Remarks
 
-Initially `idle`; no values are emitted after the scope is released (the stream completes). See `git show 2e820521:specs/005-us-909-session-replay/data-model.md` §3.2 for the transition table.
+初始 `idle`；作用域释放后不再发值（流完成）。转移表见 `git show 2e820521:specs/005-us-909-session-replay/data-model.md` §3.2。

@@ -4,15 +4,15 @@
 function isCommitChangeSetPageEmpty(page): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-changes.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L26)
+Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L26)
 
-The empty form of `commitChanges()`: this commit has no change units (baseline nodes are exactly this).
+`commitChanges()` 的空：这个 commit 没有任何变更单元（基线节点就是这种）。
 
 ## Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `page`    | [`CommitChangeSetPage`](../interfaces/CommitChangeSetPage.md) |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `page`    | [`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md) |
 
 ## Returns
 

@@ -4,23 +4,23 @@
 function parseEntityFieldValue(type, raw): unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-value.utils.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-value.utils.ts#L112)
+Defined in: [rx-model/src/entity-value.utils.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L112)
 
-Parses a raw value into the target value of the given field type.
+将原始值解析为指定字段类型的目标值
 
 ## Parameters
 
-| Parameter | Type      | Description    |
-| --------- | --------- | -------------- |
-| `type`    | `string`  | The field type |
-| `raw`     | `unknown` | The raw value  |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `type`    | `string`  | 字段类型    |
+| `raw`     | `unknown` | 原始值      |
 
 ## Returns
 
 `unknown`
 
-The parsed value
+解析后的值
 
 ## Remarks
 
-Empty values (null / undefined / empty string) uniformly return null; unrecognized types are returned unchanged.
+空值（null / undefined / 空字符串）统一返回 null，未识别的类型原样返回

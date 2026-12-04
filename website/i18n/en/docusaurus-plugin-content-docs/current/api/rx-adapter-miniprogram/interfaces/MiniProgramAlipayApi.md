@@ -1,8 +1,8 @@
 # MiniProgramAlipayApi
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L33)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L33)
 
-The members of the global `my` that the Alipay host needs.
+支付宝宿主需要的全局 `my` 成员。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The members of the global `my` that the Alipay host needs.
 readonly env?: object;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L34)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L34)
 
 #### USER\_DATA\_PATH?
 
@@ -28,7 +28,7 @@ readonly USER_DATA_PATH?: string;
 arrayBufferToBase64(buffer): string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L36)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L36)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:36](https:/
 base64ToArrayBuffer(base64): ArrayBuffer;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L37)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L37)
 
 #### Parameters
 
@@ -68,8 +68,8 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:37](https:/
 getFileSystemManager(): MiniProgramAlipayRawFileSystem;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L35)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L35)
 
 #### Returns
 
-[`MiniProgramAlipayRawFileSystem`](MiniProgramAlipayRawFileSystem.md)
+[`MiniProgramAlipayRawFileSystem`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayRawFileSystem.md)

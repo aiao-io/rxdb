@@ -1,11 +1,11 @@
 # SearchHandle
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:78
+Defined in: [rx-plugin-search/dist/types.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L78)
 
-Reactive handle returned by `collection.search()` / `rxDB.search()`.
+由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。
 
-Subscribing to `results$` triggers the query pipeline; call [SearchHandle.destroy](#destroy) to release all internal subscriptions.
-Framework bindings (Angular / React / Vue) call `destroy()` automatically at the end of the lifecycle.
+订阅 `results$` 即触发查询管道；调用 [SearchHandle.destroy](#destroy) 释放所有内部订阅。
+框架绑定（Angular / React / Vue）会在生命周期末自动调用 `destroy()`。
 
 ## Properties
 
@@ -17,9 +17,9 @@ readonly error$: Observable<
   | undefined>;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:84
+Defined in: [rx-plugin-search/dist/types.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L84)
 
-The most recent execution error; an empty query and a query that is empty after normalization are not treated as errors
+最近一次执行错误；空查询与归一化后为空不视为错误
 
 ---
 
@@ -29,9 +29,9 @@ The most recent execution error; an empty query and a query that is empty after 
 readonly hasMore$: Observable<boolean>;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:86
+Defined in: [rx-plugin-search/dist/types.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L86)
 
-Whether another page of results can be loaded
+是否还有下一页结果可加载
 
 ---
 
@@ -41,9 +41,9 @@ Whether another page of results can be loaded
 readonly results$: Observable<readonly Readonly<SearchResult>[]>;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:80
+Defined in: [rx-plugin-search/dist/types.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L80)
 
-Reactive read-only snapshot; the array and its elements are frozen at runtime
+响应式只读快照；数组与元素均在运行时冻结
 
 ---
 
@@ -53,9 +53,9 @@ Reactive read-only snapshot; the array and its elements are frozen at runtime
 readonly state$: Observable<SearchState>;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:82
+Defined in: [rx-plugin-search/dist/types.d.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L82)
 
-The current state (for reading in non-framework scenarios)
+当前状态（便于非框架场景读取）
 
 ## Methods
 
@@ -65,9 +65,9 @@ The current state (for reading in non-framework scenarios)
 clear(): void;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:92
+Defined in: [rx-plugin-search/dist/types.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L92)
 
-Clears the query term, returns to `idle`, and clears results / error / pagination
+清空查询词，回到 `idle`，清空 results / error / pagination
 
 #### Returns
 
@@ -81,9 +81,9 @@ Clears the query term, returns to `idle`, and clears results / error / paginatio
 destroy(): void;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:96
+Defined in: [rx-plugin-search/dist/types.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L96)
 
-Unsubscribes and releases resources (called automatically by the framework layer)
+取消订阅并释放资源（框架层自动调用）
 
 #### Returns
 
@@ -97,9 +97,9 @@ Unsubscribes and releases resources (called automatically by the framework layer
 loadMore(): Promise<void>;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:90
+Defined in: [rx-plugin-search/dist/types.d.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L90)
 
-Loads the next page; a no-op when there is no more data
+加载下一页；无更多数据时 no-op
 
 #### Returns
 
@@ -113,9 +113,9 @@ Loads the next page; a no-op when there is no more data
 retry(): void;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:94
+Defined in: [rx-plugin-search/dist/types.d.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L94)
 
-Re-triggers in the `error` state with the last query term
+在 `error` 状态下以最后一次查询词重新触发
 
 #### Returns
 
@@ -129,9 +129,9 @@ Re-triggers in the `error` state with the last query term
 setQuery(query): void;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:88
+Defined in: [rx-plugin-search/dist/types.d.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L88)
 
-Updates the query term (triggers debouncing)
+更新查询词（触发防抖）
 
 #### Parameters
 

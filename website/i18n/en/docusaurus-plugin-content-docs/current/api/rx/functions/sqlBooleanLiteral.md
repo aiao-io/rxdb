@@ -4,24 +4,24 @@
 function sqlBooleanLiteral(value): string;
 ```
 
-Defined in: [packages/rx/src/system/sql-literal.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sql-literal.ts#L101)
+Defined in: [rx/src/system/sql-literal.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L101)
 
-Formats a boolean as an SQL boolean literal.
+把布尔值拼成 SQL 布尔字面量。
 
 ## Parameters
 
-| Parameter | Type      | Description       |
-| --------- | --------- | ----------------- |
-| `value`   | `boolean` | The boolean value |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `boolean` | 布尔值      |
 
 ## Returns
 
 `string`
 
-`'true'` or `'false'`
+`'true'` 或 `'false'`
 
 ## Remarks
 
-PostgreSQL has a native `boolean`; SQLite has recognized the `TRUE` / `FALSE` keywords since 3.23 and evaluates them to 1 / 0,
-which happens to equal the storage shape of this repository's `PropertyType.boolean` on SQLite (INTEGER 0/1).
-So the same literal is correct on both sides, with no need to fork into `1` / `0` per backend.
+PostgreSQL 有原生 `boolean`；SQLite 自 3.23 起认 `TRUE` / `FALSE` 关键字并求值为 1 / 0，
+恰好等于本仓 `PropertyType.boolean` 在 SQLite 上的存储形态（INTEGER 0/1）。
+因此同一个字面量在两边都对，不需要按后端分叉成 `1` / `0`。

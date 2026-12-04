@@ -4,19 +4,19 @@
 function isRxDBBackupError(error, code?): error is RxDBBackupError;
 ```
 
-Defined in: [packages/rx/src/backup/backup-error.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L95)
+Defined in: [rx/src/backup/backup-error.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-error.ts#L95)
 
-Determines whether a value is an [RxDBBackupError](../classes/RxDBBackupError.md) with the given code.
+判断一个值是否为指定 code 的 [RxDBBackupError](/api/rx/classes/RxDBBackupError.md)。
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                                         |
-| --------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `error`   | `unknown`                                                       | Any caught value                                                    |
-| `code?`   | [`RxDBBackupErrorCode`](../type-aliases/RxDBBackupErrorCode.md) | The expected classification; when omitted, only the type is checked |
+| Parameter | Type                                                                 | Description                  |
+| --------- | -------------------------------------------------------------------- | ---------------------------- |
+| `error`   | `unknown`                                                            | 任意捕获值                   |
+| `code?`   | [`RxDBBackupErrorCode`](/api/rx/type-aliases/RxDBBackupErrorCode.md) | 期望的分类；省略时只判断类型 |
 
 ## Returns
 
 `error is RxDBBackupError`
 
-A type guard
+类型守卫

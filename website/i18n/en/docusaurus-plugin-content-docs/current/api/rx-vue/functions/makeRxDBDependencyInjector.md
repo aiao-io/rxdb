@@ -4,22 +4,25 @@
 function makeRxDBDependencyInjector<T>(): RxDBDependencyInjection<T>;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L182)
+Defined in: [rx-vue/src/rx-vue.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L182)
 
-Creates a set of type-safe RxDB Vue dependency injection functions.
+创建一组类型安全的 RxDB Vue 依赖注入函数。
 
 ## Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](../../rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Returns
 
-[`RxDBDependencyInjection`](../interfaces/RxDBDependencyInjection.md)&lt;`T`&gt;
+[`RxDBDependencyInjection`](/api/rx-vue/interfaces/RxDBDependencyInjection.md)&lt;`T`&gt;
 
-RxDB provider plus synchronous and reactive injectors.
+RxDB provider 与同步、响应式 injector。
 
 ## Remarks
 
-Each call generates an independent injection key, so multiple calls yield **mutually isolated** provider/injector sets (aligned with React's `makeRxDBProvider` creating a fresh context per call). If the key is hoisted to module top level, two injector sets read and write the same Symbol, the database provided later overwrites the earlier one, and the generic `T` is merely a fake compile-time assertion — you may get a database injected by the other set.
+每次调用生成独立的注入 key，因此多次调用得到的是**互相隔离**的 provider/injector
+（与 React 的 `makeRxDBProvider` 每次新建 context 对齐）。key 若提到模块顶层，
+两套注入器会读写同一个 Symbol，后 provide 的数据库覆盖前者，而泛型 `T` 只是虚假的
+编译期断言 —— 拿到的可能是另一套注入的数据库。

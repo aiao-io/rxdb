@@ -4,24 +4,25 @@
 function createWorkingTreeCaptureBatch(executor, host, token): WorkingTreeCaptureBatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L348)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:348](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L348)
 
-Builds the capture context shared by one batch of changes
+建一批变更共用的捕获上下文
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                        |
-| ---------- | ------------------------------------------------------------------- | -------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The transaction the business writes live in        |
-| `host`     | [`WorkingTreeCaptureHost`](../interfaces/WorkingTreeCaptureHost.md) | The entity manager host for creating instances     |
-| `token`    | [`ActiveBranchToken`](../interfaces/ActiveBranchToken.md)           | The active branch token this batch of writes holds |
+| Parameter  | Type                                                                                         | Description                  |
+| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 业务写所在的那个事务         |
+| `host`     | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md) | 造实例用的实体管理器宿主     |
+| `token`    | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)           | 本批写持有的 active 分支令牌 |
 
 ## Returns
 
-[`WorkingTreeCaptureBatch`](../interfaces/WorkingTreeCaptureBatch.md)
+[`WorkingTreeCaptureBatch`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureBatch.md)
 
-The batch context
+批上下文
 
 ## Remarks
 
-The port **claims the `branchId` from the token** and does not re-read the active branch itself: re-reading once more would allow the combination "token says A, write lands on B", and the whole point of token validation is to rule that out.
+端口**认领令牌里的 `branchId`**，不自己再查一次 active 分支：再查一次就等于允许
+「令牌说 A、落库落到 B」这种组合，而令牌校验的全部意义正是排除它。

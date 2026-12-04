@@ -1,8 +1,8 @@
 # TreeSelectProps
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L101)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L101)
 
-Props of [TreeSelect](../functions/TreeSelect.md).
+[TreeSelect](/api/rx-model-react/functions/TreeSelect.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [TreeSelect](../functions/TreeSelect.md).
 minWidth?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L109)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L109)
 
-Minimum width of the trigger and the popover, defaults to `'14rem'`.
+触发器与弹层最小宽度，缺省 `'14rem'`。
 
 ---
 
@@ -24,9 +24,9 @@ Minimum width of the trigger and the popover, defaults to `'14rem'`.
 nodes: FieldTreeNode[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L103)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L103)
 
-Tree nodes.
+树节点。
 
 ---
 
@@ -36,9 +36,9 @@ Tree nodes.
 onSelectChange?: (value) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L111)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L111)
 
-Selection callback.
+选中回调。
 
 #### Parameters
 
@@ -58,9 +58,9 @@ Selection callback.
 placeholder?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L107)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L107)
 
-Placeholder text, defaults to `'Select'`.
+占位文案，缺省 `'请选择'`。
 
 ---
 
@@ -70,6 +70,6 @@ Placeholder text, defaults to `'Select'`.
 selected?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L105)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L105)
 
-Currently selected value.
+当前选中值。

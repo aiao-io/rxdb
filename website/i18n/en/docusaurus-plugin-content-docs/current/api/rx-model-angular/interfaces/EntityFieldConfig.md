@@ -1,8 +1,8 @@
 # EntityFieldConfig
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:24
+Defined in: [rx-model/dist/entity-field.utils.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L24)
 
-Entity field configuration
+实体字段配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Entity field configuration
 displayName: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:28
+Defined in: [rx-model/dist/entity-field.utils.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L28)
 
-Display name
+显示名称
 
 ---
 
@@ -24,10 +24,10 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:61
+Defined in: [rx-model/dist/entity-field.utils.d.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L61)
 
-Whether this is an encrypted column
-this key is only emitted when the metadata declares `encrypted: true`
+是否为加密列
+仅在元数据声明 `encrypted: true` 时输出该键
 
 ---
 
@@ -37,9 +37,9 @@ this key is only emitted when the metadata declares `encrypted: true`
 enumValues?: readonly string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:40
+Defined in: [rx-model/dist/entity-field.utils.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L40)
 
-The allowed values of an enum type
+枚举类型的可选值
 
 ---
 
@@ -49,9 +49,9 @@ The allowed values of an enum type
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:26
+Defined in: [rx-model/dist/entity-field.utils.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L26)
 
-Field name
+字段名
 
 ---
 
@@ -61,10 +61,10 @@ Field name
 format?: FieldFormat;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:51
+Defined in: [rx-model/dist/entity-field.utils.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L51)
 
-Semantic annotation of the field (only affects display and control selection, not the runtime value type)
-this key is only emitted when the metadata declares `format`
+字段语义标注（只影响展示与控件选择，不改变运行时值类型）
+仅在元数据声明 `format` 时输出该键
 
 ---
 
@@ -74,9 +74,9 @@ this key is only emitted when the metadata declares `format`
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:42
+Defined in: [rx-model/dist/entity-field.utils.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L42)
 
-Schema of a key-value type field
+键值类型字段的 Schema
 
 ---
 
@@ -86,9 +86,9 @@ Schema of a key-value type field
 nullable?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:34
+Defined in: [rx-model/dist/entity-field.utils.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L34)
 
-Whether the field is nullable
+是否可为空
 
 ---
 
@@ -98,10 +98,10 @@ Whether the field is nullable
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:56
+Defined in: [rx-model/dist/entity-field.utils.d.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L56)
 
-Display metadata for enum/multi-select values (label / color / disabled); the keys are a subset of `enum`
-this key is only emitted when the metadata declares `options`
+枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
+仅在元数据声明 `options` 时输出该键
 
 ---
 
@@ -111,9 +111,9 @@ this key is only emitted when the metadata declares `options`
 readonly?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:32
+Defined in: [rx-model/dist/entity-field.utils.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L32)
 
-Whether the field is readonly
+是否只读
 
 ---
 
@@ -123,9 +123,9 @@ Whether the field is readonly
 relatedEntityName?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:44
+Defined in: [rx-model/dist/entity-field.utils.d.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L44)
 
-The name of the entity the relation field points to
+关系字段关联的实体名
 
 ---
 
@@ -135,9 +135,9 @@ The name of the entity the relation field points to
 relatedNamespace?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:46
+Defined in: [rx-model/dist/entity-field.utils.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L46)
 
-The namespace of the entity the relation field points to
+关系字段关联实体的命名空间
 
 ---
 
@@ -147,9 +147,9 @@ The namespace of the entity the relation field points to
 required?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:36
+Defined in: [rx-model/dist/entity-field.utils.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L36)
 
-Whether the field is required
+是否必填
 
 ---
 
@@ -159,9 +159,9 @@ Whether the field is required
 type: EntityFieldType;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:30
+Defined in: [rx-model/dist/entity-field.utils.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L30)
 
-Field type
+字段类型
 
 ---
 
@@ -171,6 +171,6 @@ Field type
 unique?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:38
+Defined in: [rx-model/dist/entity-field.utils.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L38)
 
-Whether the field is unique
+是否唯一

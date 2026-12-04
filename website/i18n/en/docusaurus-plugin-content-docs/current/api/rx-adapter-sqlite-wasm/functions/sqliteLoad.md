@@ -4,9 +4,9 @@
 function sqliteLoad(dbName, options): Promise<SQLiteDBCore>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L208)
+Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L208)
 
-Load and initialize @subframe7536/sqlite-wasm
+加载并初始化 @subframe7536/sqlite-wasm
 
 ## Parameters
 
@@ -19,9 +19,9 @@ Load and initialize @subframe7536/sqlite-wasm
 
 `Promise`&lt;`SQLiteDBCore`&gt;
 
-Returns `SQLiteDBCore`, containing fields such as `sqlite`, `pointer` (db), and `vfs`
+返回 `SQLiteDBCore`，包含 `sqlite`、`pointer`（db）、`vfs` 等字段
 
 ## Remarks
 
-When `opfs` opening fails with `SQLITE_CANTOPEN`, it backs off and retries: during a full page refresh the previous page may still hold the synchronous access handle on the database file
-(see [openOpfsWithRetry](../../rx-adapter-sqlite-core/functions/openOpfsWithRetry.md)). Every retry creates a new VFS and connection, and the failed attempt's handle is handed back first; configuration-type errors are thrown before opening and are not retried.
+`opfs` 打开失败为 `SQLITE_CANTOPEN` 时退避重试：整页刷新时上一个页面可能还占着库文件的同步访问句柄
+（见 [openOpfsWithRetry](/api/rx-adapter-sqlite-core/functions/openOpfsWithRetry.md)）。每次重试都新建 VFS 与连接，失败那次的句柄先交出去；配置类错误在打开之前就抛出，不重试。

@@ -4,11 +4,11 @@
 function nextLabelColor(usedColors): string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/palette.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/palette.ts#L25)
+Defined in: [rx-plugin-board/src/palette.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/palette.ts#L25)
 
-Default color for a new label: the first preset color not used by the current board; cycles from the start after all are used.
-Compares in lowercase and does not expand the `#rgb` short format: none of the 8 preset colors has a 3-digit form, so custom short-format colors cannot collide with presets;
-two forms of the same color only count one extra "used" after all presets are used, shifting the cycle start.
+新标签的默认色：第一个未被当前板使用的预设色，全部用过后从头循环。
+按小写比对、不展开 `#rgb` 短格式：8 个预设色都没有 3 位写法，短格式自定义色不会与预设相撞；
+同一颜色的长短两种写法只会在预设全部用完后多算一个「已用」，挪动循环起点。
 
 ## Parameters
 

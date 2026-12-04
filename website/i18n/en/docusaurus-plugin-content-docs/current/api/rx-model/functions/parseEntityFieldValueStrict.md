@@ -16,17 +16,17 @@ function parseEntityFieldValueStrict(
     };
 ```
 
-Defined in: [packages/rx-model/src/entity-value.utils.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-value.utils.ts#L155)
+Defined in: [rx-model/src/entity-value.utils.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L155)
 
-Strictly parses form input; returns a structured reason on failure, and the caller must not overwrite the original input.
+严格解析表单输入；失败时返回结构化原因，调用方不得覆盖原始输入。
 
 ## Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `type`    | `string`                                  |
-| `raw`     | `unknown`                                 |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `type`    | `string`                                             |
+| `raw`     | `unknown`                                            |
+| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) |
 
 ## Returns
 

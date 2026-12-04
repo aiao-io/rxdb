@@ -1,8 +1,8 @@
 # ResolvedOption
 
-Defined in: [preferences/drawer-model.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L14)
+Defined in: [preferences/drawer-model.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L14)
 
-An already-translated option.
+已翻译的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An already-translated option.
 readonly label: string;
 ```
 
-Defined in: [preferences/drawer-model.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L18)
+Defined in: [preferences/drawer-model.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L18)
 
-The display text.
+显示文本。
 
 ---
 
@@ -24,6 +24,6 @@ The display text.
 readonly value: string;
 ```
 
-Defined in: [preferences/drawer-model.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L16)
+Defined in: [preferences/drawer-model.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L16)
 
-The option value.
+选项值。

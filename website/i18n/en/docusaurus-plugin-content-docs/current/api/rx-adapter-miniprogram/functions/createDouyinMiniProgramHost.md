@@ -4,21 +4,21 @@
 function createDouyinMiniProgramHost(tt, options?): MiniProgramHost;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L47)
+Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L47)
 
-Adapts the Douyin global `tt` into a [MiniProgramHost](../interfaces/MiniProgramHost.md).
+把抖音全局 `tt` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。
 
-The chunked storage layout (64 KiB) and the absolute wasm path at the code package root are fixed declarations; for the rationale see the US-211 experiment v9 report;
-the user directory comes from `tt.getEnvInfoSync()` rather than the deprecated `tt.env`; when `tt` fields are missing the corresponding getters return `undefined`,
-letting the runtime precheck list the missing items, and `getEnvInfoSync`'s platform-native exceptions are not swallowed.
+分块存储布局（64 KiB）与代码包根的绝对 wasm 路径固定声明，取值依据见 US-211 实验 v9 报告；
+用户目录走 `tt.getEnvInfoSync()` 而不是已弃用的 `tt.env`；`tt` 字段缺失时对应 getter 返回 `undefined`，
+交给运行时预检列出缺失项，`getEnvInfoSync` 的平台原生异常不吞。
 
 ## Parameters
 
-| Parameter  | Type                                                                            | Description                    |
-| ---------- | ------------------------------------------------------------------------------- | ------------------------------ |
-| `tt`       | [`MiniProgramDouyinApi`](../interfaces/MiniProgramDouyinApi.md)                 | The Douyin global `tt`         |
-| `options?` | [`DouyinMiniProgramHostOptions`](../interfaces/DouyinMiniProgramHostOptions.md) | An optional real global object |
+| Parameter  | Type                                                                                                     | Description        |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------ |
+| `tt`       | [`MiniProgramDouyinApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md)                 | 抖音全局 `tt`      |
+| `options?` | [`DouyinMiniProgramHostOptions`](/api/rx-adapter-miniprogram/interfaces/DouyinMiniProgramHostOptions.md) | 可选的真实全局对象 |
 
 ## Returns
 
-[`MiniProgramHost`](../interfaces/MiniProgramHost.md)
+[`MiniProgramHost`](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)

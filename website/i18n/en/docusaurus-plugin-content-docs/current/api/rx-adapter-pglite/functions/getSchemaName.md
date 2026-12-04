@@ -4,23 +4,24 @@
 function getSchemaName(metadata, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table-name-resolver.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table-name-resolver.ts#L65)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L65)
 
-The schema an entity lives in within a given table set.
+实体在给定表集里所在的 schema。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | Table set       |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | 表集        |
 
 ## Returns
 
 `string`
 
-The unquoted schema name: the namespace for the main table set or when there is no replica, otherwise the shadow schema that keeps the full table set suffix
+未加引号的 schema 名：主表集或没有副本时就是命名空间，否则为保留完整表集后缀的影子 schema
 
 ## Remarks
 
-When the PostgreSQL 63-byte limit is exceeded, only the namespace is truncated and its hash is appended: same-prefix namespaces remain distinguishable, while the full `$<suffix>` is preserved for catalog deletion and system migrations. Truncation follows UTF-8 code points, so Chinese characters are never split into invalid bytes.
+超过 PostgreSQL 的 63 字节限制时，只截短命名空间并附上它的哈希：同前缀的命名空间仍能区分，
+完整的 `$<后缀>` 则保留给目录删除与系统迁移。按 UTF-8 码点截短，中文不会被拆成无效字节。

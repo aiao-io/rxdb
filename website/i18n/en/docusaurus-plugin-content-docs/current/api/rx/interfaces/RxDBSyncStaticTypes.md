@@ -1,8 +1,8 @@
 # RxDBSyncStaticTypes
 
-Defined in: [packages/rx/src/system/types.ts:469](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L469)
+Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L469)
 
-Static types
+静态类型
 
 ## Properties
 
@@ -12,9 +12,9 @@ Static types
 countOptions: CountOptions<typeof RxDBSync, RxDBSyncRuleGroup>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:501](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L501)
+Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L501)
 
-Query options
+查询选项
 
 ---
 
@@ -24,9 +24,9 @@ Query options
 findAllOptions: FindAllOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:493](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L493)
+Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L493)
 
-Query options
+查询选项
 
 ---
 
@@ -36,9 +36,9 @@ Query options
 findByCursorOptions: FindByCursorOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:497](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L497)
+Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L497)
 
-Query options
+查询选项
 
 ---
 
@@ -48,9 +48,9 @@ Query options
 findOneOptions: FindOneOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L489)
+Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L489)
 
-Query options
+查询选项
 
 ---
 
@@ -60,9 +60,9 @@ Query options
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:481](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L481)
+Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L481)
 
-Query options
+查询选项
 
 ---
 
@@ -72,9 +72,9 @@ Query options
 findOptions: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L485)
+Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L485)
 
-Query options
+查询选项
 
 ---
 
@@ -84,9 +84,9 @@ Query options
 getOptions: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:477](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L477)
+Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L477)
 
-Query options
+查询选项
 
 ---
 
@@ -96,6 +96,6 @@ Query options
 idType: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:473](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L473)
+Defined in: [rx/src/system/types.ts:473](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L473)
 
-id type
+id 类型

@@ -4,23 +4,23 @@
 function extractSystemFields(metadata, i18n?): EntityFieldConfig[];
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L204)
+Defined in: [rx-model/src/entity-field.utils.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L204)
 
-Extracts the system field configurations from entity metadata.
+从实体元数据中提取系统字段配置
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | -               |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `i18n?`    | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)       | -           |
 
 ## Returns
 
-[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+[`EntityFieldConfig`](/api/rx-model/interfaces/EntityFieldConfig.md)[]
 
-The list of system field configurations
+系统字段配置列表
 
 ## Remarks
 
-Always includes the read-only id field, and adds timestamp and audit fields for properties that actually exist in the metadata.
+始终包含只读的 id 字段，并按元数据中实际存在的属性补充时间戳与审计字段

@@ -4,13 +4,13 @@
 const QUERY_BUILDER_THEME: InjectionToken<QueryBuilderTheme>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L31)
+Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L31)
 
-QueryBuilder theme injection token
+QueryBuilder 主题注入 Token
 
 ## Example
 
 ```typescript
-// Provide a custom theme in the app root module
+// 在应用根模块提供自定义主题
 providers: [provideQueryBuilderTheme(QUERY_BUILDER_XXX_THEME)];
 ```

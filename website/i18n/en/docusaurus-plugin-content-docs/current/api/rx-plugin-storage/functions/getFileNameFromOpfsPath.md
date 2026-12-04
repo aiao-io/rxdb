@@ -4,9 +4,9 @@
 function getFileNameFromOpfsPath(opfsPath): string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/paths.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/paths.ts#L103)
+Defined in: [rx-plugin-storage/src/paths.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L103)
 
-Returns the last path segment of an OPFS-relative path.
+返回 OPFS 相对路径的最后一个路径段。
 
 ## Parameters
 

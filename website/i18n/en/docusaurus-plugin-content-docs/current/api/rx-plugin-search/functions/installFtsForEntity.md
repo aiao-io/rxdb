@@ -4,26 +4,27 @@
 function installFtsForEntity(plan, executor, migrationStore): Promise<InstallFtsResult>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:248](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L248)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:248](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L248)
 
-Performs FTS5 installation for a single entity; idempotent.
+执行单个 entity 的 FTS5 安装；幂等。
 
-Behavior:
+行为：
 
-- If an install record with the same signature already exists → `already_installed`, no side effects
-- If an install record with a different signature already exists → throws [SearchSchemaMismatchError](../classes/SearchSchemaMismatchError.md)
-- Otherwise executes in the order DDL → triggers → backfill → two migration records
+- 若已存在同签名 install 记录 → `already_installed`，无副作用
+- 若已存在不同签名 install 记录 → 抛 [SearchSchemaMismatchError](/api/rx-plugin-search/classes/SearchSchemaMismatchError.md)
+- 否则按 DDL → triggers → backfill → 两条 migration 记录的顺序执行
 
-Callers are responsible for wrapping the installation of multiple entities in `adapter.transaction(...)`; this function itself does not open a transaction — some adapters/dialects disallow DDL inside transactions.
+调用方负责把多个 entity 的安装包进 `adapter.transaction(...)`，本函数自身
+不开事务——部分适配器/dialect 不允许 DDL 出现在事务中。
 
 ## Parameters
 
-| Parameter        | Type                                                            |
-| ---------------- | --------------------------------------------------------------- |
-| `plan`           | [`FtsInstallPlan`](../interfaces/FtsInstallPlan.md)             |
-| `executor`       | [`RuntimeSqlExecutor`](../interfaces/RuntimeSqlExecutor.md)     |
-| `migrationStore` | [`MigrationRecordStore`](../interfaces/MigrationRecordStore.md) |
+| Parameter        | Type                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `plan`           | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)             |
+| `executor`       | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md)     |
+| `migrationStore` | [`MigrationRecordStore`](/api/rx-plugin-search/interfaces/MigrationRecordStore.md) |
 
 ## Returns
 
-`Promise`&lt;[`InstallFtsResult`](../interfaces/InstallFtsResult.md)&gt;
+`Promise`&lt;[`InstallFtsResult`](/api/rx-plugin-search/interfaces/InstallFtsResult.md)&gt;

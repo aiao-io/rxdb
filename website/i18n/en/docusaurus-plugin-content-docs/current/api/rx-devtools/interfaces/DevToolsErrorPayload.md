@@ -1,8 +1,8 @@
 # DevToolsErrorPayload
 
-Defined in: [v2/errors.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L84)
+Defined in: [v2/errors.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L84)
 
-The outgoing error envelope.
+对外错误 envelope。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The outgoing error envelope.
 readonly code: DevToolsErrorCode;
 ```
 
-Defined in: [v2/errors.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L86)
+Defined in: [v2/errors.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L86)
 
-A code from the exhaustive union.
+穷举联合中的错误码。
 
 ---
 
@@ -24,9 +24,9 @@ A code from the exhaustive union.
 readonly message?: string;
 ```
 
-Defined in: [v2/errors.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L90)
+Defined in: [v2/errors.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L90)
 
-An optional redacted description; must pass [isRedactedErrorMessage](../functions/isRedactedErrorMessage.md).
+可选的脱敏说明；必须通过 [isRedactedErrorMessage](/api/rx-devtools/functions/isRedactedErrorMessage.md)。
 
 ---
 
@@ -36,6 +36,6 @@ An optional redacted description; must pass [isRedactedErrorMessage](../function
 readonly retryable: boolean;
 ```
 
-Defined in: [v2/errors.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L88)
+Defined in: [v2/errors.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L88)
 
-Whether the panel may retry as-is.
+panel 是否可以原样重试。

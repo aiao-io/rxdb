@@ -1,8 +1,8 @@
 # CellChangeEvent
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L23)
+Defined in: [rx-model/src/entity-table/interfaces.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L23)
 
-Cell change event
+单元格变更事件
 
 ## Properties
 
@@ -12,9 +12,9 @@ Cell change event
 col: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L25)
+Defined in: [rx-model/src/entity-table/interfaces.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L25)
 
-Column index of the change
+变更所在列索引
 
 ---
 
@@ -24,9 +24,9 @@ Column index of the change
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L29)
+Defined in: [rx-model/src/entity-table/interfaces.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L29)
 
-Field name of the change
+变更的字段名
 
 ---
 
@@ -36,9 +36,9 @@ Field name of the change
 record: EntityTableRecord;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L33)
+Defined in: [rx-model/src/entity-table/interfaces.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L33)
 
-Row record of the change
+变更所在行记录
 
 ---
 
@@ -48,9 +48,9 @@ Row record of the change
 row: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L27)
+Defined in: [rx-model/src/entity-table/interfaces.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L27)
 
-Row index of the change
+变更所在行索引
 
 ---
 
@@ -60,6 +60,6 @@ Row index of the change
 value: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L31)
+Defined in: [rx-model/src/entity-table/interfaces.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L31)
 
-Value after the change
+变更后的值

@@ -4,23 +4,23 @@
 function createListTable(container, records, columns, isDarkMode, options?, i18n?): ListTableAll;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:36
+Defined in: [rx-model/dist/entity-table/vtable/table-factory.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-factory.d.ts#L36)
 
-Creates a VTable ListTable instance
+创建 VTable ListTable 实例
 
 ## Parameters
 
-| Parameter    | Type                                                        | Description                                             |
-| ------------ | ----------------------------------------------------------- | ------------------------------------------------------- |
-| `container`  | `HTMLElement`                                               | The mount container element                             |
-| `records`    | [`EntityTableRecord`](../interfaces/EntityTableRecord.md)[] | Table row data                                          |
-| `columns`    | `ColumnsDefine` \| `undefined`                              | Column definitions                                      |
-| `isDarkMode` | `boolean`                                                   | Whether the dark theme is used                          |
-| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;              | Extra options (optional), overriding the default config |
-| `i18n?`      | [`ModelI18n`](../interfaces/ModelI18n.md)                   | -                                                       |
+| Parameter    | Type                                                                       | Description                    |
+| ------------ | -------------------------------------------------------------------------- | ------------------------------ |
+| `container`  | `HTMLElement`                                                              | 挂载容器元素                   |
+| `records`    | [`EntityTableRecord`](/api/rx-model-vue/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
+| `columns`    | `ColumnsDefine` \| `undefined`                                             | 列定义                         |
+| `isDarkMode` | `boolean`                                                                  | 是否暗色主题                   |
+| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                             | 额外选项（可选），覆盖默认配置 |
+| `i18n?`      | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)                   | -                              |
 
 ## Returns
 
 `ListTableAll`
 
-The ListTable instance with base editors registered; the hidden input that receives keyboard focus has an accessible name added
+已注册基础编辑器的 ListTable 实例；接键盘焦点的隐藏输入框已补上可读名

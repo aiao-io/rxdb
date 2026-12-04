@@ -4,20 +4,21 @@
 function useWorktrees(): WorktreesResource;
 ```
 
-Defined in: [use-worktrees.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L93)
+Defined in: [use-worktrees.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L93)
 
-Reads and writes the checkouts of the current database (read-only checkouts and writable checkouts); call it in the injection context.
+读写当前数据库的检出位（只读检出位与可写检出位）；在注入上下文里调用。
 
 ## Returns
 
-[`WorktreesResource`](../interfaces/WorktreesResource.md)
+[`WorktreesResource`](/api/rx-plugin-working-tree-angular/interfaces/WorktreesResource.md)
 
-See [WorktreesResource](../interfaces/WorktreesResource.md)
+见 [WorktreesResource](/api/rx-plugin-working-tree-angular/interfaces/WorktreesResource.md)
 
 ## Throws
 
-Throws when no database can be obtained in the injection context, the database does not have the working-tree plugin installed, or the mount stream does not hand over the current table set at subscription time.
+注入上下文里取不到数据库、库没装工作树插件、或挂载流没在订阅当下交出当前那一套时抛错
 
 ## Remarks
 
-The creation entry point itself issues no IO: all ten cells start as `idle`, and the database is only read when a method is called; `mounted` reads an in-memory stream and unsubscribes when the injector is destroyed.
+创建入口本身一次 IO 都不发：十格初值全是 `idle`，只有调了方法才读库；`mounted` 读的是内存里的流，
+注入器销毁时退订。

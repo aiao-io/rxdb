@@ -4,10 +4,11 @@
 const RX_SYSTEM_SCHEMA_WATERMARK: '__rxdb_system_schema__:9';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L97)
+Defined in: [rx/src/system/migration.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L97)
 
-Full name of the watermark row for the current system table structure; written by the adapter's `migrateSystemSchema()` when backfilling.
+当前系统表结构水位行的完整名字，适配器 `migrateSystemSchema()` 补记时写入这一条
 
 ## Remarks
 
-Assembled by template from the prefix and [RX\_SYSTEM\_SCHEMA\_VERSION](RX_SYSTEM_SCHEMA_VERSION.md), so bumping the version number carries it along automatically — which is also why "a constant stuck at an old value fails to compile nowhere"; see the notes on [RX\_SYSTEM\_SCHEMA\_VERSION](RX_SYSTEM_SCHEMA_VERSION.md).
+由前缀与 [RX\_SYSTEM\_SCHEMA\_VERSION](/api/rx/variables/RX_SYSTEM_SCHEMA_VERSION.md) 模板拼接而成，因此 bump 版本号会自动带着它走——
+这也是「常量停在旧值不会让任何一处编译失败」的来源，见 [RX\_SYSTEM\_SCHEMA\_VERSION](/api/rx/variables/RX_SYSTEM_SCHEMA_VERSION.md) 的说明。

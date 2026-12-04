@@ -4,19 +4,19 @@
 function get_table_name_by_metadata(metadata, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table-name-resolver.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L76)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L76)
 
-Physical table name of an entity within a given table set.
+实体在给定表集里的物理表名。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | Table set       |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | 表集        |
 
 ## Returns
 
 `string`
 
-Unquoted physical table name
+未加引号的物理表名

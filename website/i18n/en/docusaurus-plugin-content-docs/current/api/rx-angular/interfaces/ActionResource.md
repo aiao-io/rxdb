@@ -4,16 +4,16 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rxdb-angular/src/use-action.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L16)
+Defined in: [rx-angular/src/use-action.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-action.ts#L16)
 
-Return value of [useAction](../functions/useAction.md).
+[useAction](/api/rx-angular/functions/useAction.md) 的返回值。
 
 ## Type Parameters
 
-| Type Parameter                                | Description                                            |
-| --------------------------------------------- | ------------------------------------------------------ |
-| <a id="type-parameter-options"></a> `Options` | Input type of `execute`; `void` when there is no input |
-| <a id="type-parameter-rt"></a> `RT`           | Return type of the async function                      |
+| Type Parameter                                | Description                             |
+| --------------------------------------------- | --------------------------------------- |
+| <a id="type-parameter-options"></a> `Options` | `execute` 的入参类型；无入参时为 `void` |
+| <a id="type-parameter-rt"></a> `RT`           | 异步函数的返回值类型                    |
 
 ## Properties
 
@@ -23,9 +23,9 @@ Return value of [useAction](../functions/useAction.md).
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rxdb-angular/src/use-action.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L20)
+Defined in: [rx-angular/src/use-action.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-action.ts#L20)
 
-Triggers one invocation; errors bubble up to the caller as-is.
+触发一次调用；错误原样冒泡给调用方。
 
 #### Parameters
 
@@ -45,6 +45,6 @@ Triggers one invocation; errors bubble up to the caller as-is.
 readonly isPending: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-action.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L18)
+Defined in: [rx-angular/src/use-action.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-action.ts#L18)
 
-Whether there are in-flight calls; for concurrent calls it counts them, and only returns to `false` after the last one settles.
+是否还有在途调用；并发时按**计数**判断，最后一个 settle 后才回到 `false`。

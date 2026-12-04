@@ -1,16 +1,15 @@
 # SearchEncryptedFieldError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L250)
+Defined in: [rx-plugin-search/src/types.ts:250](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L250)
 
-A field declares both `encrypted: true` and `searchable: true`.
+一个字段同时声明 `encrypted: true` 与 `searchable: true`。
 
-FTS5 can only index plaintext; indexing an encrypted column is meaningless.
-This is an unrecoverable configuration error, failing fast at the
-`extractFtsPlanFromMetadata` stage.
+FTS5 只能索引明文，对密文列建立索引毫无意义。这是不可恢复的配置错误，
+在 `extractFtsPlanFromMetadata` 阶段 fail-fast。
 
 ## Extends
 
-- [`SearchError`](SearchError.md)
+- [`SearchError`](/api/rx-plugin-search/classes/SearchError.md)
 
 ## Constructors
 
@@ -20,14 +19,14 @@ This is an unrecoverable configuration error, failing fast at the
 new SearchEncryptedFieldError(table, column): SearchEncryptedFieldError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L251)
+Defined in: [rx-plugin-search/src/types.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L251)
 
 #### Parameters
 
-| Parameter | Type     | Description                  |
-| --------- | -------- | ---------------------------- |
-| `table`   | `string` | The table name               |
-| `column`  | `string` | The field name (column name) |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `table`   | `string` | 表名           |
+| `column`  | `string` | 字段名（列名） |
 
 #### Returns
 
@@ -35,7 +34,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:251](https://github.com/aiao
 
 #### Overrides
 
-[`SearchError`](SearchError.md).[`constructor`](SearchError.md#constructor)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`constructor`](/api/rx-plugin-search/classes/SearchError.md#constructor)
 
 ## Properties
 
@@ -45,11 +44,11 @@ Defined in: [packages/rx-plugin-search/src/types.ts:251](https://github.com/aiao
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`cause`](SearchError.md#cause)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
 ---
 
@@ -59,9 +58,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly column: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:255](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L255)
+Defined in: [rx-plugin-search/src/types.ts:255](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L255)
 
-The field name (column name)
+字段名（列名）
 
 ---
 
@@ -71,11 +70,11 @@ The field name (column name)
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`message`](SearchError.md#message)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
 ---
 
@@ -85,11 +84,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`name`](SearchError.md#name)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
 ---
 
@@ -99,11 +98,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stack`](SearchError.md#stack)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stack`](/api/rx-plugin-search/classes/SearchError.md#stack)
 
 ---
 
@@ -113,9 +112,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly table: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L253)
+Defined in: [rx-plugin-search/src/types.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L253)
 
-The table name
+表名
 
 ---
 
@@ -125,7 +124,7 @@ The table name
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -139,7 +138,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stackTraceLimit`](SearchError.md#stacktracelimit)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stackTraceLimit`](/api/rx-plugin-search/classes/SearchError.md#stacktracelimit)
 
 ## Methods
 
@@ -149,7 +148,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -208,7 +207,7 @@ a();
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`captureStackTrace`](SearchError.md#capturestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchError.md#capturestacktrace)
 
 ---
 
@@ -218,7 +217,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -237,4 +236,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`prepareStackTrace`](SearchError.md#preparestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`prepareStackTrace`](/api/rx-plugin-search/classes/SearchError.md#preparestacktrace)

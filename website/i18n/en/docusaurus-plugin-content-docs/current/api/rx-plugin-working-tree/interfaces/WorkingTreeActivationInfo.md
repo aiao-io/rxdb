@@ -1,14 +1,15 @@
 # WorkingTreeActivationInfo
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L46)
 
-The read-only view of the activation state singleton row.
+激活态单行的只读视图。
 
 ## Remarks
 
-Deliberately does not reuse the entity class: entity instances carry writable shapes like `save()`, while every change to this row must go through CAS (US-308), and no path should ever "read it, change it, save it back".
+刻意不复用实体类：实体实例带着 `save()` 之类的可写形态，而这一行的每一次改动
+都必须走 CAS（US-308），没有任何一条路径应该「读出来改一下再存回去」。
 
-Just these two fields. **Must not** add `activeBranchId` — see this file's `@fileoverview` for the reason.
+字段就这两个。**不得**增加 `activeBranchId`——理由见本文件 `@fileoverview`。
 
 ## Properties
 
@@ -18,9 +19,9 @@ Just these two fields. **Must not** add `activeBranchId` — see this file's `@f
 readonly activationRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L48)
+Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L48)
 
-The activation state revision; +1 after a successful switch-branch CAS (the increment belongs to US-308)
+激活态 revision；switch branch CAS 成功后 +1（递增归 US-308）
 
 ---
 
@@ -30,6 +31,6 @@ The activation state revision; +1 after a successful switch-branch CAS (the incr
 readonly branchGenerationSeq: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L50)
+Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L50)
 
-The branch generation monotonic source; +1 and consumed on create branch, so the first issued generation is 1
+分支代际单调源；create branch 时 +1 并取用，因此首个签发的代际是 1

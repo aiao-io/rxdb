@@ -4,6 +4,6 @@
 const TIMEZONE_PATTERN: RegExp;
 ```
 
-Defined in: [preferences/schema/values.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/values.ts#L68)
+Defined in: [preferences/schema/values.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/values.ts#L68)
 
-Loose match for IANA timezone names (may be empty).
+IANA 时区名（可为空）的宽松匹配。

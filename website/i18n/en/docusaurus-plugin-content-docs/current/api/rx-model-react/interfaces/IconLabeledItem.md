@@ -1,12 +1,12 @@
 # ~~Interface: IconLabeledItem~~
 
-Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:7
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L7)
 
-List item with an icon
+带图标的列表条目
 
 ## Deprecated
 
-Use `EnumItem` instead; `EnumEditor` natively supports the icon and color fields.
+请改用 `EnumItem`，`EnumEditor` 已原生支持 icon 和 color 字段。
 
 ## Properties
 
@@ -16,9 +16,9 @@ Use `EnumItem` instead; `EnumEditor` natively supports the icon and color fields
 color?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L15)
 
-Icon stroke color (optional, used together with icon)
+图标描边颜色（可选，配合 icon 使用）
 
 ---
 
@@ -28,9 +28,9 @@ Icon stroke color (optional, used together with icon)
 icon?: IconData;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:13
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L13)
 
-Lucide icon data (optional, used together with color)
+Lucide 图标数据（可选，配合 color 使用）
 
 ---
 
@@ -40,9 +40,9 @@ Lucide icon data (optional, used together with color)
 text: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L9)
 
-Display text
+显示文本
 
 ---
 
@@ -52,6 +52,6 @@ Display text
 value: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:11
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L11)
 
-Stored value
+存储值

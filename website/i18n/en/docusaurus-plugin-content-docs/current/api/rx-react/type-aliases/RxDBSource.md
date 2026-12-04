@@ -8,22 +8,32 @@ sidebar_label: 'RxDBSource⟨T⟩'
 type RxDBSource<T> = T | Promise<T> | (() => T | Promise<T>);
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L28)
+Defined in: [rx-react/src/rx-react.tsx:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L28)
 
-Database forms accepted by `RxDBProvider`: an instance, a Promise, or a factory returning either.
+`RxDBProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。
 
 ## Type Parameters
 
-| Type Parameter                                                                 | Default type                       | Description   |
-| ------------------------------------------------------------------------------ | ---------------------------------- | ------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](../../rx/classes/RxDB.md) | [`RxDB`](../../rx/classes/RxDB.md) | Database type |
+| Type Parameter                                                                | Default type                      | Description |
+| ----------------------------------------------------------------------------- | --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) | [`RxDB`](/api/rx/classes/RxDB.md) | 数据库类型  |
 
 ## Remarks
 
-The providers of the three framework packages (Angular / React / Vue) accept the **same** union type, with the same name — this is one of the landing points of the cross-framework symmetry rule: the same explanation of "how to hand the library to the framework" holds verbatim on all three sides, so users don't need to relearn it when switching frameworks.
+三个框架包（Angular / React / Vue）的 provider 收的是**同一个**联合类型，
+名字也相同 —— 这是三框架对称铁律的落点之一：同一段「怎么把库交给框架」的说明
+在三端逐字成立，用户换框架时不需要重学。
 
-Promises are allowed for scenarios like "candidates loaded via dynamic `import()`" (US-207 E11): the desktop branch must not be pulled into the web bundle by a static import, and `await import()` can only yield a Promise.
+允许 Promise 是为了「候选走动态 `import()`」这类场景（US-207 E11）：
+桌面分支不应被静态 import 打进 web bundle，而 `await import()` 只能给出 Promise。
 
-**A non-instance source must be a stable reference** (a module-level constant or the result of `useMemo`). Writing an inline arrow `db={() => setup()}` gives every render a new identity, so every render rebuilds the database — that is the inherent semantics of React dependency arrays, not something this package can cover for you.
+**非实例的 source 必须是稳定引用**（模块级常量或 `useMemo` 的结果）。写成内联箭头
+`db={() => setup()}` 会让每次渲染都拿到新身份，于是每次渲染都重建一次数据库 ——
+这是 React 依赖数组的固有语义，不是本包能替你兜住的。
 
-**For a Provider that may be hidden by `<Activity>`, pass a factory or a ready instance — not a Promise.** Hiding, like unmounting, runs effect cleanup, and the two cannot be told apart during cleanup, so the Provider can only follow the ownership rule and destroy the database it holds (`destroy()` is terminal). On re-show, the factory is called again and builds a new database; a `Promise` cannot be re-evaluated and would only resolve to that already-destroyed instance again — the Provider will not hand it out, and instead makes `useRxDB()` throw a clear error (`useRxDBOptional()` is `undefined`). A factory must create a new database on every call; handing back an instance the Provider has already destroyed is treated as an error too. To share the same database, pass the instance directly.
+**会被 `<Activity>` 隐藏的 Provider 请传工厂或已就绪实例，不要传 Promise。** 隐藏与卸载
+一样会执行 effect 清理，清理时两者无从区分，Provider 只能照所有权规则销毁自己持有的库
+（`destroy()` 是终态）。重显时工厂会被重新调用、建出一个新库；Promise 不能重新求值，只会
+再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useRxDB()` 抛出明确的错误
+（`useRxDBOptional()` 为 `undefined`）。工厂每次调用都必须新建数据库，交回一个已被
+Provider 销毁过的实例同样按错误处理；要共享同一个库，直接传实例。

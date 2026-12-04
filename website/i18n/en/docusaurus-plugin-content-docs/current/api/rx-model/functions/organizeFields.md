@@ -4,28 +4,28 @@
 function organizeFields(fields): FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L446)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L446)
 
-Groups and orders fields
+对字段进行分组和排序
 
 ## Parameters
 
-| Parameter | Type                                                | Description         |
-| --------- | --------------------------------------------------- | ------------------- |
-| `fields`  | [`FieldMetadata`](../interfaces/FieldMetadata.md)[] | Field metadata list |
+| Parameter | Type                                                           | Description    |
+| --------- | -------------------------------------------------------------- | -------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
 
 ## Returns
 
-[`FieldMetadata`](../interfaces/FieldMetadata.md)[]
+[`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[]
 
-The ordered field list
+排序后的字段列表
 
 ## Remarks
 
-Ordering rules:
+排序规则：
 
-1. Sort by nesting depth (the number of '.' in the field name)
-2. Within the same level, sort by field name in alphabetical order
+1. 按层级深度排序（字段名中 '.' 的数量）
+2. 同一层级按字段名字母顺序排序
 
 ## Example
 
@@ -38,7 +38,7 @@ const fields = [
 ];
 
 const sorted = organizeFields(fields);
-// returns: [
+// 返回: [
 //   { name: 'id', ... },
 //   { name: 'name', ... },
 //   { name: 'orders.id', ... },

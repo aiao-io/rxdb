@@ -1,8 +1,8 @@
 # SyncState
 
-Defined in: [packages/rx/src/sync-state.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L79)
+Defined in: [rx/src/sync-state.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L79)
 
-Sync state snapshot.
+同步状态快照
 
 ## Properties
 
@@ -12,9 +12,9 @@ Sync state snapshot.
 lastConflict: SyncConflict | null;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L89)
+Defined in: [rx/src/sync-state.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L95)
 
-The last conflict decision; it is not cleared by later successes — it is a historical fact.
+上一次冲突判定；不会被后续成功清空，它是历史事实
 
 ---
 
@@ -24,9 +24,9 @@ The last conflict decision; it is not cleared by later successes — it is a his
 lastError: Error | null;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L87)
+Defined in: [rx/src/sync-state.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L93)
 
-The last push failure; cleared after one successful round.
+上一次回推失败；成功一轮后清空
 
 ---
 
@@ -36,15 +36,14 @@ The last push failure; cleared after one successful round.
 lastRejections: readonly SyncRejection[];
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L97)
+Defined in: [rx/src/sync-state.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L103)
 
-The rejection list produced by the most recent round of pushes that had rejections.
+最近一轮有被拒的推送产生的被拒列表
 
 #### Remarks
 
-Like [SyncState.lastConflict](#lastconflict), it is not cleared by later successes; when the next round has
-rejections it is replaced as a whole, not merged. For the complete list across restarts, look at rows in
-`RxDBChange` whose `rejectedAt` is not empty.
+与 [SyncState.lastConflict](#lastconflict) 同理不会被后续成功清空；下一轮有被拒时整体替换，不合并。
+跨重启的完整列表查 `RxDBChange` 中 `rejectedAt` 不为空的行。
 
 ---
 
@@ -54,9 +53,9 @@ rejections it is replaced as a whole, not merged. For the complete list across r
 online: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L81)
+Defined in: [rx/src/sync-state.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L81)
 
-Whether the remote is currently reachable.
+远端当前是否可达
 
 ---
 
@@ -66,9 +65,14 @@ Whether the remote is currently reachable.
 pendingCount: number;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L83)
+Defined in: [rx/src/sync-state.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L89)
 
-The number of changes across both push paths that have still not been pushed to the remote.
+两条推送路径合计仍未推到远端的记录数
+
+#### Remarks
+
+changelog 推送按事务计：同一事务的变更算一条（一次 `saveMany()` 是 1），不在事务里的变更各算一条；
+QueryCache 出站队列逐行重放，一行一条。
 
 ---
 
@@ -78,6 +82,6 @@ The number of changes across both push paths that have still not been pushed to 
 syncing: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L85)
+Defined in: [rx/src/sync-state.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L91)
 
-Whether a push round is in progress.
+是否有一轮回推正在进行

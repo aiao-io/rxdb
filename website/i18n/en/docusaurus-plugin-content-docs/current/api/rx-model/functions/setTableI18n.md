@@ -4,16 +4,16 @@
 function setTableI18n(table, runtime): void;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L34)
+Defined in: [rx-model/src/i18n.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L34)
 
-Binds the component runtime to the table instance; editors read it via the table they belong to.
+将组件运行时绑定到表格实例，编辑器按所属表格读取。
 
 ## Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `table`   | `object`                                  |
-| `runtime` | [`ModelI18n`](../interfaces/ModelI18n.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `table`   | `object`                                             |
+| `runtime` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) |
 
 ## Returns
 

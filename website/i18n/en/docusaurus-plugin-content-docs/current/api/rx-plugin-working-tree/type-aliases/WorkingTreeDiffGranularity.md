@@ -4,6 +4,6 @@
 type WorkingTreeDiffGranularity = 'entity' | 'transaction';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L34)
 
-The unfolding granularity: one row per unit, or grouped by transaction.
+摊开的粒度：一条单元一行，或按事务收成组。

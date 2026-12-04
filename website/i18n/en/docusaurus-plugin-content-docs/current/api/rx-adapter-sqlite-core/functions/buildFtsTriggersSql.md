@@ -4,28 +4,31 @@
 function buildFtsTriggersSql(table, fields, options?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L69)
+Defined in: [rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L69)
 
-Generates the FTS5 sync trigger trio (`_ai` / `_ad` / `_au`).
+生成 FTS5 同步 trigger 三件套（`_ai` / `_ad` / `_au`）。
 
-Business-table changes are synced to `_fts_<table>` through `AFTER INSERT/DELETE/UPDATE` triggers. `StringArrayProperty` fields are expanded into a newline-separated string via a `json_each + group_concat(value, char(10))` subquery and **must not** be written directly as `NEW.<field>`; `NULL` / empty array → empty string.
+通过 `AFTER INSERT/DELETE/UPDATE` trigger 把业务表变更同步到 `_fts_<table>`。
+`StringArrayProperty` 字段使用 `json_each + group_concat(value, char(10))` 子查询
+展开为换行分隔字符串，**不可**直接写 `NEW.<field>`；`NULL` / 空数组 → 空串。
 
-The UPDATE trigger carries a `WHEN OLD.<f> IS NOT NEW.<f> OR ...` guard: only changes to searchable fields trigger a sync, avoiding the full-field write amplification caused by updates to non-searchable fields (such as counters).
+UPDATE trigger 带 `WHEN OLD.<f> IS NOT NEW.<f> OR ...` 守卫：仅 searchable 字段变化
+才同步，避免非 searchable 字段（如计数器）更新引发的全字段写放大。
 
 ## Parameters
 
-| Parameter  | Type                                                      | Description                                                                            |
-| ---------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `table`    | `string`                                                  | Business table name                                                                    |
-| `fields`   | readonly [`FtsField`](../interfaces/FtsField.md)[]        | Field set, exactly consistent with [buildCreateFtsTableSql](buildCreateFtsTableSql.md) |
-| `options?` | [`FtsTriggerOptions`](../interfaces/FtsTriggerOptions.md) | Optional write transform; see [FtsTriggerOptions](../interfaces/FtsTriggerOptions.md)  |
+| Parameter  | Type                                                                               | Description                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                                           | 业务表名                                                                                                        |
+| `fields`   | readonly [`FtsField`](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)[]        | 与 [buildCreateFtsTableSql](/api/rx-adapter-sqlite-core/functions/buildCreateFtsTableSql.md) 完全一致的字段集合 |
+| `options?` | [`FtsTriggerOptions`](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md) | 可选的写入变换，见 [FtsTriggerOptions](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md)             |
 
 ## Returns
 
 `string`
 
-The SQL string containing 3 `CREATE TRIGGER IF NOT EXISTS` statements
+包含 3 条 `CREATE TRIGGER IF NOT EXISTS` 的 SQL 串
 
 ## Throws
 
-When `fields` is empty, or `options.valueWrapper` is not a bare SQL identifier
+当 `fields` 为空，或 `options.valueWrapper` 不是裸 SQL 标识符时

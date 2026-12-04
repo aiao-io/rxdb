@@ -4,11 +4,10 @@
 type ColdReplaySnapshot = readonly ColdReplayRow[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L54)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L54)
 
-A group of business data rows
+一组业务数据行
 
 ## Remarks
 
-Array order is **not** part of the contract: each identity appears at most once, and comparison proceeds by
-identity.
+数组顺序**不是**契约的一部分：每个身份至多一行，比对按身份进行。

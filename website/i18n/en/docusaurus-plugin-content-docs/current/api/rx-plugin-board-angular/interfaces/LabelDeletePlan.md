@@ -1,8 +1,8 @@
 # LabelDeletePlan
 
-Defined in: packages/rx-plugin-board/dist/label-service.d.ts:15
+Defined in: [rx-plugin-board/dist/label-service.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/label-service.d.ts#L15)
 
-Label deletion plan (confirmation read outside the transaction).
+标签删除清单（确认在事务外读取）。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Label deletion plan (confirmation read outside the transaction).
 readonly labelId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rx-plugin-board/dist/label-service.d.ts:16
+Defined in: [rx-plugin-board/dist/label-service.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/label-service.d.ts#L16)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rx-plugin-board/dist/label-service.d.ts:16
 readonly labelName: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/label-service.d.ts:17
+Defined in: [rx-plugin-board/dist/label-service.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/label-service.d.ts#L17)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: packages/rx-plugin-board/dist/label-service.d.ts:17
 readonly taskLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: packages/rx-plugin-board/dist/label-service.d.ts:18
+Defined in: [rx-plugin-board/dist/label-service.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/label-service.d.ts#L18)

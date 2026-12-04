@@ -1,8 +1,8 @@
 # MessageEntry
 
-Defined in: [entities.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L50)
+Defined in: [entities.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L50)
 
-Local persistent override row, never cleaned by the remote catalog.
+本地持久覆盖行，永不被远端目录清理。
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new MessageEntry(): MessageEntry;
 id: string;
 ```
 
-Defined in: [entities.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L52)
+Defined in: [entities.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L52)
 
-Deterministic JSON encoding of locale, namespace and key.
+locale、namespace、key 的确定性 JSON 编码。
 
 ---
 
@@ -36,9 +36,9 @@ Deterministic JSON encoding of locale, namespace and key.
 key: string;
 ```
 
-Defined in: [entities.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L58)
+Defined in: [entities.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L58)
 
-Message key.
+文案键。
 
 ---
 
@@ -48,9 +48,9 @@ Message key.
 locale: string;
 ```
 
-Defined in: [entities.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L54)
+Defined in: [entities.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L54)
 
-Canonicalized locale.
+规范化语言。
 
 ---
 
@@ -60,9 +60,9 @@ Canonicalized locale.
 namespace: string;
 ```
 
-Defined in: [entities.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L56)
+Defined in: [entities.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L56)
 
-Namespace.
+命名空间。
 
 ---
 
@@ -72,9 +72,9 @@ Namespace.
 source: MessageSource;
 ```
 
-Defined in: [entities.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L62)
+Defined in: [entities.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L62)
 
-Source marker of the local override.
+本地覆盖的来源标记。
 
 ---
 
@@ -84,9 +84,9 @@ Source marker of the local override.
 updatedAt: Date;
 ```
 
-Defined in: [entities.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L64)
+Defined in: [entities.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L64)
 
-Most recent update time.
+最近更新时间。
 
 ---
 
@@ -96,6 +96,6 @@ Most recent update time.
 value: string;
 ```
 
-Defined in: [entities.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L60)
+Defined in: [entities.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L60)
 
-ICU source message.
+ICU 源文案。

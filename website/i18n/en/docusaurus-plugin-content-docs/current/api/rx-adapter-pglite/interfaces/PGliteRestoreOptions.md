@@ -1,12 +1,12 @@
 # PGliteRestoreOptions
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L65)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L65)
 
-PGlite restore options.
+PGlite 恢复选项。
 
 ## Extends
 
-- [`RxDBRestoreOptions`](../../rx/interfaces/RxDBRestoreOptions.md)
+- [`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md)
 
 ## Properties
 
@@ -16,15 +16,15 @@ PGlite restore options.
 readonly onStage?: (stage) => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L72)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L72)
 
-Stage callback, which is `await`ed.
+阶段回调，会被 `await`。
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `stage`   | [`PGliteRestoreStage`](../type-aliases/PGliteRestoreStage.md) |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `stage`   | [`PGliteRestoreStage`](/api/rx-adapter-pglite/type-aliases/PGliteRestoreStage.md) |
 
 #### Returns
 
@@ -32,7 +32,7 @@ Stage callback, which is `await`ed.
 
 #### Remarks
 
-Used for progress display and crash injection tests; an error thrown by the callback counts as a restore failure and goes through the full failure cleanup.
+用于进度展示与崩溃注入测试；回调抛错等同恢复失败，会走完整的失败清理。
 
 ---
 
@@ -42,10 +42,10 @@ Used for progress display and crash injection tests; an error thrown by the call
 readonly signal?: AbortSignal;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:137
+Defined in: [rx/dist/backup/backup.interface.d.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L137)
 
-Cancels before the successful commit boundary.
+在成功提交边界之前取消。
 
 #### Inherited from
 
-[`RxDBRestoreOptions`](../../rx/interfaces/RxDBRestoreOptions.md).[`signal`](../../rx/interfaces/RxDBRestoreOptions.md#signal)
+[`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md).[`signal`](/api/rx/interfaces/RxDBRestoreOptions.md#signal)

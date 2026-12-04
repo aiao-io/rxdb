@@ -1,10 +1,26 @@
 # EntityCapabilityContext
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L23)
+Defined in: [rx-model/src/entity-capabilities.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L36)
 
-Instance-side context for [deriveEntityCapabilities](../functions/deriveEntityCapabilities.md).
+[deriveEntityCapabilities](/api/rx-model/functions/deriveEntityCapabilities.md) 的实例侧上下文。
 
 ## Properties
+
+### grants? \{#grants\}
+
+```ts
+readonly grants?: RxDBGrantSnapshot;
+```
+
+Defined in: [rx-model/src/entity-capabilities.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L50)
+
+授权快照（`rxdb.grants.snapshot`，US-029）：规则形式的操作按它派生
+
+#### Remarks
+
+没传与快照未取到一样，规则形式一律关闭。界面要随快照变化重算（订阅 `rxdb.grants.snapshot$`）。
+
+---
 
 ### readOnly? \{#readonly\}
 
@@ -12,10 +28,10 @@ Instance-side context for [deriveEntityCapabilities](../functions/deriveEntityCa
 readonly readOnly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L30)
+Defined in: [rx-model/src/entity-capabilities.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L43)
 
-The instance the entity lives in is read-only (`rxdb.readOnly`, e.g. a read-only checkout, US-313): all three capabilities are off.
+实体所在的实例是只读的（`rxdb.readOnly`，如只读检出位，US-313）：三项全关。
 
 #### Remarks
 
-All public write entry points of a read-only instance throw `RxDBReadOnlyError`; beyond write controls, only an error is shown.
+只读实例的公开写入口一律抛 `RxDBReadOnlyError`，出了写控件也只会点出一个错误。

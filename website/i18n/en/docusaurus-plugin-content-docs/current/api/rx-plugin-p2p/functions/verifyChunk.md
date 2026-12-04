@@ -4,16 +4,16 @@
 function verifyChunk(bytes, descriptor): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L116)
+Defined in: [rx-plugin-p2p/src/chunking.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L116)
 
-Verifies the length and hash of a chunk.
+校验一个块的长度与哈希。
 
 ## Parameters
 
-| Parameter    | Type                                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------- |
-| `bytes`      | `Uint8Array`                                                                                    |
-| `descriptor` | `Pick`&lt;[`P2PChunkDescriptor`](../interfaces/P2PChunkDescriptor.md), `"size"` \| `"hash"`&gt; |
+| Parameter    | Type                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `bytes`      | `Uint8Array`                                                                                                    |
+| `descriptor` | `Pick`&lt;[`P2PChunkDescriptor`](/api/rx-plugin-p2p/interfaces/P2PChunkDescriptor.md), `"size"` \| `"hash"`&gt; |
 
 ## Returns
 

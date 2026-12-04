@@ -1,9 +1,9 @@
 # OperatorDefinition
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:7
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L7)
 
-Operator definition
-Contains the operator's metadata and constraints
+操作符定义
+包含操作符的元数据和约束
 
 ## Properties
 
@@ -13,9 +13,9 @@ Contains the operator's metadata and constraints
 applicableTypes: PropertyType[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:30
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L30)
 
-Field types the operator applies to
+适用的字段类型
 
 ---
 
@@ -25,9 +25,9 @@ Field types the operator applies to
 key: OperatorName;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:11
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L11)
 
-Operator key (uses RxDB's OperatorName)
+操作符键值（使用 RxDB 的 OperatorName）
 
 ---
 
@@ -37,9 +37,9 @@ Operator key (uses RxDB's OperatorName)
 label: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:15
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L15)
 
-Display label (supports internationalization)
+显示标签（支持国际化）
 
 ---
 
@@ -49,9 +49,9 @@ Display label (supports internationalization)
 labelKey?: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:17
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L17)
 
-Key in the built-in label catalog; a custom label keeps priority.
+内置标签目录键；自定义 label 保持优先。
 
 ---
 
@@ -61,12 +61,12 @@ Key in the built-in label catalog; a custom label keeps priority.
 valueType: 'none' | 'range' | 'array' | 'subquery' | 'single';
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:26
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L26)
 
-Value type
+值类型
 
-- single: a single value (e.g. "=")
-- array: an array of values (e.g. "in")
-- range: a range value [min, max] (e.g. "between")
-- none: no value needed (e.g. "null")
-- subquery: a subquery condition (e.g. "exists" - an optional nested rule group)
+- single: 单个值 (例如 "=")
+- array: 值数组 (例如 "in")
+- range: 范围值 [min, max] (例如 "between")
+- none: 无需值 (例如 "null")
+- subquery: 子查询条件 (例如 "exists" - 可选的嵌套规则组)

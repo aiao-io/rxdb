@@ -4,26 +4,26 @@
 function buildFieldTree(fields, i18n?): FieldTreeNode[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:62
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L62)
 
-Converts a flat field list into a tree structure.
+将扁平字段列表转换为树结构
 
 ## Parameters
 
-| Parameter | Type                                                | Description                  |
-| --------- | --------------------------------------------------- | ---------------------------- |
-| `fields`  | [`FieldMetadata`](../interfaces/FieldMetadata.md)[] | The flat field metadata list |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md)           | -                            |
+| Parameter | Type                                                                   | Description          |
+| --------- | ---------------------------------------------------------------------- | -------------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)[] | 扁平的字段元数据列表 |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)           | -                    |
 
 ## Returns
 
-[`FieldTreeNode`](../interfaces/FieldTreeNode.md)[]
+[`FieldTreeNode`](/api/rx-model-angular/interfaces/FieldTreeNode.md)[]
 
-The field nodes in tree structure
+树形结构的字段节点
 
 ## Description
 
-Converts a flat path such as `orders.items.productName` into a nested tree structure:
+将 `orders.items.productName` 这样的扁平路径转换为嵌套树结构：
 
 ```
 orders
@@ -35,11 +35,11 @@ orders
 
 ```ts
 const fields = [
-  { name: 'name', displayName: 'Name', type: 'string' },
-  { name: 'orders', displayName: 'Orders', type: 'relation' },
-  `{ name: 'orders.amount', displayName: 'Orders.Amount', type: 'number' }`
+  { name: 'name', displayName: '姓名', type: 'string' },
+  { name: 'orders', displayName: '订单', type: 'relation' },
+  `{ name: 'orders.amount', displayName: '订单.金额', type: 'number' }`
 ];
 const tree = buildFieldTree(fields);
-// tree[0] = `{ label: 'name', displayName: 'Name', ... }`
-// tree[1] = `{ label: 'orders', displayName: 'Orders', children: [...] }`
+// tree[0] = `{ label: 'name', displayName: '姓名', ... }`
+// tree[1] = `{ label: 'orders', displayName: '订单', children: [...] }`
 ```

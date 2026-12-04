@@ -1,8 +1,8 @@
 # DevToolsSnapshotEntry
 
-Defined in: [native/native-snapshot-source.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L31)
+Defined in: [native/native-snapshot-source.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L31)
 
-A raw entry of a snapshot; the `side` is determined by the port reading it, not declared by the entry itself.
+快照的一条原始条目；`side` 由读取它的端口决定，不由条目自己声明。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A raw entry of a snapshot; the `side` is determined by the port reading it, not 
 readonly contentVersion: string | null;
 ```
 
-Defined in: [native/native-snapshot-source.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L39)
+Defined in: [native/native-snapshot-source.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L39)
 
-The content version; `null` when absent.
+内容版本；缺失写 `null`。
 
 ---
 
@@ -24,9 +24,9 @@ The content version; `null` when absent.
 readonly id: string | null;
 ```
 
-Defined in: [native/native-snapshot-source.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L35)
+Defined in: [native/native-snapshot-source.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L35)
 
-The record ID; the second ordering key, `null` when absent.
+记录 ID；排序的第二键，缺失写 `null`。
 
 ---
 
@@ -36,9 +36,9 @@ The record ID; the second ordering key, `null` when absent.
 readonly logicalPath: string;
 ```
 
-Defined in: [native/native-snapshot-source.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L33)
+Defined in: [native/native-snapshot-source.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L33)
 
-The logical path; the first ordering key.
+逻辑路径；排序的第一键。
 
 ---
 
@@ -48,6 +48,6 @@ The logical path; the first ordering key.
 readonly size: number | null;
 ```
 
-Defined in: [native/native-snapshot-source.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L37)
+Defined in: [native/native-snapshot-source.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L37)
 
-The byte count; `null` when absent.
+字节数；缺失写 `null`。

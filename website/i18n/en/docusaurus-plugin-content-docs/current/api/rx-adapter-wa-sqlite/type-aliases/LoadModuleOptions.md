@@ -7,6 +7,6 @@ type LoadModuleOptions = Pick<
 >;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L82)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L82)
 
-Configuration required for loading the wa-sqlite module and initializing the client.
+wa-sqlite 模块加载与客户端初始化所需配置。

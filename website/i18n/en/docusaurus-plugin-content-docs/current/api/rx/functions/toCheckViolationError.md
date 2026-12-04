@@ -4,26 +4,26 @@
 function toCheckViolationError(cause, metadata, row): unknown;
 ```
 
-Defined in: [packages/rx/src/system/check-violation.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/check-violation.ts#L83)
+Defined in: [rx/src/system/check-violation.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/check-violation.ts#L83)
 
-Normalizes a raw CHECK violation error into an [RxDBCheckViolationError](../classes/RxDBCheckViolationError.md).
+把 CHECK 违约的原始错误归一成 [RxDBCheckViolationError](/api/rx/classes/RxDBCheckViolationError.md)。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                                                            |
-| ---------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `cause`    | `unknown`                                             | The raw error thrown by the adapter; returned unchanged when it is not a CHECK violation declared by this entity       |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | The metadata of the entity being written                                                                               |
-| `row`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; | The row the adapter itself sent (values are read by **property name**; columns whose keys are absent are not reported) |
+| Parameter  | Type                                                       | Description                                                    |
+| ---------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| `cause`    | `unknown`                                                  | 适配器抛出的原始错误；不是本实体声明的 CHECK 违约时原样返回    |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 写入实体的元数据                                               |
+| `row`      | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;      | 适配器自己发出的那一行（按**属性名**取值；键不存在的列不上报） |
 
 ## Returns
 
 `unknown`
 
-The normalized error, or the original error
+归一后的错误，或原错误
 
 ## Remarks
 
-Native CHECK messages carry no conflicting values, so the conflicting values can only be taken from the row that was sent — every column referenced by the constraint declaration
-(including `ref` targets) paired with the value in that row. Columns whose keys are **absent** from the row (incremental patches from sync replay)
-are not reported, to avoid misleading `undefined` conflict values.
+原生 CHECK 消息不带冲突值，所以冲突值只能取自已发出的那一行——约束声明引用的
+每个列（含 `ref` 目标）与该行的值。行里**没有**该键的列（同步重放的增量 patch）
+不上报，避免误导性的 `undefined` 冲突值。

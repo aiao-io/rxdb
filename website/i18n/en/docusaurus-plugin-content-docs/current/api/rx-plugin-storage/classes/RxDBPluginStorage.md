@@ -1,30 +1,25 @@
 # RxDBPluginStorage
 
-Defined in: [packages/rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/plugin.ts#L24)
+Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L24)
 
-The plugin lifecycle object that installs [RxdbFileStorage](RxdbFileStorage.md)
-into a single RxDB instance.
+把 [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md) 安装到单个 RxDB 实例的插件生命周期对象。
 
 ## Remarks
 
-Each of the three host mutations takes one scope entry — creating the service,
-mounting `rxdb.storage`, and registering the metadata entity — and they are
-unwound in reverse order on disconnect: detach the entity first, then the
-property, and finally wait for the storage to drain. Before the rework these
-three things were scattered across the constructor, `install()`, and
-`destroy()`, reconciled by the two booleans `#ownsStorage` / `#registeredEntity`;
-now the manifest lives in the scope and the plugin no longer keeps track itself.
+三处宿主改动各占一条作用域条目——建服务、挂 `rxdb.storage`、注册 metadata 实体——
+断开连接时按逆序退回：先摘实体、再摘属性、最后等 storage 排空。改造前这三件事
+分散在构造函数、`install()`、`destroy()` 里，靠 `#ownsStorage` / `#registeredEntity`
+两个布尔量对账；现在清单在作用域里，插件不再自己记。
 
-The service only exists **while connected**: `storage` is `undefined` both
-before install and after teardown.
+服务只在**连接期间**存在：`storage` 在安装前与拆卸后都是 `undefined`。
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -34,16 +29,16 @@ before install and after teardown.
 new RxDBPluginStorage(rxdb, options?): RxDBPluginStorage;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/plugin.ts#L38)
+Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L38)
 
-Creates the storage plugin lifecycle object.
+创建 storage 插件生命周期对象。
 
 #### Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                      |
-| `options?` | [`RxDBStoragePluginOptions`](../interfaces/RxDBStoragePluginOptions.md) |
+| Parameter  | Type                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                           |
+| `options?` | [`RxDBStoragePluginOptions`](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) |
 
 #### Returns
 
@@ -51,7 +46,7 @@ Creates the storage plugin lifecycle object.
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -61,13 +56,13 @@ Creates the storage plugin lifecycle object.
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/plugin.ts#L28)
+Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L28)
 
-Migrated to scope teardown; the host no longer calls `destroy()`.
+已迁移到作用域拆卸，宿主不再调用 `destroy()`。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -77,13 +72,13 @@ Migrated to scope teardown; the host no longer calls `destroy()`.
 readonly name: "storage";
 ```
 
-Defined in: [packages/rx-plugin-storage/src/plugin.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/plugin.ts#L30)
+Defined in: [rx-plugin-storage/src/plugin.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L30)
 
-The unique name of the RxDB plugin.
+RxDB 插件唯一名称。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -93,11 +88,11 @@ The unique name of the RxDB plugin.
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Accessors
 
@@ -109,14 +104,13 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 get storage(): RxdbFileStorage | undefined;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/plugin.ts#L33)
+Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L33)
 
-The file storage service of the current connection epoch; `undefined` before
-install and after teardown.
+当前连接纪元的文件存储服务；安装前与拆卸后为 `undefined`。
 
 ##### Returns
 
-[`RxdbFileStorage`](RxdbFileStorage.md) \| `undefined`
+[`RxdbFileStorage`](/api/rx-plugin-storage/classes/RxdbFileStorage.md) \| `undefined`
 
 ## Methods
 
@@ -126,16 +120,15 @@ install and after teardown.
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/plugin.ts#L44)
+Defined in: [rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L44)
 
-Creates the service, mounts `rxdb.storage`, and registers the metadata entity,
-with each of the three steps registering its own undo entry.
+建服务、挂 `rxdb.storage`、注册 metadata 实体，三步各自登记撤销条目。
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md) |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) |
 
 #### Returns
 
@@ -143,4 +136,4 @@ with each of the three steps registering its own undo entry.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)

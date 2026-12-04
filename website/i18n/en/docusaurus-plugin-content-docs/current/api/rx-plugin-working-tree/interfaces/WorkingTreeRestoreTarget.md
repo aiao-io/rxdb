@@ -1,14 +1,18 @@
 # WorkingTreeRestoreTarget
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L48)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L48)
 
-The restore target: which commit to restore the working tree to, and which of its units.
+恢复目标：要把工作树恢复到哪一个 commit、其中的哪些单元。
 
 ## Remarks
 
-Collected into an object rather than a bare `commitId: string`: `restore()`'s input is bound to grow a second addressing form like "restore to some point in time", and changing `string` into a union then ripples through every call site.
+收成一个对象而不是裸 `commitId: string`：`restore()` 的入参迟早要长出「恢复到某个时间点」
+之类的第二种寻址方式，而那时把 `string` 改成联合会牵动每一个调用点。
 
-`entities` does not conflict with hard ruling 1; the directions are exactly opposite: hard ruling 1 forbids **`commit()` / `discard()`** from picking a subset of uncommitted changes — whatever lies in the working tree is landed whole or discarded whole. What is picked here is **what to write into the working tree**, and once written, they are part of the whole working tree just like hand-made changes, and the next `commit()` still commits in full (final sentence of FR-015).
+`entities` 与硬裁决 1 不冲突，方向恰好相反：硬裁决 1 禁的是 **`commit()` / `discard()`
+挑一部分未提交变更**——工作树里躺着什么，就整棵一起落盘或整棵一起丢。这里挑的是
+**要往工作树里写什么**，写完之后它们和手写变更一样是整棵工作树的一部分，下一次
+`commit()` 照样全量提交（FR-015 末句）。
 
 ## Properties
 
@@ -18,9 +22,9 @@ Collected into an object rather than a bare `commitId: string`: `restore()`'s in
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L50)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L50)
 
-The target commit's id; must be on the current branch HEAD's reachable parent chain (FR-033)
+目标 commit 的 id；必须在当前分支 HEAD 的可达父链上（FR-033）
 
 ---
 
@@ -30,10 +34,11 @@ The target commit's id; must be on the current branch HEAD's reachable parent ch
 readonly entities?: readonly WorkingTreeRestoreEntityRef[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L59)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L59)
 
-Only restore these units named in the target commit; default = all units of the whole commit
+只恢复目标 commit 里点名的这些单元；缺省 = 整个 commit 的全部单元
 
 #### Remarks
 
-Give all three parts rather than only `entityId`: the same id under two namespaces is two rows, and filtering by id alone drags in the row in the other table that happens to share the id.
+三段全给而不是只给 `entityId`：同一个 id 在两个 namespace 下是两行，
+只按 id 过滤会把另一张表里恰好同 id 的那一行也带进来。

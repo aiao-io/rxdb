@@ -4,14 +4,14 @@
 type SqlExecutor = object;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L15)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L15)
 
-A transaction facade that can issue SQL directly.
+能直发 SQL 的事务门面。
 
 ## Remarks
 
-Declares only `execute` rather than taking a whole `SqliteTransactionExecutor`: all the capability needed here is
-"issue one SQL statement on the **current** transaction's connection"; narrowing it to this one method lets tests pass a minimal stand-in.
+只声明 `execute` 而不收整个 `SqliteTransactionExecutor`：这里需要的全部能力就是
+「在**当前**事务连接上发一条 SQL」，收窄到这一个方法让测试可以传最小替身。
 
 ## Methods
 
@@ -21,15 +21,15 @@ Declares only `execute` rather than taking a whole `SqliteTransactionExecutor`: 
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L16)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L16)
 
 #### Parameters
 
-| Parameter   | Type                                                |
-| ----------- | --------------------------------------------------- |
-| `sql`       | `string`                                            |
-| `bindings?` | [`SQLiteCompatibleType`](SQLiteCompatibleType.md)[] |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](../interfaces/SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;

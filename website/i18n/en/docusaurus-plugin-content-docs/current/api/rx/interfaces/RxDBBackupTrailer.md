@@ -1,13 +1,13 @@
 # RxDBBackupTrailer
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L97)
+Defined in: [rx/src/backup/backup.interface.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L97)
 
-The summary in the archive's end marker.
+归档结束标记里的汇总。
 
 ## Extended by
 
-- [`RxDBBackupResult`](RxDBBackupResult.md)
-- [`RxDBRestoreResult`](RxDBRestoreResult.md)
+- [`RxDBBackupResult`](/api/rx/interfaces/RxDBBackupResult.md)
+- [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md)
 
 ## Properties
 
@@ -17,9 +17,9 @@ The summary in the archive's end marker.
 readonly bytes: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L101)
+Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L101)
 
-Total byte count of the file data.
+文件数据总字节数。
 
 ---
 
@@ -29,9 +29,9 @@ Total byte count of the file data.
 readonly entries: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L99)
+Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L99)
 
-Entry count (files + directories).
+条目数（文件 + 目录）。
 
 ---
 
@@ -41,6 +41,6 @@ Entry count (files + directories).
 readonly sha256: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L103)
+Defined in: [rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L103)
 
-The SHA-256 of all archive bytes before the end marker.
+结束标记之前全部归档字节的 SHA-256。

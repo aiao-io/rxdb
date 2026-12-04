@@ -4,14 +4,13 @@
 const WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS: readonly (keyof RawWritePrimitives)[];
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:50
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L50)
 
-The names of the mounted write primitives, in the order of the contract §1 table.
+被挂载的写原语名，按契约 §1 的表格顺序。
 
 ## Remarks
 
-`Object.keys()` drops the keys' literal types; this asserts them back — the keys' exhaustiveness is
-guaranteed by MOUNT\_POINTS\_BY\_PRIMITIVE's `Record` annotation, and this line merely reads it out.
+`Object.keys()` 丢掉键的字面量类型，这里断言回去——键的穷尽性由
+MOUNT\_POINTS\_BY\_PRIMITIVE 的 `Record` 标注保证，本行只是把它读出来。
 
-Installation and uninstallation share this one list: one missing name is one permanent opening, and it now
-shares a source with the registry.
+安装与卸载共用这一份：少一个名字就是一个永久敞口，而它现在与注册表同源。

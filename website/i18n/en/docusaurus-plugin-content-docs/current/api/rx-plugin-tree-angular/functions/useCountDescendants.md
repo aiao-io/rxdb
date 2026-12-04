@@ -4,25 +4,25 @@
 function useCountDescendants<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [use-tree.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree-angular/src/use-tree.ts#L41)
+Defined in: [use-tree.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-tree.ts#L41)
 
-Counts the descendants in the tree structure
+统计树结构中的子孙数量
 
 ## Type Parameters
 
-| Type Parameter                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](../../rx-plugin-tree/type-aliases/TreeEntityType.md) |
+| Type Parameter                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](/api/rx-plugin-tree/type-aliases/TreeEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                        | Description               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `EntityType` | `T`                                                                                                                         | The entity class          |
-| `options`    | `UseOptions`&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countDescendantsOptions"`&gt;&gt; | The tree query parameters |
+| Parameter    | Type                                                                                                                       | Description |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                                                        | 实体类      |
+| `options`    | `UseOptions`&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countDescendantsOptions"`&gt;&gt; | 树查询参数  |
 
 ## Returns
 
 `RxDBResource`&lt;`number`&gt;
 
-Returns a resource signal containing the count
+返回包含数量的资源 signal

@@ -4,23 +4,24 @@
 function createWebStorage(kind, host?): StorageLike;
 ```
 
-Defined in: [storage.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/storage.ts#L56)
+Defined in: [storage.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L56)
 
-Wraps browser storage.
+包装浏览器存储。
 
 ## Parameters
 
-| Parameter | Type                     | Default value | Description                               |
-| --------- | ------------------------ | ------------- | ----------------------------------------- |
-| `kind`    | `"session"` \| `"local"` | `undefined`   | `local` or `session`.                     |
-| `host?`   | `WebStorageHost`         | `globalThis`  | The host object, `globalThis` by default. |
+| Parameter | Type                     | Default value | Description                     |
+| --------- | ------------------------ | ------------- | ------------------------------- |
+| `kind`    | `"session"` \| `"local"` | `undefined`   | `local` 或 `session`。          |
+| `host?`   | `WebStorageHost`         | `globalThis`  | 宿主对象，缺省为 `globalThis`。 |
 
 ## Returns
 
-[`StorageLike`](../interfaces/StorageLike.md)
+[`StorageLike`](/api/rx-admin/interfaces/StorageLike.md)
 
-The storage implementation.
+存储实现。
 
 ## Remarks
 
-When the host lacks the storage (SSR / Node) or accessing it itself throws (SecurityError in private mode), it degrades to an in-memory store; when an error is thrown during reads or writes (quota, permissions), reads return `null` and writes are swallowed.
+宿主没有该存储（SSR / Node）或访问它本身抛错（隐私模式的 SecurityError）时，
+退化为内存存储；读写过程中抛错（配额、权限）时读返回 `null`、写入被吞掉。

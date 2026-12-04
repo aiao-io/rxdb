@@ -1,34 +1,31 @@
-# rxdb-plugin-storage
+# rx-plugin-storage
 
-> Implements: [US-502 Storage plugin](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/plugin/US-502-storage-plugin.md), [US-504 Electron local file storage](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/plugin/US-504-electron-local-file-storage.md)
+> Implements: [US-502 Storage 插件](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/plugin/US-502-storage-plugin.md)、[US-504 Electron 本地文件存储](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/plugin/US-504-electron-local-file-storage.md)
 
-The RxDB file storage plugin: file metadata is written into RxDB, and file
-contents are written into a replaceable filesystem backend.
+RxDB 文件存储插件：文件元数据写入 RxDB，文件内容写入可替换的文件系统后端。
 
-- **Browser** (default) — contents live in the Origin Private File System (OPFS).
-- **Electron desktop** (`@aiao/rx-plugin-storage/desktop`) — contents live in
-  native files under the application data directory, sharing one backup domain
-  with the desktop SQLite database (US-207).
+- **浏览器**（默认）—— 内容落在 Origin Private File System（OPFS）。
+- **Electron 桌面**（`@aiao/rx-plugin-storage/desktop`）—— 内容落在应用数据目录下的原生文件，与桌面 SQLite 库（US-207）同属一个备份域。
 
-## Scope
+## 能力范围
 
-- Upload, overwrite, read, delete, and clear files by directory
-- Create, list, and rename directories
-- Rename files
-- Fetch from a remote URL and cache permanently into OPFS
-- Preview or download files via `Blob` URLs
-- Query and watch file metadata through RxDB
-- Compensating rollback for cross-storage updates to file bodies and metadata
+- 上传、覆盖、读取、删除和按目录清理文件
+- 创建、列出和重命名目录
+- 重命名文件
+- 从远程 URL 拉取并永久缓存到 OPFS
+- 通过 `Blob` URL 预览或下载文件
+- 通过 RxDB 查询、监听文件元数据
+- 对文件体与元数据的跨存储更新执行补偿回滚
 
-The following capabilities are not implemented yet:
+以下能力尚未实现：
 
-- A custom `rxdb-file://` protocol or `file://` URLs
-- stale-while-revalidate, ETag, TTL, or remote version negotiation
-- Thumbnail generation and multi-level loading chains
-- LRU eviction, streaming chunked upload, and resumable uploads
-- Cross-device file body sync
+- 自定义 `rxdb-file://` 协议或 `file://` URL
+- stale-while-revalidate、ETag、TTL 或远程版本协商
+- 缩略图生成和多级加载链路
+- LRU 淘汰、流式分块上传和断点续传
+- 跨设备文件体同步
 
-## Data model
+## 数据模型
 
 ```ts
 interface StorageFileMeta {
@@ -43,19 +40,17 @@ interface StorageFileMeta {
 }
 ```
 
-- `opfsPath` is a path relative to the plugin's `rootDir`.
-- `contentVersion` increments on overwrite writes or remote cache updates.
-- File names and directory names allow only single valid path segments; `/`,
-  `\\`, empty segments, `.`, `..`, and leading/trailing spaces are rejected and
-  are never silently rewritten.
+- `opfsPath` 是相对于插件 `rootDir` 的路径。
+- `contentVersion` 在覆盖写入或远程缓存更新时递增。
+- 文件名和目录名只允许单个合法路径段；`/`、`\\`、空段、`.`、`..` 和首尾空格会被拒绝，不会被静默改写。
 
-## Public API
+## 公开 API
 
 ```ts
 interface RxDBStoragePluginOptions {
   rootDir?: string;
   previewLimitBytes?: number;
-  /** Filesystem backend factory; omitted means OPFS. */
+  /** 文件系统后端工厂；省略即 OPFS。 */
   filesystem?: StorageFilesystemFactory;
 }
 
@@ -103,34 +98,28 @@ class RxdbFileStorage {
 }
 ```
 
-`db.storage` **only exists while connected**: it is `undefined` before install
-and after disconnect. The plugin declares `lifecycle: 'scoped'`; creating the
-service, mounting `db.storage`, and registering the metadata entity each take
-one scope entry, and `disconnectAll()` unwinds them in reverse order — detach
-the entity first, then the property, and finally wait for the storage to drain
-its pending writes. A new `connect()` builds a brand-new service instance;
-object URLs and handles obtained from the old instance are no longer valid.
+`db.storage` **只在连接期间存在**：安装前与断开连接后都是 `undefined`。插件声明 `lifecycle: 'scoped'`，
+建服务、挂 `db.storage`、注册 metadata 实体三步各占一条作用域条目，`disconnectAll()` 时逆序退回——
+先摘实体、再摘属性、最后等 storage 排空写任务。重新 `connect()` 会建一个全新的服务实例，
+旧实例上取得的对象 URL 与句柄不再有效。
 
-Directory semantics of `list()`:
+`list()` 的目录语义：
 
-- `path` omitted — returns all file metadata in the whole database (across directories).
-- `path` given — returns only the **direct** files of that directory; `''` and
-  `'/'` are equivalent and both mean the root directory.
-- `path` given plus `recursive: true` — also returns subdirectories.
+- 省略 `path` — 返回整库全部文件元数据（跨目录）。
+- 指定 `path` — 只返回该目录的**直属**文件；`''` 与 `'/'` 等价，都表示根目录。
+- 指定 `path` + `recursive: true` — 连同子目录一并返回。
 
-`listEntries()` only looks at the direct level, returning both direct files and subdirectories.
+`listEntries()` 只看直属层级，同时返回直属文件和子目录。
 
-The cache key of `fetch()` is the normalized `opfsPath`:
+`fetch()` 的缓存键是规范化后的 `opfsPath`：
 
-- When a cache already exists it is returned directly from the OPFS file, with no network request.
-- Concurrent requests for the same path share one in-flight request.
-- Non-2xx, offline, abort, or a missing MIME type never pollutes the existing cache.
-- When a request fails (including when the response headers have arrived but the
-  local temporary file cannot open a write stream), the unconsumed response body
-  is cancelled first and the original error is rethrown, leaving no background download.
-- This is a permanent cache with no automatic refresh policy.
+- 已有缓存时直接返回 OPFS 文件，不发网络请求。
+- 同一路径并发请求共享一个 in-flight 请求。
+- 非 2xx、离线、Abort 或 MIME 缺失不会污染现有缓存。
+- 请求失败时（含响应头已通过、本地临时文件却打不开写流）会先取消未消费的响应体再抛出原始错误，不留后台下载。
+- 这是永久缓存，不包含自动刷新策略。
 
-## Error types
+## 错误类型
 
 ```ts
 StorageInvalidPathError;
@@ -141,7 +130,7 @@ StorageOfflineError;
 StorageFetchError;
 StorageMimeTypeMissingError;
 
-// Failures originating from the backend (filesystem / host), with stable error codes
+// 后端（文件系统 / 宿主）来源的失败，带稳定错误码
 class StorageBackendError extends Error {
   readonly code: StorageBackendErrorCode;
   readonly detail?: unknown;
@@ -158,15 +147,11 @@ type StorageBackendErrorCode =
   | 'backend_internal_error';
 ```
 
-Callers should handle errors by type and not match on English error messages.
-Failures crossing IPC are discriminated by `code` — structured clone does not
-preserve prototypes, so `instanceof` does not hold on the renderer side; the
-original cause is exposed via `detail`.
+调用方应按错误类型处理，不要匹配英文错误消息。跨 IPC 的失败按 `code` 判别 —— 结构化克隆不保留原型，`instanceof` 在 renderer 侧不成立；原始原因经 `detail` 透出。
 
-When the main operation fails and the compensating rollback also fails, the
-service throws an `AggregateError` whose first error is still the original failure cause.
+当主操作失败且补偿回滚也失败时，服务会抛 `AggregateError`，其中第一个错误仍是原始失败原因。
 
-## Usage
+## 使用方式
 
 ```ts
 import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
@@ -191,7 +176,7 @@ try {
 }
 ```
 
-Remote caching:
+远程缓存：
 
 ```ts
 const blob = await rxdb.storage.fetch('images/avatar.png', {
@@ -200,7 +185,7 @@ const blob = await rxdb.storage.fetch('images/avatar.png', {
 });
 ```
 
-## Desktop backend (Electron)
+## 桌面后端（Electron）
 
 ```ts
 import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
@@ -212,195 +197,146 @@ rxdb.use(rxDBPluginStorage, {
 });
 ```
 
-- File contents live in the application data directory resolved by the main
-  process (`userData/rxdb-files` for the sample app) and **never go through
-  OPFS**; copying that directory takes the files and the database along in full.
-- It reuses the existing US-207 host channel and **adds no preload methods**.
-  Reads and writes are framed in 4 MiB chunks and contents never enter the JS heap whole.
-- Writes are atomic: temporary file → `fsync` → `rename`. Closing the session or
-  destroying the window aborts uncommitted writes and deletes the temporary file.
-- Path locks are arbitrated by the host; serialization across windows does not
-  depend on WebView's Web Locks.
-- Before enabling, `sync.local.adapter` is validated and must be the desktop
-  SQLite adapter; a mismatch throws `StorageBackendError('adapter_mismatch')`
-  with **no fallback and no silent acceptance** — otherwise metadata and files
-  would fall back into two separate backup domains.
+- 文件内容落在主进程解析的应用数据目录下（示例应用为 `userData/rx-files`），**不经过 OPFS**；拷贝该目录即完整带走文件与数据库。
+- 走 US-207 已有的那条 host 通道，**不新增 preload 方法**。读写按 4 MiB 分帧，内容不整块进 JS 堆。
+- 写入是原子的：临时文件 → `fsync` → `rename`。会话关闭或窗口销毁会中止未提交的写入并删掉临时文件。
+- 路径锁由 host 仲裁，跨窗口串行化不依赖 WebView 的 Web Locks。
+- 启用前校验 `sync.local.adapter` 必须是桌面 SQLite 适配器；不匹配即抛 `StorageBackendError('adapter_mismatch')`，**不降级、不静默接受**——否则 metadata 与文件又回到两个备份域。
 
-### The only behavioral divergence from the OPFS backend
+### 与 OPFS 后端的唯一行为分歧
 
-Logical names map to physical file names through a deterministic reversible
-encoding (`%XX` escaping for Windows-invalid characters, trailing spaces and
-dots, and reserved device names). **A single encoded path segment exceeding 255
-UTF-8 bytes throws `StorageBackendError('name_too_long')`**, while the same
-operation would still succeed on the OPFS backend.
+逻辑名到物理文件名走确定性可逆编码（`%XX` 转义 Windows 非法字符、结尾空格与点、保留设备名）。**编码后单个路径分段超过 255 UTF-8 字节即抛 `StorageBackendError('name_too_long')`**，同名操作在 OPFS 后端仍会成功。
 
-Not truncating by hash is intentional: `listEntries()` and directory copies must
-recover logical names from the physical names on disk, and truncation is
-irreversible — once introduced, the original name could never be read back.
-Better to fail on write than to write something that can never be read back.
+不做哈希截断是有意的：`listEntries()` 与目录拷贝要从磁盘上的物理名回推逻辑名，截断不可逆，一旦引入就再也读不回原名。宁可在写入时当场失败，也不要写进去以后读不出来。
 
-## Runtime requirements
+## 运行要求
 
-- `rxdb.config.sync.local.adapter` must exist, and metadata must land in the local adapter.
-- The browser backend requires a runtime supporting `navigator.storage.getDirectory()`;
-  the desktop backend requires the host bridge injected by the preload.
-- When `showSaveFilePicker` is available, `download()` uses the file picker;
-  otherwise it falls back to a temporary `<a download>`.
-- `watch()` observes metadata changes triggered by this plugin and does not
-  watch other code modifying files directly, bypassing the plugin.
-- Disconnecting revokes all object URLs created by this instance (the host calls
-  the service's `destroy()` when releasing the scope).
+- `rxdb.config.sync.local.adapter` 必须存在，元数据必须落到本地适配器。
+- 浏览器后端要求运行环境支持 `navigator.storage.getDirectory()`；桌面后端要求 preload 注入的 host 桥接可用。
+- `showSaveFilePicker` 可用时 `download()` 使用文件选择器；否则回退到临时 `<a download>`。
+- `watch()` 监听本插件触发的元数据变化，不监视其他代码绕过插件直接改动文件的行为。
+- 断开连接会回收本实例创建的全部对象 URL（宿主释放作用域时调用服务的 `destroy()`）。
 
-## Consistency strategy
+## 一致性策略
 
-The filesystem backend and RxDB do not share transactions. The plugin maintains
-user-visible consistency with a compensation log:
+文件系统后端与 RxDB 不共享事务。插件采用补偿日志维持用户可见一致性：
 
-- Write failure: restore the old file, or delete the orphan file created this time.
-- Metadata create/update failure: restore the corresponding file body.
-- File delete failure: rebuild the deleted metadata.
-- File or directory rename failure: restore the metadata, the target file, and
-  the newly created directory, in reverse order.
-- A copy-style directory rename (when the backend does not support native
-  directory moves) that fails midway while deleting the source directory:
-  recursive deletion has no failure atomicity and part of the source directory
-  may already be gone. In that case the source directory is first completed from
-  the full copy in the target, confirming every registered file is back at its
-  original path, and only then is the previous step undone; when completion is
-  impossible, no copy is deleted — target and metadata keep the post-rename
-  state, the overwritten old target stays in a backup directory, and the thrown
-  `AggregateError` message names these paths.
+- 写入失败：恢复旧文件，或删除本次新建的孤儿文件。
+- 元数据创建/更新失败：恢复对应文件体。
+- 删除文件失败：重建已删除的元数据。
+- 文件或目录重命名失败：按逆序恢复元数据、目标文件和本次新建目录。
+- 复制式目录重命名（后端不支持原生目录 move 时）在删除源目录时半途失败：递归删除没有失败原子性，源目录可能已删掉一部分，
+  此时先用目标里的完整副本补齐源目录、确认每个已登记文件回到原路径，再按上一条撤回；补不齐时不删任何副本——
+  目标与元数据保持重命名后的状态，被覆盖的旧目标留在备份目录，抛出的 `AggregateError` 消息点名这些路径。
 
-This is not a cross-process distributed transaction. Concurrent modifications to
-the same path are serialized by path locks: the browser backend uses Web Locks
-(effective across tabs in the same origin), and the desktop backend uses
-host-arbitrated locks (effective across windows). Across **application
-instances** (separate processes, each with its own host) there is still no protection.
+这不是跨进程的分布式事务。同一路径的并发修改由路径锁串行化：浏览器后端用 Web Locks（同 origin 内跨标签页有效），桌面后端用 host 仲裁的锁（跨窗口有效）。跨**应用实例**（各自独立进程、各自的 host）仍无保护。
 
-## Relationship to database backups
+## 与数据库备份的关系
 
-Database backups (the `adapter.backup()` and restore of
-[US-217](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/adapter/US-217-local-database-backup-restore.md))
-**do not include the file bodies stored by this plugin**: the archive holds only
-the database, and the result and manifest `scope` are always
-`{ database: 'included', externalFiles: 'excluded' }`. Restoring an archive
-brings back only file metadata; file bodies must be backed up and restored
-separately — under the OPFS `rootDir` for the browser backend, and under the
-file host root directory (`userData/rxdb-files` for the sample app) for the
-desktop backend. When only the database is restored, the file bodies pointed to
-by the metadata do not exist in the new location.
+数据库备份（[US-217](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/adapter/US-217-local-database-backup-restore.md) 的 `adapter.backup()` 与恢复）**不包含本插件存放的文件体**：归档只装数据库，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。恢复一份归档只带回文件的元数据，文件体须另行备份与恢复——浏览器后端在 OPFS 的 `rootDir` 下，桌面后端在文件宿主根目录（示例应用为 `userData/rx-files`）下。只恢复数据库时，元数据指向的文件体在新位置并不存在。
 
-The desktop backend statement that it "shares one backup domain with the
-desktop SQLite database" means both live in the application data directory and
-can be handled together — not that a database archive carries the files along.
+桌面后端「与桌面 SQLite 库同属一个备份域」说的是两者都落在应用数据目录里、可以一并处理，不是说数据库归档会带上文件。
 
-## Relationship to branches, commits, and restore
+## 与分支、提交和恢复的关系
 
-Files **do not travel with versions**. `StorageFileMeta` declares `log: false`,
-so its writes produce no change log, and therefore:
+文件**不随版本走**。`StorageFileMeta` 声明了 `log: false`，它的写不产生变更日志，于是：
 
-- Switching branches does not touch it; every branch sees the same metadata and the same file contents;
-- Undo / redo does not roll files back;
-- With the working tree plugin installed, file additions, changes, and deletions
-  never enter `status()` / `diff()` / `commit()`, and `restore()` does not bring
-  files back to an older version;
-- Overwrite writes and deletions take effect at once for every branch and every
-  historical commit whose rows reference this file.
+- 切换分支不动它，所有分支看到同一份元数据与同一份文件内容；
+- 撤销 / 重做不回退文件；
+- 装了工作树插件时，文件的增删改不进 `status()` / `diff()` / `commit()`，`restore()` 也不会把文件带回旧版本；
+- 覆盖写与删除对所有分支、所有历史提交里引用这个文件的行同时生效。
 
-Attachments that need to travel back with versions should be used in the
-application layer in an **immutable** way: new content goes to a new path, never
-overwriting or deleting, and business rows store only the path or the file id.
-Rows in historical commits and other branches then still reference the content
-as it was at that time.
+需要随版本回溯的附件，在应用层按**不可变**方式使用：新内容写到新路径，不覆盖、不删除，业务行只存路径或文件 id。
+这样历史提交与其他分支里的行引用的仍是当时的那份内容。
 
-## Development commands
+## 开发命令
 
 ```bash
-pnpm nx run rxdb-plugin-storage:typecheck
-pnpm nx run rxdb-plugin-storage:lint --max-warnings=0
-pnpm nx test rxdb-plugin-storage --run --browser.enabled=false --coverage.enabled=false
-pnpm nx run rxdb-plugin-storage:test-browser --run --coverage.enabled=false
-pnpm nx run rxdb-plugin-storage:build
+pnpm  nx run rx-plugin-storage:typecheck
+pnpm  nx run rx-plugin-storage:lint --max-warnings=0
+pnpm  nx test rx-plugin-storage --run --browser.enabled=false --coverage.enabled=false
+pnpm  nx run rx-plugin-storage:test-browser --run --coverage.enabled=false
+pnpm  nx run rx-plugin-storage:build
 ```
 
 ## Fileoverview
 
-RxDB Storage plugin
-File storage plugin, providing file storage capabilities based on the Origin Private File System (OPFS)
+RxDB Storage 插件
+文件存储插件，基于 Origin Private File System (OPFS) 提供文件存储能力
 
-Main features:
+主要功能：
 
-- File upload and download (upload/download)
-- File preview and object URLs (preview/createObjectUrl)
-- File and directory management (list/createDirectory/rename/delete)
-- File metadata management (the StorageFileMeta entity)
+- 文件上传下载（upload/download）
+- 文件预览和对象 URL（preview/createObjectUrl）
+- 文件和目录管理（list/createDirectory/rename/delete）
+- 文件元数据管理（StorageFileMeta 实体）
 
 ## Classes
 
-| Class                                                                   | Description                                                                                                               |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [ObjectUrlRegistry](classes/ObjectUrlRegistry.md)                       | Uniformly manages object URL creation and revocation.                                                                     |
-| [OpfsStorageFilesystem](classes/OpfsStorageFilesystem.md)               | The default backend that writes file contents into the browser's OPFS.                                                    |
-| [RxdbFileStorage](classes/RxdbFileStorage.md)                           | The file storage service that saves files via [StorageFilesystem](interfaces/StorageFilesystem.md) and metadata via RxDB. |
-| [RxDBPluginStorage](classes/RxDBPluginStorage.md)                       | The plugin lifecycle object that installs [RxdbFileStorage](classes/RxdbFileStorage.md) into a single RxDB instance.      |
-| [StorageBackendError](classes/StorageBackendError.md)                   | Failures on the file backend or desktop host side.                                                                        |
-| [StorageConflictError](classes/StorageConflictError.md)                 | Thrown when a write operation hits an existing target and overwrite was not allowed.                                      |
-| [StorageDestroyedError](classes/StorageDestroyedError.md)               | Thrown when a public API is called after the storage service has entered its destroy flow.                                |
-| [StorageFetchError](classes/StorageFetchError.md)                       | Thrown when a remote request was delivered successfully but returned a non-2xx status.                                    |
-| [StorageFetchUrlConflictError](classes/StorageFetchUrlConflictError.md) | A fetch **pointing to a different URL** is already in progress for the same `opfsPath`.                                   |
-| [StorageFileMeta](classes/StorageFileMeta.md)                           | The persisted metadata entity corresponding to an OPFS file.                                                              |
-| [StorageInvalidPathError](classes/StorageInvalidPathError.md)           | Thrown when the path is not a legal target for this operation.                                                            |
-| [StorageMimeTypeMissingError](classes/StorageMimeTypeMissingError.md)   | Thrown when the HTTP response succeeded but neither `options.mimeType` nor a `Content-Type` response header was provided. |
-| [StorageOfflineError](classes/StorageOfflineError.md)                   | Thrown when a remote resource is unreachable.                                                                             |
-| [StoragePreviewLimitError](classes/StoragePreviewLimitError.md)         | Thrown when a file exceeds the preview byte limit.                                                                        |
-| [StorageUnavailableError](classes/StorageUnavailableError.md)           | Thrown when the current environment or RxDB configuration cannot provide the storage dependencies.                        |
+| Class                                                                                          | Description                                                                                                                     |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [ObjectUrlRegistry](/api/rx-plugin-storage/classes/ObjectUrlRegistry.md)                       | 统一管理对象 URL 的创建与回收。                                                                                                 |
+| [OpfsStorageFilesystem](/api/rx-plugin-storage/classes/OpfsStorageFilesystem.md)               | 把文件内容写进浏览器 OPFS 的默认后端。                                                                                          |
+| [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md)                           | 用 [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md) 保存文件、用 RxDB 保存 metadata 的文件存储服务。 |
+| [RxDBPluginStorage](/api/rx-plugin-storage/classes/RxDBPluginStorage.md)                       | 把 [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md) 安装到单个 RxDB 实例的插件生命周期对象。                |
+| [StorageBackendError](/api/rx-plugin-storage/classes/StorageBackendError.md)                   | 文件后端或桌面 host 侧的失败。                                                                                                  |
+| [StorageConflictError](/api/rx-plugin-storage/classes/StorageConflictError.md)                 | 写操作命中已存在目标且未允许 overwrite 时抛出。                                                                                 |
+| [StorageDestroyedError](/api/rx-plugin-storage/classes/StorageDestroyedError.md)               | 在 storage service 已进入销毁流程后调用公开 API 时抛出。                                                                        |
+| [StorageFetchError](/api/rx-plugin-storage/classes/StorageFetchError.md)                       | 远程请求成功送达但返回非 2xx 时抛出。                                                                                           |
+| [StorageFetchUrlConflictError](/api/rx-plugin-storage/classes/StorageFetchUrlConflictError.md) | 同一 `opfsPath` 上已有一个**指向别的 URL** 的 fetch 正在进行。                                                                  |
+| [StorageFileMeta](/api/rx-plugin-storage/classes/StorageFileMeta.md)                           | OPFS 文件对应的持久化 metadata 实体。                                                                                           |
+| [StorageInvalidPathError](/api/rx-plugin-storage/classes/StorageInvalidPathError.md)           | 路径不是本次操作的合法目标时抛出。                                                                                              |
+| [StorageMimeTypeMissingError](/api/rx-plugin-storage/classes/StorageMimeTypeMissingError.md)   | HTTP 响应成功但既未传 `options.mimeType` 也无 `Content-Type` 响应头时抛出。                                                     |
+| [StorageOfflineError](/api/rx-plugin-storage/classes/StorageOfflineError.md)                   | 远程资源不可达时抛出。                                                                                                          |
+| [StoragePreviewLimitError](/api/rx-plugin-storage/classes/StoragePreviewLimitError.md)         | 文件超过预览字节上限时抛出。                                                                                                    |
+| [StorageUnavailableError](/api/rx-plugin-storage/classes/StorageUnavailableError.md)           | 当前环境或 RxDB 配置无法提供 storage 依赖时抛出。                                                                               |
 
 ## Interfaces
 
-| Interface                                                          | Description                                                                                              |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| [CreateDirectoryOptions](interfaces/CreateDirectoryOptions.md)     | Directory creation options.                                                                              |
-| [DownloadOptions](interfaces/DownloadOptions.md)                   | File download options.                                                                                   |
-| [FetchRemoteOptions](interfaces/FetchRemoteOptions.md)             | Remote fetch options.                                                                                    |
-| [ListOptions](interfaces/ListOptions.md)                           | Metadata list query options.                                                                             |
-| [RenameOptions](interfaces/RenameOptions.md)                       | File or directory rename options.                                                                        |
-| [RxDBStoragePluginOptions](interfaces/RxDBStoragePluginOptions.md) | Storage plugin installation options.                                                                     |
-| [StorageDirectoryEntry](interfaces/StorageDirectoryEntry.md)       | The subdirectory entry returned when browsing a directory.                                               |
-| [StorageFileEntry](interfaces/StorageFileEntry.md)                 | The file entry returned when browsing a directory.                                                       |
-| [StorageFilesystem](interfaces/StorageFilesystem.md)               | The minimal set of filesystem capabilities the storage plugin depends on.                                |
-| [StorageFilesystemContext](interfaces/StorageFilesystemContext.md) | Host information visible when creating a backend instance.                                               |
-| [StorageFilesystemEntry](interfaces/StorageFilesystemEntry.md)     | A directory entry: exposes only the name and type the service layer needs, leaking no underlying handle. |
-| [StorageFileWriter](interfaces/StorageFileWriter.md)               | The write handle for a single file.                                                                      |
-| [StoragePreviewResult](interfaces/StoragePreviewResult.md)         | A file preview result that can be explicitly disposed.                                                   |
-| [UploadOptions](interfaces/UploadOptions.md)                       | File upload options.                                                                                     |
+| Interface                                                                                 | Description                                                |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [CreateDirectoryOptions](/api/rx-plugin-storage/interfaces/CreateDirectoryOptions.md)     | 目录创建选项。                                             |
+| [DownloadOptions](/api/rx-plugin-storage/interfaces/DownloadOptions.md)                   | 文件下载选项。                                             |
+| [FetchRemoteOptions](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md)             | 远程拉取选项。                                             |
+| [ListOptions](/api/rx-plugin-storage/interfaces/ListOptions.md)                           | metadata 列表查询选项。                                    |
+| [RenameOptions](/api/rx-plugin-storage/interfaces/RenameOptions.md)                       | 文件或目录重命名选项。                                     |
+| [RxDBStoragePluginOptions](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) | Storage 插件安装选项。                                     |
+| [StorageDirectoryEntry](/api/rx-plugin-storage/interfaces/StorageDirectoryEntry.md)       | 浏览目录时返回的子目录条目。                               |
+| [StorageFileEntry](/api/rx-plugin-storage/interfaces/StorageFileEntry.md)                 | 浏览目录时返回的文件条目。                                 |
+| [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md)               | 存储插件依赖的最小文件系统能力集合。                       |
+| [StorageFilesystemContext](/api/rx-plugin-storage/interfaces/StorageFilesystemContext.md) | 创建后端实例时可见的宿主信息。                             |
+| [StorageFilesystemEntry](/api/rx-plugin-storage/interfaces/StorageFilesystemEntry.md)     | 目录条目：只暴露服务层用得到的名称与类型，不泄漏底层句柄。 |
+| [StorageFileWriter](/api/rx-plugin-storage/interfaces/StorageFileWriter.md)               | 单个文件的写入句柄。                                       |
+| [StoragePreviewResult](/api/rx-plugin-storage/interfaces/StoragePreviewResult.md)         | 可显式释放的文件预览结果。                                 |
+| [UploadOptions](/api/rx-plugin-storage/interfaces/UploadOptions.md)                       | 文件上传选项。                                             |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                                                      |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [StorageBackendErrorCode](type-aliases/StorageBackendErrorCode.md)   | The stable discriminator code for backend (including desktop host) failures.                                     |
-| [StorageBrowserEntry](type-aliases/StorageBrowserEntry.md)           | The directory or file entries returned by [RxdbFileStorage.listEntries](classes/RxdbFileStorage.md#listentries). |
-| [StorageFilesystemFactory](type-aliases/StorageFilesystemFactory.md) | The factory that creates a backend instance for a storage root directory.                                        |
+| Type Alias                                                                                  | Description                                                                                                         |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [StorageBackendErrorCode](/api/rx-plugin-storage/type-aliases/StorageBackendErrorCode.md)   | 后端（含桌面 host）失败的稳定判别码。                                                                               |
+| [StorageBrowserEntry](/api/rx-plugin-storage/type-aliases/StorageBrowserEntry.md)           | [RxdbFileStorage.listEntries](/api/rx-plugin-storage/classes/RxdbFileStorage.md#listentries) 返回的目录或文件条目。 |
+| [StorageFilesystemFactory](/api/rx-plugin-storage/type-aliases/StorageFilesystemFactory.md) | 按存储根目录创建后端实例的工厂。                                                                                    |
 
 ## Variables
 
-| Variable                                                                | Description                                                                                                                          |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [createOpfsStorageFilesystem](variables/createOpfsStorageFilesystem.md) | Creates the OPFS backend; this is the storage plugin's default [StorageFilesystemFactory](type-aliases/StorageFilesystemFactory.md). |
-| [rxDBPluginStorage](variables/rxDBPluginStorage.md)                     | The RxDB Storage plugin factory.                                                                                                     |
-| [rxdbStorage](variables/rxdbStorage.md)                                 | The compatibility alias of [rxDBPluginStorage](variables/rxDBPluginStorage.md).                                                      |
+| Variable                                                                                       | Description                                                                                                                           |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [createOpfsStorageFilesystem](/api/rx-plugin-storage/variables/createOpfsStorageFilesystem.md) | 创建 OPFS 后端；这是 storage 插件的默认 [StorageFilesystemFactory](/api/rx-plugin-storage/type-aliases/StorageFilesystemFactory.md)。 |
+| [rxDBPluginStorage](/api/rx-plugin-storage/variables/rxDBPluginStorage.md)                     | RxDB Storage 插件工厂。                                                                                                               |
+| [rxdbStorage](/api/rx-plugin-storage/variables/rxdbStorage.md)                                 | [rxDBPluginStorage](/api/rx-plugin-storage/variables/rxDBPluginStorage.md) 的兼容别名。                                               |
 
 ## Functions
 
-| Function                                                                  | Description                                                                            |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [getDirectoryPathFromOpfsPath](functions/getDirectoryPathFromOpfsPath.md) | Returns the storage absolute directory containing an OPFS-relative path.               |
-| [getFileNameFromOpfsPath](functions/getFileNameFromOpfsPath.md)           | Returns the last path segment of an OPFS-relative path.                                |
-| [isOpfsPathInDirectory](functions/isOpfsPathInDirectory.md)               | Checks whether a file belongs directly to a directory.                                 |
-| [isOpfsPathInsideDirectory](functions/isOpfsPathInsideDirectory.md)       | Checks whether a file lies in a directory or any of its subdirectories.                |
-| [isStorageNotFoundError](functions/isStorageNotFoundError.md)             | Checks whether an error means "target not found".                                      |
-| [joinDirectoryAndFileName](functions/joinDirectoryAndFileName.md)         | Joins a storage directory and a file name, returning the OPFS-relative path.           |
-| [joinDirectoryPath](functions/joinDirectoryPath.md)                       | Joins a parent directory and a subdirectory name, returning the storage absolute path. |
-| [normalizeDirectoryPath](functions/normalizeDirectoryPath.md)             | Normalizes a directory path to the form starting with `/` and without a trailing `/`.  |
-| [normalizeRelativeOpfsPath](functions/normalizeRelativeOpfsPath.md)       | Normalizes a storage path to an OPFS-relative path without a leading `/`.              |
-| [toAbsoluteStoragePath](functions/toAbsoluteStoragePath.md)               | Converts an OPFS-relative path into a storage absolute path starting with `/`.         |
+| Function                                                                                         | Description                                            |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| [getDirectoryPathFromOpfsPath](/api/rx-plugin-storage/functions/getDirectoryPathFromOpfsPath.md) | 返回 OPFS 相对路径所在的 storage 绝对目录。            |
+| [getFileNameFromOpfsPath](/api/rx-plugin-storage/functions/getFileNameFromOpfsPath.md)           | 返回 OPFS 相对路径的最后一个路径段。                   |
+| [isOpfsPathInDirectory](/api/rx-plugin-storage/functions/isOpfsPathInDirectory.md)               | 判断文件是否直属于指定目录。                           |
+| [isOpfsPathInsideDirectory](/api/rx-plugin-storage/functions/isOpfsPathInsideDirectory.md)       | 判断文件是否位于指定目录或其任意子目录中。             |
+| [isStorageNotFoundError](/api/rx-plugin-storage/functions/isStorageNotFoundError.md)             | 判断错误是否表示「目标不存在」。                       |
+| [joinDirectoryAndFileName](/api/rx-plugin-storage/functions/joinDirectoryAndFileName.md)         | 连接 storage 目录和文件名，返回 OPFS 相对路径。        |
+| [joinDirectoryPath](/api/rx-plugin-storage/functions/joinDirectoryPath.md)                       | 连接父目录和子目录名，返回 storage 绝对路径。          |
+| [normalizeDirectoryPath](/api/rx-plugin-storage/functions/normalizeDirectoryPath.md)             | 把目录路径规范化为以 `/` 开头且不带结尾 `/` 的形式。   |
+| [normalizeRelativeOpfsPath](/api/rx-plugin-storage/functions/normalizeRelativeOpfsPath.md)       | 把 storage 路径规范化为不带开头 `/` 的 OPFS 相对路径。 |
+| [toAbsoluteStoragePath](/api/rx-plugin-storage/functions/toAbsoluteStoragePath.md)               | 把 OPFS 相对路径转换成以 `/` 开头的 storage 绝对路径。 |

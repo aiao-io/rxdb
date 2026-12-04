@@ -1,12 +1,12 @@
 # ISortableEntity
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L60)
+Defined in: [rx/src/sortable/sortable.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L60)
 
-The shape of a manually sortable entity
+可手动排序实体的形状
 
 ## Remarks
 
-Only a TS convenience type (erased after compilation), not a runtime declaration — at runtime `@Entity({ manualOrder })` is authoritative.
+只是 TS 便利类型（编译后擦除），不是运行期声明——运行期以 `@Entity({ manualOrder })` 为准。
 
 ## Example
 
@@ -25,6 +25,6 @@ class Category extends EntityBase implements ISortableEntity {
 sortOrder: string;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L62)
+Defined in: [rx/src/sortable/sortable.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L62)
 
-The sort key, non-empty
+排序键，非空

@@ -4,29 +4,29 @@
 function diffMetadata(remoteMetadata, localMetadata): DiffResult;
 ```
 
-Defined in: [packages/rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L66)
+Defined in: [rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L66)
 
-Compares remote metadata with local metadata to determine the sync action.
+比较远程元数据与本地元数据，确定同步动作
 
-Both sides' `updatedAt` are **parsed into points in time** before comparison, not compared as strings lexicographically.
-Time complexity: O(n), n = max(remote.length, local.size)
+两侧 `updatedAt` 都**解析成时间点**后比较，不按字符串字典序。
+时间复杂度：O(n)，n = max(remote.length, local.size)
 
 ## Parameters
 
-| Parameter        | Type                                                                      | Description                                                                                |
-| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `remoteMetadata` | [`QueryCacheEntityMetadata`](../interfaces/QueryCacheEntityMetadata.md)[] | Metadata from the remote adapter (id + updatedAt, any time string `Date.parse` recognizes) |
-| `localMetadata`  | `Map`&lt;`string`, `string`&gt;                                           | Map\<id, updatedAt\> from the local adapter                                                |
+| Parameter        | Type                                                                           | Description                                                                 |
+| ---------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `remoteMetadata` | [`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[] | 来自远程 adapter 的元数据（id + updatedAt，任何 `Date.parse` 认得的时间串） |
+| `localMetadata`  | `Map`&lt;`string`, `string`&gt;                                                | 来自本地 adapter 的 Map\<id, updatedAt\>                                    |
 
 ## Returns
 
-[`DiffResult`](../interfaces/DiffResult.md)
+[`DiffResult`](/api/rx/interfaces/DiffResult.md)
 
-The DiffResult containing the classified IDs
+包含分类 ID 的 DiffResult
 
 ## Throws
 
-TypeError when either side's `updatedAt` cannot be parsed into a point in time.
+TypeError 任一侧的 `updatedAt` 无法解析成时间点时抛出。
 
 ## Example
 
@@ -37,4 +37,4 @@ const diff = diffMetadata([{ id: '1', updatedAt: '2024-01-02T00:00:00Z' }], new 
 
 ## Remarks
 
-Previously this compared ISO strings lexicographically; see the failure scenario recorded in [isRemoteNewer](isRemoteNewer.md).
+从前这里按字典序比 ISO 字符串，见 [isRemoteNewer](/api/rx/functions/isRemoteNewer.md) 中记录的失效场景。

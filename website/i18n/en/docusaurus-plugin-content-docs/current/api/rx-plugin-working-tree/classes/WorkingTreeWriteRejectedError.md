@@ -1,21 +1,21 @@
 # WorkingTreeWriteRejectedError
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L164)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L164)
 
-A write rejected by the gate
+一次被门禁拒下的写
 
 ## Remarks
 
-The rejection happens **before the statement executes**, leaving business tables untouched — it is not a rollback
-after the write. The raw channel has no transaction to roll back at all, which is precisely why the raw channel exists.
+拒绝发生在**语句执行前**，业务表零变化——不是写完再回滚。raw 通道上根本没有事务可回滚，
+而那正是 raw 通道存在的原因。
 
-Two discriminators are provided: `name` as a fallback within this process beyond `instanceof`, and `code` for
-cross-realm discrimination. `entrance` lets the caller know which path was blocked — the same code can be thrown
-at all four mount points and on all six adapters; without it, the log only says "someone wrote to a versioned table raw".
+判别位给两个：`name` 供本进程内 `instanceof` 之外的兜底，`code` 供跨 realm 判别。
+`entrance` 让调用方知道是哪条路被拦的——同一个码在四个挂载点与六个适配器上都可能抛出，
+没有它，日志里只剩「有人裸写了版本化表」。
 
 ## Extends
 
-- [`RxDBError`](../../rx/classes/RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -25,18 +25,18 @@ at all four mount points and on all six adapters; without it, the log only says 
 new WorkingTreeWriteRejectedError(rejection): WorkingTreeWriteRejectedError;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L185)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L185)
 
-Constructed from the five rejection points: the gate at each of the four mount points, plus the raw channel's judgment.
+由五个拒绝点构造：四个挂载点各自的门，加上 raw 通道的判定。
 
 #### Parameters
 
-| Parameter               | Type                                                                                                                                                                                                                                                                                                                          | Description                                                                                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rejection`             | \{ `entityName?`: `string`; `entrance`: \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`; `message`: `string`; \} | The rejection scene: the blocked entrance, the resolved entity name (may be unresolvable on the raw channel), and the already-composed message |
-| `rejection.entityName?` | `string`                                                                                                                                                                                                                                                                                                                      | -                                                                                                                                              |
-| `rejection.entrance`    | \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`                                                                  | -                                                                                                                                              |
-| `rejection.message`     | `string`                                                                                                                                                                                                                                                                                                                      | -                                                                                                                                              |
+| Parameter               | Type                                                                                                                                                                                                                                                                                                                          | Description                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `rejection`             | \{ `entityName?`: `string`; `entrance`: \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`; `message`: `string`; \} | 拒绝现场：被拦的入口、解析得到的实体名（raw 通道上可能解析不出）、 以及已经拼好的文案 |
+| `rejection.entityName?` | `string`                                                                                                                                                                                                                                                                                                                      | -                                                                                     |
+| `rejection.entrance`    | \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`                                                                  | -                                                                                     |
+| `rejection.message`     | `string`                                                                                                                                                                                                                                                                                                                      | -                                                                                     |
 
 #### Returns
 
@@ -44,14 +44,13 @@ Constructed from the five rejection points: the gate at each of the four mount p
 
 #### Remarks
 
-Takes one object rather than three positional parameters: two of the three are strings, and under positional
-parameters swapping `entityName` and `message` would produce no compile error — only turn the entity name in the
-log into a whole sentence, when this error's whole purpose is to let the log answer "who is writing to versioned
-tables raw".
+收一个对象而不是三个位置参数：三者里有两个是字符串，位置参数下把 `entityName` 与
+`message` 写反不会有编译错误，只会让日志里的实体名变成一整句话，而这个错误的用途
+恰恰就是让日志能回答「谁在裸写版本化表」。
 
 #### Overrides
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`constructor`](../../rx/classes/RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -61,11 +60,11 @@ tables raw".
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`cause`](../../rx/classes/RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -75,9 +74,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "commit_capability_mismatch" = CommitErrorCode.commit_capability_mismatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L166)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L166)
 
-The stable error code specified by epic-006, taken from [CommitErrorCode](../variables/CommitErrorCode.md)
+epic-006 指定的稳定错误码，取自 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md)
 
 ---
 
@@ -87,9 +86,9 @@ The stable error code specified by epic-006, taken from [CommitErrorCode](../var
 readonly entityName: string | undefined;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L172)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L172)
 
-The name of the entity being written; `undefined` when no entity can be resolved on the raw channel
+被写的实体名；raw 通道上解析不出实体时为 `undefined`
 
 ---
 
@@ -110,9 +109,9 @@ readonly entrance:
   | "notify_external_update";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L169)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L169)
 
-The write entrance that was blocked
+被拦下的那条写入口
 
 ---
 
@@ -122,11 +121,11 @@ The write entrance that was blocked
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`message`](../../rx/classes/RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -136,11 +135,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`name`](../../rx/classes/RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -150,11 +149,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stack`](../../rx/classes/RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -164,7 +163,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -178,7 +177,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stackTraceLimit`](../../rx/classes/RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -188,7 +187,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -247,7 +246,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`captureStackTrace`](../../rx/classes/RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -257,7 +256,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -276,4 +275,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`prepareStackTrace`](../../rx/classes/RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

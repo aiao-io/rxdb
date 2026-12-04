@@ -4,10 +4,11 @@
 type EntityData = Record<string, unknown>;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L139)
+Defined in: [rx/src/entity/entity.interface.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L139)
 
-Entity data type
+实体数据类型
 
-A generic key-value data object — used only in places that do not constrain a concrete entity shape, such as
-[Rule](Rule.md) / `RuleGroup`; any field declaration coupled to entity properties should go through the derived path of
-[EntityStaticType](EntityStaticType.md) instead of using `EntityData` to erase the "concrete field names".
+通用的键值对数据对象 —— 仅用于 [Rule](/api/rx/type-aliases/Rule.md) / `RuleGroup` 等不限定
+具体实体形状的场景；任何与实体属性耦合的字段声明都应当走
+[EntityStaticType](/api/rx/type-aliases/EntityStaticType.md) 的派生路径，而不是用 `EntityData` 把"具体字段名"
+抹平。

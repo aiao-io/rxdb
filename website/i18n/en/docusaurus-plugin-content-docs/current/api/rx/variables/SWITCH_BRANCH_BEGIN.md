@@ -4,6 +4,6 @@
 const SWITCH_BRANCH_BEGIN: 'SWITCH_BRANCH_BEGIN';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L62)
+Defined in: [rx/src/rx-events.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L66)
 
-The branch switch started; dispatched inside the switch transaction, before the first row is touched.
+分支切换开始，在切换事务内、动第一行之前派发

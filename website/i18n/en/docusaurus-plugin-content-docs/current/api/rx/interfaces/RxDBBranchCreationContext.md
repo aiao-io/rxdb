@@ -1,14 +1,14 @@
 # RxDBBranchCreationContext
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L61)
+Defined in: [rx/src/rx-plugin-system.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L61)
 
-The context a contributor needs to write its rows when a new branch is created
+新建一条分支时，贡献方写自己那几行所需的上下文
 
 ## Remarks
 
-`executor` is the **caller's** transaction executor, not a newly opened one. Contributors must use it: if the branch row and
-the contribution rows live in two transactions, an in-between failure leaves a record "branch present, contribution rows absent" —
-and such a half branch is indistinguishable in shape from a normal old branch.
+`executor` 是**调用方的**事务执行器，不是新开的一个。贡献方必须用它：分支行与贡献行
+分处两个事务的话，中间失败留下的是一条「分支在、贡献行不在」的记录，而这种半条分支
+与一条正常的老分支在形状上分辨不出来。
 
 ## Properties
 
@@ -18,9 +18,9 @@ and such a half branch is indistinguishable in shape from a normal old branch.
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L66)
+Defined in: [rx/src/rx-plugin-system.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L66)
 
-The id of the branch just written
+刚写进去的分支 id
 
 ---
 
@@ -30,9 +30,9 @@ The id of the branch just written
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L63)
+Defined in: [rx/src/rx-plugin-system.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L63)
 
-The transaction executor writing this branch
+正在写这条分支的事务执行器
 
 ---
 
@@ -42,13 +42,13 @@ The transaction executor writing this branch
 readonly fromCommitId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L77)
+Defined in: [rx/src/rx-plugin-system.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L77)
 
-The source commit named by the caller; provided only on the "create branch from commit" path (US-314). When none is named, this key is absent
+调用方点名的源提交；只有「从提交建分支」那条路径给（US-314）。不点名时连这个键都没有
 
 #### Remarks
 
-Same division of labor as [RxDBBranchSwitchPreconditions](../type-aliases/RxDBBranchSwitchPreconditions.md): the field's shape lives in core, its meaning in the capability plugin. Core does not read it
-and hands it to each contributor as-is — `@aiao/rx-plugin-working-tree` uses it to make the new branch's HEAD this commit and the working tree empty,
-instead of copying the working tree by fork point or writing a separate branch baseline. The `parentId` / `fromChangeId` on the branch row are still written by the caller,
-and must be exactly the fork point recorded by this commit; contributors verify.
+与 [RxDBBranchSwitchPreconditions](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) 同一个分工：字段的形状在核心，含义在能力插件。核心不读它，
+原样交给每个贡献方——`@aiao/rx-plugin-working-tree` 据此让新分支的 HEAD 就是这个提交、工作树为空，
+而不是按分叉点复制工作树或另写一个分支基线。分支行上的 `parentId` / `fromChangeId` 仍由调用方写，
+必须正是这个提交记下的分叉点，贡献方会核对。

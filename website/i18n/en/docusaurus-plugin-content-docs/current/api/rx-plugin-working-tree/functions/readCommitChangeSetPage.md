@@ -4,24 +4,24 @@
 function readCommitChangeSetPage(executor, codec, commitId): Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-changes.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L37)
+Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L37)
 
-Reads all change units of a commit.
+读一个 commit 的全部变更单元。
 
 ## Parameters
 
-| Parameter  | Type                                                                            | Description                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)             | The executor of the caller's transaction; this function does **not open its own transaction**                             |
-| `codec`    | [`WorkingTreePatchCodecContext`](../interfaces/WorkingTreePatchCodecContext.md) | The metadata resolution context for decoding; no at-rest recognizer is needed (this function does not judge, nor decrypt) |
-| `commitId` | `string`                                                                        | The commit id to read                                                                                                     |
+| Parameter  | Type                                                                                                     | Description                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                                       | 调用方那个事务的执行器；本函数**不自己开事务**                          |
+| `codec`    | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 解码用的元数据解析上下文；不需要 at-rest 判定器（本函数不判、也不解密） |
+| `commitId` | `string`                                                                                                 | 要读的 commit id                                                        |
 
 ## Returns
 
-`Promise`&lt;[`CommitChangeSetPage`](../interfaces/CommitChangeSetPage.md)&gt;
+`Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
-See [CommitChangeSetPage](../interfaces/CommitChangeSetPage.md)
+见 [CommitChangeSetPage](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)
 
 ## Throws
 
-RxDBError when the commit does not exist
+RxDBError 该 commit 不存在时

@@ -15,9 +15,9 @@ type RawWriteJudgment =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L73)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L73)
 
-Which step the judgment landed on; step 3 is the only step that rejects.
+判定落在第几步；第 3 步是唯一会拒绝的一步。
 
 ## Union Members
 
@@ -37,7 +37,7 @@ Which step the judgment landed on; step 3 is the only step that rejects.
 readonly kind: "allow";
 ```
 
-Allowed: the statement executes as usual
+放行：语句照常执行
 
 #### reason
 
@@ -45,7 +45,7 @@ Allowed: the statement executes as usual
 readonly reason: RawWriteAllowReason;
 ```
 
-Why it is allowed
+为什么放行
 
 #### step
 
@@ -53,7 +53,7 @@ Why it is allowed
 readonly step: 1 | 2 | 4;
 ```
 
-Which step it landed on
+落在第几步
 
 ---
 
@@ -74,7 +74,7 @@ Which step it landed on
 readonly code: typeof commit_capability_mismatch;
 ```
 
-epic-006's stable error code
+epic-006 的稳定错误码
 
 #### kind
 
@@ -82,7 +82,7 @@ epic-006's stable error code
 readonly kind: "reject";
 ```
 
-Rejected: the statement is **not dispatched at all**
+拒绝：语句**根本不下发**
 
 #### step
 
@@ -90,7 +90,7 @@ Rejected: the statement is **not dispatched at all**
 readonly step: 3;
 ```
 
-Always 3
+恒为 3
 
 #### tables
 
@@ -98,4 +98,4 @@ Always 3
 readonly tables: readonly string[];
 ```
 
-The versioned tables that were hit; an empty array when no target table can be resolved
+被命中的版本化表；解析不出目标表时为空数组

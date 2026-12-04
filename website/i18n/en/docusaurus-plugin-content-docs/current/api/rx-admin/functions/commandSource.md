@@ -4,18 +4,18 @@
 function commandSource(commands): PaletteSource;
 ```
 
-Defined in: [shell/builtins.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/builtins.ts#L88)
+Defined in: [shell/builtins.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L88)
 
-A command source.
+命令来源。
 
 ## Parameters
 
-| Parameter  | Type                                                             | Description                                                                          |
-| ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `commands` | () => readonly [`ShellCommand`](../interfaces/ShellCommand.md)[] | The command read function; re-read each time the panel opens to follow the language. |
+| Parameter  | Type                                                                        | Description                                      |
+| ---------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| `commands` | () => readonly [`ShellCommand`](/api/rx-admin/interfaces/ShellCommand.md)[] | 命令读取函数，每次打开面板时重新读取以跟随语言。 |
 
 ## Returns
 
-[`PaletteSource`](../interfaces/PaletteSource.md)
+[`PaletteSource`](/api/rx-admin/interfaces/PaletteSource.md)
 
-A synchronous source.
+同步来源。

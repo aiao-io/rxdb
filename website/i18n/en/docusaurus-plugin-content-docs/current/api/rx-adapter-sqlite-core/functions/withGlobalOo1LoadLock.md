@@ -4,12 +4,12 @@
 function withGlobalOo1LoadLock<T>(run): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L172)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L172)
 
-Serializes one complete oo1 module load into a single global channel.
+将一次完整的 oo1 模块加载串行化到全局唯一通道。
 
-Callers should wrap the whole load at the outermost layer (including [withPatchedOpfsProxyWorker](withPatchedOpfsProxyWorker.md) and `withSqliteApiConfig`),
-so that all steps that rewrite global state fall inside the lock, eliminating cross-instance concurrent overwrites.
+调用方应在最外层包裹整个加载（含 [withPatchedOpfsProxyWorker](/api/rx-adapter-sqlite-core/functions/withPatchedOpfsProxyWorker.md) 与 `withSqliteApiConfig`），
+使所有改写全局状态的步骤都落在锁内，杜绝跨实例并发覆盖。
 
 ## Type Parameters
 
@@ -19,12 +19,12 @@ so that all steps that rewrite global state fall inside the lock, eliminating cr
 
 ## Parameters
 
-| Parameter | Type                       | Description                                  |
-| --------- | -------------------------- | -------------------------------------------- |
-| `run`     | () => `Promise`&lt;`T`&gt; | Async function that performs the actual load |
+| Parameter | Type                       | Description            |
+| --------- | -------------------------- | ---------------------- |
+| `run`     | () => `Promise`&lt;`T`&gt; | 执行实际加载的异步函数 |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-`run`'s return value
+`run` 的返回值

@@ -1,25 +1,33 @@
 # createEntitySyncResolver()
 
 ```ts
-function createEntitySyncResolver(databaseSync, overrides?): EntitySyncResolver;
+function createEntitySyncResolver(databaseSync, overrides?, junctionEndpointsOf?): EntitySyncResolver;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L79)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L98)
 
-Constructs an entity sync configuration resolver.
+构造实体同步配置解析器。
 
 ## Parameters
 
-| Parameter      | Type                                                                                                                                                | Description                                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `databaseSync` | [`SyncOptions`](../type-aliases/SyncOptions.md) \| `undefined`                                                                                      | The database-level default `sync`                                                                                       |
-| `overrides?`   | `ReadonlyMap`&lt;`Readonly`&lt;[`EntityMetadataType`](../interfaces/EntityMetadataType.md)&gt;, [`SyncOptions`](../type-aliases/SyncOptions.md)&gt; | Instance-level overrides keyed by entity metadata; internally looked up by `namespace:name`, omitted means no overrides |
+| Parameter              | Type                                                                                                                                                          | Description                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `databaseSync`         | [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| `undefined`                                                                                           | 数据库级默认 `sync`                                                        |
+| `overrides?`           | `ReadonlyMap`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md)&gt; | 实例级覆盖，以实体元数据为键；内部改按 `namespace:name` 查，省略即没有覆盖 |
+| `junctionEndpointsOf?` | [`JunctionEndpointsLookup`](/api/rx/type-aliases/JunctionEndpointsLookup.md)                                                                                  | 查多对多中间表的两端；省略时中间表与普通实体一样解析                       |
 
 ## Returns
 
-[`EntitySyncResolver`](../interfaces/EntitySyncResolver.md)
+[`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md)
 
-The resolver.
+解析器
+
+## Remarks
+
+中间表跟随两端（US-228）：两端按给出的顺序看，第一个只在本地或不同步的一端（`local` / `none`）的配置
+就是中间表的配置；两端都同步时中间表照旧按装饰器与数据库默认解析。中间表不能被 `syncOverrides`
+直接覆盖（它不是接入方注册的实体），访客把两端设成只存本地时，中间表因此不会还按库级默认推拉。
+两端是 `Filter` / `QueryCache` 的多对多不在支持范围内，按数据库默认解析。
 
 ## Example
 

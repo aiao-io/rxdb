@@ -4,17 +4,17 @@
 function loadWaSqliteMiniProgramModule(options, host): Promise<WaSqliteEmscriptenModule>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/loader.ts#L39)
+Defined in: [rx-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/loader.ts#L39)
 
-Loads the synchronous wa-sqlite Emscripten module using the mini program WASM runtime.
+使用小程序 WASM 运行时加载同步 wa-sqlite Emscripten 模块。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                            | Description                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `options` | `Pick`&lt;[`WaSqliteMiniProgramOptions`](../interfaces/WaSqliteMiniProgramOptions.md), `"moduleFactory"` \| `"wasmPath"` \| `"wasmRuntime"`&gt; | The module factory, the wasm path and the WASM runtime                                             |
-| `host`    | [`MiniProgramWasmHost`](../type-aliases/MiniProgramWasmHost.md)                                                                                 | The host: `wasmRuntimeName` is used in errors, and `defaultWasmPath` when `wasmPath` is not passed |
+| Parameter | Type                                                                                                                                                                     | Description                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `options` | `Pick`&lt;[`WaSqliteMiniProgramOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramOptions.md), `"moduleFactory"` \| `"wasmPath"` \| `"wasmRuntime"`&gt; | 模块工厂、wasm 路径与 WASM 运行时                                            |
+| `host`    | [`MiniProgramWasmHost`](/api/rx-adapter-miniprogram/type-aliases/MiniProgramWasmHost.md)                                                                                 | 宿主：`wasmRuntimeName` 用于报错，`defaultWasmPath` 在未传 `wasmPath` 时使用 |
 
 ## Returns
 
-`Promise`&lt;[`WaSqliteEmscriptenModule`](../interfaces/WaSqliteEmscriptenModule.md)&gt;
+`Promise`&lt;[`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)&gt;

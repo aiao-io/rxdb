@@ -1,15 +1,15 @@
 # RxDBChange
 
-Defined in: [packages/rx/src/system/change.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L140)
+Defined in: [rx/src/system/change.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L140)
 
-Database change record
+数据库变更记录
 
-Used to record the change history of all entities in the database
-Mainly used for data change tracking, audit logs and possible data rollback operations
+用于记录数据库中所有实体的更改历史
+主要用于数据变更追踪、审计日志和可能的数据回滚操作
 
 ## Implements
 
-- [`IRxDBChange`](../interfaces/IRxDBChange.md)
+- [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)
 
 ## Constructors
 
@@ -31,9 +31,9 @@ new RxDBChange(): RxDBChange;
 branch$: RelationEntityObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:720](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L720)
+Defined in: [rx/src/system/change.ts:720](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L720)
 
-The branch it belongs to
+所属分支
 
 ---
 
@@ -43,13 +43,13 @@ The branch it belongs to
 branchId?: string;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L189)
+Defined in: [rx/src/system/change.ts:189](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L189)
 
-Branch id
+分支 id
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`branchId`](../interfaces/IRxDBChange.md#branchid)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`branchId`](/api/rx/interfaces/IRxDBChange.md#branchid)
 
 ---
 
@@ -59,9 +59,9 @@ Branch id
 createdAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L330)
+Defined in: [rx/src/system/change.ts:330](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L330)
 
-Creation time
+创建时间
 
 #### Default
 
@@ -71,7 +71,7 @@ new Date();
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`createdAt`](../interfaces/IRxDBChange.md#createdat)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`createdAt`](/api/rx/interfaces/IRxDBChange.md#createdat)
 
 ---
 
@@ -81,13 +81,13 @@ new Date();
 entity: string;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L179)
+Defined in: [rx/src/system/change.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L179)
 
-Entity name
+实体名称
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`entity`](../interfaces/IRxDBChange.md#entity)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entity`](/api/rx/interfaces/IRxDBChange.md#entity)
 
 ---
 
@@ -97,13 +97,13 @@ Entity name
 entityId: RxDBEntityId;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:184](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L184)
+Defined in: [rx/src/system/change.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L184)
 
-Entity ID
+实体 ID
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`entityId`](../interfaces/IRxDBChange.md#entityid)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entityId`](/api/rx/interfaces/IRxDBChange.md#entityid)
 
 ---
 
@@ -113,13 +113,13 @@ Entity ID
 id: number;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L146)
+Defined in: [rx/src/system/change.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L146)
 
 id
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`id`](../interfaces/IRxDBChange.md#id)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`id`](/api/rx/interfaces/IRxDBChange.md#id)
 
 ---
 
@@ -129,66 +129,66 @@ id
 inversePatch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L266)
+Defined in: [rx/src/system/change.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L266)
 
-Reverse patch - old value record used for rollback operations
+逆向补丁 - 用于回滚操作的旧值记录
 
-Records the data state before the operation, used for **undo** operations
+记录操作前的数据状态，用于**撤销（undo）**操作
 
 #### Example
 
 ```ts
-// Scenario 1: create user (INSERT)
+// 场景 1: 新增用户（INSERT）
 {
   type: 'INSERT',
-  entityId: '123',  // ID is recorded in entityId
-  patch: { name: 'Alice', age: 25 }, // the complete new data (excluding id)
-  inversePatch: null                  // no data before creation, so null
+  entityId: '123',  // ID 记录在 entityId 中
+  patch: { name: 'Alice', age: 25 }, // 新增的完整数据（不含 id）
+  inversePatch: null                  // 新增前无数据，故为 null
 }
-// Undo INSERT: use inversePatch = null to indicate a DELETE operation is needed
+// 撤销 INSERT：使用 inversePatch = null 表示需要执行 DELETE 操作
 
-// Scenario 2: update user (UPDATE)
-// Change the username from "Alice" to "Bob", age from 25 to 26
+// 场景 2: 更新用户（UPDATE）
+// 将用户名从 "Alice" 改为 "Bob"，年龄从 25 改为 26
 {
   type: 'UPDATE',
   entityId: '123',
-  patch: { name: 'Bob', age: 26 },        // new value after the change (only changed fields, excluding id)
-  inversePatch: { name: 'Alice', age: 25 } // old value before the change (only changed fields, excluding id)
+  patch: { name: 'Bob', age: 26 },        // 修改后的新值（仅包含变更字段，不含 id）
+  inversePatch: { name: 'Alice', age: 25 } // 修改前的旧值（仅包含变更字段，不含 id）
 }
-// Undo UPDATE: use inversePatch to restore the old values
+// 撤销 UPDATE：使用 inversePatch 恢复到旧值
 
-// Scenario 3: delete user (DELETE)
+// 场景 3: 删除用户（DELETE）
 {
   type: 'DELETE',
   entityId: '123',
-  patch: null,                                    // no data after deletion, so null
-  inversePatch: { name: 'Alice', age: 25, ... }  // complete data before deletion (excluding id)
+  patch: null,                                    // 删除后无数据，故为 null
+  inversePatch: { name: 'Alice', age: 25, ... }  // 删除前的完整数据（不含 id）
 }
-// Undo DELETE: use inversePatch to restore the complete record (id is taken from entityId)
+// 撤销 DELETE：使用 inversePatch 恢复完整记录（id 从 entityId 获取）
 ```
 
 #### Remarks
 
-**inversePatch rules for the three operation types:**
+**三种操作类型的 inversePatch 规则：**
 
-- **INSERT**: `inversePatch = null` (no old data before creation)
-- **UPDATE**: `inversePatch = { old values of the changed fields }` (only changed fields are recorded, incremental data, **excluding id**)
-- **DELETE**: `inversePatch = { the complete deleted data }` (all fields except id, **excluding id**)
+- **INSERT**: `inversePatch = null`（新增前无旧数据）
+- **UPDATE**: `inversePatch = { 变更字段的旧值 }`（仅记录变更字段，增量数据，**不含 id**）
+- **DELETE**: `inversePatch = { 完整的被删除数据 }`（除 id 外的所有字段，**不含 id**）
 
-**Important notes:**
+**重要说明：**
 
-- ⚠️ `inversePatch` and `patch` **do not contain the id field**; the id is already recorded in `entityId`
-- When restoring data, use `entityId` as the record's id
+- ⚠️ `inversePatch` 和 `patch` **不包含 id 字段**，id 已记录在 `entityId` 中
+- 恢复数据时，使用 `entityId` 作为记录的 id
 
-**Undo operation logic:**
+**撤销操作逻辑：**
 
-- Undo INSERT → execute DELETE (using entityId)
-- Undo UPDATE → execute UPDATE (using entityId + inversePatch)
-- Undo DELETE → execute INSERT (using entityId + inversePatch)
+- 撤销 INSERT → 执行 DELETE（使用 entityId）
+- 撤销 UPDATE → 执行 UPDATE（使用 entityId + inversePatch）
+- 撤销 DELETE → 执行 INSERT（使用 entityId + inversePatch）
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`inversePatch`](../interfaces/IRxDBChange.md#inversepatch)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`inversePatch`](/api/rx/interfaces/IRxDBChange.md#inversepatch)
 
 ---
 
@@ -198,18 +198,18 @@ Records the data state before the operation, used for **undo** operations
 localId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L208)
+Defined in: [rx/src/system/change.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L208)
 
-Local change ID (only used by the remote rxdb_change table)
+本地变更 ID（仅远程 rxdb_change 表使用）
 
-When a local change is pushed to the remote, the local changeId is recorded.
-During pull, changes pushed by this client are recognized via clientId (not via localId,
-because remote records have no localId when the push goes through the actions-only compaction path);
-when localId exists, it is used to backfill the remoteId of the local change.
+当本地 push 变更到远程时，记录本地的 changeId。
+pull 时通过 clientId 识别自己 push 的变更（不依赖 localId，
+因为 push 走 actions-only 压缩路径时远端记录没有 localId）；
+localId 存在时用于回填本地 change 的 remoteId。
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`localId`](../interfaces/IRxDBChange.md#localid)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`localId`](/api/rx/interfaces/IRxDBChange.md#localid)
 
 ---
 
@@ -219,13 +219,13 @@ when localId exists, it is used to backfill the remoteId of the local change.
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L174)
+Defined in: [rx/src/system/change.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L174)
 
-Namespace
+命名空间
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`namespace`](../interfaces/IRxDBChange.md#namespace)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`namespace`](/api/rx/interfaces/IRxDBChange.md#namespace)
 
 ---
 
@@ -235,72 +235,72 @@ Namespace
 patch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L324)
+Defined in: [rx/src/system/change.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L324)
 
-Forward patch - new value record used for replaying operations
+正向补丁 - 用于重放操作的新值记录
 
-Records the data state after the operation, used for **redo** operations
+记录操作后的数据状态，用于**重做（redo）**操作
 
 #### Example
 
 ```ts
-// Scenario 1: create user (INSERT)
+// 场景 1: 新增用户（INSERT）
 {
   type: 'INSERT',
-  entityId: '123',  // ID is recorded in entityId
-  patch: { name: 'Alice', age: 25 }, // the complete new data (excluding id)
+  entityId: '123',  // ID 记录在 entityId 中
+  patch: { name: 'Alice', age: 25 }, // 新增的完整数据（不含 id）
   inversePatch: null
 }
-// Redo INSERT: execute an INSERT with the complete data from entityId + patch
+// 重做 INSERT：使用 entityId + patch 的完整数据执行 INSERT 操作
 
-// Scenario 2: update user (UPDATE)
-// Change the username from "Alice" to "Bob", age from 25 to 26
+// 场景 2: 更新用户（UPDATE）
+// 将用户名从 "Alice" 改为 "Bob"，年龄从 25 改为 26
 {
   type: 'UPDATE',
   entityId: '123',
-  patch: { name: 'Bob', age: 26 },        // new value after the change (only changed fields, excluding id)
+  patch: { name: 'Bob', age: 26 },        // 修改后的新值（仅包含变更字段，不含 id）
   inversePatch: `{ name: 'Alice', age: 25 }`
 }
-// Redo UPDATE: execute an UPDATE with the incremental data from entityId + patch
+// 重做 UPDATE：使用 entityId + patch 的增量数据执行 UPDATE 操作
 
-// Scenario 3: delete user (DELETE)
+// 场景 3: 删除用户（DELETE）
 {
   type: 'DELETE',
   entityId: '123',
-  patch: null,                                    // no data after deletion, so null
+  patch: null,                                    // 删除后无数据，故为 null
   inversePatch: `{ name: 'Alice', age: 25, ... }`
 }
-// Redo DELETE: execute a DELETE using entityId (patch is null)
+// 重做 DELETE：使用 entityId 执行 DELETE 操作（patch 为 null）
 ```
 
 #### Remarks
 
-**patch rules for the three operation types:**
+**三种操作类型的 patch 规则：**
 
-- **INSERT**: `patch = { the complete new data }` (all fields except id, **excluding id**)
-- **UPDATE**: `patch = { new values of the changed fields }` (only changed fields are recorded, incremental data, **excluding id**)
-- **DELETE**: `patch = null` (no data after deletion)
+- **INSERT**: `patch = { 完整的新增数据 }`（除 id 外的所有字段，**不含 id**）
+- **UPDATE**: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）
+- **DELETE**: `patch = null`（删除后无数据）
 
-**Important notes:**
+**重要说明：**
 
-- ⚠️ `patch` and `inversePatch` **do not contain the id field**; the id is already recorded in `entityId`
-- When executing operations, use `entityId` as the record's id
+- ⚠️ `patch` 和 `inversePatch` **不包含 id 字段**，id 已记录在 `entityId` 中
+- 执行操作时，使用 `entityId` 作为记录的 id
 
-**Redo operation logic:**
+**重做操作逻辑：**
 
-- Redo INSERT → execute INSERT (using entityId + patch's complete data)
-- Redo UPDATE → execute UPDATE (using entityId + patch's incremental data)
-- Redo DELETE → execute DELETE (using entityId)
+- 重做 INSERT → 执行 INSERT（使用 entityId + patch 的完整数据）
+- 重做 UPDATE → 执行 UPDATE（使用 entityId + patch 的增量数据）
+- 重做 DELETE → 执行 DELETE（使用 entityId）
 
-**Symmetry with inversePatch:**
+**与 inversePatch 的对称关系：**
 
-- INSERT: `patch = complete data (excluding id), inversePatch = null`
-- UPDATE: `patch = new value increments (excluding id), inversePatch = old value increments (excluding id)`
-- DELETE: `patch = null, inversePatch = complete data (excluding id)`
+- INSERT: `patch = 完整数据（不含 id）, inversePatch = null`
+- UPDATE: `patch = 新值增量（不含 id）, inversePatch = 旧值增量（不含 id）`
+- DELETE: `patch = null, inversePatch = 完整数据（不含 id）`
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`patch`](../interfaces/IRxDBChange.md#patch)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`patch`](/api/rx/interfaces/IRxDBChange.md#patch)
 
 ---
 
@@ -310,72 +310,72 @@ Records the data state after the operation, used for **redo** operations
 redoInvalidatedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:715](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L715)
+Defined in: [rx/src/system/change.ts:715](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L715)
 
-Redo invalidation timestamp
+Redo 废弃时间戳
 
-When the user creates a new operation after performing an undo, all redoable changes are marked as "invalidated"
-Invalidated changes no longer appear in the redo stack, but remain in the database for auditing
+当用户在执行 undo 后创建新操作时，所有可 redo 的变更将被标记为"已废弃"
+废弃后的变更不再出现在 redo 栈中，但仍保留在数据库中用于审计
 
 #### Remarks
 
-**Core mechanism:**
+**核心机制：**
 
-- User operations: create A → create B → undo(B) → create C
-- At this point B's `redoInvalidatedAt` is set to C's creation time
-- B can no longer be redone, matching standard undo/redo stack behavior
+- 用户操作：创建 A → 创建 B → undo(B) → 创建 C
+- 此时 B 的 `redoInvalidatedAt` 被设置为 C 的创建时间
+- B 不再能被 redo，符合标准 undo/redo 栈行为
 
-**State determination rules:**
+**状态判断规则：**
 
 ```
-revertChangeId  | redoInvalidatedAt | State description
+revertChangeId  | redoInvalidatedAt | 状态说明
 ----------------|-------------------|---------------------------
-null            | null              | in effect normally
-123             | null              | undone, redoable
-123             | 2025-01-11T10:00  | undone and invalidated, not redoable
-null            | 2025-01-11T10:00  | (this state should not occur)
+null            | null              | 正常生效中
+123             | null              | 已撤销，可 redo
+123             | 2025-01-11T10:00  | 已撤销且已废弃，不可 redo
+null            | 2025-01-11T10:00  | (不应出现此状态)
 ```
 
-**Relationship with revertChangeId/revertChangedAt:**
+**与 revertChangeId/revertChangedAt 的关系：**
 
-- `revertChangeId != null` → already undone
-- `redoInvalidatedAt != null` → the redo opportunity has lapsed
-- The two are independent: undo is an explicit user action, invalidation is a side effect triggered by new operations
+- `revertChangeId != null` → 已被撤销
+- `redoInvalidatedAt != null` → redo 机会已失效
+- 两者独立：撤销是用户主动操作，废弃是新操作触发的副作用
 
 #### Examples
 
 ```ts
-// Scenario 1: standard undo/redo stack behavior
-// Step 1: the user creates 3 records
+// 场景 1: 标准 undo/redo 栈行为
+// Step 1: 用户创建 3 条数据
 const changes = [
   { id: 1, type: 'INSERT', entity: 'A', revertChangeId: null, redoInvalidatedAt: null },
   { id: 2, type: 'INSERT', entity: 'B', revertChangeId: null, redoInvalidatedAt: null },
   `{ id: 3, type: 'INSERT', entity: 'C', revertChangeId: null, redoInvalidatedAt: null }`
 ];
 
-// Step 2: the user undoes C
+// Step 2: 用户撤销 C
 await undoDatabase(1);
-// Result:
+// 结果：
 { id: 3, revertChangeId: 4, revertChangedAt: '2025-01-11T10:00:00', redoInvalidatedAt: null }
-// The redo stack now contains C
+// 此时 redo 栈包含 C
 
-// Step 3: the user creates new data D
+// Step 3: 用户创建新数据 D
 const newChange = { id: 5, type: 'INSERT', entity: 'D' };
 await newChange.save();
 
-// Step 4: the system automatically marks C as invalidated
+// Step 4: 系统自动标记 C 为废弃
 {
   id: 3,
   revertChangeId: 4,
   revertChangedAt: '2025-01-11T10:00:00',
-  redoInvalidatedAt: '2025-01-11T10:05:00'  // ✅ creation time of the new data
+  redoInvalidatedAt: '2025-01-11T10:05:00'  // ✅ 新数据创建时间
 }
-// The redo stack is now empty; C cannot be redone
+// 此时 redo 栈为空，C 无法被 redo
 ```
 
 ```ts
-// Scenario 2: create new data after multiple undos
-// Step 1: initial state
+// 场景 2: 多次 undo 后创建新数据
+// Step 1: 初始状态
 [
   { id: 1, entity: 'A', revertChangeId: null },
   { id: 2, entity: 'B', revertChangeId: null },
@@ -383,51 +383,51 @@ await newChange.save();
   `{ id: 4, entity: 'D', revertChangeId: null }`
 ];
 
-// Step 2: the user undoes 2 times in a row (D and C)
+// Step 2: 用户连续撤销 2 次（D 和 C）
 await undoDatabase(2);
-// Result:
+// 结果：
 { id: 4, revertChangeId: 5, revertChangedAt: '10:00:00', redoInvalidatedAt: null }
 { id: 3, revertChangeId: 6, revertChangedAt: '10:00:01', redoInvalidatedAt: null }
-// redo stack: [D, C] (in reverse order of undo time)
+// redo 栈：[D, C]（按撤销时间倒序）
 
-// Step 3: the user creates new data E
+// Step 3: 用户创建新数据 E
 const e = { id: 7, type: 'INSERT', entity: 'E' };
 await e.save();
 
-// Step 4: the system invalidates all redoable changes in a batch
+// Step 4: 系统批量废弃所有可 redo 的变更
 {
   id: 4,
   revertChangeId: 5,
-  redoInvalidatedAt: '2025-01-11T10:10:00'  // ✅ E's creation time
+  redoInvalidatedAt: '2025-01-11T10:10:00'  // ✅ E 的创建时间
 }
 {
   id: 3,
   revertChangeId: 6,
-  redoInvalidatedAt: '2025-01-11T10:10:00'  // ✅ E's creation time
+  redoInvalidatedAt: '2025-01-11T10:10:00'  // ✅ E 的创建时间
 }
-// The redo stack is cleared; D and C cannot be redone
+// redo 栈清空，D 和 C 都无法 redo
 ```
 
 ```ts
-// Scenario 3: the complete undo/redo/new-operation flow
-// Steps 1-3: (same as scenario 1)
-// Step 4: the user realizes they do not want D, so they undo D first
+// 场景 3: undo/redo/新操作的完整流程
+// Step 1-3: (同场景 1)
+// Step 4: 用户意识到不想创建 D，先 undo 掉 D
 await undoDatabase(1);
 { id: 5, revertChangeId: 8, revertChangedAt: '10:06:00', redoInvalidatedAt: null }
 
-// Step 5: the user tries to redo C (fails, because it is already invalidated)
+// Step 5: 用户尝试 redo C（失败，因为已废弃）
 await redoDatabase(1);
-// redoHistories$ filters out C (redoInvalidatedAt != null)
-// only D can be redone
+// redoHistories$ 过滤掉了 C (redoInvalidatedAt != null)
+// 只能 redo D
 
-// Current state:
-{ id: 3, revertChangeId: 4, redoInvalidatedAt: '10:05:00' }  // C is invalidated
-{ id: 5, revertChangeId: 8, redoInvalidatedAt: null }       // D is redoable
+// 当前状态：
+{ id: 3, revertChangeId: 4, redoInvalidatedAt: '10:05:00' }  // C 已废弃
+{ id: 5, revertChangeId: 8, redoInvalidatedAt: null }       // D 可 redo
 ```
 
 ```ts
-// Scenario 4: query examples
-// Query all redoable changes (not invalidated):
+// 场景 4: 查询示例
+// 查询所有可 redo 的变更（未废弃）：
 RxDBChange.findAll({
   where: {
     combinator: 'and',
@@ -438,7 +438,7 @@ RxDBChange.findAll({
   }
 });
 
-// Query all invalidated redo opportunities (for auditing):
+// 查询所有已废弃的 redo 机会（审计用途）：
 RxDBChange.findAll({
   where: {
     combinator: 'and',
@@ -449,8 +449,8 @@ RxDBChange.findAll({
 
 #### See
 
-- [revertChangeId](#revertchangeid) - the undo marker, used together to determine whether redo is possible
-- [revertChangedAt](#revertchangedat) - the undo timestamp
+- [revertChangeId](#revertchangeid) - 撤销标记，配合判断是否可 redo
+- [revertChangedAt](#revertchangedat) - 撤销时间戳
 
 ---
 
@@ -460,15 +460,15 @@ RxDBChange.findAll({
 rejectedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L162)
+Defined in: [rx/src/system/change.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L162)
 
-The time the remote rejected this local change
+远端拒绝这条本地变更的时间
 
 #### Remarks
 
-Written together with the receipt inside the push commit transaction: set to the current time when the remote receipt has `status: 'rejected'`, otherwise stays `null`.
-Mutually exclusive with [RxDBChange.remoteId](#remoteid) — at most one of them is non-null per row; a rejected change never gets a remote ID.
-This column only exists in system schema 7; old rows from 6 and earlier are `null` after migration and are not backfilled.
+推送提交事务里随回执写入：远端回执 `status: 'rejected'` 时置为当时时间，否则保持 `null`。
+与 [RxDBChange.remoteId](#remoteid) 互斥——同一行最多其一非空，被拒的变更永远拿不到远端 ID。
+系统模式 7 才有这一列，6 及以前的旧行迁移后为 `null`，不回填。
 
 ---
 
@@ -480,13 +480,13 @@ rejection?:
   | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L170)
+Defined in: [rx/src/system/change.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L170)
 
-The reason the remote rejected this local change, with the same shape as the rejection details in the remote receipt
+远端拒绝这条本地变更的原因，形状同远端回执里的拒绝详情
 
 #### Remarks
 
-Written at the same time as [RxDBChange.rejectedAt](#rejectedat), and null at the same time.
+与 [RxDBChange.rejectedAt](#rejectedat) 同时写入、同时为空。
 
 ---
 
@@ -496,10 +496,10 @@ Written at the same time as [RxDBChange.rejectedAt](#rejectedat), and null at th
 remoteId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L152)
+Defined in: [rx/src/system/change.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L152)
 
-Remote change ID
-Indicates that this change was synced from the remote
+远程变更 ID
+说明这个变更是远程同步过来的
 
 ---
 
@@ -509,95 +509,95 @@ Indicates that this change was synced from the remote
 revertChangedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L424)
+Defined in: [rx/src/system/change.ts:424](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L424)
 
-Undo timestamp
+撤销时间戳
 
-Records the time this change was undone, used for auditing and tracking the complete lifecycle of the change
+记录此变更被撤销的时间，用于审计和追踪变更的完整生命周期
 
 #### Remarks
 
-**State marker rules:**
+**状态标记规则：**
 
-- `revertChangedAt = null`: the change has never been undone, in normal effect
-- `revertChangedAt != null` and `revertChangeId != null`: the change has been undone, currently not in effect
-- `revertChangedAt != null` and `revertChangeId = null`: the change was undone and then restored (redo)
+- `revertChangedAt = null`：变更从未被撤销，处于正常生效状态
+- `revertChangedAt != null` 且 `revertChangeId != null`：变更已撤销，当前未生效
+- `revertChangedAt != null` 且 `revertChangeId = null`：变更曾被撤销后又恢复（redo）
 
-**Special handling of redo:**
+**redo 操作的特殊处理：**
 
-- When performing a redo, only `revertChangeId` is cleared (set to null)
-- The `revertChangedAt` timestamp is **kept** to record the history of having been undone
-- This way the complete operation history can be tracked: create → undo (time recorded) → restore (time kept)
+- 执行 redo 时，只清除 `revertChangeId`（设为 null）
+- **保留** `revertChangedAt` 时间戳，用于记录曾被撤销的历史
+- 这样可以追踪完整的操作历史：创建 → 撤销（记录时间）→ 恢复（保留时间）
 
 #### Examples
 
 ```ts
-// Scenario 1: normal change (never undone)
+// 场景 1: 正常变更（从未撤销）
 {
   id: 1,
   type: 'INSERT',
   revertChangeId: null,
-  revertChangedAt: null  // never undone
+  revertChangedAt: null  // 从未被撤销
 }
 ```
 
 ```ts
-// Scenario 2: an undone change
+// 场景 2: 已撤销的变更
 {
   id: 3,
   type: 'DELETE',
   revertChangeId: 4,
-  revertChangedAt: new Date('2025-01-11T10:00:00Z')  // undone at this time
+  revertChangedAt: new Date('2025-01-11T10:00:00Z')  // 在此时间被撤销
 }
-// Query condition: WHERE revertChangeId IS NOT NULL gets all undone changes
+// 查询条件：WHERE revertChangeId IS NOT NULL 可获取所有已撤销的变更
 ```
 
 ```ts
-// Scenario 3: a change undone then restored (complete lifecycle)
-// Initial creation:
+// 场景 3: 撤销后又恢复的变更（完整生命周期）
+// 初始创建：
 { id: 5, type: 'UPDATE', createdAt: '2025-01-11T09:00:00Z', revertChangedAt: null }
 
-// The user performs undo:
+// 用户执行 undo（撤销）：
 {
   id: 5,
   revertChangeId: 6,
-  revertChangedAt: new Date('2025-01-11T10:00:00Z')  // the undo time is recorded
+  revertChangedAt: new Date('2025-01-11T10:00:00Z')  // 记录撤销时间
 }
 
-// The user performs redo (restore):
+// 用户执行 redo（恢复）：
 {
   id: 5,
-  revertChangeId: null,  // ✅ cleared, indicating it is back in effect
-  revertChangedAt: new Date('2025-01-11T10:00:00Z')  // ⚠️ kept, as an audit trail
+  revertChangeId: null,  // ✅ 清除，表示已恢复生效
+  revertChangedAt: new Date('2025-01-11T10:00:00Z')  // ⚠️ 保留，审计痕迹
 }
 
-// From this record we can tell:
-// - created at 09:00:00
-// - undone at 10:00:00
-// - restored (at some later time)
-// - revertChangedAt permanently keeps the undo time for audit analysis
+// 通过此记录可以得知：
+// - 09:00:00 创建
+// - 10:00:00 被撤销
+// - （稍后某时）被恢复
+// - revertChangedAt 永久保留撤销时间，便于审计分析
 ```
 
 ```ts
-// Scenario 4: audit query examples
-// Query all currently undone changes:
+// 场景 4: 审计查询示例
+// 查询所有当前已撤销的变更：
 // SELECT * FROM RxDBChange WHERE revertChangeId IS NOT NULL
 
-// Query all changes that have ever been undone (including restored ones):
+// 查询所有曾被撤销过的变更（包括已恢复的）：
 // SELECT * FROM RxDBChange WHERE revertChangedAt IS NOT NULL
 
-// Query changes that were undone but have been restored:
+// 查询曾被撤销但已恢复的变更：
 // SELECT * FROM RxDBChange
 // WHERE revertChangedAt IS NOT NULL AND revertChangeId IS NULL
 
-// Query changes undone within a specific time range:
+// 查询在特定时间段内被撤销的变更：
 // SELECT * FROM RxDBChange
 // WHERE revertChangedAt BETWEEN '2025-01-11T09:00:00Z' AND '2025-01-11T11:00:00Z'
 ```
 
 #### See
 
-[revertChangeId](#revertchangeid) - the undo marker ID, used together with this timestamp to determine the undo state
+[revertChangeId](#revertchangeid) - 撤销标记 ID，配合此时间戳判断撤销状态
 
 ---
 
@@ -607,64 +607,64 @@ Records the time this change was undone, used for auditing and tracking the comp
 revertChangeId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L574)
+Defined in: [rx/src/system/change.ts:574](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L574)
 
-The ID that undid this change
+撤销此次变更的 ID
 
-Used to mark that this change has been undone and to reserve a sequence number slot to keep the change history continuous and traceable
+用于标记此变更已被撤销，并预留序列号空位以保持变更历史的连续性和可追溯性
 
 #### Remarks
 
-**Core mechanism:**
+**核心机制：**
 
-- When performing an undo, **no new change record is created**
-- Instead, `revertChangeId` and `revertChangedAt` are marked on the undone change
-- `revertChangeId` points to the **next ID that should be allocated** (equal to the current sequence value + 1)
-- The system **increments the sequence value** to reserve the slot for revertChangeId (but does not actually create a record)
-- This leaves an "undo trace" in the change history for auditing and timeline reconstruction
+- 当执行 undo 操作时，**不会创建新的变更记录**
+- 而是在被撤销的变更上标记 `revertChangeId` 和 `revertChangedAt`
+- `revertChangeId` 指向 **下一个应该分配的 ID**（等于当前序列值 + 1）
+- 系统会**递增序列值**，为 revertChangeId 预留位置（但不实际创建记录）
+- 这样可以在变更历史中留下"撤销痕迹"，便于审计和时间线重建
 
-**ID allocation rules:**
+**ID 分配规则：**
 
-- Normal changes: use the next sequence value (e.g. 1, 2, 3...)
-- Undone changes: mark revertChangeId on the original record; the sequence skips one number (a reserved slot)
-- Subsequent new changes: continue from the sequence value after the skip (e.g. 5, 6, 7...)
+- 正常变更：使用序列的下一个值（如 1, 2, 3...）
+- 撤销变更：在原记录标记 revertChangeId，序列跳过一个号（预留空位）
+- 后续新变更：从跳过后的序列值继续（如 5, 6, 7...）
 
 #### Examples
 
 ```ts
-// Scenario 1: basic undo flow
-// Initial state: the database has 3 change records
+// 场景 1: 基础撤销流程
+// 初始状态：数据库有 3 条变更记录
 [
   { id: 1, type: 'INSERT', entity: 'User', revertChangeId: null },
   { id: 2, type: 'UPDATE', entity: 'User', revertChangeId: null },
   `{ id: 3, type: 'DELETE', entity: 'User', revertChangeId: null }`
 ]
-// Current sequence value: 3
+// 当前序列值：3
 
-// The user performs undo, undoing record 3
-// 1. Query the current sequence value: 3
-// 2. Compute revertChangeId = 3 + 1 = 4
-// 3. Update record 3
+// 用户执行 undo，撤销记录 3
+// 1. 查询当前序列值：3
+// 2. 计算 revertChangeId = 3 + 1 = 4
+// 3. 更新记录 3
 { id: 3, revertChangeId: 4, revertChangedAt: new Date('2025-01-11T10:00:00Z') }
-// 4. Increment the sequence value to 4 (reserve ID 4, but do not create an actual record)
+// 4. 递增序列值到 4（预留 ID 4，但不创建实际记录）
 
-// The user adds a new change (e.g. inserting a new user)
-// 5. The new record uses sequence value 5 (4 was skipped)
+// 用户添加新的变更（如插入新用户）
+// 5. 新记录使用序列值 5（跳过了 4）
 { id: 5, type: 'INSERT', entity: 'User', revertChangeId: null }
 
-// Final database records:
+// 最终数据库记录：
 [
   { id: 1, ... },
   { id: 2, ... },
-  { id: 3, ..., revertChangeId: 4, revertChangedAt: '2025-01-11T10:00:00Z' }, // undone
-  // ID 4 is vacant (reserved as the undo marker)
-  { id: 5, ... }  // new change
+  { id: 3, ..., revertChangeId: 4, revertChangedAt: '2025-01-11T10:00:00Z' }, // 已撤销
+  // ID 4 空缺（被预留为撤销标记）
+  { id: 5, ... }  // 新变更
 ]
 ```
 
 ```ts
-// Scenario 2: undoing multiple changes in a row
-// Initial state: 5 change records
+// 场景 2: 连续撤销多个变更
+// 初始状态：5 条变更记录
 [
   { id: 1, ... },
   { id: 2, ... },
@@ -673,71 +673,71 @@ Used to mark that this change has been undone and to reserve a sequence number s
   `{ id: 5, ... }`
 ]
 
-// The user undoes consecutively: undo records 5, 4, 3
-// Step 1: undo record 5
+// 用户连续 undo：撤销记录 5、4、3
+// Step 1: 撤销记录 5
 { id: 5, revertChangeId: 6, revertChangedAt: '2025-01-11T10:00:00Z' }
-// Sequence value: 6
+// 序列值：6
 
-// Step 2: undo record 4
+// Step 2: 撤销记录 4
 { id: 4, revertChangeId: 7, revertChangedAt: '2025-01-11T10:01:00Z' }
-// Sequence value: 7
+// 序列值：7
 
-// Step 3: undo record 3
+// Step 3: 撤销记录 3
 { id: 3, revertChangeId: 8, revertChangedAt: '2025-01-11T10:02:00Z' }
-// Sequence value: 8
+// 序列值：8
 
-// The user adds a new change
+// 用户添加新变更
 { id: 9, type: 'INSERT', ... }
 
-// Final records:
+// 最终记录：
 [
   { id: 1, ... },
   { id: 2, ... },
-  { id: 3, ..., revertChangeId: 8 },  // undone
-  { id: 4, ..., revertChangeId: 7 },  // undone
-  { id: 5, ..., revertChangeId: 6 },  // undone
-  // IDs 6, 7, 8 are vacant (reserved slots)
-  { id: 9, ... }  // new change
+  { id: 3, ..., revertChangeId: 8 },  // 已撤销
+  { id: 4, ..., revertChangeId: 7 },  // 已撤销
+  { id: 5, ..., revertChangeId: 6 },  // 已撤销
+  // ID 6, 7, 8 空缺（预留位）
+  { id: 9, ... }  // 新变更
 ]
 ```
 
 ```ts
-// Scenario 3: undo then redo
-// Initial state: record 3 has been undone
+// 场景 3: 撤销后再重做（redo）
+// 初始状态：记录 3 已被撤销
 [
   { id: 1, type: 'INSERT', revertChangeId: null, revertChangedAt: null },
   { id: 2, type: 'UPDATE', revertChangeId: null, revertChangedAt: null },
   `{ id: 3, type: 'DELETE', revertChangeId: 4, revertChangedAt: '2025-01-11T10:00:00Z' }`
 ]
-// Sequence value: 4
+// 序列值：4
 
-// The user performs redo, restoring the operation of record 3
-// 1. Re-execute the operation according to patch (here: DELETE)
-// 2. Update the undo state of record 3:
+// 用户执行 redo，恢复记录 3 的操作
+// 1. 根据 patch 重新执行操作（此处为 DELETE）
+// 2. 更新记录 3 的撤销状态：
 {
   id: 3,
   type: 'DELETE',
-  revertChangeId: null,                    // ✅ cleared, indicating it is restored
-  revertChangedAt: '2025-01-11T10:00:00Z'  // ⚠️ kept, recording the history of having been undone
+  revertChangeId: null,                    // ✅ 清除撤销标记，表示已恢复
+  revertChangedAt: '2025-01-11T10:00:00Z'  // ⚠️ 保留时间戳，记录曾被撤销的历史
 }
 
-// Final state:
+// 最终状态：
 [
   { id: 1, revertChangeId: null, revertChangedAt: null },
   { id: 2, revertChangeId: null, revertChangedAt: null },
-  { id: 3, revertChangeId: null, revertChangedAt: '2025-01-11T10:00:00Z' }  // restored, but history kept
-  // ID 4 is still vacant (the previously reserved undo marker slot)
+  { id: 3, revertChangeId: null, revertChangedAt: '2025-01-11T10:00:00Z' }  // 已恢复，但保留历史
+  // ID 4 仍然空缺（曾预留的撤销标记位）
 ]
 
-// **Key points:**
-// - revertChangeId = null: the current change is in "effect" state
-// - revertChangedAt non-null: this change has been undone before (audit trail)
-// - revertChangedAt lets you track the complete lifecycle of a change: create → undo → restore
+// **关键要点：**
+// - revertChangeId = null：表示当前变更处于"生效"状态
+// - revertChangedAt 非 null：表示此变更曾被撤销过（审计痕迹）
+// - 通过 revertChangedAt 可以追踪变更的完整生命周期：创建 → 撤销 → 恢复
 ```
 
 ```ts
-// Scenario 4: batch undo within a transaction
-// One transaction created 3 changes:
+// 场景 4: 事务中的批量撤销
+// 一个事务创建了 3 个变更：
 const txId = 'a1b2c3d4-...';
 [
   { id: 10, type: 'INSERT', transactionId: txId, ... },
@@ -745,19 +745,19 @@ const txId = 'a1b2c3d4-...';
   `{ id: 12, type: 'INSERT', transactionId: txId, ... }`
 ]
 
-// The user undoes the whole transaction
-// Undo in reverse order (12 → 11 → 10):
+// 用户撤销整个事务
+// 按逆序撤销（12 → 11 → 10）：
 { id: 12, revertChangeId: 13, revertChangedAt: '...' }
 { id: 11, revertChangeId: 14, revertChangedAt: '...' }
 { id: 10, revertChangeId: 15, revertChangedAt: '...' }
 
-// The next change ID will be 16 (13, 14, 15 were skipped)
+// 下一个变更 ID 将是 16（跳过了 13, 14, 15）
 ```
 
 #### See
 
-- [revertChangedAt](#revertchangedat) - the timestamp of the undo operation
-- [transactionId](#transactionid) - the transaction ID, used for batch undo
+- [revertChangedAt](#revertchangedat) - 撤销操作的时间戳
+- [transactionId](#transactionid) - 事务 ID，用于批量撤销
 
 ---
 
@@ -767,9 +767,9 @@ const txId = 'a1b2c3d4-...';
 tableSetSuffix?: string | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L192)
+Defined in: [rx/src/system/change.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L192)
 
-The physical table set suffix at write time; `null` for the main table set and old logs, not involved in remote sync.
+写入时的物理表集后缀；主表集与旧日志为 `null`，不参与远端同步。
 
 ---
 
@@ -779,14 +779,14 @@ The physical table set suffix at write time; `null` for the main table set and o
 transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L198)
+Defined in: [rx/src/system/change.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L198)
 
-Transaction ID, used to relate multiple changes within the same transaction
-If an undo/redo operation involves multiple change records, they can be related via the same transactionId
+事务 ID，用于关联同一事务中的多个变更
+如果 undo/redo 操作涉及多个变更记录，可以通过相同的 transactionId 进行关联
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`transactionId`](../interfaces/IRxDBChange.md#transactionid)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`transactionId`](/api/rx/interfaces/IRxDBChange.md#transactionid)
 
 ---
 
@@ -796,13 +796,13 @@ If an undo/redo operation involves multiple change records, they can be related 
 type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [packages/rx/src/system/change.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L213)
+Defined in: [rx/src/system/change.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L213)
 
-Change type
+变更类型
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`type`](../interfaces/IRxDBChange.md#type)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`type`](/api/rx/interfaces/IRxDBChange.md#type)
 
 ---
 
@@ -812,9 +812,9 @@ Change type
 updatedAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L336)
+Defined in: [rx/src/system/change.ts:336](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L336)
 
-Update time
+更新时间
 
 #### Default
 
@@ -824,7 +824,7 @@ new Date();
 
 #### Implementation of
 
-[`IRxDBChange`](../interfaces/IRxDBChange.md).[`updatedAt`](../interfaces/IRxDBChange.md#updatedat)
+[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`updatedAt`](/api/rx/interfaces/IRxDBChange.md#updatedat)
 
 ---
 
@@ -834,7 +834,7 @@ new Date();
 static [ENTITY_STATIC_TYPES]: RxDBChangeStaticTypes;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L141)
+Defined in: [rx/src/system/change.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L141)
 
 ---
 
@@ -844,15 +844,15 @@ Defined in: [packages/rx/src/system/change.ts:141](https://github.com/aiao-io/rx
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:744](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L744)
+Defined in: [rx/src/system/change.ts:744](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L744)
 
-count query
+count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                          | Description   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`CountOptions`](../interfaces/CountOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](../type-aliases/RxDBChangeRuleGroup.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                    | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -861,7 +861,7 @@ count query
 #### Example
 
 ```ts
-// Count all change records
+// 统计所有变更记录数量
 RxDBChange.count({
   where: {
     combinator: 'and',
@@ -869,7 +869,7 @@ RxDBChange.count({
   }
 }).subscribe();
 
-// Count changes of a specific entity
+// 统计特定实体的变更数量
 RxDBChange.count({
   where: {
     combinator: 'and',
@@ -886,15 +886,15 @@ RxDBChange.count({
 static find: (options) => Observable<RxDBChange[]>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:761](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L761)
+Defined in: [rx/src/system/change.ts:761](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L761)
 
-find query
+find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                               | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindOptions`](../interfaces/FindOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](../type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](../type-aliases/RxDBChangeOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                              | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -903,7 +903,7 @@ find query
 #### Example
 
 ```ts
-// Query all change records
+// 查询所有变更记录
 RxDBChange.find({
   where: {
     combinator: 'and',
@@ -920,15 +920,15 @@ RxDBChange.find({
 static findAll: (options) => Observable<RxDBChange[]>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:780](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L780)
+Defined in: [rx/src/system/change.ts:780](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L780)
 
-findAll query
+findAll 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                     | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindAllOptions`](../interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](../type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](../type-aliases/RxDBChangeOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -937,7 +937,7 @@ findAll query
 #### Example
 
 ```ts
-// Query all change records (ordered by ID)
+// 查询所有变更记录(按 ID 排序)
 RxDBChange.findAll({
   where: {
     combinator: 'and',
@@ -955,15 +955,15 @@ RxDBChange.findAll({
 static findByCursor: (options) => Observable<RxDBChange[]>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:787](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L787)
+Defined in: [rx/src/system/change.ts:787](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L787)
 
-findByCursor query
+findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                               | Description   |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindByCursorOptions`](../interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](../type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](../type-aliases/RxDBChangeOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                              | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -977,15 +977,15 @@ findByCursor query
 static findOne: (options) => Observable<RxDBChange | null>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:805](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L805)
+Defined in: [rx/src/system/change.ts:805](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L805)
 
-findOne query
+findOne 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                     | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindOneOptions`](../interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](../type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](../type-aliases/RxDBChangeOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -994,7 +994,7 @@ findOne query
 #### Example
 
 ```ts
-// Query the latest change record
+// 查询最新的变更记录
 RxDBChange.findOne({
   where: {
     combinator: 'and',
@@ -1012,15 +1012,15 @@ RxDBChange.findOne({
 static findOneOrFail: (options) => Observable<RxDBChange>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:822](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L822)
+Defined in: [rx/src/system/change.ts:822](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L822)
 
-findOneOrFail query
+findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                 | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindOneOrFailOptions`](../interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](../type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](../type-aliases/RxDBChangeOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                                | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -1029,7 +1029,7 @@ findOneOrFail query
 #### Example
 
 ```ts
-// Query the change with the given ID (throws if it does not exist)
+// 查询指定 ID 的变更(不存在则抛出错误)
 RxDBChange.findOneOrFail({
   where: {
     combinator: 'and',
@@ -1046,15 +1046,15 @@ RxDBChange.findOneOrFail({
 static get: (options) => Observable<RxDBChange>;
 ```
 
-Defined in: [packages/rx/src/system/change.ts:834](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L834)
+Defined in: [rx/src/system/change.ts:834](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change.ts#L834)
 
-get query
+get 查询
 
 #### Parameters
 
-| Parameter | Type     | Description   |
-| --------- | -------- | ------------- |
-| `options` | `number` | Query options |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `options` | `number` | 查询选项    |
 
 #### Returns
 
@@ -1063,6 +1063,6 @@ get query
 #### Example
 
 ```ts
-// Get the change record by primary key ID
+// 根据主键 ID 获取变更记录
 RxDBChange.get(123).subscribe();
 ```

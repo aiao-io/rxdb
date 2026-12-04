@@ -4,47 +4,42 @@
 function createWorkingTreeCommands(database, patch): WorkingTreeCommands;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
 
-Wires the fourteen commands onto the state slots.
+把十四个命令接到状态格子上。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                                                                           |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `database` | [`RxDB`](../../rx/classes/RxDB.md)                                  | The host database; the commands take its `workingTree` and `versionManager` entries                   |
-| `patch`    | [`WorkingTreeStatePatch`](../type-aliases/WorkingTreeStatePatch.md) | Where every phase change lands; see [WorkingTreeStatePatch](../type-aliases/WorkingTreeStatePatch.md) |
+| Parameter  | Type                                                                                         | Description                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `database` | [`RxDB`](/api/rx/classes/RxDB.md)                                                            | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口                                                   |
+| `patch`    | [`WorkingTreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) | 每一次相位变化的落点；见 [WorkingTreeStatePatch](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) |
 
 ## Returns
 
-[`WorkingTreeCommands`](../interfaces/WorkingTreeCommands.md)
+[`WorkingTreeCommands`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommands.md)
 
-See [WorkingTreeCommands](../interfaces/WorkingTreeCommands.md)
+见 [WorkingTreeCommands](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommands.md)
 
 ## Remarks
 
-**Commands rethrow errors unchanged** (§1 "throw the same set of error codes"). Recording them only into the
-state without throwing would let `await entry.commit(msg, opts)` quietly proceed past a failed commit — the
-caller receives an already-resolved promise while the working tree has not moved a single byte. State and
-exception are not either/or here: state is for templates to bind directly, exceptions are for the caller's
-control flow.
+**命令把错误原样继续抛**（§1「抛同一组错误码」）。只记进状态、不抛，会让
+`await entry.commit(msg, opts)` 在提交失败时静静地往下走——调用方拿到的是一个已经
+resolve 的 promise，而工作树一个字节都没动。状态与异常在这里不是二选一：状态供模板
+直接绑，异常供调用方的控制流用。
 
-**`CommitConflict` is not translated into an exception**: `ok: false` is the **result** of a successful
-call; §4 calls it "a retryable return value, not a crash". It lands in the `success` phase, and the UI reads
-`result.ok` to decide whether to prompt a retry. `restore()`'s four rejection causes are the same: dirty
-working tree and incompatibility need the user to act, unreachable means the wrong node was asked for, and
-conflict means try again — none of the four is a crash.
+**`CommitConflict` 不翻译成异常**：`ok: false` 是一次成功调用的**结果**，§4 说它是
+「可重试的返回值，不是崩溃」。它落在 `success` 相位，界面读 `result.ok` 决定要不要
+提示重试。`restore()` 的四个被拒成因同理：脏工作树与不兼容要用户去处理，不可达是问错了
+节点，冲突要重来一次——四者都不是崩溃。
 
-**`restore()` is not followed by a session re-read.** It re-reads status (the working tree just went from
-clean to dirty), but does not fire a second `restoreSession()`: the freshly created `sessionId` is already in
-the return value, and the only exit for "is this session still valid" is `status()`'s `restoring` /
-`conflicted` bits — and that summary was just re-read on the previous line. Likewise, `commit()` /
-`discard()` do not re-read the session either, though both end it: three extra queries apiece would buy a
-piece of supplementary information that no judgment depends on.
+**`restore()` 之后不顺手重读会话。** 它重读 status（工作树刚从 clean 变脏），但不发第二轮
+`restoreSession()`：刚建的那个 `sessionId` 已经在返回值里，而「这个会话还成不成立」的唯一
+出口是 `status()` 的 `restoring` / `conflicted` 两位——那份摘要上一行已经重读过了。
+同理，`commit()` / `discard()` 也不重读会话，尽管两者都会结束它：三处各加一轮查询，换来的
+是一份没有任何判定依赖它的补充信息。
 
-**Takes the whole database rather than just `workingTree`.** The eleventh item in the list, `switchBranch`,
-hangs on `versionManager` (contracts/core-api.md §6 pins it there so the judgment can route back to this
-plugin through the system contribution); taking only the working tree entry would force each of the three
-frameworks to fetch `versionManager` itself and wire the state again — and "re-read status after a switch?"
-judgments like these are the very reason this file exists; of three implementations, one is bound to forget
-the re-read eventually.
+**收整个库而不是只收 `workingTree`。** 清单第十一项 `switchBranch` 挂在 `versionManager` 上
+（contracts/core-api.md §6 把它钉在那里，判定才走系统贡献口子回到本插件）；只收工作树入口
+的话，这一项只能由三端各自去取 `versionManager` 再各自接一遍状态——而「切完要不要重读
+status」这类判定正是本文件存在的理由，三份实现迟早有一份忘了重读。

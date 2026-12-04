@@ -1,10 +1,10 @@
 # EntityDetailDialogData
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L9)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L9)
 
-Data structure passed into the detail dialog (aligned with `EntityDetailDialogData` of the Angular CDK Dialog).
+详情对话框传入的数据结构（对齐 Angular 侧 CDK Dialog 的 `EntityDetailDialogData`）。
 
-In Vue, the dialog host spreads these fields into the props of [EntityDetail](../variables/EntityList.md).
+在 Vue 中，对话框宿主把这些字段展开为 [EntityDetail](/api/rx-model-vue/variables/EntityList.md) 的 props 传入。
 
 ## Properties
 
@@ -14,9 +14,9 @@ In Vue, the dialog host spreads these fields into the props of [EntityDetail](..
 creationChain?: string[];
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L29)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L29)
 
-Entity types in the creation chain (namespace:name), used to block circular creation
+创建链路中的实体类型（namespace:name），用于阻断循环创建
 
 ---
 
@@ -26,9 +26,9 @@ Entity types in the creation chain (namespace:name), used to block circular crea
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L27)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L27)
 
-Delegated save: do not create a draft entity; only emit formSubmitted and let the caller handle it
+委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
 ---
 
@@ -38,9 +38,9 @@ Delegated save: do not create a draft entity; only emit formSubmitted and let th
 editChain?: string[];
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L21)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L21)
 
-Stack of record ids of already-open detail dialogs (including the current record); the relation tab list uses it to block infinite nesting
+已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
 ---
 
@@ -50,9 +50,9 @@ Stack of record ids of already-open detail dialogs (including the current record
 entityId?: string;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L19)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L19)
 
-Edit mode: loads the entity instance from the Repository by id; when absent, the form data is passed through as-is
+编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
 ---
 
@@ -62,9 +62,9 @@ Edit mode: loads the entity instance from the Repository by id; when absent, the
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L25)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L25)
 
-Pre-filled foreign key data (not editable), used for cascading creation scenarios
+预填充的外键数据（不可编辑），用于级联新增场景
 
 ---
 
@@ -74,9 +74,9 @@ Pre-filled foreign key data (not editable), used for cascading creation scenario
 formData: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L15)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L15)
 
-Form data
+表单数据
 
 ---
 
@@ -86,9 +86,9 @@ Form data
 formFields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L13)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L13)
 
-Form field configuration
+表单字段配置
 
 ---
 
@@ -98,9 +98,9 @@ Form field configuration
 formMode: FormMode;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L17)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L17)
 
-Form mode
+表单模式
 
 ---
 
@@ -110,9 +110,9 @@ Form mode
 metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L11)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L11)
 
-Entity metadata
+实体元数据
 
 ---
 
@@ -122,6 +122,6 @@ Entity metadata
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L23)
+Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L23)
 
-Provider of related entity candidates
+关系实体候选提供者

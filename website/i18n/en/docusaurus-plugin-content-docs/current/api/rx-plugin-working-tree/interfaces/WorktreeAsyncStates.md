@@ -1,8 +1,8 @@
 # WorktreeAsyncStates
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L28)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L28)
 
-The per-cell async states of the checkout entry point.
+检出位入口的各格异步状态。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The per-cell async states of the checkout entry point.
 readonly addState: WorkingTreeCommandState<Worktree>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L38)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L38)
 
-The state of `add()`: the created writable checkout's registry row
+`add()` 的状态：建好的可写检出位的登记行
 
 ---
 
@@ -24,9 +24,9 @@ The state of `add()`: the created writable checkout's registry row
 readonly attachState: WorkingTreeCommandState<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L34)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L34)
 
-The state of `attach()`; **no empty**
+`attach()` 的状态；**没有 empty**
 
 ---
 
@@ -36,9 +36,9 @@ The state of `attach()`; **no empty**
 readonly listState: WorkingTreeQueryState<readonly Worktree[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L30)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L30)
 
-The state of `list()`; empty means "no registered checkouts"
+`list()` 的状态；空即「没有登记着的检出位」
 
 ---
 
@@ -48,9 +48,9 @@ The state of `list()`; empty means "no registered checkouts"
 readonly mountMainState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L42)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L42)
 
-The state of `mountMain()`
+`mountMain()` 的状态
 
 ---
 
@@ -60,9 +60,9 @@ The state of `mountMain()`
 readonly mountState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L40)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L40)
 
-The state of `mount()`
+`mount()` 的状态
 
 ---
 
@@ -72,9 +72,9 @@ The state of `mount()`
 readonly openState: WorkingTreeCommandState<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L32)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L32)
 
-The state of `open()`; **no empty**
+`open()` 的状态；**没有 empty**
 
 ---
 
@@ -84,9 +84,9 @@ The state of `open()`; **no empty**
 readonly pruneState: WorkingTreeCommandState<readonly string[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L36)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L36)
 
-The state of `prune()`; reclaiming zero is a result, not empty
+`prune()` 的状态；回收零个也是结果，不是 empty
 
 ---
 
@@ -96,9 +96,9 @@ The state of `prune()`; reclaiming zero is a result, not empty
 readonly releaseState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L44)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L44)
 
-The state of `release()`
+`release()` 的状态
 
 ---
 
@@ -108,9 +108,9 @@ The state of `release()`
 readonly removeState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L46)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L46)
 
-The state of `remove()`
+`remove()` 的状态
 
 ---
 
@@ -120,6 +120,6 @@ The state of `remove()`
 readonly renameState: WorkingTreeCommandState<Worktree>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L48)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L48)
 
-The state of `rename()`: the registry row after the rename
+`rename()` 的状态：改名之后的登记行

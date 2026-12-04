@@ -8,9 +8,9 @@ type DevToolsRxDB = Pick<
   object;
 ```
 
-Defined in: [connector-types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L23)
+Defined in: [connector-types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L23)
 
-The subset of RxDB capabilities that DevTools actually uses.
+DevTools 实际使用的 RxDB 能力子集。
 
 ## Type Declaration
 
@@ -20,20 +20,20 @@ The subset of RxDB capabilities that DevTools actually uses.
 readonly versionManager?: DevToolsVersionManager;
 ```
 
-Entry point for branch write operations; absent when the host has not installed `@aiao/rx-plugin-history`.
+分支写操作的入口；宿主没装 `@aiao/rx-plugin-history` 时不存在。
 
 #### Remarks
 
-**Optional is a fact, not leniency**: since US-025 phase C, the history / branch subsystem lives in
-`@aiao/rx-plugin-history`, which the host `use()`s on its own. Not installed means no branch capability,
-and the panel must truthfully report "unsupported" instead of misreporting "no branches at all" or silently swallowing commands.
+**可选是事实，不是宽容**：历史 / 分支子系统自 US-025 阶段 C 起住在
+`@aiao/rx-plugin-history` 里，由宿主自行 `use()`。没装就是没有分支能力，
+面板必须据实报「不支持」，而不是把它谎报成「一个分支都没有」或静默吞掉命令。
 
 ## Remarks
 
-`Pick` from the `RxDB` of `@aiao/rx` rather than copying another duck-typed interface in this package:
-a copied `addEventListener(type: string, ...)` and a callback-only repository
-contract are simply not the real generic API, which forced all three framework demos to use `as any` just to call [DevToolsConnector.init](../classes/DevToolsConnector.md#init),
-and this package would get no compile-time signal when the upstream signature evolves.
+从 `@aiao/rx` 的 `RxDB` 上 `Pick` 而不是本包再抄一份鸭子接口：
+抄来的 `addEventListener(type: string, ...)` 和 callback-only 的 repository
+契约根本不等于真实泛型 API，于是三端 demo 全部被迫 `as any` 才能调 [DevToolsConnector.init](/api/rx-devtools/classes/DevToolsConnector.md#init)，
+而上游签名演进时本包不会有任何编译期信号。
 
-`@aiao/rx` is a **peerDependency + type-only import**: the types are erased at compile time,
-they do not enter the runtime bundle, and they add no installation-topology burden to devtools consumers.
+`@aiao/rx` 是 **peerDependency + type-only import**：类型在编译期擦除，
+不进运行时产物，也不给 devtools 的消费者增加安装拓扑负担。

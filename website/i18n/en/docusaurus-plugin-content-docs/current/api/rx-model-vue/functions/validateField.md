@@ -4,20 +4,20 @@
 function validateField(field, value, i18n?): FieldValidationError | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:10
+Defined in: [rx-model/dist/entity-form/form-validation.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-validation.d.ts#L10)
 
-Validates a single form field value
+校验单个表单字段值
 
 ## Parameters
 
-| Parameter | Type                                                  | Description                 |
-| --------- | ----------------------------------------------------- | --------------------------- |
-| `field`   | [`FormFieldConfig`](../interfaces/FormFieldConfig.md) | Form field config           |
-| `value`   | `unknown`                                             | The field value to validate |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md)             | -                           |
+| Parameter | Type                                                                 | Description    |
+| --------- | -------------------------------------------------------------------- | -------------- |
+| `field`   | [`FormFieldConfig`](/api/rx-model-vue/interfaces/FormFieldConfig.md) | 表单字段配置   |
+| `value`   | `unknown`                                                            | 待校验的字段值 |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)             | -              |
 
 ## Returns
 
-[`FieldValidationError`](../interfaces/FieldValidationError.md) \| `null`
+[`FieldValidationError`](/api/rx-model-vue/interfaces/FieldValidationError.md) \| `null`
 
-The validation error; returns null when validation passes
+校验错误；校验通过时返回 null

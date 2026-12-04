@@ -1,8 +1,8 @@
 # SqliteChangeEvent
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L51)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L51)
 
-SQLite change event interface.
+SQLite 变更事件接口
 
 ## Properties
 
@@ -12,7 +12,7 @@ SQLite change event interface.
 dbName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L53)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L53)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:53](ht
 recordAt: Date;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L56)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L56)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:56](ht
 rowIds: bigint[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L55)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L55)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:55](ht
 tableName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L54)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L54)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:54](ht
 type: SQLiteChangeType;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L52)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L52)

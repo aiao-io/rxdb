@@ -4,19 +4,19 @@
 function createTheme(isDark, cssVars): TableTheme;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:78
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L78)
 
-Builds a VTable theme based on daisyUI CSS variables
+基于 daisyUI CSS 变量构建 VTable 主题
 
 ## Parameters
 
-| Parameter | Type                                            | Description                    |
-| --------- | ----------------------------------------------- | ------------------------------ |
-| `isDark`  | `boolean`                                       | Whether dark mode is on        |
-| `cssVars` | [`CSSVariables`](../interfaces/CSSVariables.md) | The set of theme CSS variables |
+| Parameter | Type                                                           | Description       |
+| --------- | -------------------------------------------------------------- | ----------------- |
+| `isDark`  | `boolean`                                                      | 是否暗色模式      |
+| `cssVars` | [`CSSVariables`](/api/rx-model-vue/interfaces/CSSVariables.md) | 主题 CSS 变量集合 |
 
 ## Returns
 
 `TableTheme`
 
-The VTable theme object
+VTable 主题对象

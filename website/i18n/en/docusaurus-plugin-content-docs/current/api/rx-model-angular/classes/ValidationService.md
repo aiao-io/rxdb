@@ -1,9 +1,9 @@
 # ValidationService
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:50
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L50)
 
-Validation service
-Validates QueryBuilder rules and values
+校验服务
+负责验证 QueryBuilder 规则和值
 
 ## Constructors
 
@@ -13,13 +13,13 @@ Validates QueryBuilder rules and values
 new ValidationService(options?): ValidationService;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:55
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L55)
 
 #### Parameters
 
-| Parameter  | Type                                                                    | Description                                           |
-| ---------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
-| `options?` | [`ValidationServiceOptions`](../interfaces/ValidationServiceOptions.md) | Validation service configuration (custom rules, etc.) |
+| Parameter  | Type                                                                                       | Description                  |
+| ---------- | ------------------------------------------------------------------------------------------ | ---------------------------- |
+| `options?` | [`ValidationServiceOptions`](/api/rx-model-angular/interfaces/ValidationServiceOptions.md) | 校验服务配置（自定义规则等） |
 
 #### Returns
 
@@ -33,13 +33,13 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 getRules(): ValidationRule[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:75
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L75)
 
-Gets all validation rules
+获取所有校验规则
 
 #### Returns
 
-[`ValidationRule`](../interfaces/ValidationRule.md)[]
+[`ValidationRule`](/api/rx-model-angular/interfaces/ValidationRule.md)[]
 
 ---
 
@@ -49,15 +49,15 @@ Gets all validation rules
 registerRule(rule): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:67
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L67)
 
-Registers a custom validation rule
+注册自定义校验规则
 
 #### Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `rule`    | [`ValidationRule`](../interfaces/ValidationRule.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `rule`    | [`ValidationRule`](/api/rx-model-angular/interfaces/ValidationRule.md) |
 
 #### Returns
 
@@ -71,9 +71,9 @@ Registers a custom validation rule
 unregisterRule(name): boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:71
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L71)
 
-Removes a validation rule
+移除校验规则
 
 #### Parameters
 
@@ -93,20 +93,20 @@ Removes a validation rule
 validateGroup(group, fields): ValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:63
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L63)
 
-Validates the whole rule group
+校验整个规则组
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| `group`   | [`ValidationGroupInput`](../type-aliases/ValidationGroupInput.md)        |
-| `fields`  | `Map`&lt;`string`, [`FieldMetadata`](../interfaces/FieldMetadata.md)&gt; |
+| Parameter | Type                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `group`   | [`ValidationGroupInput`](/api/rx-model-angular/type-aliases/ValidationGroupInput.md)        |
+| `fields`  | `Map`&lt;`string`, [`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)&gt; |
 
 #### Returns
 
-[`ValidationResult`](../interfaces/ValidationResult.md)
+[`ValidationResult`](/api/rx-model-angular/interfaces/ValidationResult.md)
 
 ---
 
@@ -116,17 +116,17 @@ Validates the whole rule group
 validateRule(rule, field): ValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:59
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L59)
 
-Validates a single rule
+校验单条规则
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `rule`    | `ValidationRuleInput`                             |
-| `field`   | [`FieldMetadata`](../interfaces/FieldMetadata.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `rule`    | `ValidationRuleInput`                                                |
+| `field`   | [`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md) |
 
 #### Returns
 
-[`ValidationResult`](../interfaces/ValidationResult.md)
+[`ValidationResult`](/api/rx-model-angular/interfaces/ValidationResult.md)

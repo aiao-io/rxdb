@@ -4,12 +4,11 @@
 type CommitErrorCode = (typeof CommitErrorCode)[keyof typeof CommitErrorCode];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
+Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
 
-The value union of [CommitErrorCode](../variables/CommitErrorCode.md)
+[CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md) 的值联合
 
 ## Remarks
 
-Merged with the constant declaration of the same name, so `CommitErrorCode` works both as a value
-(`CommitErrorCode.xxx`) and as a type — it feels like an enum to write, but the member types are plain string
-literals rather than nominal types.
+与同名常量声明合并，`CommitErrorCode` 因此既可当值用（`CommitErrorCode.xxx`）
+也可当类型用，书写手感与 enum 一致，但成员类型是普通字符串字面量而非标称类型。

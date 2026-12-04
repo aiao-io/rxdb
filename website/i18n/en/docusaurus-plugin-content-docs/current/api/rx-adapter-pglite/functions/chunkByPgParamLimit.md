@@ -4,9 +4,9 @@
 function chunkByPgParamLimit<T>(rows, paramsPerRow): T[][];
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L200)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L200)
 
-Slices bulk data into chunks according to the parameter count limit.
+按参数数量上限把批量数据分片。
 
 ## Type Parameters
 
@@ -16,10 +16,10 @@ Slices bulk data into chunks according to the parameter count limit.
 
 ## Parameters
 
-| Parameter      | Type     | Description                           |
-| -------------- | -------- | ------------------------------------- |
-| `rows`         | `T`[]    | Data rows                             |
-| `paramsPerRow` | `number` | Number of parameters consumed per row |
+| Parameter      | Type     | Description        |
+| -------------- | -------- | ------------------ |
+| `rows`         | `T`[]    | 数据行             |
+| `paramsPerRow` | `number` | 每行占用的参数个数 |
 
 ## Returns
 

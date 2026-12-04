@@ -4,29 +4,29 @@
 function generate_table_set_trigger_sql(adapter, tableSet, branchId, transactionId?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
+Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
 
-Rebuilds only one table set's change triggers: both the table set and the branch are provided by the caller, branch tables are untouched.
+只重建一套表的变更触发器：表集与分支都由调用方给，不碰分支表。
 
 ## Parameters
 
-| Parameter        | Type                                                           | Description                                                                                                                |
-| ---------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `adapter`        | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) | SQLite adapter                                                                                                             |
-| `tableSet`       | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)     | Which table set's triggers to rebuild                                                                                      |
-| `branchId`       | `string`                                                       | Branch the triggers write into the change history                                                                          |
-| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``      | Transaction id stamped into the triggers; only given for the two rebuilds at the start and end of each logging transaction |
+| Parameter        | Type                                                                                    | Description                                               |
+| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                             |
+| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | 重建哪一套表的触发器                                      |
+| `branchId`       | `string`                                                                                | 触发器写进变更日志的分支                                  |
+| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``                               | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
 
 ## Returns
 
 `string`
 
-`DROP TRIGGER IF EXISTS` then `CREATE TRIGGER` for each entity; empty string when no entity in this table set records history
+每个实体先 `DROP TRIGGER IF EXISTS` 再 `CREATE TRIGGER`；这套表里没有记日志的实体时为空串
 
 ## Remarks
 
-Every logging transaction's start and end, branch switching, after `withTriggersDisabled`, system migration, and table set creation all go through this single entry (US-314 B1.3).
-"Changing the activation state" is split out from it: only a real branch switch writes `rxdb_branch` (`version/switch_branch.ts`).
+每个记日志事务首尾、切分支、`withTriggersDisabled` 之后、系统迁移、建表集都走这一个入口（US-314 B1.3）。
+「改激活态」与它拆开：只有真正的切分支才写 `rxdb_branch`（`version/switch_branch.ts`）。
 
-Does not swallow exceptions: if any entity's trigger generation fails, the caller's whole write must roll back, otherwise that table keeps accepting writes
-in a trigger-less state, silently losing history, undo/redo, and sync.
+不吞异常：任一实体的触发器生成失败都要让调用方那次写整体回滚，否则那张表会在没有触发器的状态下
+继续接受写入，静默丢掉历史、撤销重做与同步。

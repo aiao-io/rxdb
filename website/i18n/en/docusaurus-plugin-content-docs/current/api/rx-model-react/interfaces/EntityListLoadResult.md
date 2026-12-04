@@ -4,15 +4,15 @@ sidebar_label: 'EntityListLoadResult⟨T⟩'
 
 # EntityListLoadResult`<T>`
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:60
+Defined in: [rx-model/dist/entity-list/headless.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L60)
 
-Result of a list query.
+列表查询结果。
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                     | Default type                                                           |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -22,7 +22,7 @@ Result of a list query.
 readonly records: readonly T[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:61
+Defined in: [rx-model/dist/entity-list/headless.d.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L61)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:61
 readonly total?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:62
+Defined in: [rx-model/dist/entity-list/headless.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L62)

@@ -1,20 +1,20 @@
 # DesktopHostHandshakeRequest
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:99
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L99)
 
-Negotiates the wire protocol version.
+协商线协议版本。
 
 ## Remarks
 
-**Takes no parameters and produces no side effects** — that is exactly why it exists. Version checking must come before
-`open`: `open` creates the database, opens a connection, and registers the session; by the time the renderer reads a
-version mismatch out of the `open` response, an empty database file has already appeared on disk, and the caller has
-no client — hence no handle — to clean it up (US-207 AC#9 / US-210 AC#10).
+**不带任何参数，也不产生任何副作用**——这正是它存在的理由。版本核对必须排在 `open`
+之前：`open` 会建库、开连接、登记会话，等 renderer 从 `open` 应答里读出版本不匹配时，
+磁盘上已经多了一个空库文件，而调用方拿不到 client，也就没有把手去收拾它
+（US-207 AC#9 / US-210 AC#10）。
 
-A host old enough not to know this kind responds `protocol_violation` — that path likewise never touches the filesystem,
-so "no database is created on a version mismatch" holds on both old and new hosts, not just on new ones.
-For the same reason, adding this request did **not** raise [DESKTOP\_HOST\_PROTOCOL\_VERSION](../variables/DESKTOP_HOST_PROTOCOL_VERSION.md):
-it is purely additive to the host — an old renderer sending `open` directly behaves character-for-character the same on a new host.
+老到不认识这个 kind 的 host 会回 `protocol_violation`——那条路径同样碰不到文件系统，
+于是「版本对不上就不建库」在新旧两种 host 上都成立，而不只是在新 host 上成立。
+也正因如此，加入本请求**没有**抬高 [DESKTOP\_HOST\_PROTOCOL\_VERSION](/api/rx-adapter-electron/variables/DESKTOP_HOST_PROTOCOL_VERSION.md)：
+它对 host 是纯增量的，老 renderer 直接发 `open`，在新 host 上行为一字不变。
 
 ## Properties
 
@@ -24,4 +24,4 @@ it is purely additive to the host — an old renderer sending `open` directly be
 readonly kind: "handshake";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:100
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L100)

@@ -4,21 +4,21 @@
 function parsePropertyColumnValue(type, raw): unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L524)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:524](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L524)
 
-Parses the string value entered in the input-editor back into the property's original type.
+将 input-editor 输入的字符串值解析回属性原始类型
 
-Call this function in the cellChanged event handler to convert user input into the correct JS type before saving.
+在 cellChanged 事件处理器中调用此函数，将用户输入转成正确的 JS 类型后再保存。
 
 ## Parameters
 
-| Parameter | Type      | Description                         |
-| --------- | --------- | ----------------------------------- |
-| `type`    | `string`  | The property type                   |
-| `raw`     | `unknown` | The raw value entered in the editor |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `type`    | `string`  | 属性类型           |
+| `raw`     | `unknown` | 编辑器输入的原始值 |
 
 ## Returns
 
 `unknown`
 
-The parsed property value
+解析后的属性值

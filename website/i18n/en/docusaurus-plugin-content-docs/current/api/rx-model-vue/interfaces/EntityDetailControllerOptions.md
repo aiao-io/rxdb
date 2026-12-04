@@ -1,12 +1,12 @@
 # EntityDetailControllerOptions
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:15
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L15)
 
-Detail form inputs plus the initial tab and open state.
+详情表单输入及初始 Tab 与打开状态。
 
 ## Extends
 
-- [`EntityFormControllerOptions`](EntityFormControllerOptions.md)
+- [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Detail form inputs plus the initial tab and open state.
 readonly activeTab?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:17
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L17)
 
 ---
 
@@ -26,11 +26,11 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:17
 readonly data?: EntityFormData;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:74
+Defined in: [rx-model/dist/entity-form/headless.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L74)
 
 #### Inherited from
 
-[`EntityFormControllerOptions`](EntityFormControllerOptions.md).[`data`](EntityFormControllerOptions.md#data)
+[`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`data`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#data)
 
 ---
 
@@ -40,11 +40,11 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:74
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:75
+Defined in: [rx-model/dist/entity-form/headless.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L75)
 
 #### Inherited from
 
-[`EntityFormControllerOptions`](EntityFormControllerOptions.md).[`entity`](EntityFormControllerOptions.md#entity)
+[`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`entity`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#entity)
 
 ---
 
@@ -54,11 +54,11 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:75
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:73
+Defined in: [rx-model/dist/entity-form/headless.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L73)
 
 #### Inherited from
 
-[`EntityFormControllerOptions`](EntityFormControllerOptions.md).[`fields`](EntityFormControllerOptions.md#fields)
+[`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`fields`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#fields)
 
 ---
 
@@ -68,11 +68,11 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:73
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:77
+Defined in: [rx-model/dist/entity-form/headless.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L77)
 
 #### Inherited from
 
-[`EntityFormControllerOptions`](EntityFormControllerOptions.md).[`i18n`](EntityFormControllerOptions.md#i18n)
+[`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`i18n`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#i18n)
 
 ---
 
@@ -82,11 +82,11 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:77
 readonly mode?: FormMode;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:76
+Defined in: [rx-model/dist/entity-form/headless.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L76)
 
 #### Inherited from
 
-[`EntityFormControllerOptions`](EntityFormControllerOptions.md).[`mode`](EntityFormControllerOptions.md#mode)
+[`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`mode`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#mode)
 
 ---
 
@@ -96,7 +96,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:76
 readonly open?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:18
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L18)
 
 ---
 
@@ -106,11 +106,11 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:18
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:78
+Defined in: [rx-model/dist/entity-form/headless.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L78)
 
 #### Inherited from
 
-[`EntityFormControllerOptions`](EntityFormControllerOptions.md).[`relatedEntityProvider`](EntityFormControllerOptions.md#relatedentityprovider)
+[`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`relatedEntityProvider`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#relatedentityprovider)
 
 ---
 
@@ -120,4 +120,4 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:78
 readonly tabs?: readonly DetailTab[];
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:16
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L16)

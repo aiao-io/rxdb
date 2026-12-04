@@ -4,28 +4,28 @@
 function useGet<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L142)
+Defined in: [rx-angular/src/hooks.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L142)
 
-Fetches a single entity by ID
+通过 ID 获取单个实体
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                            | Description                           |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `EntityType` | `T`                                                                                                                                             | Entity class                          |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"getOptions"`&gt;&gt; | Entity ID or a query parameter object |
+| Parameter    | Type                                                                                                                                                        | Description            |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `EntityType` | `T`                                                                                                                                                         | 实体类                 |
+| `options`    | [`UseOptions`](/api/rx-angular/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"getOptions"`&gt;&gt; | 实体 ID 或查询参数对象 |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
+[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
-Resource signal containing the entity
+返回包含实体的资源 signal
 
 ## Example
 

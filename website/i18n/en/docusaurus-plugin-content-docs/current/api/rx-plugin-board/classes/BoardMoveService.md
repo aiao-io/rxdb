@@ -1,16 +1,16 @@
 # BoardMoveService
 
-Defined in: [packages/rx-plugin-board/src/move-service.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/move-service.ts#L21)
+Defined in: [rx-plugin-board/src/move-service.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/move-service.ts#L21)
 
-Move service (US-535): cross-column moves / reordering within a column / dragging columns.
+移动服务（US-535）：跨列移动 / 同列改序 / 拖列。
 
 ## Remarks
 
-The domain service first validates that the source and target columns exist and belong to the same board, then uses single-card `Repository.reorder()` to write only
-`columnId` (storage column `column_id`) and `sortOrder` in one transaction; empty columns use
-a `{ group: { columnId } }` target. Persistence failures (`staleTarget` / `notFound` /
-`PermissionDeniedError` etc.) publish the failure reason via [BoardWriteNotifier](BoardWriteNotifier.md) and require
-re-querying committed data, and are re-thrown unchanged — the UI restores its display based on that, with no silent retry.
+领域服务先校验源列与目标列存在且同板，再由单卡 `Repository.reorder()` 在一个
+事务内只写 `columnId`（存储列 `column_id`）与 `sortOrder`；空列用
+`{ group: { columnId } }` 目标。落库失败（`staleTarget` / `notFound` /
+`PermissionDeniedError` 等）经 [BoardWriteNotifier](/api/rx-plugin-board/classes/BoardWriteNotifier.md) 发布失败原因并要求
+重查已提交数据，同时原样重抛——UI 据此恢复显示，不静默重试。
 
 ## Constructors
 
@@ -24,15 +24,15 @@ new BoardMoveService(
 ): BoardMoveService;
 ```
 
-Defined in: [packages/rx-plugin-board/src/move-service.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/move-service.ts#L22)
+Defined in: [rx-plugin-board/src/move-service.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/move-service.ts#L22)
 
 #### Parameters
 
-| Parameter  | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                            |
-| `ctx`      | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
-| `notifier` | [`BoardWriteNotifier`](BoardWriteNotifier.md)                 |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
 
 #### Returns
 
@@ -46,9 +46,9 @@ Defined in: [packages/rx-plugin-board/src/move-service.ts:22](https://github.com
 moveColumn(columnId, target): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/move-service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/move-service.ts#L54)
+Defined in: [rx-plugin-board/src/move-service.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/move-service.ts#L54)
 
-Drag column: reorders columns within the board (`boardId` grouped ordering domain).
+拖列：板内列序重排（`boardId` 分组排序域）。
 
 #### Parameters
 
@@ -71,16 +71,16 @@ Drag column: reorders columns within the board (`boardId` grouped ordering domai
 moveTask(taskId, target): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/move-service.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/move-service.ts#L29)
+Defined in: [rx-plugin-board/src/move-service.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/move-service.ts#L29)
 
-Single-card move: the target comes from the same conversion table as [resolveCardDrop](../functions/resolveCardDrop.md).
+单卡移动：目标来自 [resolveCardDrop](/api/rx-plugin-board/functions/resolveCardDrop.md) 的同一份换算表。
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `target`  | [`CardDropTarget`](../type-aliases/CardDropTarget.md)     |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``               |
+| `target`  | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) |
 
 #### Returns
 

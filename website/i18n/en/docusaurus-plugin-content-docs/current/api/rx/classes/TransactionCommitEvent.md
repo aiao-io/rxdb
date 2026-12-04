@@ -1,8 +1,8 @@
 # TransactionCommitEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L395)
+Defined in: [rx/src/rx-events.ts:400](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L400)
 
-Transaction commit event
+事务提交事件
 
 ## Constructors
 
@@ -12,13 +12,13 @@ Transaction commit event
 new TransactionCommitEvent(transactionId?): TransactionCommitEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L399)
+Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L404)
 
 #### Parameters
 
-| Parameter        | Type     | Description                                                                                                                     |
-| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `transactionId?` | `string` | The identity of the transaction being committed, must match the corresponding [TransactionBeginEvent](TransactionBeginEvent.md) |
+| Parameter        | Type     | Description                                                                                         |
+| ---------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| `transactionId?` | `string` | 要提交的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致 |
 
 #### Returns
 
@@ -32,9 +32,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb
 readonly transactionId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L399)
+Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L404)
 
-The identity of the transaction being committed, must match the corresponding [TransactionBeginEvent](TransactionBeginEvent.md)
+要提交的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致
 
 ---
 
@@ -44,4 +44,4 @@ The identity of the transaction being committed, must match the corresponding [T
 type: 'TRANSACTION_COMMIT' = TRANSACTION_COMMIT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L396)
+Defined in: [rx/src/rx-events.ts:401](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L401)

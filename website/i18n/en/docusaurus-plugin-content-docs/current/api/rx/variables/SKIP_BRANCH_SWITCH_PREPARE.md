@@ -4,14 +4,20 @@
 const SKIP_BRANCH_SWITCH_PREPARE: SwitchBranchOptions['prepare'];
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L244)
+Defined in: [rx/src/rx-adapter.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L247)
 
-Empty implementation that explicitly states "this call has no branch to validate".
+显式表态「这次调用没有分支要校验」的空实现
 
 ## Remarks
 
-**Only callsites that do not change the branch may use it.** `switchBranch` is at once the primitive for both "switch branches" and "batch-apply [SwitchVersionActions](../interfaces/SwitchVersionActions.md)"; history replay (undo/redo, invalidating the redo stack) needs only the latter, omitting [SwitchBranchOptions.branchId](../interfaces/SwitchBranchOptions.md#branchid) so the actions land on the current branch and the active branch does not move. With no branch switch, there is no "is the history of the branch being switched to replayable" to ask, and no generation to advance.
+**只有不改分支的调用点能用它。** `switchBranch` 同时是「切分支」和「批量套用
+[SwitchVersionActions](/api/rx/interfaces/SwitchVersionActions.md)」两件事的原语；历史回放（undo/redo、作废 redo 栈）只要后者，
+省略 [SwitchBranchOptions.branchId](/api/rx/interfaces/SwitchBranchOptions.md#branchid) 让 actions 落在当前分支上，激活分支一动不动。
+分支没换，就没有「切过去的那条分支的历史可不可重放」可问，也没有代际要推进。
 
-A callsite that does change the branch and uses it is effectively turning the guard off: the target branch's commit graph is not checked, the caller's conditions are not judged, the activation generation is not advanced — and the switch still completes. That is exactly the situation making [SwitchBranchOptions.prepare](../interfaces/SwitchBranchOptions.md#prepare) required is meant to prevent.
+会改分支的调用点用它等于把守卫关掉：目标分支的提交图不验、调用方提的条件不判、
+激活代际不推进，而切换照样完成——那正是把 [SwitchBranchOptions.prepare](/api/rx/interfaces/SwitchBranchOptions.md#prepare) 做成必填
+要拦的情形。
 
-It is a named export rather than letting each callsite write its own `async () => {}`: this way "who is exempt from the precondition check" is a table countable with a single grep, while anonymous empty arrows could only be found by reading the full text.
+做成具名导出而不是让各调用点各写一个 `async () => {}`：这样「谁豁免了前置校验」
+是一次 grep 就能数清的一张表，而匿名空箭头只能靠读全文发现。

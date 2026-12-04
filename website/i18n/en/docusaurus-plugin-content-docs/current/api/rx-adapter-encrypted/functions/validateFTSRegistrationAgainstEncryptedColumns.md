@@ -4,17 +4,17 @@
 function validateFTSRegistrationAgainstEncryptedColumns(args): void;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/metadata-validation.ts:337](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/metadata-validation.ts#L337)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:337](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L337)
 
-Rejects registering encrypted columns into an FTS index.
+拒绝把加密列注册进 FTS 索引。
 
 ## Parameters
 
-| Parameter         | Type                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `args`            | \{ `entity`: [`EncryptedAwareEntity`](../interfaces/EncryptedAwareEntity.md); `ftsColumns`: readonly `string`[]; \} |
-| `args.entity`     | [`EncryptedAwareEntity`](../interfaces/EncryptedAwareEntity.md)                                                     |
-| `args.ftsColumns` | readonly `string`[]                                                                                                 |
+| Parameter         | Type                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `args`            | \{ `entity`: [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md); `ftsColumns`: readonly `string`[]; \} |
+| `args.entity`     | [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md)                                                     |
+| `args.ftsColumns` | readonly `string`[]                                                                                                                        |
 
 ## Returns
 
@@ -22,4 +22,4 @@ Rejects registering encrypted columns into an FTS index.
 
 ## Throws
 
-[EncryptedConfigurationError](../classes/EncryptedConfigurationError.md) code is fixed to `encrypted_fts_forbidden`
+[EncryptedConfigurationError](/api/rx-adapter-encrypted/classes/EncryptedConfigurationError.md) code 固定为 `encrypted_fts_forbidden`

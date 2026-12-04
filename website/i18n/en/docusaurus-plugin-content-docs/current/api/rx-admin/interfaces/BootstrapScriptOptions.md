@@ -1,8 +1,8 @@
 # BootstrapScriptOptions
 
-Defined in: [bootstrap.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/bootstrap.ts#L2)
+Defined in: [bootstrap.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/bootstrap.ts#L2)
 
-The options of [createBootstrapScript](../functions/createBootstrapScript.md).
+[createBootstrapScript](/api/rx-admin/functions/createBootstrapScript.md) 的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The options of [createBootstrapScript](../functions/createBootstrapScript.md).
 readonly darkTheme?: string;
 ```
 
-Defined in: [bootstrap.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/bootstrap.ts#L8)
+Defined in: [bootstrap.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/bootstrap.ts#L8)
 
-The theme name `system` maps to under a dark system, `dark` by default.
+`system` 在深色系统下对应的主题名，缺省 `dark`。
 
 ---
 
@@ -24,9 +24,9 @@ The theme name `system` maps to under a dark system, `dark` by default.
 readonly lightTheme?: string;
 ```
 
-Defined in: [bootstrap.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/bootstrap.ts#L6)
+Defined in: [bootstrap.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/bootstrap.ts#L6)
 
-The theme name `system` maps to under a light system, `light` by default.
+`system` 在浅色系统下对应的主题名，缺省 `light`。
 
 ---
 
@@ -36,6 +36,6 @@ The theme name `system` maps to under a light system, `light` by default.
 readonly storageKey: string;
 ```
 
-Defined in: [bootstrap.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/bootstrap.ts#L4)
+Defined in: [bootstrap.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/bootstrap.ts#L4)
 
-The preferences storage key; must correspond to the shell's `storagePrefix` (`<prefix>.preferences`).
+偏好存储键，必须与外壳的 `storagePrefix` 对应（`<prefix>.preferences`）。

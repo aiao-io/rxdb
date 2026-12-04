@@ -4,9 +4,9 @@ sidebar_label: 'EntityDialogSnapshot⟨TResult, TData⟩'
 
 # EntityDialogSnapshot`<TResult, TData>`
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:2
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L2)
 
-Dialog lifecycle state that has no dependency on any popup implementation.
+无弹窗实现依赖的对话框生命周期状态。
 
 ## Type Parameters
 
@@ -23,7 +23,7 @@ Dialog lifecycle state that has no dependency on any popup implementation.
 readonly data: TData | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:5
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L5)
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:5
 readonly open: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:3
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L3)
 
 ---
 
@@ -43,4 +43,4 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:3
 readonly result: TResult | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:4
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L4)

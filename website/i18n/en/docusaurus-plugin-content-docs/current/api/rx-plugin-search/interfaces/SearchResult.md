@@ -1,8 +1,8 @@
 # SearchResult
 
-Defined in: [packages/rx-plugin-search/src/types.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L60)
+Defined in: [rx-plugin-search/src/types.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L60)
 
-A single search hit.
+单条搜索命中。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A single search hit.
 collection: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L64)
+Defined in: [rx-plugin-search/src/types.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L64)
 
-collection table name
+collection 表名
 
 ---
 
@@ -24,9 +24,9 @@ collection table name
 entity: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L62)
+Defined in: [rx-plugin-search/src/types.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L62)
 
-The entity name of the hit record (e.g. `Article`, `Comment`)
+命中记录所在实体名（如 `Article`、`Comment`）
 
 ---
 
@@ -36,9 +36,9 @@ The entity name of the hit record (e.g. `Article`, `Comment`)
 id: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L66)
+Defined in: [rx-plugin-search/src/types.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L66)
 
-Record primary key (stringified)
+记录主键（string 化）
 
 ---
 
@@ -48,9 +48,9 @@ Record primary key (stringified)
 matchedField: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L70)
+Defined in: [rx-plugin-search/src/types.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L70)
 
-The name of the matched field
+命中字段名
 
 ---
 
@@ -60,9 +60,9 @@ The name of the matched field
 rank: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L68)
+Defined in: [rx-plugin-search/src/types.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L68)
 
-BM25 rank; the smaller the value, the more relevant
+BM25 rank，值越小越相关
 
 ---
 
@@ -72,6 +72,6 @@ BM25 rank; the smaller the value, the more relevant
 snippet: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L72)
+Defined in: [rx-plugin-search/src/types.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L72)
 
-A readable excerpt cut from the original text (no HTML / Markdown markup)
+从原文截取的可读摘要（无 HTML / Markdown 标记）

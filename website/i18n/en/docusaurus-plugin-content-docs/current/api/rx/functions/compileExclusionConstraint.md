@@ -4,24 +4,24 @@
 function compileExclusionConstraint(metadata, exclusion): CompiledExclusionConstraint;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L247)
+Defined in: [rx/src/entity/exclusion-constraint.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L247)
 
-Compiles an exclusion range declaration.
+编译区间排他声明。
 
 ## Parameters
 
-| Parameter   | Type                                                                                | Description                                            |
-| ----------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `metadata`  | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                               | The entity metadata produced by `transitionMetadata()` |
-| `exclusion` | [`EntityExclusionMetadataOptions`](../interfaces/EntityExclusionMetadataOptions.md) | The exclusion range declaration                        |
+| Parameter   | Type                                                                                     | Description                             |
+| ----------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
+| `metadata`  | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                               | `transitionMetadata()` 产出的实体元数据 |
+| `exclusion` | [`EntityExclusionMetadataOptions`](/api/rx/interfaces/EntityExclusionMetadataOptions.md) | 区间排他声明                            |
 
 ## Returns
 
-[`CompiledExclusionConstraint`](../interfaces/CompiledExclusionConstraint.md)
+[`CompiledExclusionConstraint`](/api/rx/interfaces/CompiledExclusionConstraint.md)
 
-The deterministic constraint name, equality columns and range dimensions
+确定性约束名、相等列与区间维
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when the equality columns / range dimensions are empty, a column does not exist or has a mismatched type, `bounds` is invalid,
-the same column appears twice, `name` does not match `[a-z][a-z0-9_]*` or the full name exceeds 63 bytes (AC#15)
+[RxDBError](/api/rx/classes/RxDBError.md) 相等列 / 区间维为空、列不存在或类型不符、`bounds` 非法、
+同一列重复出现、`name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#15）

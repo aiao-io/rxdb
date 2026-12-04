@@ -4,9 +4,9 @@
 type EntityMetadataResolver = (entity, namespace) => EntityMetadata | undefined;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L191)
+Defined in: [rx/src/entity/entity-field.utils.ts:191](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L191)
 
-Looks up registered entity metadata by `entity` / `namespace`.
+按 `entity` / `namespace` 查找已注册实体元数据。
 
 ## Parameters
 
@@ -17,9 +17,9 @@ Looks up registered entity metadata by `entity` / `namespace`.
 
 ## Returns
 
-[`EntityMetadata`](EntityMetadata.md) \| `undefined`
+[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) \| `undefined`
 
 ## Remarks
 
-Returning `undefined` means the target is not registered; [describeEntityFields](../functions/describeEntityFields.md)
-throws as a result, and does not degrade into guessing the primary key type.
+返回 `undefined` 表示目标未注册；[describeEntityFields](/api/rx/functions/describeEntityFields.md) 会因此抛错，
+不会退化成猜测主键类型。

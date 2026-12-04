@@ -1,8 +1,8 @@
 # DevToolsOpfsFilesProviderPorts
 
-Defined in: [browser/opfs-files-provider.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L52)
+Defined in: [browser/opfs-files-provider.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L52)
 
-Construction ports for the OPFS provider.
+OPFS provider 的构造端口。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Construction ports for the OPFS provider.
 readonly maxTransferBytes: number;
 ```
 
-Defined in: [browser/opfs-files-provider.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L56)
+Defined in: [browser/opfs-files-provider.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L56)
 
-The per-transfer limit declared by the descriptor.
+descriptor 声明的单次传输上限。
 
 ---
 
@@ -24,16 +24,15 @@ The per-transfer limit declared by the descriptor.
 readonly runtime?: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [browser/opfs-files-provider.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L65)
+Defined in: [browser/opfs-files-provider.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L65)
 
-The runtime shown in the descriptor for display purposes; defaults to `browser`.
+descriptor 显示用 runtime；缺省 `browser`。
 
 #### Remarks
 
-OPFS is not browser-specific — Tauri / Electron webviews can also land on OPFS. Hard-coding
-`browser` would make the descriptor set of those hosts self-contradictory (`database` reports
-`tauri`, `files` reports `browser`), leaving the panel unable to say whom it is connected to.
-This field only feeds display and takes part in no behavioral decisions.
+OPFS 不是浏览器专有——Tauri / Electron 的 webview 里同样能落在 OPFS 上。写死 `browser`
+会让这些宿主的一套 descriptor 自相矛盾（`database` 报 `tauri`、`files` 报 `browser`），
+面板据此说不清自己连的是谁。该字段只进显示，不参与任何行为判定。
 
 ## Methods
 
@@ -43,10 +42,9 @@ This field only feeds display and takes part in no behavioral decisions.
 getRootDirectory(): Promise<FileSystemDirectoryHandle>;
 ```
 
-Defined in: [browser/opfs-files-provider.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L54)
+Defined in: [browser/opfs-files-provider.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L54)
 
-The sole entry point to the OPFS root directory; the provider does not touch `navigator`
-directly.
+OPFS 根目录的唯一入口；provider 不直接碰 `navigator`。
 
 #### Returns
 
@@ -60,9 +58,9 @@ directly.
 saveToDisk ? (file, name) : Promise<void>;
 ```
 
-Defined in: [browser/opfs-files-provider.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L72)
+Defined in: [browser/opfs-files-provider.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L72)
 
-Hands a file to the page's own save path.
+把一个文件交给页面自己的保存路径。
 
 #### Parameters
 
@@ -77,5 +75,4 @@ Hands a file to the page's own save path.
 
 #### Remarks
 
-When omitted, nothing is saved and only metadata is returned — unit tests and hosts without a
-DOM use this shape. See item 2 of the module header.
+省略即不保存，只回元数据——单测与不具备 DOM 的宿主用这一形态。见模块头第 2 条。

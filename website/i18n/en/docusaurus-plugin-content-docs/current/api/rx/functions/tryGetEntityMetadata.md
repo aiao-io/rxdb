@@ -4,26 +4,26 @@
 function tryGetEntityMetadata(target): Readonly<EntityMetadataType> | undefined;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L59)
+Defined in: [rx/src/rx-utils.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L59)
 
-Probes for entity metadata: returns `undefined` when not found, does not throw.
+探测实体元数据：查不到返回 `undefined`，不抛错。
 
 ## Parameters
 
-| Parameter | Type      | Description                                    |
-| --------- | --------- | ---------------------------------------------- |
-| `target`  | `unknown` | Any object; it is not required to be an entity |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `target`  | `unknown` | 任意对象；不要求它是实体 |
 
 ## Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](../interfaces/EntityMetadataType.md)&gt;
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
 \| `undefined`
 
-The entity metadata object, or `undefined` when absent
+实体元数据对象，没有则 `undefined`
 
 ## Remarks
 
-After [getEntityMetadata](getEntityMetadata.md) became fail-fast, **call sites that genuinely need to probe must say so explicitly**,
-instead of getting by on "it returns undefined anyway". Currently the only legitimate probe is
-`metadata-transition.ts` walking up the prototype chain to find parent class metadata — reaching the layer without metadata is the termination condition,
-not an error.
+[getEntityMetadata](/api/rx/functions/getEntityMetadata.md) 改成 fail-fast 之后，**真正需要探测的调用点必须显式说出来**，
+而不是靠「反正返回 undefined」蒙混过去。目前唯一的合法探测是
+`metadata-transition.ts` 沿原型链往上找父类元数据 —— 走到没有元数据的那一层就是终止条件，
+不是错误。

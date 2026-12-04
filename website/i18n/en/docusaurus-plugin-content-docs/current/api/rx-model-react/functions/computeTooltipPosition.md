@@ -10,16 +10,16 @@ function computeTooltipPosition(
 } | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:9
+Defined in: [rx-model/dist/entity-table/vtable/table-tooltip.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts#L9)
 
-Computes the absolute position of a tooltip on the page
+计算 tooltip 在页面上的绝对位置
 
 ## Parameters
 
-| Parameter   | Type                                                        | Description                                            |
-| ----------- | ----------------------------------------------------------- | ------------------------------------------------------ |
-| `container` | `HTMLElement` \| `null` \| `undefined`                      | The container element the tooltip lives in             |
-| `rect`      | `Record`&lt;`string`, `number`&gt; \| `null` \| `undefined` | The cell rectangle info (x/left, y/top, height/bottom) |
+| Parameter   | Type                                                        | Description                                    |
+| ----------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| `container` | `HTMLElement` \| `null` \| `undefined`                      | tooltip 所在容器元素                           |
+| `rect`      | `Record`&lt;`string`, `number`&gt; \| `null` \| `undefined` | 单元格矩形信息（x/left、y/top、height/bottom） |
 
 ## Returns
 
@@ -29,4 +29,4 @@ Computes the absolute position of a tooltip on the page
 \}
 \| `null`
 
-Page coordinates (below the cell); returns null when the container, rectangle, or position info is missing
+页面坐标（位于单元格下方）；容器、矩形或位置信息缺失时返回 null

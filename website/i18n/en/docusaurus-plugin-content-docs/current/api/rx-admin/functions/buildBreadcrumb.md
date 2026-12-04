@@ -4,9 +4,9 @@
 function buildBreadcrumb<T>(nodes, url, home?): BreadcrumbItem<T>[];
 ```
 
-Defined in: [layout/menu.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L122)
+Defined in: [layout/menu.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L122)
 
-Builds the breadcrumb.
+构建面包屑。
 
 ## Type Parameters
 
@@ -16,14 +16,14 @@ Builds the breadcrumb.
 
 ## Parameters
 
-| Parameter | Type                                                           | Description                                                                                    |
-| --------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[]  | The menu tree.                                                                                 |
-| `url`     | `string`                                                       | The current URL.                                                                               |
-| `home?`   | [`BreadcrumbItem`](../interfaces/BreadcrumbItem.md)&lt;`T`&gt; | The home item; when provided it becomes the first item (corresponds to `breadcrumb.showHome`). |
+| Parameter | Type                                                                      | Description                                              |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[]  | 菜单树。                                                 |
+| `url`     | `string`                                                                  | 当前地址。                                               |
+| `home?`   | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`T`&gt; | 首页项；传入时作为第一项（对应 `breadcrumb.showHome`）。 |
 
 ## Returns
 
-[`BreadcrumbItem`](../interfaces/BreadcrumbItem.md)&lt;`T`&gt;[]
+[`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`T`&gt;[]
 
-The breadcrumb items; returns an empty array when there is no match.
+面包屑项；没有匹配返回空数组。

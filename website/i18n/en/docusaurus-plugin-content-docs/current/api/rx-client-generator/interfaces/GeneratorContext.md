@@ -1,9 +1,9 @@
 # GeneratorContext
 
-Defined in: [generators/RepositoryGenerator.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L20)
+Defined in: [generators/RepositoryGenerator.interface.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L20)
 
-Generator context
-Contains all the context information needed to generate properties and methods
+Generator 上下文
+包含生成属性和方法所需的所有上下文信息
 
 ## Properties
 
@@ -13,9 +13,9 @@ Contains all the context information needed to generate properties and methods
 classMethods: MethodDeclarationStructure[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L26)
+Defined in: [generators/RepositoryGenerator.interface.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L26)
 
-Array of class method declarations
+类方法声明数组
 
 ---
 
@@ -25,9 +25,9 @@ Array of class method declarations
 classProperties: PropertyDeclarationStructure[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L24)
+Defined in: [generators/RepositoryGenerator.interface.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L24)
 
-Array of class property declarations
+类属性声明数组
 
 ---
 
@@ -37,9 +37,9 @@ Array of class property declarations
 file: SourceFile;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L42)
+Defined in: [generators/RepositoryGenerator.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L42)
 
-Source file
+源文件
 
 ---
 
@@ -49,9 +49,9 @@ Source file
 generator: RxDBClientGenerator;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L40)
+Defined in: [generators/RepositoryGenerator.interface.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L40)
 
-Generator instance
+生成器实例
 
 ---
 
@@ -61,9 +61,9 @@ Generator instance
 metadata: EntityMetadata;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L22)
+Defined in: [generators/RepositoryGenerator.interface.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L22)
 
-Entity metadata
+实体元数据
 
 ---
 
@@ -73,9 +73,9 @@ Entity metadata
 namedImportsByModule: Map<string, Set<string>>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L30)
+Defined in: [generators/RepositoryGenerator.interface.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L30)
 
-Additional named imports registered by the Repository plugin, grouped by module.
+Repository 插件按模块登记的额外命名导入。
 
 ---
 
@@ -85,9 +85,9 @@ Additional named imports registered by the Repository plugin, grouped by module.
 rxdbNamedImports: Set<string>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L28)
+Defined in: [generators/RepositoryGenerator.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L28)
 
-Set of rxdb named imports
+rxdb 命名导入集合
 
 ---
 
@@ -97,14 +97,14 @@ Set of rxdb named imports
 siblingNamedImports: Map<string, Set<string>>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L38)
+Defined in: [generators/RepositoryGenerator.interface.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L38)
 
-Names of peer entity types referenced during relation recursion, grouped by peer entity name.
+关系递归中引用到的对端实体类型名，按对端实体名分组。
 
 #### Remarks
 
-In split mode each entity has its own `.d.ts`, so these names must be imported from `./<peer entity>.js`,
-otherwise the generated rule types reference undeclared identifiers (TS2304). In single-file mode they share one file and no import is needed.
+split 模式下每个实体独占一个 `.d.ts`，这些名字必须从 `./<对端实体>.js` 导入，
+否则生成的规则类型引用未声明标识符（TS2304）。单文件模式下同处一处，不需要导入。
 
 ---
 
@@ -114,6 +114,6 @@ otherwise the generated rule types reference undeclared identifiers (TS2304). In
 staticTypesInterface: AddedInterface;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L44)
+Defined in: [generators/RepositoryGenerator.interface.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L44)
 
-Static types interface
+静态类型接口

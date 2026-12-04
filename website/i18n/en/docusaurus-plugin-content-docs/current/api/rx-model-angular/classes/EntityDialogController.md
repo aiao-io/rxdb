@@ -4,9 +4,9 @@ sidebar_label: 'EntityDialogController⟨TResult, TData⟩'
 
 # EntityDialogController`<TResult, TData>`
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:16
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L16)
 
-Connects the consuming dialog shell's open, close, and result state.
+连接消费方弹窗外壳的打开、关闭与结果状态。
 
 ## Type Parameters
 
@@ -23,13 +23,13 @@ Connects the consuming dialog shell's open, close, and result state.
 new EntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:20
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L20)
 
 #### Parameters
 
-| Parameter  | Type                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| `options?` | [`EntityDialogControllerOptions`](../interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
+| Parameter  | Type                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`EntityDialogControllerOptions`](/api/rx-model-angular/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 #### Returns
 
@@ -45,13 +45,13 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:20
 get snapshot(): EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:19
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L19)
 
-Reads the current dialog lifecycle state.
+读取当前弹窗生命周期状态。
 
 ##### Returns
 
-[`EntityDialogSnapshot`](../interfaces/EntityDialogSnapshot.md)&lt;`TResult`, `TData`&gt;
+[`EntityDialogSnapshot`](/api/rx-model-angular/interfaces/EntityDialogSnapshot.md)&lt;`TResult`, `TData`&gt;
 
 ## Methods
 
@@ -61,9 +61,9 @@ Reads the current dialog lifecycle state.
 close(result?): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:26
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L26)
 
-Closes the dialog, optionally with a close result.
+关闭弹窗，可附带关闭结果。
 
 #### Parameters
 
@@ -83,9 +83,9 @@ Closes the dialog, optionally with a close result.
 dispose(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:35
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L35)
 
-Cleans up all listeners and rejects subsequent lifecycle actions.
+清理全部监听并拒绝后续生命周期动作。
 
 #### Returns
 
@@ -99,9 +99,9 @@ Cleans up all listeners and rejects subsequent lifecycle actions.
 open(data?): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:24
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L24)
 
-Opens the dialog and clears the previous result.
+打开弹窗并清除上一次结果。
 
 #### Parameters
 
@@ -121,9 +121,9 @@ Opens the dialog and clears the previous result.
 resolve(result): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:28
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L28)
 
-Commits the result and closes the dialog.
+提交结果并关闭弹窗。
 
 #### Parameters
 
@@ -143,9 +143,9 @@ Commits the result and closes the dialog.
 setData(data): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:33
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L33)
 
-Replaces the data used by the consuming dialog; does nothing when the data is structurally identical to the most recent value.
+替换消费方弹窗使用的数据；与最近一次数据结构相同时不做任何事。
 
 #### Parameters
 
@@ -159,7 +159,7 @@ Replaces the data used by the consuming dialog; does nothing when the data is st
 
 #### Remarks
 
-Compared via `structuralEqual` (functions by reference), so a binding that rebuilds an object with the same content on every render does not publish repeatedly and cause re-render loops.
+按 `structuralEqual` 比较（函数按引用），绑定每次渲染重建同样内容的对象不会反复发布、引发重渲染循环。
 
 ---
 
@@ -169,9 +169,9 @@ Compared via `structuralEqual` (functions by reference), so a binding that rebui
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:22
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L22)
 
-Subscribes to open, close, data, and result events.
+订阅打开、关闭、数据和结果事件。
 
 #### Parameters
 

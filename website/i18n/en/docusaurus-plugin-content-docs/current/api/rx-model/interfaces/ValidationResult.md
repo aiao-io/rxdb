@@ -1,8 +1,8 @@
 # ValidationResult
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L92)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L92)
 
-A validation result.
+验证结果
 
 ## Properties
 
@@ -12,9 +12,9 @@ A validation result.
 errors?: ValidationError[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L101)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L101)
 
-The error list
+错误列表
 
 ---
 
@@ -24,6 +24,6 @@ The error list
 valid: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L96)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L96)
 
-Whether it is valid
+是否有效

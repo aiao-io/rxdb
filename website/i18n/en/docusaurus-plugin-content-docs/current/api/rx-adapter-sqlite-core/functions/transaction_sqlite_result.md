@@ -12,27 +12,27 @@ function transaction_sqlite_result<T>(
 ): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L94)
+Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L94)
 
-Processes a SQLite transaction result and returns an entity array
+处理 SQLite 事务结果，返回实体数组
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter               | Type                                                           | Default value | Description                                                                                                                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adapter`               | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) | `undefined`   | -                                                                                                                                                                                                                                      |
-| `EntityType`            | `T`                                                            | `undefined`   | -                                                                                                                                                                                                                                      |
-| `sqliteSuccessResult`   | [`SqliteSuccessResult`](../interfaces/SqliteSuccessResult.md)  | `undefined`   | -                                                                                                                                                                                                                                      |
-| `forcedUpdate?`         | `boolean`                                                      | `false`       | -                                                                                                                                                                                                                                      |
-| `skipCreate?`           | `boolean`                                                      | `false`       | Skips creating new entities (only updates the existing cache)                                                                                                                                                                          |
-| `mergeExternalChanges?` | `boolean`                                                      | `false`       | Merges database data while keeping unsaved fields                                                                                                                                                                                      |
-| `submissions?`          | `SqliteWriteSubmissions`&lt;`T`&gt;                            | `undefined`   | Submission records of this write (indexed by the entities written): cached entities that hit are settled via `EntityStatus.applyWriteResult`, advancing the baseline with the returned row and keeping new edits made after submission |
+| Parameter               | Type                                                                                    | Default value | Description                                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `adapter`               | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | `undefined`   | -                                                                                                                                       |
+| `EntityType`            | `T`                                                                                     | `undefined`   | -                                                                                                                                       |
+| `sqliteSuccessResult`   | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)  | `undefined`   | -                                                                                                                                       |
+| `forcedUpdate?`         | `boolean`                                                                               | `false`       | -                                                                                                                                       |
+| `skipCreate?`           | `boolean`                                                                               | `false`       | 跳过创建新实体（仅更新已有缓存）                                                                                                        |
+| `mergeExternalChanges?` | `boolean`                                                                               | `false`       | 合并数据库数据，同时保留未保存字段                                                                                                      |
+| `submissions?`          | `SqliteWriteSubmissions`&lt;`T`&gt;                                                     | `undefined`   | 本次写入的提交记录（按被写的实体索引）：命中的已缓存实体按 `EntityStatus.applyWriteResult` 收尾，以返回行推进基线并保留提交之后的新编辑 |
 
 ## Returns
 

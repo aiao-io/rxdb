@@ -4,46 +4,51 @@ sidebar_label: 'RxDBResource⟨T⟩'
 
 # RxDBResource`<T>`
 
-Defined in: [rxdb-vue/src/hooks.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L77)
+Defined in: [rx-vue/src/hooks.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L77)
 
-The reactive resource returned by the basic query hooks.
+基础查询 hooks 返回的响应式资源。
 
 ## Remarks
 
-**This is a `reactive` object, not a set of `Ref`s.**
-It must be held as a whole, or destructured via `toRefs()`:
+**这是一个 `reactive` 对象，不是一组 `Ref`。**
+必须整体持有，或用 `toRefs()` 解构：
 
 ```typescript
-const user = useGet(User, 'user-1'); // ✅ Hold it as a whole
-const { value } = toRefs(useGet(User, 'user-1')); // ✅ toRefs first, then destructure
-const { value } = useGet(User, 'user-1'); // ❌ One-time snapshot, never updates afterwards
+const user = useGet(User, 'user-1'); // ✅ 整体持有
+const { value } = toRefs(useGet(User, 'user-1')); // ✅ toRefs 后解构
+const { value } = useGet(User, 'user-1'); // ❌ 一次性快照，之后永不更新
 ```
 
-The same package's [InfiniteScrollResource](InfiniteScrollResource.md) has `ComputedRef` members and is destructuring-safe; the differing shapes are a historical contract (RVU-008) — don't extrapolate between the two.
+同包的 [InfiniteScrollResource](/api/rx-vue/interfaces/InfiniteScrollResource.md) 成员是 `ComputedRef`、解构安全，
+两者形态不同是历史契约（RVU-008），不要互相类推。
 
-### State combinations
+### 状态组合
 
-| Phase                                  | isLoading | hasValue | isEmpty       | error       | value                  |
-| -------------------------------------- | --------- | -------- | ------------- | ----------- | ---------------------- |
-| Before first subscription              | `true`    | `false`  | `undefined`   | `undefined` | `defaultValue`         |
-| Data received                          | `false`   | `true`   | whether empty | `undefined` | new value              |
-| Error                                  | `false`   | `false`  | `undefined`   | error       | previous value         |
-| Options changed, new round in progress | `true`    | `false`  | `undefined`   | `undefined` | previous value (stale) |
-| Completed without any next             | `false`   | `false`  | `undefined`   | `undefined` | previous value (stale) |
+| 阶段                       | isLoading | hasValue | isEmpty     | error       | value               |
+| -------------------------- | --------- | -------- | ----------- | ----------- | ------------------- |
+| 首次订阅前                 | `true`    | `false`  | `undefined` | `undefined` | `defaultValue`      |
+| 收到数据                   | `false`   | `true`   | 是否空集    | `undefined` | 新值                |
+| 出错                       | `false`   | `false`  | `undefined` | 错误        | 上一次的值          |
+| 选项变化、新一轮查询进行中 | `true`    | `false`  | `undefined` | `undefined` | 上一次的值（stale） |
+| 无 next 直接 complete      | `false`   | `false`  | `undefined` | `undefined` | 上一次的值（stale） |
 
-Key point: `value` **keeps the old value** during a re-query (stale-while-revalidate), but `hasValue` drops back to `false` synchronously — the old value is no longer claimed to belong to the new query conditions (RVU-003). To judge "the current value is trustworthy", look at `hasValue`, not `value !== defaultValue`.
+关键点：`value` 在重查期间**保留旧值**（stale-while-revalidate），
+但 `hasValue` 会同步落回 `false` —— 旧值不再被宣称属于新查询条件（RVU-003）。
+判断「当前值可信」要看 `hasValue`，不要看 `value !== defaultValue`。
 
-### Lifecycle
+### 生命周期
 
-- **Provider**: `provideRxDB()` must have been called on the component invoking the hook or on one of its ancestors, otherwise it throws.
-- **SSR**: there is no `window` on the server, so the subscription is skipped and the resource stays in its initial `isLoading: true` state; client hydration is a brand-new setup, which starts querying normally.
-- **Cleanup**: the subscription is attached to the current effect scope and unsubscribed automatically when the scope is destroyed (component unmount); late emissions arriving afterwards are all dropped.
+- **Provider**：必须在调用 hook 的组件或其祖先上调用 `provideRxDB()`，否则抛错。
+- **SSR**：服务端无 `window`，跳过订阅，资源停在 `isLoading: true` 的初始态；
+  客户端 hydrate 是全新 setup，会正常发起查询。
+- **清理**：订阅挂在当前 effect scope 上，scope 销毁（组件卸载）时自动退订，
+  之后到达的迟到 emission 一律丢弃。
 
 ## Type Parameters
 
-| Type Parameter                    | Description        |
-| --------------------------------- | ------------------ |
-| <a id="type-parameter-t"></a> `T` | Query result type. |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
+| <a id="type-parameter-t"></a> `T` | 查询结果类型。 |
 
 ## Properties
 
@@ -53,9 +58,9 @@ Key point: `value` **keeps the old value** during a re-query (stale-while-revali
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L86)
+Defined in: [rx-vue/src/hooks.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L86)
 
-The current round's error; cleared on success or when a re-query starts. Non-`Error` payloads are wrapped into real `Error`s.
+本轮查询的错误；成功或重查开始时清空。非 `Error` 载荷会被包成真正的 `Error`。
 
 ---
 
@@ -65,9 +70,9 @@ The current round's error; cleared on success or when a re-query starts. Non-`Er
 readonly hasValue: boolean;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L99)
+Defined in: [rx-vue/src/hooks.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L99)
 
-Whether `value` belongs to the **current** query conditions. Drops back to `false` as soon as a re-query starts, and only becomes `true` when a next arrives.
+`value` 是否属于**当前**查询条件。重查开始即落回 `false`，收到 next 才为 `true`。
 
 ---
 
@@ -77,9 +82,10 @@ Whether `value` belongs to the **current** query conditions. Drops back to `fals
 readonly isEmpty: boolean | undefined;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L95)
+Defined in: [rx-vue/src/hooks.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L95)
 
-Whether the result is empty: arrays by `length === 0`, single entities by `== null`. `undefined` means this round has no conclusion yet (loading, error, or completed without a next).
+结果是否为空：数组按 `length === 0`，单实体按 `== null`。
+`undefined` 表示本轮尚无结论（加载中、出错、或无 next 就 complete）。
 
 ---
 
@@ -89,9 +95,9 @@ Whether the result is empty: arrays by `length === 0`, single entities by `== nu
 readonly isLoading: boolean;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L90)
+Defined in: [rx-vue/src/hooks.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L90)
 
-Whether a query round is in progress (from the subscription entry until the first next / error / complete).
+是否有一轮查询正在进行（从订阅入口到首个 next / error / complete）。
 
 ---
 
@@ -101,6 +107,7 @@ Whether a query round is in progress (from the subscription entry until the firs
 readonly value: T;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L82)
+Defined in: [rx-vue/src/hooks.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L82)
 
-The query result; the hook's `defaultValue` before subscription and on error, and the previous round's value during a re-query (judge trustworthiness together with `hasValue`).
+查询结果；订阅前与出错时是 hook 的 `defaultValue`，
+重查期间保留上一轮的值（配合 `hasValue` 判断是否可信）。

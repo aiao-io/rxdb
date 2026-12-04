@@ -1,8 +1,8 @@
 # EntityDetailSnapshot
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:4
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L4)
 
-Snapshot of the detail page mode, tabs, form draft, and save lifecycle.
+详情页模式、Tab、表单草稿和保存生命周期快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Snapshot of the detail page mode, tabs, form draft, and save lifecycle.
 readonly activeTab: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:6
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L6)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:6
 readonly error: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:11
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L11)
 
 ---
 
@@ -32,9 +32,9 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:11
 readonly form: EntityFormSnapshot;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:9
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L9)
 
-Form snapshot of the same detail draft.
+同一详情草稿的表单快照。
 
 ---
 
@@ -44,7 +44,7 @@ Form snapshot of the same detail draft.
 readonly mode: "view" | "edit" | "create";
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:5
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L5)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:5
 readonly open: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:12
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L12)
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:12
 readonly saving: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:10
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L10)
 
 ---
 
@@ -74,4 +74,4 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:10
 readonly tabs: readonly DetailTab[];
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:7
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L7)

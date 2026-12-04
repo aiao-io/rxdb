@@ -1,8 +1,8 @@
 # DevToolsProviderLimits
 
-Defined in: [provider/descriptor.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L78)
+Defined in: [provider/descriptor.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L78)
 
-Resource limits declared by the provider.
+provider 声明的资源限制。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Resource limits declared by the provider.
 readonly maxTransferBytes: number;
 ```
 
-Defined in: [provider/descriptor.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L80)
+Defined in: [provider/descriptor.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L80)
 
-Maximum byte count per transfer; a non-negative safe integer in the range 0–1 GiB.
+单次 transfer 的最大字节数；0～1 GiB 的非负 safe integer。

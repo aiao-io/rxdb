@@ -1,8 +1,8 @@
 # QueryConverterOptions
 
-Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-converter.service.ts#L14)
+Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-converter.service.ts#L14)
 
-Conversion options
+转换选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Conversion options
 idGenerator?: () => string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-converter.service.ts#L19)
+Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-converter.service.ts#L19)
 
-ID generator
+ID 生成器
 
 #### Returns
 

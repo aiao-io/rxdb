@@ -1,20 +1,24 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:16
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L16)
 
-A write primitive's signature identity
+一个写原语的签名身份
 
 ## Remarks
 
-The formal parameter **name sequence** participates in the identity so the discriminator works for overloads: `mergeChanges` has the same name on the local and remote base classes, one writes the local business projection (must capture), one pushes to the remote (capturing it records a push as a batch of uncommitted changes — the user commits once, the working tree gets dirty instead). An implementation discriminating by function name would mount both.
+形参**名序列**参与身份，是为了让判别对重载有效：`mergeChanges` 在本地与远端基类上同名，
+一个写本地业务投影（必须捕获），一个推送到远端（捕获它会把一次 push 记成一批未提交变更，
+用户提交一次、工作树反而变脏）。按函数名判别的实现两个都会挂上。
 
-Formal parameter name drift (someone renames `disableTriggers` to `silent`) is therefore **judged as not a mount point**, no fuzzy matching: fuzzy matching keeps capture "working" after a rename while the hook site has actually mismatched.
+形参名漂移（有人把 `disableTriggers` 改名成 `silent`）因此**判为不是挂载点**，不做模糊匹配：
+模糊匹配会让捕获在改名后继续「成立」，而挂钩子的那一处其实已经失配了。
 
-`method` is a bare `string` here — the signatures being judged come from source text, and method names like `rawQuery` that are **not** mount points must also be askable. The registry side narrows to [WorkingTreeCaptureMountPoint.method](WorkingTreeCaptureMountPoint.md#method).
+`method` 在这里是裸 `string`——待判定的签名来自源码文本，`rawQuery` 这类**不是**挂载点的
+方法名也要能被问。注册表那一侧窄成 [WorkingTreeCaptureMountPoint.method](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureMountPoint.md#method)。
 
 ## Extended by
 
-- [`WorkingTreeCaptureMountPoint`](WorkingTreeCaptureMountPoint.md)
+- [`WorkingTreeCaptureMountPoint`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureMountPoint.md)
 
 ## Properties
 
@@ -24,9 +28,9 @@ Formal parameter name drift (someone renames `disableTriggers` to `silent`) is t
 readonly host: string;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:18
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L18)
 
-The name of the abstract base class declaring the method
+声明该方法的抽象基类名
 
 ---
 
@@ -36,9 +40,9 @@ The name of the abstract base class declaring the method
 readonly method: string;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:20
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L20)
 
-The method name
+方法名
 
 ---
 
@@ -48,6 +52,6 @@ The method name
 readonly parameters: readonly string[];
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:22
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L22)
 
-The formal parameter names, in declaration order; optional markers and types do not participate
+形参名，按声明顺序；可选标记与类型不参与

@@ -4,15 +4,15 @@ sidebar_label: 'RxDBProviderSet⟨T⟩'
 
 # RxDBProviderSet`<T>`
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L58)
+Defined in: [rx-react/src/rx-react.tsx:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L58)
 
-A set of mutually isolated RxDB Providers and read hooks.
+一组相互隔离的 RxDB Provider 与读取 hook。
 
 ## Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](../../rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Properties
 
@@ -22,9 +22,9 @@ A set of mutually isolated RxDB Providers and read hooks.
 RxDBProvider: RxDBProviderType<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L60)
+Defined in: [rx-react/src/rx-react.tsx:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L60)
 
-Provider component sharing a context with `useRxDB`.
+与 `useRxDB` 共享 context 的 Provider 组件。
 
 ---
 
@@ -34,9 +34,9 @@ Provider component sharing a context with `useRxDB`.
 useHasRxDBProvider: () => boolean;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L66)
+Defined in: [rx-react/src/rx-react.tsx:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L66)
 
-Whether this set's Provider exists in the component tree; independent of whether the database is ready or failed to create.
+组件树中有没有本套的 Provider；与数据库是否就绪、是否创建失败无关。
 
 #### Returns
 
@@ -50,9 +50,9 @@ Whether this set's Provider exists in the component tree; independent of whether
 useRxDB: UseRxDB<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L62)
+Defined in: [rx-react/src/rx-react.tsx:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L62)
 
-Reads the database instance passed explicitly or from context; throws when it is not ready.
+读取显式传入或 context 中的数据库实例；未就绪时抛错。
 
 ---
 
@@ -62,6 +62,6 @@ Reads the database instance passed explicitly or from context; throws when it is
 useRxDBOptional: UseRxDBOptional<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L64)
+Defined in: [rx-react/src/rx-react.tsx:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L64)
 
-Reads the database instance passed explicitly or from context; returns `undefined` when it is not ready.
+读取显式传入或 context 中的数据库实例；未就绪时返回 `undefined`。

@@ -4,6 +4,6 @@
 const SYNC_ERROR_EVENT: 'SYNC_ERROR';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L112)
+Defined in: [rx/src/rx-events.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L116)
 
-A sync round was aborted by an error; mutually exclusive with [SYNC\_COMPLETE\_EVENT](SYNC_COMPLETE_EVENT.md) — a round emits only one of the two.
+一轮同步因异常中断；与 [SYNC\_COMPLETE\_EVENT](/api/rx/variables/SYNC_COMPLETE_EVENT.md) 互斥，一轮只会收到其中一条

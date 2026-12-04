@@ -1,8 +1,8 @@
 # RenameOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L86)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L86)
 
-File or directory rename options.
+文件或目录重命名选项。
 
 ## Properties
 
@@ -12,9 +12,8 @@ File or directory rename options.
 overwrite?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L92)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L92)
 
-Whether to fully replace a target with the same name.
+是否完整替换同名目标。
 
-File replacement keeps the source metadata ID; directory replacement deletes
-files and metadata unique to the target and never merges the trees.
+文件替换保留源 metadata ID；目录替换删除目标独有文件和 metadata，不做树合并。

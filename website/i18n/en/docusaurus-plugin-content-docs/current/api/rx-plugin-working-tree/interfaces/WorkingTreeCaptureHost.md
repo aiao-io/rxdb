@@ -1,8 +1,8 @@
 # WorkingTreeCaptureHost
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L197)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L197)
 
-The host capabilities [createWorkingTreeCapturePort](../functions/createWorkingTreeCapturePort.md) needs.
+[createWorkingTreeCapturePort](/api/rx-plugin-working-tree/functions/createWorkingTreeCapturePort.md) 需要的宿主能力。
 
 ## Properties
 
@@ -12,6 +12,6 @@ The host capabilities [createWorkingTreeCapturePort](../functions/createWorkingT
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L199)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L199)
 
-Creates working tree unit instances
+造工作树单元实例

@@ -1,8 +1,8 @@
 # RestOperationTemplate
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/rest.ts#L36)
+Defined in: [rx-adapter-http/src/rest.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/rest.ts#L36)
 
-Path template and method override for a single operation.
+单个操作的路径模板与方法覆盖。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Path template and method override for a single operation.
 method?: HttpMethod;
 ```
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/rest.ts#L40)
+Defined in: [rx-adapter-http/src/rest.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/rest.ts#L40)
 
-When absent, takes the operation's default method; see [createRestHandlers](../functions/createRestHandlers.md)
+缺省取该操作的默认方法，见 [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md)
 
 ---
 
@@ -24,6 +24,6 @@ When absent, takes the operation's default method; see [createRestHandlers](../f
 path: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/rest.ts#L38)
+Defined in: [rx-adapter-http/src/rest.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/rest.ts#L38)
 
-Path template relative to `baseUrl` (an absolute URL also works), placeholders written as `:entity` / `:id`
+相对 `baseUrl` 的路径模板（也可给绝对 URL），占位符写作 `:entity` / `:id`

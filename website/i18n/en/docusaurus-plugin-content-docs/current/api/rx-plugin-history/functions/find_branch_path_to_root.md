@@ -4,40 +4,40 @@
 function find_branch_path_to_root(branch, branchMap): RxDBBranch[];
 ```
 
-Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/find-switch-branch-step.ts#L96)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/find-switch-branch-step.ts#L96)
 
 **`Internal`**
 
-Walks `parentId` from a branch to the root of its tree, returning all branches passed through (including itself, with the root last).
+沿 `parentId` 从一条分支走到它所在树的根，返回途经的全部分支（含自己，根在最后）。
 
-A broken chain (`parentId` pointing at no branch) and a cycle are both **persistence integrity errors**: the branch set the caller passes in
-is the result of an unfiltered full query, so there is no legitimate "the parent was filtered out" case.
-Both used to be a `break` — treating bad data as "already at the root", continuing to compute a complete action sequence toward
-a root that does not exist, with the caller writing it all to the database and half the path applied without any error.
-A failed branch switch is far better than silently switching wrong, so this must abort without producing any actions.
+断链（`parentId` 指不到分支）与成环都是**持久化完整性错误**：调用方传进来的分支集合
+是全量无过滤查询的结果，不存在「父分支被过滤掉了」这种正常情况。
+曾经这两种情况都是 `break` —— 相当于把坏数据当成「已经到根」，继续算出一条通往
+并不存在的根的完整 action 序列，调用方照单全收地写库，半条路径被应用而没有任何报错。
+切分支失败远好过静默切错，因此这里必须终止且不产生任何 action。
 
-Extracted from [find\_switch\_branch\_step](find_switch_branch_step.md)'s closure into a module-level export because
-the answer to "is the parent chain self-consistent" must be **globally unique**: `enable-migration.ts`'s
-"can this branch be fully materialized" check uses it (research.md R11). Left in the closure it is unreachable,
-and callers would have to write their own traversal, giving the migration phase and the runtime phase two different answers for the same database.
+从 [find\_switch\_branch\_step](/api/rx-plugin-history/functions/find_switch_branch_step.md) 的闭包里提出来成为模块级导出，是因为
+「父链自不自洽」这一问的答案必须**全局只有一个**：`enable-migration.ts` 的
+「分支可否完整物化」判定用的就是它（research.md R11）。留在闭包里够不着，
+调用方只能另写一套遍历，于是迁移期与运行期会对同一个库给出两种答案。
 
-It **cannot reach** [find\_switch\_branch\_step](find_switch_branch_step.md)'s two early returns: when the change ids are equal (including when both sides
-have no changes and both sit at the root) that function returns empty steps immediately and never gets here. So a caller that needs to check parent-chain
-integrity must call it **itself** and cannot expect `find_switch_branch_step` to check it on the way.
+它**够不到** [find\_switch\_branch\_step](/api/rx-plugin-history/functions/find_switch_branch_step.md) 的两处提前返回：变更 id 相同（含两边
+都没有变更、都落在根上）时那个函数直接返回空步骤，根本走不到这里。所以要检查父链
+完整性的调用方必须**自己**调它一次，不能指望 `find_switch_branch_step` 顺带检查。
 
 ## Parameters
 
-| Parameter   | Type                                                                          | Description                              |
-| ----------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
-| `branch`    | [`RxDBBranch`](../../rx/classes/RxDBBranch.md)                                | The start branch                         |
-| `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt; | Branch id → branch; must be the full set |
+| Parameter   | Type                                                                         | Description                    |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| `branch`    | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)                                | 起点分支                       |
+| `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt; | 分支 id → 分支；必须是全量集合 |
 
 ## Returns
 
-[`RxDBBranch`](../../rx/classes/RxDBBranch.md)[]
+[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)[]
 
-The path from `branch` to the root, with `branch` at position 0
+从 `branch` 到根的路径，`branch` 在第 0 位
 
 ## Throws
 
-RxDBError When the parent chain has a cycle or points at a nonexistent branch
+RxDBError 父链成环或指向不存在的分支时

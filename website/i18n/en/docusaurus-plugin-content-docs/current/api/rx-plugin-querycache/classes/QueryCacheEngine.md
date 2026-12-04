@@ -4,37 +4,41 @@ sidebar_label: 'QueryCacheEngine⟨T⟩'
 
 # QueryCacheEngine`<T>`
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L156)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L156)
 
 **`Experimental`**
 
-Repository for the QueryCache sync strategy
+QueryCache 同步策略仓库
 
 ## Example
 
 ```typescript
 const repo = new QueryCacheEngine('Product', remoteAdapter, localAdapter, localReader, pendingWriteIds);
 
-// query - automatic incremental sync
+// 查询 - 自动增量同步
 const products = await firstValueFrom(repo.find({ where: { combinator: 'and', rules: [] } }));
 
-// single query
+// 单个查询
 const product = await firstValueFrom(repo.findById('product-123'));
 ```
 
 ## Remarks
 
-Production paths never `new` this class directly: entities with `SyncType.QueryCache` are wired in by the Repository via `createQueryCachePrimary` (US-020 phase A); this class only handles metadata-diff and incremental pull.
+生产路径不直接 `new` 本类：`SyncType.QueryCache` 的实体由 Repository 经
+`createQueryCachePrimary` 接入（US-020 阶段 A），本类只负责 metadata-diff 与增量 pull。
 
-The remote's answer to a `where` is authoritative: within the local projection of this `where`, rows the remote did not return are all orphans and are deleted at sync time (US-020 AC#11). The delete scope is strictly limited to that projection — local rows not matching the `where` are outside this problem domain and must not be wiped just because "the remote didn't mention them".
+远端对 `where` 的答复是权威的：本次 `where` 的本地投影里、远端没有返回的行一律是孤儿，
+同步时删除（US-020 AC#11）。删除范围严格限定在该投影内 —— 不匹配 `where` 的本地行
+不在本次问题域里，不能因为「远端没提」就被清掉。
 
-Constructing this class directly is not part of the 1.0 compatibility promise; the stable surface is the indirect path of `SyncType.QueryCache` through the Repository. For the tiering rules see "Experimental tier" in `requirements/versioning-policy.md`.
+直接 `new` 本类不在 1.0 兼容承诺内；稳定面是 `SyncType.QueryCache` 经
+Repository 的间接路径。层级口径见 `requirements/versioning-policy.md`「实验性层级」。
 
 ## Type Parameters
 
-| Type Parameter                                                                                          | Default type                                                | Description |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](../../rx/type-aliases/EntityBaseType.md) | [`EntityBaseType`](../../rx/type-aliases/EntityBaseType.md) | Entity type |
+| Type Parameter                                                                                         | Default type                                               | Description |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) | [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) | 实体类型    |
 
 ## Constructors
 
@@ -50,19 +54,19 @@ new QueryCacheEngine<T>(
 ): QueryCacheEngine<T>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L214)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L214)
 
 **`Experimental`**
 
 #### Parameters
 
-| Parameter         | Type                                                                                                     | Description                                                                                |
-| ----------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `entityName`      | `string`                                                                                                 | Entity name                                                                                |
-| `remoteAdapter`   | [`QueryCacheRemoteAdapter`](../../rx/interfaces/QueryCacheRemoteAdapter.md)                              | Remote adapter                                                                             |
-| `localAdapter`    | [`QueryCacheLocalAdapter`](../../rx/interfaces/QueryCacheLocalAdapter.md)                                | Local adapter, responsible for the write side (upsert / delete) and single-entity metadata |
-| `localReader`     | [`QueryCacheLocalReader`](../../rx/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | Local row read outlet, usually the entity's local `IRepository` (US-020 D8)                |
-| `pendingWriteIds` | [`QueryCachePendingWriteIds`](../../rx/type-aliases/QueryCachePendingWriteIds.md)                        | Which ids the outbound queue currently holds; queried once before each sync round's writes |
+| Parameter         | Type                                                                                                    | Description                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `entityName`      | `string`                                                                                                | 实体名                                                        |
+| `remoteAdapter`   | [`QueryCacheRemoteAdapter`](/api/rx/interfaces/QueryCacheRemoteAdapter.md)                              | 远端适配器                                                    |
+| `localAdapter`    | [`QueryCacheLocalAdapter`](/api/rx/interfaces/QueryCacheLocalAdapter.md)                                | 本地适配器，负责写侧（upsert / delete）与单实体元数据         |
+| `localReader`     | [`QueryCacheLocalReader`](/api/rx/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | 本地行读取出口，通常是该实体的本地 `IRepository`（US-020 D8） |
+| `pendingWriteIds` | [`QueryCachePendingWriteIds`](/api/rx/type-aliases/QueryCachePendingWriteIds.md)                        | 出站队列此刻占着哪些 id；每轮同步在写之前问一次               |
 
 #### Returns
 
@@ -76,11 +80,11 @@ Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.
 readonly entityName: string;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L205)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L205)
 
 **`Experimental`**
 
-Entity name
+实体名称
 
 ## Methods
 
@@ -90,35 +94,35 @@ Entity name
 create(data): Observable<InstanceType<T>>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:414](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L414)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:414](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L414)
 
 **`Experimental`**
 
-Creates an entity
+创建实体
 
-Executes the remote-first write strategy:
+执行远程优先写入策略：
 
-1. Write to the remote database
-2. After remote success, cache the returned data locally
-3. Return the complete server-generated entity (may include server-generated id/updatedAt)
+1. 写入远程数据库
+2. 远程成功后，将返回数据缓存到本地
+3. 返回服务器生成的完整实体（可能包含服务器生成的 id/updatedAt）
 
-When a later-sent write on the same id has already landed in the cache, this acknowledgement is still returned to the caller but no longer lands in the cache (see QueryCacheWriteOrder).
+同一 id 上更晚发出的写已经落过缓存时，这次的回执照常返回给调用方，但不再落缓存（见 QueryCacheWriteOrder）。
 
 #### Parameters
 
-| Parameter | Type                                       | Description           |
-| --------- | ------------------------------------------ | --------------------- |
-| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | Entity data to create |
+| Parameter | Type                                       | Description      |
+| --------- | ------------------------------------------ | ---------------- |
+| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 要创建的实体数据 |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-`Observable<InstanceType<T>>` - the created entity
+`Observable<InstanceType<T>>` - 创建成功的实体
 
 #### Throws
 
-Throws when the remote write fails; nothing is written locally
+远程写入失败时抛出错误，本地不写入
 
 #### Example
 
@@ -134,24 +138,24 @@ repo.create({ name: 'New Product', price: 99 }).subscribe();
 delete(ids): Observable<void>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:482](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L482)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:482](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L482)
 
 **`Experimental`**
 
-Deletes entities
+删除实体
 
-Executes the remote-first write strategy:
+执行远程优先写入策略：
 
-1. Delete from the remote database
-2. After remote success, delete from the local cache
+1. 从远程数据库删除
+2. 远程成功后，从本地缓存删除
 
-Only clears ids still led by this delete: where a later-sent write on the same id has already landed in the cache, that row belongs to that write (see QueryCacheWriteOrder).
+只清掉仍由这次删除领先的 id：同一 id 上更晚发出的写已经落过缓存的，那一行归那次写管（见 QueryCacheWriteOrder）。
 
 #### Parameters
 
-| Parameter | Type                   | Description                         |
-| --------- | ---------------------- | ----------------------------------- |
-| `ids`     | `string` \| `string`[] | Entity ID or array of IDs to delete |
+| Parameter | Type                   | Description                |
+| --------- | ---------------------- | -------------------------- |
+| `ids`     | `string` \| `string`[] | 要删除的实体 ID 或 ID 数组 |
 
 #### Returns
 
@@ -161,7 +165,7 @@ Only clears ids still led by this delete: where a later-sent write on the same i
 
 #### Throws
 
-Throws when the remote delete fails; nothing is deleted locally
+远程删除失败时抛出错误，本地不删除
 
 #### Example
 
@@ -178,32 +182,32 @@ repo.delete(['p1', 'p2', 'p3']).subscribe();
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L256)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L256)
 
 **`Experimental`**
 
-Queries a list of entities
+查询实体列表
 
-Executes the QueryCache sync flow:
+执行 QueryCache 同步流程：
 
-1. fetchMetadata → fetch remote metadata
-2. getMetadataByIds → fetch local metadata
-3. diffMetadata → compare to derive the IDs to pull
-4. findByIds → pull only missing + stale
-5. upsertMany → write into the local cache
-6. return the merged result
+1. fetchMetadata → 获取远程元数据
+2. getMetadataByIds → 获取本地元数据
+3. diffMetadata → 对比得出需要拉取的 ID
+4. findByIds → 只拉取 missing + stale
+5. upsertMany → 写入本地缓存
+6. 返回合并结果
 
-When `localCacheFirst: true` (SWR mode):
+当 `localCacheFirst: true` 时 (SWR 模式)：
 
-1. Immediately return the local cache (if any)
-2. Run the sync flow above in the background
-3. If data changed, emit the updated result
+1. 立即返回本地缓存（如果有）
+2. 后台执行上述同步流程
+3. 如果数据有变化，发射更新后的结果
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description   |
-| --------- | ---------------------------------------------------------------------------------- | ------------- |
-| `options` | [`QueryCacheFindOptions`](../../rx/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | Query options |
+| Parameter | Type                                                                              | Description |
+| --------- | --------------------------------------------------------------------------------- | ----------- |
+| `options` | [`QueryCacheFindOptions`](/api/rx/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | 查询选项    |
 
 #### Returns
 
@@ -217,11 +221,11 @@ When `localCacheFirst: true` (SWR mode):
 repo.find({ where: { combinator: 'and', rules: [{ field: 'status', operator: '=', value: 'active' }] } })
   .subscribe();
 
-// SWR mode
+// SWR 模式
 repo.find({ where: { ... }, localCacheFirst: true })
   .subscribe(products => {
-    // First emission: local cache (immediate)
-    // Second emission: remote-updated data (if changed)
+    // 第一次发射：本地缓存（立即）
+    // 第二次发射：远程更新后数据（如果有变化）
   });
 ```
 
@@ -233,17 +237,17 @@ repo.find({ where: { ... }, localCacheFirst: true })
 findById(id): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L352)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L352)
 
 **`Experimental`**
 
-Queries a single entity by ID
+按 ID 查询单个实体
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description |
-| --------- | -------------------------------------------------------------------------------------- | ----------- |
-| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity ID   |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID     |
 
 #### Returns
 
@@ -265,11 +269,11 @@ repo.findById('product-123').subscribe();
 invalidateInflight(): void;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L334)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:334](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L334)
 
 **`Experimental`**
 
-Invalidates all in-flight queries (US-023 D13).
+作废全部在飞查询（US-023 D13）。
 
 #### Returns
 
@@ -277,11 +281,19 @@ Invalidates all in-flight queries (US-023 D13).
 
 #### Remarks
 
-Only clears the concurrency dedup table and does **not cancel** existing subscriptions: callers that are already waiting still receive their own result, only these streams are no longer reused by later callers. The moment the remote data changed, the in-flight pull asks for the pre-change remote state; letting the post-invalidation rerun reuse it would make the rerun a no-op.
+只清并发去重表，**不取消**已有订阅：正在等待的调用方照常收到它们那次的结果，
+只是这些流不再被后来者复用。远端数据已变的那一刻，在飞的拉取问的是变更前的
+远端状态；让失效后的重跑复用它，重跑就等于没跑。
 
-"No cancellation" only extends to the **result** layer: the stale stream still delivers its own answer to its subscribers, but no longer writes the local cache from then on (QueryCacheEngine.#isCurrent). The cache is shared, and that answer is by definition expired — letting it land would overwrite the new rows the rerun just wrote back to old values, and the error would linger until `syncStaleTime` expires: the rerun's `remember` succeeded, and within the window no one validates again.
+「不取消」只管到**结果**这一层：陈旧流照常把它那次的答案发给自己的订阅者，
+但从此不再写本地缓存（QueryCacheEngine.#isCurrent）。缓存是共享的，
+而那份答案按定义已经过期 —— 让它落地就会把重跑刚写进来的新行盖回旧值，
+且错误会一直留到 `syncStaleTime` 到期：重跑那次的 `remember` 是成功的，
+窗口内不会再有人去校验一遍。
 
-The local write path **must** call it too (RV-053): the earlier implementation assumed "the remote was already written by this repository itself, so what in-flight queries ask for is the post-write state" and skipped the local write; re-verification disproved this timing assumption — an in-flight `findByIds` may have been sent before the write, with delivery landing after the write confirmation, carrying the old snapshot.
+本地写路径**也要**调用它（RV-053）：早先的实现假定「远端已由本仓储自己写过，
+在飞查询问到的就是写后的状态」而跳过了本地写，复验推翻了这项时序假设 ——
+在飞的 `findByIds` 可能在写之前就已经发出，响应交付却晚于写确认，装的是旧快照。
 
 ---
 
@@ -291,17 +303,17 @@ The local write path **must** call it too (RV-053): the earlier implementation a
 supersedeInflightWrites(ids): void;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L509)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L509)
 
 **`Experimental`**
 
-Declares that these ids just landed a local write that bypassed the remote (offline write).
+声明这些 id 刚在本地落定了一次不经远端的写（离线写）。
 
 #### Parameters
 
-| Parameter | Type                | Description                          |
-| --------- | ------------------- | ------------------------------------ |
-| `ids`     | readonly `string`[] | IDs of entities just written locally |
+| Parameter | Type                | Description         |
+| --------- | ------------------- | ------------------- |
+| `ids`     | readonly `string`[] | 本地刚写过的实体 ID |
 
 #### Returns
 
@@ -309,9 +321,11 @@ Declares that these ids just landed a local write that bypassed the remote (offl
 
 #### Remarks
 
-This local write is ordered after all previously sent online writes: late acknowledgements of those writes are still delivered to their callers but no longer land in the cache, otherwise they would overwrite this local write — after going offline and deleting offline, a previously in-flight update ack writes the row back locally. Online writes sent after this point are unaffected.
+这次本地写排在此前发出的全部在线写之后：那些写迟到的回执照常交给各自的调用方，但不再落缓存，
+否则会盖掉这次本地写 —— 断网改走离线删除之后，先前在飞的更新回执把行写回本地。
+之后才发出的在线写不受影响。
 
-On the production path, called by the QueryCache primary repository before every offline write; callers that use this class directly and land local writes themselves must call it too.
+生产路径上由 QueryCache 主仓储在每次离线写之前调用；直接使用本类、自行落本地写的调用方同样要调。
 
 ---
 
@@ -321,36 +335,36 @@ On the production path, called by the QueryCache primary repository before every
 update(id, data): Observable<InstanceType<T>>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L450)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:450](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/QueryCacheEngine.ts#L450)
 
 **`Experimental`**
 
-Updates an entity
+更新实体
 
-Executes the remote-first write strategy:
+执行远程优先写入策略：
 
-1. Update the remote database
-2. After remote success, cache the returned data locally (using the latest server-returned updatedAt)
-3. Return the complete updated entity
+1. 更新远程数据库
+2. 远程成功后，将返回数据缓存到本地（使用服务器返回的最新 updatedAt）
+3. 返回更新后的完整实体
 
-When a later-sent write on the same id has already landed in the cache, this acknowledgement is still returned to the caller but no longer lands in the cache (see QueryCacheWriteOrder).
+同一 id 上更晚发出的写已经落过缓存时，这次的回执照常返回给调用方，但不再落缓存（见 QueryCacheWriteOrder）。
 
 #### Parameters
 
-| Parameter | Type                                       | Description      |
-| --------- | ------------------------------------------ | ---------------- |
-| `id`      | `string`                                   | Entity ID        |
-| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | Fields to update |
+| Parameter | Type                                       | Description  |
+| --------- | ------------------------------------------ | ------------ |
+| `id`      | `string`                                   | 实体 ID      |
+| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 要更新的字段 |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-`Observable<InstanceType<T>>` - the updated entity
+`Observable<InstanceType<T>>` - 更新成功的实体
 
 #### Throws
 
-Throws when the remote update fails; nothing is updated locally
+远程更新失败时抛出错误，本地不更新
 
 #### Example
 

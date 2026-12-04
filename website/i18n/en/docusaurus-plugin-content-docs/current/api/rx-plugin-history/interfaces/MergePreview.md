@@ -1,8 +1,8 @@
 # MergePreview
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L136)
+Defined in: [rx-plugin-history/src/branch-compare.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L136)
 
-The reply of `VersionManager.previewMerge()`.
+`VersionManager.previewMerge()` 的回答。
 
 ## Properties
 
@@ -12,17 +12,14 @@ The reply of `VersionManager.previewMerge()`.
 readonly entries: readonly MergePreviewEntry[];
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L156)
+Defined in: [rx-plugin-history/src/branch-compare.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L156)
 
-The entities the merge will land, sorted by `namespace:entity:entityId`.
+合并会落的实体，按 `namespace:entity:entityId` 排序
 
 #### Remarks
 
-The per-entry strategy summarizes the final operations per entity. Entities that
-were created then deleted on the source branch, and that also don't exist on the
-target currently, produce no entries; a deletion is kept when the target
-independently created an entity with the same primary key, because the merge
-really will delete it.
+逐条策略按实体汇总最终操作。源分支先建后删、目标当前也不存在的实体不列条目；
+目标独立创建了同主键实体时保留删除，因为合并确实会删掉它。
 
 ---
 
@@ -32,11 +29,9 @@ really will delete it.
 readonly merged: number;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L147)
+Defined in: [rx-plugin-history/src/branch-compare.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L147)
 
-Consistent with the `merged` returned by the subsequent `mergeBranch()`:
-compressed to the net operation count, which per entry is the number of source
-branch changes.
+与随后 `mergeBranch()` 返回的 `merged` 一致：压缩为净操作数，逐条为源分支变更条数
 
 ---
 
@@ -46,9 +41,9 @@ branch changes.
 readonly sourceBranchId: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L138)
+Defined in: [rx-plugin-history/src/branch-compare.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L138)
 
-The source branch.
+源分支
 
 ---
 
@@ -58,9 +53,9 @@ The source branch.
 readonly strategy: MergeStrategy;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L144)
+Defined in: [rx-plugin-history/src/branch-compare.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L144)
 
-The strategy the preview is based on.
+预览所按的策略
 
 ---
 
@@ -70,6 +65,6 @@ The strategy the preview is based on.
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L141)
+Defined in: [rx-plugin-history/src/branch-compare.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L141)
 
-The target branch: the current active branch.
+目标分支：当前 active 分支

@@ -1,11 +1,11 @@
 # EntityLocalNewEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:326](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L326)
+Defined in: [rx/src/rx-events.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L331)
 
-Local entity initialization event
+本地实体初始化事件
 
-Fired when an entity is instantiated through the constructor (new).
-At this point the entity object has been created but not yet persisted to the database.
+当实体通过构造函数被实例化(new)时触发。
+此时实体对象已创建但尚未持久化到数据库。
 
 ## Constructors
 
@@ -15,13 +15,13 @@ At this point the entity object has been created but not yet persisted to the da
 new EntityLocalNewEvent(entities): EntityLocalNewEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L328)
+Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L333)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `entities` | [`RxDBEntityLocalNewEventData`](../interfaces/RxDBEntityLocalNewEventData.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt;[] |
+| Parameter  | Type                                                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entities` | [`RxDBEntityLocalNewEventData`](/api/rx/interfaces/RxDBEntityLocalNewEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb
 readonly entities: RxDBEntityLocalNewEventData<EntityType>[];
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L328)
+Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L333)
 
 ---
 
@@ -45,4 +45,4 @@ Defined in: [packages/rx/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb
 type: 'ENTITY_LOCAL_NEW' = ENTITY_LOCAL_NEW_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L327)
+Defined in: [rx/src/rx-events.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L332)

@@ -4,30 +4,28 @@
 function createTauriHostTransport(options): DesktopHostTransport;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L111)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L111)
 
-Assembles a desktop host transport from Tauri's `invoke` / `listen`.
+用 Tauri 的 `invoke` / `listen` 组装一条桌面 host 传输层。
 
 ## Parameters
 
-| Parameter | Type                                                                      | Description                                |
-| --------- | ------------------------------------------------------------------------- | ------------------------------------------ |
-| `options` | [`TauriHostTransportOptions`](../interfaces/TauriHostTransportOptions.md) | The injected Tauri APIs and error callback |
+| Parameter | Type                                                                                         | Description                 |
+| --------- | -------------------------------------------------------------------------------------------- | --------------------------- |
+| `options` | [`TauriHostTransportOptions`](/api/rx-adapter-tauri/interfaces/TauriHostTransportOptions.md) | 注入的 Tauri API 与错误回调 |
 
 ## Returns
 
-[`DesktopHostTransport`](../interfaces/DesktopHostTransport.md)
+[`DesktopHostTransport`](/api/rx-adapter-tauri/interfaces/DesktopHostTransport.md)
 
-A transport that can be handed directly to `RxDBAdapterTauri` or `DesktopSqliteClient.connect`
+可直接交给 `RxDBAdapterTauri` 或 `DesktopSqliteClient.connect` 的传输层
 
 ## Remarks
 
-Event subscription is **lazy and shared**: `listen` is only called once, when the first subscriber
-arrives; all later subscribers reuse the same channel, and it is torn down when the last one
-unsubscribes. Multiple `DesktopSqliteClient`s share one transport; each message carries a `sessionId`
-and each client matches its own.
+事件订阅是**惰性且共享**的：第一个订阅者到来时才 `listen` 一次，之后所有订阅者
+复用同一条通道，最后一个退订时再解除。多个 `DesktopSqliteClient` 共享一条传输层，
+每条消息带 `sessionId`，各客户端自己对号入座。
 
-`listen` is asynchronous, while `DesktopHostTransport.subscribe` must return the unsubscribe
-function synchronously. The bridge first puts the callback into a local set, then registers: an
-unsubscribe arriving before the registration settles is not missed, because the set is re-checked
-for emptiness when the registration settles.
+`listen` 是异步的，而 `DesktopHostTransport.subscribe` 必须同步返回退订函数。
+桥接办法是先把回调放进本地集合、再去注册：注册落定前到达的退订不会漏，
+因为落定时会重新检查集合是否已空。

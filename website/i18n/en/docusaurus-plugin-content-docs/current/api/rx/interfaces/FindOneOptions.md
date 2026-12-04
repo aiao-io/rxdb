@@ -4,17 +4,17 @@ sidebar_label: 'FindOneOptions⟨T, U, W⟩'
 
 # FindOneOptions`<T, U, W>`
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L23)
+Defined in: [rx/src/repository/query-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L23)
 
-FindOne query options.
+FindOne 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                                                 |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md)                                |
-| <a id="type-parameter-u"></a> `U`                                                         | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` _extends_ `string`                                      | `string`                                                                     |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
 
 ## Properties
 
@@ -24,7 +24,7 @@ FindOne query options.
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L29)
+Defined in: [rx/src/repository/query-options.interface.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L29)
 
 ---
 
@@ -34,4 +34,4 @@ Defined in: [packages/rx/src/repository/query-options.interface.ts:29](https://g
 where: U;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L28)
+Defined in: [rx/src/repository/query-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L28)

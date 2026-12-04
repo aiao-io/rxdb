@@ -1,8 +1,9 @@
 # SqliteClientLike
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L12)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L12)
 
-Minimal client interface for the SQLite adapter. Both wa-sqlite's SqliteClient and sqliteai's SqliteaiClient satisfy this contract.
+SQLite 适配器的最小客户端接口。
+wa-sqlite 的 SqliteClient 与 sqliteai 的 SqliteaiClient 都满足该契约。
 
 ## Methods
 
@@ -16,17 +17,17 @@ addEventListener(
 ): void | Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L23)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L23)
 
-Registers a change listener. Comlink remote clients return a Promise; the registrant must await it, otherwise writes may begin before the listener takes effect.
+登记变更监听。Comlink 远端客户端返回 Promise，注册方必须 await，否则监听可能尚未生效就开始写库。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                                                                                           |
-| --------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `type`    | [`SQLiteChangeType`](../enumerations/SQLiteChangeType.md) | Change type                                                                                                           |
-| `handler` | (`event`) => `void`                                       | The listener                                                                                                          |
-| `owner?`  | `string`                                                  | The owner registering it (see [SqliteClientLike.release](#release)); clients that do not recognize owners ignore this |
+| Parameter | Type                                                                               | Description                                                                               |
+| --------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `type`    | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 变更类型                                                                                  |
+| `handler` | (`event`) => `void`                                                                | 监听器                                                                                    |
+| `owner?`  | `string`                                                                           | 登记它的持有者（见 [SqliteClientLike.release](#release)）；不认识持有者的客户端忽略这一项 |
 
 #### Returns
 
@@ -40,9 +41,9 @@ Registers a change listener. Comlink remote clients return a Promise; the regist
 beginSystemMigrationTransactionSql?(): string | Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L62)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L62)
 
-Gets the strongest lock the backend supports when upgrading the system schema.
+获取系统 schema 升级时后端支持的最高强度锁。
 
 #### Returns
 
@@ -56,9 +57,9 @@ Gets the strongest lock the backend supports when upgrading the system schema.
 beginTransactionSql?(): string | Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L60)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L60)
 
-The SQL used to begin a transaction; defaults to `'BEGIN;'`.
+开启事务时使用的 SQL，默认 `'BEGIN;'`。
 
 #### Returns
 
@@ -66,9 +67,12 @@ The SQL used to begin a transaction; defaults to `'BEGIN;'`.
 
 #### Remarks
 
-A backend may override this to prepend its own lock-strategy statements — for example, wa-sqlite's `IDBBatchAtomicVFS`/`OPFSAdaptiveVFS` with the `shared+hint` lock strategy must first issue `PRAGMA write_hint;` during the shared-lock phase to avoid `SQLITE_BUSY` when upgrading SHARED→RESERVED (see wa-sqlite's `WebLocksMixin`).
+后端可覆写以插入自身特有的锁策略前置语句——例如 wa-sqlite 的
+`IDBBatchAtomicVFS`/`OPFSAdaptiveVFS` 选用 `shared+hint` 锁策略时，
+需要在拿共享锁阶段先发 `PRAGMA write_hint;` 才能在 SHARED→RESERVED
+升级时避免 `SQLITE_BUSY`（见 wa-sqlite `WebLocksMixin`）。
 
-Comlink remote clients return a Promise even when the implementation is synchronous; the registrant must await.
+Comlink 远端客户端即便实现是同步的也会返回 Promise，注册方必须 await。
 
 ---
 
@@ -78,17 +82,19 @@ Comlink remote clients return a Promise even when the implementation is synchron
 describeBlankDatabase?(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L82)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L82)
 
-Describes what a newly created empty database on the same engine looks like.
+描述同一个引擎上新建空库本来的样子。
 
 #### Returns
 
-`Promise`&lt;[`SqliteBlankDatabase`](SqliteBlankDatabase.md)&gt;
+`Promise`&lt;[`SqliteBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteBlankDatabase.md)&gt;
 
 #### Remarks
 
-Some engines (for example sqliteai's built-in extensions) automatically create tables and write initial rows on every new connection; such a database is still "empty". The implementation opens a temporary `:memory:` connection on the same loaded module, describes it with `describeSqliteDatabase()`, and closes it. Restore only treats a target exactly equal to this description as an empty database. Clients that do not implement this method do not support restore.
+有的引擎（例如 sqliteai 的内置扩展）在每条新连接上自动建表并写入初始行，这样的库仍然是「空」的。
+实现在同一个已加载的模块上开一条临时 `:memory:` 连接，用 `describeSqliteDatabase()` 描述后关闭。
+恢复只把恰好等于这份描述的目标当作空库。不实现此方法的客户端不支持恢复。
 
 ---
 
@@ -98,7 +104,7 @@ Some engines (for example sqliteai's built-in extensions) automatically create t
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L14)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L14)
 
 #### Returns
 
@@ -112,18 +118,18 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:14](https:
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L13)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L13)
 
 #### Parameters
 
-| Parameter   | Type                                                                |
-| ----------- | ------------------------------------------------------------------- |
-| `sql`       | `string`                                                            |
-| `bindings?` | [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)[] |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
 
 ---
 
@@ -133,15 +139,16 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:13](https:
 release ? owner : Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L40)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L40)
 
-An owner exits the shared client: removes the listeners it registered with its `owner`, and returns the share it took at `init` time; the database is closed only when the last share is returned, and after closing it can be `init`-ed again (US-314 B2.3b).
+一个持有者退出共用的客户端：摘掉它带 `owner` 登记的监听，交还它在 `init` 时拿的那一份持有；
+最后一份交还时才关库，关了之后还能再 `init`（US-314 B2.3b）。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                                                                              |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `owner`   | `string` | The owner key given at `init` and `addEventListener` time; one that never held a share or already returned it is a no-op |
+| Parameter | Type     | Description                                                                     |
+| --------- | -------- | ------------------------------------------------------------------------------- |
+| `owner`   | `string` | `init` 与 `addEventListener` 时给的持有者键；没持有过的、已经交还过的什么都不做 |
 
 #### Returns
 
@@ -149,7 +156,10 @@ An owner exits the shared client: removes the listeners it registered with its `
 
 #### Remarks
 
-In a SharedWorker there is only one client, and every connected tab gets that same one: a tab disconnecting can only return its own share, and cannot close the connection other tabs are still using, the way [SqliteClientLike.disconnect](#disconnect) would. Listeners must be removed per owner: each time Comlink passes a listener it creates a new proxy in the worker, so removal by reference is impossible. Clients that do not implement this method cannot be shared through a SharedWorker.
+SharedWorker 里只有一个客户端，每个连上来的标签页拿到的都是它：一个标签页断开只能交还自己那一份，
+不能像 [SqliteClientLike.disconnect](#disconnect) 那样把别的标签页还在用的连接关掉。
+监听要按持有者摘：Comlink 每传一次监听都在 worker 里造一个新代理，按引用摘不掉。
+不实现此方法的客户端不能经 SharedWorker 共用。
 
 ---
 
@@ -159,9 +169,9 @@ In a SharedWorker there is only one client, and every connected tab gets that sa
 rollbackOrphanTransaction?(): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L48)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L48)
 
-If there is an unfinished transaction on the connection, rolls it back and reports whether a rollback happened (US-314 B2.3b).
+连接上有没结束的事务就回滚它，答回滚了没有（US-314 B2.3b）。
 
 #### Returns
 
@@ -169,7 +179,8 @@ If there is an unfinished transaction on the connection, rolls it back and repor
 
 #### Remarks
 
-If a tab sharing a connection dies mid-transaction, its transaction stays open forever: the statements were already sent to the connection, and `COMMIT` / `ROLLBACK` will never come. Cross-tab locks are released together with the tab, so the next holder of the lock calls this first. Only call while holding the cross-tab lock, otherwise it would roll back a transaction someone else is running.
+共用一条连接的标签页死在事务中间，它那笔事务就一直开着：语句已经送到连接上，`COMMIT` / `ROLLBACK` 再也不会来。
+跨标签页的锁随标签页一起放开，下一个拿到锁的先调它。只在拿着跨标签页的锁时调，否则会回滚别人正在跑的事务。
 
 ---
 
@@ -179,9 +190,9 @@ If a tab sharing a connection dies mid-transaction, its transaction stays open f
 setChangeEventsMuted?(muted): void | Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L73)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L73)
 
-Pauses / resumes change event collection.
+暂停 / 恢复变更事件采集。
 
 #### Parameters
 
@@ -195,9 +206,11 @@ Pauses / resumes change event collection.
 
 #### Remarks
 
-Muted during a whole-database restore: system-table rows restored from backup are not new changes and must not be dispatched to listeners as events afterwards. Clients that do not implement this method do not support restore. Comlink remote clients return a Promise; the caller must await.
+恢复整库时静音：恢复出来的系统表行不是新变更，不能在之后被当成事件派发给监听器。
+不实现此方法的客户端不支持恢复。Comlink 远端客户端返回 Promise，调用方必须 await。
 
-Muting applies to the whole client, not per owner. A client shared over a SharedWorker is never muted: SharedWorker transport does not support backup and restore (`unsupported_combination`, with `field` set to `transport`).
+静音是整个客户端的，不分持有者。SharedWorker 上共用的客户端不会被静音：SharedWorker 传输不支持备份与恢复
+（`unsupported_combination`，`field` 为 `transport`）。
 
 ---
 
@@ -207,7 +220,7 @@ Muting applies to the whole client, not per owner. A client shared over a Shared
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L15)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L15)
 
 #### Returns
 

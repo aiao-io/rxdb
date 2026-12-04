@@ -1,22 +1,22 @@
 # WorkingTreePatchCodecContext
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L61)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L61)
 
-The two metadata resolvers the codec needs.
+编解码所需的两个元数据解析器。
 
 ## Remarks
 
-The two look up **different** things, don't merge them:
+两者查的**不是**同一个东西，别合并：
 
-- [WorkingTreePatchCodecContext.resolveTargetMetadata](CommitPatchCodecContext.md#resolvetargetmetadata) looks up the entity the patch belongs to
-  (given by the row's `namespace` / `entity`), usually just `schemaManager.getEntityMetadata`;
-- [WorkingTreePatchCodecContext.resolveEntityMetadata](CommitPatchCodecContext.md#resolveentitymetadata) looks up the **foreign-key peer** entity,
-  called only when a foreign-key column is not found in the target entity's `propertyMap`, and can simply be the adapter's
-  `encryptionContext.resolveEntityMetadata`.
+- [WorkingTreePatchCodecContext.resolveTargetMetadata](/api/rx-plugin-working-tree/interfaces/CommitPatchCodecContext.md#resolvetargetmetadata) 查的是 patch 所属的那个实体
+  （由行上的 `namespace` / `entity` 给出），通常直接给 `schemaManager.getEntityMetadata`；
+- [WorkingTreePatchCodecContext.resolveEntityMetadata](/api/rx-plugin-working-tree/interfaces/CommitPatchCodecContext.md#resolveentitymetadata) 查的是**外键对端**实体，
+  只在目标实体的 `propertyMap` 里找不到某个外键列时才被调用，给适配器的
+  `encryptionContext.resolveEntityMetadata` 即可。
 
 ## Extended by
 
-- [`CommitPatchCodecContext`](CommitPatchCodecContext.md)
+- [`CommitPatchCodecContext`](/api/rx-plugin-working-tree/interfaces/CommitPatchCodecContext.md)
 
 ## Properties
 
@@ -26,9 +26,9 @@ The two look up **different** things, don't merge them:
 readonly resolveEntityMetadata?: RxDBChangeEntityMetadataResolver;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
 
-Reverse-resolves the peer entity's metadata for foreign-key columns; when absent, foreign-key columns are handled as this entity's declared type
+外键列反查对端实体元数据；缺省时外键列按本实体已声明的类型处理
 
 ---
 
@@ -40,9 +40,9 @@ readonly resolveTargetMetadata: (entity, namespace) =>
   | undefined;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
 
-Resolves the patch's owning entity's metadata by `(entity, namespace)`
+按 `(entity, namespace)` 解析 patch 所属实体的元数据
 
 #### Parameters
 
@@ -53,5 +53,5 @@ Resolves the patch's owning entity's metadata by `(entity, namespace)`
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
 \| `undefined`

@@ -1,8 +1,8 @@
 # SqliteData
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L19)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L19)
 
-A single result set, containing column names and row data.
+单个结果集，包含列名与行数据
 
 ## Properties
 
@@ -12,7 +12,7 @@ A single result set, containing column names and row data.
 columns: string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L20)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L20)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:20]
 rows: SQLiteCompatibleType[][];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L21)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L21)

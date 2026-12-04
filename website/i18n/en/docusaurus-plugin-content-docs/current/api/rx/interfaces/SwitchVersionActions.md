@@ -4,15 +4,15 @@ sidebar_label: 'SwitchVersionActions⟨T⟩'
 
 # SwitchVersionActions`<T>`
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L345)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L354)
 
-The operations needed to switch branch versions
+切换分支版本需要的操作
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                  |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -22,10 +22,10 @@ The operations needed to switch branch versions
 deletes: Map<string, SwitchVersionChange<T>>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L350)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:359](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L359)
 
-The entity key set to delete
-key format: `${namespace}:${entityName}:${entityId}`
+需要删除的实体键集合 key
+key 格式：`${namespace}:${entityName}:${entityId}`
 
 ---
 
@@ -35,10 +35,10 @@ key format: `${namespace}:${entityName}:${entityId}`
 inserts: Map<string, SwitchVersionChange<T>>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L362)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:371](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L371)
 
-The entity key set to insert
-key format: `${namespace}:${entityName}:${entityId}`
+需要插入的实体键集合 key
+key 格式：`${namespace}:${entityName}:${entityId}`
 
 ---
 
@@ -48,10 +48,10 @@ key format: `${namespace}:${entityName}:${entityId}`
 updateRxDBChangeSequence?: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L368)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:377](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L377)
 
-Updates the RxDBChange sequence number
-local only, not synced to the remote
+更新 RxDBChange 序列号
+local only, 不会同步到远程
 
 ---
 
@@ -61,7 +61,7 @@ local only, not synced to the remote
 updates: Map<string, SwitchVersionChange<T>>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L356)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:365](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L365)
 
-The entity key set to update
-key format: `${namespace}:${entityName}:${entityId}`
+需要更新的实体键集合 key
+key 格式：`${namespace}:${entityName}:${entityId}`

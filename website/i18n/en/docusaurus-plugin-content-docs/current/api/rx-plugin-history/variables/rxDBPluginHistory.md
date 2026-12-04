@@ -4,15 +4,15 @@
 const rxDBPluginHistory: Plugin<RxDBPluginHistoryOptions>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/plugin.ts#L93)
+Defined in: [rx-plugin-history/src/plugin.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L93)
 
-History plugin factory.
+历史插件工厂。
 
 ## Param
 
 **db**
 
-The host instance
+宿主实例
 
 ## Example
 

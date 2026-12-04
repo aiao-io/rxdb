@@ -1,15 +1,15 @@
 # RemoteMergeResult
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L49)
+Defined in: [rx/src/rx-adapter.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L52)
 
-The result returned after the remote merges a batch of local changes
+远端合并一批本地变更之后回传的结果
 
 ## Remarks
 
-`results` must cover exactly all the `changes` passed in at call time: one result for each source change,
-no more, no fewer. The pusher runs the coverage check from this (see `push-repository.ts`) — missing, duplicated or superfluous
-`localId`s are all treated as contract violations, failing the whole round without advancing the watermark. When `changes` was not passed, `results`
-is an empty array (no source change to correspond to).
+`results` 必须恰好覆盖调用时传入的全部 `changes`：每条源变更对应恰好一条结果，
+不多不少。推送方据此做覆盖检查（见 `push-repository.ts`）——缺项、重复或多余的
+`localId` 都视为契约违反，整轮失败、水位线不推进。不传 `changes` 时 `results`
+为空数组（没有源变更可对应）。
 
 ## Properties
 
@@ -19,9 +19,9 @@ is an empty array (no source change to correspond to).
 maxChangeId?: number;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L51)
+Defined in: [rx/src/rx-adapter.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L54)
 
-The maximum remote change id of this round
+本次远端最大变更 id
 
 ---
 
@@ -31,6 +31,6 @@ The maximum remote change id of this round
 results: RemoteChangeResult[];
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L53)
+Defined in: [rx/src/rx-adapter.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L56)
 
-The result for each source change; must cover exactly all the `changes` passed in at call time
+每条源变更的结果；必须恰好覆盖调用时传入的全部 `changes`

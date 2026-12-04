@@ -6,36 +6,38 @@ function generate_entity_inserts_sql<T>(
   tableSet,
   entities,
   context?,
-  encryption?
+  encryption?,
+  options?
 ): Promise<{
   params: SQLiteCompatibleType[];
   sql: string;
 }>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L23)
+Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L36)
 
-Generates parameterized SQL for bulk-creating entities
+生成批量创建实体的参数化 SQL
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter     | Type                                                        |
-| ------------- | ----------------------------------------------------------- |
-| `metadata`    | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) |
-| `tableSet`    | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  |
-| `entities`    | `InstanceType`&lt;`T`&gt;[]                                 |
-| `context?`    | [`RxDBContext`](../../rx/interfaces/RxDBContext.md)         |
-| `encryption?` | [`EncryptionContext`](../interfaces/EncryptionContext.md)   |
+| Parameter     | Type                                                                               |
+| ------------- | ---------------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                         |
+| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                          |
+| `entities`    | `InstanceType`&lt;`T`&gt;[]                                                        |
+| `context?`    | [`RxDBContext`](/api/rx/interfaces/RxDBContext.md)                                 |
+| `encryption?` | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md) |
+| `options?`    | [`InsertsSqlOptions`](/api/rx-adapter-sqlite-core/interfaces/InsertsSqlOptions.md) |
 
 ## Returns
 
 `Promise`&lt;\{
-`params`: [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)[];
+`params`: [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[];
 `sql`: `string`;
 \}&gt;

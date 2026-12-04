@@ -16,16 +16,16 @@ type DevToolsPanelDownloadResult =
     };
 ```
 
-Defined in: [v2/panel-endpoint.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L103)
+Defined in: [v2/panel-endpoint.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L103)
 
-Result of a single download.
+一次下载的结果。
 
 ## Remarks
 
-Three branches, because "where the bytes went" has three truthful answers and merging any two would lie:
+三个分支，因为「字节去哪了」有三种真实答案，合并任意两个都会说谎：
 
-- `'received'` — the bytes really traveled the wire through the `TRANSFER_*` state machine and were `commit`ed into the caller-provided sink.
-- `'delivered-at-source'` — the connector explicitly says this download was delivered **at the source side** (browser OPFS
-  goes through the page's own save path, the bytes never touch the wire), and the sink received nothing. It is a success, but folding it into
-  `'received'` would make the UI read an empty sink.
-- `'failed'` — carries the mapped error.
+- `'received'` — 字节确实经 wire 走完了 `TRANSFER_*` 状态机并 `commit` 进了调用方给的 sink。
+- `'delivered-at-source'` — connector 明确表示这次下载在**源侧**就交付完了（浏览器 OPFS
+  走页面自己的保存路径，字节不过 wire），sink 一个字节都没收到。它是成功，但把它并进
+  `'received'` 会让 UI 去读一个空 sink。
+- `'failed'` — 带已映射的错误。

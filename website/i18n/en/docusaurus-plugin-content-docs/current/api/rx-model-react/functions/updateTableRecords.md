@@ -4,18 +4,18 @@
 function updateTableRecords(table, records, prevColumns, newColumns): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:60
+Defined in: [rx-model/dist/entity-table/vtable/table-operations.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-operations.d.ts#L60)
 
-Updates table data and restores column widths (matched by field name, tolerant of added/removed columns)
+更新表格数据并恢复列宽（按 field 名匹配，容忍列增删）
 
 ## Parameters
 
-| Parameter     | Type                                                        | Description                                                              |
-| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `table`       | `ListTableAll`                                              | Target table instance                                                    |
-| `records`     | [`EntityTableRecord`](../interfaces/EntityTableRecord.md)[] | The updated row data                                                     |
-| `prevColumns` | `ColumnsDefine` \| `undefined`                              | The column definitions before the update, used to read old column widths |
-| `newColumns`  | `ColumnsDefine` \| `undefined`                              | The updated column definitions                                           |
+| Parameter     | Type                                                                         | Description                    |
+| ------------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| `table`       | `ListTableAll`                                                               | 目标表格实例                   |
+| `records`     | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md)[] | 更新后的行数据                 |
+| `prevColumns` | `ColumnsDefine` \| `undefined`                                               | 更新前的列定义，用于读取旧列宽 |
+| `newColumns`  | `ColumnsDefine` \| `undefined`                                               | 更新后的列定义                 |
 
 ## Returns
 

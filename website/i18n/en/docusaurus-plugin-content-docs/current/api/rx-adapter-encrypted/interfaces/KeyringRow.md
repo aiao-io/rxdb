@@ -1,8 +1,8 @@
 # KeyringRow
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L7)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L7)
 
-The row persisted in the `rxdb_db_keyring` table.
+持久化在 `rxdb_db_keyring` 表中的那一行。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The row persisted in the `rxdb_db_keyring` table.
 createdAt: number;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L10)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L10)
 
-Unix timestamp in milliseconds at the time the row was created.
+行创建时的 Unix 毫秒时间戳。
 
 ---
 
@@ -24,7 +24,7 @@ Unix timestamp in milliseconds at the time the row was created.
 id: 'singleton';
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L8)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L8)
 
 ---
 
@@ -34,9 +34,9 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:8](https://git
 kdf: 'pbkdf2-sha256-600000';
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L12)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L12)
 
-Key derivation function identifier, currently fixed.
+密钥派生函数标识，当前固定不变。
 
 ---
 
@@ -46,9 +46,9 @@ Key derivation function identifier, currently fixed.
 kid: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L16)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L16)
 
-Base64url-encoded 8-byte random value.
+Base64url 编码的 8 字节随机数。
 
 ---
 
@@ -58,9 +58,9 @@ Base64url-encoded 8-byte random value.
 salt: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L14)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L14)
 
-Base64url-encoded 16-byte random value.
+Base64url 编码的 16 字节随机数。
 
 ---
 
@@ -70,6 +70,6 @@ Base64url-encoded 16-byte random value.
 verifier: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L18)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L18)
 
-Encrypted verifier in envelope form — used to detect a wrong key at unlock time.
+信封形态的加密 verifier —— unlock 时用来检测密钥错误。

@@ -4,15 +4,15 @@ sidebar_label: 'EntityChangeResource⟨T⟩'
 
 # EntityChangeResource`<T>`
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L44)
+Defined in: [rx-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L44)
 
-The result of bridging entity patches into Vue's reactivity system.
+实体 patch 到 Vue 响应式系统的桥接结果。
 
 ## Type Parameters
 
-| Type Parameter                    | Description          |
-| --------------------------------- | -------------------- |
-| <a id="type-parameter-t"></a> `T` | Entity instance type |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Properties
 
@@ -22,9 +22,9 @@ The result of bridging entity patches into Vue's reactivity system.
 readonly error: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L57)
+Defined in: [rx-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L57)
 
-Error of the patch stream; reset when the entity switches.
+patch 流的错误；实体切换时复位。
 
 ---
 
@@ -34,9 +34,9 @@ Error of the patch stream; reset when the entity switches.
 readonly revision: ComputedRef<number>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L59)
+Defined in: [rx-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L59)
 
-Number of patches received, counting from `0`; for debugging and test assertions.
+已收到的 patch 次数，从 `0` 起算；用于调试与测试断言。
 
 ---
 
@@ -46,10 +46,14 @@ Number of patches received, counting from `0`; for debugging and test assertions
 readonly value: Readonly<ShallowRef<T | undefined>>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L55)
+Defined in: [rx-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L55)
 
-The **same** entity instance as the input (not a copy); every patch forces dependents to re-evaluate.
+与入参**同一个**实体实例（不是副本）；每次 patch 都强制触发依赖方重新求值。
 
 #### Remarks
 
-Uses `triggerRef` instead of swapping the reference: entities are mutable-in-place class instances whose reference is unchanged before and after a patch, so any value-comparison-based reactive primitive (`ref` / `computed`) would judge "no change" and skip the re-render. Templates must therefore read the entity through this ref; reading fields of the original instance directly does not re-render. The return value itself is a plain object, and templates only auto-unwrap top-level `Ref`s: destructure it into a top-level binding first (`const { value: todo } = useEntityChange(…)`, and write `todo?.title` in the template); without destructuring you must write `change.value.value?.title`.
+用 `triggerRef` 而不是换引用：实体是原地可变的类实例，patch 前后引用不变，
+任何基于值比较的响应式原语（`ref` / `computed`）都会判定「没变化」而跳过重渲染。
+因此模板必须经由这个 ref 读实体，直接读原始实例的字段不会重渲染。返回值本身是普通对象，
+模板只自动解包顶层 `Ref`：先解构成顶层绑定（`const { value: todo } = useEntityChange(…)`，
+模板里写 `todo?.title`），不解构时要写 `change.value.value?.title`。

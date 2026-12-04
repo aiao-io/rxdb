@@ -4,37 +4,35 @@
 function readWorkingTreeDiff(executor, branchId, options?): Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L272)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:272](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L272)
 
-Unfolds a branch's `HEAD ↔ working tree` diff (FR-005).
+摊开一条分支的 `HEAD ↔ 工作树` 差异（FR-005）。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                                                               |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's transaction; this function does not open its own transaction |
-| `branchId` | `string`                                                            | The branch to unfold                                                                      |
-| `options?` | [`WorkingTreeDiffOptions`](../interfaces/WorkingTreeDiffOptions.md) | See [WorkingTreeDiffOptions](../interfaces/WorkingTreeDiffOptions.md)                     |
+| Parameter  | Type                                                                                         | Description                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 调用方那个事务的执行器；本函数不自己开事务                                                    |
+| `branchId` | `string`                                                                                     | 要摊开的分支                                                                                  |
+| `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) | 见 [WorkingTreeDiffOptions](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 ## Returns
 
-`Promise`&lt;[`WorkingTreeDiff`](../interfaces/WorkingTreeDiff.md)&gt;
+`Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
-See [WorkingTreeDiff](../interfaces/WorkingTreeDiff.md)
+见 [WorkingTreeDiff](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)
 
 ## Throws
 
-RxDBError when the working tree state row is missing, or when a pagination key is given at transaction
-granularity (see assertPageableGranularity)
+RxDBError 工作树状态行缺失时，或事务粒度下给了分页键时
+（见 assertPageableGranularity）
 
 ## Remarks
 
-`branchId` is an explicit parameter rather than "read the active branch itself": the facade's `diff()` takes
-zero parameters and only looks at the current branch, while the conformance suites and the restore path need
-to unfold a specified branch. Folding the active-branch read in here would force the latter two to switch
-branches first just to diff.
+`branchId` 是显式入参而不是「自己读一次 active 分支」：门面上的 `diff()` 零参、只看当前
+分支，而 conformance 套件与恢复路径需要摊开一条指定的分支。把读 active 分支放进这里的话，
+后两者就只能先切分支再 diff。
 
-**Only the four keys in [WorkingTreeDiffOptions](../interfaces/WorkingTreeDiffOptions.md) are recognized**;
-`options` is not spread wholesale into the query conditions: spread in, a caller's `{ from: 'commit-a' }`
-would become a rule against a nonexistent `from` column, and stand-ins and real backends react differently to
-that — some throw, some silently match nothing.
+**只认 [WorkingTreeDiffOptions](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) 里那四个键**，不把 `options` 整个并进查询条件：
+并进去的话，调用方传的 `{ from: 'commit-a' }` 会变成一条针对不存在的 `from` 列的规则，
+而替身与真实后端对此的反应各不相同——有的抛错，有的静默地一行都匹配不到。

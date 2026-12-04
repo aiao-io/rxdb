@@ -1,16 +1,15 @@
 # PermissionDeniedError
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L109)
+Defined in: [rx/src/entity/entity-permissions.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L212)
 
-A public write entrance rejected an operation that only the system may write
+公开写入口拒绝了写操作：只许系统写（US-027），或缺少行所属作用域上的成员权限（US-029）
 
 ## Remarks
 
-The judgment is **fail-fast, not a defense boundary**: the adapter / executor layer does not judge, see [EntityPermissionOptions](../interfaces/EntityPermissionOptions.md).
+判定是**快速失败，不是防御边界**：适配器 / 执行器层不判定，见 [EntityPermissionOptions](/api/rx/interfaces/EntityPermissionOptions.md)。
 
-`violations` is a list rather than a single item: a single entrance has exactly one; the whole-batch precheck of `EntityManager.mutations()`
-collects all violations of the batch and throws once, so the caller can see at a glance which writes to drop instead of hitting them one by one.
-When rejected, this call wrote nothing at all.
+`violations` 是清单而不是单项：单条入口恰一项（规则形式改了作用域时可能两项）；批量入口收齐整批违规后一次抛出，
+调用方一次就能看到要拆掉哪些写，而不是改一条撞一条。被拒时本次调用一条都没写出去。
 
 ## Example
 
@@ -19,7 +18,8 @@ try {
   await rxdb.entityManager.saveMany(entities);
 } catch (error) {
   if (error instanceof PermissionDeniedError) {
-    console.warn(error.violations.map(v => `${v.entity}.${v.operation}`));
+    const denied = error.violations.filter(isPermissionRuleViolation).map(v => `${v.entity}#${v.id} ${v.scope}`);
+    console.warn(denied);
   } else {
     throw error;
   }
@@ -28,7 +28,7 @@ try {
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -38,13 +38,13 @@ try {
 new PermissionDeniedError(violations): PermissionDeniedError;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L110)
+Defined in: [rx/src/entity/entity-permissions.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L213)
 
 #### Parameters
 
-| Parameter    | Type                                                                     | Description                                                                                                  |
-| ------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `violations` | readonly [`PermissionViolation`](../interfaces/PermissionViolation.md)[] | All violations of this call, sorted by create / update / delete; the same entity-operation appears only once |
+| Parameter    | Type                                                                          | Description                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `violations` | readonly [`PermissionViolation`](/api/rx/interfaces/PermissionViolation.md)[] | 本次调用的全部违规，按 create / update / delete 排序：`'system'` 的同一实体同一操作只出现一次， 规则形式的一行一个作用域一条 |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx/src/entity/entity-permissions.ts:110](https://github.co
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -62,11 +62,11 @@ Defined in: [packages/rx/src/entity/entity-permissions.ts:110](https://github.co
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -76,11 +76,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -90,11 +90,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -104,11 +104,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -118,9 +118,10 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly violations: readonly PermissionViolation[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L112)
+Defined in: [rx/src/entity/entity-permissions.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L218)
 
-All violations of this call, sorted by create / update / delete; the same entity-operation appears only once
+本次调用的全部违规，按 create / update / delete 排序：`'system'` 的同一实体同一操作只出现一次，
+规则形式的一行一个作用域一条
 
 ---
 
@@ -130,7 +131,7 @@ All violations of this call, sorted by create / update / delete; the same entity
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -144,7 +145,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -154,7 +155,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -213,7 +214,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -223,7 +224,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -242,4 +243,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

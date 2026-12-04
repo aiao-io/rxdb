@@ -1,12 +1,12 @@
 # ReplayEventRecord
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L76)
+Defined in: [rx-plugin-replay/src/entities.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L76)
 
-One rrweb event (table `replay_event`), existing only in the recording database.
+一条 rrweb 事件（表 `replay_event`），只存在于录制库。
 
 ## Remarks
 
-Append-only; only `deleteSession()` removes rows. `data` is the whole `eventWithTime`, ready to be handed to the rrweb `Replayer` once read.
+只增不改；只有 `deleteSession()` 删除。`data` 是整条 `eventWithTime`，读出即可交给 rrweb `Replayer`。
 
 ## Constructors
 
@@ -28,9 +28,9 @@ new ReplayEventRecord(): ReplayEventRecord;
 bytes: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L90)
+Defined in: [rx-plugin-replay/src/entities.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L90)
 
-UTF-8 byte count of `JSON.stringify(data)`.
+`JSON.stringify(data)` 的 UTF-8 字节数。
 
 ---
 
@@ -40,9 +40,9 @@ UTF-8 byte count of `JSON.stringify(data)`.
 data: eventWithTime;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L88)
+Defined in: [rx-plugin-replay/src/entities.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L88)
 
-The whole rrweb event.
+整条 rrweb 事件。
 
 ---
 
@@ -52,9 +52,9 @@ The whole rrweb event.
 id: string;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L78)
+Defined in: [rx-plugin-replay/src/entities.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L78)
 
-Primary key, `${sessionId}:${seq}`.
+主键，`${sessionId}:${seq}`。
 
 ---
 
@@ -64,9 +64,9 @@ Primary key, `${sessionId}:${seq}`.
 seq: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L82)
+Defined in: [rx-plugin-replay/src/entities.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L82)
 
-Strictly increasing within a session, continuous across refreshes.
+会话内严格递增，跨刷新连续。
 
 ---
 
@@ -76,9 +76,9 @@ Strictly increasing within a session, continuous across refreshes.
 sessionId: string;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L80)
+Defined in: [rx-plugin-replay/src/entities.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L80)
 
-Owning session (no foreign key is created; deletion is executed in order by the plugin).
+所属会话（不建外键，删除由插件按序执行）。
 
 ---
 
@@ -88,9 +88,9 @@ Owning session (no foreign key is created; deletion is executed in order by the 
 timestamp: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L86)
+Defined in: [rx-plugin-replay/src/entities.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L86)
 
-The `timestamp` of the rrweb event (epoch ms).
+rrweb 事件的 `timestamp`（epoch ms）。
 
 ---
 
@@ -100,6 +100,6 @@ The `timestamp` of the rrweb event (epoch ms).
 type: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L84)
+Defined in: [rx-plugin-replay/src/entities.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L84)
 
-The rrweb `EventType` numeric value.
+rrweb `EventType` 数值。

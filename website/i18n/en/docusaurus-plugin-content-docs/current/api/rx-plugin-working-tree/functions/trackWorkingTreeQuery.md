@@ -4,9 +4,9 @@
 function trackWorkingTreeQuery<T>(emit, isEmpty, run): Promise<T>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L250)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:250](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L250)
 
-Runs a query once, emitting loading → success | empty | error along the way.
+跑一次查询，沿途发出 loading → success | empty | error。
 
 ## Type Parameters
 
@@ -16,22 +16,23 @@ Runs a query once, emitting loading → success | empty | error along the way.
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                    | Description                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `emit`    | [`WorkingTreeStateSink`](../type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeQueryState`](../type-aliases/WorkingTreeQueryState.md)&lt;`T`&gt;&gt; | Where the state goes                                          |
-| `isEmpty` | (`value`) => `boolean`                                                                                                                                  | The emptiness predicate; evaluated only on successful results |
-| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                              | The actual call                                               |
+| Parameter | Type                                                                                                                                                                                                      | Description                  |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `emit`    | [`WorkingTreeStateSink`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeQueryState`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeQueryState.md)&lt;`T`&gt;&gt; | 状态去处                     |
+| `isEmpty` | (`value`) => `boolean`                                                                                                                                                                                    | 判空谓词；只在成功结果上求值 |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                | 真正的调用                   |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-`run`'s return value
+`run` 的返回值
 
 ## Throws
 
-The error thrown by `run`, **as-is**
+`run` 抛出的**原样**错误
 
 ## Remarks
 
-Emptiness is evaluated **only on successful results**: a failed query doesn't know whether it is empty, and emitting empty before error makes the UI flash the empty-state illustration.
+判空**只跑在成功结果上**：一次失败的查询不知道自己空不空，先发 empty 再发 error
+会让 UI 闪一下空状态插画。

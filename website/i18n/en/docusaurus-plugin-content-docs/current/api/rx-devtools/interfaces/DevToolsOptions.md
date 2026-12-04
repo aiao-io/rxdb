@@ -1,8 +1,8 @@
 # DevToolsOptions
 
-Defined in: [connector-types.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L155)
+Defined in: [connector-types.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L155)
 
-The RxDB DevTools configuration options.
+RxDB DevTools 配置选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The RxDB DevTools configuration options.
 allowOpaqueOrigin?: boolean;
 ```
 
-Defined in: [connector-types.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L216)
+Defined in: [connector-types.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L216)
 
-Whether to allow broadcasting messages with `'*'` under an opaque origin (`location.origin === 'null'`).
+是否允许在 opaque origin（`location.origin === 'null'`）下用 `'*'` 广播消息。
 
 #### Default Value
 
@@ -24,9 +24,13 @@ false;
 
 #### Remarks
 
-The connector always uses `location.origin` as the `targetOrigin`. The origin of sandbox iframes and `data:`/`blob:` documents is opaque, `location.origin` evaluates to the string `'null'`, and `postMessage(msg, 'null')` fails silently — the message never arrives and no error is reported.
+连接器一律以 `location.origin` 为 `targetOrigin`。sandbox iframe、`data:`/`blob:`
+文档的 origin 是不透明的，`location.origin` 求值为字符串 `'null'`，
+`postMessage(msg, 'null')` 会静默失败 —— 消息不到、也没有任何报错。
 
-The default policy is to **fail explicitly**: [DevToolsConnector.init](../classes/DevToolsConnector.md#init) logs a warning once and stays disabled, rather than quietly falling back to `'*'` and broadcasting messages to every frame on the page. If debugging inside a sandbox is truly needed, set this option to `true` to explicitly accept that risk.
+默认策略是**显式失败**：[DevToolsConnector.init](/api/rx-devtools/classes/DevToolsConnector.md#init) 打一次 warning 并保持停用，
+而不是偷偷退回 `'*'` 把消息广播给同页所有 frame。确实需要在 sandbox 里调试时，
+把本项设为 `true` 显式接受该风险。
 
 ---
 
@@ -36,9 +40,9 @@ The default policy is to **fail explicitly**: [DevToolsConnector.init](../classe
 capabilities?: DevToolsCapability;
 ```
 
-Defined in: [connector-types.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L186)
+Defined in: [connector-types.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L186)
 
-The command capability tier granted to DevTools.
+授予 DevTools 的命令能力档。
 
 #### Default Value
 
@@ -48,7 +52,9 @@ The command capability tier granted to DevTools.
 
 #### Remarks
 
-The default of `'full'` exists to avoid breaking already-published extension panels (they rely on SWITCH/CREATE/DELETE_BRANCH). Production environments should explicitly lower it to `'readonly'` or `'none'` — the page message bus is fully open to same-origin scripts, and the tier determines the most a forged command can do. For the semantics see [DevToolsCapability](../type-aliases/DevToolsCapability.md).
+默认 `'full'` 是为了不破坏已发布的扩展面板（它依赖 SWITCH/CREATE/DELETE_BRANCH）。
+生产环境应显式降到 `'readonly'` 或 `'none'` —— 页面消息总线对同源脚本完全开放，
+档位决定了伪造命令最多能做到什么。语义见 [DevToolsCapability](/api/rx-devtools/type-aliases/DevToolsCapability.md)。
 
 ---
 
@@ -58,9 +64,9 @@ The default of `'full'` exists to avoid breaking already-published extension pan
 enabled?: boolean;
 ```
 
-Defined in: [connector-types.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L175)
+Defined in: [connector-types.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L175)
 
-Whether the connector is enabled.
+是否启用连接器。
 
 #### Default Value
 
@@ -70,7 +76,9 @@ true;
 
 #### Remarks
 
-When `false`, [DevToolsConnector.init](../classes/DevToolsConnector.md#init) returns immediately: no message listener is registered, no RxDB events are subscribed, and no global helper is attached. Turning it off in production builds fully eliminates the exposure surface of "entity data appearing on the page message bus".
+`false` 时 [DevToolsConnector.init](/api/rx-devtools/classes/DevToolsConnector.md#init) 直接返回：不注册 message 监听、
+不订阅 RxDB 事件、不挂全局 helper。生产构建里关掉它即可完全消除
+「页面消息总线上出现实体数据」这条暴露面。
 
 ---
 
@@ -80,9 +88,9 @@ When `false`, [DevToolsConnector.init](../classes/DevToolsConnector.md#init) ret
 i18n?: DevToolsI18nPort;
 ```
 
-Defined in: [connector-types.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L157)
+Defined in: [connector-types.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L157)
 
-The i18n instance explicitly provided by the current application; when omitted, protocol behavior stays as-is.
+当前应用显式提供的国际化实例；省略时协议行为保持原样。
 
 ---
 
@@ -92,9 +100,9 @@ The i18n instance explicitly provided by the current application; when omitted, 
 maxBufferSize?: number;
 ```
 
-Defined in: [connector-types.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L164)
+Defined in: [connector-types.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L164)
 
-The upper bound on the number of events buffered before the handshake completes; beyond it the oldest are dropped FIFO.
+握手完成前缓存的事件条数上限，超出按 FIFO 丢弃最旧的。
 
 #### Default Value
 
@@ -104,7 +112,7 @@ The upper bound on the number of events buffered before the handshake completes;
 
 #### Throws
 
-RangeError when a non-positive safe integer is passed at construction.
+RangeError 构造时传入非正安全整数
 
 ---
 
@@ -114,9 +122,9 @@ RangeError when a non-positive safe integer is passed at construction.
 mutationPolicy?: DevToolsMutationPolicy;
 ```
 
-Defined in: [connector-types.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L201)
+Defined in: [connector-types.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L201)
 
-Whether the page opens the write path of the v2 data plane for this run.
+页面是否为本次运行打开 v2 数据面的写路径。
 
 #### Default Value
 
@@ -126,9 +134,13 @@ Whether the page opens the write path of the v2 data plane for this run.
 
 #### Remarks
 
-This and [DevToolsOptions.capabilities](#capabilities) are switches of two different decision makers and cannot be merged into one: the tier says "how heavy a command the panel is allowed to issue", while this option says "whether the page is willing to be written to disk". Merged, raising the tier to `'full'` so the panel can list directories would open deletion, upload and directory creation along with it.
+与 [DevToolsOptions.capabilities](#capabilities) 是两个决策者的开关，不能合成一个：
+档位说的是「面板被允许下达多重的命令」，本项说的是「页面愿不愿意被写盘」。
+合一之后，为了让面板能列目录而调到 `'full'`，会顺带把删除、上传、建目录一起打开。
 
-The default `'omit'`: attaching a provider only means **readable**, and writes require an explicit statement from the owner. When rejected, the peer receives `provider_unsupported` — the same shape as "this domain does not exist", so which write capabilities the page has enabled is not leaked (see [DevToolsMutationPolicy](../type-aliases/DevToolsMutationPolicy.md)).
+默认 `'omit'`：接上 provider 只意味着**可读**，写入必须 owner 显式表态。
+被拒时对端收到的是 `provider_unsupported`——与「没有这个领域」同形，
+不泄漏页面开了哪些写能力（见 [DevToolsMutationPolicy](/api/rx-devtools/type-aliases/DevToolsMutationPolicy.md)）。
 
 ---
 
@@ -138,13 +150,15 @@ The default `'omit'`: attaching a provider only means **readable**, and writes r
 providers?: DevToolsProviderOptions;
 ```
 
-Defined in: [connector-types.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L226)
+Defined in: [connector-types.ts:226](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L226)
 
-The provider assembly ports for native hosts (Electron / Tauri).
+原生宿主（Electron / Tauri）的 provider 装配端口。
 
 #### Remarks
 
-When omitted, the connector auto-detects in browser form (OPFS `files` + browser `settings` + `runtime: browser`). Desktop hosts must give it explicitly: the native files backend (`nativeFiles`), the semantic kind of `settings` (`sqlite`), and the display `runtime`. Omitting any of them does not "guess one" as a fallback — it falls back to the browser form.
+缺省时连接器按浏览器自动探测（OPFS `files` + browser `settings` + `runtime: browser`）。
+桌面宿主必须显式给出：原生文件后端（`nativeFiles`）、`settings` 的语义 kind（`sqlite`），
+与显示用 `runtime`。省略任何一项都不做「猜一个」的兜底，而是退回浏览器形态。
 
 ---
 
@@ -154,10 +168,12 @@ When omitted, the connector auto-detects in browser form (OPFS `files` + browser
 transport?: DevToolsConnectorTransport;
 ```
 
-Defined in: [connector-types.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L236)
+Defined in: [connector-types.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L236)
 
-The connector's transport layer; defaults to the browser implementation (window bus + MessageChannel private port).
+连接器的传输层；缺省为浏览器实现（window 总线 + MessageChannel 私有端口）。
 
 #### Remarks
 
-Tauri and other hosts without a shared `window` must explicitly provide a host transport (such as `invoke`/`listen`); otherwise the connector still sends `window.postMessage` as in the browser and the panel side never receives anything. The default keeps browser behavior and does not break the existing three-framework demos.
+Tauri / 其它无共享 `window` 的宿主必须显式给一个宿主传输（如 `invoke`/`listen`），
+否则 connector 仍按浏览器发 `window.postMessage`，面板侧永远收不到。缺省保持浏览器行为，
+不破坏既有三框架 demo。

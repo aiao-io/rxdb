@@ -1,12 +1,12 @@
 # DeleteHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L204)
+Defined in: [rx-adapter-http/src/http.interface.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L204)
 
-Protocol mapping for `delete`.
+`delete` 的协议 mapping。
 
 ## Remarks
 
-No `parse`: core's duck returns `Observable<void>`, and the response body has nowhere to go.
+没有 `parse`：core 的 duck 返回 `Observable<void>`，响应体无处可去。
 
 ## Methods
 
@@ -16,14 +16,14 @@ No `parse`: core's duck returns `Observable<void>`, and the response body has no
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L205)
+Defined in: [rx-adapter-http/src/http.interface.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L205)
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `ctx`     | [`DeleteContext`](DeleteContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `ctx`     | [`DeleteContext`](/api/rx-adapter-http/interfaces/DeleteContext.md) |
 
 #### Returns
 
-[`HttpRequestSpec`](HttpRequestSpec.md)
+[`HttpRequestSpec`](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)

@@ -4,29 +4,29 @@
 function isRuleGroup(value): value is RuntimeRuleGroup;
 ```
 
-Defined in: [packages/rx/src/query/query-matching.utils.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/query-matching.utils.ts#L52)
+Defined in: [rx/src/query/query-matching.utils.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/query-matching.utils.ts#L52)
 
-Determines whether a value is a RuleGroup.
+判断是否是 RuleGroup
 
 ## Parameters
 
-| Parameter | Type      | Description        |
-| --------- | --------- | ------------------ |
-| `value`   | `unknown` | The value to check |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 
 `value is RuntimeRuleGroup`
 
-Returns true if it is a RuleGroup, otherwise false
+如果是 RuleGroup 则返回 true，否则返回 false
 
 ## Remarks
 
-**Shallow** judgment: only validates this level's `combinator` and `rules`, does not recurse into the elements of `rules`.
-This level must validate completely — the `RuntimeRuleGroup` asserted by the predicate requires `combinator` to be only
-`'and' | 'or'` and `rules` to be an array; if the predicate were wider than the assertion, downstream code would access
-nonexistent members on a value the type system says "already validated" (`whereUsesRelations`'s
-`for (const rule of rg.rules)` would throw a `TypeError` outright).
+**浅层**判断：只校验本层的 `combinator` 与 `rules`，不递归进 `rules` 的元素。
+这一层必须校验完整——谓词断言的 `RuntimeRuleGroup` 要求 `combinator` 只取
+`'and' | 'or'`、`rules` 是数组，谓词比断言宽的话，下游就会拿着一个类型系统
+说「已经验过」的值去访问不存在的成员（`whereUsesRelations` 的
+`for (const rule of rg.rules)` 会直接抛 `TypeError`）。
 
-Scenarios that need every element of `rules` validated as well (`where` coming from arbitrary caller-supplied values,
-with nothing else vouching for it) use the deep validation version inside `QueryTask`, which starts with this function as its first step.
+需要连 `rules` 的每个元素一起校验的场景（`where` 来自调用方传进来的任意值，
+没有别处替它把关），用 `QueryTask` 里的深校验版，它以本函数为第一步。

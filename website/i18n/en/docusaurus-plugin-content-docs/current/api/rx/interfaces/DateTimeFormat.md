@@ -1,8 +1,8 @@
 # DateTimeFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L121)
+Defined in: [rx/src/entity/cascade-options.interface.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L121)
 
-Date and time. `timezone` is an opaque hint; this layer does not validate against the IANA database.
+日期时间。`timezone` 是 opaque hint，本层不验证 IANA 数据库。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Date and time. `timezone` is an opaque hint; this layer does not validate agains
 display?: "date" | "datetime" | "time";
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L124)
+Defined in: [rx/src/entity/cascade-options.interface.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L124)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:124](https://gi
 kind: 'dateTime';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L122)
+Defined in: [rx/src/entity/cascade-options.interface.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L122)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:122](https://gi
 timezone?: string;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L123)
+Defined in: [rx/src/entity/cascade-options.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L123)

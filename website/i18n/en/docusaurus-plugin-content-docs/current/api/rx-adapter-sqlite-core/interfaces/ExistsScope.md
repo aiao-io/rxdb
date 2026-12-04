@@ -1,16 +1,17 @@
 # ExistsScope
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L76)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L76)
 
-The aliases assigned to one level of an EXISTS subquery.
+一层 EXISTS 子查询分到的别名
 
 ## Remarks
 
-`alias` is the subquery root table alias (`child` under the top level, `child_2` one level deeper, and so on); `reservedAliases` already contains the aliases of all outer levels plus the two newly assigned for this level, and the subquery's where compiles against them (see [RuleScope](RuleScope.md)).
+`alias` 是子查询根表别名（顶层下是 `child`，再深一层是 `child_2`……），`reservedAliases`
+已含外层各级与本层新分的两个别名，子查询的 where 照它编译即可（见 [RuleScope](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md)）。
 
 ## Extends
 
-- [`RuleScope`](RuleScope.md)
+- [`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md)
 
 ## Properties
 
@@ -20,13 +21,13 @@ The aliases assigned to one level of an EXISTS subquery.
 readonly alias: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
 
-Alias of this layer's main table
+本层主表别名
 
 #### Inherited from
 
-[`RuleScope`](RuleScope.md).[`alias`](RuleScope.md#alias)
+[`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md).[`alias`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md#alias)
 
 ---
 
@@ -36,9 +37,9 @@ Alias of this layer's main table
 readonly junctionAlias: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L80)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L80)
 
-Alias of the MANY_TO_MANY junction table
+MANY_TO_MANY 中间表的别名
 
 ---
 
@@ -48,9 +49,9 @@ Alias of the MANY_TO_MANY junction table
 readonly outerAlias: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L78)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L78)
 
-Alias of the outer entity (the "current entity" side in the correlation condition)
+外层实体（关联条件里「当前实体」那一侧）的别名
 
 ---
 
@@ -60,10 +61,10 @@ Alias of the outer entity (the "current entity" side in the correlation conditio
 readonly reservedAliases: readonly string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
 
-Aliases already taken by this layer and all outer layers: new aliases for subqueries and JOIN planning inside subqueries must avoid them
+本层及外层各级已占用的别名：子查询新分的别名与子查询里的 JOIN 规划都要避开
 
 #### Inherited from
 
-[`RuleScope`](RuleScope.md).[`reservedAliases`](RuleScope.md#reservedaliases)
+[`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md).[`reservedAliases`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md#reservedaliases)

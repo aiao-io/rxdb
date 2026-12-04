@@ -4,7 +4,7 @@
 const WATCH_TABLES: Set<string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L78)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L78)
 
-Set of system tables that trigger entity event dispatch.
-Only update_hook events for these three tables are surfaced as RxDBChange / RxDBBranch / RxDBMigration events.
+触发实体事件派发的系统表集合。
+仅这三张表的 update_hook 事件会被上抛为 RxDBChange / RxDBBranch / RxDBMigration 事件。

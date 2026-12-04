@@ -1,20 +1,20 @@
 # ~~Class: IconListEditor~~
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L28)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L28)
 
-Single-select list editor with icon + text support
+支持图标 + 文字的单选列表编辑器
 
 ## Deprecated
 
-Use `EnumEditor` instead, passing an array of `EnumItem` with `icon` / `color` fields.
-`IconListEditor` will be removed in a future version.
+请改用 `EnumEditor`，传入包含 `icon` / `color` 字段的 `EnumItem` 数组。
+`IconListEditor` 将在未来版本移除。
 
-Each item contains a lucide SVG icon and a localized label.
-↑ ↓ moves focus, Enter / click selects and closes, Esc cancels.
+每项包含 lucide SVG 图标和本地化标签。
+↑ ↓ 移动焦点，Enter / 点击选中并关闭，Esc 取消。
 
 ## Extends
 
-- [`GlobalOverlayEditor`](GlobalOverlayEditor.md)
+- [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md)
 
 ## Constructors
 
@@ -24,16 +24,16 @@ Each item contains a lucide SVG icon and a localized label.
 new IconListEditor(config): IconListEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L48)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L48)
 
-Creates an icon list editor
+创建图标列表编辑器
 
 #### Parameters
 
-| Parameter       | Type                                                                     | Description                             |
-| --------------- | ------------------------------------------------------------------------ | --------------------------------------- |
-| `config`        | \{ `values`: [`IconLabeledItem`](../interfaces/IconLabeledItem.md)[]; \} | Editor config (values is the item list) |
-| `config.values` | [`IconLabeledItem`](../interfaces/IconLabeledItem.md)[]                  | -                                       |
+| Parameter       | Type                                                                                | Description                     |
+| --------------- | ----------------------------------------------------------------------------------- | ------------------------------- |
+| `config`        | \{ `values`: [`IconLabeledItem`](/api/rx-model/interfaces/IconLabeledItem.md)[]; \} | 编辑器配置（values 为条目列表） |
+| `config.values` | [`IconLabeledItem`](/api/rx-model/interfaces/IconLabeledItem.md)[]                  | -                               |
 
 #### Returns
 
@@ -41,7 +41,7 @@ Creates an icon list editor
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`constructor`](GlobalOverlayEditor.md#constructor)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`constructor`](/api/rx-model/classes/GlobalOverlayEditor.md#constructor)
 
 ## Properties
 
@@ -51,11 +51,11 @@ Creates an icon list editor
 protected container: HTMLElement | null = null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L102)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L102)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`container`](GlobalOverlayEditor.md#container)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`container`](/api/rx-model/classes/GlobalOverlayEditor.md#container)
 
 ---
 
@@ -65,11 +65,11 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected editCol: number = 0;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L104)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L104)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`editCol`](GlobalOverlayEditor.md#editcol)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`editCol`](/api/rx-model/classes/GlobalOverlayEditor.md#editcol)
 
 ---
 
@@ -79,13 +79,13 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 readonly editorType: "icon-list" = 'icon-list';
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L41)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L41)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`editorType`](GlobalOverlayEditor.md#editortype)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`editorType`](/api/rx-model/classes/GlobalOverlayEditor.md#editortype)
 
 ---
 
@@ -95,11 +95,11 @@ VTable editor type identifier (the editor name registered with VTable)
 protected editRow: number = 0;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L105)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L105)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`editRow`](GlobalOverlayEditor.md#editrow)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`editRow`](/api/rx-model/classes/GlobalOverlayEditor.md#editrow)
 
 ---
 
@@ -109,11 +109,11 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L100)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L100)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`messages`](GlobalOverlayEditor.md#messages)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`messages`](/api/rx-model/classes/GlobalOverlayEditor.md#messages)
 
 ---
 
@@ -127,11 +127,11 @@ protected table:
   | null = null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L103)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L103)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`table`](GlobalOverlayEditor.md#table)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`table`](/api/rx-model/classes/GlobalOverlayEditor.md#table)
 
 ## Accessors
 
@@ -143,7 +143,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 get protected focusedIndex(): number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L110)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L110)
 
 ##### Returns
 
@@ -151,7 +151,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`focusedIndex`](GlobalOverlayEditor.md#focusedindex)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`focusedIndex`](/api/rx-model/classes/GlobalOverlayEditor.md#focusedindex)
 
 ---
 
@@ -163,7 +163,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 get protected initialFocusIndex(): number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L32)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L32)
 
 ##### Returns
 
@@ -171,7 +171,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:32](
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`initialFocusIndex`](GlobalOverlayEditor.md#initialfocusindex)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`initialFocusIndex`](/api/rx-model/classes/GlobalOverlayEditor.md#initialfocusindex)
 
 ---
 
@@ -183,7 +183,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:32](
 get protected itemCount(): number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L36)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L36)
 
 ##### Returns
 
@@ -191,7 +191,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:36](
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`itemCount`](GlobalOverlayEditor.md#itemcount)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`itemCount`](/api/rx-model/classes/GlobalOverlayEditor.md#itemcount)
 
 ## Methods
 
@@ -201,9 +201,9 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:36](
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L212)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L212)
 
-Repositions the overlay panel to the new cell rectangle
+根据新的单元格矩形重新定位浮层面板
 
 #### Parameters
 
@@ -217,7 +217,7 @@ Repositions the overlay panel to the new cell rectangle
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`adjustPosition`](GlobalOverlayEditor.md#adjustposition)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`adjustPosition`](/api/rx-model/classes/GlobalOverlayEditor.md#adjustposition)
 
 ---
 
@@ -227,7 +227,7 @@ Repositions the overlay panel to the new cell rectangle
 protected buildRows(panel): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L77)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L77)
 
 #### Parameters
 
@@ -241,7 +241,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:77](
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`buildRows`](GlobalOverlayEditor.md#buildrows)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`buildRows`](/api/rx-model/classes/GlobalOverlayEditor.md#buildrows)
 
 ---
 
@@ -251,7 +251,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:77](
 protected close(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L235)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:235](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L235)
 
 #### Returns
 
@@ -259,7 +259,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`close`](GlobalOverlayEditor.md#close)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`close`](/api/rx-model/classes/GlobalOverlayEditor.md#close)
 
 ---
 
@@ -269,9 +269,9 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 getValue(): string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L68)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L68)
 
-Returns the value of the currently selected item
+返回当前选中的条目值
 
 #### Returns
 
@@ -279,7 +279,7 @@ Returns the value of the currently selected item
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`getValue`](GlobalOverlayEditor.md#getvalue)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`getValue`](/api/rx-model/classes/GlobalOverlayEditor.md#getvalue)
 
 ---
 
@@ -289,9 +289,9 @@ Returns the value of the currently selected item
 isEditorElement(target): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L207)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L207)
 
-Checks whether the target element belongs to the overlay panel
+判断目标元素是否属于浮层面板
 
 #### Parameters
 
@@ -305,7 +305,7 @@ Checks whether the target element belongs to the overlay panel
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`isEditorElement`](GlobalOverlayEditor.md#iseditorelement)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`isEditorElement`](/api/rx-model/classes/GlobalOverlayEditor.md#iseditorelement)
 
 ---
 
@@ -315,7 +315,7 @@ Checks whether the target element belongs to the overlay panel
 protected onDeleteKey(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L72)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L72)
 
 #### Returns
 
@@ -323,7 +323,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:72](
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onDeleteKey`](GlobalOverlayEditor.md#ondeletekey)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onDeleteKey`](/api/rx-model/classes/GlobalOverlayEditor.md#ondeletekey)
 
 ---
 
@@ -333,9 +333,9 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:72](
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L192)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L192)
 
-Closes the overlay: removes the panel and unregisters the global mouse/keyboard listeners
+关闭浮层：移除面板并注销全局鼠标/键盘监听
 
 #### Returns
 
@@ -343,7 +343,7 @@ Closes the overlay: removes the panel and unregisters the global mouse/keyboard 
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onEnd`](GlobalOverlayEditor.md#onend)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onEnd`](/api/rx-model/classes/GlobalOverlayEditor.md#onend)
 
 ---
 
@@ -353,7 +353,7 @@ Closes the overlay: removes the panel and unregisters the global mouse/keyboard 
 protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L121)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L121)
 
 #### Parameters
 
@@ -368,7 +368,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:121]
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onFocusChange`](GlobalOverlayEditor.md#onfocuschange)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onFocusChange`](/api/rx-model/classes/GlobalOverlayEditor.md#onfocuschange)
 
 ---
 
@@ -378,7 +378,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:121]
 protected onRowClick(idx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L114)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L114)
 
 #### Parameters
 
@@ -392,7 +392,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:114]
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onRowClick`](GlobalOverlayEditor.md#onrowclick)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onRowClick`](/api/rx-model/classes/GlobalOverlayEditor.md#onrowclick)
 
 ---
 
@@ -402,9 +402,9 @@ Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:114]
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L54)
+Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L54)
 
-Initializes editing: parses the current value; falls back to the cell's original value when it is not in the candidate list
+初始化编辑：解析当前值；不在候选列表中时回退到单元格原始值
 
 #### Parameters
 
@@ -418,7 +418,7 @@ Initializes editing: parses the current value; falls back to the cell's original
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onStart`](GlobalOverlayEditor.md#onstart)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onStart`](/api/rx-model/classes/GlobalOverlayEditor.md#onstart)
 
 ---
 
@@ -428,7 +428,7 @@ Initializes editing: parses the current value; falls back to the cell's original
 protected refocusTable(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L240)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:240](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L240)
 
 #### Returns
 
@@ -436,7 +436,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`refocusTable`](GlobalOverlayEditor.md#refocustable)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`refocusTable`](/api/rx-model/classes/GlobalOverlayEditor.md#refocustable)
 
 ---
 
@@ -446,7 +446,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L220)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L220)
 
 #### Parameters
 
@@ -460,7 +460,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`rowAt`](GlobalOverlayEditor.md#rowat)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`rowAt`](/api/rx-model/classes/GlobalOverlayEditor.md#rowat)
 
 ---
 
@@ -470,7 +470,7 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 protected setFocused(idx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L224)
+Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L224)
 
 #### Parameters
 
@@ -484,4 +484,4 @@ Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`setFocused`](GlobalOverlayEditor.md#setfocused)
+[`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`setFocused`](/api/rx-model/classes/GlobalOverlayEditor.md#setfocused)

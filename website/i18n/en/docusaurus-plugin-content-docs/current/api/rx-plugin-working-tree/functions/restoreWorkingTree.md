@@ -4,53 +4,49 @@
 function restoreWorkingTree(executor, context, target, options): Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L396)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:396](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L396)
 
-Writes the target commit's contents back into the current working tree as new uncommitted changes (FR-013).
+把目标 commit 的内容作为新的未提交变更写回当前工作树（FR-013）。
 
 ## Parameters
 
-| Parameter  | Type                                                                    | Description                                                                                                              |
-| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)     | The executor of the caller's write transaction; this function does **not open its own transaction**                      |
-| `context`  | `CommitWriteContext`                                                    | See CommitWriteContext: the entity manager for building entry rows and the codec resolution context                      |
-| `target`   | [`WorkingTreeRestoreTarget`](../interfaces/WorkingTreeRestoreTarget.md) | See [WorkingTreeRestoreTarget](../interfaces/WorkingTreeRestoreTarget.md); default `entities` means the whole commit     |
-| `options`  | [`WorkingTreeCredentials`](../interfaces/WorkingTreeCredentials.md)     | See [WorkingTreeRestoreOptions](../type-aliases/WorkingTreeRestoreOptions.md); the three captured slots are all required |
+| Parameter  | Type                                                                                             | Description                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                               | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                                |
+| `context`  | `CommitWriteContext`                                                                             | 见 CommitWriteContext：造条目行的实体管理器与 codec 解析上下文                                                                  |
+| `target`   | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 见 [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)；`entities` 缺省即整个 commit |
+| `options`  | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     | 见 [WorkingTreeRestoreOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)；三个捕获位全部必填       |
 
 ## Returns
 
-`Promise`&lt;[`WorkingTreeRestoreResult`](../type-aliases/WorkingTreeRestoreResult.md)&gt;
+`Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
-See [WorkingTreeRestoreResult](../type-aliases/WorkingTreeRestoreResult.md)
-
-## Throws
-
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+见 [WorkingTreeRestoreResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)
 
 ## Throws
 
-TypeError when a history row's `patch` column does not hold a plain object
+CommitGraphCorruptedError 当前分支的提交图已损坏时（FR-051）
+
+## Throws
+
+TypeError 历史行的 `patch` 列里存的不是普通对象
 
 ## Remarks
 
-Every step of the order has a reason:
+步骤顺序全是有理由的：
 
-1. **Read the active branch token first**, and everything after is done against it. Querying again mid-
-   transaction and writing the restore there would mean a restore the user clicked on branch A landing in
-   branch B's working tree.
-2. **The corruption guard comes before everything.** Reversed, a restore whose credentials happen to match on
-   an already-corrupted chain would persist directly, materializing a stretch of history that cannot even
-   validate itself into the working tree (FR-051).
-3. **The three comparisons, the dirty guard, reachability, the emptiness check, and the compatibility
-   preflight all precede any write.** If any fails, the failure exit returns — at which point there is
-   nothing to roll back, which is exactly why these are return values rather than exceptions (the physical
-   meaning of FR-033's "zero change" here is this order).
-4. **The CAS, entry writes, and session write all happen in the caller's one transaction** (see writeRestore).
+1. **先读 active 分支令牌**，此后一切都打在它身上。事务中途再查一次并把恢复写过去，等于用户在
+   A 分支上点的恢复落进了 B 分支的工作树。
+2. **损坏守卫先于一切。** 反过来的话，一条已损坏的链上、凭据又恰好对得上的恢复会直接落库，
+   把历史里一段自己都校验不过的内容物化进工作树（FR-051）。
+3. **三次比较、dirty 守卫、可达性、判空、兼容性预检**，全部先于任何写入。任一不过即返回失败
+   出口，此时没有任何东西需要回滚——这正是它们做成返回值而非异常的原因（FR-033 的「零变化」
+   在这里的物理含义就是这个顺序）。
+4. **CAS、写条目、写会话**，全在调用方那一个事务里（见 writeRestore）。
 
-The dirty criterion reads `state.entryCount` — the **same expression** as `status().clean`. Implemented
-separately, the two would inevitably diverge in some future change, and the symptom of the divergence is
-"the UI says clean, restore says dirty" with no way for the user to find the discrepancy (FR-014).
+dirty 判据读的是 `state.entryCount`——与 `status().clean` **同一个表达式**。分头实现的话两者迟早在
+某次改动里分岔，而分岔的症状是「界面显示干净，恢复却说脏」，用户没有任何手段能查出差在哪
+（FR-014）。
 
-An empty materialization result (`entities` matched nothing) and an empty replay path take the **same** no-op
-exit: both have zero things to write, and creating an active session row for a zero-write is precisely the
-dead corner FR-042 calls out.
+物化结果为空（`entities` 一个都没命中）与重放路径为空走**同一个** no-op 出口：两者要写的东西都是
+零，而为一次零写入建一行 active 会话，正是 FR-042 点名的那个死角。

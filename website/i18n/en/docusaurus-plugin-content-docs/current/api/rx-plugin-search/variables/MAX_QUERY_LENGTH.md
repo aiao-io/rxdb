@@ -4,6 +4,6 @@
 const MAX_QUERY_LENGTH: 4096 = 4096;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/query-compiler.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/query-compiler.ts#L21)
+Defined in: [rx-plugin-search/src/core/query-compiler.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/query-compiler.ts#L21)
 
-Maximum UTF-16 code units of the raw query, limiting the memory growth of compilation and FTS expressions.
+原始查询最大 UTF-16 code unit 数，限制编译和 FTS 表达式的内存增长。

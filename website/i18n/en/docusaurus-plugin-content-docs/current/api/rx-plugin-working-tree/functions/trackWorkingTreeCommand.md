@@ -4,9 +4,9 @@
 function trackWorkingTreeCommand<T>(emit, run): Promise<T>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L222)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L222)
 
-Runs a command, emitting loading → success | error along the way.
+跑一次命令，沿途发出 loading → success | error。
 
 ## Type Parameters
 
@@ -16,27 +16,25 @@ Runs a command, emitting loading → success | error along the way.
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                        | Description      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `emit`    | [`WorkingTreeStateSink`](../type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeCommandState`](../type-aliases/WorkingTreeCommandState.md)&lt;`T`&gt;&gt; | Where state goes |
-| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                  | The real call    |
+| Parameter | Type                                                                                                                                                                                                          | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `emit`    | [`WorkingTreeStateSink`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeCommandState`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCommandState.md)&lt;`T`&gt;&gt; | 状态去处    |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                    | 真正的调用  |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-`run`'s return value
+`run` 的返回值
 
 ## Throws
 
-`run`'s error, thrown **unchanged**
+`run` 抛出的**原样**错误
 
 ## Remarks
 
-**`loading` is emitted synchronously before `run()`**, not after the first `await`: `commit()` must not be
-silent while in flight (§4), and "add a loading after the result comes back" means the entire wait has no
-state at all.
+**`loading` 在 `run()` 之前同步发出**，不是等到第一个 `await` 之后：`commit()` 期间
+不得静默（§4），而「等结果回来再补一个 loading」等于整个等待期都没有状态。
 
-**Errors are still thrown upward**, not swallowed into a state-only call with no exception: the caller's
-`await commit()` must be able to reject, otherwise "the commit failed" is only known to the part of the UI
-that subscribed to the state.
+**错误照样往上抛**，不吞成一个只有状态没有异常的调用：调用方的 `await commit()`
+必须能 reject，否则「提交失败」这件事只有订阅了状态的那部分 UI 知道。

@@ -1,12 +1,12 @@
 # P2PFilesAuthorizeContext
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L30)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L30)
 
-Context for per-request authorization.
+逐请求授权的上下文。
 
 ## Extends
 
-- [`P2PChunkRequest`](P2PChunkRequest.md)
+- [`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ Context for per-request authorization.
 readonly contentHash: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L12)
+Defined in: [rx-plugin-p2p/src/transfer.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L12)
 
-The requested content hash.
+请求的内容哈希。
 
 #### Inherited from
 
-[`P2PChunkRequest`](P2PChunkRequest.md).[`contentHash`](P2PChunkRequest.md#contenthash)
+[`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md).[`contentHash`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md#contenthash)
 
 ---
 
@@ -32,13 +32,13 @@ The requested content hash.
 readonly offset: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L14)
+Defined in: [rx-plugin-p2p/src/transfer.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L14)
 
-The starting byte of the range within the file.
+区间在文件内的起始字节。
 
 #### Inherited from
 
-[`P2PChunkRequest`](P2PChunkRequest.md).[`offset`](P2PChunkRequest.md#offset)
+[`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md).[`offset`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md#offset)
 
 ---
 
@@ -48,9 +48,9 @@ The starting byte of the range within the file.
 readonly peer: P2PPeerIdentity;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L32)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L32)
 
-The authenticated peer identity.
+已认证的对端身份。
 
 ---
 
@@ -60,9 +60,9 @@ The authenticated peer identity.
 readonly signal: AbortSignal;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L34)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L34)
 
-Aborts when the peer cancels this request or when the session ends.
+对端取消这次请求、或会话结束时中止。
 
 ---
 
@@ -72,10 +72,10 @@ Aborts when the peer cancels this request or when the session ends.
 readonly size: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L16)
+Defined in: [rx-plugin-p2p/src/transfer.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L16)
 
-The range size in bytes.
+区间字节数。
 
 #### Inherited from
 
-[`P2PChunkRequest`](P2PChunkRequest.md).[`size`](P2PChunkRequest.md#size)
+[`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md).[`size`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md#size)

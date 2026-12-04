@@ -4,6 +4,6 @@
 const DEVTOOLS_MAX_CHUNK_BYTES: 262144;
 ```
 
-Defined in: [v2/constants.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L84)
+Defined in: [v2/constants.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L84)
 
-Maximum decoded bytes of a single chunk (256 KiB). Measured in **decoded** bytes, not base64 string length.
+单个 chunk 解码后的最大字节数（256 KiB）。按**解码后**字节数计算，不是 base64 串长。

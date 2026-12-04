@@ -4,25 +4,25 @@
 function useCountNeighbors<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:277](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L277)
+Defined in: [rx-angular/src/hooks.ts:277](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L277)
 
-Counts adjacency in a graph structure
+统计图结构中的邻接数量
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                      | Description            |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `EntityType` | `T`                                                                                                                                                       | Entity class           |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | Graph query parameters |
+| Parameter    | Type                                                                                                                                                                  | Description |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                                                                                                   | 实体类      |
+| `options`    | [`UseOptions`](/api/rx-angular/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | 图查询参数  |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`number`&gt;
+[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`number`&gt;
 
-Resource signal containing the count
+返回包含数量的资源 signal

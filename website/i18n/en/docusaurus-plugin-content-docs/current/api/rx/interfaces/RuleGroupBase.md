@@ -4,10 +4,10 @@ sidebar_label: 'RuleGroupBase⟨T, K, RT⟩'
 
 # RuleGroupBase`<T, K, RT>`
 
-Defined in: [packages/rx/src/repository/query.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L123)
+Defined in: [rx/src/repository/query.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L123)
 
-Query rule group (base).
-Used for generated type files; more complex types can be composed from it.
+查询规则组（基础）
+用于生成的类型文件，可以组合出更多复杂的类型
 
 ## Type Parameters
 
@@ -25,7 +25,7 @@ Used for generated type files; more complex types can be composed from it.
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L124)
+Defined in: [rx/src/repository/query.interface.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L124)
 
 ---
 
@@ -35,4 +35,4 @@ Defined in: [packages/rx/src/repository/query.interface.ts:124](https://github.c
 rules: (RuleGroupBase<T, K, RT> | RT)[];
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L125)
+Defined in: [rx/src/repository/query.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L125)

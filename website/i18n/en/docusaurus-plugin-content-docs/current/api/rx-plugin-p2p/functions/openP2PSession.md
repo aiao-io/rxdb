@@ -4,31 +4,31 @@
 function openP2PSession(options): P2PPeerSession;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L749)
+Defined in: [rx-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L749)
 
-Opens a session on an established byte channel: both sides exchange hello and authenticate the peer first, then multiple protocols multiplex over the same channel.
+在已建立的字节通道上打开会话：双方先交换 hello 并认证对端，之后多个协议在同一条通道上复用。
 
 ## Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `options` | [`P2PSessionOptions`](../interfaces/P2PSessionOptions.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `options` | [`P2PSessionOptions`](/api/rx-plugin-p2p/interfaces/P2PSessionOptions.md) |
 
 ## Returns
 
-[`P2PPeerSession`](../interfaces/P2PPeerSession.md)
+[`P2PPeerSession`](/api/rx-plugin-p2p/interfaces/P2PPeerSession.md)
 
 ## Remarks
 
-A device pair needs only one session: requests of any protocol are dispatched by protocol name, inbound requests of the same protocol are concurrency-limited by `maxConcurrentRequests`,
-and more than 32 unfinished requests across the whole session (including requests for un-negotiated protocols that only need an error reply) is treated as a peer protocol violation.
-Control frames (hello, heartbeat, cancel, payload-less replies) are sent before bulk frames with payloads, so large file transfers never starve small messages;
-at most one ping and one pong is queued at a time, so a peer's ping flood cannot bloat the send queue.
+一对设备只需一条会话：任意协议的请求都按协议名分派，同一协议的入站请求按 `maxConcurrentRequests`
+限并发，全会话未完成请求（含协议未协商、只需应答错误的）超过 32 个即视为对端违反协议。
+控制帧（hello、心跳、取消、不带负载的应答）先于带负载的批量帧发送，大文件传输不会把小消息压在后面；
+ping / pong 各至多排一帧，对端的 ping 洪泛撑不大发送队列。
 
-When the peer's credential fails authentication, or cannot be verified within the handshake deadline, only the generic `unauthorized` is sent back, leaking nothing held locally;
-unknown frame types are ignored, so peers on newer versions do not disconnect because of them; malformed frames, limit violations and out-of-order hello end the session immediately.
-Heartbeat timeout ends the session with `peer_lost`, instead of only discovering a lost peer when the next request fails.
+对端凭据未通过认证、或没能在握手时限内验完时只回通用的 `unauthorized`，不泄露本端持有的任何内容；
+未知的帧类型被忽略，较新版本的对端不会因此断连；畸形帧、超限、乱序 hello 即结束会话。
+心跳超时以 `peer_lost` 结束会话，不依赖下一次请求失败才发现对端失联。
 
 ## Throws
 
-RangeError An option is out of range, a protocol name is duplicated or invalid, the local instance identifier is invalid, or the credential makes hello exceed the metadata limit
+RangeError 选项越界、协议名重复或不合法、本端实例标识不合法，或凭据让 hello 超出元数据上限

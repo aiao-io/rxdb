@@ -4,15 +4,15 @@
 function validateEncryptedPropertyMetadata(entity): void;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/metadata-validation.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/metadata-validation.ts#L232)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:232](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L232)
 
-Validates that encrypted properties cannot participate in primary key, foreign key, index, unique, sortable, computed columns or FTS.
+校验加密属性不能参与主键、外键、索引、唯一、排序、计算列或 FTS。
 
 ## Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
-| `entity`  | [`EncryptedAwareEntity`](../interfaces/EncryptedAwareEntity.md) |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `entity`  | [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md) |
 
 ## Returns
 
@@ -20,4 +20,4 @@ Validates that encrypted properties cannot participate in primary key, foreign k
 
 ## Throws
 
-[EncryptedConfigurationError](../classes/EncryptedConfigurationError.md) Unsupported metadata combination
+[EncryptedConfigurationError](/api/rx-adapter-encrypted/classes/EncryptedConfigurationError.md) 元数据组合不受支持

@@ -18,10 +18,9 @@ type FoldOutcome =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L111)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L111)
 
-The outcome of folding; the three `kind`s correspond one-to-one with `entryCountDelta`, so callers do not
-need to count rows themselves.
+折叠的结论；三种 `kind` 与 `entryCountDelta` 一一对应，调用方不必自己数行。
 
 ## Union Members
 
@@ -41,7 +40,7 @@ need to count rows themselves.
 readonly entry: WorkingTreeEntryRow;
 ```
 
-The newly created row
+新建的行
 
 #### entryCountDelta
 
@@ -49,7 +48,7 @@ The newly created row
 readonly entryCountDelta: 1;
 ```
 
-Always `1`
+恒为 `1`
 
 #### kind
 
@@ -57,7 +56,7 @@ Always `1`
 readonly kind: "insert";
 ```
 
-This entity had no uncommitted unit before
+这个实体此前没有未提交单元
 
 ---
 
@@ -77,7 +76,7 @@ This entity had no uncommitted unit before
 readonly entry: WorkingTreeEntryRow;
 ```
 
-The row after folding
+折叠后的行
 
 #### entryCountDelta
 
@@ -85,7 +84,7 @@ The row after folding
 readonly entryCountDelta: 0;
 ```
 
-Always `0`
+恒为 `0`
 
 #### kind
 
@@ -93,7 +92,7 @@ Always `0`
 readonly kind: "update";
 ```
 
-Folded into an existing unit
+折进了已有单元
 
 ---
 
@@ -112,8 +111,7 @@ Folded into an existing unit
 readonly entryCountDelta: -1;
 ```
 
-Always `-1`; **not** a saturating subtraction, otherwise "write after reaching zero" would leave the count one
-higher than the row count
+恒为 `-1`；**不是**饱和减，否则「减到零再写入」之后计数会比行数多一
 
 #### kind
 
@@ -121,4 +119,4 @@ higher than the row count
 readonly kind: "remove";
 ```
 
-Net no change: delete this row
+净无变化：删掉这一行

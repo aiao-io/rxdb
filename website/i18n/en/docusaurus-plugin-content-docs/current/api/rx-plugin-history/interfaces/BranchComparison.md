@@ -1,8 +1,8 @@
 # BranchComparison
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L68)
+Defined in: [rx-plugin-history/src/branch-compare.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L68)
 
-The answer of `VersionManager.compareBranches()`.
+`VersionManager.compareBranches()` 的回答。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The answer of `VersionManager.compareBranches()`.
 readonly entries: readonly BranchDiffEntry[];
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L76)
+Defined in: [rx-plugin-history/src/branch-compare.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L76)
 
-The differing entities, ordered by `namespace:entity:entityId`; an empty array when both sides are identical
+有差异的实体，按 `namespace:entity:entityId` 排序；两侧一样时为空数组
 
 ---
 
@@ -24,9 +24,9 @@ The differing entities, ordered by `namespace:entity:entityId`; an empty array w
 readonly fromBranchId: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L70)
+Defined in: [rx-plugin-history/src/branch-compare.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L70)
 
-The start branch
+起点分支
 
 ---
 
@@ -36,6 +36,6 @@ The start branch
 readonly toBranchId: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L73)
+Defined in: [rx-plugin-history/src/branch-compare.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L73)
 
-The end branch
+终点分支

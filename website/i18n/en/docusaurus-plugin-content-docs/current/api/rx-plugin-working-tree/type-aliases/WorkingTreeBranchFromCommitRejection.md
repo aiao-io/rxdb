@@ -4,14 +4,12 @@
 type WorkingTreeBranchFromCommitRejection = 'unreachable_target' | 'fork_point_unknown' | 'history_rewritten';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L31)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L31)
 
-The cause of a commit not being usable to create a branch
+一个提交不能拿来建分支的成因
 
 ## Remarks
 
-- `unreachable_target`: not on the current branch HEAD's reachable parent chain, same name and meaning as restore;
-- `fork_point_unknown`: this commit did not record a fork point — commits from before the fork point table
-  existed, or the baseline written by the first materialization of a metadata-only branch;
-- `history_rewritten`: there was an undo or redo after the commit, altering the stretch of change log the new
-  branch would inherit, so switching over would no longer read the data as of that commit.
+- `unreachable_target`：不在当前分支 HEAD 的可达父链上，与 restore 同名同义；
+- `fork_point_unknown`：这个提交没有记下分叉点——分叉点表出现之前的提交，或 metadata-only 分支首次物化写下的基线；
+- `history_rewritten`：提交之后有过撤销或重做，改动了新分支要继承的那段变更日志，切过去读到的已经不是那次提交时的数据。

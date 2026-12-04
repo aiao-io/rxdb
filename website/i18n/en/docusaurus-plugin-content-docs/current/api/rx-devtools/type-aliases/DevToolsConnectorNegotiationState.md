@@ -4,11 +4,11 @@
 type DevToolsConnectorNegotiationState = 'idle' | 'announced' | 'offered' | 'v2';
 ```
 
-Defined in: [v2/negotiation-connector.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L42)
+Defined in: [v2/negotiation-connector.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L42)
 
-State of the connector negotiation state machine.
+connector 协商机的状态。
 
 ## Remarks
 
-`announced` the eager legacy handshake has been sent; `offered` responded to at least one HELLO, waiting for ACK;
-`v2` received an ACK echoing this side's session.
+`announced` 已发出 eager legacy 握手；`offered` 已回应至少一条 HELLO、等待 ACK；
+`v2` 已收到回显本端 session 的 ACK。

@@ -1,17 +1,23 @@
 # WorkingTreeCaptureBatch
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
 
-The capture context shared by one batch of changes
+一批变更共用的捕获上下文
 
 ## Remarks
 
-The batch level exists for exactly one reason: **within one transaction, anything read twice is read once**.
+批级的意义只有一个：**同一个事务里，读两遍的东西只读一遍**。
 
-- The **token** (active branch + activation revision) has its two fields in two tables; re-reading per change is 2 queries per change. A second read in the same transaction can only return the first read's value — token validation exists to block "another realm switched branches in the meantime", and such a switch is either already committed before this transaction starts (visible to the first read) or cannot land before this transaction commits (this transaction holds the working tree row's write lock).
-- The **state row** is read only at the first `bumpWorkingTreeRevision()`, then accumulated in memory and written back once by [WorkingTreeCaptureBatch.flush](#flush). The intermediate `workingTreeRevision` is readable by nobody inside the transaction; only the post-commit final value is observable, and the final value is character-for-character identical to a per-change read-modify-write.
+- **令牌**（active 分支 + activation revision）两个字段来自两张表，逐变更重读一次就是每条变更
+  2 次查询。同事务里的第二次读只可能读回第一次那个值——token 校验要拦的是「另一个 realm 在
+  期间切过分支」，而那种切换要么在本事务开始前已经提交（第一次读就看得见），要么在本事务提交前
+  落不了地（本事务正持着工作树行的写锁）。
+- **状态行**只在第一次 `bumpWorkingTreeRevision()` 时读出来，此后在内存里累加，
+  由 [WorkingTreeCaptureBatch.flush](#flush) 一次写回。中间态的 `workingTreeRevision` 在事务内
+  无人可读，可观测的只有提交后的终值，而终值与逐条读改写逐字相同。
 
-When nothing was captured, **not a single query is issued**: a whole batch being blocked in the `untracked` domain is the norm, and such a batch should not pay one IO "to read the state row in advance".
+一条都没捕获时**一次查询都不发**：`untracked` 域整批被挡掉是常态，那种批次不该为了
+「先把状态行读出来备用」付一次 IO。
 
 ## Methods
 
@@ -21,9 +27,9 @@ When nothing was captured, **not a single query is issued**: a whole batch being
 flush(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
 
-Writes the `workingTreeRevision` / `entryCount` this batch accumulated back to the state row in one go
+把本批攒下的 `workingTreeRevision` / `entryCount` 一次写回状态行
 
 #### Returns
 
@@ -31,7 +37,8 @@ Writes the `workingTreeRevision` / `entryCount` this batch accumulated back to t
 
 #### Remarks
 
-Issues no statement when no change ever went through `bumpWorkingTreeRevision()`. Must be called in the **same transaction**, and after all entries have been persisted: the other way around, when an entry write fails the revision has already +1'd, and it is commit's CAS basis.
+没有任何一条变更走过 `bumpWorkingTreeRevision()` 时不发语句。必须在**同一个事务**里调用，
+且排在全部条目落盘之后：反过来的话，条目写失败时 revision 已经 +1，而它是 commit 的 CAS 依据。
 
 ---
 
@@ -41,22 +48,23 @@ Issues no statement when no change ever went through `bumpWorkingTreeRevision()`
 portFor(key): WorkingTreeCapturePort;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
 
-Creates the port for **one** change in this batch
+为这一批里的**一条**变更造端口
 
 #### Parameters
 
-| Parameter | Type                                            | Description                   |
-| --------- | ----------------------------------------------- | ----------------------------- |
-| `key`     | [`WorkingTreeEntryKey`](WorkingTreeEntryKey.md) | This change's entity identity |
+| Parameter | Type                                                                                   | Description        |
+| --------- | -------------------------------------------------------------------------------------- | ------------------ |
+| `key`     | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 这条变更的实体身份 |
 
 #### Returns
 
-[`WorkingTreeCapturePort`](WorkingTreeCapturePort.md)
+[`WorkingTreeCapturePort`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md)
 
-The port bound to that identity
+绑在该身份上的端口
 
 #### Remarks
 
-One per change, no reuse by identity: when the same entity is written twice in a row within one batch, the second write must re-read the existing row — the row it must read is exactly the one the first write just landed.
+每条变更各造一个，不按身份复用：同一实体在一批里连写两次时，第二次必须重新读一遍既有行——
+它要读的正是第一次刚落下去的那一行。

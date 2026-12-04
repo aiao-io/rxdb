@@ -4,9 +4,9 @@
 const MINI_PROGRAM_PLATFORM_IDS: readonly ['wechat', 'douyin', 'alipay'];
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L52)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L52)
 
-The registered mini program platform ids.
+已登记的小程序平台 id。
 
-Only platforms judged `supported` by the feasibility matrix and with an implemented host enter this table;
-unregistered ids are always rejected as unknown platforms, with no fallback to the WeChat global.
+只有可行性矩阵判定 `supported` 且已实现 host 的平台才会进这张表；
+未登记的 id 一律按未知平台拒绝，不回退到微信全局。

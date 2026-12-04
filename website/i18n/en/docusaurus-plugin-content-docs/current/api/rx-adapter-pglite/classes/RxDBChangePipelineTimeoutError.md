@@ -1,14 +1,14 @@
 # RxDBChangePipelineTimeoutError
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L20)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L20)
 
-The PGlite change pipeline did not become idle within the time limit.
+PGlite 变更管道在时限内未空闲。
 
-The flush after a branch switch / table creation must wait for NOTIFY processing to finish, otherwise subsequent reads see a stale view.
+分支切换 / 建表后的冲刷必须等 NOTIFY 处理完，否则后续读会看到陈旧视图。
 
 ## Extends
 
-- [`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md)
+- [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md)
 
 ## Constructors
 
@@ -18,14 +18,14 @@ The flush after a branch switch / table creation must wait for NOTIFY processing
 new RxDBChangePipelineTimeoutError(diagnostics, cause): RxDBChangePipelineTimeoutError;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L23)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L23)
 
 #### Parameters
 
-| Parameter     | Type                                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------------- |
-| `diagnostics` | [`RxDBChangePipelineTimeoutDiagnostics`](../interfaces/RxDBChangePipelineTimeoutDiagnostics.md) |
-| `cause`       | `Error`                                                                                         |
+| Parameter     | Type                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `diagnostics` | [`RxDBChangePipelineTimeoutDiagnostics`](/api/rx-adapter-pglite/interfaces/RxDBChangePipelineTimeoutDiagnostics.md) |
+| `cause`       | `Error`                                                                                                             |
 
 #### Returns
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:23](https:/
 
 #### Overrides
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`constructor`](RxdbAdapterPGliteError.md#constructor)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`constructor`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#constructor)
 
 ## Properties
 
@@ -43,11 +43,11 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:23](https:/
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`cause`](RxdbAdapterPGliteError.md#cause)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`cause`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#cause)
 
 ---
 
@@ -57,13 +57,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L139)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L139)
 
-Error code (for example: [INVALID\_QUERY\_ERROR\_CODE](../variables/INVALID_QUERY_ERROR_CODE.md), DUPLICATE_ENTITY, INVALID_SQL)
+错误代码（例如：[INVALID\_QUERY\_ERROR\_CODE](/api/rx-adapter-pglite/variables/INVALID_QUERY_ERROR_CODE.md)、DUPLICATE_ENTITY、INVALID_SQL）
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`code`](RxdbAdapterPGliteError.md#code)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`code`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#code)
 
 ---
 
@@ -73,7 +73,7 @@ Error code (for example: [INVALID\_QUERY\_ERROR\_CODE](../variables/INVALID_QUER
 readonly diagnostics: RxDBChangePipelineTimeoutDiagnostics;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L21)
+Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L21)
 
 ---
 
@@ -83,11 +83,11 @@ Defined in: [packages/rx-adapter-pglite/src/change-pipeline.types.ts:21](https:/
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`message`](RxdbAdapterPGliteError.md#message)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`message`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#message)
 
 ---
 
@@ -97,11 +97,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`name`](RxdbAdapterPGliteError.md#name)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`name`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#name)
 
 ---
 
@@ -111,13 +111,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly originalError?: Error;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L144)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L144)
 
-The original error object (if converted from another error)
+原始错误对象（如果是从其他错误转换而来）
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`originalError`](RxdbAdapterPGliteError.md#originalerror)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`originalError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#originalerror)
 
 ---
 
@@ -127,11 +127,11 @@ The original error object (if converted from another error)
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`stack`](RxdbAdapterPGliteError.md#stack)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`stack`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#stack)
 
 ---
 
@@ -141,7 +141,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -155,7 +155,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`stackTraceLimit`](RxdbAdapterPGliteError.md#stacktracelimit)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`stackTraceLimit`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#stacktracelimit)
 
 ## Methods
 
@@ -165,7 +165,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -224,7 +224,7 @@ a();
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`captureStackTrace`](RxdbAdapterPGliteError.md#capturestacktrace)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`captureStackTrace`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#capturestacktrace)
 
 ---
 
@@ -234,7 +234,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -253,4 +253,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxdbAdapterPGliteError`](RxdbAdapterPGliteError.md).[`prepareStackTrace`](RxdbAdapterPGliteError.md#preparestacktrace)
+[`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`prepareStackTrace`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#preparestacktrace)

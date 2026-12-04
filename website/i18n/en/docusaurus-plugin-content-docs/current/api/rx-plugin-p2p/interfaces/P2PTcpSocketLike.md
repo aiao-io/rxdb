@@ -1,8 +1,8 @@
 # P2PTcpSocketLike
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L8)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L8)
 
-Minimal event interface of a desktop TCP/TLS socket, adaptable from both Electron (Node `tls.TLSSocket`) and Tauri.
+桌面端 TCP/TLS socket 的最小事件接口，Electron（Node `tls.TLSSocket`）与 Tauri 均可适配。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Minimal event interface of a desktop TCP/TLS socket, adaptable from both Electro
 readonly encrypted?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L10)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L10)
 
-true for a socket whose TLS handshake completed; plaintext sockets are rejected by default.
+TLS 握手完成的 socket 为 true；默认拒绝明文 socket。
 
 ## Methods
 
@@ -24,9 +24,9 @@ true for a socket whose TLS handshake completed; plaintext sockets are rejected 
 destroy(): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L14)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L14)
 
-Closes the connection immediately and releases the underlying resources.
+立即关闭连接并释放底层资源。
 
 #### Returns
 
@@ -42,9 +42,9 @@ Closes the connection immediately and releases the underlying resources.
 off(event, listener): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L20)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L20)
 
-Unsubscribes from socket events.
+退订 socket 事件。
 
 ##### Parameters
 
@@ -63,7 +63,7 @@ Unsubscribes from socket events.
 off(event, listener): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L21)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L21)
 
 ##### Parameters
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:21](https://git
 off(event, listener): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L22)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L22)
 
 ##### Parameters
 
@@ -105,9 +105,9 @@ Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:22](https://git
 on(event, listener): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L16)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L16)
 
-Subscribes to socket events: `data` carries bytes, `error` carries an error, `close` / `drain` carry no arguments.
+订阅 socket 事件：`data` 带字节，`error` 带错误，`close` / `drain` 不带参数。
 
 ##### Parameters
 
@@ -126,7 +126,7 @@ Subscribes to socket events: `data` carries bytes, `error` carries an error, `cl
 on(event, listener): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L17)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L17)
 
 ##### Parameters
 
@@ -145,7 +145,7 @@ Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:17](https://git
 on(event, listener): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L18)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L18)
 
 ##### Parameters
 
@@ -166,9 +166,9 @@ Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:18](https://git
 write(data): boolean | void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L12)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L12)
 
-Writes a byte span; returning false means the write buffer is full and writing must wait for `drain`.
+写入一段字节；返回 false 表示写缓冲已满，须等 `drain` 再写。
 
 #### Parameters
 

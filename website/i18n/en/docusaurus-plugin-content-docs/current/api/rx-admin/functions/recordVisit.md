@@ -4,19 +4,19 @@
 function recordVisit(history, key): string[];
 ```
 
-Defined in: [tabs/tabs-ops.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L60)
+Defined in: [tabs/tabs-ops.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L60)
 
-Records a visit: most recent first, deduplicated and length-limited.
+记录一次访问，最近访问的在前，去重并限长。
 
 ## Parameters
 
-| Parameter | Type                | Description                 |
-| --------- | ------------------- | --------------------------- |
-| `history` | readonly `string`[] | The current history.        |
-| `key`     | `string`            | The key of the visited tab. |
+| Parameter | Type                | Description      |
+| --------- | ------------------- | ---------------- |
+| `history` | readonly `string`[] | 当前历史。       |
+| `key`     | `string`            | 被访问的页签键。 |
 
 ## Returns
 
 `string`[]
 
-The new history.
+新历史。

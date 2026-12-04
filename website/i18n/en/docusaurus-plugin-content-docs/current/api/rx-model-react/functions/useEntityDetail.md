@@ -4,16 +4,16 @@
 function useEntityDetail(options): UseEntityDetailResult;
 ```
 
-Defined in: [packages/rx-model-react/src/headless.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L95)
+Defined in: [rx-model-react/src/headless.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L95)
 
-React entity detail binding; field/mode changes do not reset the uncommitted draft.
+React 实体详情绑定；字段/模式变更不重置未提交草稿。
 
 ## Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `options` | [`EntityDetailControllerOptions`](../interfaces/EntityDetailControllerOptions.md) |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `options` | [`EntityDetailControllerOptions`](/api/rx-model-react/interfaces/EntityDetailControllerOptions.md) |
 
 ## Returns
 
-[`UseEntityDetailResult`](../interfaces/UseEntityDetailResult.md)
+[`UseEntityDetailResult`](/api/rx-model-react/interfaces/UseEntityDetailResult.md)

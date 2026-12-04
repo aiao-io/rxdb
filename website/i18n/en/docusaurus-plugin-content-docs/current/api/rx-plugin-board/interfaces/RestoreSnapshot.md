@@ -1,8 +1,8 @@
 # RestoreSnapshot
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L26)
+Defined in: [rx-plugin-board/src/restore-machine.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L26)
 
-State machine snapshot: state + this restore's target and the destination on failure.
+状态机快照：状态 + 本次恢复的目标与失败去向。
 
 ## Properties
 
@@ -17,7 +17,7 @@ readonly failure:
   | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L37)
+Defined in: [rx-plugin-board/src/restore-machine.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L37)
 
 ---
 
@@ -27,9 +27,9 @@ Defined in: [packages/rx-plugin-board/src/restore-machine.ts:37](https://github.
 readonly pendingSwitch: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L36)
+Defined in: [rx-plugin-board/src/restore-machine.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L36)
 
-Whether the pending switch record is being written (after a reload, the new database is connected and read back based on it).
+待切换记录是否在写（重载后据此连接新库并读回）。
 
 ---
 
@@ -39,10 +39,10 @@ Whether the pending switch record is being written (after a reload, the new data
 readonly restoringMarker: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L34)
+Defined in: [rx-plugin-board/src/restore-machine.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L34)
 
-Whether the restoring marker is being written (all pages pause writes based on it): from selecting the archive until the read-back after reload succeeds or the failure cleanup runs.
-It is still being written while switching — other pages writing the old database during the reload read-back window would leave those writes in a database that is no longer opened after the switch.
+恢复中标记是否在写（所有页面据此暂停写入）：选定归档起，直到重载后读回成功或失败清理。
+切换中仍在写——其他页面在重载读回的窗口里写旧库，切换后这些写入就留在了不再打开的库里。
 
 ---
 
@@ -52,7 +52,7 @@ It is still being written while switching — other pages writing the old databa
 readonly state: RestoreState;
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L27)
+Defined in: [rx-plugin-board/src/restore-machine.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L27)
 
 ---
 
@@ -62,6 +62,6 @@ Defined in: [packages/rx-plugin-board/src/restore-machine.ts:27](https://github.
 readonly targetDbName: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L29)
+Defined in: [rx-plugin-board/src/restore-machine.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L29)
 
-This restore's target database name: carried from selecting the archive through switching and restored; `null` before it starts, or after a failure / cancel (target already cleaned up).
+本次恢复的目标库名：选定归档起携带到切换与已恢复；未开始、失败或取消（目标已清理）为 `null`。

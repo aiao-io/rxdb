@@ -4,17 +4,17 @@
 type WaSqliteModuleFactory = (options) => Promise<WaSqliteEmscriptenModule> | WaSqliteEmscriptenModule;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L192)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L192)
 
-The module factory exported by the wa-sqlite Emscripten glue, provided by `loadSubframeModuleFactory()`.
+wa-sqlite Emscripten glue 导出的模块工厂，由 `loadSubframeModuleFactory()` 提供。
 
 ## Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
-| `options` | [`WaSqliteModuleFactoryOptions`](../interfaces/WaSqliteModuleFactoryOptions.md) |
+| Parameter | Type                                                                                                     |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| `options` | [`WaSqliteModuleFactoryOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteModuleFactoryOptions.md) |
 
 ## Returns
 
-\| `Promise`&lt;[`WaSqliteEmscriptenModule`](../interfaces/WaSqliteEmscriptenModule.md)&gt;
-\| [`WaSqliteEmscriptenModule`](../interfaces/WaSqliteEmscriptenModule.md)
+\| `Promise`&lt;[`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)&gt;
+\| [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)

@@ -10,17 +10,17 @@ function dropIndicatorAnchor(
 } | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L121)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L121)
 
-Visible anchor for drop feedback: the insertion line is drawn after the visible previous neighbor; when that neighbor is filtered out, it is drawn before the visible next neighbor;
-when neither side is visible or appending to an empty column, returns `null` (the caller falls back to highlighting the whole column).
+落点反馈的可见锚点：插入线画在可见的前邻居之后，前邻居被筛掉时画在可见的后邻居之前；
+两侧都不可见或空列追加返回 `null`（调用方退回整列高亮）。
 
 ## Parameters
 
-| Parameter    | Type                                                                 | Description                                                 |
-| ------------ | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `target`     | [`CardDropTarget`](../type-aliases/CardDropTarget.md)                | -                                                           |
-| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[] | The ids of the cards currently visible in the target column |
+| Parameter    | Type                                                                    | Description             |
+| ------------ | ----------------------------------------------------------------------- | ----------------------- |
+| `target`     | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) | -                       |
+| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[]    | 目标列当前可见的卡片 id |
 
 ## Returns
 
@@ -32,5 +32,5 @@ when neither side is visible or appending to an empty column, returns `null` (th
 
 ## Remarks
 
-The drop neighbors come from the complete sequence (hidden siblings are never sandwiched between two neighbors), but the feedback can only be drawn on visible cards —
-without a filter the result matches "after the previous neighbor / at the column head, before the next neighbor".
+落点邻居取自完整序列（隐藏的兄弟不被夹在两个邻居之间），反馈却只能画在看得见的卡片上——
+没有筛选时结果与「前邻居之后 / 列首画在后邻居之前」一致。

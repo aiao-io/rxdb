@@ -1,13 +1,14 @@
 # ExternalNotifyGateRequest
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L29)
+Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L29)
 
-The judgment input for one external update notification
+一次外部更新通知的判定输入
 
 ## Remarks
 
-**There is no column set**: the notification says "this table was changed externally", and which columns were changed is inherently unknowable. The matrix doesn't look at columns for `notify_external_update` either — row 11 is unconditional rejection on versioned targets, so
-[gateExternalNotify](../functions/gateExternalNotify.md) only needs to assemble one legal value to feed in.
+**没有列集**：通知说的是「这张表被外部改了」，改了哪几列本来就无从得知。矩阵对
+`notify_external_update` 也不看列——行 11 在版本化目标上是无条件拒绝，
+[gateExternalNotify](/api/rx-plugin-working-tree/functions/gateExternalNotify.md) 因此只需要凑一个合法值送进去。
 
 ## Properties
 
@@ -17,9 +18,9 @@ The judgment input for one external update notification
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L37)
+Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L37)
 
-Does this database have the commit capability enabled
+这个数据库启用提交能力了吗
 
 ---
 
@@ -29,9 +30,9 @@ Does this database have the commit capability enabled
 readonly entityName: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L31)
+Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L31)
 
-The name of the entity being notified; appears in the rejection message
+被通知的实体名；出现在拒绝信息里
 
 ---
 
@@ -41,6 +42,6 @@ The name of the entity being notified; appears in the rejection message
 readonly targetClass: "system" | "versioned" | "untracked";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L34)
 
-The table class this entity belongs to
+该实体所属的表类别

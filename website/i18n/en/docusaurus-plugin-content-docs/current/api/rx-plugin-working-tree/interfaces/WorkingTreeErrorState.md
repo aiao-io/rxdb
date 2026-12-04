@@ -1,8 +1,8 @@
 # WorkingTreeErrorState
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L83)
 
-The call threw; the error has been normalized into an `Error`, the original instance passed through as-is.
+调用抛错；错误已归一化成 `Error`，原实例原样透传。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The call threw; the error has been normalized into an `Error`, the original inst
 readonly error: Error;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L88)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L88)
 
-The thrown error; both `instanceof` and `code` are preserved
+抛出来的错误；`instanceof` 与 `code` 都保留
 
 ---
 
@@ -24,6 +24,6 @@ The thrown error; both `instanceof` and `code` are preserved
 readonly phase: "error";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L85)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L85)
 
-The discriminant
+判别位

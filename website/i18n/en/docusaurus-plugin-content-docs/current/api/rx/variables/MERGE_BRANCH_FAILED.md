@@ -4,10 +4,13 @@
 const MERGE_BRANCH_FAILED: 'MERGE_BRANCH_FAILED';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L90)
+Defined in: [rx/src/rx-events.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L94)
 
-Event type for a failed branch merge.
+分支合并失败事件类型
 
 ## Remarks
 
-**Failure does not mean rollback.** The `normal` strategy of `merge_branch` calls `adapter.mergeChanges` one change at a time; each call is its own transaction, but the loop as a whole has no boundary: when change k fails, the previous k-1 changes are already persisted, and the triggers have already generated the corresponding `RxDBChange` rows on the target branch. Receiving this event only lets you infer that "the merge did not run to completion" — not that "the data is back to its pre-merge state".
+**失败不等于回滚。** `merge_branch` 的 `normal` 策略逐条调用 `adapter.mergeChanges`，
+每次调用各自是一个事务，但整个循环没有边界：第 k 条失败时前 k-1 条已落库，
+且触发器已在目标分支生成对应的 `RxDBChange`。收到本事件只能推断「合并没走完」，
+不能推断「数据回到了合并前」。

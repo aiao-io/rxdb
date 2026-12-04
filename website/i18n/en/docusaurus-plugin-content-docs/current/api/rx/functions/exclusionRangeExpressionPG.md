@@ -4,15 +4,15 @@
 function exclusionRangeExpressionPG(range): string;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L230)
+Defined in: [rx/src/entity/exclusion-constraint.ts:230](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L230)
 
-The `EXCLUDE` element expression for a one-dimensional range on the PG side.
+PG 侧一维区间的 `EXCLUDE` 元素表达式。
 
 ## Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `range`   | [`CompiledExclusionRange`](../interfaces/CompiledExclusionRange.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `range`   | [`CompiledExclusionRange`](/api/rx/interfaces/CompiledExclusionRange.md) |
 
 ## Returns
 
@@ -20,11 +20,11 @@ The `EXCLUDE` element expression for a one-dimensional range on the PG side.
 
 ## Remarks
 
-Inverted ranges are mapped to `'empty'` via `CASE`: the range constructor throws `22000` on `from > to`,
-while the SQLite trigger treats it as an empty range — with both backends handling it as empty, the error classes do not diverge.
+倒置区间以 `CASE` 映射成 `'empty'`：范围构造函数遇 `from > to` 抛 `22000`，
+而 SQLite 触发器把它当空区间放行——两后端都按空区间处理，错误类才不分叉。
 
-The bigint `[]` dimension has one extra branch: PG normalizes a discrete closed range into `[from, to + 1)`, and when `to` is the int8 maximum it
-throws `22003` — a legitimate row cannot be written even with no competing row at all. In the discrete domain, "≤ maximum" and "unbounded above" are the same set of values,
-so this row is constructed as `int8range(from, NULL, '[)')`, with intersection semantics matching the SQLite trigger; this end of the conflict key is thus shaped like an unbounded
-range, and the normalized `ranges` report `null` on PG (SQLite reports the original value). The expression enters the constraint name's hash, so this branch renames
-the exclusions of bigint `[]` dimensions, and existing libraries must rebuild per the migration notes; expressions for other domains and `[)` dimensions remain character-for-character unchanged.
+bigint 的 `[]` 维多一个分支：PG 把离散闭区间规范化成 `[from, to + 1)`，`to` 取 int8 最大值时
+抛 `22003`，合法的一行没有任何竞争行也写不进去。离散值域里「≤ 最大值」与「上方无界」是同一组取值，
+这一行按 `int8range(from, NULL, '[)')` 构造，相交判定与 SQLite 触发器一致；冲突键里这一端于是与无界
+同形，PG 上违约归一后的 `ranges` 报 `null`（SQLite 报原值）。表达式进约束名的哈希，这一分支让
+bigint `[]` 维的排他换了名，既有库须按迁移说明重建；其余值域与 `[)` 维的表达式逐字不变。

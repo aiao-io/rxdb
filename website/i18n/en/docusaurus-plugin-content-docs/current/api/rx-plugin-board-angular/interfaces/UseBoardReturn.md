@@ -1,8 +1,8 @@
 # UseBoardReturn
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L78)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L78)
 
-Return value of [useBoard](../functions/useBoard.md): board state (signals) and domain actions.
+[useBoard](/api/rx-plugin-board-angular/functions/useBoard.md) 的返回值：看板状态（signal）与领域动作。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Return value of [useBoard](../functions/useBoard.md): board state (signals) and 
 readonly actions: UseBoardActions;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L116)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L116)
 
-Domain actions (all go through the core package services' write gate and validation).
+领域动作（全部过核心包服务的写门禁与校验）。
 
 ---
 
@@ -24,9 +24,9 @@ Domain actions (all go through the core package services' write gate and validat
 readonly boards: Signal<readonly Board[]>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L84)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L84)
 
-All boards (creation time ascending, by id at the same time).
+全部板（创建时间升序、同时刻按 id）。
 
 ---
 
@@ -36,9 +36,9 @@ All boards (creation time ascending, by id at the same time).
 readonly columns: Signal<readonly Column[]>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L90)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L90)
 
-Columns of the current board (in-board column order).
+当前板的列（板内列序）。
 
 ---
 
@@ -48,9 +48,9 @@ Columns of the current board (in-board column order).
 readonly currentBoard: Signal<Board | null>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L88)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L88)
 
-Current board; `null` when there is none.
+当前板；无板为 `null`。
 
 ---
 
@@ -60,9 +60,9 @@ Current board; `null` when there is none.
 readonly currentBoardId: Signal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L86)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L86)
 
-Current board id (persisted to the local record).
+当前板 id（本地记录持久化）。
 
 ---
 
@@ -72,9 +72,9 @@ Current board id (persisted to the local record).
 readonly labels: Signal<readonly BoardLabel[]>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L94)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L94)
 
-Board-level labels of the current board (creation time ascending, by id at the same time).
+当前板的板级标签（创建时间升序、同时刻按 id）。
 
 ---
 
@@ -84,9 +84,9 @@ Board-level labels of the current board (creation time ascending, by id at the s
 readonly loading: Signal<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L100)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L100)
 
-First read or retry in progress: `true` until both the board list and the current board data are ready, `false` once the read fails.
+首次读取或重试中：板列表与当前板数据都就绪前为 `true`，读取失败即为 `false`。
 
 ---
 
@@ -96,9 +96,9 @@ First read or retry in progress: `true` until both the board list and the curren
 readonly readError: Signal<string | null>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L102)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L102)
 
-Reason the read failed; `null` when reads are healthy.
+读取失败原因；读取正常为 `null`。
 
 ---
 
@@ -108,9 +108,9 @@ Reason the read failed; `null` when reads are healthy.
 readonly redoCount: Signal<number>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L108)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L108)
 
-Redo stack depth (disable criterion of the redo entry).
+redo 栈深度（redo 入口禁用判据）。
 
 ---
 
@@ -120,9 +120,9 @@ Redo stack depth (disable criterion of the redo entry).
 readonly restoring: Signal<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L98)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L98)
 
-Write gate during restore (US-534 / US-537).
+恢复中写门禁（US-534 / US-537）。
 
 ---
 
@@ -132,9 +132,9 @@ Write gate during restore (US-534 / US-537).
 readonly retryReads: () => void;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L104)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L104)
 
-Clears the read failure and rebuilds all read subscriptions.
+清除读取失败并重建全部读取订阅。
 
 #### Returns
 
@@ -150,9 +150,9 @@ readonly searchSource:
   | null;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L80)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L80)
 
-Board-level search source (US-539 phase B); `null` when the host did not inject an upstream.
+板级搜索源（US-539 阶段 B）；宿主未注入上游时为 `null`。
 
 ---
 
@@ -164,9 +164,9 @@ readonly searchUnavailableReason:
   | null;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L82)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L82)
 
-Stable reason when the search entry is unavailable.
+搜索入口不可用时的稳定原因。
 
 ---
 
@@ -176,9 +176,9 @@ Stable reason when the search entry is unavailable.
 readonly selectBoard: (boardId) => void;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L112)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L112)
 
-Switches boards: writes the local record and switches the data streams.
+切板：写本地记录并切换数据流。
 
 #### Parameters
 
@@ -198,9 +198,9 @@ Switches boards: writes the local record and switches the data streams.
 readonly setRestoring: (value) => void;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L114)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L114)
 
-Enters / exits restoring (the restore orchestration is driven by the host; this binding only holds the state).
+进入 / 退出恢复中（恢复编排由宿主驱动，本绑定只持状态）。
 
 #### Parameters
 
@@ -220,9 +220,9 @@ Enters / exits restoring (the restore orchestration is driven by the host; this 
 readonly taskLabels: Signal<ReadonlyMap<string, readonly BoardLabel[]>>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L96)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L96)
 
-Task → its labels (in label creation order).
+任务 → 其标签（按标签创建顺序）。
 
 ---
 
@@ -232,9 +232,9 @@ Task → its labels (in label creation order).
 readonly tasks: Signal<readonly Task[]>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L92)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L92)
 
-All tasks of the current board (database order per column).
+当前板全部任务（各列库序）。
 
 ---
 
@@ -244,9 +244,9 @@ All tasks of the current board (database order per column).
 readonly undoCount: Signal<number>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L106)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L106)
 
-Number of undoable transactions in this session (disable criterion of the undo entry).
+本次会话可撤销事务数（undo 入口禁用判据）。
 
 ---
 
@@ -261,6 +261,6 @@ readonly writeEvent: Signal<
   | null>;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L110)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L110)
 
-Most recent move / ordering write event (success or failure).
+最近一次移动 / 排序写入事件（成功或失败）。

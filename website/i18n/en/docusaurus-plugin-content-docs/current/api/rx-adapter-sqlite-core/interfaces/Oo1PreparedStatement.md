@@ -1,19 +1,23 @@
 # Oo1PreparedStatement
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L19)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L19)
 
-Structural type alias of the `oo1` API, shared by `@sqlite.org/sqlite-wasm` and `@sqliteai/sqlite-wasm`.
+`oo1` API 的结构化类型别名，被 `@sqlite.org/sqlite-wasm`
+与 `@sqliteai/sqlite-wasm` 共用。
 
-## Naming origin
+## 命名来源
 
-`oo1` is **not** an rxdb-coined abbreviation; it is the upstream official SQLite WASM API naming:
+`oo1` **不是** rxdb 自创缩写，而是上游官方 SQLite WASM 的 API 命名：
 
-- `oo` = **Object Oriented** (object-oriented wrapper)
-- `1` = the **1st generation** OO API
+- `oo` = **Object Oriented**（面向对象封装）
+- `1` = **第 1 代** OO API
 
-After initialization the runtime shapes are `sqlite3.oo1.DB` / `sqlite3.oo1.OpfsDb`, plus the lower-level `sqlite3.capi`. All the `Oo1*` types / base classes / helpers in this repository follow this layer, a completely different path from wa-sqlite's C-style pointer API (`db: number`).
+初始化后运行时形状是 `sqlite3.oo1.DB` / `sqlite3.oo1.OpfsDb`，
+以及底层的 `sqlite3.capi`。本仓库的 `Oo1*` 类型/基类/助手都跟着这层面走，
+与 wa-sqlite 那种 C 风格指针 API（`db: number`）是两套完全不同的路径。
 
-Both upstream packages have their own `.d.ts`. The interfaces here are deliberately kept minimal so the shared base class / helper code neither relies on `any` nor couples to either side's type tree.
+两个上游包都有自己的 `.d.ts`。这里刻意把接口做到最小，
+让共享基类/助手代码既不依赖 `any`，也不耦合任何一边的类型树。
 
 ## Methods
 
@@ -23,7 +27,7 @@ Both upstream packages have their own `.d.ts`. The interfaces here are deliberat
 bind(binding): this;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L20)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L20)
 
 #### Parameters
 
@@ -43,7 +47,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:20](https://github
 finalize(): number | undefined;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L24)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L24)
 
 #### Returns
 
@@ -57,7 +61,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:24](https://github
 get(target): unknown[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L21)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L21)
 
 #### Parameters
 
@@ -77,7 +81,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:21](https://github
 getColumnNames(target?): string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L22)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L22)
 
 #### Parameters
 
@@ -97,7 +101,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:22](https://github
 step(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L23)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L23)
 
 #### Returns
 

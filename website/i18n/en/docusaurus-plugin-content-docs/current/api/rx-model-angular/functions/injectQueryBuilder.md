@@ -4,9 +4,9 @@
 function injectQueryBuilder<T>(options?): InjectQueryBuilderReturn<T>;
 ```
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L110)
+Defined in: [rx-model-angular/src/headless/bindings.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L110)
 
-Injects a reactive query builder controller.
+注入响应式查询构建器控制器。
 
 ## Type Parameters
 
@@ -16,10 +16,10 @@ Injects a reactive query builder controller.
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options?` | [`AngularHeadlessOptions`](../type-aliases/AngularHeadlessOptions.md)&lt;[`QueryBuilderControllerOptions`](../interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt;&gt; |
+| Parameter  | Type                                                                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`QueryBuilderControllerOptions`](/api/rx-model-angular/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt;&gt; |
 
 ## Returns
 
-[`InjectQueryBuilderReturn`](../interfaces/InjectQueryBuilderReturn.md)&lt;`T`&gt;
+[`InjectQueryBuilderReturn`](/api/rx-model-angular/interfaces/InjectQueryBuilderReturn.md)&lt;`T`&gt;

@@ -4,22 +4,22 @@
 function isOpfsAccessHandleBusy(fileName): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L165)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L165)
 
-Whether the database file in the OPFS root directory is currently held by another context via a sync access handle.
+OPFS 根目录下的库文件此刻是否被别的上下文占着同步访问句柄。
 
 ## Parameters
 
-| Parameter  | Type     | Description        |
-| ---------- | -------- | ------------------ |
-| `fileName` | `string` | Database file name |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `fileName` | `string` | 库文件名    |
 
 ## Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`false` when the handle can be opened (and is closed immediately) or the file does not exist; `true` when it is held (`NoModificationAllowedError`)
+开得了句柄（随即关闭）或文件不存在时为 `false`；被占用（`NoModificationAllowedError`）时为 `true`
 
 ## Remarks
 
-`createSyncAccessHandle()` is only available in dedicated Workers; the OPFS VFS itself also only runs inside Workers.
+`createSyncAccessHandle()` 只在专用 Worker 里可用；OPFS VFS 本身也只在 Worker 里运行。

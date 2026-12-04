@@ -12,9 +12,9 @@ type RestoreCompatibility =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L142)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L142)
 
-The preflight conclusion.
+预检结论。
 
 ## Union Members
 
@@ -33,7 +33,7 @@ The preflight conclusion.
 readonly ok: true;
 ```
 
-The whole path is compatible
+整条路径都兼容
 
 #### path
 
@@ -41,7 +41,7 @@ The whole path is compatible
 readonly path: readonly string[];
 ```
 
-The chosen replay path, in replay order (HEAD first), **excluding** the target node itself
+选定的重放路径，按重放顺序（HEAD 在前），**不含**目标节点自身
 
 ---
 
@@ -60,7 +60,7 @@ The chosen replay path, in replay order (HEAD first), **excluding** the target n
 readonly incompatible: RestoreIncompatibility;
 ```
 
-The first incompatible node, see [RestoreIncompatibility](../interfaces/RestoreIncompatibility.md)
+首个不兼容节点，见 [RestoreIncompatibility](/api/rx-plugin-working-tree/interfaces/RestoreIncompatibility.md)
 
 #### ok
 
@@ -68,11 +68,10 @@ The first incompatible node, see [RestoreIncompatibility](../interfaces/RestoreI
 readonly ok: false;
 ```
 
-There is an incompatible node on the path
+路径上有节点不兼容
 
 ## Remarks
 
-A discriminated union rather than "two optional fields": the object assembled from the latter has four
-possible values, two of which — "both ok and carrying incompatible" and "neither ok nor carrying anything" —
-are meaningless, while a call site's `if` covers only one of them. With discrimination, those two are
-inexpressible at compile time.
+判别式联合而不是「两个可选字段」：后者拼出来的对象有四种取值，其中「既 ok 又带
+incompatible」与「既不 ok 又什么都没带」两种没有意义，而调用点的 `if` 只会覆盖其中一种。
+判别之后，那两种在编译期就不可表达。

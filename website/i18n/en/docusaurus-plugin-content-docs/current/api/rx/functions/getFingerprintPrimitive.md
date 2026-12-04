@@ -4,25 +4,25 @@
 function getFingerprintPrimitive<T>(value): Fingerprint[];
 ```
 
-Defined in: [packages/rx/src/repository/fingerprint.utils.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/fingerprint.utils.ts#L21)
+Defined in: [rx/src/repository/fingerprint.utils.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/fingerprint.utils.ts#L21)
 
-Value-type fingerprint computation.
-Used by queries that return primitive values such as count.
+值类型指纹计算
+用于 count 等返回原始值的查询
 
 ## Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`Fingerprint`](../type-aliases/Fingerprint.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`Fingerprint`](/api/rx/type-aliases/Fingerprint.md) |
 
 ## Parameters
 
-| Parameter | Type         | Description              |
-| --------- | ------------ | ------------------------ |
-| `value`   | `T` \| `T`[] | The value to fingerprint |
+| Parameter | Type         | Description    |
+| --------- | ------------ | -------------- |
+| `value`   | `T` \| `T`[] | 要计算指纹的值 |
 
 ## Returns
 
-[`Fingerprint`](../type-aliases/Fingerprint.md)[]
+[`Fingerprint`](/api/rx/type-aliases/Fingerprint.md)[]
 
-The fingerprint array.
+指纹数组

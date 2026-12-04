@@ -14,9 +14,9 @@ type CommitResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L74)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L74)
 
-The result of a `commit()` call.
+一次 `commit()` 的结果。
 
 ## Union Members
 
@@ -37,7 +37,7 @@ The result of a `commit()` call.
 readonly changeSetCount: number;
 ```
 
-The number of change units in this commit
+本次提交的变更单元数
 
 #### commitId
 
@@ -45,7 +45,7 @@ The number of change units in this commit
 readonly commitId: string;
 ```
 
-The new commit's id
+新 commit 的 id
 
 #### headRevision
 
@@ -53,7 +53,7 @@ The new commit's id
 readonly headRevision: number;
 ```
 
-The HEAD revision after the advance
+推进之后的 HEAD revision
 
 #### ok
 
@@ -61,7 +61,7 @@ The HEAD revision after the advance
 readonly ok: true;
 ```
 
-This commit has been persisted
+本次提交已落库
 
 ---
 
@@ -80,7 +80,7 @@ This commit has been persisted
 readonly conflict: CommitConflict;
 ```
 
-The diagnostic value; **not persisted**, and there is no "clear the conflict" API
+诊断值；**不入库**，也没有「清除冲突」的 API
 
 #### ok
 
@@ -88,10 +88,9 @@ The diagnostic value; **not persisted**, and there is no "clear the conflict" AP
 readonly ok: false;
 ```
 
-One of the three captured slots does not match, and not a single byte of this commit was persisted
+三个捕获位中有一个对不上，本次提交一个字节都没落地
 
 ## Remarks
 
-The discriminator is `ok` rather than "is `conflict` present": the latter forces callers to check with
-`'conflict' in result` or an optional property, and optional properties silently collapse into "always
-succeeds" on consumers with `strictNullChecks` turned off.
+判别位是 `ok` 而不是「`conflict` 在不在」：后者要求调用方用 `'conflict' in result`
+或可选属性判空，而可选属性在 `strictNullChecks` 关掉的消费端会静默塌成「总是成功」。

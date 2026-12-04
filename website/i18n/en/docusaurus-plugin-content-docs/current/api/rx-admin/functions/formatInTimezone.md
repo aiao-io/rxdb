@@ -4,21 +4,21 @@
 function formatInTimezone(date, zone, options?, locale?): string;
 ```
 
-Defined in: [widgets/timezone.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L122)
+Defined in: [widgets/timezone.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L122)
 
-Formats a date in a time zone.
+按时区格式化日期。
 
 ## Parameters
 
-| Parameter  | Type                    | Description                                   |
-| ---------- | ----------------------- | --------------------------------------------- |
-| `date`     | `Date`                  | The instant.                                  |
-| `zone`     | `string`                | The IANA name.                                |
-| `options?` | `DateTimeFormatOptions` | `Intl.DateTimeFormat` options.                |
-| `locale?`  | `string`                | The locale; defaults to the browser language. |
+| Parameter  | Type                    | Description                  |
+| ---------- | ----------------------- | ---------------------------- |
+| `date`     | `Date`                  | 时刻。                       |
+| `zone`     | `string`                | IANA 名。                    |
+| `options?` | `DateTimeFormatOptions` | `Intl.DateTimeFormat` 选项。 |
+| `locale?`  | `string`                | 语言，缺省使用浏览器语言。   |
 
 ## Returns
 
 `string`
 
-The formatted text.
+格式化文本。

@@ -1,8 +1,8 @@
 # DevToolsPanelEndpointPorts
 
-Defined in: [v2/panel-endpoint.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L144)
+Defined in: [v2/panel-endpoint.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L144)
 
-The construction ports of the panel data plane client.
+panel 数据面客户端的构造端口。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction ports of the panel data plane client.
 readonly clock: DevToolsClock;
 ```
 
-Defined in: [v2/panel-endpoint.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L148)
+Defined in: [v2/panel-endpoint.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L148)
 
-The only timing source for request timeouts.
+请求超时的唯一计时来源。
 
 ---
 
@@ -24,15 +24,15 @@ The only timing source for request timeouts.
 readonly send: (message) => void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L146)
+Defined in: [v2/panel-endpoint.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L146)
 
-The outbound callback; wired to the concrete transport by the platform driver.
+出站回调；由平台 driver 接到具体 transport 上。
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `message` | [`DevToolsPanelNegotiationMessage`](../type-aliases/DevToolsPanelNegotiationMessage.md) |
+| Parameter | Type                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| `message` | [`DevToolsPanelNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsPanelNegotiationMessage.md) |
 
 #### Returns
 
@@ -46,6 +46,6 @@ The outbound callback; wired to the concrete transport by the platform driver.
 readonly supportedVersions?: readonly number[];
 ```
 
-Defined in: [v2/panel-endpoint.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L150)
+Defined in: [v2/panel-endpoint.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L150)
 
-The protocol versions supported by this end; defaults to `[2, 1]`.
+本端支持的协议版本；缺省 `[2, 1]`。

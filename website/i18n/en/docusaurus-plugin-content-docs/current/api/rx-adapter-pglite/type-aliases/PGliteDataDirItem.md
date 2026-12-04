@@ -9,10 +9,12 @@ type PGliteDataDirItem = Exclude<
 >;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts#L58)
+Defined in: [rx-adapter-pglite/src/backup/pglite-data-dir.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts#L58)
 
-One item in a data directory snapshot: an entry header for a directory or file, or a chunk of content following a file entry header.
+数据目录快照里的一项：目录或文件的条目头，或紧随文件条目头的一块内容。
 
 ## Remarks
 
-Same shape as the archive reader's output (minus the end marker). On the browser side it comes from traversing the Emscripten filesystem; on the desktop the host streams it back to the renderer chunk by chunk. Both sides hand it to writeDataDirSnapshot to write into the archive. The bytes of `data` are only valid until the next item is fetched: producers may reuse the same buffer.
+与归档读取器的产出同形（去掉结束标记）。浏览器端从 Emscripten 文件系统遍历得到，桌面端由 host
+逐块流回 renderer，两边都交给 writeDataDirSnapshot 写进归档。`data` 的字节只在取下一项之前
+有效：生产方可以复用同一块缓冲区。

@@ -1,25 +1,25 @@
 # PGliteClient
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:385](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L385)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:385](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L385)
 
-PGlite client: wraps a `@electric-sql/pglite` instance and provides:
+PGlite 客户端：封装 `@electric-sql/pglite` 实例，提供：
 
-- a unified query/exec/transaction API (aligned with [IPGliteClient](../interfaces/IPGliteClient.md))
-- NOTIFY listening on system tables (rxdb_change/rxdb_branch/rxdb_migration) with batched dispatch
-  (16ms trailing debounce, plus max-wait and capacity ceilings as safeguards, see [PGliteNotificationBatcher](PGliteNotificationBatcher.md))
-- safe disconnect (`syncToFs` first, then `close`, to avoid callbacks throwing after IDBFS closes)
-- LiveQuery support (depends on the `live` extension injected at init)
+- 统一的 query/exec/transaction API（对齐 [IPGliteClient](/api/rx-adapter-pglite/interfaces/IPGliteClient.md)）
+- 系统表（rxdb_change/rxdb_branch/rxdb_migration）NOTIFY 监听 + 批量分发
+  （16ms trailing 防抖，另有 max-wait 与容量上限兜底，见 [PGliteNotificationBatcher](/api/rx-adapter-pglite/classes/PGliteNotificationBatcher.md)）
+- 安全的 disconnect（先 `syncToFs` 再 `close`，避免 IDBFS 关闭后回调抛错）
+- LiveQuery 支持（依赖 init 阶段注入的 `live` extension）
 
-Subscribe to change events via `addEventListener(PGliteChangeType.INSERT, fn)`;
-types are inferred from [PGliteClientEvents](../interfaces/PGliteClientEvents.md).
+通过 `addEventListener(PGliteChangeType.INSERT, fn)` 订阅变更事件，
+类型由 [PGliteClientEvents](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) 推导。
 
 ## Extends
 
-- [`EventDispatcher`](../../utils/classes/EventDispatcher.md)&lt;[`PGliteClientEvents`](../interfaces/PGliteClientEvents.md)&gt;
+- [`EventDispatcher`](/api/utils/classes/EventDispatcher.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)&gt;
 
 ## Implements
 
-- [`IPGliteClient`](../interfaces/IPGliteClient.md)
+- [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md)
 
 ## Constructors
 
@@ -29,13 +29,13 @@ types are inferred from [PGliteClientEvents](../interfaces/PGliteClientEvents.md
 new PGliteClient(serverExtensions?): PGliteClient;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:423](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L423)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L423)
 
 #### Parameters
 
-| Parameter           | Type                                                                                      | Default value                 | Description                                                                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `serverExtensions?` | [`PGliteServerExtensionRequirements`](../interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | Server extensions the adapter loads based on entity metadata (`btree_gist` required by range exclusions); loads no extensions by default |
+| Parameter           | Type                                                                                                          | Default value                 | Description                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
+| `serverExtensions?` | [`PGliteServerExtensionRequirements`](/api/rx-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | 适配器按实体元数据装载的服务端扩展（区间排他要的 `btree_gist`）； 默认不装载任何扩展 |
 
 #### Returns
 
@@ -43,7 +43,7 @@ Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:423](https://github.
 
 #### Overrides
 
-[`EventDispatcher`](../../utils/classes/EventDispatcher.md).[`constructor`](../../utils/classes/EventDispatcher.md#constructor)
+[`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`constructor`](/api/utils/classes/EventDispatcher.md#constructor)
 
 ## Accessors
 
@@ -55,19 +55,19 @@ Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:423](https://github.
 get pendingNotificationCount(): number;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:415](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L415)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:415](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L415)
 
-Number of NOTIFY row events not yet dispatched.
+尚未分发的 NOTIFY 行事件数量。
 
 ##### Returns
 
 `number`
 
-Number of NOTIFY row events not yet dispatched.
+尚未分发的 NOTIFY 行事件数量。
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`pendingNotificationCount`](../interfaces/IPGliteClient.md#pendingnotificationcount)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`pendingNotificationCount`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#pendingnotificationcount)
 
 ## Methods
 
@@ -77,22 +77,22 @@ Number of NOTIFY row events not yet dispatched.
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:32
+Defined in: [utils/dist/tools/event.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L32)
 
-Registers a listener. Registering the same `listener` repeatedly keeps only one entry (set semantics).
+注册监听器。同一 `listener` 重复注册只保留一份（集合语义）。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                |
-| ------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](../interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                   | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                    | Event name  |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](../interfaces/PGliteClientEvents.md)\[`T`\]&gt; | Listener    |
+| Parameter  | Type                                                                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                       | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -100,7 +100,7 @@ Registers a listener. Registering the same `listener` repeatedly keeps only one 
 
 #### Inherited from
 
-[`EventDispatcher`](../../utils/classes/EventDispatcher.md).[`addEventListener`](../../utils/classes/EventDispatcher.md#addeventlistener)
+[`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`addEventListener`](/api/utils/classes/EventDispatcher.md#addeventlistener)
 
 ---
 
@@ -110,30 +110,32 @@ Registers a listener. Registering the same `listener` repeatedly keeps only one 
 describeQuery(query, options?): Promise<DescribeQueryResult>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:463](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L463)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:463](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L463)
 
-Describes a query
+描述查询
 
 #### Parameters
 
-| Parameter  | Type           | Description           |
-| ---------- | -------------- | --------------------- |
-| `query`    | `string`       | The query to describe |
-| `options?` | `QueryOptions` | -                     |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要描述的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
 `Promise`&lt;`DescribeQueryResult`&gt;
 
-Description of the query result type
+查询结果类型的描述
 
 #### Remarks
 
-Optional: `DescribeQueryResult` carries parser functions that cannot survive structured clone, so the US-208 desktop proxy client cannot provide it. The adapter itself never calls it anywhere; declaring it required would only turn "cannot implement locally" into "must fake one".
+可选：`DescribeQueryResult` 里挂着解析器函数，跨不了结构化克隆，因此 US-208 的桌面
+代理客户端提供不了它。适配器自身一处都没调用，声明成必需只会把「本地实现不了」
+变成「必须编一个假的」。
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`describeQuery`](../interfaces/IPGliteClient.md#describequery)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`describeQuery`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#describequery)
 
 ---
 
@@ -143,11 +145,13 @@ Optional: `DescribeQueryResult` carries parser functions that cannot survive str
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:560](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L560)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:560](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L560)
 
-Safely disconnects the PGlite connection: cancels subscriptions, clears pending events, `syncToFs` then close.
+安全断开 PGlite 连接：取消订阅、清空待处理事件、`syncToFs` 后 close。
 
-Under `relaxedDurability` + IDBFS backend, `syncToFs` must run first to write the cursor back, otherwise residual Emscripten callbacks throw `InvalidStateError` after close. When the durability flush fails, all resources are still released, then `DURABILITY_LOST` is thrown.
+在 `relaxedDurability` + IDBFS 后端下，必须先 `syncToFs` 把 cursor 写回，
+否则关闭后 Emscripten 残余回调会抛 `InvalidStateError`。
+durability flush 失败时仍会释放全部资源，随后抛出 `DURABILITY_LOST`。
 
 #### Returns
 
@@ -155,7 +159,7 @@ Under `relaxedDurability` + IDBFS backend, `syncToFs` must run first to write th
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`disconnect`](../interfaces/IPGliteClient.md#disconnect)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`disconnect`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#disconnect)
 
 ---
 
@@ -165,24 +169,25 @@ Under `relaxedDurability` + IDBFS backend, `syncToFs` must run first to write th
 dispatchEvent<T>(type, data): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:60
+Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L60)
 
-Dispatches an event synchronously.
+同步派发事件。
 
-Iterates over a snapshot rather than the live set: a listener calling `addEventListener` during processing does not feed the current iteration (otherwise a single synchronous dispatch could be extended indefinitely by third-party listeners, UTL-011).
+遍历的是快照而非实时集合：监听器在处理过程中 `addEventListener` 不会自喂
+本轮迭代（否则单次同步派发可被第三方监听器无限延长，UTL-011）。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](../interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type                                                               | Description |
-| --------- | ------------------------------------------------------------------ | ----------- |
-| `type`    | `T`                                                                | Event name  |
-| `data`    | [`PGliteClientEvents`](../interfaces/PGliteClientEvents.md)\[`T`\] | Event data  |
+| Parameter | Type                                                                                   | Description |
+| --------- | -------------------------------------------------------------------------------------- | ----------- |
+| `type`    | `T`                                                                                    | 事件名      |
+| `data`    | [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\] | 事件数据    |
 
 #### Returns
 
@@ -190,11 +195,11 @@ Iterates over a snapshot rather than the live set: a listener calling `addEventL
 
 #### Throws
 
-Any exception thrown by a listener bubbles up unchanged; subsequent listeners are not executed
+监听器抛出的任意异常，原样向上冒泡；其后的监听器不再执行
 
 #### Inherited from
 
-[`EventDispatcher`](../../utils/classes/EventDispatcher.md).[`dispatchEvent`](../../utils/classes/EventDispatcher.md#dispatchevent)
+[`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`dispatchEvent`](/api/utils/classes/EventDispatcher.md#dispatchevent)
 
 ---
 
@@ -204,27 +209,27 @@ Any exception thrown by a listener bubbles up unchanged; subsequent listeners ar
 exec(query, options?): Promise<Results[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:455](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L455)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:455](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L455)
 
-Executes an SQL query, which may contain multiple statements
-Uses PostgreSQL's "simple query" protocol message
+执行 SQL 查询，可以包含多个语句
+使用 PostgreSQL 的"简单查询"协议消息
 
 #### Parameters
 
-| Parameter  | Type           | Description          |
-| ---------- | -------------- | -------------------- |
-| `query`    | `string`       | The query to execute |
-| `options?` | `QueryOptions` | -                    |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要执行的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
 `Promise`&lt;`Results`[]&gt;
 
-The query results
+查询的结果
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`exec`](../interfaces/IPGliteClient.md#exec)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`exec`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#exec)
 
 ---
 
@@ -234,17 +239,17 @@ The query results
 flushPendingNotifications(): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:542](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L542)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:542](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L542)
 
-Flushes unsent NOTIFY events immediately, bypassing the 16ms debounce.
+立即冲刷未发送的 NOTIFY 事件，绕过 16ms 防抖。
 
-Used for test assertions of "events have been dispatched", or on critical paths (after a transaction commit) where changes must be perceived immediately.
+用于测试断言"事件已分发"的场景，或在关键路径（事务提交后）需要立即感知变更。
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-Whether pending events existed at call time
+调用时是否存在待处理事件
 
 ---
 
@@ -254,9 +259,10 @@ Whether pending events existed at call time
 forceClose(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:568](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L568)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:568](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L568)
 
-Skips the durability flush, cancels subscriptions and closes the runtime directly. The caller must explicitly accept that not-yet-persisted data may be lost.
+跳过 durability flush，直接取消订阅并关闭 runtime。
+调用方必须显式接受尚未落盘的数据可能丢失。
 
 #### Returns
 
@@ -264,7 +270,7 @@ Skips the durability flush, cancels subscriptions and closes the runtime directl
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`forceClose`](../interfaces/IPGliteClient.md#forceclose)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`forceClose`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#forceclose)
 
 ---
 
@@ -274,32 +280,32 @@ Skips the durability flush, cancels subscriptions and closes the runtime directl
 hasEventListener<T>(type, listener): boolean;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:40
+Defined in: [utils/dist/tools/event.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L40)
 
-Checks whether a listener is registered. No set is created for unknown event names.
+查询监听器是否已注册。不会为未知事件名建立集合。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`PGliteClientEvents`](../interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                   | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                    | Event name  |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](../interfaces/PGliteClientEvents.md)\[`T`\]&gt; | Listener    |
+| Parameter  | Type                                                                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                       | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
 `boolean`
 
-Whether it is registered
+是否已注册
 
 #### Inherited from
 
-[`EventDispatcher`](../../utils/classes/EventDispatcher.md).[`hasEventListener`](../../utils/classes/EventDispatcher.md#haseventlistener)
+[`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`hasEventListener`](/api/utils/classes/EventDispatcher.md#haseventlistener)
 
 ---
 
@@ -309,9 +315,9 @@ Whether it is registered
 hasStoragePeer(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:476](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L476)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:476](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L476)
 
-Determines whether another live client currently holds the same persistent storage.
+判断当前是否有其他存活客户端持有同一份持久化存储。
 
 #### Returns
 
@@ -319,7 +325,7 @@ Determines whether another live client currently holds the same persistent stora
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`hasStoragePeer`](../interfaces/IPGliteClient.md#hasstoragepeer)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`hasStoragePeer`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#hasstoragepeer)
 
 ---
 
@@ -329,18 +335,19 @@ Determines whether another live client currently holds the same persistent stora
 init(dbName, options): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L437)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L437)
 
-Initializes the PGlite runtime and subscribes to system-table NOTIFY channels.
+初始化 PGlite 运行时并订阅系统表 NOTIFY 频道。
 
-Must be called before any query/exec. Repeated calls fully close the old runtime first; concurrent calls share one initialization task.
+必须在任何 query/exec 之前调用。重复调用会先完整关闭旧运行时，
+并发调用共享同一个初始化任务。
 
 #### Parameters
 
-| Parameter | Type                                                          | Description                                                       |
-| --------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `dbName`  | `string`                                                      | Database name (used for IndexedDB persistence and Worker naming)  |
-| `options` | [`PGliteClientOptions`](../interfaces/PGliteClientOptions.md) | PGlite options; `store: 'memory'` for tests, other values persist |
+| Parameter | Type                                                                              | Description                                           |
+| --------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `dbName`  | `string`                                                                          | 数据库名（用于 IndexedDB 持久化与 Worker 命名）       |
+| `options` | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) | PGlite 选项；`store: 'memory'` 用于测试，其他值持久化 |
 
 #### Returns
 
@@ -348,7 +355,7 @@ Must be called before any query/exec. Repeated calls fully close the old runtime
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`init`](../interfaces/IPGliteClient.md#init)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`init`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#init)
 
 ---
 
@@ -362,9 +369,10 @@ liveQuery<T>(
 ): Promise<LiveQuery<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:527](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L527)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:527](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L527)
 
-Creates a live query via the @electric-sql/pglite/live plugin. Depends on the `live` extension loaded at init().
+创建 live query，借助 @electric-sql/pglite/live 插件。
+依赖 init() 时已加载的 `live` extension。
 
 #### Type Parameters
 
@@ -386,7 +394,7 @@ Creates a live query via the @electric-sql/pglite/live plugin. Depends on the `l
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`liveQuery`](../interfaces/IPGliteClient.md#livequery)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`liveQuery`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#livequery)
 
 ---
 
@@ -400,10 +408,10 @@ query<T>(
 ): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L459)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:459](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L459)
 
-Executes a single SQL statement
-Uses PostgreSQL's "extended query" protocol message
+执行单个 SQL 语句
+使用 PostgreSQL 的"扩展查询"协议消息
 
 #### Type Parameters
 
@@ -413,21 +421,21 @@ Uses PostgreSQL's "extended query" protocol message
 
 #### Parameters
 
-| Parameter  | Type           | Description                      |
-| ---------- | -------------- | -------------------------------- |
-| `query`    | `string`       | The query statement to execute   |
-| `params?`  | `unknown`[]    | Optional parameters of the query |
-| `options?` | `QueryOptions` | -                                |
+| Parameter  | Type           | Description      |
+| ---------- | -------------- | ---------------- |
+| `query`    | `string`       | 要执行的查询语句 |
+| `params?`  | `unknown`[]    | 查询的可选参数   |
+| `options?` | `QueryOptions` | -                |
 
 #### Returns
 
 `Promise`&lt;`Results`&lt;`T`&gt;&gt;
 
-The query results
+查询的结果
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`query`](../interfaces/IPGliteClient.md#query)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`query`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#query)
 
 ---
 
@@ -437,9 +445,9 @@ The query results
 removeAllEventListeners(): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:62
+Defined in: [utils/dist/tools/event.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L62)
 
-Clears all listeners under every event name.
+清空所有事件名下的全部监听器。
 
 #### Returns
 
@@ -447,7 +455,7 @@ Clears all listeners under every event name.
 
 #### Inherited from
 
-[`EventDispatcher`](../../utils/classes/EventDispatcher.md).[`removeAllEventListeners`](../../utils/classes/EventDispatcher.md#removealleventlisteners)
+[`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeAllEventListeners`](/api/utils/classes/EventDispatcher.md#removealleventlisteners)
 
 ---
 
@@ -457,24 +465,24 @@ Clears all listeners under every event name.
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:49
+Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L49)
 
-Removes a listener. Unknown event names and unregistered listeners are no-ops, and no empty set is created.
+移除监听器。未知事件名或未注册的监听器都是无操作，且不会建立空集合。
 
-If removed during `dispatchEvent`, the removed listener **still** receives the current event (snapshot semantics).
+若在 `dispatchEvent` 过程中移除，被移除者**仍会**收到本次事件（快照语义）。
 
 #### Type Parameters
 
-| Type Parameter                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-5"></a> `T` _extends_ keyof [`PGliteClientEvents`](../interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-5"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                   | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                    | Event name  |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](../interfaces/PGliteClientEvents.md)\[`T`\]&gt; | Listener    |
+| Parameter  | Type                                                                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                       | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -482,7 +490,7 @@ If removed during `dispatchEvent`, the removed listener **still** receives the c
 
 #### Inherited from
 
-[`EventDispatcher`](../../utils/classes/EventDispatcher.md).[`removeEventListener`](../../utils/classes/EventDispatcher.md#removeeventlistener)
+[`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeEventListener`](/api/utils/classes/EventDispatcher.md#removeeventlistener)
 
 ---
 
@@ -492,10 +500,11 @@ If removed during `dispatchEvent`, the removed listener **still** receives the c
 runExclusive<T>(fn): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L471)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L471)
 
-Runs a function exclusively; no other transaction or query is allowed while the function runs
-This is especially useful with the execProtocol methods, since they are not blocked by, and do not block, the locks used by transactions and queries
+独占运行函数，在函数运行期间不允许其他事务或查询
+这在使用 execProtocol 方法时特别有用，因为它们不会被阻塞，
+也不会阻塞事务和查询使用的锁
 
 #### Type Parameters
 
@@ -505,23 +514,25 @@ This is especially useful with the execProtocol methods, since they are not bloc
 
 #### Parameters
 
-| Parameter | Type                       | Description         |
-| --------- | -------------------------- | ------------------- |
-| `fn`      | () => `Promise`&lt;`T`&gt; | The function to run |
+| Parameter | Type                       | Description  |
+| --------- | -------------------------- | ------------ |
+| `fn`      | () => `Promise`&lt;`T`&gt; | 要运行的函数 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The function's result
+函数的结果
 
 #### Remarks
 
-Optional, for the same reason as [IPGliteClient.describeQuery](../interfaces/IPGliteClient.md#describequery) but harder: `fn` is the caller's closure and cannot cross processes; to truly proxy it, the renderer would have to hold the main process's only connection for the whole duration of `fn`, and if the renderer crashes that lock would never be released.
+可选，理由与 [IPGliteClient.describeQuery](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#describequery) 同类但更硬：`fn` 是调用方的闭包，
+跨进程传不过去；真要代理，只能让 renderer 在整个 `fn` 期间扣住主进程那条唯一连接，
+而 renderer 崩溃时这把锁就永远松不开了。
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`runExclusive`](../interfaces/IPGliteClient.md#runexclusive)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`runExclusive`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#runexclusive)
 
 ---
 
@@ -531,9 +542,9 @@ Optional, for the same reason as [IPGliteClient.describeQuery](../interfaces/IPG
 snapshotDataDir<T>(fn): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:505](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L505)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:505](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L505)
 
-Takes the runtime exclusively, performs a `CHECKPOINT`, then hands the traversal of the Emscripten data directory to `fn`.
+独占运行时、做一次 `CHECKPOINT`，然后把 Emscripten 数据目录的遍历交给 `fn`。
 
 #### Type Parameters
 
@@ -543,31 +554,36 @@ Takes the runtime exclusively, performs a `CHECKPOINT`, then hands the traversal
 
 #### Parameters
 
-| Parameter | Type                              | Description                            |
-| --------- | --------------------------------- | -------------------------------------- |
-| `fn`      | (`items`) => `Promise`&lt;`T`&gt; | Callback that reads the data directory |
+| Parameter | Type                              | Description        |
+| --------- | --------------------------------- | ------------------ |
+| `fn`      | (`items`) => `Promise`&lt;`T`&gt; | 读取数据目录的回调 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The result of `fn`
+`fn` 的结果
 
 #### Remarks
 
-Holds both PGlite's query lock and transaction lock: while `fn` runs no statement can change the data directory, so what it sees is the consistent snapshot after the checkpoint. The slower `fn` is, the longer the database stays blocked.
+同时拿住 PGlite 的查询锁与事务锁：`fn` 运行期间没有任何语句能改动数据目录，
+于是它看到的就是 checkpoint 之后的一致快照。`fn` 越慢，数据库被挡住越久。
 
-These two locks only govern this runtime. On IndexedDB storage each connection has its own in-memory filesystem; commits from other connections (another instance in the same page, other tabs or Workers) sync into IndexedDB but never appear in this runtime's view, so when the storage has other holders — or had any since this connection opened, even if already closed — the snapshot does not represent the database's committed state and can only be refused; reconnect before backing up. The SQLite backends do not have this problem: all connections share one database file.
+这两把锁只管得住本运行时。IndexedDB 存储上每个连接各有一份内存文件系统，别的连接（同页面的
+另一个实例、其他标签页或 Worker）提交后同步进 IndexedDB，却不会出现在本运行时的视图里，
+所以存储还有别的持有者、或本连接打开时 / 打开之后有过别的持有者（哪怕它们已经关闭）时，
+快照都不代表库的已提交状态，只能拒绝，重新连接后再备份。SQLite 各后端没有这个问题：
+所有连接共享同一个数据库文件。
 
 #### Throws
 
-RxDBBackupError `unsupported_combination` when the runtime is not on the current thread (OPFS-AHP Worker), or the current PGlite version lacks the internal parts the snapshot depends on;
-`target_busy` when the same IndexedDB storage has other connections, or has had any since this connection opened;
-`unsupported_combination` when the IndexedDB storage's environment lacks `navigator.locks.query()`
+RxDBBackupError `unsupported_combination` 运行时不在当前线程（OPFS-AHP Worker），或当前 PGlite 版本缺少快照依赖的内部件；
+`target_busy` 同一份 IndexedDB 存储还有其他连接，或本连接打开以来有过其他连接；
+`unsupported_combination` IndexedDB 存储所在环境没有 `navigator.locks.query()`
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`snapshotDataDir`](../interfaces/IPGliteClient.md#snapshotdatadir)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`snapshotDataDir`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#snapshotdatadir)
 
 ---
 
@@ -577,11 +593,11 @@ RxDBBackupError `unsupported_combination` when the runtime is not on the current
 sql<T>(sqlStrings, ...params): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L451)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L451)
 
-Executes a single SQL statement, similar to query, but using a template statement in which template values are treated as parameters
+执行单个 SQL 语句，类似于 query，但使用模板语句，其中模板值将被视为参数
 
-Uses PostgreSQL's "extended query" protocol message
+使用 PostgreSQL 的"扩展查询"协议消息
 
 #### Type Parameters
 
@@ -600,7 +616,7 @@ Uses PostgreSQL's "extended query" protocol message
 
 `Promise`&lt;`Results`&lt;`T`&gt;&gt;
 
-The query results
+查询的结果
 
 #### Example
 
@@ -610,7 +626,7 @@ const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`;
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`sql`](../interfaces/IPGliteClient.md#sql)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`sql`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#sql)
 
 ---
 
@@ -620,9 +636,9 @@ const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`;
 transaction<T>(callback): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:467](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L467)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:467](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L467)
 
-Executes a transaction
+执行事务
 
 #### Type Parameters
 
@@ -632,19 +648,19 @@ Executes a transaction
 
 #### Parameters
 
-| Parameter  | Type                           | Description                                        |
-| ---------- | ------------------------------ | -------------------------------------------------- |
-| `callback` | (`tx`) => `Promise`&lt;`T`&gt; | Callback function receiving the transaction object |
+| Parameter  | Type                           | Description            |
+| ---------- | ------------------------------ | ---------------------- |
+| `callback` | (`tx`) => `Promise`&lt;`T`&gt; | 接收事务对象的回调函数 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The transaction's result
+事务的结果
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`transaction`](../interfaces/IPGliteClient.md#transaction)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`transaction`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#transaction)
 
 ---
 
@@ -654,11 +670,11 @@ The transaction's result
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:577](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L577)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:577](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L577)
 
-Returns the underlying PostgreSQL version string (runs `SELECT version()`).
+返回底层 PostgreSQL 版本字符串（执行 `SELECT version()`）。
 
-Mainly for diagnostics and logging; do not call on hot paths.
+主要用于诊断与日志，不要在热路径调用。
 
 #### Returns
 
@@ -666,4 +682,4 @@ Mainly for diagnostics and logging; do not call on hot paths.
 
 #### Implementation of
 
-[`IPGliteClient`](../interfaces/IPGliteClient.md).[`version`](../interfaces/IPGliteClient.md#version)
+[`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`version`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#version)

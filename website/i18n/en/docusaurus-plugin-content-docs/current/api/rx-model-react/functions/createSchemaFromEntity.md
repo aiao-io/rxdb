@@ -4,42 +4,42 @@
 function createSchemaFromEntity(metadata, options?): FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/schema-factory.d.ts:34
+Defined in: [rx-model/dist/query-builder/utils/schema-factory.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/schema-factory.d.ts#L34)
 
-Creates field metadata from EntityMetadata
+从 EntityMetadata 创建字段元数据
 
-This is a convenience factory function that encapsulates the creation and parsing of SchemaParser
+这是一个便捷的工厂函数，封装了 SchemaParser 的创建和解析过程
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description          |
-| ---------- | ------------------------------------------------------------- | -------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)   | RxDB entity metadata |
-| `options?` | [`SchemaParserOptions`](../interfaces/SchemaParserOptions.md) | Parser options       |
+| Parameter  | Type                                                                           | Description     |
+| ---------- | ------------------------------------------------------------------------------ | --------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                     | RxDB 实体元数据 |
+| `options?` | [`SchemaParserOptions`](/api/rx-model-react/interfaces/SchemaParserOptions.md) | 解析器选项      |
 
 ## Returns
 
-[`FieldMetadata`](../interfaces/FieldMetadata.md)[]
+[`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)[]
 
-Array of field metadata
+字段元数据数组
 
 ## Example
 
 ```typescript
-// Basic usage
+// 基础用法
 const fields = createSchemaFromEntity(userMetadata);
 
-// Include foreign keys
+// 包含外键
 const fieldsWithFK = createSchemaFromEntity(userMetadata, {
   includeForeignKeys: true
 });
 
-// Include computed properties
+// 包含计算属性
 const fieldsWithComputed = createSchemaFromEntity(userMetadata, {
   includeComputedProperties: true
 });
 
-// Custom filter
+// 自定义过滤器
 const onlyStringFields = createSchemaFromEntity(userMetadata, {
   fieldFilter: field => field.type === 'string'
 });

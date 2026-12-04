@@ -4,27 +4,27 @@
 function sqlIntegerLiteral(value): string;
 ```
 
-Defined in: [packages/rx/src/system/sql-literal.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sql-literal.ts#L83)
+Defined in: [rx/src/system/sql-literal.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L83)
 
-Formats an integer as an SQL numeric literal.
+把整数拼成 SQL 数值字面量。
 
 ## Parameters
 
-| Parameter | Type     | Description                                               |
-| --------- | -------- | --------------------------------------------------------- |
-| `value`   | `number` | The integer value (branch generation, headRevision, etc.) |
+| Parameter | Type     | Description                                |
+| --------- | -------- | ------------------------------------------ |
+| `value`   | `number` | 整数值（分支 generation、headRevision 等） |
 
 ## Returns
 
 `string`
 
-The decimal literal
+十进制字面量
 
 ## Remarks
 
-Only safe integers are accepted. `NaN` / `Infinity` would format into identifiers rather than numbers (and happen to be legal
-floating-point input on PostgreSQL), and `1e21` would format in exponent form — all three pass syntax checks and then compare into wrong results.
+只收安全整数。`NaN` / `Infinity` 会拼出标识符而不是数字（在 PostgreSQL 上还恰好是合法的
+浮点输入），`1e21` 会拼出指数形式——三者都能通过语法检查，然后比较出错误的结果。
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when the value is not a safe integer
+[RxDBError](/api/rx/classes/RxDBError.md) 值不是安全整数时

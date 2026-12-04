@@ -4,9 +4,9 @@
 function useAdminStore<T>(store): T;
 ```
 
-Defined in: [context.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L49)
+Defined in: [context.tsx:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L49)
 
-Subscribes to a shell store and returns the current snapshot; re-renders when the value changes.
+订阅一个外壳存储，返回当前快照；值变化时重新渲染。
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Subscribes to a shell store and returns the current snapshot; re-renders when th
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                              |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `store`   | [`ReadableStore`](../../rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | Any readable store exposed by the shell. |
+| Parameter | Type                                                                    | Description              |
+| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| `store`   | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns
 
 `T`
 
-The current value.
+当前值。

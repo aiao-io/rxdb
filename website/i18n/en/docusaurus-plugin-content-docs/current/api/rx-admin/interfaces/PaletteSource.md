@@ -1,8 +1,8 @@
 # PaletteSource
 
-Defined in: [palette/controller.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L24)
+Defined in: [palette/controller.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L24)
 
-A results source. A synchronous source provides the full candidate set for the panel to fuzzy-filter; an asynchronous source returns results per query itself (e.g. full-text search).
+结果来源。同步源提供全量候选由面板模糊过滤；异步源自行按查询返回（如全文搜索）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A results source. A synchronous source provides the full candidate set for the p
 readonly groupLabel?: string;
 ```
 
-Defined in: [palette/controller.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L30)
+Defined in: [palette/controller.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L30)
 
-The group title literal.
+分组标题字面量。
 
 ---
 
@@ -24,9 +24,9 @@ The group title literal.
 readonly groupLabelKey?: string;
 ```
 
-Defined in: [palette/controller.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L28)
+Defined in: [palette/controller.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L28)
 
-The group title translation key.
+分组标题翻译键。
 
 ---
 
@@ -36,9 +36,9 @@ The group title translation key.
 readonly id: string;
 ```
 
-Defined in: [palette/controller.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L26)
+Defined in: [palette/controller.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L26)
 
-The unique identifier.
+唯一标识。
 
 ---
 
@@ -48,13 +48,13 @@ The unique identifier.
 readonly items?: () => readonly PaletteItem[];
 ```
 
-Defined in: [palette/controller.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L32)
+Defined in: [palette/controller.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L32)
 
-The synchronous source: returns the full candidate set.
+同步源：返回全量候选。
 
 #### Returns
 
-readonly [`PaletteItem`](PaletteItem.md)[]
+readonly [`PaletteItem`](/api/rx-admin/interfaces/PaletteItem.md)[]
 
 ---
 
@@ -64,9 +64,9 @@ readonly [`PaletteItem`](PaletteItem.md)[]
 readonly minQueryLength?: number;
 ```
 
-Defined in: [palette/controller.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L36)
+Defined in: [palette/controller.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L36)
 
-The minimum query length that triggers the asynchronous source's search, 1 by default.
+异步源触发搜索的最短查询长度，缺省 1。
 
 ---
 
@@ -76,9 +76,9 @@ The minimum query length that triggers the asynchronous source's search, 1 by de
 readonly remember?: boolean;
 ```
 
-Defined in: [palette/controller.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L38)
+Defined in: [palette/controller.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L38)
 
-Whether a selection is recorded into recent usage; synchronous sources record and asynchronous ones do not by default.
+选中后是否记入最近使用；缺省同步源记录、异步源不记录。
 
 ---
 
@@ -88,9 +88,9 @@ Whether a selection is recorded into recent usage; synchronous sources record an
 readonly search?: (query, signal) => Promise<readonly PaletteItem[]>;
 ```
 
-Defined in: [palette/controller.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L34)
+Defined in: [palette/controller.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L34)
 
-The asynchronous source: searches by query; `signal` is aborted when the query changes.
+异步源：按查询搜索，查询变化时 `signal` 会被中止。
 
 #### Parameters
 
@@ -101,4 +101,4 @@ The asynchronous source: searches by query; `signal` is aborted when the query c
 
 #### Returns
 
-`Promise`&lt;readonly [`PaletteItem`](PaletteItem.md)[]&gt;
+`Promise`&lt;readonly [`PaletteItem`](/api/rx-admin/interfaces/PaletteItem.md)[]&gt;

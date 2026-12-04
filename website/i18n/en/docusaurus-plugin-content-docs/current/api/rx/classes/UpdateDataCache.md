@@ -4,21 +4,21 @@ sidebar_label: 'UpdateDataCache⟨T⟩'
 
 # UpdateDataCache`<T>`
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L123)
+Defined in: [rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L123)
 
-Cache manager for update data
-Used to cache serialized entity data and avoid repeated serialization
+更新数据的缓存管理器
+用于缓存序列化后的实体数据,避免重复序列化
 
 ## Remarks
 
-Multiple events with the same id are folded into one via foldUpdate at construction time; what `getData` / `getSerializedUpdate` /
-`getSerializedBefore` see is the merged one.
+同 id 的多条事件在构造时按 foldUpdate 合成一条，`getData` / `getSerializedUpdate` /
+`getSerializedBefore` 看到的都是合并后的那一条。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Constructors
 
@@ -28,14 +28,14 @@ Multiple events with the same id are folded into one via foldUpdate at construct
 new UpdateDataCache<T>(data, serialize): UpdateDataCache<T>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L128)
+Defined in: [rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L128)
 
 #### Parameters
 
-| Parameter   | Type                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| `data`      | [`RxDBEntityLocalUpdatedEventData`](../interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
-| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt;                                                             |
+| Parameter   | Type                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| `data`      | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
+| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt;                                                                  |
 
 #### Returns
 
@@ -51,19 +51,19 @@ getData(id):
   | undefined;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L183)
+Defined in: [rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L183)
 
-Gets the raw update data
+获取原始更新数据
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `id`      | [`RxDBEntityId`](../type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 #### Returns
 
-\| [`RxDBEntityLocalUpdatedEventData`](../interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;
+\| [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;
 \| `undefined`
 
 ---
@@ -74,24 +74,24 @@ Gets the raw update data
 getSerializedBefore(id): InstanceType<T> | undefined;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L169)
+Defined in: [rx/src/query/merge-update.utils.ts:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L169)
 
-Gets the serialized pre-update data
+获取序列化后的更新前数据
 
-inversePatch only contains the old values of the changed fields; rebuilding from it alone loses all unchanged fields, causing compound
-where judgments to go wrong. Here the post-update entity is used as the base with the batch-merged inversePatch applied on top, filling in the unchanged fields.
-The returned value is a brand-new plain object and never mutates the shared entity cache instance.
+inversePatch 只含被改字段的旧值，单独重建会丢失所有未变字段，导致复合
+where 判定错误。这里以更新后实体为底叠加本批合并后的 inversePatch，补足没改的字段。
+返回的是全新的普通对象，不会改写共享的实体缓存实例。
 
-The post-update entity is taken from the identity cache: on a cache miss it only has the fields in the patch, so the before-state built on top is equally incomplete.
-The cases that cannot be completed are blocked by the UPDATE gate before the incremental merge (see `need_refresh_update.ts`).
+更新后实体取自身份缓存：缓存未命中时它只有补丁里的字段，叠加出来的前态同样残缺。
+补不齐的情形由 UPDATE 门控拦在增量合并之前（见 `need_refresh_update.ts`）。
 
-The before-state is cached by id with only one copy, so old values from the caller are not accepted: even if provided, the caller would only get the one computed first.
+前态按 id 缓存、只有一份，所以不收调用方给的旧值：给了也只会拿到先算出来的那一份。
 
 #### Parameters
 
-| Parameter | Type                                              | Description |
-| --------- | ------------------------------------------------- | ----------- |
-| `id`      | [`RxDBEntityId`](../type-aliases/RxDBEntityId.md) | Entity id   |
+| Parameter | Type                                                   | Description |
+| --------- | ------------------------------------------------------ | ----------- |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | 实体 id     |
 
 #### Returns
 
@@ -105,15 +105,15 @@ The before-state is cached by id with only one copy, so old values from the call
 getSerializedUpdate(id): InstanceType<T> | undefined;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L142)
+Defined in: [rx/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L142)
 
-Gets the serialized update data
+获取序列化后的更新数据
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `id`      | [`RxDBEntityId`](../type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 #### Returns
 

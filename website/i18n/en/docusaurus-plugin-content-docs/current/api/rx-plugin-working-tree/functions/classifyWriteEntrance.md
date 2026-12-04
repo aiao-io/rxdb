@@ -4,38 +4,35 @@
 function classifyWriteEntrance(request): WriteEntranceDecision;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L304)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:304](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L304)
 
-Judges whether a write should become a working tree unit
+判定一次写该不该落成工作树单元
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                                              |
-| --------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `request` | [`WriteEntranceRequest`](../interfaces/WriteEntranceRequest.md) | Who is writing, which table class it targets, and which columns it wrote |
+| Parameter | Type                                                                                     | Description                    |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------------------ |
+| `request` | [`WriteEntranceRequest`](/api/rx-plugin-working-tree/interfaces/WriteEntranceRequest.md) | 谁在写、写哪一类表、写了哪些列 |
 
 ## Returns
 
-[`WriteEntranceDecision`](../type-aliases/WriteEntranceDecision.md)
+[`WriteEntranceDecision`](/api/rx-plugin-working-tree/type-aliases/WriteEntranceDecision.md)
 
-One of the three conclusions; a **total function** — every combination has a conclusion, and it never throws
+三种结论之一；**总函数**，任何组合都有结论，从不抛错
 
 ## Remarks
 
-The order is part of the contract:
+顺序是契约的一部分：
 
-1. **The capability bit comes first, before entrance permission.** FR-046 demands zero behavioral
-   difference — on a database without the commit capability enabled, raw writes, unknown entrances, and
-   `notifyExternalUpdate()` must be byte-for-byte identical to not having the feature installed. Judged after
-   entrance permission, a non-enabled database would start rejecting writes it always allowed: an upgrade
-   becomes an outage, and the point of failure sits with users who never intended to use the feature.
-2. **Then short-circuit by target class.** System tables and unversioned tables have nothing worth
-   protecting, so the "who is writing" question only needs answering on versioned business tables. The other
-   way around (dispatch by entrance first) would require every entrance branch to re-judge the target class —
-   eleven branches, eleven opportunities to copy it wrong.
+1. **能力位最先，先于入口许可。** FR-046 要的是零行为差异——没启用提交能力的库上，raw 写、
+   未知入口、`notifyExternalUpdate()` 都必须与没装这个特性时逐字节一致。放在入口许可之后
+   判断的话，未启用的库会开始拒绝它一直允许的写法：升级即故障，故障点在完全没打算用这个
+   功能的用户那里。
+2. **再按目标类短路。** 系统表与未版本化表上没有需要保护的东西，于是「谁在写」这个问题
+   只在版本化业务表上才需要回答。反过来（先按入口分派）要求每个入口分支各自再判一次目标类，
+   十一个分支就有十一次抄写机会。
 
-The judgment is **pure**: it reads no global state and does not mutate its input; the same input judged twice
-yields the same conclusion.
+判定是**纯的**：不读全局状态、不改入参，同一份输入判两次结论相同。
 
 ## Example
 

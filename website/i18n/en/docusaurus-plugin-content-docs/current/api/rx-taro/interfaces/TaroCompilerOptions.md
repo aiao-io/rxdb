@@ -1,10 +1,10 @@
 # TaroCompilerOptions
 
-Defined in: [index.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L21)
+Defined in: [index.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L21)
 
 **`Experimental`**
 
-Taro's compiler configuration (object form).
+Taro 的编译器配置（对象写法）。
 
 ## Indexable
 
@@ -22,11 +22,11 @@ Taro's compiler configuration (object form).
 readonly type: string;
 ```
 
-Defined in: [index.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L24)
+Defined in: [index.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L24)
 
 **`Experimental`**
 
-Compiler type; this plugin only accepts `'vite'`.
+编译器类型；本插件只接受 `'vite'`。
 
 ---
 
@@ -36,8 +36,8 @@ Compiler type; this plugin only accepts `'vite'`.
 readonly vitePlugins?: readonly unknown[];
 ```
 
-Defined in: [index.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L26)
+Defined in: [index.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L26)
 
 **`Experimental`**
 
-Plugins appended for vite; Taro only accepts an array.
+追加给 vite 的插件；Taro 只认数组。

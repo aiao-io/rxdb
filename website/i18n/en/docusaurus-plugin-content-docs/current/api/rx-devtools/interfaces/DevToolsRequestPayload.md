@@ -1,8 +1,8 @@
 # DevToolsRequestPayload
 
-Defined in: [v2/wire.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L128)
+Defined in: [v2/wire.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L128)
 
-The `REQUEST` payload; the domain shape of `params` is validated by the provider layer, and the wire layer only guarantees the key exists.
+`REQUEST` 载荷；`params` 的领域形状由 provider 层校验，wire 层只保证键存在。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The `REQUEST` payload; the domain shape of `params` is validated by the provider
 readonly domain: "database" | "files" | "settings";
 ```
 
-Defined in: [v2/wire.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L130)
+Defined in: [v2/wire.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L130)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [v2/wire.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly operation: string;
 ```
 
-Defined in: [v2/wire.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L131)
+Defined in: [v2/wire.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L131)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [v2/wire.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly params: unknown;
 ```
 
-Defined in: [v2/wire.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L132)
+Defined in: [v2/wire.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L132)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [v2/wire.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly requestId: string;
 ```
 
-Defined in: [v2/wire.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L129)
+Defined in: [v2/wire.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L129)

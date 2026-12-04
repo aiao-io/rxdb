@@ -4,20 +4,20 @@
 function flattenFieldTree(nodes, separator?, prefix?): object[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L263)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L263)
 
-Flattens a field tree into a list of options.
+将字段树展平为选项列表
 
 ## Parameters
 
-| Parameter    | Type                                                | Default value | Description                         |
-| ------------ | --------------------------------------------------- | ------------- | ----------------------------------- |
-| `nodes`      | [`FieldTreeNode`](../interfaces/FieldTreeNode.md)[] | `undefined`   | The field tree nodes                |
-| `separator?` | `string`                                            | `' › '`       | The level separator (default ' › ') |
-| `prefix?`    | `string`                                            | `''`          | The prefix path (used in recursion) |
+| Parameter    | Type                                                           | Default value | Description              |
+| ------------ | -------------------------------------------------------------- | ------------- | ------------------------ |
+| `nodes`      | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | `undefined`   | 字段树节点               |
+| `separator?` | `string`                                                       | `' › '`       | 层级分隔符（默认 ' › '） |
+| `prefix?`    | `string`                                                       | `''`          | 前缀路径（递归用）       |
 
 ## Returns
 
 `object`[]
 
-The flattened list of options
+展平的选项列表

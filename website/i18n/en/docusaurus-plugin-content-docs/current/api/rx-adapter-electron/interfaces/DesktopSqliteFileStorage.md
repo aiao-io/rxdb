@@ -1,14 +1,13 @@
 # DesktopSqliteFileStorage
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:13
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L13)
 
-Single-file SQLite desktop storage.
+SQLite 单文件桌面存储。
 
 ## Remarks
 
-`databaseName` is a **logical name within the app's scope**, not a filesystem path: the renderer neither knows
-nor needs to know the physical root directory. The physical location is resolved by the host inside its own
-app data directory (AC#3).
+`databaseName` 是**应用作用域内的逻辑名**，不是文件系统路径：renderer 无从得知、
+也不需要得知物理根目录。物理位置由 host 在自己的应用数据目录内解析（AC#3）。
 
 ## Properties
 
@@ -18,9 +17,9 @@ app data directory (AC#3).
 readonly databaseName: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:16
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L16)
 
-Logical database name within the app's scope, e.g. `app.sqlite3`.
+应用作用域内的逻辑数据库名，例如 `app.sqlite3`。
 
 ---
 
@@ -30,4 +29,4 @@ Logical database name within the app's scope, e.g. `app.sqlite3`.
 readonly engine: "sqlite";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:14
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L14)

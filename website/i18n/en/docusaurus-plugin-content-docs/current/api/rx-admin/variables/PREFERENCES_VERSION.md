@@ -4,6 +4,6 @@
 const PREFERENCES_VERSION: 1 = 1;
 ```
 
-Defined in: [preferences/types.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L33)
+Defined in: [preferences/types.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L33)
 
-Version of the global preferences state tree; incremented on structurally incompatible changes.
+全局偏好状态树的版本号，结构不兼容变更时递增。

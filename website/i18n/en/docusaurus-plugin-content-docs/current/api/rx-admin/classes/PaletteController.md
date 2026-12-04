@@ -1,16 +1,16 @@
 # PaletteController
 
-Defined in: [palette/controller.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L131)
+Defined in: [palette/controller.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L131)
 
-Command palette controller: multi-source aggregation, synchronous fuzzy filtering, debouncing for async sources with stale-result protection, and recents.
+命令面板控制器：多来源聚合、同步模糊过滤、异步源防抖与迟到结果保护、最近使用。
 
 ## Remarks
 
-The shell ships two built-in synchronous sources, "Menu" and "Commands"; apps can add their own sources, e.g. full-text search backed by `rxdb-plugin-search`.
+外壳内置「菜单」与「命令」两个同步源；应用可追加自己的来源，例如对接 `rx-plugin-search` 的全文搜索。
 
 ## Implements
 
-- [`ReadableStore`](../interfaces/ReadableStore.md)&lt;[`PaletteState`](../interfaces/PaletteState.md)&gt;
+- [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;[`PaletteState`](/api/rx-admin/interfaces/PaletteState.md)&gt;
 
 ## Constructors
 
@@ -20,15 +20,15 @@ The shell ships two built-in synchronous sources, "Menu" and "Commands"; apps ca
 new PaletteController(options): PaletteController;
 ```
 
-Defined in: [palette/controller.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L159)
+Defined in: [palette/controller.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L159)
 
-Creates the controller.
+创建控制器。
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description                           |
-| --------- | ----------------------------------------------------------------------- | ------------------------------------- |
-| `options` | [`PaletteControllerOptions`](../interfaces/PaletteControllerOptions.md) | Preferences, storage, and debouncing. |
+| Parameter | Type                                                                               | Description        |
+| --------- | ---------------------------------------------------------------------------------- | ------------------ |
+| `options` | [`PaletteControllerOptions`](/api/rx-admin/interfaces/PaletteControllerOptions.md) | 偏好、存储与防抖。 |
 
 #### Returns
 
@@ -44,19 +44,19 @@ Creates the controller.
 get changes$(): Observable<PaletteState>;
 ```
 
-Defined in: [palette/controller.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L151)
+Defined in: [palette/controller.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L151)
 
-Replays the current state and pushes subsequent changes.
+回放当前状态并推送后续变更。
 
 ##### Returns
 
-`Observable`&lt;[`PaletteState`](../interfaces/PaletteState.md)&gt;
+`Observable`&lt;[`PaletteState`](/api/rx-admin/interfaces/PaletteState.md)&gt;
 
-An observable that replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更的可观察对象。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`changes$`](../interfaces/ReadableStore.md#changes)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
 ---
 
@@ -68,19 +68,19 @@ An observable that replays the current value and pushes subsequent changes.
 get value(): PaletteState;
 ```
 
-Defined in: [palette/controller.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L146)
+Defined in: [palette/controller.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L146)
 
-Snapshot of the current state.
+当前状态的快照。
 
 ##### Returns
 
-[`PaletteState`](../interfaces/PaletteState.md)
+[`PaletteState`](/api/rx-admin/interfaces/PaletteState.md)
 
-Synchronous snapshot of the current value.
+当前值的同步快照。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`value`](../interfaces/ReadableStore.md#value)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`value`](/api/rx-admin/interfaces/ReadableStore.md#value)
 
 ## Methods
 
@@ -90,9 +90,9 @@ Synchronous snapshot of the current value.
 close(): void;
 ```
 
-Defined in: [palette/controller.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L203)
+Defined in: [palette/controller.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L203)
 
-Closes the palette and cancels in-flight searches.
+关闭面板并取消进行中的搜索。
 
 #### Returns
 
@@ -106,15 +106,15 @@ Closes the palette and cancels in-flight searches.
 hover(index): void;
 ```
 
-Defined in: [palette/controller.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L239)
+Defined in: [palette/controller.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L239)
 
-Sets the selected item directly (mouse hover).
+直接指定选中项（鼠标悬停）。
 
 #### Parameters
 
 | Parameter | Type     | Description |
 | --------- | -------- | ----------- |
-| `index`   | `number` | The index.  |
+| `index`   | `number` | 下标。      |
 
 #### Returns
 
@@ -128,15 +128,15 @@ Sets the selected item directly (mouse hover).
 moveSelection(delta): void;
 ```
 
-Defined in: [palette/controller.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L229)
+Defined in: [palette/controller.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L229)
 
-Moves the selection, wrapping at the ends.
+移动选中项，首尾循环。
 
 #### Parameters
 
-| Parameter | Type     | Description            |
-| --------- | -------- | ---------------------- |
-| `delta`   | `number` | The delta, usually ±1. |
+| Parameter | Type     | Description       |
+| --------- | -------- | ----------------- |
+| `delta`   | `number` | 位移，通常是 ±1。 |
 
 #### Returns
 
@@ -150,9 +150,9 @@ Moves the selection, wrapping at the ends.
 open(): void;
 ```
 
-Defined in: [palette/controller.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L197)
+Defined in: [palette/controller.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L197)
 
-Opens the palette and clears the query.
+打开面板并清空查询。
 
 #### Returns
 
@@ -166,26 +166,26 @@ Opens the palette and clears the query.
 registerSource(source): () => void;
 ```
 
-Defined in: [palette/controller.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L179)
+Defined in: [palette/controller.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L179)
 
-Registers a result source.
+注册结果来源。
 
 #### Parameters
 
-| Parameter | Type                                              | Description |
-| --------- | ------------------------------------------------- | ----------- |
-| `source`  | [`PaletteSource`](../interfaces/PaletteSource.md) | The source. |
+| Parameter | Type                                                         | Description |
+| --------- | ------------------------------------------------------------ | ----------- |
+| `source`  | [`PaletteSource`](/api/rx-admin/interfaces/PaletteSource.md) | 来源。      |
 
 #### Returns
 
-Unregister function: aborts the source's in-flight searches and removes its results and failure notices;
-calling it after the same id has been replaced by another source, or repeatedly, does nothing.
+注销函数：中止该来源进行中的搜索并移除它的结果与失败提示；
+同一标识已换成别的来源后再调用，或重复调用，都不做任何事。
 
 () => `void`
 
 #### Throws
 
-Throws when the id is duplicated, or when the source is neither synchronous nor asynchronous.
+标识重复，或既不是同步源也不是异步源时抛错。
 
 ---
 
@@ -195,15 +195,15 @@ Throws when the id is duplicated, or when the source is neither synchronous nor 
 select(index?): Promise<void>;
 ```
 
-Defined in: [palette/controller.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L247)
+Defined in: [palette/controller.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L247)
 
-Runs the selected item: closes the palette first so focus returns to the trigger.
+执行选中项：先关闭面板再执行，使焦点能回到触发处。
 
 #### Parameters
 
-| Parameter | Type     | Description                                          |
-| --------- | -------- | ---------------------------------------------------- |
-| `index?`  | `number` | The index to run; defaults to the current selection. |
+| Parameter | Type     | Description                      |
+| --------- | -------- | -------------------------------- |
+| `index?`  | `number` | 要执行的下标，缺省为当前选中项。 |
 
 #### Returns
 
@@ -217,15 +217,15 @@ Runs the selected item: closes the palette first so focus returns to the trigger
 setQuery(query): void;
 ```
 
-Defined in: [palette/controller.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L218)
+Defined in: [palette/controller.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L218)
 
-Updates the query: synchronous sources filter immediately, async sources search after a debounce.
+更新查询：同步源立即过滤，异步源防抖后搜索。
 
 #### Parameters
 
-| Parameter | Type     | Description     |
-| --------- | -------- | --------------- |
-| `query`   | `string` | The query text. |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `query`   | `string` | 查询文本。  |
 
 #### Returns
 
@@ -239,25 +239,25 @@ Updates the query: synchronous sources filter immediately, async sources search 
 subscribe(listener): () => void;
 ```
 
-Defined in: [palette/controller.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L168)
+Defined in: [palette/controller.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L168)
 
-Subscribes to subsequent changes.
+订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description      |
-| ---------- | ------------------- | ---------------- |
-| `listener` | (`value`) => `void` | Change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-An unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`subscribe`](../interfaces/ReadableStore.md#subscribe)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
 ---
 
@@ -267,9 +267,9 @@ An unsubscribe function.
 toggle(): void;
 ```
 
-Defined in: [palette/controller.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L209)
+Defined in: [palette/controller.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L209)
 
-Toggles the palette.
+切换面板。
 
 #### Returns
 

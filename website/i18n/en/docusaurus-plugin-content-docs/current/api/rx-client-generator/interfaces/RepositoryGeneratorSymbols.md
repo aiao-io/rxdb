@@ -1,16 +1,16 @@
 # RepositoryGeneratorSymbols
 
-Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L67)
+Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L67)
 
-Artifact symbols self-reported by a generator
+生成器自报的产物符号
 
 ## Remarks
 
-Corresponds one-to-one with [IRepositoryGenerator.generate](IRepositoryGenerator.md#generate): **declares only the symbols this generator itself writes**.
-Entities of an extended type (whose `repository` is not `Repository`) first go through a round of base-class `Repository` generation,
-and the symbols of that round are self-reported by the base-class generator; a subclass that overrides `generateMethods` without calling `super`
-must likewise override [IRepositoryGenerator.declareSymbols](IRepositoryGenerator.md#declaresymbols) without merging the parent's result, otherwise the same
-symbol is declared twice and the pre-check treats it as a conflict.
+与 [IRepositoryGenerator.generate](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#generate) 一一对应：**只声明本生成器自己写入的符号**。
+扩展类型（`repository` 不是 `Repository`）的实体会先跑一轮基类 `Repository` 生成，
+那一轮的符号由基类生成器自报；覆盖了 `generateMethods` 而不调用 `super` 的子类，
+同样必须覆盖 [IRepositoryGenerator.declareSymbols](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#declaresymbols) 而不合并父类结果，否则同一个
+符号会被声明两次，预检把它当成冲突。
 
 ## Properties
 
@@ -20,10 +20,10 @@ symbol is declared twice and the pre-check treats it as a conflict.
 readonly entityInterfaces?: readonly string[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L76)
+Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L76)
 
-Interface names that the entity class should `implement`, imported from [IRepositoryGenerator.entityBaseModuleSpecifier](IRepositoryGenerator.md#entitybasemodulespecifier);
-when non-empty, they replace the default `IEntity`.
+实体类要 `implements` 的接口名，从 [IRepositoryGenerator.entityBaseModuleSpecifier](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
+引入；非空时取代默认的 `IEntity`。
 
 ---
 
@@ -33,9 +33,9 @@ when non-empty, they replace the default `IEntity`.
 readonly instanceMembers?: readonly string[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L71)
+Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L71)
 
-Names of instance members written onto the entity class.
+写入实体类的实例成员名。
 
 ---
 
@@ -45,6 +45,6 @@ Names of instance members written onto the entity class.
 readonly types?: readonly RepositoryGeneratorTypeSymbol[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L69)
+Defined in: [generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L69)
 
-Top-level types written into the entity declaration file.
+写入实体声明文件的顶层类型。

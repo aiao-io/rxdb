@@ -4,19 +4,19 @@
 function takeDeclaredWrite(scope): ResolvedTrustedWrite | undefined;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L115)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L115)
 
-Takes out and clears the declaration on this scope
+取出并清除这个作用域上的声明
 
 ## Parameters
 
-| Parameter | Type     | Description                                    |
-| --------- | -------- | ---------------------------------------------- |
-| `scope`   | `object` | The same scope object used at declaration time |
+| Parameter | Type     | Description                |
+| --------- | -------- | -------------------------- |
+| `scope`   | `object` | 声明时用的同一个作用域对象 |
 
 ## Returns
 
-\| [`ResolvedTrustedWrite`](../interfaces/ResolvedTrustedWrite.md)
+\| [`ResolvedTrustedWrite`](/api/rx/interfaces/ResolvedTrustedWrite.md)
 \| `undefined`
 
-The declaration of the resolved entrance; `undefined` when there is no declaration
+已解析入口的声明；没有声明时为 `undefined`

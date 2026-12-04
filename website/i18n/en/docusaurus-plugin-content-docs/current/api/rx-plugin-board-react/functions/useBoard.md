@@ -4,21 +4,23 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/use-board.ts#L222)
+Defined in: [rx-plugin-board-react/src/use-board.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/use-board.ts#L222)
 
-Board domain bridge: React state + action set. All subscriptions are released automatically on unmount.
+看板领域桥：React state + 动作集合。卸载时自动释放全部订阅。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                                                            |
-| ---------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                    | Connected board RxDB instance (entities include the five entities in the board namespace; requires the history plugin) |
-| `options?` | [`UseBoardOptions`](../interfaces/UseBoardOptions.md) | Local storage (defaults to localStorage)                                                                               |
+| Parameter  | Type                                                                          | Description                                                       |
+| ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                             | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-react/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
 
 ## Returns
 
-[`UseBoardReturn`](../interfaces/UseBoardReturn.md)
+[`UseBoardReturn`](/api/rx-plugin-board-react/interfaces/UseBoardReturn.md)
 
 ## Remarks
 
-Domain service construction has no side effects and is created per `rxdb` instance during render: the `actions` returned in the first frame is already the complete action set (child component effects run before this hook's effect and can call them directly), symmetric with Angular's constructor-time and Vue's setup-time readiness. Subscriptions are only established in effects; the search source is rebuilt when the host-injected upstream changes (the search plugin may be installed after the board).
+领域服务构造无副作用，在渲染期按 `rxdb` 实例创建：首帧返回的 `actions` 就是完整动作集
+（子组件的 effect 先于本 hook 的 effect 执行，也能直接调用），与 Angular 构造期、Vue setup 期就绪对称。
+订阅只在 effect 里建立；搜索源随宿主注入的上游变化重建（搜索插件可以晚于看板装好）。

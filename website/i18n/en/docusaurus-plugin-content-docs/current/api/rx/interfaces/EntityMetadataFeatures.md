@@ -1,15 +1,14 @@
 # EntityMetadataFeatures
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L32)
+Defined in: [rx/src/entity/entity-options.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L32)
 
-EntityMetadata extension features.
+EntityMetadata 扩展特性
 
 ## Remarks
 
-The core does not build in any concrete feature — `tree` is attached by `@aiao/rx-plugin-tree` and `graph` by
-`@aiao/rx-plugin-graph`, each via `declare module '@aiao/rx'`. The index signature is the landing point of
-this extension path: in an application that has not installed the corresponding plugin, not even the field names
-should appear on the metadata.
+核心不内置任何具体特性——`tree` 由 `@aiao/rx-plugin-tree`、`graph` 由
+`@aiao/rx-plugin-graph` 各自经 `declare module '@aiao/rx'` 挂上来。
+索引签名是这条扩展路径的落点：没装对应插件的应用，元数据上连字段名都不该出现。
 
 ## Indexable
 

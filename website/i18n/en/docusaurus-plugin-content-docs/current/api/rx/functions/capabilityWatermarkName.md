@@ -4,18 +4,18 @@
 function capabilityWatermarkName(claim): string;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L72)
+Defined in: [rx/src/system/capability-watermark.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L72)
 
-Encodes a capability claim into a migration row name.
+把一次能力认领编码成迁移行名
 
 ## Parameters
 
-| Parameter | Type                                                          | Description                                   |
-| --------- | ------------------------------------------------------------- | --------------------------------------------- |
-| `claim`   | [`RxDBCapabilityClaim`](../interfaces/RxDBCapabilityClaim.md) | The capability, version and package specifier |
+| Parameter | Type                                                               | Description          |
+| --------- | ------------------------------------------------------------------ | -------------------- |
+| `claim`   | [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md) | 能力、版本与包说明符 |
 
 ## Returns
 
 `string`
 
-The row name of `rxdb_migration."name"`
+`rxdb_migration."name"` 的行名

@@ -4,21 +4,21 @@
 function default(ctx): void;
 ```
 
-Defined in: [index.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L95)
+Defined in: [index.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L95)
 
 **`Experimental`**
 
-Taro plugin: appends the adapter's build prerequisites (glue without `import.meta.url`, wasm emitted into the code package, real global object bound for Douyin)
-into `compiler.vitePlugins`, assembled the same way as `@aiao/rx-taro/vite`'s `miniProgramVitePlugins`.
+Taro 插件：把 adapter 的构建前提（glue 去 `import.meta.url`、wasm 发进代码包、抖音绑定真实全局对象）
+追加进 `compiler.vitePlugins`，组装方式同 `@aiao/rx-taro/vite` 的 `miniProgramVitePlugins`。
 
-Changes configuration only via `modifyRunnerOpts`: it is awaited before the runner starts; `modifyViteConfig` is not awaited, and ordering it after async plugins would
-race with vite reading the configuration. Fails the build outright when the platform is not `weapp` / `tt` or the compiler is not vite. Only replaces Taro's hardcoded `es6` build target.
+只经 `modifyRunnerOpts` 改配置：它在 runner 启动前被 await；`modifyViteConfig` 不被 await，排在异步插件之后会与
+vite 读配置赛跑。平台不是 `weapp` / `tt`、或编译器不是 vite 时构建期直接失败。构建目标只替换 Taro 写死的 `es6`。
 
 ## Parameters
 
-| Parameter | Type                                                      | Description                         |
-| --------- | --------------------------------------------------------- | ----------------------------------- |
-| `ctx`     | [`TaroPluginContext`](../interfaces/TaroPluginContext.md) | The plugin context injected by Taro |
+| Parameter | Type                                                                | Description           |
+| --------- | ------------------------------------------------------------------- | --------------------- |
+| `ctx`     | [`TaroPluginContext`](/api/rx-taro/interfaces/TaroPluginContext.md) | Taro 注入的插件上下文 |
 
 ## Returns
 

@@ -1,8 +1,8 @@
 # ClipboardCell
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L124)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L124)
 
-The clipboard snapshot of a single cell.
+单个单元格的剪贴板快照
 
 ## Properties
 
@@ -12,9 +12,9 @@ The clipboard snapshot of a single cell.
 cellType: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L132)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L132)
 
-The cell type
+单元格类型
 
 ---
 
@@ -24,9 +24,9 @@ The cell type
 col: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L126)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L126)
 
-The column index
+列索引
 
 ---
 
@@ -36,9 +36,9 @@ The column index
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L128)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L128)
 
-The field name
+字段名
 
 ---
 
@@ -48,9 +48,9 @@ The field name
 propertyType?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L134)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L134)
 
-The property type
+属性类型
 
 ---
 
@@ -60,6 +60,6 @@ The property type
 value: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L130)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L130)
 
-The cell value
+单元格值

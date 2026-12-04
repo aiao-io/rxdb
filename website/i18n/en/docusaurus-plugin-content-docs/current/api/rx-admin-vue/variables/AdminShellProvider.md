@@ -4,6 +4,6 @@
 const AdminShellProvider: DefineComponent<object, object, unknown>;
 ```
 
-Defined in: [vue-shims.d.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/vue-shims.d.ts#L7)
+Defined in: [vue-shims.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/vue-shims.d.ts#L7)
 
-Provides the shell to the subtree and binds the shell to the browser during mount (shortcuts, theme, layout variables, title).
+为子树提供外壳，并在挂载期间把外壳绑定到浏览器（快捷键、主题、布局变量、标题）。

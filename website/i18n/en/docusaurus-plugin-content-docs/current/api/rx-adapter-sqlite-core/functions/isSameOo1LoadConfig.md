@@ -4,23 +4,26 @@
 function isSameOo1LoadConfig(cached, requested): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:301](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L301)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:301](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L301)
 
-Whether two loads point to the same WASM module.
+两次加载是否指向同一个 WASM 模块。
 
 ## Parameters
 
-| Parameter   | Type                                                        | Description                      |
-| ----------- | ----------------------------------------------------------- | -------------------------------- |
-| `cached`    | [`Oo1LoadFingerprint`](../interfaces/Oo1LoadFingerprint.md) | Fingerprint of the cached module |
-| `requested` | [`Oo1LoadFingerprint`](../interfaces/Oo1LoadFingerprint.md) | Fingerprint of the current call  |
+| Parameter   | Type                                                                                 | Description        |
+| ----------- | ------------------------------------------------------------------------------------ | ------------------ |
+| `cached`    | [`Oo1LoadFingerprint`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 缓存模块对应的指纹 |
+| `requested` | [`Oo1LoadFingerprint`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 本次调用的指纹     |
 
 ## Returns
 
 `boolean`
 
-If equal, the cache can be reused; otherwise it must be reloaded
+相同则可复用缓存；不同则必须重新加载
 
 ## Remarks
 
-Fingerprint-based caching is chosen over "error on incompatibility" because **reloading is already existing behavior locked in by tests**: when the cached module was loaded without the OPFS proxy patch and a new call needs it, the original implementation reloads once. Including `wasmPath` / `opfsProxyPath` / `locateFile` in the fingerprint generalizes that existing rule to all fields that "decide what gets loaded", keeping the semantics consistent without breaking existing capability.
+取「按指纹缓存」而不是「不兼容即报错」，是因为**重新加载本就是既有且被测试锁定的行为**：
+缓存模块未启用 OPFS proxy patch、而新调用需要它时，原实现就会重载一次。
+把 `wasmPath` / `opfsProxyPath` / `locateFile` 一并纳入指纹，
+等于把那条既有规则推广到全部「决定加载什么」的字段，语义一致且不破坏现有能力。

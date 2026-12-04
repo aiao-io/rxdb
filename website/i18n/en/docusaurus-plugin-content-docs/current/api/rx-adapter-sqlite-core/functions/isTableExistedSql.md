@@ -4,21 +4,21 @@
 function isTableExistedSql(tableName): object;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L67)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L67)
 
-Checks whether a sqlite table exists
+检查 sqlite 表是否存在
 
 ## Parameters
 
 | Parameter   | Type     | Description |
 | ----------- | -------- | ----------- |
-| `tableName` | `string` | Table name  |
+| `tableName` | `string` | 表名        |
 
 ## Returns
 
 `object`
 
-Parameterized SQL statement and parameters
+参数化 SQL 语句和参数
 
 ### params
 

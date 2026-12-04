@@ -4,15 +4,15 @@
 function assertWaSqliteDatabaseName(dbName): void;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/SqliteClient.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L96)
+Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L96)
 
-Validates the database name before loading the browser VFS.
+在加载浏览器 VFS 前校验数据库名。
 
 ## Parameters
 
-| Parameter | Type     | Description                 |
-| --------- | -------- | --------------------------- |
-| `dbName`  | `string` | The adapter's database name |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `dbName`  | `string` | 适配器的库名 |
 
 ## Returns
 
@@ -20,5 +20,5 @@ Validates the database name before loading the browser VFS.
 
 ## Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when the UTF-8 byte count exceeds [WA\_SQLITE\_MAX\_DATABASE\_NAME\_BYTES](../variables/WA_SQLITE_MAX_DATABASE_NAME_BYTES.md),
-or when the name would land in the same VFS file as another name (e.g. `tenant alice` / `tenant%20alice`, `a?x` / `a?y`)
+[RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) UTF-8 字节数超过 [WA\_SQLITE\_MAX\_DATABASE\_NAME\_BYTES](/api/rx-adapter-wa-sqlite/variables/WA_SQLITE_MAX_DATABASE_NAME_BYTES.md)，
+或名字会与别的名字落到同一个 VFS 文件（`tenant alice` / `tenant%20alice`、`a?x` / `a?y` 这类）

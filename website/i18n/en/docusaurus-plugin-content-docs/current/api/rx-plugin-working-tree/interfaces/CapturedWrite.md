@@ -1,12 +1,13 @@
 # CapturedWrite
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L33)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L33)
 
-One captured write
+一次被捕获的写
 
 ## Remarks
 
-Same shape as the persisted row but a different type: the capture is the fact of **this one** write, the row is the state **after folding**. Two writes to the same entity produce two `CapturedWrite`s, but only one row.
+与持久化行同形而不共用一个类型：捕获是**这一次**写的事实，行是**折叠之后**的状态。
+两次写同一个实体产生两个 `CapturedWrite`，却只有一行。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Same shape as the persisted row but a different type: the capture is the fact of
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L38)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L38)
 
-The entity name
+实体名
 
 ---
 
@@ -28,9 +29,9 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L41)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L41)
 
-The entity primary key
+实体主键
 
 ---
 
@@ -40,9 +41,9 @@ The entity primary key
 readonly fingerprint: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L53)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L53)
 
-The entity fingerprint after the write
+写入后的实体指纹
 
 ---
 
@@ -52,9 +53,9 @@ The entity fingerprint after the write
 readonly inversePatch: WorkingTreePatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L50)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L50)
 
-The inverse patch; `null` for `insert`
+逆向 patch；`insert` 为 `null`
 
 ---
 
@@ -64,9 +65,9 @@ The inverse patch; `null` for `insert`
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L35)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L35)
 
-The namespace the entity belongs to
+实体所属命名空间
 
 ---
 
@@ -76,9 +77,9 @@ The namespace the entity belongs to
 readonly operation: WorkingTreeEntryOperation;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L44)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L44)
 
-What operation this write is
+这一次写是什么操作
 
 ---
 
@@ -88,9 +89,9 @@ What operation this write is
 readonly origin: WriteEntryOrigin;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L56)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L56)
 
-Where this write came from
+这一次写的来源
 
 ---
 
@@ -100,9 +101,9 @@ Where this write came from
 readonly patch: WorkingTreePatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L47)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L47)
 
-The forward patch; `null` for `delete`
+正向 patch；`delete` 为 `null`
 
 ---
 
@@ -112,9 +113,9 @@ The forward patch; `null` for `delete`
 readonly sourceChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L65)
 
-The `RxDBChange` that triggered this capture; **diagnostics only**, must not be used as a replay data source
+触发这次捕获的 `RxDBChange`；**仅诊断**，不得作为重放数据来源
 
 ---
 
@@ -124,9 +125,9 @@ The `RxDBChange` that triggered this capture; **diagnostics only**, must not be 
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L62)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L62)
 
-The owning transaction; `null` without an explicit transaction
+所属事务；无显式事务时为 `null`
 
 ---
 
@@ -136,6 +137,6 @@ The owning transaction; `null` without an explicit transaction
 readonly unitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L59)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L59)
 
-The owning atomic unit; shared by all entities of the complete transaction
+所属原子单元；完整事务的全部实体共享同一个

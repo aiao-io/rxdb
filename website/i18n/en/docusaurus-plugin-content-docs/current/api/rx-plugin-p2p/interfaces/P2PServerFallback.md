@@ -1,8 +1,8 @@
 # P2PServerFallback
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L7)
+Defined in: [rx-plugin-p2p/src/fallback.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L7)
 
-Server fallback downloader; the implementation is responsible for reusing the existing HTTP adapter's auth configuration.
+服务器回退下载器；实现方负责复用现有 HTTP 适配器的认证配置。
 
 ## Properties
 
@@ -12,18 +12,18 @@ Server fallback downloader; the implementation is responsible for reusing the ex
 readonly download: (options) => Promise<ReadableStream<Uint8Array<ArrayBufferLike>>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L15)
+Defined in: [rx-plugin-p2p/src/fallback.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L15)
 
-Opens the byte stream of the whole file, for example the `body` of a `fetch()` response.
+打开整个文件的字节流，例如 `fetch()` 响应的 `body`。
 
 #### Parameters
 
-| Parameter          | Type                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `options`          | \{ `manifest`: [`P2PFileManifest`](P2PFileManifest.md); `signal?`: `AbortSignal`; `token?`: `string`; \} |
-| `options.manifest` | [`P2PFileManifest`](P2PFileManifest.md)                                                                  |
-| `options.signal?`  | `AbortSignal`                                                                                            |
-| `options.token?`   | `string`                                                                                                 |
+| Parameter          | Type                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`          | \{ `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `signal?`: `AbortSignal`; `token?`: `string`; \} |
+| `options.manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)                                                                  |
+| `options.signal?`  | `AbortSignal`                                                                                                                          |
+| `options.token?`   | `string`                                                                                                                               |
 
 #### Returns
 
@@ -31,5 +31,5 @@ Opens the byte stream of the whole file, for example the `body` of a `fetch()` r
 
 #### Remarks
 
-Bytes are chunked according to the manifest and written to disk only after each chunk passes verification; while reading the stream only the bytes needed to fill the current chunk are buffered, and the whole file never enters memory;
-on download failure or cancellation the stream is cancelled to release the underlying connection.
+字节按清单切块、逐块校验通过才落盘，读流时只缓冲凑满当前块所需的字节，整个文件不进内存；
+下载失败或取消时流会被取消，以释放底层连接。

@@ -1,8 +1,8 @@
 # TauriHostTransportOptions
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L45)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L45)
 
-Dependency injection point of [createTauriHostTransport](../functions/createTauriHostTransport.md).
+[createTauriHostTransport](/api/rx-adapter-tauri/functions/createTauriHostTransport.md) 的依赖注入点。
 
 ## Properties
 
@@ -12,22 +12,22 @@ Dependency injection point of [createTauriHostTransport](../functions/createTaur
 readonly invoke: (command, args) => Promise<unknown>;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L53)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L53)
 
-Tauri's command invocation function, usually `invoke` from `@tauri-apps/api/core`.
+Tauri 的命令调用函数，通常是 `@tauri-apps/api/core` 的 `invoke`。
 
 #### Parameters
 
-| Parameter | Type                                | Description       |
-| --------- | ----------------------------------- | ----------------- |
-| `command` | `string`                            | Command name      |
-| `args`    | `Record`&lt;`string`, `unknown`&gt; | Command arguments |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `command` | `string`                            | 命令名      |
+| `args`    | `Record`&lt;`string`, `unknown`&gt; | 命令参数    |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-Command return value (JSON shape)
+命令返回值（JSON 形状）
 
 ---
 
@@ -37,24 +37,24 @@ Command return value (JSON shape)
 readonly listen: (event, handler, options?) => Promise<() => void>;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L62)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L62)
 
-Tauri's event subscription function, usually `listen` from `@tauri-apps/api/event`.
+Tauri 的事件订阅函数，通常是 `@tauri-apps/api/event` 的 `listen`。
 
 #### Parameters
 
-| Parameter         | Type                       | Description                                                                                              |
-| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `event`           | `string`                   | Event name                                                                                               |
-| `handler`         | (`event`) => `void`        | Event callback                                                                                           |
-| `options?`        | \{ `target?`: `string`; \} | Subscription options; this transport only uses `target`, see [TauriHostTransportOptions.target](#target) |
-| `options.target?` | `string`                   | -                                                                                                        |
+| Parameter         | Type                       | Description                                                                     |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------- |
+| `event`           | `string`                   | 事件名                                                                          |
+| `handler`         | (`event`) => `void`        | 事件回调                                                                        |
+| `options?`        | \{ `target?`: `string`; \} | 订阅选项；本传输层只用 `target`，见 [TauriHostTransportOptions.target](#target) |
+| `options.target?` | `string`                   | -                                                                               |
 
 #### Returns
 
 `Promise`&lt;() => `void`&gt;
 
-Function to unsubscribe
+解除订阅的函数
 
 ---
 
@@ -64,15 +64,15 @@ Function to unsubscribe
 readonly onListenError?: (error) => void;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L93)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L93)
 
-Callback for problems on the change-event channel, covering both registration failure and delivery failure.
+变更事件通道出问题时的回调，覆盖注册失败与送达失败两种。
 
 #### Parameters
 
-| Parameter | Type      | Description                                                                                         |
-| --------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `error`   | `unknown` | The reason `listen` registration failed, or the reason a pushed message failed to decode / dispatch |
+| Parameter | Type      | Description                                              |
+| --------- | --------- | -------------------------------------------------------- |
+| `error`   | `unknown` | `listen` 注册失败的原因，或某条推送解码 / 分发失败的原因 |
 
 #### Returns
 
@@ -80,12 +80,10 @@ Callback for problems on the change-event channel, covering both registration fa
 
 #### Remarks
 
-When omitted, errors are thrown into the global error handler. They must **not be swallowed
-silently**: a broken change-event channel means reactive queries never refresh, appearing in the UI
-as "the data did not change" — the hardest of all failure shapes to diagnose.
+省略时错误会被抛进全局错误处理器。**不能悄悄吞掉**：变更事件不通意味着
+响应式查询永远不刷新，在 UI 上表现为「数据没变」——所有故障形态里最难查的一种。
 
-Implementations **should not throw**: this is called synchronously from Tauri's event callback, and
-a throw has no one to catch it.
+实现**不应抛出**：它是从 Tauri 的事件回调里同步调用的，抛出去无人接管。
 
 ---
 
@@ -95,20 +93,18 @@ a throw has no one to catch it.
 readonly target: string;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L81)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L81)
 
-Label of the window this WebView lives in, usually `getCurrentWebviewWindow().label`.
+本 WebView 所在窗口的 label，通常是 `getCurrentWebviewWindow().label`。
 
 #### Remarks
 
-**This is the other half of targeted delivery, not an optional tuning knob.** The Rust side uses
-`emit_to(owner)` to send change events only to the window that opened the session, but tauri's
-`match_any_or_filter` **unconditionally matches** any `emit_to` when a listener's target is `Any` —
-and `@tauri-apps/api`'s `listen()` defaults to exactly `{ kind: 'Any' }`. Registering without a
-target means any webview that can call `listen` (it only needs `core:event:allow-listen`) receives
-every window's sessionIds, database names, table names, and rowIds.
+**这是定向投递的另一半，不是可选的调优项。** Rust 侧用 `emit_to(owner)` 只把变更事件
+发给开出该会话的窗口，但 tauri 的 `match_any_or_filter` 在监听者 target 为 `Any` 时
+**无条件匹配**任何 `emit_to`——而 `@tauri-apps/api` 的 `listen()` 默认正是 `{ kind: 'Any' }`。
+不带 target 注册，任何能调用 `listen` 的 webview（只需 `core:event:allow-listen`）
+都会收到所有窗口的 sessionId、库名、表名与 rowIds。
 
-Deliberately **required** rather than falling back to a global subscription when omitted: that
-default is "unconfigured means allow everything", exactly the fallback shape this repository does
-not accept. Callers injecting `getCurrentWebviewWindow().listen` already carry
-`{ kind: 'Webview', label }`; that `listen` ignores this field, and filling it in is harmless.
+故意**必填**而不是省略时退回全局订阅：那种默认是「未配置即全放行」，
+而这正是本仓库不接受的兜底形态。注入 `getCurrentWebviewWindow().listen` 的调用方
+已经自带 `{ kind: 'Webview', label }`，那份 `listen` 会忽略本字段，填上也无害。

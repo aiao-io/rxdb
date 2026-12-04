@@ -4,10 +4,11 @@
 const SWITCH_BRANCH_COMMIT: 'SWITCH_BRANCH_COMMIT';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L71)
+Defined in: [rx/src/rx-events.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L75)
 
-The branch switch was committed.
+分支切换已提交
 
 ## Remarks
 
-Only after receiving this do `activated` and all change log triggers point at the new branch. Writes that land afterwards are tagged with the new branch.
+收到它才意味着 `activated` 与全部变更日志触发器都已指向新分支。
+此后落盘的写才会被标到新分支上。

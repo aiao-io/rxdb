@@ -1,8 +1,8 @@
 # BoardViewProps
 
-Defined in: [packages/rx-plugin-board-react/src/board-view.tsx:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/board-view.tsx#L16)
+Defined in: [rx-plugin-board-react/src/board-view.tsx:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/board-view.tsx#L17)
 
-Props of [BoardView](../functions/BoardView.md).
+[BoardView](/api/rx-plugin-board-react/functions/BoardView.md) 的属性。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [BoardView](../functions/BoardView.md).
 readonly onExportBackup?: () => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/board-view.tsx:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/board-view.tsx#L20)
+Defined in: [rx-plugin-board-react/src/board-view.tsx:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/board-view.tsx#L21)
 
-Backup export callback (US-537 orchestration is wired by the host; by default a placeholder hint is shown). The Angular binding's input of the same role is named `exportBackup`.
+备份导出回调（US-537 编排由宿主接线；缺省展示占位提示）。Angular 绑定的同一输入名为 `exportBackup`。
 
 #### Returns
 
@@ -28,6 +28,6 @@ Backup export callback (US-537 orchestration is wired by the host; by default a 
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/board-view.tsx:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/board-view.tsx#L18)
+Defined in: [rx-plugin-board-react/src/board-view.tsx:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/board-view.tsx#L19)
 
-Connected board RxDB instance (entities include the five entities in the board namespace; requires the history plugin).
+已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）。

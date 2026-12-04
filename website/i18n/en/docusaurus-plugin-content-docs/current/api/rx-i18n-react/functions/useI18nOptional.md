@@ -4,12 +4,12 @@
 function useI18nOptional(): I18nBinding | undefined;
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L87)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L87)
 
-Subscribes to an optional provider; no subscription is created when missing.
+订阅可选的 provider，缺少时不创建订阅。
 
 ## Returns
 
-[`I18nBinding`](../interfaces/I18nBinding.md) \| `undefined`
+[`I18nBinding`](/api/rx-i18n-react/interfaces/I18nBinding.md) \| `undefined`
 
-The i18n binding; `undefined` when no provider exists.
+国际化绑定；缺少 provider 时为 `undefined`。

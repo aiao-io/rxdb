@@ -4,16 +4,16 @@
 function getDevToolsConnector(options?): DevToolsConnector;
 ```
 
-Defined in: [connector.ts:1098](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L1098)
+Defined in: [connector.ts:1092](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L1092)
 
-Gets or creates the global RxDB DevTools connector.
+获取或创建全局 RxDB DevTools 连接器。
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `options?` | [`DevToolsOptions`](../interfaces/DevToolsOptions.md) |
+| Parameter  | Type                                                                |
+| ---------- | ------------------------------------------------------------------- |
+| `options?` | [`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md) |
 
 ## Returns
 
-[`DevToolsConnector`](../classes/DevToolsConnector.md)
+[`DevToolsConnector`](/api/rx-devtools/classes/DevToolsConnector.md)

@@ -1,8 +1,8 @@
 # RxDBStoragePluginOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L30)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L30)
 
-Storage plugin installation options.
+Storage 插件安装选项。
 
 ## Properties
 
@@ -12,14 +12,13 @@ Storage plugin installation options.
 filesystem?: StorageFilesystemFactory;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L41)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L41)
 
-The backend factory used to persist file contents; omitted means the browser OPFS.
+文件内容落盘用的后端工厂；缺省即浏览器 OPFS。
 
 #### Remarks
 
-Desktop hosts use it to write contents into the application data directory
-(US-504), keeping metadata and files in one backup domain.
+桌面宿主用它把内容写进应用数据目录（US-504），使 metadata 与文件同属一个备份域。
 
 ---
 
@@ -29,9 +28,9 @@ Desktop hosts use it to write contents into the application data directory
 previewLimitBytes?: number;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L34)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L34)
 
-The maximum bytes allowed for creating a preview URL; defaults to 50 MiB.
+允许创建预览 URL 的最大字节数；默认值为 50 MiB。
 
 ---
 
@@ -41,6 +40,6 @@ The maximum bytes allowed for creating a preview URL; defaults to 50 MiB.
 rootDir?: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L32)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L32)
 
-The storage root directory name; defaults to `files`.
+存储根目录名；默认值为 `files`。

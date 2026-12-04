@@ -4,10 +4,10 @@
 type EntityFieldType = PropertyType | 'oneToOne' | 'manyToOne' | 'computed';
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L44)
+Defined in: [rx/src/entity/entity-field.utils.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L44)
 
 ## Deprecated
 
-Use the `valueType` / `source` of [EntityFieldDescriptor](EntityFieldDescriptor.md) instead.
-This alias collapses computed fields into `'computed'` and relations into `'oneToOne'` / `'manyToOne'`,
-losing the real value type, and it cannot express `1:m` / `m:n`.
+用 [EntityFieldDescriptor](/api/rx/type-aliases/EntityFieldDescriptor.md) 的 `valueType` / `source` 取代。
+本别名把计算属性塌缩成 `'computed'`、把关系塌缩成 `'oneToOne'` / `'manyToOne'`，
+丢失了真实值类型，也表达不了 `1:m` / `m:n`。

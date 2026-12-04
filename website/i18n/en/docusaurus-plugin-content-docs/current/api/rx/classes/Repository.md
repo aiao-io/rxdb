@@ -4,26 +4,26 @@ sidebar_label: 'Repository⟨T, RT⟩'
 
 # Repository`<T, RT>`
 
-Defined in: [packages/rx/src/repository/Repository.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L80)
+Defined in: [rx/src/repository/Repository.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L89)
 
-Entity repository
-Decides the concrete operations of an entity based on configuration
+实体仓库
+根据配置决策实体的具体操作
 
 ## Extends
 
-- [`RepositoryBase`](RepositoryBase.md)&lt;`T`&gt;
+- [`RepositoryBase`](/api/rx/classes/RepositoryBase.md)&lt;`T`&gt;
 
 ## Extended by
 
-- [`GraphRepository`](../../rx-plugin-graph/classes/GraphRepository.md)
-- [`TreeRepository`](../../rx-plugin-tree/classes/TreeRepository.md)
+- [`GraphRepository`](/api/rx-plugin-graph/classes/GraphRepository.md)
+- [`TreeRepository`](/api/rx-plugin-tree/classes/TreeRepository.md)
 
 ## Type Parameters
 
-| Type Parameter                                                                                         | Default type                                             |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md)              | -                                                        |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](../interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](../interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)              | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 ## Constructors
 
@@ -33,14 +33,14 @@ Decides the concrete operations of an entity based on configuration
 new Repository<T, RT>(rxdb, EntityType): Repository<T, RT>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L169)
+Defined in: [rx/src/repository/Repository.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L181)
 
 #### Parameters
 
-| Parameter    | Type              |
-| ------------ | ----------------- |
-| `rxdb`       | [`RxDB`](RxDB.md) |
-| `EntityType` | `T`               |
+| Parameter    | Type                              |
+| ------------ | --------------------------------- |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `EntityType` | `T`                               |
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx/src/repository/Repository.ts:169](https://github.com/ai
 
 #### Overrides
 
-[`RepositoryBase`](RepositoryBase.md).[`constructor`](RepositoryBase.md#constructor)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`constructor`](/api/rx/classes/RepositoryBase.md#constructor)
 
 ## Properties
 
@@ -58,11 +58,11 @@ Defined in: [packages/rx/src/repository/Repository.ts:169](https://github.com/ai
 readonly EntityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L44)
+Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L44)
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`EntityType`](RepositoryBase.md#entitytype)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`EntityType`](/api/rx/classes/RepositoryBase.md#entitytype)
 
 ---
 
@@ -72,9 +72,9 @@ Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com
 protected readonly local$: Observable<RT>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L141)
+Defined in: [rx/src/repository/Repository.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L153)
 
-Local repository
+本地仓库
 
 ---
 
@@ -84,12 +84,12 @@ Local repository
 protected readonly primary$: Observable<RT>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L153)
+Defined in: [rx/src/repository/Repository.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L165)
 
-Primary repository (chooses local or remote based on SyncOptions)
+主仓库（根据 SyncOptions 选择 local 或 remote）
 
-- SyncType.None + remote only: uses remote$
-- Otherwise: uses local$
+- SyncType.None + 只有 remote：使用 remote$
+- 其他情况：使用 local$
 
 ---
 
@@ -99,9 +99,9 @@ Primary repository (chooses local or remote based on SyncOptions)
 protected readonly queryManager: QueryManager<T>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L158)
+Defined in: [rx/src/repository/Repository.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L170)
 
-Query cache manager
+查询缓存管理器
 
 ---
 
@@ -111,9 +111,9 @@ Query cache manager
 protected readonly remote$: Observable<IRepository<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L146)
+Defined in: [rx/src/repository/Repository.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L158)
 
-Remote repository
+远程仓库
 
 ---
 
@@ -123,11 +123,11 @@ Remote repository
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L43)
+Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L43)
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`rxdb`](RepositoryBase.md#rxdb)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`rxdb`](/api/rx/classes/RepositoryBase.md#rxdb)
 
 ---
 
@@ -137,14 +137,14 @@ Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com
 readonly sync: SyncOptions;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L167)
+Defined in: [rx/src/repository/Repository.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L179)
 
-This instance's effective sync configuration for the entity (resolved via `rxdb.entitySync.resolve`)
+本实例对该实体的生效同步配置（经 `rxdb.entitySync.resolve` 解析）
 
 #### Remarks
 
-Read-only: entities covered by `syncOverrides` get an instance-frozen snapshot, and mutating its fields at runtime throws `TypeError`.
-For uncovered entities this happens to be the decorator or database-level config object itself — do not mutate it either, other instances are reading it.
+只读：被 `syncOverrides` 覆盖的实体拿到的是实例冻结的快照，运行时改它的字段会抛 `TypeError`。
+未覆盖实体这里恰好是装饰器或库级配置原对象，同样不要改 —— 其他实例也在读它。
 
 ---
 
@@ -154,19 +154,19 @@ For uncovered entities this happens to be the decorator or database-level config
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L127)
+Defined in: [rx/src/repository/Repository.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L139)
 
-The list of "static method names" declared by subclasses, used to inject methods like `User.findOne(...)`
-onto the entity class (mounted during [EntityManager.init](../interfaces/EntityManager.md#init)).
+子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
+注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
 
 #### Remarks
 
-Uses a class field `static` rather than assigning in the constructor — field initialization merges **bottom-up**
-along the `extends` chain, so the `_STATIC_METHODS` defined by subclasses is not lost; runtime reflection reads the current class's field.
+用类字段 `static` 而非构造器里赋值 —— 字段初始化在 `extends` 链上是**自底向上**
+合并的，所以子类定义的 `_STATIC_METHODS` 不会丢；运行时反射取的是当前类的字段。
 
 #### Overrides
 
-[`RepositoryBase`](RepositoryBase.md).[`_STATIC_METHODS`](RepositoryBase.md#_static_methods)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`_STATIC_METHODS`](/api/rx/classes/RepositoryBase.md#_static_methods)
 
 ## Accessors
 
@@ -178,14 +178,14 @@ along the `extends` chain, so the `_STATIC_METHODS` defined by subclasses is not
 get static staticMethods(): string[];
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L38)
+Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L38)
 
-All static method names declared by the current class (including every layer of the inheritance chain)
+当前类（含继承链上各层）声明的全部静态方法名
 
 ##### Remarks
 
-**No** accumulation along the prototype chain: each subclass writes its own `_STATIC_METHODS`, avoiding runtime
-reflection of ancestor names like `get` / `findOne` being accidentally overridden once more by a descendant.
+**没有**沿原型链累加：每个子类自己写一份 `_STATIC_METHODS`，避免运行时
+反射出祖先的 `get` / `findOne` 这类名字后，再被后代意外覆盖一次。
 
 ##### Returns
 
@@ -193,7 +193,7 @@ reflection of ancestor names like `get` / `findOne` being accidentally overridde
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`staticMethods`](RepositoryBase.md#staticmethods)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`staticMethods`](/api/rx/classes/RepositoryBase.md#staticmethods)
 
 ## Methods
 
@@ -203,9 +203,9 @@ reflection of ancestor names like `get` / `findOne` being accidentally overridde
 protected _setLocal(entity): void;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:563](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L563)
+Defined in: [rx/src/repository/Repository.ts:587](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L587)
 
-Sets the state to local
+设置状态 local
 
 #### Parameters
 
@@ -225,7 +225,7 @@ Sets the state to local
 protected _setLocals(entities): void;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:575](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L575)
+Defined in: [rx/src/repository/Repository.ts:599](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L599)
 
 #### Parameters
 
@@ -245,15 +245,15 @@ Defined in: [packages/rx/src/repository/Repository.ts:575](https://github.com/ai
 count(options): Observable<number>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:427](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L427)
+Defined in: [rx/src/repository/Repository.ts:440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L440)
 
-Queries the number of entities
+查询实体数量
 
 #### Parameters
 
-| Parameter | Type                                                       | Description                                  |
-| --------- | ---------------------------------------------------------- | -------------------------------------------- |
-| `options` | [`CountOptions`](../interfaces/CountOptions.md)&lt;`T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                            | Description               |
+| --------- | --------------------------------------------------------------- | ------------------------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
@@ -267,15 +267,15 @@ Queries the number of entities
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L443)
+Defined in: [rx/src/repository/Repository.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L457)
 
-Creates an entity
+创建实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                   |
-| --------- | ------------------------- | ----------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity instance to create |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
 
 #### Returns
 
@@ -283,15 +283,16 @@ Creates an entity
 
 #### Throws
 
-[RxDBReadOnlyError](RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
+[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
-[PermissionDeniedError](PermissionDeniedError.md) the entity declares `create: 'system'` (delivered as a rejected Promise)
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `create: 'system'`；或 create 是规则形式、新行的作用域上没有所需权限
+（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
 
 #### Throws
 
-[WorktreeTableSetMismatchError](WorktreeTableSetMismatchError.md) the entity was not created on the table set this instance currently mounts (delivered as a rejected Promise)
+[WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上建出的（以 rejected Promise 给出）
 
 ---
 
@@ -301,31 +302,31 @@ Creates an entity
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L58)
+Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L58)
 
-Creates (or reuses) an entity reference
+创建（或复用）一个实体引用
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                                   |
-| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `data`    | [`EntityUpdateData`](../type-aliases/EntityUpdateData.md)&lt;`T`&gt; | The initial field values; `id` is auto-generated when omitted |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
-[`EntityInstanceType`](../type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+[`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 
-The entity instance mounted in the [EntityManager](../interfaces/EntityManager.md) cache
+已挂到 [EntityManager](/api/rx/interfaces/EntityManager.md) 缓存里的实体实例
 
 #### Remarks
 
-Regardless of whether the input `id` already exists in the cache, the cached instance is **preferentially** returned (overwriting refresh);
-it goes through `rxdb.entityManager.createEntityRef` to reuse the same reference semantics and avoid
-different call stacks getting two out-of-sync clones.
+不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
+走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+不同调用栈里拿到的是两个状态不同步的克隆。
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`createEntityRef`](RepositoryBase.md#createentityref)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`createEntityRef`](/api/rx/classes/RepositoryBase.md#createentityref)
 
 ---
 
@@ -335,7 +336,7 @@ different call stacks getting two out-of-sync clones.
 destroy(): void;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L230)
+Defined in: [rx/src/repository/Repository.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L242)
 
 #### Returns
 
@@ -349,15 +350,15 @@ Defined in: [packages/rx/src/repository/Repository.ts:230](https://github.com/ai
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L319)
+Defined in: [rx/src/repository/Repository.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L332)
 
-Queries multiple entities
+查询多个实体
 
 #### Parameters
 
-| Parameter | Type                                                     | Description                                                       |
-| --------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
-| `options` | [`FindOptions`](../interfaces/FindOptions.md)&lt;`T`&gt; | Query options, including the where condition, limit, offset, etc. |
+| Parameter | Type                                                          | Description                                 |
+| --------- | ------------------------------------------------------------- | ------------------------------------------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
 
@@ -371,15 +372,15 @@ Queries multiple entities
 findAll(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L357)
+Defined in: [rx/src/repository/Repository.ts:370](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L370)
 
-Queries all entities
+查询所有实体
 
 #### Parameters
 
-| Parameter | Type                                                           | Description                                                                   |
-| --------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `options` | [`FindAllOptions`](../interfaces/FindAllOptions.md)&lt;`T`&gt; | Query options, including the where condition and ordering (no quantity limit) |
+| Parameter | Type                                                                | Description                                   |
+| --------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
 
@@ -393,15 +394,15 @@ Queries all entities
 findByCursor(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L386)
+Defined in: [rx/src/repository/Repository.ts:399](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L399)
 
-Paginated query via cursor
+通过游标进行分页查询
 
 #### Parameters
 
-| Parameter | Type                                                                     | Description                                                              |
-| --------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `options` | [`FindByCursorOptions`](../interfaces/FindByCursorOptions.md)&lt;`T`&gt; | Cursor pagination options, including orderBy and the before/after cursor |
+| Parameter | Type                                                                          | Description                                   |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;`T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
 
@@ -409,14 +410,14 @@ Paginated query via cursor
 
 #### Remarks
 
-`before` (backward paging) requires **reversing the ordering before querying**: `limit` in SQL always truncates from the head of the result set,
-so keeping the caller's forward ordering would only return the very first page of the whole collection, not the page right before the cursor.
-Therefore `orderBy` is reversed when sent down to the adapter, and the array is restored to the caller-requested order before returning —
-the incremental merge (the findByCursor branch of `merge_create.ts`) also sorts by `options.orderBy` before slicing,
-so both sides must be in the same order.
+`before`（反向翻页）需要**反转排序后再查**：`limit` 在 SQL 里永远从结果集开头截取，
+保持调用方的正向排序就只会拿到整个集合最靠前的那一页，而不是紧挨游标之前的一页。
+因此下发适配器时反转 `orderBy`，返回调用方之前再把数组还原成调用方要求的顺序 ——
+增量合并（`merge_create.ts` 的 findByCursor 分支）也按 `options.orderBy` 排序后切片，
+两侧必须同序。
 
-The cursor anchors on the **row** `after` / `before`, not on its value at call time: each execution slices the window by that row's currently
-persisted ordering key; after the anchor row's ordering key is edited, the adjacent pages move with it without needing to be reopened.
+游标锚定的是 `after` / `before` 这一**行**，不是调用那一刻它的取值：每次执行都按这一行此刻
+已持久化的排序键切窗口，锚点行的排序键被编辑后，相邻页随它移动而不必重开。
 
 ---
 
@@ -426,15 +427,15 @@ persisted ordering key; after the anchor row's ordering key is edited, the adjac
 findOne(options): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L278)
+Defined in: [rx/src/repository/Repository.ts:291](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L291)
 
-Finds one entity
+查找一个实体
 
 #### Parameters
 
-| Parameter | Type                                                           | Description                                  |
-| --------- | -------------------------------------------------------------- | -------------------------------------------- |
-| `options` | [`FindOneOptions`](../interfaces/FindOneOptions.md)&lt;`T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                | Description               |
+| --------- | ------------------------------------------------------------------- | ------------------------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
@@ -448,15 +449,15 @@ Finds one entity
 findOneOrFail(options): Observable<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L297)
+Defined in: [rx/src/repository/Repository.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L310)
 
-Finds one entity, throws when not found
+查找一个实体，查不到就抛出错误
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                  |
-| --------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| `options` | [`FindOneOrFailOptions`](../interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                            | Description               |
+| --------- | ------------------------------------------------------------------------------- | ------------------------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
@@ -470,15 +471,15 @@ Finds one entity, throws when not found
 get(id): Observable<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L244)
+Defined in: [rx/src/repository/Repository.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L257)
 
-Gets an entity by id
+根据 id 获取实体
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                    |
-| --------- | -------------------------------------------------------------------------------- | ------------------------------ |
-| `id`      | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | The entity's unique identifier |
+| Parameter | Type                                                                                  | Description      |
+| --------- | ------------------------------------------------------------------------------------- | ---------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体的唯一标识符 |
 
 #### Returns
 
@@ -494,26 +495,26 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L68)
+Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L68)
 
-Looks up an entity by ID in the current process's entity cache
+按 ID 在当前进程的实体缓存中查找实体
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description        |
-| --------- | -------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-\| [`EntityInstanceType`](../type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 \| `undefined`
 
-Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger a database query)
+缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`getEntityRef`](RepositoryBase.md#getentityref)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`getEntityRef`](/api/rx/classes/RepositoryBase.md#getentityref)
 
 ---
 
@@ -523,30 +524,30 @@ Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L82)
+Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L82)
 
-Determines whether the given ID exists in the current process's entity cache
+判定当前进程的实体缓存里是否有指定 ID
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description        |
-| --------- | -------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
 `boolean`
 
-`true` on a cache hit, otherwise `false`
+缓存命中返回 `true`，否则 `false`
 
 #### Remarks
 
-Equivalent to `getEntityRef(id) !== undefined`; provided separately so that hot paths like "bulk preheating" and
-"diff sync" save the cost of one reference creation / state fetch.
+等价于 `getEntityRef(id) !== undefined`，单独提供是为了让"批量预热"和
+"差异同步"等热点路径省掉一次引用创建 / 取状态的开销。
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`hasEntityRef`](RepositoryBase.md#hasentityref)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`hasEntityRef`](/api/rx/classes/RepositoryBase.md#hasentityref)
 
 ---
 
@@ -556,21 +557,21 @@ Equivalent to `getEntityRef(id) !== undefined`; provided separately so that hot 
 protected rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:552](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L552)
+Defined in: [rx/src/repository/Repository.ts:576](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L576)
 
-Executes a raw SQL query
-Used for scenarios like conditional UPDATE that need to bypass the ORM
+执行原始 SQL 查询
+用于条件 UPDATE 等需要绕过 ORM 的场景
 
 #### Parameters
 
-| Parameter | Type        | Description     |
-| --------- | ----------- | --------------- |
-| `sql`     | `string`    | SQL statement   |
-| `params?` | `unknown`[] | Bind parameters |
+| Parameter | Type        | Description |
+| --------- | ----------- | ----------- |
+| `sql`     | `string`    | SQL 语句    |
+| `params?` | `unknown`[] | 绑定参数    |
 
 #### Returns
 
-`Promise`&lt;[`RawQueryResult`](../interfaces/RawQueryResult.md)&gt;
+`Promise`&lt;[`RawQueryResult`](/api/rx/interfaces/RawQueryResult.md)&gt;
 
 ---
 
@@ -580,11 +581,11 @@ Used for scenarios like conditional UPDATE that need to bypass the ORM
 refreshAllQueries(): void;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L226)
+Defined in: [rx/src/repository/Repository.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L238)
 
 **`Internal`**
 
-Re-runs all live queries of this repository (US-314 B1.4): this instance re-mounted its table set; subscriptions are kept as-is and emit results from the new set.
+重跑本仓储的全部活查询（US-314 B1.4）：本实例换挂了表集，订阅原样保留，发出的是新那套表里的结果。
 
 #### Returns
 
@@ -598,15 +599,15 @@ Re-runs all live queries of this repository (US-314 B1.4): this instance re-moun
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:495](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L495)
+Defined in: [rx/src/repository/Repository.ts:515](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L515)
 
-Deletes an entity
+删除实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                   |
-| --------- | ------------------------- | ----------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity instance to delete |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
 
 #### Returns
 
@@ -614,15 +615,16 @@ Deletes an entity
 
 #### Throws
 
-[RxDBReadOnlyError](RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
+[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
-[PermissionDeniedError](PermissionDeniedError.md) the entity declares `delete: 'system'` (delivered as a rejected Promise)
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `delete: 'system'`；或 delete 是规则形式、持久化前像的作用域上没有
+所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
 
 #### Throws
 
-[WorktreeTableSetMismatchError](WorktreeTableSetMismatchError.md) the entity was not read from the table set this instance currently mounts (delivered as a rejected Promise)
+[WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
 
 ---
 
@@ -632,49 +634,50 @@ Deletes an entity
 reorder(id, target): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:529](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L529)
+Defined in: [rx/src/repository/Repository.ts:551](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L551)
 
-Moves a row to the target position (only for entities with `manualOrder` enabled)
+把一行移到目标位置（仅限启用了 `manualOrder` 的实体）
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                        | Description                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                            | The id of the row being moved                                                                                                                                                                                                                                                                                                                                                                                             |
-| `target`  | [`ReorderTarget`](../type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | The target position: the neighboring pair `{ prevId, nextId }`, or appending to the end of a group `{ group }` (the key happens to be the grouping field, `{}` for whole-table ordering); a neighbor target may carry `expectedGroup`, rejecting neighbors that already changed groups inside the transaction. Fields of the two target kinds cannot be mixed (`{ group, expectedGroup }` is rejected as `invalidTarget`) |
+| Parameter | Type                                                                                                                                                  | Description                                                                                                                                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                 | 被移动行的 id                                                                                                                                                                                                                                      |
+| `target`  | [`ReorderTarget`](/api/rx/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | 目标位置：前后邻居 `{ prevId, nextId }`，或追加到某组末尾 `{ group }` （键恰好是分组字段，整表排序为 `{}`）；邻居目标可带 `expectedGroup`，在事务内拒绝已换组的邻居。 两种目标的字段不能混写（`{ group, expectedGroup }` 以 `invalidTarget` 拒绝） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after the move; returned as-is with zero writes when already at the target position
+移动后的实体；已在目标位置时原样返回、零写
 
 #### Throws
 
-[RxDBReadOnlyError](RxDBReadOnlyError.md) read-only instance, thrown before opening the transaction
+[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例，在开事务前抛出
 
 #### Throws
 
-[PermissionDeniedError](PermissionDeniedError.md) the entity declares `update: 'system'`, thrown before opening the transaction
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `update: 'system'`，在开事务前抛出；或 update 是规则形式、要移动的行
+移动前后的作用域上没有所需权限（US-029），在事务里算出落点之后、写入之前抛出
 
 #### Throws
 
-[SortOrderError](SortOrderError.md) see [SortOrderErrorReason](../type-aliases/SortOrderErrorReason.md) (`'staleTarget'` when a neighbor is no longer in `expectedGroup`);
-when thrown, not a single write has been committed
+[SortOrderError](/api/rx/classes/SortOrderError.md) 见 [SortOrderErrorReason](/api/rx/type-aliases/SortOrderErrorReason.md)（邻居已不在 `expectedGroup` 为 `'staleTarget'`）；
+抛出时一条写都没有提交
 
 #### Remarks
 
-The input is a move intent rather than the final arrangement: reading neighbors, rechecking adjacency, computing keys and writing all happen inside the primary adapter's same transaction,
-an intra-group move only writes `sortOrder`, a cross-group move only writes the grouping field and `sortOrder`, without also saving other uncommitted changes on the instance.
-Rejected when the primary side is remote-only or QueryCache — locally there is only a subset of the sequence, and computing keys from it would disagree with the remote.
+输入是移动意图而不是最终排列：读邻居、复核相邻、算键、写入都在主适配器的同一个事务内，
+组内移动只写 `sortOrder`，跨组移动只写分组字段与 `sortOrder`，不连带保存实例上其他未提交的改动。
+主端是 remote-only 或 QueryCache 时拒绝——本地只有序列的子集，拿它算键会与远端不一致。
 
 #### Example
 
 ```typescript
 const repository = rxdb.entityManager.getRepository(Category);
 await repository.reorder(movedId, { prevId: aboveId, nextId: belowId });
-await repository.reorder(movedId, { group: {} }); // whole-table ordering: move to the end
-await todos.reorder(todoId, { group: { completed: true } }); // grouped ordering: move to the end of the "completed" group
+await repository.reorder(movedId, { group: {} }); // 整表排序：移到末尾
+await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：移到「已完成」组末尾
 ```
 
 ---
@@ -685,16 +688,16 @@ await todos.reorder(todoId, { group: { completed: true } }); // grouped ordering
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/Repository.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L472)
+Defined in: [rx/src/repository/Repository.ts:490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L490)
 
-Updates an entity
+更新实体
 
 #### Parameters
 
-| Parameter | Type                                       | Description                   |
-| --------- | ------------------------------------------ | ----------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | The entity instance to update |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | Partial update data           |
+| Parameter | Type                                       | Description      |
+| --------- | ------------------------------------------ | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 要更新的实体实例 |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 部分更新数据     |
 
 #### Returns
 
@@ -702,23 +705,25 @@ Updates an entity
 
 #### Throws
 
-[RxDBReadOnlyError](RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
+[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
-[PermissionDeniedError](PermissionDeniedError.md) the entity declares `update: 'system'` (delivered as a rejected Promise)
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `update: 'system'`；或 update 是规则形式、持久化前像或写后的作用域上
+没有所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
 
 #### Throws
 
-[SortOrderError](SortOrderError.md) the manual ordering key is invalid; changing the grouping field lands on a remote-only / QueryCache primary side
+[SortOrderError](/api/rx/classes/SortOrderError.md) 手动排序键不合法；改分组字段落在 remote-only / QueryCache 主端
 
 #### Throws
 
-[WorktreeTableSetMismatchError](WorktreeTableSetMismatchError.md) the entity was not read from the table set this instance currently mounts (delivered as a rejected Promise)
+[WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
 
 #### Remarks
 
-When a grouped manually ordered entity changes its grouping field without providing `sortOrder`, it is appended to the end of the new group inside the primary adapter's transaction (US-028 AC#16).
+分组手动排序实体改了分组字段而没给 `sortOrder` 时，在主适配器事务内追加到新组末尾（US-028 AC#16）。
+update 是规则形式时，读前像、判定与写入同在本地主适配器的一个事务里（US-029）。
 
 ---
 
@@ -728,16 +733,16 @@ When a grouped manually ordered entity changes its grouping field without provid
 updateEntity(entity, update): void;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L97)
+Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L97)
 
-Overwrites the entity fields with `update`
+用 `update` 覆盖实体字段
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                          |
-| --------- | ------------------------- | ------------------------------------------------------------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The target entity                                                                    |
-| `update`  | `InstanceType`&lt;`T`&gt; | The fields to write; the primary key `id` is also assigned (for hydration scenarios) |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 
@@ -745,10 +750,10 @@ Overwrites the entity fields with `update`
 
 #### Remarks
 
-Goes through [EntityStatus.applyExternal](../interfaces/EntityStatus.md#applyexternal), ensuring dirty tracking and patch generation take the same path,
-and dodges field by field instead of overwriting the whole row when the entity has unsaved edits — bulk backfill of live queries can hit
-entities the user already changed, and an unconditional `replace` would silently eat those edits.
+走 [EntityStatus.applyExternal](/api/rx/interfaces/EntityStatus.md#applyexternal)，保证 dirty tracking 与 patch 生成走的是同一条路径，
+且实体有未保存编辑时逐字段避让而不是整行覆盖 —— 活查询整批回填会命中已被用户改过的实体，
+无条件 `replace` 会静默吃掉那些编辑。
 
 #### Inherited from
 
-[`RepositoryBase`](RepositoryBase.md).[`updateEntity`](RepositoryBase.md#updateentity)
+[`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`updateEntity`](/api/rx/classes/RepositoryBase.md#updateentity)

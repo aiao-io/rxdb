@@ -4,35 +4,44 @@
 const TRUSTED_CALLSITE_REGISTRY: readonly TrustedCallsite[];
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L157)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L171)
 
-The 12 trusted-callsite rows verified against the real code (full-table verification date 2026-09-16)
+与真实代码核对过的 14 行受信调用点（整表核对日期 2026-09-16）
 
 ## Remarks
 
-The order matches the epic-006 "trusted callsite registry table" row by row, to make drift scans bidirectional.
+顺序与 epic-006「受信调用点登记表」的表格逐行一致，便于漂移扫描双向比对。
 
-The 2026-09-16 verification followed the US-025 package extraction: 9 declarations moved wholesale from the core
-`version/` into the history / sync plugins, the keys (file basename + symbol + intent) unchanged, and all nine
-`verifiedAtLine` rows changed.
+2026-09-16 这次核对是跟着 US-025 抽包做的：9 处声明整体从核心 `version/` 搬进了
+history / sync 两个插件，键（文件基名 + 符号 + 意图）一个没变，`verifiedAtLine` 九行全变了。
 
-On 2026-09-24 only rows #7 / #8 were refreshed: `pull-batch.ts` and `pull-repository.ts` extracted the shared
-`pull-round.ts` (splitting self-pushed changes and backfilling `remoteId`), and both declarations moved up. **The other
-seven rows were not re-verified**, and the date in the header still vouches only for the 2026-09-16 full-table
-verification — updating the date as well would vouch for the other seven rows with a check nobody performed.
+2026-09-24 只刷新了 #7 / #8 两行：`pull-batch.ts` 与 `pull-repository.ts` 抽出了共用的
+`pull-round.ts`（拆分自推变更、回填 `remoteId`），两处声明各自上移。**其余七行没有重新核对**，
+表头那个日期仍然只为 2026-09-16 那次整表核对背书——把日期一起改掉，等于替另外七行做了没做过的担保。
 
-On 2026-09-25 row #10 was added: a review found that the materialization barrier on the metadata-only takeover path did
-not self-report its intent, so mount point 1 recorded the whole snapshot as a batch of uncommitted changes under
-`crud` (real-backend regression in the switchBranch mount-point section of `capture.suite.ts`). Again only the new row
-was verified, and the header date stays.
+2026-09-25 新增 #10：评审发现 metadata-only 接管路径的物化屏障没有自报意图，挂载点 1 按 `crud`
+把整份快照记成一批未提交变更（真实后端回归在 `capture.suite.ts` 的 switchBranch 挂载点一节）。
+同样只核对了新增的这一行，表头日期照旧。
 
-On 2026-09-26 row #10 was rewritten and #11 added: the takeover path no longer opens its own transaction to switch
-`active`, but issues one `adapter.switchBranch()` putting the barrier into `prepare` (materialization and switching
-`active` in the same transaction). #10 therefore became that `switchBranch` declaration (symbol
-`switchWithMaterialization`), and each batch of `executor.mergeChanges` that lands the projection inside the barrier
-took #11 (symbol `applyMaterializedActions`). Only these two rows were verified, and the header date stays.
+2026-09-26 重写 #10、新增 #11：接管路径不再自己开事务切 active，而是发起一次 `adapter.switchBranch()`
+把屏障放进 `prepare`（物化与切 active 同一个事务）。#10 因此换成那次 `switchBranch` 的声明
+（符号 `switchWithMaterialization`），屏障里落投影的每一批 `executor.mergeChanges` 另占 #11
+（符号 `applyMaterializedActions`）。只核对了这两行，表头日期照旧。
 
-On 2026-10-05 row #12 was added (US-218 phase B): for entities rejected by the remote in push receipts, the local
-business rows must be aligned to the remote's current state in the same transaction (overwrite when the remote has the
-row, delete when it does not), going through `executor.mergeChanges(…, true)`. Again only the new row was verified, and
-the header date stays.
+2026-10-05 新增 #12（US-218 阶段 B）：推送回执里被远端拒绝的实体，要在同一个事务里把本地业务行
+对齐到远端现状（远端有行就覆盖，远端无行就删除），走的是 `executor.mergeChanges(…, true)`。
+同样只核对了新增的这一行，表头日期照旧。
+
+2026-11-21 新增 #13 / #14：分桶拉取的实体应用与过期分桶清理分别在 `bucketed-pull.ts` 与
+`bucketed-scope-cleanup.ts` 内调用 `executor.mergeChanges(…, true)`，登记实际发起写入的函数。
+
+2026-11-24 只刷新了 #8：`pullSingleRepository` 开头加了分桶拉取的短路（分桶仓库改走 #13），
+同文件又抽出了 `resolveConfiguredFilter`，声明累计下移 56 行、超出容差。调用点本身没变——
+仍是同一个函数里的 `executor.mergeChanges(…, true)`。只核对了这一行，表头日期照旧。
+
+2026-11-27 刷新了 #1 / #3 / #7 / #8 / #12 / #13 / #14 的行号：#13 / #14 跟着分区清理的引用检查
+（被本地行引用的行留下）下移，其余五行此前已累计漂出容差。调用点与键都没变，只核对了这七行，表头日期照旧。
+
+2026-11-27 晚（分支深度评审之后）又刷新了 #2 / #4 / #8 / #9 / #10 / #11：都还在容差之内，但与 epic-006 那张表
+一起停在了旧行号上，#4 是本分支改 `undo-redo-apply.ts` 带的，#8 是外键成环拉取的修复带的。调用点与键都没变，
+只核对了这六行，表头日期照旧。

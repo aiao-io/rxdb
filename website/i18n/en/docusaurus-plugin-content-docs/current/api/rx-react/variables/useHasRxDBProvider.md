@@ -4,27 +4,30 @@
 const useHasRxDBProvider: () => boolean = defaultProvider.useHasRxDBProvider;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L407)
+Defined in: [rx-react/src/rx-react.tsx:407](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L407)
 
-Whether there is a nearest [RxDBProvider](RxDBProvider.md) in the component tree.
+组件树中有没有最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)。
 
 ## Returns
 
 `boolean`
 
-`true` when a Provider exists, regardless of whether the database is ready or the async source failed to create; `false` when there is none
+有 Provider 时为 `true`，不论数据库是否就绪、异步 source 是否创建失败；没有时为 `false`
 
 ## Remarks
 
-Pair with [useRxDBOptional](useRxDBOptional.md) to tell apart its two kinds of `undefined`: "no Provider in the component tree at all" (this hook is `false`; the component runs as an independent form and should not wait for a database) versus "a Provider exists but the async source is still resolving or has failed" (this hook is `true`; render a loading state and intercept operations that depend on the database).
+与 [useRxDBOptional](/api/rx-react/variables/useRxDBOptional.md) 配合区分它的两种 `undefined`：「组件树里根本没有 Provider」
+（本 hook 为 `false`，组件按独立形态运行，不该等数据库）与「有 Provider 但异步 source 还在解析
+或已失败」（本 hook 为 `true`，应渲染 loading 态并拦截依赖数据库的操作）。
 
-It only recognizes one set of contexts: a Provider created by [makeRxDBProvider](../functions/makeRxDBProvider.md) does not make it `true` — for that set, use its own returned `useHasRxDBProvider`.
+只认同一套 context：[makeRxDBProvider](/api/rx-react/functions/makeRxDBProvider.md) 创建的 Provider 不会让它为 `true`，
+那一套请用它自己返回的 `useHasRxDBProvider`。
 
 ## Example
 
 ```tsx
 const database = useRxDBOptional();
 const hasProvider = useHasRxDBProvider();
-if (hasProvider && !database) return <Loading />; // Provider exists: wait for it to become ready (or show the creation failure)
-return <Form database={database} />; // Ready, or no Provider — run as an independent form
+if (hasProvider && !database) return <Loading />; // 有 Provider：等它就绪（或展示创建失败）
+return <Form database={database} />; // 已就绪，或没有 Provider、按独立形态运行
 ```

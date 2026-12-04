@@ -4,37 +4,38 @@
 function installWorkingTreeCapture(target, hook): RawWritePrimitives;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L251)
+Defined in: [rx/src/capture/capture-interceptor.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L251)
 
-Installs the four capture mount points on a local adapter instance.
+在一个本地适配器实例上装好四个捕获挂载点
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description                                               |
-| --------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `target`  | [`WorkingTreeCaptureMountTarget`](../type-aliases/WorkingTreeCaptureMountTarget.md) | The adapter instance                                      |
-| `hook`    | [`WorkingTreeCaptureHook`](../interfaces/WorkingTreeCaptureHook.md)                 | The capture runtime that takes over the four mount points |
+| Parameter | Type                                                                                     | Description                |
+| --------- | ---------------------------------------------------------------------------------------- | -------------------------- |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 适配器实例                 |
+| `hook`    | [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md)                 | 接管四个挂载点的捕获运行时 |
 
 ## Returns
 
-[`RawWritePrimitives`](../interfaces/RawWritePrimitives.md)
+[`RawWritePrimitives`](/api/rx/interfaces/RawWritePrimitives.md)
 
-The five unintercepted write primitives; handed to the capture runtime's [WorkingTreeCaptureHook.bindMountTarget](../interfaces/WorkingTreeCaptureHook.md#bindmounttarget)
+未经拦截的五个写原语；交给捕获运行时的 [WorkingTreeCaptureHook.bindMountTarget](/api/rx/interfaces/WorkingTreeCaptureHook.md#bindmounttarget)
 
 ## Remarks
 
-**The install moment is "when the hook is installed", not the constructor.** Installing in the constructor gets overwritten by subclass class fields —
-class field assignments run after `super()`, so a `transaction = vi.fn()` style line would wipe out the wrapper that was just installed,
-and at that moment `this.transaction` itself is still `undefined`, so the primitive cannot even be bound. Installed when the hook is in place, the object
-is already fully constructed, and both problems disappear together.
+**安装时机是「装钩子的那一刻」，不是构造函数。** 构造函数里装会被子类的类字段覆盖回去——
+类字段的赋值排在 `super()` 之后，`transaction = vi.fn()` 这种写法会把刚装好的包装整个冲掉，
+而且此刻 `this.transaction` 本身还是 `undefined`，连原语都绑不到。装在钩子到位时，对象
+已经构造完毕，两个问题一起消失。
 
-**All five wrappers are `function`s, not arrow functions.** Calls inside a transaction reach the same instance through the executor facade
-(`adapter.mergeChanges.call(facade, …)`), and `this` is the entire information of "which transaction this write should land in".
-An arrow function drops it, so a merge inside the transaction is queued as if it were outside the transaction — while the queue's only slot is occupied
-by this very transaction, manifesting as a permanent hang rather than an error.
+**五个包装都是 `function` 而不是箭头函数。** 事务内的调用经 executor 门面到达同一个实例
+（`adapter.mergeChanges.call(facade, …)`），`this` 就是「这次写该落在哪个事务里」的全部信息。
+箭头函数把它丢掉，于是事务内的合并会被当成事务外的合并去排队——而队列唯一的槽位正被本事务
+占着，表现为永久挂起而不是报错。
 
-The wrappers for `upsertMany` / `deleteByIds` forward **synchronously**, with no `async` in between: wrapping them in async would turn a synchronous
-throw into a rejected promise, while adapter-contract.md §1.1 requires exactly "the caller holds no Observable to subscribe to".
+`upsertMany` / `deleteByIds` 的包装是**同步**转发，中间没有 `async`：包成 async 会把同步
+抛出的拒绝变成 rejected promise，而 adapter-contract.md §1.1 要的正是「调用方手里没有
+Observable 可以订阅」。
 
 ## Example
 

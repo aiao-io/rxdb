@@ -1,8 +1,8 @@
 # CompiledExclusionColumn
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L80)
+Defined in: [rx/src/entity/exclusion-constraint.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L80)
 
-A compiled column: property name and physical column name.
+编译后的一列：属性名与物理列名。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A compiled column: property name and physical column name.
 column: string;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L84)
+Defined in: [rx/src/entity/exclusion-constraint.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L84)
 
-Physical column name.
+物理列名。
 
 ---
 
@@ -24,6 +24,6 @@ Physical column name.
 field: string;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L82)
+Defined in: [rx/src/entity/exclusion-constraint.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L82)
 
-The field name in the declaration (property name or relation foreign key name).
+声明里的字段名（属性名或关系外键名）。

@@ -1,12 +1,12 @@
 # BoardKeyboardColumn
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/keyboard.ts#L25)
+Defined in: [rx-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L25)
 
-A column for keyboard moves: complete task sequence + visible sequence (filtered-out cards appear only in the complete sequence).
+键盘移动的列：完整任务序列 + 可见序列（筛选隐藏的卡片只在完整序列里）。
 
 ## Extends
 
-- [`MenuMoveColumnView`](MenuMoveColumnView.md)
+- [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md)
 
 ## Properties
 
@@ -16,11 +16,11 @@ A column for keyboard moves: complete task sequence + visible sequence (filtered
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L139)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L139)
 
 #### Inherited from
 
-[`MenuMoveColumnView`](MenuMoveColumnView.md).[`columnId`](MenuMoveColumnView.md#columnid)
+[`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md).[`columnId`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md#columnid)
 
 ---
 
@@ -30,11 +30,11 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L140)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L140)
 
 #### Inherited from
 
-[`MenuMoveColumnView`](MenuMoveColumnView.md).[`taskIds`](MenuMoveColumnView.md#taskids)
+[`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md).[`taskIds`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md#taskids)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:140](https://github
 readonly visibleIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/keyboard.ts#L26)
+Defined in: [rx-plugin-board/src/keyboard.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L26)

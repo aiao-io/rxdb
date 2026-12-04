@@ -4,6 +4,6 @@
 type WriteOperation = 'insert' | 'update' | 'delete';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L40)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L40)
 
-The operation kind of a write; only `update` can fail to produce a net change.
+一次写的操作种类；只有 `update` 可能构不成净变化。

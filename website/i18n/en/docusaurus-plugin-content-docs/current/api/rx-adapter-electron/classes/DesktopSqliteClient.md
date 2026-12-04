@@ -1,16 +1,18 @@
 # DesktopSqliteClient
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:90
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L90)
 
-Client for accessing a local SQLite file through the desktop host.
+通过桌面 host 访问本地 SQLite 文件的客户端。
 
 ## Remarks
 
-It satisfies `SqliteClientLike`, so the query, transaction, branch switching, and system schema migration logic in `RxDBAdapterSqliteBase` is all reused as-is — the desktop path is not a second implementation, just the same contract over a different transport channel.
+它满足 `SqliteClientLike`，因此 `RxDBAdapterSqliteBase` 里的查询、事务、分支切换
+与系统 schema 迁移全部原样复用——桌面路径不是另一套实现，
+只是同一份契约换了条传输通道。
 
 ## Implements
 
-- [`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)
+- [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)
 
 ## Properties
 
@@ -20,9 +22,9 @@ It satisfies `SqliteClientLike`, so the query, transaction, branch switching, an
 readonly resolvedLocation: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:93
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L93)
 
-The logical location resolved by the host, for diagnostics only (AC#3).
+host 解析出的逻辑位置，仅供诊断（AC#3）。
 
 ## Accessors
 
@@ -34,9 +36,9 @@ The logical location resolved by the host, for diagnostics only (AC#3).
 get sessionId(): string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:95
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L95)
 
-This client's session ID on the host, used to match pushed change events to the right session.
+本客户端在 host 上的会话 ID，用于把推送过来的变更事件对号入座。
 
 ##### Returns
 
@@ -50,16 +52,16 @@ This client's session ID on the host, used to match pushed change events to the 
 addEventListener(type, handler): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:149
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L149)
 
-Registers a change event listener.
+注册变更事件监听。
 
 #### Parameters
 
-| Parameter | Type                                                                                | Description                 |
-| --------- | ----------------------------------------------------------------------------------- | --------------------------- |
-| `type`    | [`SQLiteChangeType`](../../rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | The change type of interest |
-| `handler` | (`event`) => `void`                                                                 | Event callback              |
+| Parameter | Type                                                                               | Description    |
+| --------- | ---------------------------------------------------------------------------------- | -------------- |
+| `type`    | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 关心的变更类型 |
+| `handler` | (`event`) => `void`                                                                | 事件回调       |
 
 #### Returns
 
@@ -67,13 +69,16 @@ Registers a change event listener.
 
 #### Remarks
 
-The Promise return aligns with `SqliteClientLike`: a Comlink remote client returns a Promise even when its implementation is synchronous, so registrants always `await` — otherwise the listener might not be in effect before writes begin.
+返回 Promise 是为了对齐 `SqliteClientLike`：Comlink 远端客户端即便实现是同步的也会返回
+Promise，注册方一律 `await`，否则监听可能尚未生效就开始写库。
 
-What is awaited here is the transport's [DesktopHostTransport.subscriptionReady](../interfaces/DesktopHostTransport.md#subscriptionready), i.e. the one registration that `connect()` already waited for. On the normal path it has long settled and the `await` costs only a microtask; when the channel drops afterwards, it rejects, so the registrant learns it will not receive events instead of silently never receiving any.
+这里等的是传输层的 [DesktopHostTransport.subscriptionReady](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md#subscriptionready)，也就是
+`connect()` 等过的那一次注册。正常路径上它早已落定，`await` 只花一个微任务；
+通道事后掉线时它会 reject，注册方据此知道自己等不到事件，而不是静默地永远收不到。
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`addEventListener`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#addeventlistener)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`addEventListener`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#addeventlistener)
 
 ---
 
@@ -83,19 +88,19 @@ What is awaited here is the transport's [DesktopHostTransport.subscriptionReady]
 beginSystemMigrationTransactionSql(): string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:161
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L161)
 
-The strongest-lock SQL used by system schema migrations.
+系统 schema 迁移使用的最强锁 SQL。
 
 #### Returns
 
 `string`
 
-The statement the host gave in the `open` response
+host 在 `open` 应答里给出的语句
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginSystemMigrationTransactionSql`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#beginsystemmigrationtransactionsql)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginSystemMigrationTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#beginsystemmigrationtransactionsql)
 
 ---
 
@@ -105,19 +110,19 @@ The statement the host gave in the `open` response
 beginTransactionSql(): string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:155
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L155)
 
-SQL for opening an ordinary transaction.
+开启普通事务的 SQL。
 
 #### Returns
 
 `string`
 
-The statement the host gave in the `open` response
+host 在 `open` 应答里给出的语句
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginTransactionSql`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#begintransactionsql)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#begintransactionsql)
 
 ---
 
@@ -127,23 +132,25 @@ The statement the host gave in the `open` response
 describeBlankDatabase(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:183
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L183)
 
-Describes what a freshly created empty database on the host looks like.
+描述 host 上新建空库本来的样子。
 
 #### Returns
 
-`Promise`&lt;[`SqliteBlankDatabase`](../../rx-adapter-sqlite-core/interfaces/SqliteBlankDatabase.md)&gt;
+`Promise`&lt;[`SqliteBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteBlankDatabase.md)&gt;
 
-A description containing no objects
+没有任何对象的描述
 
 #### Remarks
 
-Unlike the wasm client, it does not open a temporary `:memory:` connection to measure: the wire protocol can only open database files inside the app data directory, and creating a temporary database just to measure would leave artifacts next to the target. A freshly created desktop-host database always has no user objects: both hosts only install TEMP notification triggers, which do not enter the main database's `sqlite_schema`.
+不像 wasm 客户端那样开一条临时 `:memory:` 连接去量：线协议只能打开应用数据目录里的库文件，
+为了量一次去建临时库反而会在目标旁边留下产物。桌面 host 新建的库恒为没有用户对象：
+两个 host 都只装 TEMP 通知触发器，它们不进主库的 `sqlite_schema`。
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`describeBlankDatabase`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#describeblankdatabase)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`describeBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#describeblankdatabase)
 
 ---
 
@@ -153,9 +160,9 @@ Unlike the wasm client, it does not open a temporary `:memory:` connection to me
 disconnect(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:202
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L202)
 
-Disconnects the session.
+断开会话。
 
 #### Returns
 
@@ -163,19 +170,25 @@ Disconnects the session.
 
 #### Remarks
 
-The order is AC#7's semantics: first set the closed flag to **stop accepting new tasks**, then wait for in-flight requests to finish, and only then let the host release the handle. What is awaited is DesktopSqliteClient.#tail, which does not reject — one failed in-flight query should not keep the handle held forever.
+顺序即 AC#7 的语义：先置关闭标记**停止接受新任务**，再等在途请求跑完，
+最后才让 host 释放句柄。等的是 DesktopSqliteClient.#tail，它不会 reject
+——某条在途查询失败不该把句柄一直挂住。
 
-Concurrent callers share the same DesktopSqliteClient.#disconnectPromise, so **all** callers settle only after the handle is truly released. The `#closed` boolean alone cannot do that: as soon as it is set, a second caller returns successfully at once and might rename or back up the file while the database is still open.
+并发调用共享同一个 DesktopSqliteClient.#disconnectPromise，因此**所有**调用方
+都在句柄真正释放之后才落定。只靠 `#closed` 布尔量做不到这一点：它一被置位，第二个调用方
+立刻就成功返回，可能在库还开着时就去重命名或备份文件。
 
-When closing fails, this promise is cached as rejected; later calls see the same rejection — they do **not** silently treat it as closed, nor do they retry automatically. There is no second criterion for whether the handle was released, and pretending success would only postpone the "file still in use" blowup to a place that is harder to locate.
+关闭失败时这个 promise 被缓存为 rejected，后续调用看到同一个 rejection，**不会**
+静默当成已关闭，也不会自动重试——句柄是否释放没有第二个判据，装作成功只会把
+「文件仍被占用」推迟到更难定位的地方爆炸。
 
 #### Throws
 
-[RxDBAdapterDesktopError](RxDBAdapterDesktopError.md) when the host refuses or fails to close the session
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) host 拒绝或未能关闭该会话时
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`disconnect`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#disconnect)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`disconnect`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#disconnect)
 
 ---
 
@@ -185,30 +198,30 @@ When closing fails, this promise is cached as rejected; later calls see the same
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:128
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L128)
 
-Executes SQL on the host.
+在 host 上执行 SQL。
 
 #### Parameters
 
-| Parameter   | Type                                                                                          | Description                   |
-| ----------- | --------------------------------------------------------------------------------------------- | ----------------------------- |
-| `sql`       | `string`                                                                                      | The SQL to execute            |
-| `bindings?` | [`SQLiteCompatibleType`](../../rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | Positional binding parameters |
+| Parameter   | Type                                                                                         | Description  |
+| ----------- | -------------------------------------------------------------------------------------------- | ------------ |
+| `sql`       | `string`                                                                                     | 待执行的 SQL |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 位置绑定参数 |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
 
-An execution result shaped the same as the local SQLite backend
+与本地 SQLite 后端形状一致的执行结果
 
 #### Throws
 
-[RxDBAdapterDesktopError](RxDBAdapterDesktopError.md) when the session is disconnected, or the host reports execution failure
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 会话已断开，或 host 报告执行失败时
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`execute`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#execute)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`execute`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#execute)
 
 ---
 
@@ -218,15 +231,15 @@ An execution result shaped the same as the local SQLite backend
 setChangeEventsMuted(muted): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:172
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L172)
 
-Pauses / resumes change event collection for this session (muted while US-217 restores an entire database).
+暂停 / 恢复本会话的变更事件采集（US-217 恢复整库时静音）。
 
 #### Parameters
 
-| Parameter | Type      | Description                                                   |
-| --------- | --------- | ------------------------------------------------------------- |
-| `muted`   | `boolean` | When `true`, the host stops collecting this session's changes |
+| Parameter | Type      | Description                         |
+| --------- | --------- | ----------------------------------- |
+| `muted`   | `boolean` | `true` 时 host 不再采集本会话的变更 |
 
 #### Returns
 
@@ -234,15 +247,16 @@ Pauses / resumes change event collection for this session (muted while US-217 re
 
 #### Remarks
 
-Muting lands on the host side (protocol v2's `mute`): if the renderer merely discarded them, the host would still accumulate rowIds for every row the restore writes and move the whole batch across IPC, with cost growing linearly in the size of the database.
+静音落在 host 侧（协议 v2 的 `mute`）：只在 renderer 丢弃的话，host 仍要为恢复写入的每一行
+攒 rowId、把整批搬过 IPC，开销随库的大小线性增长。
 
 #### Throws
 
-[RxDBAdapterDesktopError](RxDBAdapterDesktopError.md) when the session is disconnected, or the host rejects the request
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 会话已断开，或 host 拒绝请求时
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`setChangeEventsMuted`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#setchangeeventsmuted)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`setChangeEventsMuted`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#setchangeeventsmuted)
 
 ---
 
@@ -252,19 +266,19 @@ Muting lands on the host side (protocol v2's `mute`): if the renderer merely dis
 version(): Promise<string>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:134
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L134)
 
-Reports the host-side SQLite engine version.
+报告 host 侧 SQLite 引擎的版本。
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
-A version string such as `3.50.4`
+形如 `3.50.4` 的版本串
 
 #### Implementation of
 
-[`SqliteClientLike`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`version`](../../rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#version)
+[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`version`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#version)
 
 ---
 
@@ -278,27 +292,27 @@ static connect(
 ): Promise<DesktopSqliteClient>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:106
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L106)
 
-Opens a desktop database session.
+打开一个桌面数据库会话。
 
 #### Parameters
 
-| Parameter   | Type                                                                        | Description                                          |
-| ----------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `transport` | [`DesktopHostTransport`](../interfaces/DesktopHostTransport.md)             | Transport provided by the preload or a worker bridge |
-| `storage`   | [`DesktopSqliteFileStorage`](../interfaces/DesktopSqliteFileStorage.md)     | Desktop storage configuration                        |
-| `options?`  | [`DesktopSqliteClientOptions`](../interfaces/DesktopSqliteClientOptions.md) | Optional behavior parameters                         |
+| Parameter   | Type                                                                                              | Description                           |
+| ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `transport` | [`DesktopHostTransport`](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md)             | 由 preload 或 worker 桥接提供的传输层 |
+| `storage`   | [`DesktopSqliteFileStorage`](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md)     | 桌面存储配置                          |
+| `options?`  | [`DesktopSqliteClientOptions`](/api/rx-adapter-electron/interfaces/DesktopSqliteClientOptions.md) | 可选行为参数                          |
 
 #### Returns
 
 `Promise`&lt;`DesktopSqliteClient`&gt;
 
-The connected client
+已连接的客户端
 
 #### Throws
 
-[RxDBAdapterDesktopError](RxDBAdapterDesktopError.md) when no transport is injected, the configuration is invalid, or the host fails to open
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 未注入传输层、配置非法或 host 打开失败时
 
 ---
 
@@ -308,27 +322,28 @@ The connected client
 static drop(transport, storage): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:119
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L119)
 
-Deletes a database file and its journal sidecar files on the host (US-313: reclaiming snapshot databases of read-only checkouts).
+删掉 host 上的一个库文件及其日志旁文件（US-313：回收只读检出位的快照库）。
 
 #### Parameters
 
-| Parameter   | Type                                                                    | Description                                          |
-| ----------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
-| `transport` | [`DesktopHostTransport`](../interfaces/DesktopHostTransport.md)         | Transport provided by the preload or a worker bridge |
-| `storage`   | [`DesktopSqliteFileStorage`](../interfaces/DesktopSqliteFileStorage.md) | The database to delete                               |
+| Parameter   | Type                                                                                          | Description                           |
+| ----------- | --------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `transport` | [`DesktopHostTransport`](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md)         | 由 preload 或 worker 桥接提供的传输层 |
+| `storage`   | [`DesktopSqliteFileStorage`](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md) | 要删的库                              |
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-Whether the database file existed before
+库文件此前在不在
 
 #### Remarks
 
-Not attached to a session; the preconditions are the same as [DesktopSqliteClient.connect](#connect): transport and storage are validated on the renderer side first, and the handshake precedes the request — this request has side effects, and a host with a mismatched version should never receive it.
+不依附会话，前置与 [DesktopSqliteClient.connect](#connect) 相同：传输层与存储先在 renderer 侧校验，
+先握手再发——这条请求有副作用，版本对不上的 host 不该收到它。
 
 #### Throws
 
-[RxDBAdapterDesktopError](RxDBAdapterDesktopError.md) when no transport is injected, the configuration is invalid, or the channel fails; throws `database_busy` when a session on the host still has this database open
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 未注入传输层、配置非法、通道失败；host 上还有会话开着这个库时抛 `database_busy`

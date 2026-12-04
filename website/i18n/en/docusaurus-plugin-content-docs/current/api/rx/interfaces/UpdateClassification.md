@@ -1,8 +1,8 @@
 # UpdateClassification
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L191)
+Defined in: [rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L191)
 
-Update classification result
+更新分类结果
 
 ## Properties
 
@@ -12,9 +12,9 @@ Update classification result
 matchBeforeIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L197)
+Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L197)
 
-Entity IDs that matched the criteria before the update
+更新前匹配条件的实体 ID
 
 ---
 
@@ -24,9 +24,9 @@ Entity IDs that matched the criteria before the update
 matchNowIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L195)
+Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L195)
 
-Entity IDs that match the criteria now
+当前匹配条件的实体 ID
 
 ---
 
@@ -36,9 +36,9 @@ Entity IDs that match the criteria now
 newlyMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L199)
+Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L199)
 
-Entities that changed from "not matching" to "matching"
+从 "不匹配" 变为 "匹配" 的实体
 
 ---
 
@@ -48,9 +48,9 @@ Entities that changed from "not matching" to "matching"
 newlyUnmatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L201)
+Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L201)
 
-Entities that changed from "matching" to "not matching"
+从 "匹配" 变为 "不匹配" 的实体
 
 ---
 
@@ -60,9 +60,9 @@ Entities that changed from "matching" to "not matching"
 stillMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L203)
+Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L203)
 
-Entities that matched both before and after the update
+更新前后都匹配的实体
 
 ---
 
@@ -72,6 +72,6 @@ Entities that matched both before and after the update
 updatedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L193)
+Defined in: [rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L193)
 
-Set of updated entity IDs
+更新的实体 ID 集合

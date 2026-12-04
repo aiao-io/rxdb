@@ -1,8 +1,8 @@
 # PreferenceItem
 
-Defined in: [preferences/schema/types.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L49)
+Defined in: [preferences/schema/types.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L49)
 
-A preference: corresponds to a leaf in the preferences tree (a dedicated control corresponds to its own subtree).
+一条偏好：对应偏好树里的一个叶子（专用控件对应其所属子树）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A preference: corresponds to a leaf in the preferences tree (a dedicated control
 readonly control: PreferenceControl;
 ```
 
-Defined in: [preferences/schema/types.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L71)
+Defined in: [preferences/schema/types.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L71)
 
-The control.
+控件。
 
 ---
 
@@ -24,15 +24,15 @@ The control.
 readonly enabledWhen?: (prefs) => boolean;
 ```
 
-Defined in: [preferences/schema/types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L73)
+Defined in: [preferences/schema/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L73)
 
-The control is disabled when it returns `false`.
+返回 `false` 时控件禁用。
 
 #### Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `prefs`   | [`AdminPreferences`](AdminPreferences.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `prefs`   | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) |
 
 #### Returns
 
@@ -46,9 +46,9 @@ The control is disabled when it returns `false`.
 readonly hint?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L69)
+Defined in: [preferences/schema/types.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L69)
 
-The literal description.
+字面量说明。
 
 ---
 
@@ -58,9 +58,9 @@ The literal description.
 readonly hintKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L67)
+Defined in: [preferences/schema/types.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L67)
 
-The description translation key.
+说明翻译键。
 
 ---
 
@@ -70,9 +70,9 @@ The description translation key.
 readonly id: string;
 ```
 
-Defined in: [preferences/schema/types.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L51)
+Defined in: [preferences/schema/types.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L51)
 
-The unique identifier; for built-in items it equals `path`.
+唯一标识，内置项等于 `path`。
 
 ---
 
@@ -82,9 +82,9 @@ The unique identifier; for built-in items it equals `path`.
 readonly label?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L65)
+Defined in: [preferences/schema/types.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L65)
 
-The literal title, used when there is no `labelKey`.
+字面量标题，无 `labelKey` 时使用。
 
 ---
 
@@ -94,9 +94,9 @@ The literal title, used when there is no `labelKey`.
 readonly labelKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L63)
+Defined in: [preferences/schema/types.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L63)
 
-The translation key, `prefs.item.<path>` by default.
+翻译键，缺省为 `prefs.item.<path>`。
 
 ---
 
@@ -106,9 +106,9 @@ The translation key, `prefs.item.<path>` by default.
 readonly path: string;
 ```
 
-Defined in: [preferences/schema/types.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L53)
+Defined in: [preferences/schema/types.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L53)
 
-The dotted path in the preferences tree.
+偏好树点分路径。
 
 ---
 
@@ -118,9 +118,9 @@ The dotted path in the preferences tree.
 readonly section: string;
 ```
 
-Defined in: [preferences/schema/types.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L57)
+Defined in: [preferences/schema/types.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L57)
 
-The group identifier; its translation key is `prefs.section.<section>`, extensions can use `sectionLabel` instead.
+分组标识；翻译键为 `prefs.section.<section>`，扩展可改用 `sectionLabel`。
 
 ---
 
@@ -130,9 +130,9 @@ The group identifier; its translation key is `prefs.section.<section>`, extensio
 readonly sectionKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L61)
+Defined in: [preferences/schema/types.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L61)
 
-The group title translation key, taking precedence over the literal title.
+分组标题翻译键，优先于字面量标题。
 
 ---
 
@@ -142,9 +142,9 @@ The group title translation key, taking precedence over the literal title.
 readonly sectionLabel?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L59)
+Defined in: [preferences/schema/types.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L59)
 
-The group literal title (for extensions).
+分组字面量标题（扩展用）。
 
 ---
 
@@ -154,6 +154,6 @@ The group literal title (for extensions).
 readonly tab: PreferenceTab;
 ```
 
-Defined in: [preferences/schema/types.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L55)
+Defined in: [preferences/schema/types.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L55)
 
-The tab it belongs to.
+所在页签。

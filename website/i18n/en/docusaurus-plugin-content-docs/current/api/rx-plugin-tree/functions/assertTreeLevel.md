@@ -4,22 +4,22 @@
 function assertTreeLevel(level): number | undefined;
 ```
 
-Defined in: [rxdb-plugin-tree/src/repository/tree-level.utils.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/repository/tree-level.utils.ts#L10)
+Defined in: [rx-plugin-tree/src/repository/tree-level.utils.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-level.utils.ts#L10)
 
-Validates the tree query depth; keeps the unlimited-depth semantics when not provided.
+校验树查询深度，未提供时保留不限深度的语义。
 
 ## Parameters
 
 | Parameter | Type                    | Description |
 | --------- | ----------------------- | ----------- |
-| `level`   | `number` \| `undefined` | Query depth |
+| `level`   | `number` \| `undefined` | 查询深度    |
 
 ## Returns
 
 `number` \| `undefined`
 
-A non-negative safe integer; returns `undefined` when not provided
+非负安全整数；未提供时返回 `undefined`
 
 ## Throws
 
-Throws `RxDBError` when the depth is not a non-negative safe integer
+当深度不是非负安全整数时抛出 `RxDBError`

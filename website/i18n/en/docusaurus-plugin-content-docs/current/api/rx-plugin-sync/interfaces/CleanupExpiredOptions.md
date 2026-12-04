@@ -1,8 +1,8 @@
 # CleanupExpiredOptions
 
-Defined in: [packages/rx-plugin-sync/src/cleanup-expired.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/cleanup-expired.ts#L38)
+Defined in: [rx-plugin-sync/src/cleanup-expired.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/cleanup-expired.ts#L38)
 
-Expired data cleanup options
+过期数据清理选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Expired data cleanup options
 dryRun?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/cleanup-expired.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/cleanup-expired.ts#L49)
+Defined in: [rx-plugin-sync/src/cleanup-expired.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/cleanup-expired.ts#L49)
 
-Dry-run mode, only returning the number that would be deleted
+干跑模式，只返回将被删除的数量
 
 #### Default
 
@@ -30,7 +30,7 @@ false;
 filter?: RuleGroup;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/cleanup-expired.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/cleanup-expired.ts#L43)
+Defined in: [rx-plugin-sync/src/cleanup-expired.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/cleanup-expired.ts#L43)
 
-The filter condition (optional)
-If not provided, obtained from the entity metadata's sync.remote.filter()
+过滤条件（可选）
+如果不提供，从实体元数据的 sync.remote.filter() 获取

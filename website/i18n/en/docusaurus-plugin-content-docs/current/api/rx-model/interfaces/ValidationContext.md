@@ -1,8 +1,8 @@
 # ValidationContext
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L37)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L37)
 
-Validation context
+验证上下文
 
 ## Properties
 
@@ -12,9 +12,9 @@ Validation context
 enum?: unknown[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L61)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L61)
 
-Enum values
+枚举值
 
 ---
 
@@ -24,9 +24,9 @@ Enum values
 fieldType: PropertyType;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L41)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L41)
 
-Field type
+字段类型
 
 ---
 
@@ -36,9 +36,9 @@ Field type
 operator: OperatorName;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L46)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L46)
 
-Operator
+操作符
 
 ---
 
@@ -48,9 +48,9 @@ Operator
 pattern?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L66)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L66)
 
-Regular expression validation
+正则验证
 
 ---
 
@@ -60,9 +60,9 @@ Regular expression validation
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L56)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L56)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -72,6 +72,6 @@ Whether it is required
 value: unknown;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L51)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L51)
 
-Current value
+当前值

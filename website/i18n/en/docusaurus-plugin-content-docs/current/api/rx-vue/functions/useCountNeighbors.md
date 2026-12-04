@@ -4,25 +4,25 @@
 function useCountNeighbors<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:415](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L415)
+Defined in: [rx-vue/src/hooks.ts:415](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L415)
 
-Counts the neighbor entities in a graph structure
+统计图结构中的邻居实体数
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                      | Description         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `EntityType` | `T`                                                                                                                                                       | Entity class        |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | Graph query options |
+| Parameter    | Type                                                                                                                                                              | Description |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                                                                                               | 实体类      |
+| `options`    | [`UseOptions`](/api/rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | 图查询选项  |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`number`&gt;
+[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`number`&gt;
 
-A reactive resource object containing the count
+包含统计数的响应式资源对象

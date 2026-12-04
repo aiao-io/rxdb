@@ -1,8 +1,8 @@
 # RxDBBranchStaticTypes
 
-Defined in: [packages/rx/src/system/types.ts:719](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L719)
+Defined in: [rx/src/system/types.ts:719](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L719)
 
-Static types.
+静态类型
 
 ## Properties
 
@@ -12,9 +12,9 @@ Static types.
 countOptions: CountOptions<typeof RxDBBranch, RxDBBranchRuleGroup>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:751](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L751)
+Defined in: [rx/src/system/types.ts:751](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L751)
 
-Query options.
+查询选项
 
 ---
 
@@ -24,9 +24,9 @@ Query options.
 entity: RxDBBranch;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:755](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L755)
+Defined in: [rx/src/system/types.ts:755](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L755)
 
-The entity being queried.
+查询的实体
 
 ---
 
@@ -36,9 +36,9 @@ The entity being queried.
 findAllOptions: FindAllOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:743](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L743)
+Defined in: [rx/src/system/types.ts:743](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L743)
 
-Query options.
+查询选项
 
 ---
 
@@ -48,9 +48,9 @@ Query options.
 findByCursorOptions: FindByCursorOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:747](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L747)
+Defined in: [rx/src/system/types.ts:747](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L747)
 
-Query options.
+查询选项
 
 ---
 
@@ -60,9 +60,9 @@ Query options.
 findOneOptions: FindOneOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:739](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L739)
+Defined in: [rx/src/system/types.ts:739](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L739)
 
-Query options.
+查询选项
 
 ---
 
@@ -72,9 +72,9 @@ Query options.
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:731](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L731)
+Defined in: [rx/src/system/types.ts:731](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L731)
 
-Query options.
+查询选项
 
 ---
 
@@ -84,9 +84,9 @@ Query options.
 findOptions: FindOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:735](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L735)
+Defined in: [rx/src/system/types.ts:735](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L735)
 
-Query options.
+查询选项
 
 ---
 
@@ -96,9 +96,9 @@ Query options.
 getOptions: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:727](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L727)
+Defined in: [rx/src/system/types.ts:727](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L727)
 
-Query options.
+查询选项
 
 ---
 
@@ -108,6 +108,6 @@ Query options.
 idType: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:723](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L723)
+Defined in: [rx/src/system/types.ts:723](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L723)
 
-id type.
+id 类型

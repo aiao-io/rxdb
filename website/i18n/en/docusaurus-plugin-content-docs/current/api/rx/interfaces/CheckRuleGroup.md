@@ -1,9 +1,8 @@
 # CheckRuleGroup
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L97)
+Defined in: [rx/src/entity/check-constraint.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L97)
 
-CHECK rule group: same shape as the query `RuleGroup` (`combinator` + recursive `rules`), narrowed to the
-single-row subset.
+CHECK 规则组：与查询 `RuleGroup` 同形状（`combinator` + 递归 `rules`），收窄为单行子集。
 
 ## Properties
 
@@ -13,7 +12,7 @@ single-row subset.
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L98)
+Defined in: [rx/src/entity/check-constraint.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L98)
 
 ---
 
@@ -23,4 +22,4 @@ Defined in: [packages/rx/src/entity/check-constraint.ts:98](https://github.com/a
 rules: readonly (CheckRule | CheckRuleGroup)[];
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L99)
+Defined in: [rx/src/entity/check-constraint.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L99)

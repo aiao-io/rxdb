@@ -1,12 +1,14 @@
 # WorkingTreeDiffOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L44)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L44)
 
-The options of one `diff()` (contracts/core-api.md §3).
+一次 `diff()` 的可选项（contracts/core-api.md §3）。
 
 ## Remarks
 
-**The key set is closed**: none of the four keys points at a second comparison end. Before adding a key, answer "would it let the caller ask a question `commit()` cannot commit from" — `from` / `to` / `ref` all would, so they are not here.
+**键集是封闭的**：四个键里没有任何一个指向第二个比较端。新增键之前先回答
+「它会不会让调用方问出一个 `commit()` 无法据以提交的问题」——`from` / `to` / `ref`
+都会，所以它们不在这里。
 
 ## Properties
 
@@ -16,9 +18,9 @@ The options of one `diff()` (contracts/core-api.md §3).
 readonly cursor?: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L55)
 
-The previous page's [WorkingTreeDiff.nextCursor](WorkingTreeDiff.md#nextcursor); read on from after it. **Only available under `granularity: 'entity'`**
+上一页的 [WorkingTreeDiff.nextCursor](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md#nextcursor)；从它之后接着读。**只在 `granularity: 'entity'` 下可用**
 
 ---
 
@@ -28,9 +30,9 @@ The previous page's [WorkingTreeDiff.nextCursor](WorkingTreeDiff.md#nextcursor);
 readonly entities?: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L49)
 
-Only these entity names; an empty array means "none at all", not "no filter"
+只看这些实体名；给空数组即「一个都不看」，不当成「不过滤」
 
 ---
 
@@ -40,9 +42,9 @@ Only these entity names; an empty array means "none at all", not "no filter"
 readonly granularity?: WorkingTreeDiffGranularity;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L46)
 
-The granularity to spread out, defaulting to `'entity'`
+摊开的粒度，默认 `'entity'`
 
 ---
 
@@ -52,6 +54,6 @@ The granularity to spread out, defaulting to `'entity'`
 readonly limit?: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L52)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L52)
 
-At most how many rows this page returns; without it, all at once. **Only available under `granularity: 'entity'`**
+本页最多给几行；不给即一次给全。**只在 `granularity: 'entity'` 下可用**

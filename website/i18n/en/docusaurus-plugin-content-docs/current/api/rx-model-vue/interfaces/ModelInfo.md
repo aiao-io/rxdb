@@ -1,8 +1,8 @@
 # ModelInfo
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:6
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L6)
 
-Model information interface
+模型信息接口
 
 ## Properties
 
@@ -12,9 +12,9 @@ Model information interface
 displayName: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:10
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L10)
 
-Display name of the entity
+实体显示名称
 
 ---
 
@@ -24,9 +24,9 @@ Display name of the entity
 entityClass: new (...args) => unknown;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:12
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L12)
 
-Constructor of the entity class
+实体类构造函数
 
 #### Parameters
 
@@ -46,9 +46,9 @@ Constructor of the entity class
 metadata: EntityMetadata;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:14
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L14)
 
-RxDB entity metadata
+RxDB 实体元数据
 
 ---
 
@@ -58,6 +58,6 @@ RxDB entity metadata
 name: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:8
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L8)
 
-Entity name
+实体名称

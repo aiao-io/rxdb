@@ -1,14 +1,13 @@
 # Worktree
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L65)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L65)
 
-A worktree's registration row.
+检出位的登记行。
 
 ## Remarks
 
-Declares no relations: when a branch or commit is deleted, a read-only worktree remains a snapshot from its creation
-moment and should not be taken away by a foreign key cascade; a writable worktree that lost the branch it holds can
-no longer be mounted and is reclaimed by `prune()`, again without relying on foreign keys.
+不声明任何关系：分支或提交被删时，只读检出位仍是一份建立时刻的快照，不该被外键级联带走；
+可写检出位丢了持有的分支就挂不上了，由 `prune()` 回收，也不靠外键。
 
 ## Constructors
 
@@ -30,9 +29,9 @@ new Worktree(): Worktree;
 branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L76)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L76)
 
-The target branch for a branch view; the branch the commit lives on for a commit view
+分支视图是目标分支；提交视图是提交所在的分支
 
 ---
 
@@ -42,9 +41,9 @@ The target branch for a branch view; the branch the commit lives on for a commit
 commitId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L79)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L79)
 
-The commit id for a commit view; `null` for a branch view
+提交视图的提交 id；分支视图为 `null`
 
 ---
 
@@ -54,9 +53,9 @@ The commit id for a commit view; `null` for a branch view
 createdAt: Date;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L109)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L109)
 
-Registration time
+登记时间
 
 ---
 
@@ -66,10 +65,9 @@ Registration time
 dbName: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L91)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L91)
 
-The snapshot database's logical database name (handed to the snapshot instance as `dbName`), used to locate the
-database during reclamation; `null` for a writable worktree, which has no snapshot database
+快照库的逻辑库名（交给快照实例的 `dbName`），回收时按它找库；可写检出位没有快照库，为 `null`
 
 ---
 
@@ -79,9 +77,9 @@ database during reclamation; `null` for a writable worktree, which has no snapsh
 id: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L67)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L67)
 
-The worktree id
+检出位 id
 
 ---
 
@@ -91,9 +89,9 @@ The worktree id
 kind: WorktreeKind;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L73)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L73)
 
-The kind of HEAD
+HEAD 的种类
 
 ---
 
@@ -103,9 +101,9 @@ The kind of HEAD
 lastAccessedAt: Date;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L112)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L112)
 
-The time of the last open or refresh
+最后一次打开或刷新的时间
 
 ---
 
@@ -115,9 +113,9 @@ The time of the last open or refresh
 mode: WorktreeMode;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L70)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L70)
 
-Read-only or writable
+只读还是可写
 
 ---
 
@@ -127,9 +125,9 @@ Read-only or writable
 name: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L97)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L97)
 
-The name (GitHub Desktop's Worktree name); `null` for a read-only worktree
+名字（GitHub Desktop 的 Worktree name）；只读检出位为 `null`
 
 ---
 
@@ -139,9 +137,9 @@ The name (GitHub Desktop's Worktree name); `null` for a read-only worktree
 owner: WorktreeOwner;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L100)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L100)
 
-Ownership
+归属
 
 ---
 
@@ -151,10 +149,9 @@ Ownership
 schemaFingerprint: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L106)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L106)
 
-The structural fingerprint of the copied entities (for a writable worktree, the members of that table set);
-once the app's entity structure changes, a persistent worktree can no longer be opened directly
+复制的实体（可写检出位是那套表的成员）的结构指纹；应用的实体结构变了，持久的检出位就不能再直接打开
 
 ---
 
@@ -164,9 +161,9 @@ once the app's entity structure changes, a persistent worktree can no longer be 
 sourceBranchId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L82)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L82)
 
-The main database's active branch when the snapshot was built (seeding, for a writable worktree); `null` until built
+建快照（可写检出位是播种）时主库的 active 分支；建完之前为 `null`
 
 ---
 
@@ -176,10 +173,9 @@ The main database's active branch when the snapshot was built (seeding, for a wr
 sourceChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L85)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L85)
 
-Which change the active branch was at when the snapshot was built (seeding); `null` when there were no local
-changes or until built
+建快照（播种）时 active 分支停在哪条变更上；没有自有变更或建完之前为 `null`
 
 ---
 
@@ -189,9 +185,9 @@ changes or until built
 state: WorktreeState;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L103)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L103)
 
-Whether it has been built
+是否已建完
 
 ---
 
@@ -201,9 +197,9 @@ Whether it has been built
 tableSetSuffix: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L94)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L94)
 
-The suffix of a writable worktree's shadow table set (its holding key is derived from it); `null` for a read-only worktree
+可写检出位那套影子表的后缀（持有键由它推出）；只读检出位为 `null`
 
 ---
 
@@ -213,6 +209,6 @@ The suffix of a writable worktree's shadow table set (its holding key is derived
 targetChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L88)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L88)
 
-Which change on the target branch the snapshot (seeding) stopped at; `null` when there were no local changes or until built
+快照（播种）停在目标分支的哪条变更上；没有自有变更或建完之前为 `null`

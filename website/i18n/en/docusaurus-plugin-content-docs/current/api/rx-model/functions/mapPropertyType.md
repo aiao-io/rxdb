@@ -4,21 +4,21 @@
 function mapPropertyType(type): PropertyType;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L67)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L67)
 
-Maps a PropertyType to the `type` of FieldMetadata.
+将 PropertyType 映射到 FieldMetadata 的 type
 
 ## Parameters
 
-| Parameter | Type                                                    | Description            |
-| --------- | ------------------------------------------------------- | ---------------------- |
-| `type`    | [`PropertyType`](../../rx/enumerations/PropertyType.md) | The RxDB property type |
+| Parameter | Type                                                   | Description   |
+| --------- | ------------------------------------------------------ | ------------- |
+| `type`    | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | RxDB 属性类型 |
 
 ## Returns
 
-[`PropertyType`](../type-aliases/PropertyType.md)
+[`PropertyType`](/api/rx-model/type-aliases/PropertyType.md)
 
-The QueryBuilder property type
+QueryBuilder 属性类型
 
 ## Example
 

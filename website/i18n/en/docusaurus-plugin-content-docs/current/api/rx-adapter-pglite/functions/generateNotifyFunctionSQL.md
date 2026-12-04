@@ -4,23 +4,25 @@
 function generateNotifyFunctionSQL(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/notify\_function\_sql.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L23)
+Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L23)
 
-Generates the NOTIFY trigger function SQL
+生成 NOTIFY 触发器函数 SQL
 
-Creates a generic trigger function reusable across multiple tables
-The trigger:
+创建一个通用的 trigger function，可以在多个表上复用
+触发器会：
 
-1. Collects all changes in the current transaction
-2. Sends NOTIFY messages in batch (containing the operation and id arrays)
-3. Passes the payload in JSON format
+1. 收集当前事务中的所有变更
+2. 批量发送 NOTIFY 消息（包含 operation 和 id 数组）
+3. 使用 JSON 格式传递 payload
 
 ## Returns
 
 `string`
 
-SQL statement that creates the notify_change() function
+SQL 语句，创建 notify_change() 函数
 
 ## Remarks
 
-The function body fetches the row number by the literal `id`, so it only applies to tables whose primary key column is actually named `id`. The adapter only attaches it to the three system tables `rxdb_change` / `rxdb_branch` / `rxdb_migration` (`PGliteClient` likewise only listens on those three channels); business-table changes are written into `rxdb_change` by the change triggers, and business tables whose primary key column was renamed via `columnName` never reach this function.
+函数体按字面量 `id` 取行号，只适用于主键列就叫 `id` 的表。适配器只把它挂在 `rxdb_change` / `rxdb_branch` /
+`rxdb_migration` 三张系统表上（`PGliteClient` 也只监听这三个频道）；业务表的变更由变更触发器写进 `rxdb_change`，
+主键列经 `columnName` 改了名的业务表不会走到这里。

@@ -1,21 +1,19 @@
 # WorkingTreeManager
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L137)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L137)
 
-The entry point for the working tree and commit history (see contracts/core-api.md §1).
+工作树与提交历史的入口（契约见 contracts/core-api.md §1）。
 
 ## Remarks
 
-The instance is created at the moment of `use(rxDBPluginWorkingTree)` (inside the plugin constructor), regardless
-of whether the database has the commit capability enabled — "does this entry point exist" is a property of the
-**in-process library version**, while "can it be used" is a property of **this database**. Mixing the two would
-give the same code different object shapes on two databases.
+实例在 `use(rxDBPluginWorkingTree)` 的那一刻建好（插件构造器里），与库是否启用提交能力
+无关——「有没有这个入口」是**进程内库版本**的属性，「能不能用」才是**这个数据库**的属性。
+两者混在一起的话，同一份代码在两个库上会长出不同的对象形状。
 
-After extraction into its own package this division became even firmer: whether the entry point exists became
-"is `@aiao/rx-plugin-working-tree` installed", still a build-time property, and without the package
-`database.workingTree` is a **compile error** rather than a silent `undefined`. Mounting therefore must stay in
-the plugin constructor and cannot move into `install()` — the latter runs inside `init()` and would turn the
-entry point into a function of the connection epoch.
+抽包之后这条分工反而更硬：入口的存在与否变成「装没装 `@aiao/rx-plugin-working-tree`」，
+仍是构建期属性，而没装该包时 `database.workingTree` 是**编译错误**而不是静默 `undefined`。
+挂载因此必须留在插件构造器里，不能挪进 `install()`——后者跑在 `init()` 内部，会把入口
+变成连接纪元的函数。
 
 ## Constructors
 
@@ -25,16 +23,16 @@ entry point into a function of the connection epoch.
 new WorkingTreeManager(rxdb, worktrees?): WorkingTreeManager;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L179)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L179)
 
-Called by the plugin constructor, one per RxDB instance.
+由插件构造器调用，一个 RxDB 实例一个。
 
 #### Parameters
 
-| Parameter    | Type                                                  | Description                                                                           |
-| ------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md)                    | The host instance; it is the only reference the whole facade holds                    |
-| `worktrees?` | [`WorktreeOptions`](../interfaces/WorktreeOptions.md) | The plugin's `worktrees` option, handed to [WorkingTreeManager.checkouts](#checkouts) |
+| Parameter    | Type                                                                           | Description                                                              |
+| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                              | 宿主实例；整个门面只持有它这一个引用                                     |
+| `worktrees?` | [`WorktreeOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOptions.md) | 插件的 `worktrees` 选项，交给 [WorkingTreeManager.checkouts](#checkouts) |
 
 #### Returns
 
@@ -42,11 +40,10 @@ Called by the plugin constructor, one per RxDB instance.
 
 #### Remarks
 
-Holds the whole RxDB rather than fetching the local adapter here: managed members must re-resolve it
-**on the spot** on every call (`#runInTransaction` goes through `localAdapter$` each time), because both
-`enable()` and reconnecting swap out the adapter instance. Fetching it once at construction and storing it
-would pin the facade to the first connection epoch — the symptom being that after a reconnect every command
-still writes to the abandoned adapter.
+持整个 RxDB 而不是在这里就取出本地适配器：受管成员每次调用都要**当场**重新解析
+（`#runInTransaction` 每次都走一遍 `localAdapter$`），因为 `enable()` 与重连都会换掉
+适配器实例。构造那一刻取一次存下来，等于把门面钉死在第一个连接纪元上，
+症状是重连之后所有命令仍然写向已经废弃的那个适配器。
 
 ## Properties
 
@@ -56,15 +53,14 @@ still writes to the abandoned adapter.
 readonly checkouts: WorktreeManager;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L165)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L165)
 
-Read-only worktrees (US-313): open another branch's complete data in read-only mode without switching branches.
+只读检出位（US-313）：不切换分支就以只读方式打开另一条分支的完整数据。
 
 #### Remarks
 
-An instance field rather than a method, for the same reason as [WorkingTreeManager.commits$](#commits): every
-member on the prototype is a managed command, and prototype method names must not match `/checkout|detach/i`
-(the commit suite's guard).
+实例字段而不是方法，理由同 [WorkingTreeManager.commits$](#commits)：原型上的成员都是受管命令，
+而且原型方法名不许匹配 `/checkout|detach/i`（commit 套件的守卫）。
 
 ---
 
@@ -74,27 +70,22 @@ member on the prototype is a managed command, and prototype method names must no
 readonly commits$: Observable<WorkingTreeCommitEvent>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L156)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L156)
 
-Emits once each time [commit()](#commit) **actually wrote a new commit**.
+每次 [commit()](#commit) **确实写入了新 commit** 时发出一次。
 
 #### Remarks
 
-- **When it emits**: synchronously after the transaction commits and before `commit()`'s Promise resolves —
-  after `await commit()` subscribers have definitely received it, and `listCommits()` in the callback
-  definitely sees this `commitId`.
-- **When it does not emit**: `ok: false` (credential conflict / CAS loss), thrown errors, idempotent replays
-  of the same `operationId`, `enable()`'s baselines, `restore()` / `discard()`. Idempotent replays also return
-  `ok: true`, so a subscriber judging by the return value would record the same commit twice — the whole point
-  of this stream is to spare subscribers from judging.
-- **Subscriber isolation**: an error thrown in a callback does not affect `commit()`'s return value or other
-  subscribers; the error goes through RxJS's unhandled-error path (`config.onUnhandledError`, rethrown
-  asynchronously by default).
-- **Does not pass the gate**: it can be subscribed to on a non-enabled database, it just never emits. The
-  stream neither `error`s nor `complete`s.
+- **何时发**：事务已提交、`commit()` 的 Promise resolve 之前，同步发出——`await commit()`
+  之后订阅者一定已经收到，回调里 `listCommits()` 一定读得到这个 `commitId`。
+- **何时不发**：`ok: false`（凭据冲突 / CAS 落败）、抛错、同一 `operationId` 的幂等重放、
+  `enable()` 的基线、`restore()` / `discard()`。幂等重放同样回 `ok: true`，按返回值判断的
+  订阅者会把同一个 commit 记两次——这条流的存在就是为了让订阅者不必自己判断。
+- **订阅者隔离**：回调抛错不影响 `commit()` 的返回值，也不影响其他订阅者，错误走 RxJS 的
+  未处理错误路径（`config.onUnhandledError`，缺省异步重抛）。
+- **不经门禁**：未启用的库上也能订阅，只是永远不发。流不 `error`、不 `complete`。
 
-An instance field rather than a getter: the gate tests enumerate prototype members, and every one on the
-prototype must be a managed command.
+是实例字段而不是 getter：门禁测试枚举原型成员，原型上的每一个都必须是受管命令。
 
 ## Methods
 
@@ -104,36 +95,34 @@ prototype must be a managed command.
 checkBranchFromCommit(commitId): Promise<WorkingTreeBranchFromCommitCheck>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:470](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L470)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:470](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L470)
 
-Judges whether a commit can be used to create a branch (US-314 phase A); writes nothing.
+判一个提交能不能拿来建分支（US-314 阶段 A），不写任何东西。
 
 #### Parameters
 
-| Parameter  | Type     | Description                              |
-| ---------- | -------- | ---------------------------------------- |
-| `commitId` | `string` | A commit in the current branch's history |
+| Parameter  | Type     | Description              |
+| ---------- | -------- | ------------------------ |
+| `commitId` | `string` | 当前分支历史里的一个提交 |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](../type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
+`Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
-See [WorkingTreeBranchFromCommitCheck](../type-aliases/WorkingTreeBranchFromCommitCheck.md); the three rejection
-causes are all **return values** with `ok: false`
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [WorkingTreeBranchFromCommitCheck](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)；三种被拒成因都是 `ok: false` 的**返回值**
 
 #### Throws
 
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
+
+#### Throws
+
+CommitGraphCorruptedError 当前分支的提交图已损坏（FR-051）
 
 #### Remarks
 
-Lets the UI ask before asking for a name: for a commit that cannot be used, the dialog can state the reason
-outright. The judgment is the same one as [createBranchFromCommit](#createbranchfromcommit), but the database
-may have changed between the two calls, so the creating call re-judges.
+给界面在要名字之前先问一句：建不了的提交，对话框直接写明原因。判定与 [createBranchFromCommit](#createbranchfromcommit) 是同一份，
+但两次调用之间库可能变了，建的那一次会重判。
 
 ---
 
@@ -143,43 +132,42 @@ may have changed between the two calls, so the creating call re-judges.
 commit(message, options): Promise<CommitResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L340)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:340](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L340)
 
-Commits **all** uncommitted units in the current branch's working tree into history (FR-041).
+把当前分支工作树里的**全部**未提交单元提交进历史（FR-041）。
 
 #### Parameters
 
-| Parameter | Type                                              | Description                                                                                                              |
-| --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `message` | `string`                                          | The commit message                                                                                                       |
-| `options` | [`CommitOptions`](../interfaces/CommitOptions.md) | See [CommitOptions](../interfaces/CommitOptions.md); the three captured slots, author, and operation id are all required |
+| Parameter | Type                                                                       | Description                                                                                                     |
+| --------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `message` | `string`                                                                   | 提交消息                                                                                                        |
+| `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) | 见 [CommitOptions](/api/rx-plugin-working-tree/interfaces/CommitOptions.md)；三个捕获位与作者、操作 id 全部必填 |
 
 #### Returns
 
-`Promise`&lt;[`CommitResult`](../type-aliases/CommitResult.md)&gt;
+`Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
-See [CommitResult](../type-aliases/CommitResult.md); on CAS loss it is a **return value** with `ok: false`, not an exception
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [CommitResult](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)；CAS 落败时是 `ok: false` 的**返回值**，不是异常
 
 #### Throws
 
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
 
 #### Throws
 
-[CommitValidationError](CommitValidationError.md) when the message is empty, or the working tree is clean (`empty_commit`)
+CommitGraphCorruptedError 当前分支的提交图已损坏（FR-051）
+
+#### Throws
+
+[CommitValidationError](/api/rx-plugin-working-tree/classes/CommitValidationError.md) 消息为空、或工作树是干净的（`empty_commit`）
 
 #### Remarks
 
-**Exactly two positional parameters**: no selection argument (hard decision 1), and no optional third parameter.
-Writing the commit and clearing the working tree happen in **the same transaction** (FR-011, SC-007), and that
-transaction is opened by [runEnabled](#runenabled) — the command body does not open its own transaction,
-otherwise the enabled state read by the gate and the write would belong to two different transactions.
+**恰好两个位置参数**：没有 selection 入参（硬裁决 1），也没有可选的第三参。
+写 commit 与清空工作树在**同一个事务**里（FR-011、SC-007），而那个事务由
+[runEnabled](#runenabled) 开——命令体自己不开事务，否则门禁读到的启用态与写入就分属两笔。
 
-When a new commit was written, emits once through [commits$](#commits) before returning.
+写入了新 commit 时，在返回之前经 [commits$](#commits) 发一次。
 
 ---
 
@@ -189,38 +177,36 @@ When a new commit was written, emits once through [commits$](#commits) before re
 commitChanges(commitId): Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L405)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:405](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L405)
 
-Reads all change units of a commit (the detail side of FR-012).
+读一个 commit 的全部变更单元（FR-012 的明细侧）。
 
 #### Parameters
 
-| Parameter  | Type     | Description           |
-| ---------- | -------- | --------------------- |
-| `commitId` | `string` | The commit id to read |
+| Parameter  | Type     | Description      |
+| ---------- | -------- | ---------------- |
+| `commitId` | `string` | 要读的 commit id |
 
 #### Returns
 
-`Promise`&lt;[`CommitChangeSetPage`](../interfaces/CommitChangeSetPage.md)&gt;
+`Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
-See [CommitChangeSetPage](../interfaces/CommitChangeSetPage.md); a baseline node is a **return value** with no
-change units, not an exception
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [CommitChangeSetPage](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)；基线节点是没有变更单元的**返回值**，不是异常
 
 #### Throws
 
-RxDBError when the commit does not exist
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
+
+#### Throws
+
+RxDBError 这个 commit 不存在时
 
 #### Remarks
 
-The reachability criterion differs from [listCommits](#listcommits): here the immutable snapshot rows are read
-directly by id, with no reachability traversal. The caller clicks a node it just saw in the reachable history;
-and a dangling commit's snapshot row, when read, is still the real content from when it was written, not
-fabricated — "is this commit in the current branch's history" is answered by the list side; the detail side
-only answers "what did it write".
+与 [listCommits](#listcommits) 的可达性口径不同：这里按 id 直读不可变快照行，不做可达性遍历。
+调用方点的是它刚在可达历史里看到的节点；而一个悬挂 commit 的快照行读出来也是它写入
+时的真实内容，不是编造的——「这个 commit 在不在当前分支的历史里」由列表侧回答，
+明细侧只回答「它写了什么」。
 
 ---
 
@@ -230,53 +216,45 @@ only answers "what did it write".
 createBranchFromCommit(branchId, commitId): Promise<WorkingTreeCreateBranchFromCommitResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:497](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L497)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L497)
 
-Creates a branch from a commit in the current branch's history (US-314 phase A); does not switch.
+从当前分支历史里的一个提交建分支（US-314 阶段 A），不切换。
 
 #### Parameters
 
-| Parameter  | Type     | Description                              |
-| ---------- | -------- | ---------------------------------------- |
-| `branchId` | `string` | The new branch's id                      |
-| `commitId` | `string` | A commit in the current branch's history |
+| Parameter  | Type     | Description              |
+| ---------- | -------- | ------------------------ |
+| `branchId` | `string` | 新分支的 id              |
+| `commitId` | `string` | 当前分支历史里的一个提交 |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](../type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
+`Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
-See [WorkingTreeCreateBranchFromCommitResult](../type-aliases/WorkingTreeCreateBranchFromCommitResult.md); the three
-rejection causes are all **return values** with `ok: false`
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [WorkingTreeCreateBranchFromCommitResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)；三种被拒成因都是 `ok: false` 的**返回值**
 
 #### Throws
 
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
 
 #### Throws
 
-RxDBError when the branch id is unusable or a branch of the same name already exists locally or remotely,
-with the same message as `createBranch()`
+CommitGraphCorruptedError 当前分支的提交图已损坏（FR-051）
+
+#### Throws
+
+RxDBError 分支 id 不可用、本地或远端已有同名分支时，与 `createBranch()` 同文案
 
 #### Remarks
 
-The new branch's HEAD is this commit and its working tree is empty; switching to it reads the business tables
-exactly as they were when that `commit()` finished. The current branch is untouched in every slot, and its
-uncommitted changes stay where they are. Synonymous with git's `git branch <name> <commit>`; GitHub Desktop's
-"Create branch from commit" switches over after creating — that step is left to the caller to follow up with
-`switchBranch()`.
+新分支的 HEAD 就是这个提交、工作树为空，切过去读到的是那次 `commit()` 刚完成时的业务表；当前分支一格都不动，
+它的未提交改动也留在原地。与 git 的 `git branch <name> <commit>` 同义，GitHub Desktop 的「Create branch from commit」
+建完会切过去——那一步由调用方接着调 `switchBranch()`。
 
-Two managed transactions bracket the remote duplicate check: the remote duplicate check is a network round trip,
-and putting it inside a transaction would block the concurrency-1 write queue for one RTT (same as
-`createBranch()`); the first transaction puts the capability gate, argument validation, and judgment before the
-remote round trip, and the second, after re-judging, writes the branch row, the ref, and the working tree state
-rows in the same transaction.
+两笔受管事务夹着远端查重：远端查重是网络往返，放进事务会让并发度 1 的写队列被一次 RTT 堵住（同 `createBranch()`）；
+第一笔把能力门禁、参数校验与判定放在远端往返之前，第二笔重判之后在同一笔事务里写分支行与 ref、工作树状态两行。
 
-Writes that do not enter the change log (pulls, expiry cleanup) are not undone by the switch: if such writes
-happened after the commit, the new branch carries them, consistent with today's switch-branch behavior.
+不进日志的写（拉取、过期清理）切换时不会撤掉：提交之后发生过这类写，新分支会带着它们，与切分支今天的行为一致。
 
 ---
 
@@ -286,35 +264,33 @@ happened after the commit, the new branch carries them, consistent with today's 
 diff(options?): Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L316)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L316)
 
-The current branch's uncommitted changes relative to HEAD (FR-005).
+当前分支相对 HEAD 的未提交改动（FR-005）。
 
 #### Parameters
 
-| Parameter  | Type                                                                | Description                                                 |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `options?` | [`WorkingTreeDiffOptions`](../interfaces/WorkingTreeDiffOptions.md) | Granularity, entity filtering, and pagination; all optional |
+| Parameter  | Type                                                                                         | Description                    |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------ |
+| `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) | 粒度、实体过滤与分页；全部可选 |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeDiff`](../interfaces/WorkingTreeDiff.md)&gt;
+`Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
-See [WorkingTreeDiff](../interfaces/WorkingTreeDiff.md)
+见 [WorkingTreeDiff](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)
 
 #### Throws
 
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
 
 #### Remarks
 
-**There is exactly one diff axis: `HEAD ↔ working tree`** (hard decision 2). No `from` / `to` / `ref`
-arguments — those three parameters belong to a "compare any two refs" model, and v1 has no index, so a second
-axis is out of the question.
+**只有一条 diff 轴：`HEAD ↔ 工作树`**（硬裁决 2）。没有 `from` / `to` / `ref` 入参——
+那三个形参属于「比任意两个 ref」的模型，而 v1 没有 index，第二条轴无从谈起。
 
-Like [status](#status), it **takes no `branchId`**: uncommitted changes read from another branch can neither be
-committed nor discarded once brought back, and the three captured slots are only valid for the active branch
-(FR-048).
+与 [status](#status) 同样**不收 `branchId`**：读别的分支的未提交改动，拿回去既不能提交
+也不能丢弃，三个捕获位只对 active 分支有效（FR-048）。
 
 ---
 
@@ -324,39 +300,37 @@ committed nor discarded once brought back, and the three captured slots are only
 discard(options): Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:363](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L363)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:363](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L363)
 
-Reverts the current branch's working tree entirely back to the current HEAD (FR-016).
+把当前分支的工作树整体退回当前 HEAD（FR-016）。
 
 #### Parameters
 
-| Parameter | Type                                                                | Description                                                                                                          |
-| --------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `options` | [`WorkingTreeCredentials`](../interfaces/WorkingTreeCredentials.md) | See [WorkingTreeDiscardOptions](../type-aliases/WorkingTreeDiscardOptions.md); the three captured slots are required |
+| Parameter | Type                                                                                         | Description                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeDiscardOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardOptions.md)；三个捕获位必填 |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeDiscardResult`](../type-aliases/WorkingTreeDiscardResult.md)&gt;
+`Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
-See [WorkingTreeDiscardResult](../type-aliases/WorkingTreeDiscardResult.md); on a clean working tree it is a
-no-op with `discardedCount: 0`
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [WorkingTreeDiscardResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)；干净工作树上是 `discardedCount: 0` 的 no-op
 
 #### Throws
 
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
+
+#### Throws
+
+CommitGraphCorruptedError 当前分支的提交图已损坏（FR-051）
 
 #### Remarks
 
-**Exactly one required positional parameter.** Making it optional would legitimize "when omitted, read the
-revision inside this call" — an internal read always equals the current value, the CAS always hits, and
-FR-031's clause about discard instantly loses its teeth.
+**恰好一个必填位置参数。** 做成可选的话，「缺省时由本次调用内部读取 revision」就成了
+合法用法——内部读到的恒等于当前值，CAS 永远命中，FR-031 对 discard 的那半句当场失效。
 
-The argument itself is **not validated here**: a non-enabled database should hear "go enable()", not
-"expectedBranch cannot be empty" — the latter is meaningless on such a database.
+参数本身**不在这里校验**：未启用的库该听到的是「去 enable()」，而不是
+「expectedBranch 不能为空」——后者在这个库上根本无从谈起。
 
 ---
 
@@ -366,45 +340,40 @@ The argument itself is **not validated here**: a non-enabled database should hea
 enable(): Promise<CommitCapabilityInfo>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L223)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:223](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L223)
 
-Enables this database's commit capability (idempotent).
+启用这个数据库的提交能力（幂等）。
 
 #### Returns
 
-`Promise`&lt;[`CommitCapabilityInfo`](../interfaces/CommitCapabilityInfo.md)&gt;
+`Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
-The capability state after enabling
+启用后的能力状态
 
 #### Throws
 
-BranchNotMaterializableError when any local branch cannot be materialized along the `rxdb_change` chain
+BranchNotMaterializableError 任一本地分支沿 `rxdb_change` 链物化不了时
 
 #### Remarks
 
-"Enabling" is two things, and they **must happen in the same transaction**: flipping the capability bit, and
-giving every local branch its root node (FR-021/049). Split into two transactions, one crash in between leaves
-the database at "enabled, but branches have no root" — from then on every `commit()` hangs a node on a rootless
-branch while the database claims everything is fine. When the migration throws, the whole transaction rolls
-back and the capability bit returns to disabled, so a retry faces the same starting point.
+「启用」是两件事，而且**必须在同一个事务里**：翻能力位，以及给每条本地分支补上根节点
+（FR-021/049）。拆成两个事务的话，中间崩一次就停在「已启用、但分支没有根」——此后每次
+`commit()` 都往一个无根分支上挂节点，而库自称一切正常。迁移抛错时整笔回滚，能力位一并
+退回未启用，于是重试面对的还是同一个起点。
 
-**The migration runs every time, not only on the CAS-hit call.** The capability bit's CAS only hits on the
-`false → true` transition (it owns both idempotence and concurrency arbitration), but `enable()`'s semantics is
-"converge the database to the shape an enabled one should have", not "flip a bit once": local branches that
-appeared after the database was enabled — created by an older client, or left behind when a previous run rolled
-back entirely because one branch was corrupted — can only get their roots from another `enable()` call. After
-it has really run once, repeated calls are idempotent: every branch lands in `alreadyInitializedBranchIds`, and
-not a single statement is issued.
+**迁移每次都跑，不是只跑在 CAS 命中的那一次。** 能力位的 CAS 只在 `false → true` 那一次
+命中（幂等与并发仲裁都由它负责），但 `enable()` 的语义是「把库收敛到已启用该有的形状」，
+而不是「翻一次位」：库启用之后才出现的本地分支——旧版本客户端建的、或上一次因某条分支
+损坏而整体回滚的——只能靠再调一次 `enable()` 补根。真跑过一遍之后重复调用是幂等的，
+全部分支都落进 `alreadyInitializedBranchIds`，一条语句都不发。
 
-**The capture runtime is installed after the transaction commits.** Installed inside the transaction, capture
-would immediately start intercepting the rest of this same transaction's writes — and the root nodes
-`runEnableMigration()` adds to branches are written exactly there, so the act of "enabling" itself would be
-recorded as a batch of uncommitted changes. Installed after the commit, this process starts capturing from the
-next write; the enabling transaction itself belongs to HEAD, not to the working tree.
+**捕获运行时装在事务提交之后。** 装在事务里的话，捕获会立刻开始拦截这同一个事务余下的
+写——而 `runEnableMigration()` 往分支上补的根节点正是在那里面写的，于是「启用」这件事
+自己会被记成一批未提交变更。装在提交之后，本进程从下一次写开始捕获；这一笔启用本身
+属于 HEAD，不属于工作树。
 
-When the migration throws, the whole transaction rolls back and the capability bit returns to disabled;
-`transaction()` then throws upward, the install line is never reached — leaving no "not enabled but capturing"
-shape behind.
+迁移抛错时整笔回滚、能力位退回未启用，此时 `transaction()` 直接向上抛，装载那一行
+走不到——不会留下「没启用却在捕获」的形状。
 
 ---
 
@@ -414,46 +383,40 @@ shape behind.
 enableIfEmpty(): Promise<WorkingTreeEnableIfEmptyResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L266)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L266)
 
-Automatically enables when the database is empty; writes nothing when it already has content
-(the auto-initialization entry point at app startup).
+库为空时自动启用，已有内容时一行不写（应用启动时的自动初始化入口）。
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](../type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
+`Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
-See [WorkingTreeEnableIfEmptyResult](../type-aliases/WorkingTreeEnableIfEmptyResult.md)
+见 [WorkingTreeEnableIfEmptyResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)
 
 #### Throws
 
-BranchNotMaterializableError when any local branch cannot be materialized along the `rxdb_change` chain
-(only happens after the "empty" check passes and the enable migration starts, same shape as [enable](#enable))
+BranchNotMaterializableError 任一本地分支沿 `rxdb_change` 链物化不了时
+（只发生在「空」判定通过、启用迁移开跑之后，与 [enable](#enable) 同形）
 
 #### Remarks
 
-**The "empty" criterion is a zero `rxdb_change` row count.** Every local entity write appends a change row
-(the data source for undo/redo); sync pulls go through disableTriggers and produce no rows; zero rows ⟺ this
-database has never had user content. The criterion does not use user entity row counts: the plugin does not
-know the entity list the app registers, and counting every entity's table would push "what counts as content"
-onto every caller.
+**「空」的判据是 `rxdb_change` 行数为零。** 本地每一次实体写入都会追加一条变更
+（undo/redo 的数据源），sync pull 走 disableTriggers 不产生行；行数为零 ⟺ 这个库
+从来没有过用户内容。判据不用用户实体行数：插件不认识应用注册的实体清单，按实体
+逐张表数一遍等于把「什么是内容」摊给每个调用方。
 
-**The emptiness check, the capability flip, and the baseline seeding happen in the same transaction.** Split
-apart, another writer could land the first batch of content between the check and the enable, and auto-enable
-would fold brand-new user data into the baseline — while the entire point of this rule is "do not make this
-decision for the user when there is content".
+**判空、翻能力位、补 baseline 在同一个事务里。** 拆开的话，判空之后、启用之前有别的
+writer 落进第一批内容，自动启用就会把一份刚出现的用户数据折进 baseline——而这条规则
+的全部意义就是「有内容时不替用户做这个决定」。
 
-**The three outcomes have clearly divided responsibilities.** `already_enabled` reports as-is and does not run
-the enable migration: converging the database to the enabled shape is [enable](#enable)'s semantics (its TSDoc
-promises roots are backfilled on repeated calls), and this method only answers "should we enable"; when
-`not_empty` returns, the capability bit is still off, and a manual `enable()` faces the same starting point.
-The capture runtime is installed as usual after the two enabling outcomes, consistent with `enable()`'s
-idempotent repeated-call behavior; `not_empty` does not install it — this process is not enabled, and
-installing would mean starting capture on a non-enabled database.
+**三种结局分工明确。** `already_enabled` 原样报告、不跑启用迁移：把库收敛到已启用
+该有的形状是 [enable](#enable) 的语义（它的 TSDoc 承诺重复调用补根），这里只回答
+「要不要启用」；`not_empty` 返回时能力位仍是关的，手动 `enable()` 面对的是同一个起点。
+捕获运行时在两个启用结局之后照常装载，与 `enable()` 重复调用的幂等行为一致；
+`not_empty` 不装——本进程尚未启用，装了等于在未启用的库上开始捕获。
 
-**A missing capability row still throws** (`readCommitCapability` throws it), rather than continuing as "not
-enabled and empty": that is the corruption scene of the `0004` migration not having finished, and auto-enable
-would bury the corruption as a normal startup.
+**能力行缺失照常抛**（`readCommitCapability` 自己抛），不按「未启用且空」继续：
+那是 `0004` 迁移没跑完的损坏现场，自动启用会把损坏掩埋成一次正常启动。
 
 ---
 
@@ -463,21 +426,20 @@ would bury the corruption as a normal startup.
 isEnabled(): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L193)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L193)
 
-Has this database enabled the commit capability.
+这个数据库启用提交能力了吗。
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-Returns `true` when enabled
+已启用返回 `true`
 
 #### Remarks
 
-Along with [enable](#enable) / [enableIfEmpty](#enableifempty), one of the only three members usable on a
-non-enabled database, which is why it does **not** go through [runEnabled](#runenabled) — going through it
-would make "only an enabled database can check whether it is enabled".
+与 [enable](#enable) / [enableIfEmpty](#enableifempty) 同为未启用库上仅有的三个可用成员，因此**不经**
+[runEnabled](#runenabled)——经了就成了「只有启用的库才能查自己启没启用」。
 
 ---
 
@@ -487,40 +449,39 @@ would make "only an enabled database can check whether it is enabled".
 listCommits(options?): Promise<CommitLogPage>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L384)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:384](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L384)
 
-The commit history reachable from the current branch's HEAD along the full parent chain (FR-012).
+当前分支从 HEAD 沿完整父链可达的提交历史（FR-012）。
 
 #### Parameters
 
-| Parameter  | Type                                                    | Description                                                  |
-| ---------- | ------------------------------------------------------- | ------------------------------------------------------------ |
-| `options?` | [`CommitLogOptions`](../interfaces/CommitLogOptions.md) | Entry limit, time window, and entity filtering; all optional |
+| Parameter  | Type                                                                             | Description                          |
+| ---------- | -------------------------------------------------------------------------------- | ------------------------------------ |
+| `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) | 条数上限、时间窗与实体过滤；全部可选 |
 
 #### Returns
 
-`Promise`&lt;[`CommitLogPage`](../interfaces/CommitLogPage.md)&gt;
+`Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
-See [CommitLogPage](../interfaces/CommitLogPage.md); a database that has never committed is a page with empty `entries`
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [CommitLogPage](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)；一次都没提交过的库是 `entries` 为空的一页
 
 #### Throws
 
-RxDBError when the current branch's ref row is missing (`0004` did not finish; not an empty history)
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
+
+#### Throws
+
+RxDBError 当前分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
 
 #### Remarks
 
-Like [status](#status) / [diff](#diff), it **takes no `branchId`**: what is read is always the current active
-branch (FR-048). Another branch's history, once brought back, can neither be committed on nor discarded, and
-"which branch we are on" is uniquely determined by the active branch — adding a parameter would let the caller
-ask about an object it cannot act on.
+与 [status](#status) / [diff](#diff) 同样**不收 `branchId`**：读的恒为当前 active 分支
+（FR-048）。别的分支的历史拿回去，既不能在它上面提交也不能丢弃，而「当前在哪条分支」
+由 active 分支唯一确定——开一个入参等于允许调用方问一个它无法作用于的对象。
 
-History ≠ the whole `rxdb_commit` table: commits lost to CAS and nodes left behind by deleted branches still
-have rows, but no ref points at them. The reachability traversal is in `commit/list-commits.ts`; translation
-into public entries is in `commit/commit-log.ts`.
+历史 ≠ `rxdb_commit` 全表：CAS 丢掉的提交与被删分支留下的节点，行都还在，但没有任何
+ref 指向它们。可达性遍历在 `commit/list-commits.ts`，翻译成公开条目在
+`commit/commit-log.ts`。
 
 ---
 
@@ -530,42 +491,40 @@ into public entries is in `commit/commit-log.ts`.
 restore(target, options): Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:429](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L429)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:429](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L429)
 
-Writes the contents of a reachable historical commit back into the current working tree as new uncommitted
-changes (FR-013).
+把一个可达历史 commit 的内容作为新的未提交变更写回当前工作树（FR-013）。
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description                                                                                                          |
-| --------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `target`  | [`WorkingTreeRestoreTarget`](../interfaces/WorkingTreeRestoreTarget.md) | See [WorkingTreeRestoreTarget](../interfaces/WorkingTreeRestoreTarget.md); default `entities` means the whole commit |
-| `options` | [`WorkingTreeCredentials`](../interfaces/WorkingTreeCredentials.md)     | See [WorkingTreeRestoreOptions](../type-aliases/WorkingTreeRestoreOptions.md); the three captured slots are required |
+| Parameter | Type                                                                                             | Description                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 见 [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)；`entities` 缺省即整个 commit |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     | 见 [WorkingTreeRestoreOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)；三个捕获位必填           |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeRestoreResult`](../type-aliases/WorkingTreeRestoreResult.md)&gt;
+`Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
-See [WorkingTreeRestoreResult](../type-aliases/WorkingTreeRestoreResult.md); unreachable / dirty working tree /
-incompatible are all **return values** with `ok: false`
-
-#### Throws
-
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+见 [WorkingTreeRestoreResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)；不可达 / 脏工作树 / 不兼容都是 `ok: false` 的**返回值**
 
 #### Throws
 
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
+
+#### Throws
+
+CommitGraphCorruptedError 当前分支的提交图已损坏（FR-051）
 
 #### Remarks
 
-**Exactly two required positional parameters**, the same shape as [commit](#commit). Making `options` optional
-would legitimize "when omitted, read the revision inside this call" — an internal read always equals the
-current value and the CAS always hits — and FR-034's clause about restore instantly loses its teeth.
+**恰好两个必填位置参数**，与 [commit](#commit) 同形。`options` 做成可选的话，「缺省时由本次调用
+内部读 revision」就成了合法用法，而内部读到的恒等于当前值、CAS 永远命中——FR-034 对 restore
+的那半句当场失效。
 
-**No `checkout()`, and no detached HEAD** (hard decision 5): this member is "move historical content into the
-working tree", not "move HEAD over". After a restore the working tree is dirty, and the next step is `commit()`
-or `discard()`, the same path as hand-written changes (FR-015).
+**没有 `checkout()`，也没有游离 HEAD**（硬裁决 5）：这个成员是「把历史内容搬进工作树」，
+不是「把 HEAD 挪过去」。恢复完的工作树是脏的，下一步是 `commit()` 或 `discard()`，与手写变更
+走同一条路（FR-015）。
 
 ---
 
@@ -577,30 +536,29 @@ restoreSession(): Promise<
   | null>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L451)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L451)
 
-The current branch's restore session that has not ended yet (contracts/core-api.md §5).
+当前分支那个尚未结束的恢复会话（contracts/core-api.md §5）。
 
 #### Returns
 
 `Promise`&lt;
-\| [`WorkingTreeRestoreSessionInfo`](../interfaces/WorkingTreeRestoreSessionInfo.md)
+\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
 \| `null`&gt;
 
-See [WorkingTreeRestoreSessionInfo](../interfaces/WorkingTreeRestoreSessionInfo.md); `null` when there is no unfinished session
+见 [WorkingTreeRestoreSessionInfo](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)；没有未结束会话时为 `null`
 
 #### Throws
 
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
 
 #### Remarks
 
-Like [status](#status) / [listCommits](#listcommits), it **takes no `branchId`**: the session always belongs to
-the current active branch (FR-048). A restore session from another branch, once brought back, can neither be
-committed on nor discarded.
+与 [status](#status) / [listCommits](#listcommits) 一样**不收 `branchId`**：会话恒属当前 active 分支
+（FR-048）。别的分支上的恢复会话拿回来，既不能在它上面提交也不能丢弃。
 
-"Is it still valid" is not answered here: that is `status()`'s `restoring` / `conflicted` bits, and there is
-only one judgment. This member only answers "is there one, and from which commit".
+「还成不成立」不在这里回答：那是 `status()` 的 `restoring` / `conflicted` 两位，判定只有那一份。
+这个成员只回答「有没有、来自哪个 commit」。
 
 ---
 
@@ -610,10 +568,9 @@ only one judgment. This member only answers "is there one, and from which commit
 protected runEnabled<T>(run, signal?): Promise<T>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:569](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L569)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:569](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L569)
 
-The **single** entry point for managed members: open a write transaction, pass the capability gate, then run
-the command body.
+受管成员的**唯一**入口：开写事务、过能力门禁、再跑命令体。
 
 #### Type Parameters
 
@@ -623,73 +580,66 @@ the command body.
 
 #### Parameters
 
-| Parameter | Type                                            | Description                                                                                                                                                        |
-| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `run`     | (`executor`, `adapter`) => `Promise`&lt;`T`&gt; | The command body; the executor it receives is the same one the gate used to read the capability row, and the second parameter is the current epoch's local adapter |
-| `signal?` | `AbortSignal`                                   | -                                                                                                                                                                  |
+| Parameter | Type                                            | Description                                                                |
+| --------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `run`     | (`executor`, `adapter`) => `Promise`&lt;`T`&gt; | 命令体；拿到的执行器与门禁读能力行用的是同一个，第二参是本纪元的本地适配器 |
+| `signal?` | `AbortSignal`                                   | -                                                                          |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-The command body's return value
+命令体的返回值
 
 #### Throws
 
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when not enabled
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 未启用时
 
 #### Throws
 
-RxDBError when the capability row is missing (the `0004` migration did not write it)
+RxDBError 能力行缺失时（`0004` 迁移没写入那一行）
 
 #### Throws
 
-UnsupportedRxDBSystemVersionError when the capability version triple does not match this process
+UnsupportedRxDBSystemVersionError 能力版本三元组与本进程不符时
 
 #### Remarks
 
-Every step in this order has a reason:
+四步顺序都是有理由的：
 
-1. **Open the transaction first.** The enabled state the gate reads and the command body's writes must enter
-   and leave together, otherwise between them sits a window in which someone else could `disable` (v1 has no
-   disable yet, but this window should not be closed by relying on "nobody can use it for now").
-2. **Read the capability row**, and let `readCommitCapability()` throw when the row is missing. A missing row
-   is the corruption scene of "the table was created but the row was not", not the disabled state; treating it
-   as disabled would make the user think one click of `enable()` fixes it, while that CAS would run against an
-   empty table and hit zero rows.
-3. **Not-enabled comes before version comparison.** A database that is not enabled yet should hear "go
-   enable()", not "your codec version is 1 and this process needs 2" — the latter gives it nothing actionable.
-4. **Version comparison reuses `assertSupportedCommitCapability()`** rather than writing the comparison again
-   here. Two copies of the comparison logic would inevitably diverge at some bump, and fail-closed behavior
-   depends precisely on them agreeing.
-5. **After the commit, run one capture self-heal** (`#healCapture()`, see its own @remarks for why). It sits
-   **outside** the transaction, for the same reason as the one in `enable()`: installed inside the transaction,
-   capture would start intercepting the rest of this same transaction's writes.
-6. **After the rollback, add one corruption latch** (`latchBranchCorruption()`). All three paths — `commit()` /
-   `restore()` / `discard()` — run `assertCommitGraphIntact()` inside this transaction, and the transaction
-   that hits corruption is doomed to roll back — a marker written inside it is gone the moment it is written.
-   So have each of the three paths catch once? Those three catches would miss a fourth when the next managed
-   member is added. Placed on the single entry point, new members **naturally** carry this latch.
+1. **先开事务**。门禁读到的启用态与命令体的写入必须同进同出，否则两者之间隔着
+   一个别人可以 `disable` 的窗口（v1 还没有 disable，但这个窗口不该靠「暂时没人
+   能用它」来关闭）。
+2. **读能力行**，行缺失时让 `readCommitCapability()` 自己抛。缺行是「表建了但没有
+   那一行」的损坏现场，不是关闭状态；按关闭处理等于让用户以为点一下 `enable()`
+   就好了，而那条 CAS 会打在一张空表上、命中 0 行。
+3. **未启用先于版本比对**。一个还没启用的库，最该听到的是「去 enable()」，
+   而不是「你的 codec 版本是 1、本进程要 2」——后者对它毫无可操作性。
+4. **版本比对复用 `assertSupportedCommitCapability()`**，不在这里另写一遍比较。
+   两份比较逻辑迟早会在某次 bump 时分岔，而 fail-closed 恰恰依赖它们一致。
+5. **提交之后补一次捕获自愈**（`#healCapture()`，理由见它自己的 @remarks）。
+   它排在事务**外面**，与 `enable()` 里那一句同理由：装在事务里的话，
+   捕获会开始拦截这同一笔事务余下的写。
+6. **回滚之后补一次损坏闩**（`latchBranchCorruption()`）。`commit()` / `restore()` /
+   `discard()` 三条路径都在这笔事务里跑 `assertCommitGraphIntact()`，而命中损坏的那一笔
+   注定回滚——标记写在里面等于写完就没。于是三条路径各自去 catch 一次？那三份 catch
+   会在下一条受管成员加进来时漏掉第四份。放在唯一入口上，新成员**天然**带着这条闩。
 
-That catch does exactly one thing and then rethrows the original error **unchanged**: errors it does not
-recognize are not altered in the slightest (`latchBranchCorruption` judges the type itself), and a failure of
-the latching step is never allowed to replace the real error in hand.
+那个 catch 只补一件事就把原错**原样**抛回去：它不认识的错误一个字都不改（`latchBranchCorruption`
+自己判类型），也绝不让落标记这一步的失败顶替掉手上那个真正的错误。
 
-No longer goes through `#runInTransaction()`, even though the first three lines are verbatim identical: the
-self-heal needs **the very adapter this transaction used**, and that method only hands back the command body's
-return value. Going through `localAdapter$` again could fetch an instance from another epoch — installing hooks
-on that one would leave this epoch still not capturing.
+不再经 `#runInTransaction()`，虽然前三行与它逐字相同：自愈要拿到**这一笔事务用的那个**
+适配器，而那个方法只交出命令体的返回值。再走一次 `localAdapter$` 可能取到另一个纪元的
+实例——给那一个装钩子，本纪元照旧不捕获。
 
-A managed member's **argument validation must be written inside `run`**: written before the `runEnabled()`
-call, a non-enabled database would first answer "message cannot be empty" — a question that is meaningless on
-such a database.
+受管成员的**参数校验必须写在 `run` 里面**：写在调用 `runEnabled()` 之前的话，
+未启用的库会先回答「message 不能为空」——一个在这个库上根本无从谈起的问题。
 
-**The adapter is handed down as the second parameter, instead of letting the command body resolve it again.**
-It is needed by the commit write path's at-rest judgment slot (`createCommitWriteContext()`, FR-038); a command
-body going through `rxdb.localAdapterSync` itself would throw immediately on a disconnected database, and going
-through `localAdapter$` again could fetch an instance from **another epoch** — that instance's judger and this
-transaction write to two different databases. It only costs one extra parameter: callbacks with fewer parameters
-are still assignable in TS, so members that do not need it do not have to change a single word.
+**适配器作为第二参交下去，而不是让命令体自己再解析一次。** 需要它的是提交写路径的
+at-rest 判定槽位（`createCommitWriteContext()`，FR-038）；命令体自己走
+`rxdb.localAdapterSync` 会在未连接的库上直接抛，而再走一次 `localAdapter$` 则可能取到
+**另一个纪元**的实例——那个实例的判定器与本事务写的是两个库。只多写一个形参：
+少写形参的回调在 TS 里仍然可赋值，不需要它的成员一个字都不用改。
 
 ---
 
@@ -699,23 +649,22 @@ are still assignable in TS, so members that do not need it do not have to change
 status(): Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:298](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L298)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:298](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L298)
 
-The current branch's working tree summary (FR-004).
+当前分支的工作树摘要（FR-004）。
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeStatus`](../interfaces/WorkingTreeStatus.md)&gt;
+`Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
-See [WorkingTreeStatus](../interfaces/WorkingTreeStatus.md)
+见 [WorkingTreeStatus](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)
 
 #### Throws
 
-[WorkingTreeCapabilityDisabledError](WorkingTreeCapabilityDisabledError.md) when the database has not enabled the commit capability yet
+[WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md) 这个库还没启用提交能力
 
 #### Remarks
 
-**Zero parameters**: the summary asks "how is the current branch doing right now", and "the current branch" is
-uniquely determined by the active branch (FR-048). Adding a `branchId` parameter would let the caller ask about
-another branch, whose `workingTreeRevision`, once brought back, can neither be committed nor discarded — the
-three captured slots are only valid for the active branch.
+**零参**：摘要问的是「当前分支现在怎么样」，而「当前分支」由 active 分支唯一确定
+（FR-048）。开一个 `branchId` 入参等于允许调用方问别的分支，而那条分支的
+`workingTreeRevision` 拿回去既不能提交也不能丢弃——三个捕获位只对 active 分支有效。

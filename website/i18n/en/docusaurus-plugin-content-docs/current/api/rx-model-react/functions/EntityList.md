@@ -4,15 +4,15 @@
 function EntityList(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L197)
+Defined in: [rx-model-react/src/entity-list/entity-list.tsx:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-list/entity-list.tsx#L199)
 
-Entity list component: infinite-scroll table + inline editing + undo/redo + filter popover + cascading create + M2M selection mode.
+实体列表组件：无限滚动表格 + 行内编辑 + 撤销/重做 + 筛选弹层 + 级联新增 + M2M 选择模式。
 
 ## Parameters
 
-| Parameter           | Type                                                  |
-| ------------------- | ----------------------------------------------------- |
-| `__namedParameters` | [`EntityListProps`](../interfaces/EntityListProps.md) |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `__namedParameters` | [`EntityListProps`](/api/rx-model-react/interfaces/EntityListProps.md) |
 
 ## Returns
 

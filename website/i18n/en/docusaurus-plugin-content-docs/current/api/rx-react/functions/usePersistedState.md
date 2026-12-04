@@ -4,33 +4,33 @@
 function usePersistedState<T>(namespace, name, initialValue): PersistedState<T>;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L101)
+Defined in: [rx-react/src/use-persisted-state.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-persisted-state.ts#L101)
 
-Creates (or reuses) a namespaced state persisted to `localStorage`.
+创建（或复用）一份持久化到 `localStorage` 的命名空间状态。
 
 ## Type Parameters
 
-| Type Parameter                    | Description      |
-| --------------------------------- | ---------------- |
-| <a id="type-parameter-t"></a> `T` | State value type |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Parameters
 
-| Parameter      | Type     | Description                                                                                                                 |
-| -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `namespace`    | `string` | State namespace                                                                                                             |
-| `name`         | `string` | Key name; combined with `namespace`, each escaped, to form the persistence key                                              |
-| `initialValue` | `T`      | Initial value that only takes effect **on first registration**; when a value already exists on disk, the on-disk value wins |
+| Parameter      | Type     | Description                                        |
+| -------------- | -------- | -------------------------------------------------- |
+| `namespace`    | `string` | 状态命名空间                                       |
+| `name`         | `string` | 键名；与 `namespace` 各自转义后组成持久化键        |
+| `initialValue` | `T`      | **仅首次注册生效**的初值；盘上已有值时以盘上值为准 |
 
 ## Returns
 
-[`PersistedState`](../interfaces/PersistedState.md)&lt;`T`&gt;
+[`PersistedState`](/api/rx-react/interfaces/PersistedState.md)&lt;`T`&gt;
 
-See [PersistedState](../interfaces/PersistedState.md)
+见 [PersistedState](/api/rx-react/interfaces/PersistedState.md)
 
 ## Throws
 
-When the same `namespace + name` was previously registered with a different **value type**, thrown during client-side render (server-side render does not register, so no validation happens there)
+同 `namespace + name` 此前以不同**值类型**注册过时，在客户端渲染期抛出（服务端渲染不登记，也就不校验）
 
 ## Example
 
@@ -42,12 +42,22 @@ return <button onClick={() => theme.setValue('light')}>{theme.value}</button>;
 
 ## Remarks
 
-The same `namespace + name` always maps to the same state: two components see each other, a write in one immediately re-renders the other, and neither holds a stale copy that overwrites on-disk data. `initialValue` passed by later calls is ignored, but still participates in the **type tag** validation — changing the value type for the same key throws instead of silently mixing types.
+同 `namespace + name` 始终对应同一份状态：两个组件互相可见，一处写入另一处立刻重渲染，
+也不会各自拿着陈旧副本互相覆盖盘上数据。后续调用传入的 `initialValue` 会被忽略，
+但仍参与**类型标签**校验 —— 同 key 换值类型直接抛错，而不是静默串型。
 
-`namespace` and `name` may contain arbitrary characters: each is escaped separately in the persistence key, so they cannot collide; legacy keys containing `:` or `%` are migrated to the new key once on first read.
+`namespace` 与 `name` 可以包含任意字符：两者在持久化键里各自转义，不会互相串号；
+含 `:` 或 `%` 的旧键在首次读取时一次性迁移到新键。
 
-Subscriptions go through `useSyncExternalStore`, so no torn snapshot is ever read under concurrent rendering or `StrictMode`. Server-side rendering (`getServerSnapshot`) always returns **this call's** `initialValue`, and `persistError` is always `undefined`: `localStorage` is neither read nor written, the in-process registry is not touched (not read, not registered), consecutive or concurrent requests cannot see each other, and changing the value type for the same key across requests does not throw; within the same render, each call site of the same key renders its own initial value. Client-side hydration uses the same snapshot to align with the server HTML, and after commit switches to the registry's current value (the on-disk value or the initial value from first registration), avoiding hydration mismatches.
+订阅走 `useSyncExternalStore`，因此在并发渲染与 `StrictMode` 下都不会读到撕裂的快照。
+服务端渲染（`getServerSnapshot`）恒为**本次调用**的 `initialValue`、`persistError` 恒为
+`undefined`：不读也不写 `localStorage`，也不碰进程内注册表（不读、不登记），连续或并发的请求之间
+互不可见，同 key 跨请求换值类型也不抛错；同一次渲染里同 key 的调用点各自渲染自己的初值。
+客户端 hydrate 用同一个快照对齐服务端 HTML，提交后再切到注册表里的当前值（盘上值或首次注册的初值），
+不产生 hydration mismatch。
 
-The `storage` event is not listened to yet, so state does **not sync across tabs**.
+暂不监听 `storage` 事件，因此**不跨标签页同步**。
 
-Equivalent implementations across all three frameworks: Angular `usePersistedState` (`WritableSignal`), Vue `usePersistedState` (`Ref`). The persistence core is the shared `@aiao/utils` `PersistedStateRegistry`, with an identical key format across all three frameworks.
+三端等价实现：Angular `usePersistedState`（`WritableSignal`）、Vue
+`usePersistedState`（`Ref`）。持久化内核是共享的 `@aiao/utils`
+`PersistedStateRegistry`，键格式三端一致。

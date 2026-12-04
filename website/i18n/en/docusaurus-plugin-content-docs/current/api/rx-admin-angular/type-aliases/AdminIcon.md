@@ -4,7 +4,7 @@
 type AdminIcon = LucideIconInput;
 ```
 
-Defined in: [rxdb-admin-angular/src/context.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/context.ts#L18)
+Defined in: [rx-admin-angular/src/context.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/context.ts#L18)
 
-Icon type used by menu, breadcrumb and command palette entries: the icon input of `@lucide/angular` (icon class, icon data or icon name).
-Use it as the generic parameter when creating the shell: `createAdminShell<AdminIcon>({ ... })`.
+菜单、面包屑与命令面板条目使用的图标类型：`@lucide/angular` 的图标输入（图标类、图标数据或图标名）。
+创建外壳时以它作为泛型参数：`createAdminShell<AdminIcon>({ ... })`。

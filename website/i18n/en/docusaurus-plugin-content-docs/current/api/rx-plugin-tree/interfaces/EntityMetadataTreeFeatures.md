@@ -1,8 +1,8 @@
 # EntityMetadataTreeFeatures
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-metadata.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L12)
+Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L12)
 
-Interface for tree structure features in entity metadata
+实体元数据树形结构特性接口
 
 ## Properties
 
@@ -12,10 +12,10 @@ Interface for tree structure features in entity metadata
 hasChildren?: boolean;
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-metadata.interface.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L34)
+Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L34)
 
-Whether there are child nodes
-Used within the tree structure; indicates whether the current node has child nodes
+是否有子节点
+在树结构里使用，表示当前节点是否有子节点
 
 #### Default
 
@@ -31,17 +31,17 @@ false;
 type?: "adjacency-list";
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-metadata.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L27)
+Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L27)
 
-Tree structure type
+树形结构类型
 
-Currently only adjacency-list is supported; other models may be supported in the future:
+目前仅支持 adjacency-list (邻接表模型)，未来可能支持其他模型：
 
-- 'closure-table': closure table model
-- 'nested-set': nested set model
-- 'materialized-path': materialized path model
+- 'closure-table': 闭包表模型
+- 'nested-set': 嵌套集模型
+- 'materialized-path': 物化路径模型
 
-References:
+参考资料：
 
 - https://www.slideshare.net/slideshow/models-for-hierarchical-data/4179181
 - https://schinckel.net/2014/09/13/long-live-adjacency-lists/

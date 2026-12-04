@@ -4,30 +4,27 @@
 function readMountedWorktreeTableSet(database): WorktreeTableSet;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L123)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L123)
 
-The table set this instance is currently mounted on: the one `worktreeTableSet$` delivers at subscription
-time (US-314 C1).
+本实例此刻挂的那套表：`worktreeTableSet$` 在订阅当下交出的那一套（US-314 C1）。
 
 ## Parameters
 
-| Parameter  | Type                               | Description       |
-| ---------- | ---------------------------------- | ----------------- |
-| `database` | [`RxDB`](../../rx/classes/RxDB.md) | The main instance |
+| Parameter  | Type                              | Description |
+| ---------- | --------------------------------- | ----------- |
+| `database` | [`RxDB`](/api/rx/classes/RxDB.md) | 主实例      |
 
 ## Returns
 
-[`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)
+[`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)
 
-The mounted table set
+挂着的表集
 
 ## Throws
 
-RxDBError when the stream does not deliver the current set at subscription time
+RxDBError 流没在订阅当下交出当前那一套
 
 ## Remarks
 
-The three frameworks' `useWorktrees()` all take their `mounted` initial value from the stream, none of them
-reads `rxdb.worktreeTableSet`: in the remount transaction that field changes first, while the stream only
-emits after the entity cache has been cleared — the field-reading side would see the new set one step before
-the other two. Only the in-memory stream is read; no IO is issued.
+三端 `useWorktrees()` 的 `mounted` 都从流取初值、不读 `rxdb.worktreeTableSet`：换挂事务里那个字段先变，
+流要等实体缓存清空之后才发，读字段的一端会比另外两端早一步看到新的一套。只读内存里的流，不发 IO。

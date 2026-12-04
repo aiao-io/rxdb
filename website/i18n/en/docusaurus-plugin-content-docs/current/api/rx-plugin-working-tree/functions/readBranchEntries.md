@@ -4,32 +4,30 @@
 function readBranchEntries(executor, branchId): Promise<WorkingTreeEntry[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L253)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L253)
 
-Reads a branch's current uncommitted entries, ascending by `id`
+读一条分支当前全部未提交条目，按 `id` 升序
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                              |
-| ---------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's transaction |
-| `branchId` | `string`                                                            | The id of the branch to read             |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
+| `branchId` | `string`                                                           | 要读的分支 id          |
 
 ## Returns
 
 `Promise`&lt;`WorkingTreeEntry`[]&gt;
 
-All uncommitted entries on that branch, ascending by `id`
+该分支上的全部未提交条目，`id` 升序
 
 ## Remarks
 
-**Ascending by `id`** rather than letting the backend order freely: `CommitChangeSet.sequence` is issued
-densely in this order, and the content fingerprint in turn consumes this order. With an unstable ordering,
-the same batch of changes would compute two fingerprints on two backends, and `assertCommitGraphIntact()`
-would judge one side's whole chain as corrupted.
+**按 `id` 升序**而不是让后端自由排：`CommitChangeSet.sequence` 按这个顺序密集发放，
+而内容指纹又吃这个顺序。排序不定的话，同一批变更在两个后端上算出两个指纹，
+`assertCommitGraphIntact()` 会把其中一边整条链判成损坏。
 
-Same export rationale as [readWorkingTreeStateRow](readWorkingTreeStateRow.md): `commit()` (`commit-command.ts`)
-and the entry copying done when creating a branch (`commit/branch-commit-rows.ts`) read **the same rows in
-the same order**. Written separately, the day one of them changes its `orderBy`, the two paths' copied entry
-arrangements diverge — and the fingerprint consumes that arrangement, so on the day they diverge,
-`assertCommitGraphIntact()` would judge one side's whole chain as corrupted.
+与 [readWorkingTreeStateRow](/api/rx-plugin-working-tree/functions/readWorkingTreeStateRow.md) 同一个导出理由：`commit()`（`commit-command.ts`）与
+建分支时的条目复制（`commit/branch-commit-rows.ts`）读的是**同一批行、同一个顺序**。
+各写一份的话，某一处哪天改了 `orderBy`，两条路径复制出的条目排列就此分家——而指纹吃这个
+排列，分家的那天 `assertCommitGraphIntact()` 会把其中一边整条链判成损坏。

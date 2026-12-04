@@ -16,12 +16,16 @@ const WRITE_ENTRANCES: readonly [
 ];
 ```
 
-Defined in: [packages/rx/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/write-entrance.ts#L28)
+Defined in: [rx/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/write-entrance.ts#L28)
 
-Identities of the registered write entrances.
+已登记的写入口身份
 
 ## Remarks
 
-**Not** a one-to-one match with the matrix in spec.md: matrix row 4 "only updates `remoteId` / sync watermark / audit timestamp" is not an entrance but **what gets written** (`pull()` writes entities and advances the watermark within the same round trip), and it is inferred from `columns` and `operation`; conversely, `unknown` is an entrance but not a row of the matrix. Forcing an 11-by-11 pairing would require inventing a caller for "metadata-only writes" that does not exist.
+与 spec.md 那张矩阵**不是**一一对应：矩阵行 4「只更新 `remoteId` / 同步水位 / 审计时间」不是
+一个入口而是**写了什么**（`pull()` 同一次往返里既写实体又推水位），它由 `columns` 与
+`operation` 判出来；反过来 `unknown` 是一个入口却不是矩阵里的一行。硬掰成 11 对 11 的话，
+得给「只写元数据」编造一个并不存在的调用方。
 
-`unknown` must be registered: fail-closed needs a value that **can be judged**; without it, unregistered callers could only slip in as type assertions, and no judgment runs on that path at all.
+`unknown` 必须在册：fail-closed 需要一个**可被判定**的取值，没有它，未登记的调用方只能以
+类型断言的形态混进来，而那条路径上没有任何判定会运行。

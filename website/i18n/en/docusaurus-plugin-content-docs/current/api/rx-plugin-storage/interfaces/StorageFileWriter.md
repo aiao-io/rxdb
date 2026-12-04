@@ -1,14 +1,13 @@
 # StorageFileWriter
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L37)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L37)
 
-The write handle for a single file.
+单个文件的写入句柄。
 
 ## Remarks
 
-The lifecycle has only two terminal states: [StorageFileWriter.close](#close)
-commits, or [StorageFileWriter.abort](#abort) discards. The service layer
-guarantees that exactly one of the two is called on any path.
+生命周期只有两个终态：[StorageFileWriter.close](#close) 提交，
+或 [StorageFileWriter.abort](#abort) 丢弃。服务层保证任一路径上二者只调用其一。
 
 ## Methods
 
@@ -18,15 +17,15 @@ guarantees that exactly one of the two is called on any path.
 abort(reason): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L55)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L55)
 
-Discards this write and releases resources.
+丢弃本次写入并释放资源。
 
 #### Parameters
 
-| Parameter | Type      | Description                                                                                       |
-| --------- | --------- | ------------------------------------------------------------------------------------------------- |
-| `reason`  | `unknown` | The original error that triggered the abandonment, for the implementor to record or pass through. |
+| Parameter | Type      | Description                              |
+| --------- | --------- | ---------------------------------------- |
+| `reason`  | `unknown` | 触发放弃的原始错误，供实现方记录或透传。 |
 
 #### Returns
 
@@ -34,8 +33,7 @@ Discards this write and releases resources.
 
 #### Remarks
 
-This method **must not throw**: it is only called on error-handling paths, and
-a second throw would overwrite the real failure cause.
+本方法**不得抛出**：它只在错误处理路径上被调用，二次抛错会覆盖掉真正的失败原因。
 
 ---
 
@@ -45,9 +43,9 @@ a second throw would overwrite the real failure cause.
 close(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L47)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L47)
 
-Commits all written chunks.
+提交全部已写入的分片。
 
 #### Returns
 
@@ -61,9 +59,9 @@ Commits all written chunks.
 write(chunk): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L45)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L45)
 
-Appends a chunk; chunks are concatenated in call order.
+追加一个分片；分片按调用顺序拼接。
 
 #### Parameters
 
@@ -77,6 +75,5 @@ Appends a chunk; chunks are concatenated in call order.
 
 #### Remarks
 
-Chunks must be backed by a non-shared `ArrayBuffer`: the underlying write
-interface rejects `SharedArrayBuffer` views, so callers must copy chunks read
-from a stream before passing them in.
+分片必须由非共享的 `ArrayBuffer` 支撑：底层写入接口拒绝 `SharedArrayBuffer` 视图，
+调用方从流里读到的分片需自行拷贝一份再传入。

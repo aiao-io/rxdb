@@ -4,27 +4,27 @@
 function createTcpTransport(socket, options?): P2PByteTransport;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/tcp-transport.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L101)
+Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/tcp-transport.ts#L101)
 
-Desktop TCP/TLS adapter: 4-byte unsigned big-endian length prefix + frame, preventing packet coalescing/splitting.
+桌面 TCP/TLS 适配器：4 字节无符号大端长度前缀 + 帧，防止粘包/拆包。
 
 ## Parameters
 
-| Parameter                    | Type                                                    |
-| ---------------------------- | ------------------------------------------------------- |
-| `socket`                     | [`P2PTcpSocketLike`](../interfaces/P2PTcpSocketLike.md) |
-| `options?`                   | \{ `requireEncryption?`: `boolean`; \}                  |
-| `options.requireEncryption?` | `boolean`                                               |
+| Parameter                    | Type                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `socket`                     | [`P2PTcpSocketLike`](/api/rx-plugin-p2p/interfaces/P2PTcpSocketLike.md) |
+| `options?`                   | \{ `requireEncryption?`: `boolean`; \}                                  |
+| `options.requireEncryption?` | `boolean`                                                               |
 
 ## Returns
 
-[`P2PByteTransport`](../interfaces/P2PByteTransport.md)
+[`P2PByteTransport`](/api/rx-plugin-p2p/interfaces/P2PByteTransport.md)
 
 ## Remarks
 
-A frame header larger than the protocol's maximum frame size is an immediate failure; when the write buffer is full it waits for `drain`. On failure or close it destroys the socket and stops buffering,
-but keeps the `error` listener so that a late socket error does not become an unhandled exception.
+帧头超过协议最大帧立即判失败；写缓冲已满时等 `drain`。失败或关闭时销毁 socket 并停止缓冲，
+但保留 `error` 监听，晚到的 socket 错误不会变成未处理异常。
 
 ## Throws
 
-Error `requireEncryption` is on but the socket is not TLS
+Error `requireEncryption` 未关闭而 socket 不是 TLS

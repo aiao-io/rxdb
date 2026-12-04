@@ -4,9 +4,9 @@
 function getListViewFields(columns): ListViewField[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:29
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L29)
 
-Extracts the configurable fields from the table columns, excluding the action and selection columns.
+从表格列提取可配置字段，排除操作与选择列。
 
 ## Parameters
 
@@ -16,4 +16,4 @@ Extracts the configurable fields from the table columns, excluding the action an
 
 ## Returns
 
-[`ListViewField`](../interfaces/ListViewField.md)[]
+[`ListViewField`](/api/rx-model-angular/interfaces/ListViewField.md)[]

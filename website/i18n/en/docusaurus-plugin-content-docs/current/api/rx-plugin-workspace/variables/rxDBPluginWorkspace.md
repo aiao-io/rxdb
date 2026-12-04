@@ -4,23 +4,23 @@
 const rxDBPluginWorkspace: (db, options?) => RxDBPluginWorkspace;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:1154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L1154)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:1154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L1154)
 
-Installs or retrieves the installed workspace plugin.
+安装或取得已安装的 workspace 插件。
 
 ## Parameters
 
-| Parameter  | Type                                                                        | Description                                                 |
-| ---------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `db`       | [`RxDB`](../../rx/classes/RxDB.md)                                          | RxDB instance                                               |
-| `options?` | [`RxDBPluginWorkspaceOptions`](../interfaces/RxDBPluginWorkspaceOptions.md) | Configuration used at first install; ignored once installed |
+| Parameter  | Type                                                                                              | Description                        |
+| ---------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `db`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                                 | RxDB 实例                          |
+| `options?` | [`RxDBPluginWorkspaceOptions`](/api/rx-plugin-workspace/interfaces/RxDBPluginWorkspaceOptions.md) | 首次安装时使用的配置；已安装时忽略 |
 
 ## Returns
 
 `RxDBPluginWorkspace`
 
-The single plugin instance on `db.workspace`
+`db.workspace` 上的唯一插件实例
 
 ## Throws
 
-The `workspace` property is occupied by an incompatible instance, or initialization of the underlying resources failed
+`workspace` 属性被不兼容实例占用，或底层资源初始化失败

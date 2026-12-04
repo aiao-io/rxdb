@@ -1,8 +1,8 @@
 # DbModelInfoPayload
 
-Defined in: [types.ts:287](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L287)
+Defined in: [types.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L287)
 
-Database model info response payload.
+数据库模型信息响应载荷。
 
 ## Properties
 
@@ -12,4 +12,4 @@ Database model info response payload.
 entities: DbModelInfoEntity[];
 ```
 
-Defined in: [types.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L288)
+Defined in: [types.ts:288](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L288)

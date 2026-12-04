@@ -1,12 +1,12 @@
 # RemoteMessageEntry
 
-Defined in: [entities.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L85)
+Defined in: [entities.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L85)
 
-Remote catalog cache, kept in a separate table from MessageEntry to isolate QueryCache orphan cleanup.
+远端目录缓存，和 MessageEntry 分表以隔离 QueryCache orphan 清理。
 
 ## Implements
 
-- [`MessageEntry`](MessageEntry.md)
+- [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md)
 
 ## Constructors
 
@@ -28,13 +28,13 @@ new RemoteMessageEntry(): RemoteMessageEntry;
 id: string;
 ```
 
-Defined in: [entities.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L87)
+Defined in: [entities.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L87)
 
-Deterministic JSON encoding of locale, namespace and key.
+locale、namespace、key 的确定性 JSON 编码。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`id`](MessageEntry.md#id)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`id`](/api/rx-i18n/classes/MessageEntry.md#id)
 
 ---
 
@@ -44,13 +44,13 @@ Deterministic JSON encoding of locale, namespace and key.
 key: string;
 ```
 
-Defined in: [entities.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L93)
+Defined in: [entities.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L93)
 
-Message key.
+文案键。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`key`](MessageEntry.md#key)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`key`](/api/rx-i18n/classes/MessageEntry.md#key)
 
 ---
 
@@ -60,13 +60,13 @@ Message key.
 locale: string;
 ```
 
-Defined in: [entities.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L89)
+Defined in: [entities.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L89)
 
-Canonicalized locale.
+规范化语言。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`locale`](MessageEntry.md#locale)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`locale`](/api/rx-i18n/classes/MessageEntry.md#locale)
 
 ---
 
@@ -76,13 +76,13 @@ Canonicalized locale.
 namespace: string;
 ```
 
-Defined in: [entities.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L91)
+Defined in: [entities.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L91)
 
-Namespace.
+命名空间。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`namespace`](MessageEntry.md#namespace)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`namespace`](/api/rx-i18n/classes/MessageEntry.md#namespace)
 
 ---
 
@@ -92,13 +92,13 @@ Namespace.
 source: MessageSource;
 ```
 
-Defined in: [entities.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L97)
+Defined in: [entities.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L97)
 
-Source marker of the remote cache.
+远端缓存的来源标记。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`source`](MessageEntry.md#source)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`source`](/api/rx-i18n/classes/MessageEntry.md#source)
 
 ---
 
@@ -108,13 +108,13 @@ Source marker of the remote cache.
 updatedAt: Date;
 ```
 
-Defined in: [entities.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L99)
+Defined in: [entities.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L99)
 
-Most recent update time.
+最近更新时间。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`updatedAt`](MessageEntry.md#updatedat)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`updatedAt`](/api/rx-i18n/classes/MessageEntry.md#updatedat)
 
 ---
 
@@ -124,10 +124,10 @@ Most recent update time.
 value: string;
 ```
 
-Defined in: [entities.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L95)
+Defined in: [entities.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L95)
 
-ICU source message.
+ICU 源文案。
 
 #### Implementation of
 
-[`MessageEntry`](MessageEntry.md).[`value`](MessageEntry.md#value)
+[`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`value`](/api/rx-i18n/classes/MessageEntry.md#value)

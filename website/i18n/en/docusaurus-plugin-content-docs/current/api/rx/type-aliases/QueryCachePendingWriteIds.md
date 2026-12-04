@@ -4,18 +4,18 @@
 type QueryCachePendingWriteIds = () => Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L177)
+Defined in: [rx/src/repository/query-cache.interface.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L177)
 
-Which entity ids the query outbox queue currently holds.
+查询出站队列此刻占着哪些实体 id。
 
 ## Returns
 
 `Promise`&lt;`ReadonlySet`&lt;`string`&gt;&gt;
 
-The entity ids that have not been pushed back to the remote yet
+还没推回远端的那些实体 id
 
 ## Remarks
 
-The production implementation is `pendingQueryCacheWriteIds` of `@aiao/rx-plugin-sync`; it reads `rxdb_change`,
-from the same source as the outbox-queue replay row condition. This type only recognizes that function, not the sync
-plugin — the cache repository should not depend on the sync subsystem in reverse.
+生产实现是 `@aiao/rx-plugin-sync` 的 `pendingQueryCacheWriteIds`；它读的是 `rxdb_change`，
+与出站队列重放的取行条件同源。本类只认这个函数，不认同步插件 —— 缓存仓储不该反向
+依赖同步子系统。

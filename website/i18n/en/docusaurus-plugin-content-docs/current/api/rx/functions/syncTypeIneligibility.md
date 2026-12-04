@@ -4,20 +4,20 @@
 function syncTypeIneligibility(syncType): string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L202)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L202)
 
 **`Internal`**
 
-Reads the reason a sync type lacks a capability in a given direction.
+读取某个同步类型在指定方向上不具备能力的原因
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description   |
-| ---------- | ------------------------------------------------------------- | ------------- |
-| `syncType` | [`RepositorySyncType`](../type-aliases/RepositorySyncType.md) | The sync type |
+| Parameter  | Type                                                               | Description |
+| ---------- | ------------------------------------------------------------------ | ----------- |
+| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型    |
 
 ## Returns
 
 `string`
 
-The reason phrase (the caller must confirm itself that the direction indeed lacks the capability).
+原因短语（调用方需自行确认该方向确实不具备能力）

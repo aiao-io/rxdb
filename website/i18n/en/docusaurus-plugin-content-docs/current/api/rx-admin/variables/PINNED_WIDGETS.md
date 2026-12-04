@@ -4,6 +4,6 @@
 const PINNED_WIDGETS: readonly WidgetKey[];
 ```
 
-Defined in: [preferences/defaults.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/defaults.ts#L16)
+Defined in: [preferences/defaults.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/defaults.ts#L16)
 
-Widgets that may not be hidden: hiding them would leave only the shortcut as the settings entry point, and disabling the shortcut would make settings unreachable.
+不允许被隐藏的部件：隐藏后设置入口只剩快捷键，关闭快捷键将无法再打开设置。

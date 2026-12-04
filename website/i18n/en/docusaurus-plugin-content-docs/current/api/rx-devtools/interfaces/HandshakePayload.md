@@ -1,12 +1,14 @@
 # HandshakePayload
 
-Defined in: [types.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L81)
+Defined in: [types.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L81)
 
-The handshake payload: protocol version + the capability tier granted by this page.
+握手载荷：协议版本 + 本页授予的能力档。
 
 ## Remarks
 
-Old connectors send `payload: null` or the v1 form, and [isDevToolsMessage](../functions/isDevToolsMessage.md) still accepts it so the peer can recognize the version mismatch and give a diagnostic. When the DevTools side cannot read capabilities, it interprets them as `'full'` (historical behavior).
+旧版本连接器发送 `payload: null` 或 v1 形态，[isDevToolsMessage](/api/rx-devtools/functions/isDevToolsMessage.md) 仍然接受，
+以便对端能识别出版本不匹配并给出诊断。DevTools 侧读不到 capabilities 时按
+`'full'` 理解（历史行为）。
 
 ## Properties
 
@@ -16,9 +18,9 @@ Old connectors send `payload: null` or the v1 form, and [isDevToolsMessage](../f
 capabilities: DevToolsCapability;
 ```
 
-Defined in: [types.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L85)
+Defined in: [types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L85)
 
-The capability tier this page grants to DevTools.
+本页授予 DevTools 的能力档。
 
 ---
 
@@ -28,6 +30,6 @@ The capability tier this page grants to DevTools.
 protocolVersion: 2;
 ```
 
-Defined in: [types.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L83)
+Defined in: [types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L83)
 
-The protocol version implemented by the page side.
+页面侧实现的协议版本。

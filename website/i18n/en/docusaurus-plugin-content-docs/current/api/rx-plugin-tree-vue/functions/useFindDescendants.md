@@ -4,25 +4,25 @@
 function useFindDescendants<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree-vue/src/use-tree.ts#L23)
+Defined in: [use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-tree.ts#L23)
 
-Finds all descendant entities under the tree structure
+查找树形结构下的所有子孙实体
 
 ## Type Parameters
 
-| Type Parameter                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](../../rx-plugin-tree/type-aliases/TreeEntityType.md) |
+| Type Parameter                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](/api/rx-plugin-tree/type-aliases/TreeEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                  | Description                                    |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                                                   | The entity class                               |
-| `options`    | [`UseOptions`](../../rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | The tree query options (entityId, depth, etc.) |
+| Parameter    | Type                                                                                                                                                                | Description                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `EntityType` | `T`                                                                                                                                                                 | 实体类                             |
+| `options`    | [`UseOptions`](/api/rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | 树形查询选项（entityId、depth 等） |
 
 ## Returns
 
-[`RxDBResource`](../../rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-A reactive resource object containing the descendant entities
+包含子孙实体的响应式资源对象

@@ -1,12 +1,14 @@
 # BoardHostContext
 
-Defined in: [packages/rx-plugin-board/src/host-context.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/host-context.ts#L13)
+Defined in: [rx-plugin-board/src/host-context.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/host-context.ts#L13)
 
-Board host context (the "restoring" flag from the US-534 technical note is the shared write gate).
+看板宿主上下文（US-534 技术笔记「恢复中」是共同写门禁）。
 
 ## Remarks
 
-The host injects the current board and whether a restore is in progress; the state is injected by the host rather than held by the service itself, so service-layer use cases can be accepted without depending on the UI (US-534 AC#10). The single-user version has no read-only host; read-only, login, and membership are folded into the same determination by US-541.
+宿主注入当前板与「是否正处于恢复」；状态由宿主注入而不是服务自持，
+服务层用例不依赖 UI 即可验收（US-534 AC#10）。单人版没有只读宿主，
+只读、登录与成员资格由 US-541 加入同一判定。
 
 ## Properties
 
@@ -16,9 +18,9 @@ The host injects the current board and whether a restore is in progress; the sta
 readonly boardId: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/host-context.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/host-context.ts#L15)
+Defined in: [rx-plugin-board/src/host-context.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/host-context.ts#L15)
 
-The current board id; `null` when no board has been selected yet (during the startup selection phase).
+当前板 id；尚未选板（启动选择阶段）为 `null`。
 
 ---
 
@@ -28,6 +30,6 @@ The current board id; `null` when no board has been selected yet (during the sta
 readonly restoring: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/host-context.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/host-context.ts#L17)
+Defined in: [rx-plugin-board/src/host-context.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/host-context.ts#L17)
 
-Set when any page starts a restore; once a failed restore is cleared, writes become available again.
+任一页面开始恢复即进入；恢复失败解除后恢复可写。

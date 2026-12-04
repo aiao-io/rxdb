@@ -4,22 +4,22 @@
 function extractEntityFields(metadata): EntityFieldConfig[];
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L167)
+Defined in: [rx-model/src/entity-field.utils.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L167)
 
-Extracts all business field configurations from entity metadata.
+从实体元数据中提取全部业务字段配置
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 ## Returns
 
-[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+[`EntityFieldConfig`](/api/rx-model/interfaces/EntityFieldConfig.md)[]
 
-The list of field configurations
+字段配置列表
 
 ## Remarks
 
-Skips system fields, and collects regular properties, computed properties, and relation fields in order.
+跳过系统字段，依次收集普通属性、计算属性与关系字段

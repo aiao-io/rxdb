@@ -4,27 +4,27 @@
 function getSyncableRepositories(entities, globalSync?): Readonly<EntityMetadataType>[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L350)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L350)
 
-Gets the list of repositories that need syncing.
+获取需要同步的 repository 列表
 
 ## Parameters
 
-| Parameter     | Type                                                                                                              | Description                                                                                                                                         |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities`    | `Readonly`&lt;[`EntityMetadataType`](../interfaces/EntityMetadataType.md)&gt;[]                                   | An array of entity metadata                                                                                                                         |
-| `globalSync?` | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) | Global sync configuration (optional); when an instance resolver `rxdb.entitySync` is passed, instance-level overrides are resolved together with it |
+| Parameter     | Type                                                                                                                        | Description                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `entities`    | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;[]                                        | 实体元数据数组                                                              |
+| `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析 |
 
 ## Returns
 
-`Readonly`&lt;[`EntityMetadataType`](../interfaces/EntityMetadataType.md)&gt;[]
+`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;[]
 
-The list of entities that need syncing
+需要同步的实体列表
 
 ## Example
 
 ```ts
 const entities = [todoMetadata, userMetadata, systemMetadata];
 const syncable = getSyncableRepositories(entities);
-// Returns: [todoMetadata, userMetadata] (excluding systemMetadata)
+// 返回: [todoMetadata, userMetadata] (排除 systemMetadata)
 ```

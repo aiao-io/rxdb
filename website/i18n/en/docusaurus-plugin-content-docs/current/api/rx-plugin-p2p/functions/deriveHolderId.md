@@ -4,15 +4,15 @@
 function deriveHolderId(principal): string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L44)
+Defined in: [rx-plugin-p2p/src/manifest.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L44)
 
-Derives a stable holder ID from an authenticated identity; the credential itself is never written into the manifest.
+由认证身份派生稳定的持有者 ID；不把凭据本身写入清单。
 
 ## Parameters
 
-| Parameter   | Type                                            |
-| ----------- | ----------------------------------------------- |
-| `principal` | [`P2PPrincipal`](../interfaces/P2PPrincipal.md) |
+| Parameter   | Type                                                            |
+| ----------- | --------------------------------------------------------------- |
+| `principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md) |
 
 ## Returns
 
@@ -20,4 +20,4 @@ Derives a stable holder ID from an authenticated identity; the credential itself
 
 ## Throws
 
-TypeError The principal or device identifier is empty
+TypeError 主体或设备标识为空

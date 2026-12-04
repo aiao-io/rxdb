@@ -1,10 +1,10 @@
 # SyncErrorEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:515](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L515)
+Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L520)
 
-Sync error event
+同步错误事件
 
-Fired when a pull() or push() operation fails
+当 pull() 或 push() 操作失败时触发
 
 ## Constructors
 
@@ -14,14 +14,14 @@ Fired when a pull() or push() operation fails
 new SyncErrorEvent(direction, error): SyncErrorEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:518](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L518)
+Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L523)
 
 #### Parameters
 
-| Parameter   | Type                                                | Description       |
-| ----------- | --------------------------------------------------- | ----------------- |
-| `direction` | [`SyncDirection`](../type-aliases/SyncDirection.md) | Sync direction    |
-| `error`     | `Error`                                             | Error information |
+| Parameter   | Type                                                     | Description |
+| ----------- | -------------------------------------------------------- | ----------- |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向    |
+| `error`     | `Error`                                                  | 错误信息    |
 
 #### Returns
 
@@ -35,9 +35,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:518](https://github.com/aiao-io/rxdb
 readonly direction: SyncDirection;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L520)
+Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L525)
 
-Sync direction
+同步方向
 
 ---
 
@@ -47,9 +47,9 @@ Sync direction
 readonly error: Error;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:522](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L522)
+Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L527)
 
-Error information
+错误信息
 
 ---
 
@@ -59,4 +59,4 @@ Error information
 readonly type: "SYNC_ERROR" = SYNC_ERROR_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L516)
+Defined in: [rx/src/rx-events.ts:521](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L521)

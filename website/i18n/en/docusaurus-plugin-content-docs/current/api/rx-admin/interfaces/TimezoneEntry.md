@@ -1,8 +1,8 @@
 # TimezoneEntry
 
-Defined in: [widgets/timezone.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L50)
+Defined in: [widgets/timezone.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L50)
 
-An entry in the timezone list.
+时区列表条目。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An entry in the timezone list.
 readonly city: string;
 ```
 
-Defined in: [widgets/timezone.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L56)
+Defined in: [widgets/timezone.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L56)
 
-The city name (taken from the IANA name).
+城市名（取自 IANA 名）。
 
 ---
 
@@ -24,9 +24,9 @@ The city name (taken from the IANA name).
 readonly offset: string;
 ```
 
-Defined in: [widgets/timezone.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L58)
+Defined in: [widgets/timezone.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L58)
 
-The UTC offset at the current moment, such as `GMT+8`.
+当前时刻的 UTC 偏移，如 `GMT+8`。
 
 ---
 
@@ -36,9 +36,9 @@ The UTC offset at the current moment, such as `GMT+8`.
 readonly region: TimezoneRegion;
 ```
 
-Defined in: [widgets/timezone.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L54)
+Defined in: [widgets/timezone.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L54)
 
-The geographic group.
+地理分组。
 
 ---
 
@@ -48,6 +48,6 @@ The geographic group.
 readonly zone: string;
 ```
 
-Defined in: [widgets/timezone.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L52)
+Defined in: [widgets/timezone.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L52)
 
-The IANA name.
+IANA 名。

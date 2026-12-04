@@ -4,24 +4,24 @@
 function update_entity_from_sqlite_result<T>(adapter, EntityType, sqliteSuccessResult): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L174)
+Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L174)
 
-Updates the entity cache.
-Only updates entities that already exist; delegates to transaction_sqlite_result.
+更新实体缓存
+只更新已有的实体，委托给 transaction_sqlite_result
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter             | Type                                                           |
-| --------------------- | -------------------------------------------------------------- |
-| `adapter`             | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) |
-| `EntityType`          | `T`                                                            |
-| `sqliteSuccessResult` | [`SqliteSuccessResult`](../interfaces/SqliteSuccessResult.md)  |
+| Parameter             | Type                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `adapter`             | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `EntityType`          | `T`                                                                                     |
+| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)  |
 
 ## Returns
 

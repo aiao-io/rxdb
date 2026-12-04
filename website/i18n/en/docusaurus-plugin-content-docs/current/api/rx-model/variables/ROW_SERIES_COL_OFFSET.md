@@ -4,7 +4,7 @@
 const ROW_SERIES_COL_OFFSET: 1 = 1;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/vtable-compat.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L15)
+Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L15)
 
-The VTable rowSeriesNumber column occupies col=0; data columns start at col=1.
-Subtract this offset when mapping VTable column indexes to the columns array index.
+VTable rowSeriesNumber 列占据 col=0，数据列从 col=1 开始。
+将 VTable 列索引映射到 columns 数组索引时需减此偏移。

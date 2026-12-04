@@ -4,10 +4,9 @@
 type RefreshMatchRules = RefreshMatchRuleName[][];
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.interface.ts#L123)
+Defined in: [rx/src/repository/QueryManager.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L123)
 
-Refresh match rules
-The two-dimensional array represents a combination of multiple rule groups; conditions within each group are ANDed,
-and groups are ORed with each other
-For example: `[['match_where', 'result_contains'], ['not_match_where']]`
-means: (matches query condition AND result contains) OR (does not match query condition)
+刷新匹配规则
+二维数组表示多组规则的组合，每组规则内的条件是 AND 关系，组与组之间是 OR 关系
+例如：[['match_where', 'result_contains'], ['not_match_where']]
+表示：(匹配查询条件 AND 结果包含) OR (不匹配查询条件)

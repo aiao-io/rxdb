@@ -4,11 +4,11 @@
 type DevToolsPanelNegotiationState = 'idle' | 'awaiting' | 'v2' | 'v1-facade';
 ```
 
-Defined in: [v2/negotiation-panel.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-panel.ts#L40)
+Defined in: [v2/negotiation-panel.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L40)
 
-State of the panel negotiation state machine.
+panel 协商机的状态。
 
 ## Remarks
 
-`idle` initialized but no handshake evidence yet; `awaiting` a legacy handshake staged, window timer running;
-`v2` session established; `v1-facade` is terminal, renegotiation happens only on transport reconnect.
+`idle` 已初始化但尚无任何握手证据；`awaiting` 已暂存 legacy 握手、窗口计时中；
+`v2` 已建立 session；`v1-facade` 为终态，只有 transport 重连才重新协商。

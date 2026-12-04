@@ -4,12 +4,11 @@
 type TransactionExecutorState = 'active' | 'committed' | 'rolled-back';
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L15)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L15)
 
-Transaction lifecycle state.
+事务生命周期状态。
 
 ## Remarks
 
-Using the executor after a terminal state (`committed` / `rolled-back`) must throw; it must not silently degrade into
-"open a new transaction" or "go straight through the queue" — that would make the caller believe the write is still
-inside an atomic boundary.
+终态（`committed` / `rolled-back`）之后再使用该 executor 必须抛错，不得静默降级成
+「开一个新事务」或「直接走队列」—— 那会让调用方以为写入仍在原子边界内。

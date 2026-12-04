@@ -1,18 +1,16 @@
 # SearchUnsupportedAdapterError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L198)
+Defined in: [rx-plugin-search/src/types.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L198)
 
-The current database's adapter cannot map to any search backend; fails fast at
-the `createRxDatabase` stage, the plugin does not mount `.search`, and no
-degraded Handle is returned.
+当前数据库的 adapter 无法映射到任何一种搜索后端；在 `createRxDatabase` 阶段 fail-fast，
+插件不挂载 `.search`，不返回降级 Handle。
 
-This is **the first of the two guard layers** (static: adapter name → backend
-family). The second layer is [SearchBackendCapabilityError](SearchBackendCapabilityError.md),
-tested against the live connection.
+这是**两层守卫的第一层**（静态：adapter 名 → 后端家族）。第二层是
+[SearchBackendCapabilityError](/api/rx-plugin-search/classes/SearchBackendCapabilityError.md)，对着活连接实测。
 
 ## Extends
 
-- [`SearchError`](SearchError.md)
+- [`SearchError`](/api/rx-plugin-search/classes/SearchError.md)
 
 ## Constructors
 
@@ -22,14 +20,14 @@ tested against the live connection.
 new SearchUnsupportedAdapterError(adapter, reason?): SearchUnsupportedAdapterError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L199)
+Defined in: [rx-plugin-search/src/types.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L199)
 
 #### Parameters
 
-| Parameter | Type     | Default value                                        | Description                                                                                                                                                                                                                                                                                  |
-| --------- | -------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adapter` | `string` | `undefined`                                          | The actually detected adapter name                                                                                                                                                                                                                                                           |
-| `reason?` | `string` | `'no search backend is registered for this adapter'` | The discriminable rejection reason. Does not write the tautology "the name is not in the whitelist": callers need it to distinguish "this adapter's storage engine has no full-text capability at all" from "it has the capability but has not been verified and cleared yet" (US-703 AC#8). |
+| Parameter | Type     | Default value                                        | Description                                                                                                                                                                 |
+| --------- | -------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adapter` | `string` | `undefined`                                          | 实际探测到的 adapter 名                                                                                                                                                     |
+| `reason?` | `string` | `'no search backend is registered for this adapter'` | 可判别的拒绝原因。 不写「名字不在白名单里」这种同义反复：调用方需要据此区分 「这个 adapter 的存储引擎根本没有全文能力」与 「有能力但尚未实测放行」两种情况（US-703 AC#8）。 |
 
 #### Returns
 
@@ -37,7 +35,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:199](https://github.com/aiao
 
 #### Overrides
 
-[`SearchError`](SearchError.md).[`constructor`](SearchError.md#constructor)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`constructor`](/api/rx-plugin-search/classes/SearchError.md#constructor)
 
 ## Properties
 
@@ -47,9 +45,9 @@ Defined in: [packages/rx-plugin-search/src/types.ts:199](https://github.com/aiao
 readonly adapter: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L201)
+Defined in: [rx-plugin-search/src/types.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L201)
 
-The actually detected adapter name
+实际探测到的 adapter 名
 
 ---
 
@@ -59,11 +57,11 @@ The actually detected adapter name
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`cause`](SearchError.md#cause)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
 ---
 
@@ -73,11 +71,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`message`](SearchError.md#message)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
 ---
 
@@ -87,11 +85,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`name`](SearchError.md#name)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
 ---
 
@@ -101,14 +99,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: string = 'no search backend is registered for this adapter';
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L209)
+Defined in: [rx-plugin-search/src/types.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L209)
 
-The discriminable rejection reason.
+可判别的拒绝原因。
 
-Does not write the tautology "the name is not in the whitelist": callers need
-it to distinguish "this adapter's storage engine has no full-text capability at
-all" from "it has the capability but has not been verified and cleared yet"
-(US-703 AC#8).
+不写「名字不在白名单里」这种同义反复：调用方需要据此区分
+「这个 adapter 的存储引擎根本没有全文能力」与
+「有能力但尚未实测放行」两种情况（US-703 AC#8）。
 
 ---
 
@@ -118,11 +115,11 @@ all" from "it has the capability but has not been verified and cleared yet"
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stack`](SearchError.md#stack)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stack`](/api/rx-plugin-search/classes/SearchError.md#stack)
 
 ---
 
@@ -132,7 +129,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -146,7 +143,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stackTraceLimit`](SearchError.md#stacktracelimit)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stackTraceLimit`](/api/rx-plugin-search/classes/SearchError.md#stacktracelimit)
 
 ## Methods
 
@@ -156,7 +153,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -215,7 +212,7 @@ a();
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`captureStackTrace`](SearchError.md#capturestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchError.md#capturestacktrace)
 
 ---
 
@@ -225,7 +222,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -244,4 +241,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`prepareStackTrace`](SearchError.md#preparestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`prepareStackTrace`](/api/rx-plugin-search/classes/SearchError.md#preparestacktrace)

@@ -4,27 +4,35 @@
 function fingerprintOf(operation, patch): string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L120)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L120)
 
-The fingerprint of a unit's current state (FNV-1a/32, fixed 8 hexadecimal digits).
+单元当前状态的指纹（FNV-1a/32，十六进制定长 8 位）。
 
 ## Parameters
 
-| Parameter   | Type                                                                        | Description                     |
-| ----------- | --------------------------------------------------------------------------- | ------------------------------- |
-| `operation` | [`WorkingTreeEntryOperation`](../type-aliases/WorkingTreeEntryOperation.md) | The operation after folding     |
-| `patch`     | `Record`&lt;`string`, `unknown`&gt; \| `null`                               | The forward patch after folding |
+| Parameter   | Type                                                                                                 | Description      |
+| ----------- | ---------------------------------------------------------------------------------------------------- | ---------------- |
+| `operation` | [`WorkingTreeEntryOperation`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEntryOperation.md) | 折叠后的操作     |
+| `patch`     | `Record`&lt;`string`, `unknown`&gt; \| `null`                                                        | 折叠后的正向补丁 |
 
 ## Returns
 
 `string`
 
-The fingerprint string
+指纹字符串
 
 ## Remarks
 
-A non-cryptographic hash is used because it guards against **mistaken equality**, not forgery, and both ends compute it with the same implementation.
+用非加密哈希是因为它挡的不是伪造，而是**误判相等**，两端都由同一份实现算出。
 
-**No production code compares this column today**: cold replay, commit and diff don't read it (see `cold-replay.ts` and `toChangeUnit` in `commit-command.ts`); the commit content fingerprint goes through `computeChangeUnitFingerprint`'s SHA-256 separately; and the conflict detection delivered by US-308 doesn't read it either, going through revision CAS and the active branch token. If a future consumer compares this column **pairwise by identity** between the two sides of the same entity, the mistaken-equality probability is about 2⁻³² per pair, about 2×10⁻⁵ over a hundred thousand pairs; the birthday bound of "about 77 thousand entries to reach a collision probability above half" only holds when the fingerprint is used as a key across entities. If it were actually replaced with SHA-256, no async and no new dependency would be needed (`sha256Hex` in `@aiao/rx` is synchronous and this plugin already uses it), at the cost of one extra pure-JS digest per write on the capture hot path and the column width going from 8 to 64 digits. Whether to switch is decided by the first consumer that compares this column, and is registered in `requirements/roadmap.md` under "epic-006 architecture items deferred in review".
+**今天没有任何生产代码比较这一列**：冷重放、提交、diff 都不读它（见 `cold-replay.ts` 与
+`commit-command.ts` 的 `toChangeUnit`），提交的内容指纹另走 `computeChangeUnitFingerprint`
+的 SHA-256；US-308 交付的冲突检测也不读它，走的是 revision CAS 与 active branch token。
+将来若有消费者按身份**逐对**比较同一实体两侧的这一列，误判相等的概率每对约 2⁻³²，十万对
+合计约 2×10⁻⁵；「约 7.7 万条碰撞概率过半」的生日界只在拿指纹当跨实体的键时才成立。真要换成 SHA-256，不需要异步也不需要新依赖
+（`@aiao/rx` 的 `sha256Hex` 是同步的，本插件已在用），代价是捕获热路径上每次写多算一遍
+纯 JS 摘要、列宽从 8 位变成 64 位。换不换由首个比较这一列的消费者定，登记在
+`requirements/roadmap.md`「epic-006 评审顺延的架构项」。
 
-`operation` participates in the hash: the same patch under `insert` and `update` is two different intents, and hashing only the patch would give the two identical fingerprints.
+`operation` 参与哈希：同一份 patch 在 `insert` 与 `update` 下是两个不同的意图，
+只哈希 patch 会让两者指纹相同。

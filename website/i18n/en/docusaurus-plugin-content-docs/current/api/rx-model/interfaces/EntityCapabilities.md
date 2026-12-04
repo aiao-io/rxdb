@@ -1,8 +1,8 @@
 # EntityCapabilities
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L13)
+Defined in: [rx-model/src/entity-capabilities.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L26)
 
-UI operations allowed for the entity on public write entry points
+实体在公开写入口上允许的界面操作
 
 ## Properties
 
@@ -12,9 +12,9 @@ UI operations allowed for the entity on public write entry points
 readonly canCreate: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L15)
+Defined in: [rx-model/src/entity-capabilities.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L28)
 
-Can create: `create` is `'both'`
+可新增：`create` 为 `'both'`；规则形式时快照里有一个带该前缀的作用域有所需权限
 
 ---
 
@@ -24,9 +24,9 @@ Can create: `create` is `'both'`
 readonly canDelete: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L19)
+Defined in: [rx-model/src/entity-capabilities.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L32)
 
-Existing rows can be deleted: `delete` is `'both'`
+已有行可删除：`delete` 为 `'both'`；规则形式时同上
 
 ---
 
@@ -36,6 +36,6 @@ Existing rows can be deleted: `delete` is `'both'`
 readonly canEdit: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L17)
+Defined in: [rx-model/src/entity-capabilities.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L30)
 
-Existing rows can be edited: `update` is `'both'`; otherwise rows are read-only and the detail opens in view mode
+已有行可编辑：`update` 为 `'both'`；规则形式时同上（具体哪一行可编辑见 [deriveRowCapabilities](/api/rx-model/functions/deriveRowCapabilities.md)）

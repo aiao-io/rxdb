@@ -4,20 +4,20 @@ sidebar_label: 'QueryCacheSession⟨T⟩'
 
 # QueryCacheSession`<T>`
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
 
-One engine session per QueryCache entity.
+一个 QueryCache 实体一份的引擎会话。
 
 ## Remarks
 
-Its lifetime equals that of the holding [Repository](../classes/Repository.md), and it owns the "just synced" memory table — the primary repository
-is **rebuilt on every emission** of the adapter stream, so memory kept on the primary repository would not survive a single `find`.
+生命周期与持有它的 [Repository](/api/rx/classes/Repository.md) 等长，「刚同步过」的记忆表归它持有 —— 主仓储
+随适配器流**每次发射重建**，记忆放在主仓储身上等于活不过一次 `find`。
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Description |
-| ----------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 ## Methods
 
@@ -27,9 +27,9 @@ is **rebuilt on every emission** of the adapter stream, so memory kept on the pr
 clear(): void;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
 
-Clears the memory.
+清空记忆。
 
 #### Returns
 
@@ -37,9 +37,9 @@ Clears the memory.
 
 #### Remarks
 
-Two call sites: remote invalidation reports (must clear **synchronously**, otherwise the subsequent rerun hits stale memory) and
-`Repository.destroy()` (every entry of the memory table carries a `setTimeout`; without clearing, the repository and its closures
-stay pinned to the event loop until the window runs out on its own).
+两个调用点：远端失效上报（须**同步**清，否则随后的重跑会命中陈旧记忆）与
+`Repository.destroy()`（记忆表每条都挂着 `setTimeout`，不清会把仓储连同闭包
+钉在事件循环上直到窗口自己走完）。
 
 ---
 
@@ -49,26 +49,26 @@ stay pinned to the event loop until the window runs out on its own).
 createPrimary(localAdapter, remoteAdapter): QueryCachePrimary<T>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
 
-Creates a primary repository.
+建一个主仓储。
 
 #### Parameters
 
-| Parameter       | Type     | Description                         |
-| --------------- | -------- | ----------------------------------- |
-| `localAdapter`  | `object` | The local adapter of this emission  |
-| `remoteAdapter` | `object` | The remote adapter of this emission |
+| Parameter       | Type     | Description          |
+| --------------- | -------- | -------------------- |
+| `localAdapter`  | `object` | 本次发射的本地适配器 |
+| `remoteAdapter` | `object` | 本次发射的远端适配器 |
 
 #### Returns
 
-[`QueryCachePrimary`](QueryCachePrimary.md)&lt;`T`&gt;
+[`QueryCachePrimary`](/api/rx/interfaces/QueryCachePrimary.md)&lt;`T`&gt;
 
 #### Remarks
 
-Called once per emission of the adapter stream. The table-comparison semantics of "instance changed ⇒ clear the memory; unchanged ⇒ keep it" (US-020 AC#22)
-are implemented on the implementation side — core only rebuilds along with the stream and does not know the memory exists.
+适配器流每次发射调一次。「实例换了就清记忆、没换就沿用」（US-020 AC#22）的对表
+语义在实现侧完成 —— 核心这边只负责按流重建，不知道记忆的存在。
 
-Parameters take `object` rather than the two QueryCache adapter contracts: capability validation (whether the five duck methods are all present)
-is the implementation's responsibility, and `RxDBQueryCacheCapabilityError` should be thrown on **the first call that really uses it**,
-not by prematurely blocking unqualified adapters in core's type signature.
+形参取 `object` 而不是两个 QueryCache 适配器契约：能力校验（五个 duck 齐不齐）
+是实现的责任，`RxDBQueryCacheCapabilityError` 要在**首次真正用到它的调用**上抛，
+而不是在核心的类型签名上把不合格的适配器提前挡掉。

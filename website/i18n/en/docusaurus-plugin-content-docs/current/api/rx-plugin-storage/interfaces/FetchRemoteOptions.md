@@ -1,10 +1,10 @@
 # FetchRemoteOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L100)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L100)
 
-Remote fetch options.
+远程拉取选项。
 
-`fetch()` uses it to cache a remote URL into OPFS and return the Blob in sync.
+`fetch()` 通过它把远程 URL 缓存到 OPFS，并把 Blob 同步返回。
 
 ## Properties
 
@@ -14,14 +14,12 @@ Remote fetch options.
 mimeType?: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L109)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L109)
 
-Force-overrides the MIME type of the returned Blob.
+强制覆盖返回 Blob 的 MIME 类型。
 
-When not provided, fetch uses the response's `Content-Type` header (with
-parameters like `; charset=...` automatically stripped); when both are missing
-it throws [StorageMimeTypeMissingError](../classes/StorageMimeTypeMissingError.md)
-and never falls back to `application/octet-stream`.
+未提供时 fetch 将使用响应的 `Content-Type` 头（自动 strip `; charset=...` 等参数）；
+两者都缺失会抛 [StorageMimeTypeMissingError](/api/rx-plugin-storage/classes/StorageMimeTypeMissingError.md)，不做 `application/octet-stream` 兜底。
 
 ---
 
@@ -31,9 +29,9 @@ and never falls back to `application/octet-stream`.
 signal?: AbortSignal;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L111)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L111)
 
-The AbortSignal passed through to the underlying fetch; throws `AbortError` when triggered.
+透传给底层 fetch 的 AbortSignal；触发时抛 `AbortError`。
 
 ---
 
@@ -43,6 +41,6 @@ The AbortSignal passed through to the underlying fetch; throws `AbortError` when
 url: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L102)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L102)
 
-The remote resource URL, which must return a 2xx; a non-2xx throws [StorageFetchError](../classes/StorageFetchError.md).
+远程资源 URL，需返回 2xx；非 2xx 抛 [StorageFetchError](/api/rx-plugin-storage/classes/StorageFetchError.md)。

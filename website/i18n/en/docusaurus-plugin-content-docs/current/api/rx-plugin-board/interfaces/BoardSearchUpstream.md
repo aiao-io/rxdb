@@ -1,8 +1,8 @@
 # BoardSearchUpstream
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L41)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L41)
 
-Upstream full-text source: a single-collection query that returns all hits (plugin instance or test double).
+上游全文源：取全部命中所需的单 collection 检索（插件实例或测试替身）。
 
 ## Methods
 
@@ -16,16 +16,16 @@ searchCollection(
 ): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L42)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L42)
 
 #### Parameters
 
-| Parameter    | Type                                                                  |
-| ------------ | --------------------------------------------------------------------- |
-| `collection` | `string`                                                              |
-| `query`      | `string`                                                              |
-| `options?`   | [`SearchOptions`](../../rx-plugin-search/interfaces/SearchOptions.md) |
+| Parameter    | Type                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| `collection` | `string`                                                             |
+| `query`      | `string`                                                             |
+| `options?`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 
-[`SearchHandle`](SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-board/interfaces/SearchHandle.md)

@@ -4,15 +4,15 @@
 function clearPendingSwitch(storage): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L39)
+Defined in: [rx-plugin-board/src/board-storage.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L39)
 
-Clears the pending switch record after a successful read-back is written as the active position, or after a failed read-back cleans up the target.
+读回成功写成活动位置后，或读回失败清理完目标后清除待切换记录。
 
 ## Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `storage` | [`BoardStorage`](../interfaces/BoardStorage.md) |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
 
 ## Returns
 

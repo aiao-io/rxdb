@@ -1,8 +1,8 @@
 # MergeBranchResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:665](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L665)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:677](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L677)
 
-Branch merge result.
+分支合并结果
 
 ## Properties
 
@@ -12,9 +12,9 @@ Branch merge result.
 merged: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:669](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L669)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:681](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L681)
 
-The number of merged changes (entity operations applied to the target branch).
+合并的变更数量（应用到目标分支的实体操作数）
 
 ---
 
@@ -24,9 +24,9 @@ The number of merged changes (entity operations applied to the target branch).
 sourceDeleted: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:679](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L679)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:691](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L691)
 
-Whether the source branch has been deleted.
+源分支是否已删除
 
 ---
 
@@ -36,16 +36,15 @@ Whether the source branch has been deleted.
 sourceDeleteError?: Error;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:689](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L689)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:701](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L701)
 
-The reason the source branch deletion failed (present only when `deleteSource: true` and the deletion failed).
+删除源分支失败的原因（仅当 `deleteSource: true` 且删除失败时存在）
 
 #### Remarks
 
-Deleting the source branch is the wrap-up step after the merge is persisted; a failure does not roll back the
-merge, nor does it make `mergeBranch()` throw — otherwise the caller would think the merge did not happen and
-retry, which under the normal strategy would be a double merge. The merge outcome is still reflected by
-`merged` as usual; this field only faithfully reports that the wrap-up failed and why.
+删源分支是合并落库之后的收尾动作，失败不会让合并回滚，也不会让 `mergeBranch()` 抛错 ——
+否则调用方会以为没合并而重试，normal 策略下就是二次合并。
+合并成果照常由 `merged` 反映，这里只如实报告收尾没做成及其原因。
 
 ---
 
@@ -55,6 +54,6 @@ retry, which under the normal strategy would be a double merge. The merge outcom
 strategy: MergeStrategy;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:674](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L674)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:686](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L686)
 
-The merge strategy used.
+使用的合并策略

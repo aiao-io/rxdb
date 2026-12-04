@@ -4,9 +4,9 @@ sidebar_label: 'RxDBQueryOutput⟨T⟩'
 
 # RxDBQueryOutput`<T>`
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L30)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L30)
 
-RxDB query output format
+RxDB 查询输出格式
 
 ## Type Parameters
 
@@ -22,7 +22,7 @@ RxDB query output format
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L31)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L31)
 
 ---
 
@@ -38,4 +38,4 @@ rules: (
 })[];
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L32)
+Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L32)

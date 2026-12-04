@@ -4,27 +4,27 @@
 function get_switch_version_actions(changes, isPatch, actions?): SwitchVersionActions;
 ```
 
-Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/switch-branch-actions.ts#L254)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L247)
 
 **`Internal`**
 
-Folds a sequence of changes into the writes for switching versions.
+把一串变更折叠成切换版本要落的增删改。
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                                                          |
-| ---------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `changes`  | [`RxDBChange`](../../rx/classes/RxDBChange.md)[]                      | The changes to compute; sorted by `id`, ascending for forward application and descending for reverse |
-| `isPatch`  | `boolean`                                                             | `true` applies `patch` forward, `false` applies `inversePatch` in reverse                            |
-| `actions?` | [`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md) | The existing result to fold into; defaults to a new one                                              |
+| Parameter  | Type                                                                 | Description                                              |
+| ---------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| `changes`  | [`RxDBChange`](/api/rx/classes/RxDBChange.md)[]                      | 需要计算的变更；按 `id` 排序，正向从小到大、逆向从大到小 |
+| `isPatch`  | `boolean`                                                            | `true` 正向应用 `patch`，`false` 逆向应用 `inversePatch` |
+| `actions?` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 叠加到的已有结果；缺省新建                               |
 
 ## Returns
 
-[`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md)
+[`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)
 
-The folded writes
+折叠后的增删改
 
 ## Remarks
 
-Exported for `@aiao/rx-plugin-working-tree`'s read-only checkouts: the commit view numbers the change units in a commit and hands them here for reverse folding,
-sharing the same rules as branch switching and comparison.
+导出给 `@aiao/rx-plugin-working-tree` 的只读检出位：提交视图把提交里的变更单元编好号交给这里逆向折叠，
+与切分支、对比用同一份规则。

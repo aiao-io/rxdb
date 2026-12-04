@@ -4,19 +4,19 @@
 function isEntityInternalName(key): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L30)
+Defined in: [rx/src/entity/entity.utils.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L30)
 
-Determines whether a field name is an internal reserved field,
-including base class fields, private fields and fields starting with an underscore.
+判断字段名是否是内部保留字段
+包括基类字段、私有字段和以下划线开头的字段
 
 ## Parameters
 
-| Parameter | Type     | Description             |
-| --------- | -------- | ----------------------- |
-| `key`     | `string` | The field name to check |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `key`     | `string` | 要检查的字段名 |
 
 ## Returns
 
 `boolean`
 
-Returns true if it is an internal reserved field, otherwise false
+如果是内部保留字段则返回true，否则返回false

@@ -1,8 +1,8 @@
 # AdminLayoutProps
 
-Defined in: [types.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L15)
+Defined in: [types.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L15)
 
-Props of [AdminLayout](../variables/AdminShellProvider.md); the route outlet is the default slot, other extension points see the slot signatures.
+[AdminLayout](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；路由出口是默认插槽，其余扩展点见插槽签名。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [AdminLayout](../variables/AdminShellProvider.md); the route outlet is 
 readonly menu: readonly MenuNode<Component>[];
 ```
 
-Defined in: [types.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L17)
+Defined in: [types.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L17)
 
-Navigation menu.
+导航菜单。
 
 ---
 
@@ -24,9 +24,9 @@ Navigation menu.
 readonly navigating?: boolean;
 ```
 
-Defined in: [types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L21)
+Defined in: [types.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L21)
 
-Navigation in progress (lazy-loaded routes, loaders), drives the top progress bar and loading overlay.
+导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。
 
 ---
 
@@ -36,6 +36,6 @@ Navigation in progress (lazy-loaded routes, loaders), drives the top progress ba
 readonly url: string;
 ```
 
-Defined in: [types.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L19)
+Defined in: [types.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L19)
 
-Current route URL (path + query string); on route changes the shell syncs tabs, title, and breadcrumb from it.
+当前路由地址（路径 + 查询串），路由变化时外壳据此同步页签、标题与面包屑。

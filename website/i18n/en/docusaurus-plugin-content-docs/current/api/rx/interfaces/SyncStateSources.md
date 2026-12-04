@@ -1,14 +1,17 @@
 # SyncStateSources
 
-Defined in: [packages/rx/src/sync-state.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L111)
+Defined in: [rx/src/sync-state.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L117)
 
-The upstream data sources of [SyncStateHub](../classes/SyncStateHub.md)
+[SyncStateHub](/api/rx/classes/SyncStateHub.md) 的上游数据源
 
 ## Remarks
 
-The two streams are subscribed independently; a cold stream on one side (or one that never emits) does not hold back the other — `combineLatest` would require both to have emitted first, and one cold stream would leave the whole panel stuck at its initial values forever.
+两条流互相独立订阅，任何一条是冷流（或一直不发值）都不会拖住另一条 ——
+用 `combineLatest` 会要求两条都先发过值，接一条冷流就能让整个面板永远停在初值。
 
-The QueryCache outbox count is not here: it has no natural live stream (the watermark lives in `rxdb_sync`, and advancing it does not write to `rxdb_change`, so live queries cannot see it). Instead the sync mechanism reports it proactively at two known moments; see [SyncStateHub.reportOutboxCount](../classes/SyncStateHub.md#reportoutboxcount).
+QueryCache 的出站数不在这里：它没有天然的实时流（水位线存在 `rxdb_sync`，
+推进时不会写 `rxdb_change`，实时查询看不见），改由同步机制在两个已知时机主动上报，
+见 [SyncStateHub.reportOutboxCount](/api/rx/classes/SyncStateHub.md#reportoutboxcount)。
 
 ## Properties
 
@@ -18,6 +21,6 @@ The QueryCache outbox count is not here: it has no natural live stream (the wate
 online$: Observable<boolean>;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L113)
+Defined in: [rx/src/sync-state.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L119)
 
-Remote reachability, from `ReachabilityMonitor.online$`
+远端可达性，来自 `ReachabilityMonitor.online$`

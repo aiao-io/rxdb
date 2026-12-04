@@ -4,28 +4,27 @@
 function decodeDesktopJsonPayload(value): unknown;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/desktop-json-codec.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/desktop-json-codec.ts#L220)
+Defined in: [rx-adapter-tauri/src/desktop-json-codec.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/desktop-json-codec.ts#L220)
 
-Restores a JSON payload to the runtime types used by the protocol.
+把 JSON 负载还原成协议使用的运行时类型。
 
 ## Parameters
 
-| Parameter | Type      | Description                    |
-| --------- | --------- | ------------------------------ |
-| `value`   | `unknown` | The payload after `JSON.parse` |
+| Parameter | Type      | Description             |
+| --------- | --------- | ----------------------- |
+| `value`   | `unknown` | `JSON.parse` 之后的负载 |
 
 ## Returns
 
 `unknown`
 
-A protocol payload containing `bigint` / `Uint8Array` / `Date`
+含 `bigint` / `Uint8Array` / `Date` 的协议负载
 
 ## Remarks
 
-When a tag's shape is invalid it **throws instead of returning as-is**: a malformed `$bigint` that
-quietly travels upward as an ordinary object eventually explodes far from the scene in the form of
-"rowIds is not a bigint array".
+标签形状不合法时**抛错而不是原样返回**：一个畸形的 `$bigint` 悄悄当成普通对象往上走，
+最终会以「rowIds 不是 bigint 数组」的形式在离现场很远的地方炸掉。
 
 ## Throws
 
-[RxDBAdapterDesktopError](../classes/RxDBAdapterDesktopError.md) throws `protocol_violation` when a tag's shape is invalid
+[RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md) 标签形状非法时抛 `protocol_violation`

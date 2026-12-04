@@ -1,8 +1,8 @@
 # AdminLayoutProps
 
-Defined in: [layout/admin-layout.tsx:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L15)
+Defined in: [layout/admin-layout.tsx:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L15)
 
-Props of [AdminLayout](../functions/AdminLayout.md).
+[AdminLayout](/api/rx-admin-react/functions/AdminLayout.md) 的属性。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [AdminLayout](../functions/AdminLayout.md).
 readonly brandIcon?: ReactNode;
 ```
 
-Defined in: [layout/admin-layout.tsx:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L25)
+Defined in: [layout/admin-layout.tsx:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L25)
 
-Brand icon (shown when there is no logo image).
+品牌图标（没有 Logo 图片时显示）。
 
 ---
 
@@ -24,9 +24,9 @@ Brand icon (shown when there is no logo image).
 readonly children: ReactNode;
 ```
 
-Defined in: [layout/admin-layout.tsx:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L21)
+Defined in: [layout/admin-layout.tsx:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L21)
 
-Route outlet.
+路由出口。
 
 ---
 
@@ -36,9 +36,9 @@ Route outlet.
 readonly headerEnd?: ReactNode;
 ```
 
-Defined in: [layout/admin-layout.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L31)
+Defined in: [layout/admin-layout.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L31)
 
-Extension content after the header widget area.
+顶栏部件区之后的扩展内容。
 
 ---
 
@@ -48,9 +48,9 @@ Extension content after the header widget area.
 readonly headerStart?: ReactNode;
 ```
 
-Defined in: [layout/admin-layout.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L29)
+Defined in: [layout/admin-layout.tsx:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L29)
 
-Extension content before the header widget area.
+顶栏部件区之前的扩展内容。
 
 ---
 
@@ -60,9 +60,9 @@ Extension content before the header widget area.
 readonly menu: readonly MenuNode<ReactNode>[];
 ```
 
-Defined in: [layout/admin-layout.tsx:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L17)
+Defined in: [layout/admin-layout.tsx:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L17)
 
-Navigation menu.
+导航菜单。
 
 ---
 
@@ -72,9 +72,9 @@ Navigation menu.
 readonly navigating?: boolean;
 ```
 
-Defined in: [layout/admin-layout.tsx:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L23)
+Defined in: [layout/admin-layout.tsx:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L23)
 
-Navigation in progress (lazy-loaded routes, loaders), drives the top progress bar and loading overlay.
+导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。
 
 ---
 
@@ -84,9 +84,9 @@ Navigation in progress (lazy-loaded routes, loaders), drives the top progress ba
 readonly renderMenuExtra?: RenderMenuExtra;
 ```
 
-Defined in: [layout/admin-layout.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L27)
+Defined in: [layout/admin-layout.tsx:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L27)
 
-Extra content on the right of menu items, such as count badges.
+菜单项右侧附加内容，如数量徽标。
 
 ---
 
@@ -96,6 +96,6 @@ Extra content on the right of menu items, such as count badges.
 readonly url: string;
 ```
 
-Defined in: [layout/admin-layout.tsx:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/admin-layout.tsx#L19)
+Defined in: [layout/admin-layout.tsx:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/admin-layout.tsx#L19)
 
-Current route URL (path + query string); on route changes the shell syncs tabs, title, and breadcrumb from it.
+当前路由地址（路径 + 查询串），路由变化时外壳据此同步页签、标题与面包屑。

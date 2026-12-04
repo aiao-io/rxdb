@@ -4,33 +4,36 @@
 function useAction<Options, RT>(promiseFn): ActionResource<Options, RT>;
 ```
 
-Defined in: [rxdb-angular/src/use-action.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L63)
+Defined in: [rx-angular/src/use-action.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-action.ts#L63)
 
-Wraps an async function into a callable action with a loading state.
+把一个异步函数包成带加载状态的可调用 action。
 
 ## Type Parameters
 
-| Type Parameter                                | Default type | Description                                           |
-| --------------------------------------------- | ------------ | ----------------------------------------------------- |
-| <a id="type-parameter-options"></a> `Options` | `void`       | Call argument type; default `void` means no arguments |
-| <a id="type-parameter-rt"></a> `RT`           | `unknown`    | Return type of the async function                     |
+| Type Parameter                                | Default type | Description                        |
+| --------------------------------------------- | ------------ | ---------------------------------- |
+| <a id="type-parameter-options"></a> `Options` | `void`       | 调用参数类型；默认 `void` 表示无参 |
+| <a id="type-parameter-rt"></a> `RT`           | `unknown`    | 异步函数的返回类型                 |
 
 ## Parameters
 
-| Parameter   | Type                                 | Description                |
-| ----------- | ------------------------------------ | -------------------------- |
-| `promiseFn` | (`options`) => `Promise`&lt;`RT`&gt; | The wrapped async function |
+| Parameter   | Type                                 | Description      |
+| ----------- | ------------------------------------ | ---------------- |
+| `promiseFn` | (`options`) => `Promise`&lt;`RT`&gt; | 被包装的异步函数 |
 
 ## Returns
 
-[`ActionResource`](../interfaces/ActionResource.md)&lt;`Options`, `RT`&gt;
+[`ActionResource`](/api/rx-angular/interfaces/ActionResource.md)&lt;`Options`, `RT`&gt;
 
-See [ActionResource](../interfaces/ActionResource.md)
+见 [ActionResource](/api/rx-angular/interfaces/ActionResource.md)
 
 ## Remarks
 
-**Concurrency semantics**: internally it counts unfinished calls (rather than a boolean flag), so under multiple concurrent calls `isPending` stays true until the **last** one completes. The action itself neither deduplicates nor cancels in-flight calls — for "only one at a time", the caller should guard itself while `isPending` is true.
+**并发语义**：内部按未完成调用计数（而非布尔标志），因此多次并发调用时
+`isPending` 会保持为真直到**最后一个**完成。action 本身不做去重也不取消在途调用 ——
+需要「同一时刻只跑一个」请由调用方在 `isPending` 为真时自行拦截。
 
-Errors thrown by the wrapped function bubble up as-is, and `isPending` is restored in `finally` (RAN-015).
+被包装函数抛出的错误原样向上冒泡，`isPending` 在 `finally` 中恢复（RAN-015）。
 
-Equivalent implementations across all three frameworks: Vue `useAction` (`ComputedRef`), React `useAction` (render snapshot); the semantics are identical, only the container shape of `isPending` differs.
+三端等价实现：Vue `useAction`（`ComputedRef`）、React `useAction`（渲染快照），
+语义完全一致，只是 `isPending` 的容器形态不同。

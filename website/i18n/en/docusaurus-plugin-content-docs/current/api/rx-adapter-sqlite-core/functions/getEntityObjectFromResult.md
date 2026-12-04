@@ -4,27 +4,27 @@
 function getEntityObjectFromResult<T>(metadata, columns, rows, opts?): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L644)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:644](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L644)
 
-Creates an entity object from query result rows.
+从查询结果行创建实体对象
 
 ## Type Parameters
 
-| Type Parameter                                       | Default type                                        |
-| ---------------------------------------------------- | --------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `object` | [`EntityData`](../../rx/type-aliases/EntityData.md) |
+| Type Parameter                                       | Default type                                       |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` | [`EntityData`](/api/rx/type-aliases/EntityData.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description       |
-| ---------- | ------------------------------------------------------------------- | ----------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)         | Entity metadata   |
-| `columns`  | `string`[]                                                          | Column name array |
-| `rows`     | [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)[] | Row data array    |
-| `opts?`    | [`EncryptionContext`](../interfaces/EncryptionContext.md)           | -                 |
+| Parameter  | Type                                                                                         | Description |
+| ---------- | -------------------------------------------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                   | 实体元数据  |
+| `columns`  | `string`[]                                                                                   | 列名数组    |
+| `rows`     | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 行数据数组  |
+| `opts?`    | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md)           | -           |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-The entity object, keyed by JS property names
+实体对象，键为 JS 属性名

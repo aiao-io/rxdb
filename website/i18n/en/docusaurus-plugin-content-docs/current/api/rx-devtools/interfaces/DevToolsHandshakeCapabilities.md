@@ -1,8 +1,8 @@
 # DevToolsHandshakeCapabilities
 
-Defined in: [v2/wire.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L101)
+Defined in: [v2/wire.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L101)
 
-Capability surface announced by the connector in HANDSHAKE.
+connector 在 HANDSHAKE 中告知的能力面。
 
 ## Properties
 
@@ -12,10 +12,9 @@ Capability surface announced by the connector in HANDSHAKE.
 readonly capability: DevToolsCapability;
 ```
 
-Defined in: [v2/wire.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L103)
+Defined in: [v2/wire.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L103)
 
-The tier configured locally by the connector owner; **informational only** — the panel must
-not relax its own validation based on it.
+connector owner 本地配置的档位；**只是告知**，panel 不得据此放宽自身校验。
 
 ---
 
@@ -25,7 +24,6 @@ not relax its own validation based on it.
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [v2/wire.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L105)
+Defined in: [v2/wire.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L105)
 
-Providers present in this session; a domain being absent is a legal shape, and requesting it
-returns `provider_unsupported`.
+本 session 存在的 provider；领域缺席是合法形状，请求它返回 `provider_unsupported`。

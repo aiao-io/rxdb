@@ -4,20 +4,20 @@
 function extractSystemFields(metadata): EntityFieldConfig[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L154)
+Defined in: [rx/src/entity/entity-field.utils.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L154)
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns
 
-[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+[`EntityFieldConfig`](/api/rx/interfaces/EntityFieldConfig.md)[]
 
 ## Deprecated
 
-Use [describeEntityFields](describeEntityFields.md) instead: system fields are mixed into the same table with `source: 'system'`.
-This function hardcodes the primary key as `id` / `uuid` / `readonly: true`,
-and errors out directly when the primary key has another name or is declared writable.
+用 [describeEntityFields](/api/rx/functions/describeEntityFields.md) 取代：系统字段以 `source: 'system'`
+混在同一张表里。本函数把主键硬编码成 `id` / `uuid` / `readonly: true`，
+主键叫别的名字或声明成可写时会直接报错。

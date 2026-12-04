@@ -4,19 +4,19 @@
 function togglePin(state, key): TabsState;
 ```
 
-Defined in: [tabs/tabs-ops.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L186)
+Defined in: [tabs/tabs-ops.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L186)
 
-Toggles the pinned state; pinned tabs are grouped at the front, keeping their relative order.
+切换固定状态，固定页签集中排在最前并保持各自相对顺序。
 
 ## Parameters
 
-| Parameter | Type                                      | Description        |
-| --------- | ----------------------------------------- | ------------------ |
-| `state`   | [`TabsState`](../interfaces/TabsState.md) | The current state. |
-| `key`     | `string`                                  | The tab key.       |
+| Parameter | Type                                                 | Description |
+| --------- | ---------------------------------------------------- | ----------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。  |
+| `key`     | `string`                                             | 页签键。    |
 
 ## Returns
 
-[`TabsState`](../interfaces/TabsState.md)
+[`TabsState`](/api/rx-admin/interfaces/TabsState.md)
 
-The new state.
+新状态。

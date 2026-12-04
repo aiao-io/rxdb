@@ -1,17 +1,17 @@
 # RxDBBackupResult
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L113)
+Defined in: [rx/src/backup/backup.interface.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L113)
 
-The result of a successful backup.
+备份成功的结果。
 
 ## Remarks
 
-Returned only after the archive has been fully written and the output side's `WritableStream.close()` has resolved.
-Persistence after the output side closes (e.g. writing to disk, uploading) is the responsibility of the caller-provided stream.
+只有在归档完整写出、且输出端 `WritableStream.close()` 已 resolve 之后才会返回。
+输出端 close 之后的持久化（例如写盘、上传）由调用方提供的流负责。
 
 ## Extends
 
-- [`RxDBBackupTrailer`](RxDBBackupTrailer.md)
+- [`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md)
 
 ## Properties
 
@@ -21,13 +21,13 @@ Persistence after the output side closes (e.g. writing to disk, uploading) is th
 readonly bytes: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L101)
+Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L101)
 
-Total number of file data bytes.
+文件数据总字节数。
 
 #### Inherited from
 
-[`RxDBBackupTrailer`](RxDBBackupTrailer.md).[`bytes`](RxDBBackupTrailer.md#bytes)
+[`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`bytes`](/api/rx/interfaces/RxDBBackupTrailer.md#bytes)
 
 ---
 
@@ -37,13 +37,13 @@ Total number of file data bytes.
 readonly entries: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L99)
+Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L99)
 
-Number of entries (files + directories).
+条目数（文件 + 目录）。
 
 #### Inherited from
 
-[`RxDBBackupTrailer`](RxDBBackupTrailer.md).[`entries`](RxDBBackupTrailer.md#entries)
+[`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`entries`](/api/rx/interfaces/RxDBBackupTrailer.md#entries)
 
 ---
 
@@ -53,7 +53,7 @@ Number of entries (files + directories).
 readonly manifest: RxDBBackupManifest;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L114)
+Defined in: [rx/src/backup/backup.interface.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L114)
 
 ---
 
@@ -63,7 +63,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:114](https://github.com/
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L115)
+Defined in: [rx/src/backup/backup.interface.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L115)
 
 ---
 
@@ -73,10 +73,10 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:115](https://github.com/
 readonly sha256: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L103)
+Defined in: [rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L103)
 
-SHA-256 of all archive bytes before the end marker.
+结束标记之前全部归档字节的 SHA-256。
 
 #### Inherited from
 
-[`RxDBBackupTrailer`](RxDBBackupTrailer.md).[`sha256`](RxDBBackupTrailer.md#sha256)
+[`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`sha256`](/api/rx/interfaces/RxDBBackupTrailer.md#sha256)

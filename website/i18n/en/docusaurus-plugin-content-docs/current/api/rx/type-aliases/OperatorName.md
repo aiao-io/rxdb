@@ -25,6 +25,6 @@ type OperatorName =
   | (string & Record<never, never>);
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L136)
+Defined in: [rx/src/repository/query.interface.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L136)
 
-All operators
+所有操作符

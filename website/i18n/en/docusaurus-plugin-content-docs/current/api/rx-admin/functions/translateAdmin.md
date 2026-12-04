@@ -4,20 +4,20 @@
 function translateAdmin(i18n, key, params?): string;
 ```
 
-Defined in: [i18n/index.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/i18n/index.ts#L32)
+Defined in: [i18n/index.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n/index.ts#L38)
 
-Translates shell copy.
+翻译外壳文案。
 
 ## Parameters
 
-| Parameter | Type                                    | Description     |
-| --------- | --------------------------------------- | --------------- |
-| `i18n`    | [`I18n`](../../rx-i18n/classes/I18n.md) | The runtime.    |
-| `key`     | `string`                                | The copy key.   |
-| `params?` | `Record`&lt;`string`, `unknown`&gt;     | ICU parameters. |
+| Parameter | Type                                   | Description |
+| --------- | -------------------------------------- | ----------- |
+| `i18n`    | [`I18n`](/api/rx-i18n/classes/I18n.md) | 运行时。    |
+| `key`     | `string`                               | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt;    | ICU 参数。  |
 
 ## Returns
 
 `string`
 
-The translation; returns the key itself when the key is missing.
+译文；键缺失时返回键本身。

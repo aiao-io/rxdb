@@ -4,9 +4,9 @@
 function QueryBuilder<T>(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L75)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L75)
 
-Main Query Builder component.
+Query Builder 主组件。
 
 ## Type Parameters
 
@@ -16,9 +16,9 @@ Main Query Builder component.
 
 ## Parameters
 
-| Parameter           | Type                                                                 |
-| ------------------- | -------------------------------------------------------------------- |
-| `__namedParameters` | [`QueryBuilderProps`](../interfaces/QueryBuilderProps.md)&lt;`T`&gt; |
+| Parameter           | Type                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `__namedParameters` | [`QueryBuilderProps`](/api/rx-model-react/interfaces/QueryBuilderProps.md)&lt;`T`&gt; |
 
 ## Returns
 

@@ -1,12 +1,12 @@
 # MenuMoveColumnView
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L138)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L138)
 
-Column view for menu-style moves: the complete task sequence, no geometry required.
+菜单式移动的列视图：完整任务序列，不需要几何。
 
 ## Extended by
 
-- [`BoardKeyboardColumn`](BoardKeyboardColumn.md)
+- [`BoardKeyboardColumn`](/api/rx-plugin-board/interfaces/BoardKeyboardColumn.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Column view for menu-style moves: the complete task sequence, no geometry requir
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L139)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L139)
 
 ---
 
@@ -26,4 +26,4 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:139](https://github
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L140)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L140)

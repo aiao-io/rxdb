@@ -12,9 +12,9 @@ type PGliteBackupStorage =
     };
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L39)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L39)
 
-The storage backend where the data directory lives; only these two variants support backup and restore.
+数据目录所在的存储后端；只有这两种声明支持备份与恢复。
 
 ## Union Members
 
@@ -50,7 +50,7 @@ readonly kind: "idb";
 readonly name: string;
 ```
 
-The part after `idb://`.
+`idb://` 之后的部分。
 
 #### storageKey
 
@@ -58,4 +58,4 @@ The part after `idb://`.
 readonly storageKey: string;
 ```
 
-The normalized `dataDir` text; lock names and restore markers are keyed by it.
+规范化的 `dataDir` 原文，锁名与恢复标记都以它为键。

@@ -20,10 +20,10 @@ type FieldFormat =
   | UrlFormat;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L143)
+Defined in: [rx/src/entity/cascade-options.interface.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L143)
 
-Discriminated union of a field's business semantics and default rendering.
+字段业务语义与默认渲染方式的判别联合。
 
 ## Remarks
 
-Declared only on concrete property interfaces; none of the four relation interfaces accept `format`.
+只声明在具体属性接口上；四种关系接口一律不接受 `format`。

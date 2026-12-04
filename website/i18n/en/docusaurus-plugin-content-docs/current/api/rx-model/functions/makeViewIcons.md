@@ -4,12 +4,12 @@
 function makeViewIcons(): unknown[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:598](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L598)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:598](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L598)
 
-Generates the icon options for the view button (SVG only, so the text does not stretch to fill the remaining width).
+生成查看按钮的图标选项（仅 SVG，避免 text 撑满剩余宽度）
 
 ## Returns
 
 `unknown`[]
 
-The array of icon options
+图标选项数组

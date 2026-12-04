@@ -1,22 +1,22 @@
 # RxDBPluginP2PFiles
 
-Defined in: [packages/rx-plugin-p2p/src/plugin.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/plugin.ts#L15)
+Defined in: [rx-plugin-p2p/src/plugin.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L15)
 
-P2P plugin shell: registers the manifest entity into this instance's configuration on `use()`.
+P2P 插件壳：在 `use()` 时把清单实体登记进本实例配置。
 
 ## Remarks
 
-The entity is only bound and its table created during `init()` (the first step of `connect()`), so registration must happen before it, and cannot go into `install()`:
-when `init()` fails and is retried immediately, installation is deferred until the previous epoch finishes releasing, by which time the entity is already bound.
-The entity stays in this instance's configuration and is reused across connection epochs; on disconnect the entity manager unbinds it according to the binding record.
+实体只在 `init()`（`connect()` 的第一步）时绑定、建表，所以登记必须早于它，也不能放进 `install()`：
+`init()` 失败后立刻重试时，安装会推迟到上一纪元释放完成之后，那时实体已经绑定完毕。
+实体留在本实例配置里跨连接纪元复用，断连时由实体管理器按绑定记录解绑。
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -26,13 +26,13 @@ The entity stays in this instance's configuration and is reused across connectio
 new RxDBPluginP2PFiles(rxdb): RxDBPluginP2PFiles;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/plugin.ts#L25)
+Defined in: [rx-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L25)
 
 #### Parameters
 
-| Parameter | Type                               | Description                                                |
-| --------- | ---------------------------------- | ---------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) | The database instance to register the manifest entity into |
+| Parameter | Type                              | Description                |
+| --------- | --------------------------------- | -------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 要登记清单实体的数据库实例 |
 
 #### Returns
 
@@ -40,11 +40,11 @@ Defined in: [packages/rx-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io
 
 #### Throws
 
-Error The instance has already `init()`'d (`connect()` has already been called)
+Error 实例已经 `init()`（已调用过 `connect()`）
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -54,13 +54,13 @@ Error The instance has already `init()`'d (`connect()` has already been called)
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/plugin.ts#L17)
+Defined in: [rx-plugin-p2p/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L17)
 
-Scoped lifecycle: no `destroy()` required.
+作用域式生命周期：不需要 `destroy()`。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -70,13 +70,13 @@ Scoped lifecycle: no `destroy()` required.
 name: Uncapitalize<string> = 'p2pFiles';
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/plugin.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/plugin.ts#L19)
+Defined in: [rx-plugin-p2p/src/plugin.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L19)
 
-The plugin name.
+插件名。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -86,11 +86,11 @@ The plugin name.
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -100,9 +100,9 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 install(): void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/plugin.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/plugin.ts#L35)
+Defined in: [rx-plugin-p2p/src/plugin.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L35)
 
-The manifest entity is already registered on `use()`; no resources are created during a connection.
+清单实体已在 `use()` 时登记；连接期间不创建任何资源。
 
 #### Returns
 
@@ -110,4 +110,4 @@ The manifest entity is already registered on `use()`; no resources are created d
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)

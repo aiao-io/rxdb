@@ -1,12 +1,12 @@
 # P2PChunkRequest
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L10)
+Defined in: [rx-plugin-p2p/src/transfer.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L10)
 
-A chunk request: fetch by the byte range in the requester's manifest; the holder need not use the same chunk size as the requester.
+一次块请求：按请求方清单的字节区间取数，持有方不必与请求方使用同一块大小。
 
 ## Extended by
 
-- [`P2PFilesAuthorizeContext`](P2PFilesAuthorizeContext.md)
+- [`P2PFilesAuthorizeContext`](/api/rx-plugin-p2p/interfaces/P2PFilesAuthorizeContext.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ A chunk request: fetch by the byte range in the requester's manifest; the holder
 readonly contentHash: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L12)
+Defined in: [rx-plugin-p2p/src/transfer.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L12)
 
-The requested content hash.
+请求的内容哈希。
 
 ---
 
@@ -28,9 +28,9 @@ The requested content hash.
 readonly offset: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L14)
+Defined in: [rx-plugin-p2p/src/transfer.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L14)
 
-The starting byte of the range within the file.
+区间在文件内的起始字节。
 
 ---
 
@@ -40,6 +40,6 @@ The starting byte of the range within the file.
 readonly size: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L16)
+Defined in: [rx-plugin-p2p/src/transfer.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L16)
 
-The range size in bytes.
+区间字节数。

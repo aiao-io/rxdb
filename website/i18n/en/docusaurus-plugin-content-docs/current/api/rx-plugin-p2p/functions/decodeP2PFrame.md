@@ -4,9 +4,9 @@
 function decodeP2PFrame(bytes): P2PFrame | null;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L203)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L203)
 
-Decodes and strictly validates a frame.
+解码并严格校验一帧。
 
 ## Parameters
 
@@ -16,10 +16,10 @@ Decodes and strictly validates a frame.
 
 ## Returns
 
-[`P2PFrame`](../type-aliases/P2PFrame.md) \| `null`
+[`P2PFrame`](/api/rx-plugin-p2p/type-aliases/P2PFrame.md) \| `null`
 
-The decoded frame; returns `null` when the frame type in the metadata is unknown — that is a frame from a newer-version peer, and the caller should ignore it rather than disconnect
+解码后的帧；元数据里的帧类型未知时返回 `null`——那是较新版本对端的帧，调用方应忽略它而不是断开
 
 ## Throws
 
-RangeError The frame header or metadata is truncated or over the limit, the payload length does not match the metadata, or a field of a known type is invalid
+RangeError 帧头或元数据截断、超限，负载长度与元数据不符，或已知类型的字段不合法

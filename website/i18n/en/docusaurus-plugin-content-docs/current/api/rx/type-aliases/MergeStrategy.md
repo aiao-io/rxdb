@@ -4,9 +4,9 @@
 type MergeStrategy = 'squash' | 'normal';
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:643](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L643)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:655](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L655)
 
-Merge strategy
+合并策略
 
-- `squash` (default): compress all changes of the source branch into one set of transaction records on the target branch
-- `normal`: copy the source branch's changes to the target branch one by one
+- `squash`（默认）：将源分支所有变更压缩为目标分支的一组事务记录
+- `normal`：逐条复制源分支变更到目标分支

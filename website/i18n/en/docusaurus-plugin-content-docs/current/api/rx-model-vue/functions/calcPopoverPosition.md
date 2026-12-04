@@ -4,23 +4,23 @@
 function calcPopoverPosition(triggerRect, gap?, minSpaceBelow?): object;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/popover-position.d.ts:9
+Defined in: [rx-model/dist/query-builder/utils/popover-position.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/popover-position.d.ts#L9)
 
-Calculates the popover position relative to the trigger element, preferring below, and flipping upward when space is insufficient.
+计算弹出层相对于触发元素的位置，优先下方展示，空间不足时向上。
 
 ## Parameters
 
-| Parameter        | Type      | Description                                                                 |
-| ---------------- | --------- | --------------------------------------------------------------------------- |
-| `triggerRect`    | `DOMRect` | The trigger button's DOMRect                                                |
-| `gap?`           | `number`  | Spacing between the trigger element and the popover (px, default 2)         |
-| `minSpaceBelow?` | `number`  | Threshold for judging whether there is enough space below (px, default 120) |
+| Parameter        | Type      | Description                                     |
+| ---------------- | --------- | ----------------------------------------------- |
+| `triggerRect`    | `DOMRect` | 触发按钮的 DOMRect                              |
+| `gap?`           | `number`  | 触发元素与弹出层之间的间距（单位 px，默认 2）   |
+| `minSpaceBelow?` | `number`  | 判断下方空间是否充足的阈值（单位 px，默认 120） |
 
 ## Returns
 
 `object`
 
-Popover positioning info: left, minWidth, plus top (shown below) or bottom (shown above)
+弹出层定位信息：left、minWidth，以及 top（下方展示）或 bottom（上方展示）
 
 ### bottom?
 

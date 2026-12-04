@@ -1,8 +1,8 @@
 # EntityFormProps
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L27)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L27)
 
-Props of [EntityForm](../functions/EntityForm.md).
+[EntityForm](/api/rx-model-react/functions/EntityForm.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [EntityForm](../functions/EntityForm.md).
 data: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L31)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L31)
 
-Form data (field name → value).
+表单数据（字段名 → 值）。
 
 ---
 
@@ -24,9 +24,9 @@ Form data (field name → value).
 fields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L29)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L29)
 
-Form field configuration.
+表单字段配置。
 
 ---
 
@@ -36,9 +36,9 @@ Form field configuration.
 mode?: FormMode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L33)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L33)
 
-Form mode (view / edit / create), defaults to `view`.
+表单模式（view / edit / create），缺省 `view`。
 
 ---
 
@@ -48,15 +48,15 @@ Form mode (view / edit / create), defaults to `view`.
 onFieldChanged?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L44)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L44)
 
-Field value changed.
+字段值变更。
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `event`   | [`FormFieldChangeEvent`](FormFieldChangeEvent.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `event`   | [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
 
@@ -70,9 +70,9 @@ Field value changed.
 onFormCancelled?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L48)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L48)
 
-Cancelled (local data resets to the most recent input).
+取消（本地数据重置为最近一次输入）。
 
 #### Returns
 
@@ -86,15 +86,15 @@ Cancelled (local data resets to the most recent input).
 onFormSubmitted?: (data) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L46)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L46)
 
-Submitted after validation passes.
+校验通过后的提交。
 
 #### Parameters
 
-| Parameter | Type                                  |
-| --------- | ------------------------------------- |
-| `data`    | [`EntityFormData`](EntityFormData.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `data`    | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) |
 
 #### Returns
 
@@ -108,15 +108,15 @@ Submitted after validation passes.
 onValidationErrors?: (result) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L50)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L50)
 
-Validation failed (parse failure or submit validation failure).
+校验失败（解析失败或提交校验失败）。
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `result`  | [`FormValidationResult`](FormValidationResult.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `result`  | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) |
 
 #### Returns
 
@@ -130,14 +130,14 @@ Validation failed (parse failure or submit validation failure).
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L40)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L40)
 
-Related-entity candidate provider (data source of the relation-field dropdown).
+关联实体候选提供者（关系字段下拉数据源）。
 
 #### Remarks
 
-Candidates are cached per provider instance: pass in a new provider to recompute the dropdown when the candidate data changes
-(`EntityList` gets a new one with each emission of the related list resource).
+候选按 provider 实例缓存：候选数据变化时传入一个新的 provider 才会重算下拉
+（`EntityList` 随关联列表资源的每次发射换新）。
 
 ---
 
@@ -147,6 +147,6 @@ Candidates are cached per provider instance: pass in a new provider to recompute
 showActions?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L42)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L42)
 
-Whether to render the save / cancel buttons, defaults to `true`.
+是否渲染保存 / 取消按钮，缺省 `true`。

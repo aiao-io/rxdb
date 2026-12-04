@@ -1,14 +1,13 @@
 # TrustedCallsite
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L103)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L103)
 
-One row of the registry.
+登记表的一行
 
 ## Remarks
 
-Deliberately **does not carry** the "produces a working-tree unit" field: that column is the conclusion of the
-matrix, and copying it here would make a second source of truth — and of two sources of truth, sooner or later
-one is stale. To get that answer, call the plugin side's `producesWorkingTreeEntry()`.
+刻意**不带**「产生工作树单元」字段：那一列是矩阵的结论，抄在这里就成了第二份真相，而两份真相
+里迟早有一份是旧的。要这个答案就调插件侧的 `producesWorkingTreeEntry()`。
 
 ## Properties
 
@@ -16,6 +15,7 @@ one is stale. To get that answer, call the plugin side's `producesWorkingTreeEnt
 
 ```ts
 readonly entrance:
+  | "unknown"
   | "crud"
   | "domain_recompute"
   | "remote_entity_apply"
@@ -25,13 +25,12 @@ readonly entrance:
   | "query_cache_maintenance"
   | "raw_write"
   | "bulk_write"
-  | "notify_external_update"
-  | "unknown";
+  | "notify_external_update";
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L125)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L125)
 
-This intent's row in the write-entry semantics matrix.
+该意图在写入口语义矩阵里的行
 
 ---
 
@@ -41,18 +40,16 @@ This intent's row in the write-entry semantics matrix.
 readonly file: string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L113)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L113)
 
-File **basename**, without directory and without package name.
+文件**基名**，不带目录也不带包名
 
 #### Remarks
 
-Deliberately stores only the basename: #1~#6 live in `@aiao/rx-plugin-history/src/` and #7~#9 in
-`@aiao/rx-plugin-sync/src/`, and US-025's package extraction is exactly the move that took them out of the
-core `version/` — had the directory been stored, this table would have gone fully out of match at that move,
-and of the nine mismatched rows not one had really drifted. The basename together with the symbol name uniquely
-locates one call site; name collisions are caught by T066's whole-repo scan (a same-key declaration appearing
-in a same-name file is reported as a duplicate registration).
+刻意只存基名：#1~#6 在 `@aiao/rx-plugin-history/src/`、#7~#9 在 `@aiao/rx-plugin-sync/src/`，
+而 US-025 的抽包正是把它们从核心 `version/` 挪过去的那一次——存了目录，这张表就会在那一次
+全面失配，而失配的九行里没有一行是真的漂了。基名与符号名一起唯一定位一处调用点，
+重名由 T066 在全仓扫描时兜住（同名文件里出现同键声明会被报成重复登记）。
 
 ---
 
@@ -62,9 +59,9 @@ in a same-name file is reported as a duplicate registration).
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L122)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L122)
 
-The intent self-reported by the call site.
+调用点自报的意图
 
 ---
 
@@ -74,9 +71,9 @@ The intent self-reported by the call site.
 readonly symbol: string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L116)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L116)
 
-The innermost named function that actually initiated this batch rewrite.
+实际发起该次批量重写的最内层具名函数
 
 ---
 
@@ -86,9 +83,9 @@ The innermost named function that actually initiated this batch rewrite.
 readonly verifiedAtLine: number;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L128)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L128)
 
-The line number at the time of this verification; **archive only**, not part of the registration key.
+本次核对时的行号；**仅供存档**，不参与登记键
 
 ---
 
@@ -98,6 +95,6 @@ The line number at the time of this verification; **archive only**, not part of 
 readonly writePrimitive: TrustedWritePrimitive;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L119)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L119)
 
-Which write primitive this row calls.
+这一行调的是哪个写原语

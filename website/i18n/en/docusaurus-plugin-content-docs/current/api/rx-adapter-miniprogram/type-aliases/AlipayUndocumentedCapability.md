@@ -4,6 +4,6 @@
 type AlipayUndocumentedCapability = (typeof ALIPAY_UNDOCUMENTED_CAPABILITIES)[number];
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L25)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L25)
 
-One undocumented capability the Alipay host depends on.
+支付宝宿主依赖的一项无文档能力。

@@ -1,12 +1,12 @@
 # BranchMaterializationProjectionContext
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L93)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L93)
 
-The scene handed to the source side when projecting one page into local write operations.
+把一页投影成本地写操作时交给来源方的现场。
 
 ## Extends
 
-- [`BranchMaterializationBarrierContext`](BranchMaterializationBarrierContext.md)
+- [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md)
 
 ## Properties
 
@@ -16,19 +16,18 @@ The scene handed to the source side when projecting one page into local write op
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L89)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L89)
 
-The executor of the barrier transaction; **must be used for reads and writes**.
+屏障那笔事务的执行器；**必须用它读写**
 
 #### Remarks
 
-What an implementation writing its own transaction persists would remain in the database if any later step of
-the barrier fails — the user would see half of the target branch's data while active still points at the
-source branch.
+自己开事务的实现写下的东西，会在屏障后续任何一步失败时留在库里——用户看见的是
+一半目标分支的数据，而 active 还停在来源分支上。
 
 #### Inherited from
 
-[`BranchMaterializationBarrierContext`](BranchMaterializationBarrierContext.md).[`executor`](BranchMaterializationBarrierContext.md#executor)
+[`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md).[`executor`](/api/rx/interfaces/BranchMaterializationBarrierContext.md#executor)
 
 ---
 
@@ -38,13 +37,13 @@ source branch.
 readonly intent: BranchMaterializationIntent;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L80)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L80)
 
-The intent frozen on the staging.
+staging 上冻结的那份意图
 
 #### Inherited from
 
-[`BranchMaterializationBarrierContext`](BranchMaterializationBarrierContext.md).[`intent`](BranchMaterializationBarrierContext.md#intent)
+[`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md).[`intent`](/api/rx/interfaces/BranchMaterializationBarrierContext.md#intent)
 
 ---
 
@@ -54,9 +53,9 @@ The intent frozen on the staging.
 readonly page: BranchMaterializationPage;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L95)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L95)
 
-This page.
+这一页
 
 ---
 
@@ -66,10 +65,10 @@ This page.
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L77)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L77)
 
-The id of the target branch being materialized.
+正在物化的目标分支 id
 
 #### Inherited from
 
-[`BranchMaterializationBarrierContext`](BranchMaterializationBarrierContext.md).[`targetBranchId`](BranchMaterializationBarrierContext.md#targetbranchid)
+[`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md).[`targetBranchId`](/api/rx/interfaces/BranchMaterializationBarrierContext.md#targetbranchid)

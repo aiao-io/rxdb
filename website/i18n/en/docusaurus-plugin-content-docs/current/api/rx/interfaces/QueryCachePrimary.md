@@ -4,26 +4,25 @@ sidebar_label: 'QueryCachePrimary⟨T⟩'
 
 # QueryCachePrimary`<T>`
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L38)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L38)
 
-The primary repository under the QueryCache strategy.
+QueryCache 策略下的主仓储。
 
 ## Remarks
 
-It stands on the **facade axis** (`implements IRepository`), which is why it is still one of those called
-`*Repository`; the only thing it adds over an ordinary primary repository is
-[QueryCachePrimary.invalidateInflight](#invalidateinflight) — remote invalidation reports must invalidate
-in-flight queries before returning (US-023 D13), and that is a concept only a read cache has.
+它站在**门面轴**上（`implements IRepository`），因此仍叫 `*Repository` 的那一类；
+比普通主仓储多的只有 [QueryCachePrimary.invalidateInflight](#invalidateinflight) —— 远端失效上报要在
+返回前把在飞查询作废（US-023 D13），而那是只有读缓存才有的概念。
 
 ## Extends
 
-- [`IRepository`](IRepository.md)&lt;`T`&gt;
+- [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Description |
-| ----------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 ## Methods
 
@@ -33,25 +32,25 @@ in-flight queries before returning (US-023 D13), and that is a concept only a re
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L35)
+Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L35)
 
-Counts entities.
+查询实体数量
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description                                         |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `options` | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | Query options (see [CountOptions](CountOptions.md)) |
+| Parameter | Type                                                                                        | Description                                                         |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
 
 `Promise`&lt;`number`&gt;
 
-The number of rows matching the condition.
+满足条件的行数
 
 #### Inherited from
 
-[`IRepository`](IRepository.md).[`count`](IRepository.md#count)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`count`](/api/rx/interfaces/IRepository.md#count)
 
 ---
 
@@ -61,25 +60,25 @@ The number of rows matching the condition.
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L43)
+Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L43)
 
-Creates an entity.
+创建实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                     |
-| --------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | Entity instance (usually created via [EntityManager.instantiate](EntityManager.md#instantiate)) |
+| Parameter | Type                      | Description                                                                                          |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after persistence; it is **not** the same reference as the argument (the implementation may swap in a new instance).
+持久化完成后的实体；与入参**不是**同一引用（实现可换新实例）
 
 #### Inherited from
 
-[`IRepository`](IRepository.md).[`create`](IRepository.md#create)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`create`](/api/rx/interfaces/IRepository.md#create)
 
 ---
 
@@ -89,30 +88,30 @@ The entity after persistence; it is **not** the same reference as the argument (
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L27)
+Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L27)
 
-Queries multiple entities.
+查询多个实体
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description                                       |
-| --------- | ------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `options` | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | Query options (see [FindOptions](FindOptions.md)) |
+| Parameter | Type                                                                                       | Description                                                       |
+| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rx/interfaces/FindOptions.md)） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-An array of the entities matching the condition; an empty array when nothing matches (**does not** throw).
+满足条件的实体数组；无匹配返回空数组（**不**抛错）
 
 #### Remarks
 
-Returns entity instances (with the state machine), not raw data — subsequent `save()` / `remove()`
-operations by the caller reuse the same state object, avoiding "context lost right after the query".
+返回的是实体实例（带状态机），不是裸数据 —— 调用方后续 `save()` / `remove()`
+等操作会沿用同一个状态对象，避免"查询回来就丢上下文"。
 
 #### Inherited from
 
-[`IRepository`](IRepository.md).[`find`](IRepository.md#find)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`find`](/api/rx/interfaces/IRepository.md#find)
 
 ---
 
@@ -122,9 +121,9 @@ operations by the caller reuse the same state object, avoiding "context lost rig
 invalidateInflight(): void;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L46)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L46)
 
-Invalidates the sync queries that are in flight right now.
+作废此刻在飞的同步查询。
 
 #### Returns
 
@@ -132,8 +131,8 @@ Invalidates the sync queries that are in flight right now.
 
 #### Remarks
 
-After the call, the batch of sync queries already sent out but not yet returned must not write their
-results back to the local projection: what they queried is the remote state from **before** the invalidation.
+调用之后，已经发出去、还没回来的那批同步不许把结果写回本地投影：它们问到的是
+失效**之前**的远端状态。
 
 ---
 
@@ -143,25 +142,25 @@ results back to the local projection: what they queried is the remote state from
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L60)
+Defined in: [rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L60)
 
-Deletes an entity.
+删除实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                            |
-| --------- | ------------------------- | -------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity to delete (located by `id`) |
+| Parameter | Type                      | Description                  |
+| --------- | ------------------------- | ---------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after deletion (fields cleared, `local` set to `false`).
+删除完成后的实体（字段清空、`local` 置为 `false`）
 
 #### Inherited from
 
-[`IRepository`](IRepository.md).[`remove`](IRepository.md#remove)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`remove`](/api/rx/interfaces/IRepository.md#remove)
 
 ---
 
@@ -171,23 +170,23 @@ The entity after deletion (fields cleared, `local` set to `false`).
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L52)
+Defined in: [rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L52)
 
-Updates an entity.
+更新实体
 
 #### Parameters
 
-| Parameter | Type                                       | Description                                                    |
-| --------- | ------------------------------------------ | -------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | The entity to update (provides the `id` and the latest fields) |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | Field-level patch; fields not listed are left unchanged        |
+| Parameter | Type                                       | Description                          |
+| --------- | ------------------------------------------ | ------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after persistence.
+持久化完成后的实体
 
 #### Inherited from
 
-[`IRepository`](IRepository.md).[`update`](IRepository.md#update)
+[`IRepository`](/api/rx/interfaces/IRepository.md).[`update`](/api/rx/interfaces/IRepository.md#update)

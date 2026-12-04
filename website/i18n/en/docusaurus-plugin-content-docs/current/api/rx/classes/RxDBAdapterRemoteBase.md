@@ -1,18 +1,18 @@
 # RxDBAdapterRemoteBase
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:944](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L944)
+Defined in: [rx/src/rx-adapter.ts:974](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L974)
 
-Database adapter base class (remote)
+数据库适配器基类
 
 ## Extends
 
-- [`RxDBAdapterBase`](RxDBAdapterBase.md)
+- [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md)
 
 ## Extended by
 
-- [`RemoteRxDBChangeRepository`](../interfaces/RemoteRxDBChangeRepository.md)
-- [`RxDBAdapterSupabase`](../../rx-adapter-supabase/classes/RxDBAdapterSupabase.md)
-- [`RxDBAdapterHttp`](../../rx-adapter-http/classes/RxDBAdapterHttp.md)
+- [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md)
+- [`RxDBAdapterSupabase`](/api/rx-adapter-supabase/classes/RxDBAdapterSupabase.md)
+- [`RxDBAdapterHttp`](/api/rx-adapter-http/classes/RxDBAdapterHttp.md)
 
 ## Constructors
 
@@ -22,13 +22,13 @@ Database adapter base class (remote)
 new RxDBAdapterRemoteBase(rxdb): RxDBAdapterRemoteBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L380)
+Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L383)
 
 #### Parameters
 
-| Parameter | Type              |
-| --------- | ----------------- |
-| `rxdb`    | [`RxDB`](RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxd
 
 #### Inherited from
 
-[`RxDBAdapterBase`](RxDBAdapterBase.md).[`constructor`](RxDBAdapterBase.md#constructor)
+[`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`constructor`](/api/rx/classes/RxDBAdapterBase.md#constructor)
 
 ## Properties
 
@@ -46,11 +46,11 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxd
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L378)
+Defined in: [rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L381)
 
 #### Inherited from
 
-[`RxDBAdapterBase`](RxDBAdapterBase.md).[`repository_cache`](RxDBAdapterBase.md#repository_cache)
+[`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`repository_cache`](/api/rx/classes/RxDBAdapterBase.md#repository_cache)
 
 ---
 
@@ -60,11 +60,11 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:378](https://github.com/aiao-io/rxd
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterRemoteBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L377)
+Defined in: [rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L380)
 
 #### Inherited from
 
-[`RxDBAdapterBase`](RxDBAdapterBase.md).[`repository_map`](RxDBAdapterBase.md#repository_map)
+[`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`repository_map`](/api/rx/classes/RxDBAdapterBase.md#repository_map)
 
 ---
 
@@ -74,11 +74,11 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:377](https://github.com/aiao-io/rxd
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L380)
+Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L383)
 
 #### Inherited from
 
-[`RxDBAdapterBase`](RxDBAdapterBase.md).[`rxdb`](RxDBAdapterBase.md#rxdb)
+[`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`rxdb`](/api/rx/classes/RxDBAdapterBase.md#rxdb)
 
 ---
 
@@ -88,7 +88,15 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxd
 readonly supportsDeferredForeignKeys: boolean = false;
 ```
 
-Indicates whether the adapter can write null foreign keys and then fill them in within the same request. Set this to `true` when the adapter implements [deferred foreign keys](/api/rx/interfaces/RemoteMergeOptions.md#deferredforeignkeys). The sync plugin reports `remote-unsupported` for foreign-key cycles within a batch when this capability is disabled.
+Defined in: [rx/src/rx-adapter.ts:983](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L983)
+
+能否在同一个请求里先把外键写空、再补写（[RemoteMergeOptions.deferredForeignKeys](/api/rx/interfaces/RemoteMergeOptions.md#deferredforeignkeys)，US-038）
+
+#### Remarks
+
+默认 `false`。不支持的适配器收不到延迟外键：外键成环、同一批里互相引用的行推不上去，同步插件让这个环以
+`remote-unsupported` 失败，而不是把它们推上去撞外键、再按被拒把本地行对齐删掉。只有确实实现了补写的适配器
+才声明 `true`，忽略第四个参数的实现不能声明。
 
 ## Methods
 
@@ -98,24 +106,24 @@ Indicates whether the adapter can write null foreign keys and then fill them in 
 abstract backendId(): Promise<string>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:958](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L958)
+Defined in: [rx/src/rx-adapter.ts:998](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L998)
 
-The remote identity: an identifier generated when the remote database is created and changed after it is rebuilt
+远端身份：远端库建立时生成、重建后改变的标识
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
-The current remote database's identity value; repeated calls on the same remote database must return the same value
+当前远端库的身份值；同一个远端库上反复调用必须返回同一个值
 
 #### Remarks
 
-The pull cursor is a remote change id, only monotonic within the same remote database. After the remote is rebuilt or its change log is cleared and recounted,
-an old client's cursor would skip past all of the new database's ids, making pulls silently come up empty. The sync plugin stores this value and the cursor in the same row
-(`RxDBSync.remoteBackendId`), comparing it before exchanging data with the remote and stopping the sync when they do not match.
+拉取游标是远端 change id，只在同一个远端库里单调。远端重建或变更日志被清空重新计数之后，
+旧客户端的游标会越过新库的全部 id，拉取静默拉空。同步插件把这个值和游标存在同一行
+（`RxDBSync.remoteBackendId`），与远端交换数据之前先比对，对不上就停止同步。
 
-Both a remote rebuild and a change log clear must produce a new value; things that do not change across rebuilds like the connection address or project name cannot substitute.
-Adapters without change log sync support throw an unsupported error outright; do not return a placeholder value.
+远端重建与变更日志清空都必须换一个新值，不能拿连接地址、项目名这类重建后不变的东西代替。
+不支持变更日志同步的适配器直接抛不支持错误，不要返回占位值。
 
 ---
 
@@ -125,7 +133,7 @@ Adapters without change log sync support throw an unsupported error outright; do
 branchExists ? branchId : Promise<boolean>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1107)
+Defined in: [rx/src/rx-adapter.ts:1186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1186)
 
 #### Parameters
 
@@ -139,31 +147,90 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:1107](https://github.com/aiao-io/rx
 
 ---
 
+### callerGrants()? \{#callergrants\}
+
+```ts
+callerGrants?(): Promise<readonly RxDBGrant[]>;
+```
+
+Defined in: [rx/src/rx-adapter.ts:1035](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1035)
+
+当前调用者在各作用域上的成员权限（US-029），可选能力
+
+#### Returns
+
+`Promise`&lt;readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[]&gt;
+
+调用者在每个作用域上的权限；没有任何权限时为空数组
+
+#### Remarks
+
+实现了它，这个远端就是授权快照（`rxdb.grants`）的来源：有实体声明了作用域（`access`）时，远端连接时、
+同步每一轮进门时与 `rxdb.grants.refresh()` 都问它一次（之前先核对调用者身份），应用不能再自己设入。
+没有实体声明作用域时一次都不问，没部署对应服务端函数的旧服务端照常可用。
+
+授权必须来自服务端按当前会话的裁决（Supabase 读 `rxdb_caller_grants()`），不能取自令牌里的声明：
+成员关系改了，下一次请求就该生效。读不到时抛错：服务端没部署对应函数这类配置错误让连接失败，
+连不上远端（离线）时核心沿用上次的快照。
+
+---
+
+### callerIdentity() \{#calleridentity\}
+
+```ts
+callerIdentity(): Promise<RxDBIdentity>;
+```
+
+Defined in: [rx/src/rx-adapter.ts:1014](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1014)
+
+当前调用者的身份：这个适配器此刻是以谁的名义和远端说话
+
+#### Returns
+
+`Promise`&lt;[`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md)&gt;
+
+当前后端 scope 与当前调用者 subject；必须与应用声明的 `RxDBOptions.identity` 同口径
+
+#### Throws
+
+[RxDBError](/api/rx/classes/RxDBError.md) 适配器不报告调用者身份（基类的默认行为）
+
+#### Remarks
+
+声明了 `RxDBOptions.identity` 的实例，在每次与远端交换数据之前问它一次，对不上就停下。
+因此要回答**此刻**的调用者而不是连接时的：会话令牌可能在两次请求之间换了主人。实现应当只读本地已有的会话状态，
+不要为它单独发网络请求。
+
+不是抽象方法：只有声明了身份的实例才会问它，不支持它的适配器照常使用；
+声明了身份却问到不支持的适配器时，抛错而不是当作通过——无法核对就等于没有这道防线。
+
+---
+
 ### fetchMetadata() \{#fetchmetadata\}
 
 ```ts
 abstract fetchMetadata(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1080](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1080)
+Defined in: [rx/src/rx-adapter.ts:1159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1159)
 
-Gets entity metadata for freshness comparison (QueryCache only)
+获取实体元数据，用于新鲜度比较（QueryCache 专用）
 
-Returns only the `{ id, updatedAt }` metadata, reducing network transfer by 90%+ compared to full data.
-This is the core capability of the QueryCache sync strategy.
+只返回 `{ id, updatedAt }` 元数据，网络传输量比完整数据减少 90%+。
+这是 QueryCache 同步策略的核心能力。
 
 #### Parameters
 
-| Parameter    | Type                                                         | Description     |
-| ------------ | ------------------------------------------------------------ | --------------- |
-| `entityName` | `string`                                                     | Entity name     |
-| `query`      | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`unknown`&gt; | Query condition |
+| Parameter    | Type                                                              | Description |
+| ------------ | ----------------------------------------------------------------- | ----------- |
+| `entityName` | `string`                                                          | 实体名称    |
+| `query`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 查询条件    |
 
 #### Returns
 
-`Observable`&lt;[`QueryCacheEntityMetadata`](../interfaces/QueryCacheEntityMetadata.md)[]&gt;
+`Observable`&lt;[`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[]&gt;
 
-`Observable<QueryCacheEntityMetadata[]>` - entity IDs and updatedAt
+`Observable<QueryCacheEntityMetadata[]>` - 实体 ID 和 updatedAt
 
 #### Example
 
@@ -175,28 +242,28 @@ adapter.fetchMetadata('Product', { where: { status: 'active' } }).subscribe(meta
 
 #### Remarks
 
-Implementations must satisfy the following two contracts, both are load-bearing premises for the caller, not suggestions (RV-001 / RV-002):
+实现必须满足以下两条契约，二者都是调用方**承重**的前提，不是建议（RV-001 / RV-002）：
 
-**1. Emit the full result exactly once, then `complete`.**
-Paginated implementations must assemble all pages and emit once, not once per page. The reason is that the semantics of the two call sites are exactly opposite:
+**1. 恰好发射一次全量结果，然后 `complete`。**
+分页实现要把所有页拼好再发一次，不能每页一发。原因是两个调用点的语义正好相反：
 
-- `QueryCacheEngine` (`#syncQuery` / `#syncAndReadLocal`) uses `forkJoin` — only the **last**
-  emission is kept, and **nothing is ever produced without complete**. Per-page emission would silently drop all metadata except the last page,
-  misjudge them as orphans and evict them from the local cache.
-- `query-cache-primary`'s `#fetchMetadata` uses `firstValueFrom` — only the **first** emission is taken.
-  Per-page emission would make it only see the first page.
+- `QueryCacheEngine`（`#syncQuery` / `#syncAndReadLocal`）用 `forkJoin` —— 只保留**最后一次**
+  发射，且**不 complete 就永远不产出**。逐页发射会静默丢掉除末页以外的全部元数据，
+  进而把它们误判成 orphan 并从本地缓存中驱逐。
+- `query-cache-primary` 的 `#fetchMetadata` 用 `firstValueFrom` —— 只取**第一次**发射。
+  逐页发射会让它只看到首页。
 
-**2. Transport failures must be judged `true` by `isNetworkError`, business failures must be judged `false`.**
-The easiest and most reliable approach is to throw `NetworkOfflineError` directly for transport failures (the 1st
-criterion of `isNetworkError` is `instanceof`, independent of any string convention, true on hit).
+**2. 传输失败必须能被 `isNetworkError` 判 `true`，业务失败必须判 `false`。**
+最省事也最可靠的做法是传输失败直接抛 `NetworkOfflineError`（`isNetworkError` 的第 1 条
+判据就是 `instanceof`，不依赖任何字符串约定，命中即 `true`）。
 
-Only when throwing **other** error types should you watch out for the numeric `status` property: the 2nd criterion is "has a numeric `status` ⇒ not a
-network error", and it decides before the 3rd, 4th and 5th criteria (`errno` / `name` / `TypeError` + message regex).
-That is, a transport failure carrying `status` would be judged a business failure, while business failures **should** carry `status` —
-exactly why the HTTP adapter gives `HttpResponseError` a status code and gives `HttpDisconnectedError` none.
+抛**其他**错误类型时才要当心数字 `status` 属性：第 2 条判据是「带数字 `status` ⇒ 不是
+网络错误」，会在第 3、4、5 条（`errno` / `name` / `TypeError` + 消息正则）之前把它判死。
+也就是说传输失败挂 `status` 会被判成业务失败，而业务失败**应当**挂上 `status` ——
+那正是 HTTP 适配器让 `HttpResponseError` 带状态码、让 `HttpDisconnectedError` 不带的原因。
 
-Wrong classification does not error; it only makes `find({ offlineFallback: true })` throw instead of returning the cache when offline;
-the reverse mistake (treating an RLS rejection as offline) would give callers a stale cache while hiding the real failure reason.
+分类错了不会报错，只会让 `find({ offlineFallback: true })` 在断网时不返回缓存而是抛异常；
+反向错了（把 RLS 拒绝当成离线）则会让调用方拿到陈旧缓存而看不到真正的失败原因。
 
 ---
 
@@ -206,11 +273,11 @@ the reverse mistake (treating an RLS rejection as offline) would give callers a 
 abstract findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1103)
+Defined in: [rx/src/rx-adapter.ts:1182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1182)
 
-Bulk-fetches complete data by ID list (QueryCache only)
+按 ID 列表批量获取完整数据（QueryCache 专用）
 
-Used to pull stale or missing data and avoid the N+1 problem.
+用于拉取过时或缺失的数据，避免 N+1 问题。
 
 #### Type Parameters
 
@@ -220,16 +287,16 @@ Used to pull stale or missing data and avoid the N+1 problem.
 
 #### Parameters
 
-| Parameter    | Type       | Description                 |
-| ------------ | ---------- | --------------------------- |
-| `entityName` | `string`   | Entity name                 |
-| `ids`        | `string`[] | The entity ID list to fetch |
+| Parameter    | Type       | Description            |
+| ------------ | ---------- | ---------------------- |
+| `entityName` | `string`   | 实体名称               |
+| `ids`        | `string`[] | 需要获取的实体 ID 列表 |
 
 #### Returns
 
 `Observable`&lt;`T`[]&gt;
 
-`Observable<T[]>` - the complete entity data
+`Observable<T[]>` - 完整实体数据
 
 #### Example
 
@@ -241,8 +308,8 @@ adapter.findByIds('Product', ['p1', 'p2', 'p3']).subscribe(products => {
 
 #### Remarks
 
-The same contract as RxDBAdapter.fetchMetadata: **emit exactly once** (chunked `ids` queries must be merged before emitting;
-callers also use `forkJoin`) and `complete`; transport failures must throw errors judged `true` by `isNetworkError`.
+与 RxDBAdapter.fetchMetadata 同契约：**恰好发射一次**（`ids` 分块查询要合并后再发，
+调用方同样用 `forkJoin`）并 `complete`；传输失败要抛能被 `isNetworkError` 判 `true` 的错误。
 
 ---
 
@@ -259,20 +326,20 @@ abstract getChangeCount(
 }>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:993](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L993)
+Defined in: [rx/src/rx-adapter.ts:1070](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1070)
 
-Gets the remote change count (lightweight, no data download)
+获取远程变更数量（轻量级，不下载数据）
 
-This method only queries how many new changes exist remotely and returns no actual data.
-Used to implement the checkRepositoryUpdates() feature and save bandwidth.
+此方法只查询远程有多少新变更，不返回实际数据。
+用于实现 checkRepositoryUpdates() 功能，节省带宽。
 
 #### Parameters
 
-| Parameter           | Type       | Description                                                |
-| ------------------- | ---------- | ---------------------------------------------------------- |
-| `sinceId`           | `number`   | The starting changeId (that ID not included)               |
-| `repositoryFilter?` | `string`[] | An optional entity filter list                             |
-| `branchId?`         | `string`   | An optional branch ID (only counts changes of that branch) |
+| Parameter           | Type       | Description                         |
+| ------------------- | ---------- | ----------------------------------- |
+| `sinceId`           | `number`   | 起始 changeId（不包含该 ID）        |
+| `repositoryFilter?` | `string`[] | 可选的实体过滤列表                  |
+| `branchId?`         | `string`   | 可选的分支 ID（只计数该分支的变更） |
 
 #### Returns
 
@@ -281,7 +348,7 @@ Used to implement the checkRepositoryUpdates() feature and save bandwidth.
 `latestChangeId`: `number`;
 \}&gt;
 
-The change count and the latest changeId
+变更数量和最新 changeId
 
 ---
 
@@ -291,14 +358,14 @@ The change count and the latest changeId
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:382](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L382)
+Defined in: [rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L385)
 
 #### Type Parameters
 
-| Type Parameter                                                                                         | Default type                                             |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md)            | -                                                        |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](../interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](../interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)            | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
@@ -312,7 +379,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:382](https://github.com/aiao-io/rxd
 
 #### Inherited from
 
-[`RxDBAdapterBase`](RxDBAdapterBase.md).[`getRepository`](RxDBAdapterBase.md#getrepository)
+[`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`getRepository`](/api/rx/classes/RxDBAdapterBase.md#getrepository)
 
 ---
 
@@ -327,36 +394,36 @@ abstract mergeChanges(
 ): Promise<RemoteMergeResult>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1020](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1020)
+Defined in: [rx/src/rx-adapter.ts:1098](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1098)
 
-Applies the compacted changes to the remote entity tables
+应用压缩后的变更到远程实体表
 
-Implementation strategy (Supabase):
+实现策略（Supabase）：
 
-1. Convert actions (Map) into RemoteChange records
-2. Inside a transaction:
-   a) Write into the remote RemoteChange table (for other clients to pull)
-   b) Directly operate on the remote entity tables (INSERT/UPDATE/DELETE)
+1. 将 actions (Map) 转换为 RemoteChange 记录
+2. 在事务中：
+   a) 写入远程 RemoteChange 表（用于其他客户端 pull）
+   b) 直接操作远程实体表（INSERT/UPDATE/DELETE）
 
 #### Parameters
 
-| Parameter   | Type                                                             | Description                                                                                                                                        |
-| ----------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `actions`   | [`SwitchVersionActions`](../interfaces/SwitchVersionActions.md)  | The compacted change operation set (pushed from the local side)                                                                                    |
-| `branchId?` | `string`                                                         | Branch ID (used to set branchId in remote change records)                                                                                          |
-| `changes?`  | [`IRxDBChange`](../interfaces/IRxDBChange.md)[]                  | The complete raw change records (optional, used to preserve the complete change history)                                                           |
-| `options?`  | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md) | Foreign keys to fill in after writing null values within the same request. Requires [`supportsDeferredForeignKeys`](#supportsdeferredforeignkeys). |
+| Parameter   | Type                                                                 | Description                                                                                                     |
+| ----------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `actions`   | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合（从本地 push 来的）                                                                        |
+| `branchId?` | `string`                                                             | 分支 ID（用于在远程变更记录中设置 branchId）                                                                    |
+| `changes?`  | [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)[]                 | 完整的原始变更记录（可选，用于保留完整的变更历史）                                                              |
+| `options?`  | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md)     | 可选项：先写空、再补写的外键（只发给声明了 [supportsDeferredForeignKeys](#supportsdeferredforeignkeys) 的实现） |
 
 #### Returns
 
-`Promise`&lt;[`RemoteMergeResult`](../interfaces/RemoteMergeResult.md)&gt;
+`Promise`&lt;[`RemoteMergeResult`](/api/rx/interfaces/RemoteMergeResult.md)&gt;
 
-The maximum ID of the created remote RxDBChange (used to update lastPullRemoteChangeId)
+创建的远程 RxDBChange 的最大 ID（用于更新 lastPullRemoteChangeId）
 
 #### Remarks
 
-When `changes` is provided, the implementation must use the client ID and local change ID as the idempotency key. Retrying the same batch must not re-execute
-entity side effects, and must return, for each local change ID, the same remote ID obtained from the first commit.
+提供 `changes` 时，实现必须以客户端 ID 和本地 change ID 作为幂等键。相同批次重试时不得重复执行
+实体副作用，并且必须为每个本地 change ID 返回首次提交得到的同一个远端 ID。
 
 ---
 
@@ -366,11 +433,11 @@ entity side effects, and must return, for each local change ID, the same remote 
 pullBranches?(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1109)
+Defined in: [rx/src/rx-adapter.ts:1188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1188)
 
 #### Returns
 
-`Promise`&lt;[`RemoteBranchInfo`](../interfaces/RemoteBranchInfo.md)[]&gt;
+`Promise`&lt;[`RemoteBranchInfo`](/api/rx/interfaces/RemoteBranchInfo.md)[]&gt;
 
 ---
 
@@ -386,30 +453,30 @@ abstract pullChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:974](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L974)
+Defined in: [rx/src/rx-adapter.ts:1051](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1051)
 
-Pulls change records from the remote
+从远程拉取变更记录
 
 #### Parameters
 
-| Parameter           | Type                                        | Description                                                  |
-| ------------------- | ------------------------------------------- | ------------------------------------------------------------ |
-| `sinceId`           | `number`                                    | Pulls the changes after this ID (that ID not included)       |
-| `limit?`            | `number`                                    | The maximum number to pull                                   |
-| `repositoryFilter?` | `string`[]                                  | An optional entity filter list (for repository-level sync)   |
-| `filter?`           | [`RuleGroup`](../type-aliases/RuleGroup.md) | An optional row-level filter condition (for SyncType.Filter) |
-| `branchId?`         | `string`                                    | An optional branch ID (only pulls changes of that branch)    |
+| Parameter           | Type                                             | Description                                      |
+| ------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| `sinceId`           | `number`                                         | 拉取此 ID 之后的变更（不包含该 ID）              |
+| `limit?`            | `number`                                         | 最大拉取数量                                     |
+| `repositoryFilter?` | `string`[]                                       | 可选的实体过滤列表（用于 repository-level sync） |
+| `filter?`           | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) | 可选的行级过滤条件（用于 SyncType.Filter）       |
+| `branchId?`         | `string`                                         | 可选的分支 ID（只拉取该分支的变更）              |
 
 #### Returns
 
-`Promise`&lt;[`RemoteChange`](../interfaces/RemoteChange.md)[]&gt;
+`Promise`&lt;[`RemoteChange`](/api/rx/interfaces/RemoteChange.md)[]&gt;
 
-The change record array, sorted by id ASC
+变更记录数组，按 id ASC 排序
 
 #### Remarks
 
-When the filter parameter is provided, it JOINs the entity tables and applies the filter condition,
-returning only the change records of entities that match.
+当提供 filter 参数时，会通过 JOIN 实体表并应用过滤条件，
+只返回满足条件的实体对应的变更记录。
 
 ---
 
@@ -423,26 +490,26 @@ pullChangesBatch?(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1037](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1037)
+Defined in: [rx/src/rx-adapter.ts:1116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1116)
 
-Bulk-pulls the change records of multiple entities (one HTTP request)
+批量拉取多个实体的变更记录（单次 HTTP 请求）
 
-Each entity can have a different sinceId (watermark); server-side OR filtering
-fetches all entities' changes in a single request.
+每个实体可以有不同的 sinceId（水位线），通过服务端 OR 过滤
+实现单次请求获取所有实体的变更。
 
 #### Parameters
 
-| Parameter    | Type                                                      | Description                                                         |
-| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| `requests`   | [`PullBatchRequest`](../interfaces/PullBatchRequest.md)[] | The pull request of each entity (namespace + entity name + sinceId) |
-| `limit`      | `number`                                                  | The maximum number to pull                                          |
-| `branchIds?` | `string`[]                                                | The branch ID list (ancestor branches may be included)              |
+| Parameter    | Type                                                           | Description                                        |
+| ------------ | -------------------------------------------------------------- | -------------------------------------------------- |
+| `requests`   | [`PullBatchRequest`](/api/rx/interfaces/PullBatchRequest.md)[] | 每个实体的拉取请求（namespace + 实体名 + sinceId） |
+| `limit`      | `number`                                                       | 最大拉取数量                                       |
+| `branchIds?` | `string`[]                                                     | 分支 ID 列表（支持包含祖先分支）                   |
 
 #### Returns
 
-`Promise`&lt;[`RemoteChange`](../interfaces/RemoteChange.md)[]&gt;
+`Promise`&lt;[`RemoteChange`](/api/rx/interfaces/RemoteChange.md)[]&gt;
 
-The change record array, sorted by id ASC
+变更记录数组，按 id ASC 排序
 
 ---
 
@@ -457,7 +524,7 @@ pushBranches ? branches : (
 );
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1105)
+Defined in: [rx/src/rx-adapter.ts:1184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1184)
 
 #### Parameters
 
@@ -480,20 +547,20 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:1105](https://github.com/aiao-io/rx
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L384)
+Defined in: [rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L387)
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](../interfaces/RepositoryInstance.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt; |
+| Type Parameter                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                               |
-| `RepositoryClass` | [`AdapterRepositoryConstructor`](../type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterRemoteBase`, `RT`&gt; |
+| Parameter         | Type                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                    |
+| `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterRemoteBase`, `RT`&gt; |
 
 #### Returns
 
@@ -501,4 +568,4 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:384](https://github.com/aiao-io/rxd
 
 #### Inherited from
 
-[`RxDBAdapterBase`](RxDBAdapterBase.md).[`repository`](RxDBAdapterBase.md#repository)
+[`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`repository`](/api/rx/classes/RxDBAdapterBase.md#repository)

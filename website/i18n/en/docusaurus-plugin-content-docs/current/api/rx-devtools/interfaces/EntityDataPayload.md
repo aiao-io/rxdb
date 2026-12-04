@@ -1,8 +1,8 @@
 # EntityDataPayload
 
-Defined in: [types.ts:344](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L344)
+Defined in: [types.ts:344](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L344)
 
-Entity query result payload.
+实体查询结果载荷。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Entity query result payload.
 _meta?: object;
 ```
 
-Defined in: [types.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L354)
+Defined in: [types.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L354)
 
-Additional diagnostic information; present only when there is something to report.
+附加诊断信息，仅在有内容时出现。
 
 #### encryptedFields?
 
@@ -22,7 +22,7 @@ Additional diagnostic information; present only when there is something to repor
 encryptedFields?: string[];
 ```
 
-Field names masked in this result.
+本次结果中被遮罩的字段名。
 
 #### errorCode?
 
@@ -34,11 +34,10 @@ errorCode?:
   | "KEYRING_LOCKED";
 ```
 
-Structured error code, letting the panel branch without matching message text.
+结构化错误码，供面板做分支处理而不必匹配文案。
 
-The type narrows to [DevToolsEntityErrorCode](../type-aliases/DevToolsEntityErrorCode.md), but
-runtime validation stays lenient — the panel may connect to a connector newer than itself, and
-unknown codes must be able to land safely.
+类型收窄到 [DevToolsEntityErrorCode](/api/rx-devtools/type-aliases/DevToolsEntityErrorCode.md)，但运行时校验保持宽松 ——
+面板可能连到比自己新的连接器，未知码必须能安全落地。
 
 ---
 
@@ -48,9 +47,9 @@ unknown codes must be able to land safely.
 data: unknown[];
 ```
 
-Defined in: [types.ts:352](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L352)
+Defined in: [types.ts:352](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L352)
 
-The list of documents, serialized and masked; an empty array on failure.
+已序列化且已遮罩的文档列表；失败时为空数组。
 
 ---
 
@@ -60,9 +59,9 @@ The list of documents, serialized and masked; an empty array on failure.
 entityName: string;
 ```
 
-Defined in: [types.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L346)
+Defined in: [types.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L346)
 
-Echoes the entity name of the request so the panel can match the response back to the request.
+回显请求的实体名，便于面板把响应对回请求。
 
 ---
 
@@ -72,9 +71,9 @@ Echoes the entity name of the request so the panel can match the response back t
 error: string | null;
 ```
 
-Defined in: [types.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L350)
+Defined in: [types.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L350)
 
-A human-readable description when the query fails; `null` on success.
+查询失败时的可读描述；成功为 `null`。
 
 ---
 
@@ -84,6 +83,6 @@ A human-readable description when the query fails; `null` on success.
 namespace?: string;
 ```
 
-Defined in: [types.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L348)
+Defined in: [types.ts:348](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L348)
 
-Echoes the namespace from the request; omitted when an older client did not send one.
+回显请求中的 namespace；旧客户端未传时省略。

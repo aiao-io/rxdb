@@ -1,9 +1,9 @@
 # ISqlDialect
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L12)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L12)
 
-SQL dialect interface
-Defines database-specific SQL syntax conversion methods
+SQL 方言接口
+定义数据库特定的 SQL 语法转换方法
 
 ## Methods
 
@@ -13,21 +13,21 @@ Defines database-specific SQL syntax conversion methods
 escapeIdentifier(identifier): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L31)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L31)
 
-Escapes an identifier (table name, column name, etc.)
+转义标识符（表名、列名等）
 
 #### Parameters
 
-| Parameter    | Type     | Description    |
-| ------------ | -------- | -------------- |
-| `identifier` | `string` | The identifier |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `identifier` | `string` | 标识符      |
 
 #### Returns
 
 `string`
 
-The escaped identifier
+转义后的标识符
 
 ---
 
@@ -37,15 +37,15 @@ The escaped identifier
 getConcatOperator(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L43)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L43)
 
-Gets the string concatenation operator
+获取字符串连接操作符
 
 #### Returns
 
 `string`
 
-The string concatenation operator
+字符串连接操作符
 
 ---
 
@@ -55,15 +55,15 @@ The string concatenation operator
 getJsonExtractOperator(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L37)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L37)
 
-Gets the JSON extraction operator
+获取 JSON 提取操作符
 
 #### Returns
 
 `string`
 
-The JSON extraction operator
+JSON 提取操作符
 
 ---
 
@@ -73,21 +73,21 @@ The JSON extraction operator
 getParameterPlaceholder(index): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L24)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L24)
 
-Gets the parameter placeholder
+获取参数占位符
 
 #### Parameters
 
-| Parameter | Type     | Description               |
-| --------- | -------- | ------------------------- |
-| `index`   | `number` | Parameter index (1-based) |
+| Parameter | Type     | Description           |
+| --------- | -------- | --------------------- |
+| `index`   | `number` | 参数索引（从 1 开始） |
 
 #### Returns
 
 `string`
 
-The placeholder string
+占位符字符串
 
 ---
 
@@ -97,12 +97,12 @@ The placeholder string
 getReturningClause(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L17)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L17)
 
-Gets the RETURNING clause for auto-increment primary keys
+获取自增主键的 RETURNING 子句
 
 #### Returns
 
 `string`
 
-The RETURNING clause string
+RETURNING 子句字符串

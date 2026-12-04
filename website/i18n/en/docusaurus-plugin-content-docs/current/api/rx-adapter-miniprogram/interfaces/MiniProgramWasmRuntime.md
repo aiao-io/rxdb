@@ -1,8 +1,8 @@
 # MiniProgramWasmRuntime
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L157)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L157)
 
-The WASM runtime provided by the mini program platform (WeChat `WXWebAssembly`, Douyin `TTWebAssembly`).
+小程序平台提供的 WASM 运行时（微信 `WXWebAssembly`、抖音 `TTWebAssembly`）。
 
 ## Methods
 
@@ -17,7 +17,7 @@ instantiate(path, imports): Promise<
 }>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L158)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L158)
 
 #### Parameters
 
@@ -29,8 +29,8 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:158](
 #### Returns
 
 `Promise`&lt;
-\| [`MiniProgramWasmInstance`](MiniProgramWasmInstance.md)
+\| [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md)
 \| \{
-`instance`: [`MiniProgramWasmInstance`](MiniProgramWasmInstance.md);
+`instance`: [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md);
 `module?`: `unknown`;
 \}&gt;

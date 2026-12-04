@@ -4,9 +4,9 @@
 function _resetEditorRegistry(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-factory.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-factory.ts#L126)
+Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-factory.ts#L126)
 
-Resets the editor registration state (for testing only).
+重置编辑器注册状态（仅供测试使用）
 
 ## Returns
 

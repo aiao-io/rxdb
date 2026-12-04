@@ -1,12 +1,12 @@
 # EntityFormControllerOptions
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L82)
+Defined in: [rx-model/src/entity-form/headless.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L82)
 
-The inputs required to create a headless form.
+创建 headless 表单所需的输入。
 
 ## Extended by
 
-- [`EntityDetailControllerOptions`](EntityDetailControllerOptions.md)
+- [`EntityDetailControllerOptions`](/api/rx-model/interfaces/EntityDetailControllerOptions.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ The inputs required to create a headless form.
 readonly data?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L84)
+Defined in: [rx-model/src/entity-form/headless.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L84)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:84](https://github.co
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L85)
+Defined in: [rx-model/src/entity-form/headless.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L85)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:85](https://github.co
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L83)
+Defined in: [rx-model/src/entity-form/headless.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L83)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:83](https://github.co
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L87)
+Defined in: [rx-model/src/entity-form/headless.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L87)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:87](https://github.co
 readonly mode?: FormMode;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L86)
+Defined in: [rx-model/src/entity-form/headless.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L86)
 
 ---
 
@@ -66,4 +66,4 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:86](https://github.co
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L88)
+Defined in: [rx-model/src/entity-form/headless.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L88)

@@ -1,16 +1,15 @@
 # SwitchBranchPrepareContext
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L171)
+Defined in: [rx/src/rx-adapter.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L174)
 
-The context [SwitchBranchOptions.prepare](SwitchBranchOptions.md#prepare) receives.
+[SwitchBranchOptions.prepare](/api/rx/interfaces/SwitchBranchOptions.md#prepare) 拿到的上下文。
 
 ## Remarks
 
-Neither field can be omitted. `executor` is the executor of **the switch transaction itself** — what the
-callback reads and writes on it lives or dies together with the coming switch; `targetBranchId` is the target
-branch **after the adapter resolves it**, not the caller's omittable
-[SwitchBranchOptions.branchId](SwitchBranchOptions.md#branchid): on the omitting branch, what the precondition
-validation must look at is the currently active branch in the database, not an `undefined`.
+两个字段都不可省。`executor` 是**切换事务本身**的执行器——回调在它上面读到的与写下的，
+与接下来那次切换同生共死；`targetBranchId` 是适配器**解析之后**的目标分支，
+而不是调用方那份可省的 [SwitchBranchOptions.branchId](/api/rx/interfaces/SwitchBranchOptions.md#branchid)：省略那一支上，
+前置校验要看的是库里当前激活的那条分支，不是一个 `undefined`。
 
 ## Properties
 
@@ -20,10 +19,9 @@ validation must look at is the currently active branch in the database, not an `
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L173)
+Defined in: [rx/src/rx-adapter.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L176)
 
-The switch transaction's executor; reads and writes the callback does here are in the same transaction as
-this switch.
+切换事务的执行器；回调在这里做的读写与本次切换在同一个事务内
 
 ---
 
@@ -33,7 +31,6 @@ this switch.
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L175)
+Defined in: [rx/src/rx-adapter.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L178)
 
-The resolved target branch id; when [SwitchBranchOptions.branchId](SwitchBranchOptions.md#branchid) is omitted,
-it is the branch currently activated in the database.
+解析之后的目标分支 id；[SwitchBranchOptions.branchId](/api/rx/interfaces/SwitchBranchOptions.md#branchid) 省略时是库里当前激活的那条

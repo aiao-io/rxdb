@@ -4,9 +4,9 @@ sidebar_label: 'QueryBuilderState⟨T⟩'
 
 # QueryBuilderState`<T>`
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L101)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L101)
 
-Query builder state (simplified version containing only the necessary fields)
+查询构建器状态（简化版本，只包含必要字段）
 
 ## Type Parameters
 
@@ -22,6 +22,6 @@ Query builder state (simplified version containing only the necessary fields)
 rootGroup: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L105)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L105)
 
-Root rule group
+根规则组

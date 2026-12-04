@@ -4,9 +4,9 @@
 type RecordDeletePredicate = (record) => boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:662](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L662)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:662](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L662)
 
-Decides whether a row can be deleted; called per row by `actionsColumn`
+判定某一行能否删除；`actionsColumn` 逐行调用
 
 ## Parameters
 

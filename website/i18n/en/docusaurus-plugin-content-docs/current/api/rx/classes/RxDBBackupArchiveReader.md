@@ -1,18 +1,18 @@
 # RxDBBackupArchiveReader
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L307)
+Defined in: [rx/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L307)
 
-Streaming archive reader.
+流式归档读取器。
 
 ## Remarks
 
-Call [readManifest](#readmanifest) first, then [next](#next) repeatedly until `end`. All structural problems are judged in place before being produced:
-the magic number, frame types and ordering, the frame length cap (no waiting and no allocation when out of bounds), path safety and uniqueness, entry byte counts,
-the end marker and SHA-256, and no bytes allowed after the end marker. Input exhausted before the end marker reports `truncated_archive`,
-other corruption reports `corrupt_archive` with the position marked in `details.field`; failure of the input stream itself reports `io_error`.
+先 [readManifest](#readmanifest)，再反复 [next](#next) 直到 `end`。所有结构问题在产出之前就地判定：
+魔数、帧类型与顺序、帧长度上限（越界时不等待、不分配）、路径安全与唯一、条目字节数、
+结束标记与 SHA-256、结束标记之后不得再有字节。输入在结束标记之前耗尽报 `truncated_archive`，
+其余损坏报 `corrupt_archive` 并在 `details.field` 标注位置；输入流自身失败报 `io_error`。
 
-The digest is only known at the very end, so the manifest and data are produced **before** the digest is verified — callers must
-write them into a discardable staging area and only commit after `end`. The reader does not cancel the underlying stream; the caller disposes of it.
+摘要只有读到结尾才知道，所以 manifest 和数据在校验摘要**之前**就已产出——调用方必须把它们
+写进可丢弃的暂存区，等到 `end` 之后才能提交。读取器不取消底层流，由调用方处置。
 
 ## Constructors
 
@@ -22,7 +22,7 @@ write them into a discardable staging area and only commit after `end`. The read
 new RxDBBackupArchiveReader(source, signal?): RxDBBackupArchiveReader;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L320)
+Defined in: [rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L320)
 
 #### Parameters
 
@@ -43,15 +43,15 @@ Defined in: [packages/rx/src/backup/backup-archive.ts:320](https://github.com/ai
 next(): Promise<RxDBBackupArchiveItem>;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L349)
+Defined in: [rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L349)
 
-Reads the next item.
+读取下一项。
 
 #### Returns
 
-`Promise`&lt;[`RxDBBackupArchiveItem`](../type-aliases/RxDBBackupArchiveItem.md)&gt;
+`Promise`&lt;[`RxDBBackupArchiveItem`](/api/rx/type-aliases/RxDBBackupArchiveItem.md)&gt;
 
-An entry header, a data chunk or the end
+条目头、数据片段或结束
 
 ---
 
@@ -61,12 +61,12 @@ An entry header, a data chunk or the end
 readManifest(): Promise<RxDBBackupManifest>;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L330)
+Defined in: [rx/src/backup/backup-archive.ts:330](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L330)
 
-Reads and validates the magic number and the manifest structure (compatibility determination is the caller's responsibility).
+读取并校验魔数与 manifest 的结构（兼容性判定由调用方负责）。
 
 #### Returns
 
-`Promise`&lt;[`RxDBBackupManifest`](../interfaces/RxDBBackupManifest.md)&gt;
+`Promise`&lt;[`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)&gt;
 
-A structurally valid manifest
+结构合格的 manifest

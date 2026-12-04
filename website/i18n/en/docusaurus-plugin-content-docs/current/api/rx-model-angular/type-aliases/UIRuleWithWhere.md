@@ -4,9 +4,9 @@
 type UIRuleWithWhere = UIRule & object;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L21)
+Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L21)
 
-Rule type with a where subquery
+带 where 子查询的规则类型
 
 ## Type Declaration
 

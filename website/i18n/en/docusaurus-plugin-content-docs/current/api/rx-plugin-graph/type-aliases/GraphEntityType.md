@@ -4,11 +4,15 @@
 type GraphEntityType = IEntityStaticType & (new (...args) => IGraphEntity);
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph.interface.ts#L20)
+Defined in: [rx-plugin-graph/src/graph.interface.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph.interface.ts#L20)
 
-Graph entity type
-Extends the base entity static type with the constructor type supporting graph operations
+图实体类型
+扩展了基础实体静态类型，支持图结构操作的构造函数类型
 
 ## Remarks
 
-RAN-014: the parameter is written `never[]`, not `unknown[]`. Constructor parameters are contravariant, so `unknown[]` would exclude **any entity class that declares parameters** (`unknown` is not assignable to a concrete parameter like `string`), making the constraint hold only for parameterless classes — which surfaced immediately once all three frameworks narrowed their graph hooks to this type. `never[]` is the form consistent with the core `EntityType` / `TreeEntityType`; for the semantics see the note on `new (...args: never[])` in `packages/rx/src/entity/entity.interface.ts`.
+RAN-014：形参写 `never[]` 而不是 `unknown[]`。构造函数形参逆变，`unknown[]` 会把
+**任何声明了形参的实体类**排除在外（`unknown` 不可赋给 `string` 之类的具体形参），
+于是这条约束只对无参构造的类成立 —— 三端把图 hooks 收紧到本类型后立刻暴露。
+`never[]` 才是与核心 `EntityType` / `TreeEntityType` 一致的写法，
+语义见 `packages/rx/src/entity/entity.interface.ts` 对 `new (...args: never[])` 的说明。

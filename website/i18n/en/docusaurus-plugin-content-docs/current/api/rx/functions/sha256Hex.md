@@ -4,25 +4,25 @@
 function sha256Hex(message): string;
 ```
 
-Defined in: [packages/rx/src/system/sha256.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sha256.ts#L133)
+Defined in: [rx/src/system/sha256.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sha256.ts#L133)
 
-Computes the SHA-256 of a span of bytes.
+算一段字节的 SHA-256。
 
 ## Parameters
 
-| Parameter | Type         | Description                             |
-| --------- | ------------ | --------------------------------------- |
-| `message` | `Uint8Array` | The bytes to digest; **never** modified |
+| Parameter | Type         | Description                  |
+| --------- | ------------ | ---------------------------- |
+| `message` | `Uint8Array` | 待摘要的字节；**不会**被改动 |
 
 ## Returns
 
 `string`
 
-64 characters of lowercase hex
+64 位小写 hex
 
 ## Remarks
 
-Synchronous, stateless, reentrant: each call carries its own state array and message schedule table, so two concurrent calls do not affect each other.
+同步、无状态、可重入：每次调用自带状态数组与消息调度表，两次并发调用互不影响。
 
-The input is **bytes**, not a string: a string must first be pinned to an encoding via `TextEncoder`, otherwise the same text could enter the digest
-under different encodings at different call sites.
+入参是**字节**不是字符串：字符串要先经 `TextEncoder` 定死编码，否则同一段文本在不同
+调用点可能按不同编码入摘要。

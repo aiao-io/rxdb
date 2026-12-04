@@ -1,10 +1,10 @@
-# rxdb-admin-react
+# rx-admin-react
 
-The React binding of `@aiao/rx-admin`: `AdminLayout` (sidebar / header / tab bar / content area / footer), preferences drawer, command palette, lock screen, and watermark. The shell is created by the application with `createAdminShell`; the components only render.
+`@aiao/rx-admin` 的 React 绑定：`AdminLayout`（侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚）、偏好抽屉、命令面板、锁屏与水印。外壳由应用用 `createAdminShell` 创建，组件只负责渲染。
 
-## Styles
+## 样式
 
-The application needs to enable Tailwind and daisyUI itself. Import this package's Tailwind source registration and the shell style contract (the latter comes from the core package) in the style entry:
+需要应用自己启用 Tailwind 与 daisyUI。在样式入口引入本包的 Tailwind 源注册和外壳样式契约（后者来自核心包）：
 
 ```css
 @import 'tailwindcss';
@@ -19,9 +19,9 @@ The application needs to enable Tailwind and daisyUI itself. Import this package
 }
 ```
 
-The themes in `createAdminShell({ themes })` must match the daisyUI themes enabled here.
+`createAdminShell({ themes })` 里的主题必须与这里启用的 daisyUI 主题一致。
 
-## Integration
+## 接入
 
 ```tsx
 import { createAdminShell } from '@aiao/rx-admin';
@@ -31,10 +31,10 @@ import type { ReactNode } from 'react';
 import { Outlet, useLocation, useNavigation } from 'react-router-dom';
 
 const shell = createAdminShell<ReactNode>({
-  brand: { title: 'Workspace' },
+  brand: { title: '工作台' },
   navigate: url => void router.navigate(url)
 });
-shell.attach(); // bind the browser before the first render: theme and layout variables are in place on the first frame
+shell.attach(); // 首次渲染之前绑定浏览器：主题、布局变量第一帧就位
 
 function Layout() {
   const location = useLocation();
@@ -58,70 +58,70 @@ export const App = () => (
 );
 ```
 
-`AdminShellProvider` binds the browser during mount (shortcuts, theme, layout variables, title); `attach` is idempotent. `AdminLayout` props:
+`AdminShellProvider` 在挂载期间绑定浏览器（快捷键、主题、布局变量、标题），`attach` 幂等。`AdminLayout` 的属性：
 
-| Property          | Description                                                                     |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `menu`            | `MenuNode<ReactNode>[]` navigation menu                                         |
-| `url`             | Current URL (path + query string); tab / title sync on change                   |
-| `children`        | Route outlet; the "Refresh" in the header's and tab's context menus remounts it |
-| `navigating`      | Navigation in progress, drives the top progress bar and loading overlay         |
-| `brandIcon`       | Brand icon when there is no logo image                                          |
-| `renderMenuExtra` | Extra content on the right of menu items (badges, counts)                       |
-| `headerStart/End` | Extension content before / after the header widget area                         |
+| 属性              | 说明                                             |
+| ----------------- | ------------------------------------------------ |
+| `menu`            | `MenuNode<ReactNode>[]` 导航菜单                 |
+| `url`             | 当前地址（路径 + 查询串），变化时同步页签 / 标题 |
+| `children`        | 路由出口；顶栏与页签右键的「刷新」会重新挂载它   |
+| `navigating`      | 导航进行中，驱动顶部进度条与加载遮罩             |
+| `brandIcon`       | 没有 Logo 图片时的品牌图标                       |
+| `renderMenuExtra` | 菜单项右侧附加内容（徽标、计数）                 |
+| `headerStart/End` | 顶栏部件区之前 / 之后的扩展内容                  |
 
 ## Hooks
 
-- `useAdminShell()`: reads the nearest shell; throws when the Provider is missing.
-- `useAdminStore(store)`: subscribes to any readable store exposed by the shell (`shell.preferences`, `shell.layout`, `shell.tabs`, …) and re-renders when the value changes.
-- `useAdminText()`: the function that translates shell copy; re-renders when the language or catalog changes.
+- `useAdminShell()`：读取最近的外壳，缺少 Provider 时抛错。
+- `useAdminStore(store)`：订阅外壳暴露的任一可读存储（`shell.preferences`、`shell.layout`、`shell.tabs`……），值变化时重新渲染。
+- `useAdminText()`：翻译外壳文案的函数，语言或目录变化时重新渲染。
 
 ```tsx
 const { extension } = useAdminStore(shell.preferences);
 const pageSize = extension['searchPageSize'] as number;
 ```
 
-## Other exports
+## 其他导出
 
-`Sidebar` / `Brand`, `Header` / `HeaderMenu` / `Breadcrumb`, `Tabbar`, `HeaderWidgets`, `PreferencesDrawer`, `CommandPalette`, `LockScreen`, `Watermark`, `Footer`, `MenuTree` can all be used standalone to build a custom shell; `AdminLayout` is their default composition. The command palette, preferences drawer, and lock screen use the native `<dialog>`; focus trap, Esc, and background inertness are handled by the browser.
+`Sidebar` / `Brand`、`Header` / `HeaderMenu` / `Breadcrumb`、`Tabbar`、`HeaderWidgets`、`PreferencesDrawer`、`CommandPalette`、`LockScreen`、`Watermark`、`Footer`、`MenuTree` 都可单独使用，用来搭建自定义外壳；`AdminLayout` 是它们的默认组合。命令面板、偏好抽屉与锁屏使用原生 `<dialog>`，焦点陷阱、Esc 与背景惰性由浏览器负责。
 
 ## Interfaces
 
-| Interface                                                        | Description                                                     |
-| ---------------------------------------------------------------- | --------------------------------------------------------------- |
-| [AdminLayoutProps](interfaces/AdminLayoutProps.md)               | Props of [AdminLayout](functions/AdminLayout.md).               |
-| [AdminShellProviderProps](interfaces/AdminShellProviderProps.md) | Props of [AdminShellProvider](functions/AdminShellProvider.md). |
-| [BrandProps](interfaces/BrandProps.md)                           | Props of [Brand](functions/Brand.md).                           |
-| [HeaderProps](interfaces/HeaderProps.md)                         | Props of [Header](functions/Header.md).                         |
-| [MenuTreeProps](interfaces/MenuTreeProps.md)                     | Props of [MenuTree](functions/MenuTree.md).                     |
-| [SidebarProps](interfaces/SidebarProps.md)                       | Props of [Sidebar](functions/Sidebar.md).                       |
+| Interface                                                                            | Description                                                                        |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [AdminLayoutProps](/api/rx-admin-react/interfaces/AdminLayoutProps.md)               | [AdminLayout](/api/rx-admin-react/functions/AdminLayout.md) 的属性。               |
+| [AdminShellProviderProps](/api/rx-admin-react/interfaces/AdminShellProviderProps.md) | [AdminShellProvider](/api/rx-admin-react/functions/AdminShellProvider.md) 的属性。 |
+| [BrandProps](/api/rx-admin-react/interfaces/BrandProps.md)                           | [Brand](/api/rx-admin-react/functions/Brand.md) 的属性。                           |
+| [HeaderProps](/api/rx-admin-react/interfaces/HeaderProps.md)                         | [Header](/api/rx-admin-react/functions/Header.md) 的属性。                         |
+| [MenuTreeProps](/api/rx-admin-react/interfaces/MenuTreeProps.md)                     | [MenuTree](/api/rx-admin-react/functions/MenuTree.md) 的属性。                     |
+| [SidebarProps](/api/rx-admin-react/interfaces/SidebarProps.md)                       | [Sidebar](/api/rx-admin-react/functions/Sidebar.md) 的属性。                       |
 
 ## Type Aliases
 
-| Type Alias                                         | Description                                                |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| [RenderMenuExtra](type-aliases/RenderMenuExtra.md) | Extra content on the right of menu items (badges, counts). |
+| Type Alias                                                             | Description                          |
+| ---------------------------------------------------------------------- | ------------------------------------ |
+| [RenderMenuExtra](/api/rx-admin-react/type-aliases/RenderMenuExtra.md) | 菜单项右侧的附加内容（徽标、计数）。 |
 
 ## Functions
 
-| Function                                                | Description                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [AdminLayout](functions/AdminLayout.md)                 | Admin shell layout: sidebar / header / tab bar / content area / footer, plus the preferences drawer, command palette, lock screen, and watermark. Layout mode, sizes, and visibility are all driven by shell preferences; router-agnostic — the application only needs to pass the current URL and navigate in the `navigate` callback. |
-| [AdminShellProvider](functions/AdminShellProvider.md)   | Provides the shell to the subtree and binds the shell to the browser during mount (shortcuts, theme, layout variables, title). To avoid first-screen flicker, call `shell.attach()` before the first render; `attach` is idempotent.                                                                                                    |
-| [Brand](functions/Brand.md)                             | Brand area: logo image, icon, and app name; clicking goes home.                                                                                                                                                                                                                                                                         |
-| [Breadcrumb](functions/Breadcrumb.md)                   | Breadcrumb: the current page's path in the menu.                                                                                                                                                                                                                                                                                        |
-| [CommandPalette](functions/CommandPalette.md)           | Command palette: aggregates menus, commands, and app-registered sources (such as full-text search); keyboard up/down selection, Enter to run. Rendered as a native modal `<dialog>`; the input is a combobox and the results are a listbox.                                                                                             |
-| [Footer](functions/Footer.md)                           | Footer: copyright info and registration number.                                                                                                                                                                                                                                                                                         |
-| [Header](functions/Header.md)                           | Header: menu toggle, brand (in header layout), horizontal menu, breadcrumb, and widgets.                                                                                                                                                                                                                                                |
-| [HeaderMenu](functions/HeaderMenu.md)                   | Horizontal menu of the top navigation: hover a group to expand its children.                                                                                                                                                                                                                                                            |
-| [HeaderWidgets](functions/HeaderWidgets.md)             | Header widget area: rendered in the preference-defined order and visibility.                                                                                                                                                                                                                                                            |
-| [interceptNavigation](functions/interceptNavigation.md) | Plain left clicks are taken over by the shell as SPA navigation; clicks with modifier keys or the middle button stay with the browser (open in a new tab).                                                                                                                                                                              |
-| [LockScreen](functions/LockScreen.md)                   | Lock screen: a modal `<dialog>` covering the UI that Esc cannot close; asks to set a password first when none is set; a forgotten password can be reset (data is unaffected).                                                                                                                                                           |
-| [MenuTree](functions/MenuTree.md)                       | Sidebar menu tree: collapsible groups (accordion controlled by preferences), current page highlighted, flattened when collapsed to an icon rail.                                                                                                                                                                                        |
-| [PreferencesDrawer](functions/PreferencesDrawer.md)     | Preferences drawer: five schema-driven tabs with reset / copy / import configuration in the footer. Rendered as a native modal `<dialog>`; focus trap, Esc, and background inertness are handled by the browser.                                                                                                                        |
-| [Sidebar](functions/Sidebar.md)                         | Sidebar: brand, menu tree, collapse button, width drag; expands on hover when collapsed, a drawer on mobile.                                                                                                                                                                                                                            |
-| [Tabbar](functions/Tabbar.md)                           | Tab bar: multiple tabs, pinning, drag / keyboard reordering, context menu, middle-click close, wheel horizontal scrolling.                                                                                                                                                                                                              |
-| [useAdminShell](functions/useAdminShell.md)             | Reads the nearest shell.                                                                                                                                                                                                                                                                                                                |
-| [useAdminStore](functions/useAdminStore.md)             | Subscribes to a shell store and returns the current snapshot; re-renders when the value changes.                                                                                                                                                                                                                                        |
-| [useAdminText](functions/useAdminText.md)               | Translation function; re-renders when the language or catalog changes.                                                                                                                                                                                                                                                                  |
-| [Watermark](functions/Watermark.md)                     | Watermark: a tiled rotated-text overlay that intercepts no interaction.                                                                                                                                                                                                                                                                 |
+| Function                                                                    | Description                                                                                                                                                                                   |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AdminLayout](/api/rx-admin-react/functions/AdminLayout.md)                 | 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。 |
+| [AdminShellProvider](/api/rx-admin-react/functions/AdminShellProvider.md)   | 为子树提供外壳，并在挂载期间把外壳绑定到浏览器（快捷键、主题、布局变量、标题）。 为避免首屏闪烁，建议在首次渲染之前就调用 `shell.attach()`；`attach` 幂等。                                   |
+| [Brand](/api/rx-admin-react/functions/Brand.md)                             | 品牌区：Logo 图片、图标与应用名，点击回首页。                                                                                                                                                 |
+| [Breadcrumb](/api/rx-admin-react/functions/Breadcrumb.md)                   | 面包屑：当前页在菜单中的路径。                                                                                                                                                                |
+| [CommandPalette](/api/rx-admin-react/functions/CommandPalette.md)           | 命令面板：聚合菜单、命令与应用注册的来源（如全文搜索），键盘上下选择、回车执行。 以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。                                              |
+| [Footer](/api/rx-admin-react/functions/Footer.md)                           | 页脚：版权信息与备案号。                                                                                                                                                                      |
+| [Header](/api/rx-admin-react/functions/Header.md)                           | 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。                                                                                                                                  |
+| [HeaderMenu](/api/rx-admin-react/functions/HeaderMenu.md)                   | 顶部导航的水平菜单：分组悬停展开子项。                                                                                                                                                        |
+| [HeaderWidgets](/api/rx-admin-react/functions/HeaderWidgets.md)             | 顶栏部件区：按偏好的顺序与显隐渲染。                                                                                                                                                          |
+| [interceptNavigation](/api/rx-admin-react/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。                                                                                                                 |
+| [LockScreen](/api/rx-admin-react/functions/LockScreen.md)                   | 锁屏：模态 `<dialog>` 遮住界面，Esc 不能关闭；未设置密码时先要求设置，忘记密码可重置（数据不受影响）。                                                                                        |
+| [MenuTree](/api/rx-admin-react/functions/MenuTree.md)                       | 侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。                                                                                                                  |
+| [PreferencesDrawer](/api/rx-admin-react/functions/PreferencesDrawer.md)     | 偏好抽屉：由 schema 驱动的五个页签，页脚提供重置 / 复制 / 导入配置。 以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。                                                       |
+| [Sidebar](/api/rx-admin-react/functions/Sidebar.md)                         | 侧栏：品牌、菜单树、折叠按钮、宽度拖拽；折叠时可悬停展开，移动端是抽屉。                                                                                                                      |
+| [Tabbar](/api/rx-admin-react/functions/Tabbar.md)                           | 页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。                                                                                                                     |
+| [useAdminShell](/api/rx-admin-react/functions/useAdminShell.md)             | 读取最近的外壳。                                                                                                                                                                              |
+| [useAdminStore](/api/rx-admin-react/functions/useAdminStore.md)             | 订阅一个外壳存储，返回当前快照；值变化时重新渲染。                                                                                                                                            |
+| [useAdminText](/api/rx-admin-react/functions/useAdminText.md)               | 翻译函数，语言或目录变化时重新渲染。                                                                                                                                                          |
+| [Watermark](/api/rx-admin-react/functions/Watermark.md)                     | 水印：平铺的旋转文字覆盖层，不拦截任何交互。                                                                                                                                                  |

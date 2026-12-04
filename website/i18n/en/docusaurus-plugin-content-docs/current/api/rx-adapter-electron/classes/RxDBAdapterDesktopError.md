@@ -1,12 +1,13 @@
 # RxDBAdapterDesktopError
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:58
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L58)
 
-Desktop adapter error.
+桌面适配器错误。
 
 ## Remarks
 
-Error messages start with a `[code]` prefix for log search convenience; program branches should read [RxDBAdapterDesktopError.code](#code) rather than match text. The original cause is passed through as-is via `cause`, without wrapping or swallowing (AC#4).
+错误消息以 `[code]` 前缀开头，便于日志检索；程序分支请读 [RxDBAdapterDesktopError.code](#code)
+而不是匹配文本。原始原因通过 `cause` 原样透传，不做包装或吞并（AC#4）。
 
 ## Extends
 
@@ -24,15 +25,15 @@ new RxDBAdapterDesktopError(
 ): RxDBAdapterDesktopError;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L74)
 
 #### Parameters
 
-| Parameter  | Type                                                                            | Description                                                      |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `code`     | [`RxDBAdapterDesktopErrorCode`](../type-aliases/RxDBAdapterDesktopErrorCode.md) | Stable error code                                                |
-| `detail`   | `string`                                                                        | Developer-facing description, without the error code prefix      |
-| `options?` | `ErrorOptions`                                                                  | Standard `ErrorOptions`; use `cause` to carry the original error |
+| Parameter  | Type                                                                                                  | Description                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `code`     | [`RxDBAdapterDesktopErrorCode`](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 稳定错误码                                   |
+| `detail`   | `string`                                                                                              | 面向开发者的描述，不含错误码前缀             |
+| `options?` | `ErrorOptions`                                                                                        | 标准 `ErrorOptions`，用 `cause` 携带原始错误 |
 
 #### Returns
 
@@ -50,7 +51,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -64,7 +65,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: RxDBAdapterDesktopErrorCode;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L59)
 
 ---
 
@@ -74,13 +75,14 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59
 readonly detail: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:68
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L68)
 
-The original description without the `[code]` prefix.
+未加 `[code]` 前缀的原始描述。
 
 #### Remarks
 
-When rebuilding the error across IPC, this is what gets passed rather than `message`: passing `message` would add the prefix a second time and the renderer side would read `[open_failed] [open_failed] ...`.
+跨 IPC 重建错误时传的是它而不是 `message`：传 `message` 会让前缀被再加一遍，
+renderer 侧读到 `[open_failed] [open_failed] ...`。
 
 ---
 
@@ -90,7 +92,7 @@ When rebuilding the error across IPC, this is what gets passed rather than `mess
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -104,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "RxDBAdapterDesktopError" = "RxDBAdapterDesktopError";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L60)
 
 #### Overrides
 
@@ -118,7 +120,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -132,7 +134,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -156,7 +158,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -225,7 +227,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

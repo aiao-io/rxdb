@@ -1,10 +1,10 @@
 # EntityLocalUpdatedEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L346)
+Defined in: [rx/src/rx-events.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L351)
 
-Local entity updated event
+本地实体更新成功事件
 
-Fired when entity data is updated in the database.
+当实体数据被更新到数据库时触发。
 
 ## Constructors
 
@@ -14,13 +14,13 @@ Fired when entity data is updated in the database.
 new EntityLocalUpdatedEvent(entities): EntityLocalUpdatedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L348)
+Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L353)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities` | [`RxDBEntityLocalUpdatedEventData`](../interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt;[] |
+| Parameter  | Type                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entities` | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:348](https://github.com/aiao-io/rxdb
 readonly entities: RxDBEntityLocalUpdatedEventData<EntityType>[];
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L348)
+Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L353)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [packages/rx/src/rxdb-events.ts:348](https://github.com/aiao-io/rxdb
 type: 'ENTITY_LOCAL_UPDATE' = ENTITY_LOCAL_UPDATE_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:347](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L347)
+Defined in: [rx/src/rx-events.ts:352](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L352)

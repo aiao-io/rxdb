@@ -1,8 +1,8 @@
 # TransactionRollbackEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L403)
+Defined in: [rx/src/rx-events.ts:408](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L408)
 
-Transaction rollback event
+事务回滚事件
 
 ## Constructors
 
@@ -12,13 +12,13 @@ Transaction rollback event
 new TransactionRollbackEvent(transactionId?): TransactionRollbackEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L407)
+Defined in: [rx/src/rx-events.ts:412](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L412)
 
 #### Parameters
 
-| Parameter        | Type     | Description                                                                                                                       |
-| ---------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `transactionId?` | `string` | The identity of the transaction being rolled back, must match the corresponding [TransactionBeginEvent](TransactionBeginEvent.md) |
+| Parameter        | Type     | Description                                                                                         |
+| ---------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| `transactionId?` | `string` | 要回滚的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致 |
 
 #### Returns
 
@@ -32,9 +32,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb
 readonly transactionId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L407)
+Defined in: [rx/src/rx-events.ts:412](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L412)
 
-The identity of the transaction being rolled back, must match the corresponding [TransactionBeginEvent](TransactionBeginEvent.md)
+要回滚的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致
 
 ---
 
@@ -44,4 +44,4 @@ The identity of the transaction being rolled back, must match the corresponding 
 type: 'TRANSACTION_ROLLBACK' = TRANSACTION_ROLLBACK;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:404](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L404)
+Defined in: [rx/src/rx-events.ts:409](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L409)

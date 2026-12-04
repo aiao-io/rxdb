@@ -1,8 +1,8 @@
 # BulkSyncOptions
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L26)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L39)
 
-Bulk sync options
+批量同步选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Bulk sync options
 concurrency?: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L59)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L76)
 
-Concurrency limit (only effective when concurrent=true)
+并发限制（只有 concurrent=true 时生效）
 
 #### Default
 
@@ -30,9 +30,13 @@ Concurrency limit (only effective when concurrent=true)
 concurrent?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L53)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L70)
 
-Whether to run concurrently
+是否并发执行
+
+#### Remarks
+
+只作用于逐仓执行的 `'pull'` 与 `'sync'`。`'push'` 把全部仓库合成一次级联、按外键顺序推完，不分批并发。
 
 #### Default
 
@@ -45,12 +49,12 @@ false;
 ### operation? \{#operation\}
 
 ```ts
-operation?: "push" | "pull" | "sync";
+operation?: "push" | "sync" | "pull";
 ```
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L31)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L44)
 
-The sync operation type
+同步操作类型
 
 #### Default
 
@@ -66,9 +70,9 @@ The sync operation type
 pull?: PullRepositoryOptions;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L42)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L55)
 
-Pull options (applied to all repositories)
+拉取选项（应用于所有仓库）
 
 ---
 
@@ -78,9 +82,9 @@ Pull options (applied to all repositories)
 push?: PushRepositoryOptions;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L47)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L60)
 
-Push options (applied to all repositories)
+推送选项（应用于所有仓库）
 
 ---
 
@@ -90,7 +94,7 @@ Push options (applied to all repositories)
 repositories?: RepositoryIdentifier[];
 ```
 
-Defined in: [packages/rx-plugin-sync/src/bulk-sync.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/bulk-sync.ts#L37)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L50)
 
-The target repository list
-If empty, all enabled repositories are synced
+目标仓库列表
+如果为空，则同步所有启用的仓库

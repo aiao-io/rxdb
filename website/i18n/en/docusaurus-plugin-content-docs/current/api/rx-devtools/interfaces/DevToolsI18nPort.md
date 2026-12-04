@@ -1,8 +1,8 @@
 # DevToolsI18nPort
 
-Defined in: [i18n-port.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L52)
+Defined in: [i18n-port.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L52)
 
-The structural port explicitly injected by the application; DevTools does not depend on any i18n implementation package.
+应用显式注入的结构端口，DevTools 无需依赖任何国际化实现包。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The structural port explicitly injected by the application; DevTools does not de
 clearMissingMessages?: () => Promise<void>;
 ```
 
-Defined in: [i18n-port.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L58)
+Defined in: [i18n-port.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L58)
 
-An optional ability to clear diagnostics; when omitted, inspection only.
+可选的诊断清空能力；省略即仅检视。
 
 #### Returns
 
@@ -28,9 +28,9 @@ An optional ability to clear diagnostics; when omitted, inspection only.
 readonly inspection$: Subscribable<unknown>;
 ```
 
-Defined in: [i18n-port.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L54)
+Defined in: [i18n-port.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L54)
 
-Language, catalog or diagnostic changes.
+语言、目录或诊断变化。
 
 ## Methods
 
@@ -40,10 +40,10 @@ Language, catalog or diagnostic changes.
 inspect(): Promise<Omit<DevToolsI18nSnapshot, "canClearMissing">>;
 ```
 
-Defined in: [i18n-port.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L56)
+Defined in: [i18n-port.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L56)
 
-Returns a snapshot detached from mutable runtime references.
+返回脱离运行时可变引用的快照。
 
 #### Returns
 
-`Promise`&lt;`Omit`&lt;[`DevToolsI18nSnapshot`](DevToolsI18nSnapshot.md), `"canClearMissing"`&gt;&gt;
+`Promise`&lt;`Omit`&lt;[`DevToolsI18nSnapshot`](/api/rx-devtools/interfaces/DevToolsI18nSnapshot.md), `"canClearMissing"`&gt;&gt;

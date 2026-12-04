@@ -1,8 +1,8 @@
 # DesktopHostVersionRequest
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:123
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L123)
 
-Queries the engine version of the database the session is connected to.
+查询会话所连数据库的引擎版本。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Queries the engine version of the database the session is connected to.
 readonly kind: "version";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:124
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L124)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly sessionId: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:125
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L125)

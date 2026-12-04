@@ -1,18 +1,18 @@
 # BoardShellController
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L187)
+Defined in: [rx-plugin-board/src/board-shell.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L188)
 
-Board host shell orchestration (host half of the US-537 state flow).
+看板宿主外壳编排（US-537 状态流的宿主半边）。
 
-- Startup selection: with no active position record, stays in `startup`; before a selection, no connection, no table creation, no seed loading;
-- Create new / load demo data / reset to demo data: all create the database under a new database name and only write the active position on success;
-- Restore: confirm first if a board already exists; restore to a new database name → write the pending switch record → reload the whole page → write the active position only after a successful read-back; on failure the original database is kept;
-- Across pages: the restoring marker makes board views on other pages pause writes; this page reloads when another page rewrites the active position.
+- 启动选择：没有活动位置记录时停在 `startup`，选择前不连接、不建表、不装种子；
+- 新建 / 装载演示数据 / 重置为演示数据：都在新库名上建库，成功才写活动位置；
+- 恢复：已有看板先确认；恢复到新库名 → 写待切换记录 → 整页重载 → 读回成功才写活动位置，失败保留原库；
+- 跨页面：恢复中标记让其他页面的看板视图暂停写入；活动位置被别的页面改写时本页重载。
 
 ## Remarks
 
-Restore, startup read-back and residue cleanup are serialized under [BOARD\_RESTORE\_LOCK](../variables/BOARD_RESTORE_LOCK.md); user actions that cannot get the lock fail immediately, while startup read-back waits for the lock.
-Connections that arrive after [BoardShellController.destroy](#destroy) are always disconnected and the state no longer changes (React StrictMode double mounting).
+恢复、启动读回与残留清理在 [BOARD\_RESTORE\_LOCK](/api/rx-plugin-board/variables/BOARD_RESTORE_LOCK.md) 下串行；用户动作拿不到锁立即报错，启动读回等锁。
+[BoardShellController.destroy](#destroy) 之后到达的连接一律断开、状态不再变化（React StrictMode 的双挂载）。
 
 ## Constructors
 
@@ -22,13 +22,13 @@ Connections that arrive after [BoardShellController.destroy](#destroy) are alway
 new BoardShellController(options): BoardShellController;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L207)
+Defined in: [rx-plugin-board/src/board-shell.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L208)
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                                                        |
-| --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `options` | [`BoardShellOptions`](../interfaces/BoardShellOptions.md) | Host configuration: instance factory, adapter name, optional demo data and runtime |
+| Parameter | Type                                                                        | Description                                          |
+| --------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `options` | [`BoardShellOptions`](/api/rx-plugin-board/interfaces/BoardShellOptions.md) | 宿主配置：实例工厂、适配器名、可选的演示数据与运行时 |
 
 #### Returns
 
@@ -42,9 +42,9 @@ Defined in: [packages/rx-plugin-board/src/board-shell.ts:207](https://github.com
 readonly state$: Observable<BoardShellState>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L197)
+Defined in: [rx-plugin-board/src/board-shell.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L198)
 
-Shell state stream (emits the current snapshot immediately).
+外壳状态流（立即发出当前快照）。
 
 ## Accessors
 
@@ -56,13 +56,13 @@ Shell state stream (emits the current snapshot immediately).
 get state(): BoardShellState;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L200)
+Defined in: [rx-plugin-board/src/board-shell.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L201)
 
-Current state snapshot.
+当前状态快照。
 
 ##### Returns
 
-[`BoardShellState`](../interfaces/BoardShellState.md)
+[`BoardShellState`](/api/rx-plugin-board/interfaces/BoardShellState.md)
 
 ## Methods
 
@@ -72,9 +72,9 @@ Current state snapshot.
 destroy(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L315)
+Defined in: [rx-plugin-board/src/board-shell.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L316)
 
-Teardown: unsubscribes storage events, cancels pending confirmations, disconnects the current board connection; state changes after this are always ignored.
+拆除：退订存储事件、取消待确认的操作、断开当前看板连接；之后的状态变化一律忽略。
 
 #### Returns
 
@@ -82,7 +82,7 @@ Teardown: unsubscribes storage events, cancels pending confirmations, disconnect
 
 #### Throws
 
-Throws the original error when disconnection fails (logged by the component)
+断开失败时抛出原错误（由组件记录）
 
 ---
 
@@ -92,9 +92,9 @@ Throws the original error when disconnection fails (logged by the component)
 downloadBackup(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L297)
+Defined in: [rx-plugin-board/src/board-shell.ts:298](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L298)
 
-Exports the current board: hands the archive to the browser for download only after it is fully generated (export callback of the board view).
+导出当前看板：归档完整生成后才交给浏览器下载（看板视图的导出回调）。
 
 #### Returns
 
@@ -102,7 +102,7 @@ Exports the current board: hands the archive to the browser for download only af
 
 #### Throws
 
-Error when there is no open board; adapter does not support backup
+Error 没有打开的看板；适配器不支持备份
 
 ---
 
@@ -112,9 +112,9 @@ Error when there is no open board; adapter does not support backup
 resetDemo(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:248](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L248)
+Defined in: [rx-plugin-board/src/board-shell.ts:249](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L249)
 
-Tools menu "Reset to demo data": after confirmation, loads the seed under a new database name and switches to it; the current board stays in the original database.
+工具菜单「重置为演示数据」：确认后在新库名上装载种子并切过去，当前看板留在原库。
 
 #### Returns
 
@@ -128,15 +128,15 @@ Tools menu "Reset to demo data": after confirmation, loads the seed under a new 
 restoreFromFile(archive): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:262](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L262)
+Defined in: [rx-plugin-board/src/board-shell.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L263)
 
-Restore from backup: confirm first if a board already exists; after restoring to a new database name the whole page reloads and only a successful read-back switches (US-537).
+从备份恢复：已有看板先确认；恢复到新库名后整页重载，读回成功才切换（US-537）。
 
 #### Parameters
 
-| Parameter | Type   | Description                       |
-| --------- | ------ | --------------------------------- |
-| `archive` | `Blob` | The user-selected `.rxdb` archive |
+| Parameter | Type   | Description             |
+| --------- | ------ | ----------------------- |
+| `archive` | `Blob` | 用户选择的 `.rxdb` 归档 |
 
 #### Returns
 
@@ -150,15 +150,15 @@ Restore from backup: confirm first if a board already exists; after restoring to
 settleConfirm(confirmed): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L285)
+Defined in: [rx-plugin-board/src/board-shell.ts:286](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L286)
 
-Answers the confirmation dialog.
+回应确认对话框。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                      |
-| ----------- | --------- | ---------------------------------------------------------------- |
-| `confirmed` | `boolean` | `true` when the user clicked confirm, `false` on cancel or close |
+| Parameter   | Type      | Description                                 |
+| ----------- | --------- | ------------------------------------------- |
+| `confirmed` | `boolean` | 用户点了确认为 `true`，取消或关闭为 `false` |
 
 #### Returns
 
@@ -172,15 +172,15 @@ Answers the confirmation dialog.
 start(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L226)
+Defined in: [rx-plugin-board/src/board-shell.ts:227](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L227)
 
-Starts: subscribes to active position changes and, according to the records, completes pending switches, cleans up interrupted restores, opens the active database or stays at the startup selection.
+启动：订阅活动位置变更，按记录完成待切换、清理中断的恢复、打开活动库或停在启动选择。
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-The startup flow has finished (failures are written into [BoardShellState.error](../interfaces/BoardShellState.md#error), not thrown)
+启动流程结束（失败已写进 [BoardShellState.error](/api/rx-plugin-board/interfaces/BoardShellState.md#error)，不抛出）
 
 ---
 
@@ -190,9 +190,9 @@ The startup flow has finished (failures are written into [BoardShellState.error]
 startEmpty(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L238)
+Defined in: [rx-plugin-board/src/board-shell.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L239)
 
-Startup selection "Create empty board": creates the database under a new database name and opens it.
+启动选择「新建空看板」：在新库名上建库并打开。
 
 #### Returns
 
@@ -206,9 +206,9 @@ Startup selection "Create empty board": creates the database under a new databas
 startSeed(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L243)
+Defined in: [rx-plugin-board/src/board-shell.ts:244](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L244)
 
-Startup selection "Load demo data": creates the database under a new database name, loads the seed and opens it.
+启动选择「装载演示数据」：在新库名上建库、装载种子并打开。
 
 #### Returns
 

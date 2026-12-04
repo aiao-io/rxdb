@@ -1,15 +1,13 @@
 # DevToolsClock
 
-Defined in: [v2/clock.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/clock.ts#L33)
+Defined in: [v2/clock.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L33)
 
-Protocol clock port.
+协议时钟端口。
 
 ## Remarks
 
-Exposes only two things: reading the current time and registering one-shot delayed callbacks.
-**Deliberately no `setInterval`** — the protocol has no periodic behavior, and offering one
-more primitive would only invite implementations to write polling loops that are hard to
-advance on downstream drivers.
+只暴露两件事：读当前时刻、登记一次性延时回调。**刻意不提供 `setInterval`**——
+协议里没有任何周期性行为，多给一个原语只会诱导实现写出难以在下游 driver 上推进的轮询。
 
 ## Methods
 
@@ -19,9 +17,9 @@ advance on downstream drivers.
 now(): number;
 ```
 
-Defined in: [v2/clock.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/clock.ts#L40)
+Defined in: [v2/clock.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L40)
 
-The current time, in milliseconds.
+当前时刻，单位毫秒。
 
 #### Returns
 
@@ -29,8 +27,7 @@ The current time, in milliseconds.
 
 #### Remarks
 
-Only for computing how much time has passed; it must not be used as an identity source other
-than the `timestamp` on the wire.
+只用于计算「已过去多久」，不得当作 wire 上的 `timestamp` 之外的身份来源。
 
 ---
 
@@ -40,19 +37,19 @@ than the `timestamp` on the wire.
 setTimeout(handler, delayMs): DevToolsCancelTimer;
 ```
 
-Defined in: [v2/clock.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/clock.ts#L49)
+Defined in: [v2/clock.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L49)
 
-Registers a one-shot delayed callback.
+登记一次性延时回调。
 
 #### Parameters
 
-| Parameter | Type         | Description                                                                           |
-| --------- | ------------ | ------------------------------------------------------------------------------------- |
-| `handler` | () => `void` | Callback invoked on expiry; the implementation must not swallow exceptions it throws. |
-| `delayMs` | `number`     | Delay in milliseconds; must be a non-negative safe integer.                           |
+| Parameter | Type         | Description                           |
+| --------- | ------------ | ------------------------------------- |
+| `handler` | () => `void` | 到期回调；实现不得吞掉它抛出的异常。  |
+| `delayMs` | `number`     | 延时毫秒数，必须是非负 safe integer。 |
 
 #### Returns
 
-[`DevToolsCancelTimer`](../type-aliases/DevToolsCancelTimer.md)
+[`DevToolsCancelTimer`](/api/rx-devtools/type-aliases/DevToolsCancelTimer.md)
 
-Cancellation handle.
+取消句柄。

@@ -4,6 +4,6 @@
 type PreferenceConstraints = Readonly<Record<string, PreferenceConstraint>>;
 ```
 
-Defined in: [preferences/merge.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/merge.ts#L22)
+Defined in: [preferences/merge.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/merge.ts#L22)
 
-Map of dot-separated paths to constraints.
+路径（点分隔）到约束的映射。

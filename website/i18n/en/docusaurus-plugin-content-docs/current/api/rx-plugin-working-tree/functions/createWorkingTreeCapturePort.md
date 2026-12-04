@@ -4,30 +4,27 @@
 function createWorkingTreeCapturePort(executor, host, token, key): WorkingTreeCapturePort;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:526](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L526)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:526](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L526)
 
-Wraps a transaction executor into a [WorkingTreeCapturePort](../interfaces/WorkingTreeCapturePort.md) with a
-**single identity**
+把一个事务执行器包成**单个身份**的 [WorkingTreeCapturePort](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md)
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                     |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The transaction the business write is in        |
-| `host`     | [`WorkingTreeCaptureHost`](../interfaces/WorkingTreeCaptureHost.md) | The entity manager host used to build instances |
-| `token`    | [`ActiveBranchToken`](../interfaces/ActiveBranchToken.md)           | The active branch token this write holds        |
-| `key`      | [`WorkingTreeEntryKey`](../interfaces/WorkingTreeEntryKey.md)       | The entity identity of this capture             |
+| Parameter  | Type                                                                                         | Description                  |
+| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 业务写所在的那个事务         |
+| `host`     | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md) | 造实例用的实体管理器宿主     |
+| `token`    | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)           | 本次写持有的 active 分支令牌 |
+| `key`      | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md)       | 本次捕获的实体身份           |
 
 ## Returns
 
-[`WorkingTreeCapturePort`](../interfaces/WorkingTreeCapturePort.md)
+[`WorkingTreeCapturePort`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md)
 
-The port instance
+端口实例
 
 ## Remarks
 
-"A batch of one change": semantics are exactly [createWorkingTreeCaptureBatch](createWorkingTreeCaptureBatch.md),
-the only difference being that `bumpWorkingTreeRevision()` **finishes on its own** — a single-port caller has
-no batch object in hand and thus nowhere to call
-[WorkingTreeCaptureBatch.flush](../interfaces/WorkingTreeCaptureBatch.md#flush), and holding the write back
-would mean this increment never lands in the database.
+「只有一条变更的批」：语义与 [createWorkingTreeCaptureBatch](/api/rx-plugin-working-tree/functions/createWorkingTreeCaptureBatch.md) 完全一致，区别只在
+`bumpWorkingTreeRevision()` **自己收尾**——单端口的调用方手上没有批对象，也就没有地方调
+[WorkingTreeCaptureBatch.flush](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureBatch.md#flush)，攒着不写的话这一次递增永远落不了库。

@@ -1,8 +1,8 @@
 # BoardShellConfirm
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L36)
+Defined in: [rx-plugin-board/src/board-shell.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L37)
 
-A shell operation awaiting user confirmation (in-app confirmation dialog, not a native browser popup).
+待用户确认的外壳操作（应用内确认对话框，不用浏览器原生弹窗）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A shell operation awaiting user confirmation (in-app confirmation dialog, not a 
 readonly confirmLabel: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L42)
+Defined in: [rx-plugin-board/src/board-shell.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L43)
 
-Text of the confirm button.
+确认按钮文字。
 
 ---
 
@@ -24,9 +24,9 @@ Text of the confirm button.
 readonly message: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L40)
+Defined in: [rx-plugin-board/src/board-shell.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L41)
 
-What will happen after confirming (one sentence).
+确认之后会发生什么（一句话）。
 
 ---
 
@@ -36,6 +36,6 @@ What will happen after confirming (one sentence).
 readonly title: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L38)
+Defined in: [rx-plugin-board/src/board-shell.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L39)
 
-Dialog title.
+对话框标题。

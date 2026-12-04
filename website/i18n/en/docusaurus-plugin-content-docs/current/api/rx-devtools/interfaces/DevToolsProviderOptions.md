@@ -1,14 +1,17 @@
 # DevToolsProviderOptions
 
-Defined in: [connector-types.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L108)
+Defined in: [connector-types.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L108)
 
-The part of in-page provider assembly that requires explicit injection by the host.
+页内 provider 装配中需要宿主显式注入的那一部分。
 
 ## Remarks
 
-The half that the browser can detect on its own (OPFS, the page download path, the RxDB instance) does not belong here in principle — the connector assembles that itself according to the environment. What goes here is what the browser cannot detect: the native files backend, the semantic `kind` of `settings` and the runtime used for display. The fields are independent of each other, and when absent the connector assembles in browser form.
+浏览器能自动探测的那一半（OPFS、页面下载路径、RxDB 实例）原则上不在这里——那由连接器
+自己按环境装配。这里放的是浏览器探测不到的：原生文件后端、`settings` 的语义 kind 与
+显示用 runtime。各字段互相独立，缺省时连接器按浏览器形态装配。
 
-The only exception is [DevToolsProviderOptions.getRootDirectory](#getrootdirectory): it exists not to supplement the detection result, but to let the host **veto** it; see the field's own description.
+唯一的例外是 [DevToolsProviderOptions.getRootDirectory](#getrootdirectory)：它存在不是为了补充探测
+结果，而是为了让宿主**否决**探测结果，见该字段自己的说明。
 
 ## Properties
 
@@ -18,9 +21,9 @@ The only exception is [DevToolsProviderOptions.getRootDirectory](#getrootdirecto
 getRootDirectory?: () => Promise<FileSystemDirectoryHandle>;
 ```
 
-Defined in: [connector-types.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L138)
+Defined in: [connector-types.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L138)
 
-Explicitly overrides the OPFS root directory entry point; returning `undefined` **removes** the `files` domain.
+显式覆盖 OPFS 根目录入口；传 `undefined` 即**撤掉** `files` 领域。
 
 #### Returns
 
@@ -28,9 +31,13 @@ Explicitly overrides the OPFS root directory entry point; returning `undefined` 
 
 #### Remarks
 
-The rule above says the browser-detectable half does not belong here, and this one field is the exception, because what the host needs is a **reverse** declaration: by default the connector declares whatever `resolveBrowserOpfsRoot()` detects, but the host may already know the domain is unusable (e.g. wa-sqlite on the IDB backend cannot obtain the OPFS file entry point). In that case the entry point must be removed so the whole domain is not declared — keeping it would light up the file page and then fail operation by operation, exactly what the descriptor model exists to avoid.
+上面说浏览器能自动探测的那一半不在这里，唯独这一条是例外，因为宿主需要的是
+**反向**表态：连接器默认用 `resolveBrowserOpfsRoot()` 探到什么就宣告什么，而宿主
+可能已经知道该领域用不了（例：wa-sqlite 落在 IDB 后端时拿不到 OPFS 文件入口）。
+这时必须撤掉入口让该领域整个不宣告——留着它，文件页会照常点亮再逐个操作失败，
+正是 descriptor 模型要避免的。
 
-Omitting this field = keep the connector's auto-detection; explicitly giving `undefined` = do not declare `files`.
+省略本字段 = 沿用连接器的自动探测；显式给 `undefined` = 不宣告 `files`。
 
 ---
 
@@ -40,13 +47,13 @@ Omitting this field = keep the connector's auto-detection; explicitly giving `un
 nativeFiles?: Omit<DevToolsNativeFilesProviderPorts, "runtime">;
 ```
 
-Defined in: [connector-types.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L115)
+Defined in: [connector-types.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L115)
 
-The native files backend ports; when given, `files` uses `native-files` instead of OPFS.
+原生文件后端端口；给定时 `files` 走 `native-files` 而不是 OPFS。
 
 #### Remarks
 
-Does not include `runtime`: it is supplied uniformly by the field below; see [DevToolsProviderOptions.runtime](#runtime).
+不含 `runtime`：它由下面那个字段统一供给，见 [DevToolsProviderOptions.runtime](#runtime)。
 
 ---
 
@@ -56,15 +63,19 @@ Does not include `runtime`: it is supplied uniformly by the field below; see [De
 providerRegistry?: DevToolsProviderRegistry;
 ```
 
-Defined in: [connector-types.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L151)
+Defined in: [connector-types.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L151)
 
-The injection point for a whole provider registry: when given, it **wholly replaces** the connector's automatic assembly.
+整份 provider registry 的注入口：给定时**整体替换**连接器的自动装配。
 
 #### Remarks
 
-Its relation to the fields above is not "who wins when both are given" — when a registry exists, the connector skips `createConnectorProviders` outright and the remaining fields are simply ignored, never even entering the comparison. This is the escape hatch for test assembly (the fake set from `@aiao/rx-devtools/testing-providers`) and for future hosts that cannot be described by a combination of ports; production hosts should keep using the per-domain fields so the descriptor assembly stays explicit.
+与上面各字段的关系不是「同时给出时谁赢」——registry 存在时连接器直接跳过
+`createConnectorProviders`，其余字段只被忽略，根本不进比较。这是测试装配
+（`@aiao/rx-devtools/testing-providers` 的 fake 集合）与未来无法用端口组合描述的
+宿主所需的逃生口；生产宿主请继续用分领域字段，让描述符装配保持显式。
 
-The registry does not need `dispose` ([DevToolsProviderRegistry](DevToolsProviderRegistry.md) has no such member): the connector only does a no-op on disconnect. Implementations holding subscriptions or timers should manage their lifecycle from the injecting side.
+registry 不需要 `dispose`（[DevToolsProviderRegistry](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md) 没有这个成员）：连接器
+断开时只做 no-op。持有订阅或计时器的实现请由注入方自行管理生命周期。
 
 ---
 
@@ -74,13 +85,14 @@ The registry does not need `dispose` ([DevToolsProviderRegistry](DevToolsProvide
 runtime?: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [connector-types.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L125)
+Defined in: [connector-types.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L125)
 
-The runtime shown in descriptors; defaults to `browser`.
+descriptor 显示用 runtime；缺省 `browser`。
 
 #### Remarks
 
-Affects `database` and `files` (both OPFS and the native backend). The only domain unaffected is `settings` — its runtime follows the injected descriptor.
+影响 `database` 与 `files`（OPFS 与原生后端都算）。唯一不受影响的是 `settings`——
+它的 runtime 跟着注入的 descriptor 走。
 
 ---
 
@@ -90,6 +102,6 @@ Affects `database` and `files` (both OPFS and the native backend). The only doma
 settings?: DevToolsProvider;
 ```
 
-Defined in: [connector-types.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L117)
+Defined in: [connector-types.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L117)
 
-The `settings` domain provider; defaults to browser settings (`kind: opfs`).
+`settings` 领域 provider；缺省为浏览器 settings（`kind: opfs`）。

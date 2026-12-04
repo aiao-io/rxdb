@@ -1,18 +1,18 @@
 # DateProperty
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:363](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L363)
+Defined in: [rx/src/entity/property-types.interface.ts:363](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L363)
 
-Date-time property
+日期时间属性
 
 ## Remarks
 
-Besides `Date` and generator functions, `default` also accepts the sentinel string `'CURRENT_TIMESTAMP'`,
-which declares a **database-side DEFAULT at table creation** (materialized as `now()` in PGlite), not a string literal.
-Use it when timestamps must be comparable across devices — client clocks differ.
+`default` 除了 `Date` 与生成函数，还接受哨兵字符串 `'CURRENT_TIMESTAMP'`，
+它声明的是**建表时的数据库端 DEFAULT**（PGlite 落成 `now()`），而不是一个字符串字面量。
+需要跨端可比较的时间戳时用它——客户端时钟各不相同。
 
-Note that not all write paths let the database evaluate it: bulk inserts give every column explicitly and bypass the DB DEFAULT,
-and the adapter swaps the sentinel for the client's current time right there (see `inserts_sql.ts`).
-The sentinel **must not** appear in values read back — `new Date('CURRENT_TIMESTAMP')` is an Invalid Date.
+注意它并非所有写入路径都由数据库求值：批量 insert 显式给出每一列、绕过了 DB DEFAULT，
+适配器会在那里把哨兵就地换成客户端当前时间（见 `inserts_sql.ts`）。
+哨兵**不可以**出现在读回来的值里——`new Date('CURRENT_TIMESTAMP')` 是 Invalid Date。
 
 ## Extends
 
@@ -27,9 +27,10 @@ The sentinel **must not** appear in values read back — `new Date('CURRENT_TIME
 check?: PropertyCheckRule;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L95)
+Defined in: [rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L95)
 
-Property-level CHECK constraint (syntactic sugar): a [PropertyCheckRule](../type-aliases/PropertyCheckRule.md) with `field` omitted, compiled into an entity-level CHECK named after the property, which participates in inheritance override by `name` the same way as entity-level `checks`.
+属性级 CHECK 约束（语法糖）：一条省略 `field` 的 [PropertyCheckRule](/api/rx/type-aliases/PropertyCheckRule.md)，
+编译成以属性名为 `name` 的实体级 CHECK，与实体级 `checks` 同按 `name` 参与继承覆盖。
 
 #### Example
 
@@ -49,10 +50,10 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L37)
+Defined in: [rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L37)
 
-Column name in the database
-Defaults to the `name` when omitted
+数据库中的列名称
+没有填写就是 name 一样
 
 #### Inherited from
 
@@ -66,7 +67,7 @@ Defaults to the `name` when omitted
 default?: Date | (() => Date) | "CURRENT_TIMESTAMP";
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:365](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L365)
+Defined in: [rx/src/entity/property-types.interface.ts:365](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L365)
 
 ---
 
@@ -76,14 +77,14 @@ Defined in: [packages/rx/src/entity/property-types.interface.ts:365](https://git
 displayName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L43)
+Defined in: [rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L43)
 
-Display name
+显示名称
 
 #### Example
 
 ```ts
-('User', 'Order item');
+('用户', '订单项');
 ```
 
 #### Inherited from
@@ -98,11 +99,13 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L84)
+Defined in: [rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L84)
 
-Whether this is an encrypted column (transparent field-level encryption)
+是否为加密列（透明字段级加密）
 
-Encrypted with AES-GCM-256 by `@aiao/rx-adapter-encrypted` before writes and transparently decrypted after reads. An encrypted column cannot simultaneously be: primary key / foreign key / unique / sortable / index / computed property / FTS column.
+由 `@aiao/rx-adapter-encrypted` 在写入前用 AES-GCM-256 加密、
+读取后透明解密。加密列不能同时是：
+主键 / 外键 / 唯一 / 可排序 / 索引 / 计算属性 / FTS 列。
 
 #### Default
 
@@ -122,9 +125,9 @@ false;
 format?: DateTimeFormat;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L370)
+Defined in: [rx/src/entity/property-types.interface.ts:370](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L370)
 
-Field semantic annotation. `display` only affects presentation, not the persistence precision
+字段语义标注。`display` 只影响展示，不改变持久化精度
 
 #### Default
 
@@ -142,10 +145,10 @@ Field semantic annotation. `display` only affects presentation, not the persiste
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L31)
+Defined in: [rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L31)
 
-Name
-An English word not starting with an uppercase letter; may only contain English words and underscores
+名字
+非大写开头的英文单词，只能包含英文单词和下划线
 
 #### Inherited from
 
@@ -159,9 +162,9 @@ An English word not starting with an uppercase letter; may only contain English 
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L64)
+Defined in: [rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L64)
 
-Whether the value can be NULL
+是否可以为 NULL
 
 #### Default
 
@@ -181,11 +184,11 @@ false;
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L58)
+Defined in: [rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L58)
 
-Whether it is read-only
-If true, the data is written only once at creation; when data is updated, this column's value is not updated
-If false, the column's value is updated when data is updated
+是否为只读
+如果为 true 那么这个数据只有创建的时候写一次，在更新数据时，这个列的值不会被更新
+如果为 false 那么在更新数据时这个列的值会被更新
 
 #### Default
 
@@ -205,12 +208,12 @@ false;
 required?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L73)
+Defined in: [rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L73)
 
-Whether it is required
-Used for frontend validation
-If true, the column must have a value when data is created
-Empty strings and empty arrays are not allowed; the number 0 is allowed
+是否为必填
+用于前端验证
+如果为 true 那么在创建数据时这个列必须提供值
+空字符串，空数组都不允许，数字 0 允许
 
 #### Default
 
@@ -230,9 +233,9 @@ false;
 sortable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L107)
+Defined in: [rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L107)
 
-Whether it is sortable
+是否可排序
 
 #### Default
 
@@ -252,7 +255,7 @@ false;
 type: 'date' | date;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:364](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L364)
+Defined in: [rx/src/entity/property-types.interface.ts:364](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L364)
 
 ---
 
@@ -262,10 +265,10 @@ Defined in: [packages/rx/src/entity/property-types.interface.ts:364](https://git
 unique?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L50)
+Defined in: [rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L50)
 
-Whether it is unique
-If true, duplicate values are not allowed for this data
+是否唯一
+如果为 true 那么这个数据得值不允许重复
 
 #### Default
 

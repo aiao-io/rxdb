@@ -1,12 +1,12 @@
 # WaSqliteMiniProgramClient
 
-Defined in: [packages/rx-adapter-miniprogram/src/create-client.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/create-client.ts#L90)
+Defined in: [rx-adapter-miniprogram/src/create-client.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/create-client.ts#L90)
 
-Mini-program-specific wa-sqlite client (host injected via `wechat` or `host`).
+小程序专用 wa-sqlite 客户端（宿主由 `wechat` 或 `host` 注入）。
 
 ## Extends
 
-- `WaSqliteClientBase`&lt;[`WaSqliteMiniProgramAdapterOptions`](../type-aliases/WaSqliteMiniProgramAdapterOptions.md)&gt;
+- `WaSqliteClientBase`&lt;[`WaSqliteMiniProgramAdapterOptions`](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md)&gt;
 
 ## Constructors
 
@@ -16,7 +16,7 @@ Mini-program-specific wa-sqlite client (host injected via `wechat` or `host`).
 new WaSqliteMiniProgramClient(): WaSqliteMiniProgramClient;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/create-client.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/create-client.ts#L91)
+Defined in: [rx-adapter-miniprogram/src/create-client.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/create-client.ts#L91)
 
 #### Returns
 
@@ -38,9 +38,9 @@ addEventListener<T>(
 ): void;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:65
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L65)
 
-Registers a change listener.
+登记变更监听。
 
 #### Type Parameters
 
@@ -50,11 +50,11 @@ Registers a change listener.
 
 #### Parameters
 
-| Parameter  | Type                                                                                              | Description                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                               | The change type                                                                                                                                                       |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | The listener                                                                                                                                                          |
-| `owner?`   | `string`                                                                                          | The owner that registers it; when given, it is removed together on release ([WaSqliteClientBase.release](../../rx-adapter-wa-sqlite/classes/SqliteClient.md#release)) |
+| Parameter  | Type                                                                                             | Description                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                              | 变更类型                                                                                                                          |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器                                                                                                                            |
+| `owner?`   | `string`                                                                                         | 登记它的持有者；给了的话交还时一并摘掉（[WaSqliteClientBase.release](/api/rx-adapter-wa-sqlite/classes/SqliteClient.md#release)） |
 
 #### Returns
 
@@ -72,9 +72,9 @@ Registers a change listener.
 beginSystemMigrationTransactionSql(): string;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:102
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L102)
 
-Gets the strongest lock statement required by system migration transactions.
+获取系统迁移事务所需的最高强度锁语句。
 
 #### Returns
 
@@ -92,9 +92,9 @@ Gets the strongest lock statement required by system migration transactions.
 beginTransactionSql(): string;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:100
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L100)
 
-Gets the transaction-begin statement required by the current VFS.
+获取当前 VFS 所需的事务开始语句。
 
 #### Returns
 
@@ -112,19 +112,19 @@ Gets the transaction-begin statement required by the current VFS.
 describeBlankDatabase(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:109
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L109)
 
-Opens a temporary `:memory:` connection on the same module and describes how the engine creates a brand-new empty database.
+在同一个模块上开一条临时 `:memory:` 连接，描述引擎新建空库本来的样子。
 
 #### Returns
 
-`Promise`&lt;[`SqliteBlankDatabase`](../../rx-adapter-sqlite-core/interfaces/SqliteBlankDatabase.md)&gt;
+`Promise`&lt;[`SqliteBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteBlankDatabase.md)&gt;
 
-The object list and description of the empty database
+空库的对象列表与描述
 
 #### Throws
 
-Error when the client is not ready
+Error 客户端未就绪
 
 #### Inherited from
 
@@ -138,9 +138,9 @@ Error when the client is not ready
 disconnect(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:111
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L111)
 
-Waits for existing tasks to finish and closes the database and the VFS; once closed it cannot be used again, regardless of owner.
+等待现有任务结束并关闭数据库与 VFS；不论持有者，关了就不能再用。
 
 #### Returns
 
@@ -158,12 +158,12 @@ Waits for existing tasks to finish and closes the database and the VFS; once clo
 dispatchEvent<T>(type, data): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:60
+Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L60)
 
-Dispatches an event synchronously.
+同步派发事件。
 
-Iterates over a snapshot rather than the live set: a listener calling `addEventListener` during processing does not feed
-this round of iteration (otherwise a single synchronous dispatch could be extended indefinitely by third-party listeners, UTL-011).
+遍历的是快照而非实时集合：监听器在处理过程中 `addEventListener` 不会自喂
+本轮迭代（否则单次同步派发可被第三方监听器无限延长，UTL-011）。
 
 #### Type Parameters
 
@@ -173,10 +173,10 @@ this round of iteration (otherwise a single synchronous dispatch could be extend
 
 #### Parameters
 
-| Parameter | Type                          | Description    |
-| --------- | ----------------------------- | -------------- |
-| `type`    | `T`                           | The event name |
-| `data`    | `WaSqliteClientEvents`\[`T`\] | The event data |
+| Parameter | Type                          | Description |
+| --------- | ----------------------------- | ----------- |
+| `type`    | `T`                           | 事件名      |
+| `data`    | `WaSqliteClientEvents`\[`T`\] | 事件数据    |
 
 #### Returns
 
@@ -184,7 +184,7 @@ this round of iteration (otherwise a single synchronous dispatch could be extend
 
 #### Throws
 
-Any exception thrown by a listener, bubbled up unchanged; subsequent listeners do not run
+监听器抛出的任意异常，原样向上冒泡；其后的监听器不再执行
 
 #### Inherited from
 
@@ -198,20 +198,20 @@ Any exception thrown by a listener, bubbled up unchanged; subsequent listeners d
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:113
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L113)
 
-Executes SQL serially.
+串行执行 SQL。
 
 #### Parameters
 
-| Parameter   | Type                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                      |
-| `bindings?` | [`SQLiteCompatibleType`](../../rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
-`Promise`&lt;[`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
+`Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
 
 #### Inherited from
 
@@ -225,9 +225,9 @@ Executes SQL serially.
 hasEventListener<T>(type, listener): boolean;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:40
+Defined in: [utils/dist/tools/event.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L40)
 
-Checks whether a listener is registered. Does not create a set for unknown event names.
+查询监听器是否已注册。不会为未知事件名建立集合。
 
 #### Type Parameters
 
@@ -237,16 +237,16 @@ Checks whether a listener is registered. Does not create a set for unknown event
 
 #### Parameters
 
-| Parameter  | Type                                                                                              | Description    |
-| ---------- | ------------------------------------------------------------------------------------------------- | -------------- |
-| `type`     | `T`                                                                                               | The event name |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | The listener   |
+| Parameter  | Type                                                                                             | Description |
+| ---------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| `type`     | `T`                                                                                              | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
 `boolean`
 
-Whether it is registered
+是否已注册
 
 #### Inherited from
 
@@ -264,17 +264,17 @@ init(
 ): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:57
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L57)
 
-Initializes the database. Repeatable for the same identity; conflicting configs are explicitly rejected.
+初始化数据库。相同 identity 可重复调用，冲突配置会明确拒绝。
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dbName`  | `string`                                                                                    | The database name                                                                                                                                                                 |
-| `options` | [`WaSqliteMiniProgramAdapterOptions`](../type-aliases/WaSqliteMiniProgramAdapterOptions.md) | The platform load config                                                                                                                                                          |
-| `owner?`  | `string`                                                                                    | The owner key: on a SharedWorker each tab's adapter gives its own, and release uses it ([WaSqliteClientBase.release](../../rx-adapter-wa-sqlite/classes/SqliteClient.md#release)) |
+| Parameter | Type                                                                                                                 | Description                                                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                                                             | 库名                                                                                                                                                       |
+| `options` | [`WaSqliteMiniProgramAdapterOptions`](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md) | 平台加载配置                                                                                                                                               |
+| `owner?`  | `string`                                                                                                             | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](/api/rx-adapter-wa-sqlite/classes/SqliteClient.md#release)） |
 
 #### Returns
 
@@ -292,15 +292,15 @@ Initializes the database. Repeatable for the same identity; conflicting configs 
 release(owner): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:76
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L76)
 
-One owner exits: removes the listeners it registered with its key, and hands back its share of the hold; when the last share is handed back the database closes, and after closing it can `init` again (US-314 B2.3b).
+一个持有者退出：摘掉它带键登记的监听，交还它那一份持有；最后一份交还时关库，关完还能再 `init`（US-314 B2.3b）。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                                                              |
-| --------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `owner`   | `string` | The owner key given at `init`; one that never held or already handed back only has its listeners removed |
+| Parameter | Type     | Description                                             |
+| --------- | -------- | ------------------------------------------------------- |
+| `owner`   | `string` | `init` 时给的持有者键；没持有过的、已经交还过的只摘监听 |
 
 #### Returns
 
@@ -308,9 +308,9 @@ One owner exits: removes the listeners it registered with its key, and hands bac
 
 #### Remarks
 
-In a SharedWorker there is only this one client, and every tab connects to it: one tab disconnecting only hands back its own share, without closing the connection others are still using.
-Listeners coming in over Comlink are proxies newly created inside the worker; removing them releases them too, and the port exposing the listener on the tab side closes with it.
-[WaSqliteClientBase.disconnect](../../rx-adapter-wa-sqlite/classes/SqliteClient.md#disconnect) still closes everything regardless of owner and cannot be used again.
+SharedWorker 里只有这一个客户端，每个标签页都连着它：一个标签页断开只交还自己那一份，不关别人还在用的连接。
+监听经 Comlink 传进来时是 worker 里新造的代理，摘下之后一并释放，标签页那头暴露监听的端口随之关掉。
+[WaSqliteClientBase.disconnect](/api/rx-adapter-wa-sqlite/classes/SqliteClient.md#disconnect) 照旧是不论持有者、整个关掉且不能再用。
 
 #### Inherited from
 
@@ -324,9 +324,9 @@ Listeners coming in over Comlink are proxies newly created inside the worker; re
 removeAllEventListeners(): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:62
+Defined in: [utils/dist/tools/event.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L62)
 
-Clears all listeners under every event name.
+清空所有事件名下的全部监听器。
 
 #### Returns
 
@@ -344,11 +344,11 @@ Clears all listeners under every event name.
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: packages/utils/dist/tools/event.d.ts:49
+Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L49)
 
-Removes a listener. An unknown event name or an unregistered listener are both no-ops, and do not create empty sets.
+移除监听器。未知事件名或未注册的监听器都是无操作，且不会建立空集合。
 
-If removed during `dispatchEvent`, the removed listener **still receives** the current event (snapshot semantics).
+若在 `dispatchEvent` 过程中移除，被移除者**仍会**收到本次事件（快照语义）。
 
 #### Type Parameters
 
@@ -358,10 +358,10 @@ If removed during `dispatchEvent`, the removed listener **still receives** the c
 
 #### Parameters
 
-| Parameter  | Type                                                                                              | Description    |
-| ---------- | ------------------------------------------------------------------------------------------------- | -------------- |
-| `type`     | `T`                                                                                               | The event name |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | The listener   |
+| Parameter  | Type                                                                                             | Description |
+| ---------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| `type`     | `T`                                                                                              | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -379,24 +379,24 @@ If removed during `dispatchEvent`, the removed listener **still receives** the c
 rollbackOrphanTransaction(): Promise<boolean>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:87
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L87)
 
-Rolls back an unfinished transaction on the connection, if any (US-314 B2.3b).
+连接上有没结束的事务就回滚它（US-314 B2.3b）。
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when one was rolled back; `false` when the connection was already in autocommit
+回滚了为 `true`；连接本来就在自动提交状态为 `false`
 
 #### Throws
 
-Error when the client is not ready
+Error 客户端未就绪
 
 #### Remarks
 
-Judged after the statements already delivered to this client finish: statements sent by a dead tab run first, then it checks whether the transaction it left behind is still open.
-The caller must hold the cross-tab lock, otherwise it might roll back a transaction another tab is running.
+排在已经送到这个客户端的语句后面判：死掉的标签页送来的语句先跑完，再看它留下的事务还开着没有。
+调用方要拿着跨标签页的锁，否则回滚的可能是别的标签页正在跑的事务。
 
 #### Inherited from
 
@@ -410,15 +410,15 @@ The caller must hold the cross-tab lock, otherwise it might roll back a transact
 setChangeEventsMuted(muted): void;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:98
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L98)
 
-Pauses / resumes change event collection.
+暂停 / 恢复变更事件采集。
 
 #### Parameters
 
-| Parameter | Type      | Description                                                                    |
-| --------- | --------- | ------------------------------------------------------------------------------ |
-| `muted`   | `boolean` | When `true` the update hook ignores writes outright — no batching, no dispatch |
+| Parameter | Type      | Description                                        |
+| --------- | --------- | -------------------------------------------------- |
+| `muted`   | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
 
 #### Returns
 
@@ -426,7 +426,7 @@ Pauses / resumes change event collection.
 
 #### Remarks
 
-Muting applies to the whole client, not per owner; SharedWorker transport does not support resuming, so a shared client is never muted.
+静音是整个客户端的，不分持有者；SharedWorker 传输不支持恢复，共用的客户端不会被静音。
 
 #### Inherited from
 
@@ -440,9 +440,9 @@ Muting applies to the whole client, not per owner; SharedWorker transport does n
 version(): Promise<string>;
 ```
 
-Defined in: packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:89
+Defined in: [rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L89)
 
-Gets the SQLite version number.
+获取 SQLite 版本号。
 
 #### Returns
 

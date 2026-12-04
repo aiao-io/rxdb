@@ -4,10 +4,10 @@
 type FtsArrayKind = 'text[]' | 'jsonb';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L18)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L18)
 
-The **physical** storage shape of an array column.
+数组列的**物理**存储形态。
 
-The adapter generates native `text[]` for `PropertyType.stringArray`
-(see `rxDBColumnTypeToPGliteType`), so the default is `'text[]'`.
-Only when the caller created the column as JSONB itself is explicit `'jsonb'` needed (PGL-007).
+适配器对 `PropertyType.stringArray` 生成的是原生 `text[]`
+（见 `rxDBColumnTypeToPGliteType`），因此默认值就是 `'text[]'`。
+只有调用方自己把列建成 JSONB 时才需要显式指定 `'jsonb'`（PGL-007）。

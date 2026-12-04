@@ -1,8 +1,8 @@
 # PreferencesHost
 
-Defined in: [preferences/store.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L36)
+Defined in: [preferences/store.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L36)
 
-The host event source listened to by the preferences store, which `window` naturally satisfies.
+偏好存储监听的宿主事件源，`window` 天然满足。
 
 ## Methods
 
@@ -12,9 +12,9 @@ The host event source listened to by the preferences store, which `window` natur
 addEventListener(type, listener): void;
 ```
 
-Defined in: [preferences/store.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L38)
+Defined in: [preferences/store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L38)
 
-Registers a listener.
+注册监听。
 
 #### Parameters
 
@@ -35,9 +35,9 @@ Registers a listener.
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [preferences/store.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L40)
+Defined in: [preferences/store.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L40)
 
-Removes the listener.
+移除监听。
 
 #### Parameters
 

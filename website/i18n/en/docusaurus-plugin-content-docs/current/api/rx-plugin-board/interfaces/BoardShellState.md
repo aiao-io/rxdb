@@ -1,8 +1,8 @@
 # BoardShellState
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L46)
+Defined in: [rx-plugin-board/src/board-shell.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L47)
 
-Shell state snapshot: the shell component renders only this.
+外壳状态快照：外壳组件只渲染它。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Shell state snapshot: the shell component renders only this.
 readonly canSeed: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L58)
+Defined in: [rx-plugin-board/src/board-shell.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L59)
 
-The host provided demo data: show "Load demo data / Reset to demo data".
+宿主提供了演示数据：显示「装载演示数据 / 重置为演示数据」。
 
 ---
 
@@ -24,9 +24,9 @@ The host provided demo data: show "Load demo data / Reset to demo data".
 readonly confirm: BoardShellConfirm | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L54)
+Defined in: [rx-plugin-board/src/board-shell.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L55)
 
-The operation awaiting confirmation; `null` means no confirmation dialog.
+待确认的操作；`null` 表示没有确认对话框。
 
 ---
 
@@ -36,9 +36,9 @@ The operation awaiting confirmation; `null` means no confirmation dialog.
 readonly error: string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L52)
+Defined in: [rx-plugin-board/src/board-shell.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L53)
 
-The description of the most recent failure (shown on both the startup page and the board page); cleared after a new database is successfully opened.
+最近一次失败的说明（启动页与看板页都显示）；成功打开新库后清除。
 
 ---
 
@@ -48,9 +48,9 @@ The description of the most recent failure (shown on both the startup page and t
 readonly phase: BoardShellPhase;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L48)
+Defined in: [rx-plugin-board/src/board-shell.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L49)
 
-The current phase: the component switches between startup page / preparing / restoring / board based on it.
+当前阶段：组件据此切换启动页 / 准备中 / 恢复中 / 看板。
 
 ---
 
@@ -60,9 +60,9 @@ The current phase: the component switches between startup page / preparing / res
 readonly restore: RestoreSnapshot;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L56)
+Defined in: [rx-plugin-board/src/board-shell.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L57)
 
-The snapshot of the restore flow started by this page; rebuilt as "switching" from the pending switch record after a reload.
+本页发起的恢复流程快照；重载后按待切换记录重建为「切换中」。
 
 ---
 
@@ -72,6 +72,6 @@ The snapshot of the restore flow started by this page; rebuilt as "switching" fr
 readonly rxdb: RxDB | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L50)
+Defined in: [rx-plugin-board/src/board-shell.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L51)
 
-The currently opened board instance; handed to the board view only in the `board` phase.
+当前打开的看板实例；只在 `board` 阶段交给看板视图。

@@ -1,8 +1,8 @@
 # P2PPeerSession
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L111)
+Defined in: [rx-plugin-p2p/src/session/session.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L111)
 
-A session between two devices.
+一对设备之间的会话。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A session between two devices.
 readonly closed: Promise<P2PSessionClosedError>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L121)
+Defined in: [rx-plugin-p2p/src/session/session.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L121)
 
-Fulfills with the end reason when the session ends; never rejects.
+会话结束时兑现结束原因；从不拒绝。
 
 ---
 
@@ -24,9 +24,9 @@ Fulfills with the end reason when the session ends; never rejects.
 readonly connectionId: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L115)
+Defined in: [rx-plugin-p2p/src/session/session.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L115)
 
-The connection identifier assigned by the signaling layer.
+信令层分配的连接标识。
 
 ---
 
@@ -36,9 +36,9 @@ The connection identifier assigned by the signaling layer.
 readonly local: P2PPeerIdentity;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L117)
+Defined in: [rx-plugin-p2p/src/session/session.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L117)
 
-The local identity.
+本端身份。
 
 ---
 
@@ -48,9 +48,9 @@ The local identity.
 readonly peer: P2PPeerIdentity | undefined;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L123)
+Defined in: [rx-plugin-p2p/src/session/session.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L123)
 
-The authenticated peer identity; undefined before the session is ready.
+已认证的对端身份；就绪之前为 undefined。
 
 ---
 
@@ -60,9 +60,9 @@ The authenticated peer identity; undefined before the session is ready.
 readonly ready: Promise<P2PPeerIdentity>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L119)
+Defined in: [rx-plugin-p2p/src/session/session.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L119)
 
-Fulfills with the peer identity after both sides exchange hello and the peer passes authentication; rejects with the end reason if the session ends before that.
+双方交换 hello、对端通过认证后兑现对端身份；会话在此之前结束则以结束原因拒绝。
 
 ---
 
@@ -72,9 +72,9 @@ Fulfills with the peer identity after both sides exchange hello and the peer pas
 readonly role: P2PSessionRole;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L113)
+Defined in: [rx-plugin-p2p/src/session/session.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L113)
 
-The local side's role.
+本端的角色。
 
 ---
 
@@ -84,9 +84,9 @@ The local side's role.
 readonly state: P2PSessionState;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L125)
+Defined in: [rx-plugin-p2p/src/session/session.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L125)
 
-Session state.
+会话状态。
 
 ## Methods
 
@@ -96,15 +96,15 @@ Session state.
 close(reason?): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L141)
+Defined in: [rx-plugin-p2p/src/session/session.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L141)
 
-Ends the session: notifies the peer and then closes the underlying transport; safe to call repeatedly.
+结束会话：通知对端后关闭底层传输；可重复调用。
 
 #### Parameters
 
-| Parameter | Type                        | Description                                                                |
-| --------- | --------------------------- | -------------------------------------------------------------------------- |
-| `reason?` | `"closed"` \| `"duplicate"` | The reason told to the peer: `closed`, or `duplicate` during deduplication |
+| Parameter | Type                        | Description                                      |
+| --------- | --------------------------- | ------------------------------------------------ |
+| `reason?` | `"closed"` \| `"duplicate"` | 告诉对端的原因：`closed`，或去重时的 `duplicate` |
 
 #### Returns
 
@@ -122,29 +122,29 @@ request(
 ): Promise<P2PReply>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L135)
+Defined in: [rx-plugin-p2p/src/session/session.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L135)
 
-Sends a request to the peer; waits for readiness before sending, and queues when the local side has more than 32 unfinished requests.
+向对端发起一次请求；等到就绪再发，本端未完成请求超过 32 个时排队。
 
 #### Parameters
 
-| Parameter  | Type                    | Description                                                                                              |
-| ---------- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `protocol` | `string`                | -                                                                                                        |
-| `call`     | [`P2PCall`](P2PCall.md) | -                                                                                                        |
-| `signal?`  | `AbortSignal`           | Cancels this request: the local side stops waiting immediately and notifies the peer to abort processing |
+| Parameter  | Type                                                  | Description                                        |
+| ---------- | ----------------------------------------------------- | -------------------------------------------------- |
+| `protocol` | `string`                                              | -                                                  |
+| `call`     | [`P2PCall`](/api/rx-plugin-p2p/interfaces/P2PCall.md) | -                                                  |
+| `signal?`  | `AbortSignal`                                         | 取消这次请求：本端立刻放弃等待，并通知对端中止处理 |
 
 #### Returns
 
-`Promise`&lt;[`P2PReply`](P2PReply.md)&gt;
+`Promise`&lt;[`P2PReply`](/api/rx-plugin-p2p/interfaces/P2PReply.md)&gt;
 
 #### Throws
 
-P2PRequestError The peer rejected the request, or the protocol is not negotiated (`unsupported`)
+P2PRequestError 对端拒绝了请求，或协议未协商（`unsupported`）
 
 #### Throws
 
-P2PSessionClosedError The session has ended
+P2PSessionClosedError 会话已结束
 
 ---
 
@@ -154,9 +154,9 @@ P2PSessionClosedError The session has ended
 supports(protocol): boolean;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L127)
+Defined in: [rx-plugin-p2p/src/session/session.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L127)
 
-Whether the peer supports a protocol: both ends declared it with the same version. Always false before readiness.
+对端是否支持某协议：两端都声明、且版本相同。就绪之前恒为 false。
 
 #### Parameters
 

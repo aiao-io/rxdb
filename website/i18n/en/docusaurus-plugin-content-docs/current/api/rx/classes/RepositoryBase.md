@@ -4,31 +4,31 @@ sidebar_label: 'RepositoryBase⟨T⟩'
 
 # RepositoryBase`<T>`
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L20)
+Defined in: [rx/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L20)
 
-Data repository
+数据仓库
 
-The common base class of all Repositories ([Repository](Repository.md), plugin-side `TreeRepository` / `GraphRepository`,
-and adapter-side `AdapterRepository`). It only carries **a thin wrapper over entity references**:
+所有 Repository（[Repository](/api/rx/classes/Repository.md)、插件侧的 `TreeRepository` / `GraphRepository`、
+以及适配器侧的 `AdapterRepository`）的公共基类。它只承担**实体引用的薄包装**：
 
-- Create / find / exists — all delegated to the [EntityManager](../interfaces/EntityManager.md) LRU cache;
-- Update — goes through [EntityStatus.replace](../interfaces/EntityStatus.md#replace) (when present) or falls back to `Object.assign`
-  while recording `origin` for downstream diff / change inversion.
+- 创建 / 查找 / 是否存在 —— 全部委托给 [EntityManager](/api/rx/interfaces/EntityManager.md) 的 LRU 缓存；
+- 更新 —— 走 [EntityStatus.replace](/api/rx/interfaces/EntityStatus.md#replace)（有的话）或 fallback 到 `Object.assign`
+  同时记下 `origin`，供下游 diff / change 反演使用。
 
-The real "query + sync + mutation orchestration" lives in subclasses or on the adapter side; the base class does not touch that business,
-otherwise its complexity would grow linearly with every repository feature.
+真正的"查询 + 同步 + 变更编排"放子类或适配器侧，基类不沾这些业务，
+否则基类的复杂度会随每个仓库特性线性增长。
 
 ## Extended by
 
-- [`Repository`](Repository.md)
-- [`SupabaseRepository`](../../rx-adapter-supabase/classes/SupabaseRepository.md)
-- [`SqliteRepositoryBase`](../../rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md)
+- [`Repository`](/api/rx/classes/Repository.md)
+- [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md)
+- [`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md)
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Description                                                                                                  |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | The entity type constructor, determining the derivation paths of static types like `findOptions` / `idType`. |
+| Type Parameter                                                                                 | Description                                                          |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型构造器，决定 `findOptions` / `idType` 等静态类型的派生路径。 |
 
 ## Constructors
 
@@ -38,14 +38,14 @@ otherwise its complexity would grow linearly with every repository feature.
 new RepositoryBase<T>(rxdb, EntityType): RepositoryBase<T>;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L42)
+Defined in: [rx/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L42)
 
 #### Parameters
 
-| Parameter    | Type              |
-| ------------ | ----------------- |
-| `rxdb`       | [`RxDB`](RxDB.md) |
-| `EntityType` | `T`               |
+| Parameter    | Type                              |
+| ------------ | --------------------------------- |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `EntityType` | `T`                               |
 
 #### Returns
 
@@ -59,7 +59,7 @@ Defined in: [packages/rx/src/repository/RepositoryBase.ts:42](https://github.com
 readonly EntityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L44)
+Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L44)
 
 ---
 
@@ -69,7 +69,7 @@ Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L43)
+Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L43)
 
 ---
 
@@ -79,15 +79,15 @@ Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com
 protected static _STATIC_METHODS: string[] = [];
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L29)
+Defined in: [rx/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L29)
 
-The list of "static method names" declared by subclasses, used to inject methods like `User.findOne(...)`
-onto the entity class (mounted during [EntityManager.init](../interfaces/EntityManager.md#init)).
+子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
+注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
 
 #### Remarks
 
-Uses a class field `static` rather than assigning in the constructor — field initialization merges **bottom-up**
-along the `extends` chain, so the `_STATIC_METHODS` defined by subclasses is not lost; runtime reflection reads the current class's field.
+用类字段 `static` 而非构造器里赋值 —— 字段初始化在 `extends` 链上是**自底向上**
+合并的，所以子类定义的 `_STATIC_METHODS` 不会丢；运行时反射取的是当前类的字段。
 
 ## Accessors
 
@@ -99,14 +99,14 @@ along the `extends` chain, so the `_STATIC_METHODS` defined by subclasses is not
 get static staticMethods(): string[];
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L38)
+Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L38)
 
-All static method names declared by the current class (including every layer of the inheritance chain)
+当前类（含继承链上各层）声明的全部静态方法名
 
 ##### Remarks
 
-**No** accumulation along the prototype chain: each subclass writes its own `_STATIC_METHODS`, avoiding runtime
-reflection of ancestor names like `get` / `findOne` being accidentally overridden once more by a descendant.
+**没有**沿原型链累加：每个子类自己写一份 `_STATIC_METHODS`，避免运行时
+反射出祖先的 `get` / `findOne` 这类名字后，再被后代意外覆盖一次。
 
 ##### Returns
 
@@ -120,27 +120,27 @@ reflection of ancestor names like `get` / `findOne` being accidentally overridde
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L58)
+Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L58)
 
-Creates (or reuses) an entity reference
+创建（或复用）一个实体引用
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                                   |
-| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `data`    | [`EntityUpdateData`](../type-aliases/EntityUpdateData.md)&lt;`T`&gt; | The initial field values; `id` is auto-generated when omitted |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
-[`EntityInstanceType`](../type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+[`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 
-The entity instance mounted in the [EntityManager](../interfaces/EntityManager.md) cache
+已挂到 [EntityManager](/api/rx/interfaces/EntityManager.md) 缓存里的实体实例
 
 #### Remarks
 
-Regardless of whether the input `id` already exists in the cache, the cached instance is **preferentially** returned (overwriting refresh);
-it goes through `rxdb.entityManager.createEntityRef` to reuse the same reference semantics and avoid
-different call stacks getting two out-of-sync clones.
+不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
+走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+不同调用栈里拿到的是两个状态不同步的克隆。
 
 ---
 
@@ -152,22 +152,22 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L68)
+Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L68)
 
-Looks up an entity by ID in the current process's entity cache
+按 ID 在当前进程的实体缓存中查找实体
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description        |
-| --------- | -------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-\| [`EntityInstanceType`](../type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 \| `undefined`
 
-Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger a database query)
+缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
 ---
 
@@ -177,26 +177,26 @@ Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L82)
+Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L82)
 
-Determines whether the given ID exists in the current process's entity cache
+判定当前进程的实体缓存里是否有指定 ID
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description        |
-| --------- | -------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
 `boolean`
 
-`true` on a cache hit, otherwise `false`
+缓存命中返回 `true`，否则 `false`
 
 #### Remarks
 
-Equivalent to `getEntityRef(id) !== undefined`; provided separately so that hot paths like "bulk preheating" and
-"diff sync" save the cost of one reference creation / state fetch.
+等价于 `getEntityRef(id) !== undefined`，单独提供是为了让"批量预热"和
+"差异同步"等热点路径省掉一次引用创建 / 取状态的开销。
 
 ---
 
@@ -206,16 +206,16 @@ Equivalent to `getEntityRef(id) !== undefined`; provided separately so that hot 
 updateEntity(entity, update): void;
 ```
 
-Defined in: [packages/rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L97)
+Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L97)
 
-Overwrites the entity fields with `update`
+用 `update` 覆盖实体字段
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                          |
-| --------- | ------------------------- | ------------------------------------------------------------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The target entity                                                                    |
-| `update`  | `InstanceType`&lt;`T`&gt; | The fields to write; the primary key `id` is also assigned (for hydration scenarios) |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 
@@ -223,6 +223,6 @@ Overwrites the entity fields with `update`
 
 #### Remarks
 
-Goes through [EntityStatus.applyExternal](../interfaces/EntityStatus.md#applyexternal), ensuring dirty tracking and patch generation take the same path,
-and dodges field by field instead of overwriting the whole row when the entity has unsaved edits — bulk backfill of live queries can hit
-entities the user already changed, and an unconditional `replace` would silently eat those edits.
+走 [EntityStatus.applyExternal](/api/rx/interfaces/EntityStatus.md#applyexternal)，保证 dirty tracking 与 patch 生成走的是同一条路径，
+且实体有未保存编辑时逐字段避让而不是整行覆盖 —— 活查询整批回填会命中已被用户改过的实体，
+无条件 `replace` 会静默吃掉那些编辑。

@@ -4,39 +4,43 @@
 function useRepositoryQuery<T, TOptions, TResult>(EntityType, method, defaultValue, options): RxDBResource<TResult>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L71)
+Defined in: [rx-react/src/hooks.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L71)
 
-Wires an Observable query of an entity static repository into the React render lifecycle.
+把实体静态仓库的 Observable 查询接入 React render 生命周期。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                 |
-| <a id="type-parameter-tresult"></a> `TResult`                                                   |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-toptions"></a> `TOptions`                                                |
+| <a id="type-parameter-tresult"></a> `TResult`                                                  |
 
 ## Parameters
 
-| Parameter      | Type                                                            | Description                                                                            |
-| -------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `EntityType`   | `T`                                                             | Entity type; its static side must provide the repository query named by `method`.      |
-| `method`       | `string`                                                        | Name of the static repository query method.                                            |
-| `defaultValue` | `TResult`                                                       | Placeholder value used before the first subscription and when the entity type changes. |
-| `options`      | [`UseOptions`](../type-aliases/UseOptions.md)&lt;`TOptions`&gt; | Query options constant or an idempotent factory.                                       |
+| Parameter      | Type                                                                       | Description                                          |
+| -------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `EntityType`   | `T`                                                                        | 实体类型；其静态面必须提供 `method` 指定的仓库查询。 |
+| `method`       | `string`                                                                   | 静态仓库查询方法名。                                 |
+| `defaultValue` | `TResult`                                                                  | 首次订阅前以及实体类型变化时使用的占位值。           |
+| `options`      | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项常量或幂等 factory。                         |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`TResult`&gt;
+[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`TResult`&gt;
 
-Resource snapshot of the query for the current render; see [RxDBResource](../interfaces/RxDBResource.md) for the state combinations.
+当前 render 的查询资源快照，状态组合见 [RxDBResource](/api/rx-react/interfaces/RxDBResource.md)。
 
 ## Throws
 
-Synchronously when the options are not serializable, or when the factory returns a different structure within the same render.
+选项不可序列化，或 factory 在同一 render 返回不同结构时同步抛出。
 
 ## Remarks
 
-Options derive the query identity from their content; structurally equal new objects do not trigger a re-subscription. Valid entity cursors are projected by their ordering fields, other class instances are rejected. When the identity changes, the resource metadata is synchronously reset first, and the old request is invalidated in a layout effect, so the old Observable cannot pollute the new query before passive cleanup.
+选项按内容生成查询身份；结构相等的新对象不会重订阅。合法实体游标会按排序字段投影，
+其他类实例会被拒绝。身份变化时先同步复位资源元数据，再在 layout effect 失效旧请求，
+因此旧 Observable 不能在 passive cleanup 前污染新查询。
 
-A missing query method, a synchronous throw, or an Observable error are all written to `resource.error`; they never propagate from the effect up the call stack. Unsubscribes and rejects late callbacks on component unmount or query identity change. SSR does not run effects, so the resource keeps its initial state; option resolution still happens during the server render, and invalid options throw synchronously as usual.
+查询方法缺失、同步抛错或 Observable error 都写入 `resource.error`，不会从 effect 抛到调用栈。
+组件卸载或查询身份变化时取消订阅并拒绝迟到回调。SSR 不执行 effect，资源保持初始状态；
+选项解析仍发生在服务端 render，非法选项照常同步抛错。

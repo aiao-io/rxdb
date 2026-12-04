@@ -4,9 +4,9 @@
 const SYSTEM_ENTITY_PERMISSIONS: object;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L31)
+Defined in: [rx/src/entity/entity-permissions.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L33)
 
-Permission declaration for system tables: all three operations allow only system writes.
+系统表的权限声明：三操作都只许系统写
 
 ## Type Declaration
 
@@ -30,4 +30,5 @@ readonly update: "system" = 'system';
 
 ## Remarks
 
-System tables contributed by the core and by plugins must all declare it explicitly (or a key-by-key equivalent literal); `RxDB.init()` verifies it table by table, see [assertSystemEntityPermissions](../functions/assertSystemEntityPermissions.md).
+核心与插件贡献的系统表都必须显式写上它（或逐键等价的字面量），`RxDB.init()` 会逐表核对，
+见 [assertSystemEntityPermissions](/api/rx/functions/assertSystemEntityPermissions.md)。

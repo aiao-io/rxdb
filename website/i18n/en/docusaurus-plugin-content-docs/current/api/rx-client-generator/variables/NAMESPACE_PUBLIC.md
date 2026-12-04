@@ -4,6 +4,6 @@
 const NAMESPACE_PUBLIC: 'public';
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L35)
+Defined in: [core/RxDBClientGenerator.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L35)
 
-The default namespace used by generated code. Entities without a namespace are placed in this namespace.
+生成代码使用的默认 namespace。未提供 namespace 的实体归入此空间。

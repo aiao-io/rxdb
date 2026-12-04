@@ -4,9 +4,9 @@
 const DEVTOOLS_OPERATION_REQUIRED_CAPABILITY: object;
 ```
 
-Defined in: [v2/authorization.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L70)
+Defined in: [v2/authorization.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L70)
 
-Minimum tier required for each operation.
+每个操作所需的最低档位。
 
 ## Type Declaration
 
@@ -114,8 +114,8 @@ readonly export: "readonly" = 'readonly';
 
 ## Remarks
 
-The `full` tier is exactly the set that "changes persistent state", so [isMutatingOperation](../functions/isMutatingOperation.md) is derived directly from this table
-rather than maintaining a separate write-operation list — two lists that must stay in sync will eventually drift, and the symptom of drift is a write
-operation silently bypassing `mutationPolicy`.
+`full` 档恰好等于「会改变持久状态」的那一组，因此 [isMutatingOperation](/api/rx-devtools/functions/isMutatingOperation.md) 直接由本表
+推导，而不是另立一张写操作清单——两张必须保持一致的清单迟早会漂移，且漂移的表现是某个写
+操作悄悄绕过 `mutationPolicy`。
 
-`settings.export` stays at `readonly`: it touches no state and currently always returns `export_unsupported`.
+`settings.export` 留在 `readonly`：它不触碰任何状态，且当前恒返回 `export_unsupported`。

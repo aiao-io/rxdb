@@ -4,15 +4,15 @@
 function encodeP2PFrame(frame): Uint8Array;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L124)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L124)
 
-Encodes a frame: 4-byte unsigned big-endian metadata length + JSON metadata + payload; error text is truncated to the protocol limit.
+编码一帧：4 字节无符号大端元数据长度 + JSON 元数据 + 负载；错误文本截断到协议上限。
 
 ## Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `frame`   | [`P2PFrame`](../type-aliases/P2PFrame.md) |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `frame`   | [`P2PFrame`](/api/rx-plugin-p2p/type-aliases/P2PFrame.md) |
 
 ## Returns
 
@@ -20,4 +20,4 @@ Encodes a frame: 4-byte unsigned big-endian metadata length + JSON metadata + pa
 
 ## Throws
 
-RangeError The payload exceeds 1 MiB, or the metadata exceeds 8 KiB
+RangeError 负载超过 1 MiB，或元数据超过 8 KiB

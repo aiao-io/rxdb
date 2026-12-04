@@ -1,12 +1,12 @@
 # ResolvedTrustedWrite
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L57)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L57)
 
-A declaration with its entry resolved; the return shape of [takeDeclaredWrite](../functions/takeDeclaredWrite.md).
+已解析出入口的声明；[takeDeclaredWrite](/api/rx/functions/takeDeclaredWrite.md) 的返回形态。
 
 ## Extends
 
-- [`TrustedWriteDeclaration`](TrustedWriteDeclaration.md)
+- [`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md)
 
 ## Properties
 
@@ -14,6 +14,7 @@ A declaration with its entry resolved; the return shape of [takeDeclaredWrite](.
 
 ```ts
 readonly entrance:
+  | "unknown"
   | "crud"
   | "domain_recompute"
   | "remote_entity_apply"
@@ -23,13 +24,12 @@ readonly entrance:
   | "query_cache_maintenance"
   | "raw_write"
   | "bulk_write"
-  | "notify_external_update"
-  | "unknown";
+  | "notify_external_update";
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L59)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L59)
 
-The row of this registration in the write entry semantics matrix
+该登记行在写入口语义矩阵里的行
 
 ---
 
@@ -39,19 +39,19 @@ The row of this registration in the write entry semantics matrix
 readonly file: string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L47)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L47)
 
-The **basename** of the file containing the call site
+调用点所在文件的**基名**
 
 #### Remarks
 
-No package name and no directory, isomorphic with the `file` column of [TRUSTED\_CALLSITE\_REGISTRY](../variables/TRUSTED_CALLSITE_REGISTRY.md). US-025 moved 9
-call sites from `packages/rx/src/version/` into `@aiao/rx-plugin-history` and
-`@aiao/rx-plugin-sync`; the basename key exists exactly for this — the move only changed directories, and the keys did not move by one cell.
+不带包名也不带目录，与 [TRUSTED\_CALLSITE\_REGISTRY](/api/rx/variables/TRUSTED_CALLSITE_REGISTRY.md) 的 `file` 列同构。US-025 把 9 个
+调用点从 `packages/rx/src/version/` 搬进了 `@aiao/rx-plugin-history` 与
+`@aiao/rx-plugin-sync`，基名键正是为此：搬迁只换了目录，键一格都没动。
 
 #### Inherited from
 
-[`TrustedWriteDeclaration`](TrustedWriteDeclaration.md).[`file`](TrustedWriteDeclaration.md#file)
+[`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md).[`file`](/api/rx/interfaces/TrustedWriteDeclaration.md#file)
 
 ---
 
@@ -61,13 +61,13 @@ call sites from `packages/rx/src/version/` into `@aiao/rx-plugin-history` and
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L53)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L53)
 
-The intent self-reported by the call site
+调用点自报的意图
 
 #### Inherited from
 
-[`TrustedWriteDeclaration`](TrustedWriteDeclaration.md).[`intent`](TrustedWriteDeclaration.md#intent)
+[`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md).[`intent`](/api/rx/interfaces/TrustedWriteDeclaration.md#intent)
 
 ---
 
@@ -77,10 +77,10 @@ The intent self-reported by the call site
 readonly symbol: string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L50)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L50)
 
-The innermost named function that initiated this write
+发起这次写的最内层具名函数
 
 #### Inherited from
 
-[`TrustedWriteDeclaration`](TrustedWriteDeclaration.md).[`symbol`](TrustedWriteDeclaration.md#symbol)
+[`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md).[`symbol`](/api/rx/interfaces/TrustedWriteDeclaration.md#symbol)

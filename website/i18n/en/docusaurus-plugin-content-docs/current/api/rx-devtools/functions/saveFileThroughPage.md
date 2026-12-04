@@ -4,16 +4,16 @@
 function saveFileThroughPage(file, name): Promise<void>;
 ```
 
-Defined in: [connector-providers.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L76)
+Defined in: [connector-providers.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L76)
 
-Saves a file through the page's own download path.
+用页面自己的下载路径保存一个文件。
 
 ## Parameters
 
-| Parameter | Type     | Description              |
-| --------- | -------- | ------------------------ |
-| `file`    | `File`   | The file to save.        |
-| `name`    | `string` | The suggested file name. |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `file`    | `File`   | 要保存的文件。 |
+| `name`    | `string` | 建议的文件名。 |
 
 ## Returns
 
@@ -21,5 +21,5 @@ Saves a file through the page's own download path.
 
 ## Remarks
 
-The bytes neither enter the JS heap nor travel the wire — the object URL keeps the Blob backed by OPFS.
-See item 2 of the OPFS provider module header.
+字节不进 JS 堆也不过 wire——object URL 让 Blob 继续由 OPFS 承载。
+见 OPFS provider 模块头第 2 条。

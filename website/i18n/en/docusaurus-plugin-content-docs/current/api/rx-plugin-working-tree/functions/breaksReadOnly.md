@@ -4,22 +4,23 @@
 function breaksReadOnly(sql): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:799](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L799)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:799](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L799)
 
-Whether this batch of statements should be rejected on a read-only connection: statements that change data, plus `PRAGMA` / `SET` / `set_config()` that change session state.
+这批语句在只读连接上该不该拒：会改数据的语句，加上会改会话状态的 `PRAGMA` / `SET` / `set_config()`。
 
 ## Parameters
 
-| Parameter | Type     | Description                                                       |
-| --------- | -------- | ----------------------------------------------------------------- |
-| `sql`     | `string` | The raw statement, possibly a semicolon-separated statement batch |
+| Parameter | Type     | Description                        |
+| --------- | -------- | ---------------------------------- |
+| `sql`     | `string` | 原始语句，可以是以分号分隔的语句批 |
 
 ## Returns
 
 `boolean`
 
-`true` when any one statement should be rejected; "changes data" uses the same criterion as step 2 of [judgeRawWrite](judgeRawWrite.md)
+有一条该拒即为 `true`；「会改数据」与 [judgeRawWrite](/api/rx-plugin-working-tree/functions/judgeRawWrite.md) 的第 2 步同一口径
 
 ## Remarks
 
-The read-only checkout's read-only hook uses it to block raw calls (US-313): there is no versioned domain to ask there, any write is rejected; session settings are rejected too, because the engine seal itself is session state, and one `PRAGMA query_only = 0` would undo it.
+只读检出位的只读钩子用它拦 raw 调用（US-313）：那里没有版本化域可问，任何写都拒；会话设置也拒，
+因为引擎封印本身就是一条会话状态，一句 `PRAGMA query_only = 0` 就能把它解开。

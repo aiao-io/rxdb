@@ -1,8 +1,8 @@
 # EntityDetailController
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:24
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L24)
 
-Tab, draft, save, and cancel state for the detail page.
+详情页的 Tab、草稿、保存与取消状态。
 
 ## Constructors
 
@@ -12,13 +12,13 @@ Tab, draft, save, and cancel state for the detail page.
 new EntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:30
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L30)
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `options` | [`EntityDetailControllerOptions`](../interfaces/EntityDetailControllerOptions.md) |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `options` | [`EntityDetailControllerOptions`](/api/rx-model-react/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns
 
@@ -32,9 +32,9 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:30
 readonly form: EntityFormController;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:27
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L27)
 
-The shared form controller used by the same detail instance.
+同一详情实例使用的共享表单控制器。
 
 ## Accessors
 
@@ -46,13 +46,13 @@ The shared form controller used by the same detail instance.
 get snapshot(): EntityDetailSnapshot;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:29
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L29)
 
-Reads the current state of the detail page.
+读取详情页当前状态。
 
 ##### Returns
 
-[`EntityDetailSnapshot`](../interfaces/EntityDetailSnapshot.md)
+[`EntityDetailSnapshot`](/api/rx-model-react/interfaces/EntityDetailSnapshot.md)
 
 ## Methods
 
@@ -62,9 +62,9 @@ Reads the current state of the detail page.
 cancel(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:40
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L40)
 
-Restores the most recent host input and invalidates an old session that is still saving.
+恢复最近宿主输入，并使正在保存的旧会话失效。
 
 #### Returns
 
@@ -78,9 +78,9 @@ Restores the most recent host input and invalidates an old session that is still
 close(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:46
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L46)
 
-Closes the current detail session so a late save cannot close a subsequent session.
+关闭当前详情会话，使迟到保存不能关闭后续会话。
 
 #### Returns
 
@@ -94,9 +94,9 @@ Closes the current detail session so a late save cannot close a subsequent sessi
 dispose(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:50
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L50)
 
-Releases form subscriptions and resources, and blocks late tasks from updating.
+释放表单订阅和资源，阻止迟到任务更新。
 
 #### Returns
 
@@ -110,9 +110,9 @@ Releases form subscriptions and resources, and blocks late tasks from updating.
 open(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:48
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L48)
 
-Opens a new detail session.
+打开一个新的详情会话。
 
 #### Returns
 
@@ -126,9 +126,9 @@ Opens a new detail session.
 save(onSave?): Promise<EntityFormSubmitResult>;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:42
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L42)
 
-Persists the current draft; late results from re-entry, stale sessions, and after-dispose calls never write back to the UI.
+持久化当前草稿；重入、过期会话和销毁后的迟到结果均不会回写界面。
 
 #### Parameters
 
@@ -138,7 +138,7 @@ Persists the current draft; late results from re-entry, stale sessions, and afte
 
 #### Returns
 
-`Promise`&lt;[`EntityFormSubmitResult`](../type-aliases/EntityFormSubmitResult.md)&gt;
+`Promise`&lt;[`EntityFormSubmitResult`](/api/rx-model-react/type-aliases/EntityFormSubmitResult.md)&gt;
 
 ---
 
@@ -148,9 +148,9 @@ Persists the current draft; late results from re-entry, stale sessions, and afte
 selectTab(key): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:34
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L34)
 
-Activates a declared tab; an unknown key throws.
+激活已声明的 Tab，未知 key 会抛错。
 
 #### Parameters
 
@@ -178,9 +178,9 @@ setField(field, value):
 };
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:36
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L36)
 
-Modifies a field using the form's strict parsing and readonly constraints.
+沿用表单的严格解析和只读约束修改字段。
 
 #### Parameters
 
@@ -192,12 +192,12 @@ Modifies a field using the form's strict parsing and readonly constraints.
 #### Returns
 
 \| \{
-`event`: [`FormFieldChangeEvent`](../interfaces/FormFieldChangeEvent.md);
+`event`: [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md);
 `ok`: `true`;
 \}
 \| \{
 `ok`: `false`;
-`result`: [`FormValidationResult`](../interfaces/FormValidationResult.md);
+`result`: [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md);
 \}
 
 ---
@@ -208,9 +208,9 @@ Modifies a field using the form's strict parsing and readonly constraints.
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:32
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L32)
 
-Subscribes to detail state events and returns an unsubscribe function.
+订阅详情状态事件，返回取消订阅函数。
 
 #### Parameters
 
@@ -230,10 +230,10 @@ Subscribes to detail state events and returns an unsubscribe function.
 validate(): FormValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:38
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L38)
 
-Validates the current draft and synchronizes field errors.
+校验当前草稿并同步字段错误。
 
 #### Returns
 
-[`FormValidationResult`](../interfaces/FormValidationResult.md)
+[`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md)

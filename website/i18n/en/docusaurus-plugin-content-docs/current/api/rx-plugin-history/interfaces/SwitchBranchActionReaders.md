@@ -1,13 +1,13 @@
 # SwitchBranchActionReaders
 
-Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/switch-branch-actions.ts#L28)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L21)
 
-The minimal repository capabilities needed to compute switch-branch actions.
+算切换分支所需操作要用到的最小仓库能力。
 
 ## Remarks
 
-Written as a structural interface for the same reason as BranchChangeReader: both the local repository and the `IRepository`
-given by a transaction executor satisfy it, and the two sides' `find` inputs are the same type anyway.
+与 BranchChangeReader 同一个理由写成结构化接口：本地仓库与事务执行器给出的
+`IRepository` 都接得住，两边的 `find` 入参本就是同一个类型。
 
 ## Properties
 
@@ -17,9 +17,9 @@ given by a transaction executor satisfy it, and the two sides' `find` inputs are
 readonly branchRepository: object;
 ```
 
-Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/switch-branch-actions.ts#L30)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L23)
 
-Reads branch rows
+读分支行
 
 #### find()
 
@@ -27,19 +27,19 @@ Reads branch rows
 find(options): Promise<RxDBBranch[]>;
 ```
 
-Queries branches by condition
+按条件查分支
 
 ##### Parameters
 
-| Parameter | Type                                                                                                                                                                                      | Description   |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindOptions`](../../rx/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](../../rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](../../rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                   | Description |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 ##### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)[]&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)[]&gt;
 
-The matching branch rows
+命中的分支行
 
 ---
 
@@ -49,6 +49,6 @@ The matching branch rows
 readonly changeRepository: BranchChangeReader;
 ```
 
-Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/switch-branch-actions.ts#L41)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L34)
 
-Reads change rows; see BranchChangeReader
+读变更行；见 BranchChangeReader

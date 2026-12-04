@@ -4,15 +4,15 @@
 function isDevToolsCommandMessage(message): message is DevToolsCommandMessage;
 ```
 
-Defined in: [types.ts:697](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L697)
+Defined in: [types.ts:697](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L697)
 
-Checks whether a legal message is a command allowed into the page handler.
+判断合法消息是否为允许进入页面处理器的命令。
 
 ## Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `message` | [`AnyDevToolsMessage`](../type-aliases/AnyDevToolsMessage.md) |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `message` | [`AnyDevToolsMessage`](/api/rx-devtools/type-aliases/AnyDevToolsMessage.md) |
 
 ## Returns
 
@@ -20,5 +20,5 @@ Checks whether a legal message is a command allowed into the page handler.
 
 ## Remarks
 
-**This is not an authorization check.** `direction` is merely a self-declared sender field that any same-origin script can fill in freely.
-The real authorization boundary is [DevToolsCapability](../type-aliases/DevToolsCapability.md).
+**这不是权限检查。** `direction` 只是发送方自述的字段，同源脚本可以随便填。
+真正的权限边界是 [DevToolsCapability](/api/rx-devtools/type-aliases/DevToolsCapability.md)。

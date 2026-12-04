@@ -1,8 +1,8 @@
 # PlainTextFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L23)
+Defined in: [rx/src/entity/cascade-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L23)
 
-Single-line plain text.
+单行纯文本。
 
 ## Properties
 
@@ -12,4 +12,4 @@ Single-line plain text.
 kind: 'plainText';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L24)
+Defined in: [rx/src/entity/cascade-options.interface.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L24)

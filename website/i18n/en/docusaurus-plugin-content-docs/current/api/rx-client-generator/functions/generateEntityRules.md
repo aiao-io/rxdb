@@ -4,26 +4,26 @@
 function generateEntityRules(generator, metadata, firstMetadata?, ignoreKeys?, result?, patch?): RuleTypeData[];
 ```
 
-Defined in: [generators/entity-rules.ts:289](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/entity-rules.ts#L289)
+Defined in: [generators/entity-rules.ts:289](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/entity-rules.ts#L289)
 
-Recursively collects all query rules of an entity (including foreign keys and relation peers).
+递归收集一个实体（含外键与关系对端）的全部查询规则。
 
 ## Parameters
 
-| Parameter        | Type                                                                                | Default value | Description                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `generator`      | [`RxDBClientGenerator`](../classes/RxDBClientGenerator.md)                          | `undefined`   | Generator instance holding all entity metadata, used to resolve relation peers                              |
-| `metadata`       | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)                         | `undefined`   | Entity metadata of the current recursion level                                                              |
-| `firstMetadata?` | `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt; | `undefined`   | Entity metadata of the recursion origin; defaults to `metadata` when omitted                                |
-| `ignoreKeys?`    | `string`[]                                                                          | `[]`          | Property names to skip at this level, to avoid repeatedly expanding relation cycles                         |
-| `result?`        | [`RuleTypeData`](../interfaces/RuleTypeData.md)[]                                   | `[]`          | Accumulator array, passed through during recursion                                                          |
-| `patch?`         | `PatchData`[]                                                                       | `[]`          | Path segments from the recursion origin to the current level, used to compose rule keys of the form `a.b.c` |
+| Parameter        | Type                                                                               | Default value | Description                                                 |
+| ---------------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| `generator`      | [`RxDBClientGenerator`](/api/rx-client-generator/classes/RxDBClientGenerator.md)   | `undefined`   | 持有全部实体元数据的生成器实例，用于解析关系对端            |
+| `metadata`       | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                         | `undefined`   | 当前递归层级的实体元数据                                    |
+| `firstMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | `undefined`   | 递归起点的实体元数据，缺省时取 `metadata`                   |
+| `ignoreKeys?`    | `string`[]                                                                         | `[]`          | 本层需要跳过的属性名，避免关系回环重复展开                  |
+| `result?`        | [`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[]            | `[]`          | 累积结果数组，递归时透传                                    |
+| `patch?`         | `PatchData`[]                                                                      | `[]`          | 从递归起点到当前层的路径片段，用于拼出 `a.b.c` 形式的规则键 |
 
 ## Returns
 
-[`RuleTypeData`](../interfaces/RuleTypeData.md)[]
+[`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[]
 
-The accumulated rule array (the same reference as the `result` argument)
+累积后的规则数组（与传入的 `result` 是同一个引用）
 
 ## Example
 

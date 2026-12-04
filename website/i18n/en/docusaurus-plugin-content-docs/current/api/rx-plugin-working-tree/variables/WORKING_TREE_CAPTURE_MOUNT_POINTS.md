@@ -4,6 +4,6 @@
 const WORKING_TREE_CAPTURE_MOUNT_POINTS: readonly WorkingTreeCaptureMountPoint[];
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:52
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L52)
 
-The 4 mount points of contract §1, flattened into rows.
+契约 §1 的 4 个挂载点，展平成行。

@@ -4,10 +4,10 @@
 type RemoteRxDBAdapter = IRxDBAdapter & RxDBAdapterRemoteBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:371](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L371)
+Defined in: [rx/src/rx-adapter.ts:374](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L374)
 
-The complete shape of a remote adapter: the interface contract + the remote base-class capabilities.
+远端适配器的完整形态：接口契约 + 远端基类能力。
 
 ## Remarks
 
-Symmetric with [LocalRxDBAdapter](LocalRxDBAdapter.md), and it exists for the same reason.
+与 [LocalRxDBAdapter](/api/rx/type-aliases/LocalRxDBAdapter.md) 对称，存在理由相同。

@@ -4,11 +4,11 @@
 const SQLITE_BACKUP_ENGINE_COMPATIBILITY: 'sqlite-3' = 'sqlite-3';
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L13)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L13)
 
-Engine data compatibility key.
+引擎数据兼容键。
 
 ## Remarks
 
-The archive is a logical dump (schema SQL + row literals), not a database file, and SQLite 3's SQL dialect is backward compatible,
-so only the major version is checked; among minor version differences the only thing that really breaks restore is the virtual table modules, and that item is compared separately via the extension list.
+归档是逻辑转储（结构 SQL + 行字面量），不是数据库文件，SQLite 3 的 SQL 方言向后兼容，
+所以只按大版本判定；小版本差异里真正会破坏恢复的只有虚表模块，那一项由扩展清单单独比较。

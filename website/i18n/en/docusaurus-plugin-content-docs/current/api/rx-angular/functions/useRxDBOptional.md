@@ -4,16 +4,18 @@
 function useRxDBOptional(): RxDB | undefined;
 ```
 
-Defined in: [rxdb-angular/src/rxdb.provider.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb.provider.ts#L157)
+Defined in: [rx-angular/src/rx.provider.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx.provider.ts#L157)
 
-Reads the RxDB instance from the current injector, returning `undefined` when it is not ready.
+读取当前注入器中的 RxDB 实例，未就绪时返回 `undefined`。
 
 ## Returns
 
-[`RxDB`](../../rx/classes/RxDB.md) \| `undefined`
+[`RxDB`](/api/rx/classes/RxDB.md) \| `undefined`
 
-The ready RxDB instance; `undefined` when it is not ready yet or creation failed
+已就绪的 RxDB 实例；尚未就绪或创建失败时为 `undefined`
 
 ## Remarks
 
-The only difference from [useRxDB](useRxDB.md) is "what to do when absent": this one does not throw, and is used for rendering loading states under an async source. Without [provideRxDB](provideRxDB.md) it also returns `undefined` instead of throwing. Must be called in an injection context.
+与 [useRxDB](/api/rx-angular/functions/useRxDB.md) 的区别只有「没有时怎么办」：这个不抛错，用于异步 source 下
+渲染 loading 态。没有 [provideRxDB](/api/rx-angular/functions/provideRxDB.md) 时同样返回 `undefined` 而不抛错。
+必须在注入上下文中调用。

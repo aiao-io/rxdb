@@ -4,19 +4,19 @@
 function try_process_relation_flatmap(adapter, context, entityMetadata, strValue, parts): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L86)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L86)
 
-Handles keyValue fields on relations.
+处理关系上的 keyValue 字段
 
 ## Parameters
 
-| Parameter        | Type                                                           |
-| ---------------- | -------------------------------------------------------------- |
-| `adapter`        | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) |
-| `context`        | [`JoinContext`](../interfaces/JoinContext.md)                  |
-| `entityMetadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)    |
-| `strValue`       | `string`                                                       |
-| `parts`          | `string`[]                                                     |
+| Parameter        | Type                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `context`        | [`JoinContext`](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md)                  |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                              |
+| `strValue`       | `string`                                                                                |
+| `parts`          | `string`[]                                                                              |
 
 ## Returns
 
@@ -24,4 +24,6 @@ Handles keyValue fields on relations.
 
 ## Remarks
 
-**Known limitation**: the current implementation assumes dots are used only as nested path separators. If a key inside the keyValue object itself contains a dot, this method will not work correctly. See the documentation of `_try_process_top_level_flatmap` in query_sql.ts for details.
+**已知限制**：当前实现假定点号仅用于嵌套路径分隔。
+如果 keyValue 对象内部的键本身包含点号，此方法将无法正确工作。
+详见 query_sql.ts 中 `_try_process_top_level_flatmap` 的文档说明。

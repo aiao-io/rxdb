@@ -1,13 +1,13 @@
 # WorktreeTableSetHooks
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L14)
+Defined in: [rx/src/rx-plugin.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L14)
 
-A plugin's contribution to the writable checkout table sets (US-314 B2.5).
+插件对可写检出位那套表的贡献（US-314 B2.5）。
 
 ## Remarks
 
-When a plugin builds auxiliary objects on business tables (like full-text indexes), each writable checkout's shadow tables also need a copy, otherwise nothing can be found once the checkout is mounted.
-Called by the table-set creator through [RxDB.notifyWorktreeTableSetCreated](../classes/RxDB.md#notifyworktreetablesetcreated) within the same transaction.
+插件在业务表上建了附属对象（全文索引这类）时，每套可写检出位的影子表也要有一份，否则挂上检出位就查不到。
+由建表集的一方经 [RxDB.notifyWorktreeTableSetCreated](/api/rx/classes/RxDB.md#notifyworktreetablesetcreated) 在同一笔事务里调。
 
 ## Methods
 
@@ -17,16 +17,16 @@ Called by the table-set creator through [RxDB.notifyWorktreeTableSetCreated](../
 created(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L21)
+Defined in: [rx/src/rx-plugin.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L21)
 
-A writable checkout's tables have just been created and seeded, still inside the transaction that created them.
+一套可写检出位的表刚建好、播完种，还在建它的那笔事务里。
 
 #### Parameters
 
-| Parameter  | Type                                                 | Description                                                                                                                                                        |
-| ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `executor` | [`TransactionExecutor`](TransactionExecutor.md)      | The table-creating transaction; build the auxiliary objects on it, and throwing rolls back the whole transaction                                                   |
-| `tableSet` | [`WorktreeTableSet`](../classes/WorktreeTableSet.md) | The table set just created. The executor's `tableSet` is the one mounted by the instance that initiated the transaction (usually the main table set), not this one |
+| Parameter  | Type                                                               | Description                                                                          |
+| ---------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 建表的那笔事务；在它上面建附属对象，抛错整笔回滚                                     |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)          | 刚建好的那套表。执行器的 `tableSet` 是发起事务的实例挂的那套（通常是主表集），不是它 |
 
 #### Returns
 
@@ -40,22 +40,22 @@ A writable checkout's tables have just been created and seeded, still inside the
 fingerprint(tableSet): string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L32)
+Defined in: [rx/src/rx-plugin.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L32)
 
-What the auxiliary objects this plugin built on this table set look like (US-314 B2.6), folded into the checkout's fingerprint.
+本插件在这套表上建的附属对象长什么样（US-314 B2.6），并进检出位的指纹。
 
 #### Parameters
 
-| Parameter  | Type                                                 | Description                                               |
-| ---------- | ---------------------------------------------------- | --------------------------------------------------------- |
-| `tableSet` | [`WorktreeTableSet`](../classes/WorktreeTableSet.md) | That table set; looks only at its members, not the suffix |
+| Parameter  | Type                                                      | Description                    |
+| ---------- | --------------------------------------------------------- | ------------------------------ |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 那套表；只看它的成员，不看后缀 |
 
 #### Returns
 
 `string`
 
-Any string: it must change when the shape of the auxiliary objects changes (the tokenizer version of a full-text index, the entities and fields indexed, and the like)
+任意字符串：附属对象的形状变了它就得变（全文索引的分词版本、建了索引的实体与字段这类）
 
 #### Remarks
 
-When a checkout mounts and the fingerprint does not match, the whole set is rebuilt, and [WorktreeTableSetHooks.created](#created) reruns with it. Depends only on configuration, not on database state.
+检出位挂上时指纹不符就整套重建，[WorktreeTableSetHooks.created](#created) 随之重跑。只依赖配置，不依赖库里的状态。

@@ -1,17 +1,17 @@
 # RepositoryGeneratorBase
 
-Defined in: [generators/RepositoryGeneratorBase.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L95)
+Defined in: [generators/RepositoryGeneratorBase.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L95)
 
-Base Repository generator (abstract base class)
-Provides shared utility methods; subclasses inherit it to generate their own Repository properties and methods
+基础 Repository 生成器（抽象基类）
+提供通用工具方法，子类继承后生成各自的 Repository 属性和方法
 
 ## Extended by
 
-- [`RepositoryMethodsGenerator`](RepositoryMethodsGenerator.md)
+- [`RepositoryMethodsGenerator`](/api/rx-client-generator/classes/RepositoryMethodsGenerator.md)
 
 ## Implements
 
-- [`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md)
+- [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)
 
 ## Constructors
 
@@ -33,24 +33,24 @@ new RepositoryGeneratorBase(): RepositoryGeneratorBase;
 readonly abstractEntityMetadata?: ReadonlyMap<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L102)
+Defined in: [generators/RepositoryGeneratorBase.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L102)
 
-Metadata of the abstract entity base classes this generator is responsible for, keyed by base class name, with values ordered "self → ancestors".
+本生成器负责的抽象实体基类元数据，键为基类名，值按「自身 → 祖先」顺序排列。
 
 #### Remarks
 
-The decorator argument of an abstract base class is usually a constant identifier (`@Entity(GRAPH_ENTITY_BASE_OPTIONS)`),
-which the CLI's static evaluation cannot resolve; yet the base class metadata must be in place while entity sources are analyzed, otherwise
-an entity with `extends GraphEntityBase` immediately reports "cannot be statically evaluated".
+抽象基类的装饰器实参通常是一个常量标识符（`@Entity(GRAPH_ENTITY_BASE_OPTIONS)`），
+CLI 的静态求值取不到它的值；而基类元数据又必须在分析实体源码时就位，否则
+`extends GraphEntityBase` 的实体直接报「无法静态求值」。
 
-Once the generator carries this data along, the analyzer backfills it from the package name pointed to by [entityBaseModuleSpecifier](../interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
-plus the base class name — the generator package therefore does not need to reverse-depend on that plugin for every plugin base class.
-A generator that declares only this field but no [entityBaseModuleSpecifier](../interfaces/IRepositoryGenerator.md#entitybasemodulespecifier) is not adopted by the analyzer:
-without the package name matching can only be done by class name, and a user-written class with the same name would be replaced.
+由生成器随身携带这份数据后，分析器按 [entityBaseModuleSpecifier](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier) 指向的包名
+加基类名回填——生成器包因此不必为每个插件的基类反向依赖该插件。
+只声明了本字段而没有 [entityBaseModuleSpecifier](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier) 的生成器不会被分析器采纳：
+少了包名就只能按类名匹配，用户自己写的同名类会被顶替。
 
 #### Implementation of
 
-[`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md).[`abstractEntityMetadata`](../interfaces/IRepositoryGenerator.md#abstractentitymetadata)
+[`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`abstractEntityMetadata`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#abstractentitymetadata)
 
 ---
 
@@ -60,13 +60,13 @@ without the package name matching can only be done by class name, and a user-wri
 readonly entityBaseModuleSpecifier?: string;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L99)
+Defined in: [generators/RepositoryGeneratorBase.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L99)
 
-Source module of the entity runtime base classes; @aiao/rx is used when unset.
+实体运行时基类的来源模块；未设置时使用 @aiao/rx。
 
 #### Implementation of
 
-[`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md).[`entityBaseModuleSpecifier`](../interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
+[`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`entityBaseModuleSpecifier`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
 
 ---
 
@@ -76,10 +76,10 @@ Source module of the entity runtime base classes; @aiao/rx is used when unset.
 abstract readonly name: string;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L96)
+Defined in: [generators/RepositoryGeneratorBase.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L96)
 
-Generator name
-Must match the EntityMetadata.repository field
+Generator 名称
+必须与 EntityMetadata.repository 字段匹配
 
 #### Example
 
@@ -89,7 +89,7 @@ Must match the EntityMetadata.repository field
 
 #### Implementation of
 
-[`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md).[`name`](../interfaces/IRepositoryGenerator.md#name)
+[`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`name`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#name)
 
 ## Methods
 
@@ -99,19 +99,19 @@ Must match the EntityMetadata.repository field
 protected addInstanceMethod(context, config): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L234)
+Defined in: [generators/RepositoryGeneratorBase.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L234)
 
-Shared utility: adds an instance method
+共享工具：添加实例方法
 
 #### Parameters
 
-| Parameter           | Type                                                                |
-| ------------------- | ------------------------------------------------------------------- |
-| `context`           | [`GeneratorContext`](../interfaces/GeneratorContext.md)             |
-| `config`            | \{ `docs`: `string`[]; `name`: `string`; `returnType`: `string`; \} |
-| `config.docs`       | `string`[]                                                          |
-| `config.name`       | `string`                                                            |
-| `config.returnType` | `string`                                                            |
+| Parameter           | Type                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `context`           | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
+| `config`            | \{ `docs`: `string`[]; `name`: `string`; `returnType`: `string`; \}           |
+| `config.docs`       | `string`[]                                                                    |
+| `config.name`       | `string`                                                                      |
+| `config.returnType` | `string`                                                                      |
 
 #### Returns
 
@@ -125,19 +125,19 @@ Shared utility: adds an instance method
 protected addInstanceProperty(context, config): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L252)
+Defined in: [generators/RepositoryGeneratorBase.ts:252](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L252)
 
-Shared utility: adds an instance function property
+共享工具：添加实例函数属性
 
 #### Parameters
 
-| Parameter     | Type                                                          |
-| ------------- | ------------------------------------------------------------- |
-| `context`     | [`GeneratorContext`](../interfaces/GeneratorContext.md)       |
-| `config`      | \{ `docs`: `string`[]; `name`: `string`; `type`: `string`; \} |
-| `config.docs` | `string`[]                                                    |
-| `config.name` | `string`                                                      |
-| `config.type` | `string`                                                      |
+| Parameter     | Type                                                                          |
+| ------------- | ----------------------------------------------------------------------------- |
+| `context`     | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
+| `config`      | \{ `docs`: `string`[]; `name`: `string`; `type`: `string`; \}                 |
+| `config.docs` | `string`[]                                                                    |
+| `config.name` | `string`                                                                      |
+| `config.type` | `string`                                                                      |
 
 #### Returns
 
@@ -151,15 +151,15 @@ Shared utility: adds an instance function property
 protected addStaticMethod(context, config): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L153)
+Defined in: [generators/RepositoryGeneratorBase.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L153)
 
-Shared utility: adds a static query method
+共享工具：添加静态查询方法
 
 #### Parameters
 
 | Parameter                             | Type                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `context`                             | [`GeneratorContext`](../interfaces/GeneratorContext.md)                                                                                                                                                                                                                                                                                                         |
+| `context`                             | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md)                                                                                                                                                                                                                                                                                   |
 | `config`                              | \{ `baseSignature?`: \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}; `example?`: `string`; `method`: `string`; `metHodDoc?`: `string`; `options`: `string`; `optionsIsRequired?`: `boolean`; `registerOptions?`: `boolean`; `resultWrapper?`: `"Observable"` \| `"Promise"`; `returnType`: `string`; \} |
 | `config.baseSignature?`               | \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}                                                                                                                                                                                                                                                          |
 | `config.baseSignature.entityBase`     | `string`                                                                                                                                                                                                                                                                                                                                                        |
@@ -187,16 +187,16 @@ Shared utility: adds a static query method
 protected addTypeImport(context, name): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L141)
+Defined in: [generators/RepositoryGeneratorBase.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L141)
 
-Registers a type import, routed by this generator's [entityBaseModuleSpecifier](#entitybasemodulespecifier).
+登记一个类型导入，按本生成器的 [entityBaseModuleSpecifier](#entitybasemodulespecifier) 分流。
 
 #### Parameters
 
-| Parameter | Type                                                    |
-| --------- | ------------------------------------------------------- |
-| `context` | [`GeneratorContext`](../interfaces/GeneratorContext.md) |
-| `name`    | `string`                                                |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
+| `name`    | `string`                                                                      |
 
 #### Returns
 
@@ -204,8 +204,8 @@ Registers a type import, routed by this generator's [entityBaseModuleSpecifier](
 
 #### Remarks
 
-The base class of tree entities and its companion option types (`TreeAdjacencyListEntityBase` / `FindTreeOptions`) live in
-`@aiao/rx-plugin-tree`; generators without a declared specifier always fall back to `@aiao/rx`.
+树实体的基类与配套选项类型（`TreeAdjacencyListEntityBase` / `FindTreeOptions`）在
+`@aiao/rx-plugin-tree`；没有声明 specifier 的生成器一律落回 `@aiao/rx`。
 
 ---
 
@@ -215,15 +215,15 @@ The base class of tree entities and its companion option types (`TreeAdjacencyLi
 generate(context): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L104)
+Defined in: [generators/RepositoryGeneratorBase.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L104)
 
-Generates the properties and methods specific to the Repository
+生成 Repository 特有的属性和方法
 
 #### Parameters
 
-| Parameter | Type                                                    | Description        |
-| --------- | ------------------------------------------------------- | ------------------ |
-| `context` | [`GeneratorContext`](../interfaces/GeneratorContext.md) | Generation context |
+| Parameter | Type                                                                          | Description |
+| --------- | ----------------------------------------------------------------------------- | ----------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
 
 #### Returns
 
@@ -231,7 +231,7 @@ Generates the properties and methods specific to the Repository
 
 #### Implementation of
 
-[`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md).[`generate`](../interfaces/IRepositoryGenerator.md#generate)
+[`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`generate`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#generate)
 
 ---
 
@@ -241,15 +241,15 @@ Generates the properties and methods specific to the Repository
 abstract protected generateMethods(context): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L132)
+Defined in: [generators/RepositoryGeneratorBase.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L132)
 
-Subclass implementation: generates the concrete Repository methods
+子类实现：生成具体的 Repository 方法
 
 #### Parameters
 
-| Parameter | Type                                                    |
-| --------- | ------------------------------------------------------- |
-| `context` | [`GeneratorContext`](../interfaces/GeneratorContext.md) |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
 
 #### Returns
 
@@ -263,16 +263,16 @@ Subclass implementation: generates the concrete Repository methods
 protected generateProperties(context): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L125)
+Defined in: [generators/RepositoryGeneratorBase.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L125)
 
-Generator hook: generates Repository-specific properties
-Subclasses may optionally override this method to generate specific computed properties, indexes, and so on
+生成器钩子：生成特定的 Repository 属性
+子类可选择性覆盖此方法，生成特定的计算属性、索引等
 
 #### Parameters
 
-| Parameter | Type                                                    |
-| --------- | ------------------------------------------------------- |
-| `context` | [`GeneratorContext`](../interfaces/GeneratorContext.md) |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
 
 #### Returns
 
@@ -281,7 +281,7 @@ Subclasses may optionally override this method to generate specific computed pro
 #### Example
 
 ```typescript
-// A Tree Generator may need to generate tree-level cache properties
+// Tree Generator 可能需要生成树级别缓存属性
 protected generateProperties(context: GeneratorContext): void {
   context.classProperties.push({
     name: 'maxDepth',
@@ -299,15 +299,15 @@ protected generateProperties(context: GeneratorContext): void {
 protected getIdType(metadata): IdType;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L270)
+Defined in: [generators/RepositoryGeneratorBase.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L270)
 
-Shared utility: gets the ID type
+共享工具:获取 ID 类型
 
 #### Parameters
 
-| Parameter  | Type                                                                                |
-| ---------- | ----------------------------------------------------------------------------------- |
-| `metadata` | `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt; |
+| Parameter  | Type                                                                               |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `metadata` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; |
 
 #### Returns
 

@@ -1,18 +1,18 @@
 # ConflictResolver
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L72)
+Defined in: [rx/src/sync-contract/conflict.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L72)
 
-Conflict resolver interface
+冲突解决器接口
 
-Customizable. Note that the only resolution results the runtime can apply automatically are `KEEP_LOCAL` and `KEEP_REMOTE`;
-returning `MERGE` / `DEFER` rolls back this whole pull round, see [ConflictResolution](../type-aliases/ConflictResolution.md) for details.
+可自定义实现。注意运行时能自动应用的解决结果只有 `KEEP_LOCAL` 与 `KEEP_REMOTE`，
+返回 `MERGE` / `DEFER` 会让本轮拉取整体回滚，详见 [ConflictResolution](/api/rx/type-aliases/ConflictResolution.md)。
 
-Passed in through [PullOptions.conflictResolver](PullOptions.md#conflictresolver) or [PullRepositoryOptions.conflictResolver](PullRepositoryOptions.md#conflictresolver);
-[LWWConflictResolver](../classes/LWWConflictResolver.md) is used when not provided.
+通过 [PullOptions.conflictResolver](/api/rx/interfaces/PullOptions.md#conflictresolver) 或 [PullRepositoryOptions.conflictResolver](/api/rx/interfaces/PullRepositoryOptions.md#conflictresolver)
+传入；不传则用 [LWWConflictResolver](/api/rx/classes/LWWConflictResolver.md)。
 
 ## Example
 
-**Interactive selection (the return value must still land on one of the two applicable results)**
+**交互式选择（返回值仍须落在两种可应用结果上）**
 
 ```typescript
 class MyResolver implements ConflictResolver {
@@ -31,21 +31,21 @@ class MyResolver implements ConflictResolver {
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L79)
+Defined in: [rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L79)
 
-Resolves a single conflict
+解决单个冲突
 
 #### Parameters
 
-| Parameter  | Type                      | Description          |
-| ---------- | ------------------------- | -------------------- |
-| `conflict` | [`Conflict`](Conflict.md) | Conflict information |
+| Parameter  | Type                                         | Description |
+| ---------- | -------------------------------------------- | ----------- |
+| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息    |
 
 #### Returns
 
-`Promise`&lt;[`ConflictResolution`](../type-aliases/ConflictResolution.md)&gt;
+`Promise`&lt;[`ConflictResolution`](/api/rx/type-aliases/ConflictResolution.md)&gt;
 
-The conflict resolution result
+冲突解决结果
 
 ---
 
@@ -55,20 +55,20 @@ The conflict resolution result
 resolveAll ? conflicts : Promise<ConflictResolution[]>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L89)
+Defined in: [rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L89)
 
-Resolves conflicts in bulk (optional optimization)
+批量解决冲突（可选优化）
 
-The default implementation calls resolve() one by one
+默认实现会逐个调用 resolve()
 
 #### Parameters
 
-| Parameter   | Type                        | Description       |
-| ----------- | --------------------------- | ----------------- |
-| `conflicts` | [`Conflict`](Conflict.md)[] | The conflict list |
+| Parameter   | Type                                           | Description |
+| ----------- | ---------------------------------------------- | ----------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表    |
 
 #### Returns
 
-`Promise`&lt;[`ConflictResolution`](../type-aliases/ConflictResolution.md)[]&gt;
+`Promise`&lt;[`ConflictResolution`](/api/rx/type-aliases/ConflictResolution.md)[]&gt;
 
-The list of resolution results
+解决结果列表

@@ -7,13 +7,12 @@ type CommitChangeSetRow = Pick<
 >;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L123)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L123)
 
-The nine columns of a `rxdb_commit_change_set` row that take part in restoration.
+一行 `rxdb_commit_change_set` 中参与还原的那九列。
 
 ## Remarks
 
-A `Pick` rather than the whole CommitChangeSet: restoration only needs these nine columns, and narrowing the
-input lets [decodeCommitChangeSetUnit](../functions/decodeCommitChangeSetUnit.md) also consume bare row objects
-directly (passed across processes, assembled in tests) without first constructing an entity instance. The nine
-columns' values correspond one-to-one with [CommitChangeUnitContent](../interfaces/CommitChangeUnitContent.md).
+收成 `Pick` 而不是整个 CommitChangeSet：还原只需要这九列，收窄入参让
+[decodeCommitChangeSetUnit](/api/rx-plugin-working-tree/functions/decodeCommitChangeSetUnit.md) 也能直接吃裸行对象（跨进程传过来的、测试里拼的），
+而不必先构造一个实体实例。九列的取值与 [CommitChangeUnitContent](/api/rx-plugin-working-tree/interfaces/CommitChangeUnitContent.md) 一一对应。

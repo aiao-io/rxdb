@@ -4,17 +4,17 @@
 function browserBoardShellRuntime(): BoardShellRuntime;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L138)
+Defined in: [rx-plugin-board/src/board-shell.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L139)
 
-Browser capabilities: `localStorage`, Web Locks, IndexedDB database name list, `storage` events and full page reload.
+浏览器能力：`localStorage`、Web Locks、IndexedDB 库名列表、`storage` 事件与整页重载。
 
 ## Returns
 
-[`BoardShellRuntime`](../interfaces/BoardShellRuntime.md)
+[`BoardShellRuntime`](/api/rx-plugin-board/interfaces/BoardShellRuntime.md)
 
-The shell runtime
+外壳运行时
 
 ## Remarks
 
-The database name list comes from IndexedDB — the storage for the first-round supported combination (sqlite-wasm main thread `vfs: 'idb'`) lives there.
-Hosts for other storages (OPFS etc.) implement [BoardShellRuntime.listDatabases](../interfaces/BoardShellRuntime.md#listdatabases) themselves.
+库名列表取 IndexedDB——首轮支持组合（sqlite-wasm 主线程 `vfs: 'idb'`）的存储在那里。
+其他存储（OPFS 等）的宿主自己实现 [BoardShellRuntime.listDatabases](/api/rx-plugin-board/interfaces/BoardShellRuntime.md#listdatabases)。

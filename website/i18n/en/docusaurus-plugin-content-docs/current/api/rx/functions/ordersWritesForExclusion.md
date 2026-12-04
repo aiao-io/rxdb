@@ -4,15 +4,15 @@
 function ordersWritesForExclusion(metadata): boolean;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L32)
+Defined in: [rx/src/system/exclusion-write-order.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L32)
 
-Whether the entity's writes are ordered as "delete → update → insert" (which is the case once an exclusion range is declared).
+实体的写入是否按「删除 → 更新 → 插入」排（声明了区间排他即是）。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description         |
-| ---------- | ----------------------------------------------------- | ------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | The entity metadata |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 ## Returns
 

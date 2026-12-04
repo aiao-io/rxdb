@@ -1,8 +1,8 @@
 # PopoverAnchor
 
-Defined in: [packages/rx-plugin-board/src/popover.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/popover.ts#L9)
+Defined in: [rx-plugin-board/src/popover.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L9)
 
-Trigger rectangle (viewport coordinates).
+触发器矩形（视口坐标）。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Trigger rectangle (viewport coordinates).
 readonly bottom: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/popover.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/popover.ts#L11)
+Defined in: [rx-plugin-board/src/popover.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L11)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/popover.ts:11](https://github.com/aiao
 readonly left: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/popover.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/popover.ts#L12)
+Defined in: [rx-plugin-board/src/popover.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L12)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/popover.ts:12](https://github.com/aiao
 readonly right: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/popover.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/popover.ts#L13)
+Defined in: [rx-plugin-board/src/popover.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L13)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [packages/rx-plugin-board/src/popover.ts:13](https://github.com/aiao
 readonly top: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/popover.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/popover.ts#L10)
+Defined in: [rx-plugin-board/src/popover.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L10)

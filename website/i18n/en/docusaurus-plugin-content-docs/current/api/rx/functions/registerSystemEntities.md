@@ -4,15 +4,15 @@
 function registerSystemEntities(entities): void;
 ```
 
-Defined in: [packages/rx/src/system/system-entities.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-entities.ts#L85)
+Defined in: [rx/src/system/system-entities.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L92)
 
-Registers system tables contributed by plugins.
+登记插件贡献的系统表
 
 ## Parameters
 
-| Parameter  | Type                                                     | Description                                                 |
-| ---------- | -------------------------------------------------------- | ----------------------------------------------------------- |
-| `entities` | readonly [`EntityType`](../type-aliases/EntityType.md)[] | The plugin's system entity classes, in table creation order |
+| Parameter  | Type                                                          | Description                      |
+| ---------- | ------------------------------------------------------------- | -------------------------------- |
+| `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 插件的系统实体类，顺序即建表顺序 |
 
 ## Returns
 
@@ -20,16 +20,16 @@ Registers system tables contributed by plugins.
 
 ## Remarks
 
-**A system table identity is a property of the "entity class", not of "a database"**, so the registry is module-level and only ever grows.
-This is exactly why [isSystemEntity](isSystemEntity.md) can keep a pure-function signature — it has cross-package consumers
-(`RxDBAdapterHttp` uses it to decide sync behavior), and switching to per-instance lookup would ripple into call sites outside the package.
+**系统表身份是「实体类」的属性，不是「某个数据库」的属性**，所以登记簿是模块级、只增不减的。
+这正是 [isSystemEntity](/api/rx/functions/isSystemEntity.md) 得以保持纯函数签名的原因——它有跨包消费者
+（`RxDBAdapterHttp` 拿它决定同步行为），改成按实例取会波及包外调用点。
 
-Multiple instances do not pollute each other, but that is **not** guaranteed by this function: the guarantee comes from the table-creation side computing per instance
-(`RxDB.systemEntities` = [CORE\_SYSTEM\_ENTITIES](../variables/CORE_SYSTEM_ENTITIES.md) + the contributions this instance has `use()`d).
-The registry is only read by judgments like "is this class a system table"; recognizing a few extra identities has no behavioral difference for a library without that plugin installed —
-those classes can never enter its `config.entities` anyway.
+多实例不会互相污染，但那**不是**这个函数保证的：保证来自建表那一侧按实例算
+（`RxDB.systemEntities` = [CORE\_SYSTEM\_ENTITIES](/api/rx/variables/CORE_SYSTEM_ENTITIES.md) + 本实例 `use()` 过的贡献）。
+登记簿只被「这个类是不是系统表」这类判定读，多认几个身份对没装该插件的库没有行为差异——
+那些类根本进不了它的 `config.entities`。
 
-Idempotent by identity: registering the same table again is a no-op, so re-installing plugins across `disconnect()` → `connect()` does not make
-the registry grow unboundedly (same reasoning as the per-table judgment in [SchemaManager.init](../interfaces/SchemaManager.md#init)).
+按身份幂等：同一张表重复登记是空操作，因此 `disconnect()` → `connect()` 重装插件不会让
+登记簿无限增长（与 [SchemaManager.init](/api/rx/interfaces/SchemaManager.md#init) 逐张判定同一个理由）。
 
-Must be called **before** `connect()`. The table-creation bootstrap reads the registry only once; tables registered afterwards will never be created.
+必须在 `connect()` **之前**调用。建表引导只读一次登记簿，之后再登记的表不会被建出来。

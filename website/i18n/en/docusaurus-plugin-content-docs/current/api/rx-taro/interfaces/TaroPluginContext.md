@@ -1,10 +1,10 @@
 # TaroPluginContext
 
-Defined in: [index.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L45)
+Defined in: [index.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L45)
 
 **`Experimental`**
 
-The Taro plugin context this plugin uses; structurally compatible with `@tarojs/service`'s `IPluginContext`.
+本插件用到的 Taro 插件上下文，结构上兼容 `@tarojs/service` 的 `IPluginContext`。
 
 ## Properties
 
@@ -14,11 +14,11 @@ The Taro plugin context this plugin uses; structurally compatible with `@tarojs/
 readonly paths: object;
 ```
 
-Defined in: [index.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L47)
+Defined in: [index.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L47)
 
 **`Experimental`**
 
-Project paths; `appPath` is the app root directory, from which the adapter is resolved.
+项目路径；`appPath` 是 app 根目录，从这里解析 adapter。
 
 #### appPath
 
@@ -34,11 +34,11 @@ readonly appPath: string;
 modifyRunnerOpts(hook): void;
 ```
 
-Defined in: [index.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-taro/src/index.ts#L49)
+Defined in: [index.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L49)
 
 **`Experimental`**
 
-Modifies the project configuration before the runner starts; Taro awaits it.
+在 runner 启动前修改项目配置；Taro 会 await 它。
 
 #### Parameters
 

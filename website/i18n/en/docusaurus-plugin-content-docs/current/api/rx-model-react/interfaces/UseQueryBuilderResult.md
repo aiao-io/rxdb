@@ -4,9 +4,9 @@ sidebar_label: 'UseQueryBuilderResult⟨T⟩'
 
 # UseQueryBuilderResult`<T>`
 
-Defined in: [packages/rx-model-react/src/headless.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L43)
+Defined in: [rx-model-react/src/headless.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L43)
 
-Controller and reactive snapshot of UseQueryBuilderResult.
+UseQueryBuilderResult 的控制器与响应式快照。
 
 ## Type Parameters
 
@@ -22,7 +22,7 @@ Controller and reactive snapshot of UseQueryBuilderResult.
 readonly controller: QueryBuilderController<T>;
 ```
 
-Defined in: [packages/rx-model-react/src/headless.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L44)
+Defined in: [rx-model-react/src/headless.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L44)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model-react/src/headless.ts:44](https://github.com/aiao
 readonly snapshot: QueryBuilderSnapshot<T>;
 ```
 
-Defined in: [packages/rx-model-react/src/headless.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L45)
+Defined in: [rx-model-react/src/headless.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L45)

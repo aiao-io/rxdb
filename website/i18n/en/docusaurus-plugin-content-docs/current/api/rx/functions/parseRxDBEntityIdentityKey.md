@@ -4,11 +4,11 @@
 function parseRxDBEntityIdentityKey(key): RxDBEntityId;
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:484](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L484)
+Defined in: [rx/src/system/change-codec.ts:484](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L484)
 
-The inverse of [getRxDBEntityIdentityKey](getRxDBEntityIdentityKey.md); a key without the prefix is treated as a "non-identity key" and
-returned unchanged — so `parseRxDBEntityIdentityKey(decodeRxDBEntityIdentityKey(x)) === x`
-never throws for any string `x`, and callers can round-trip unconditionally.
+[getRxDBEntityIdentityKey](/api/rx/functions/getRxDBEntityIdentityKey.md) 的逆运算；不带前缀时视为"非身份键"，
+原样返回 —— 这样 `parseRxDBEntityIdentityKey(decodeRxDBEntityIdentityKey(x)) === x`
+对任意字符串 `x` 都不抛错，调用方可以无条件来回转。
 
 ## Parameters
 
@@ -18,4 +18,4 @@ never throws for any string `x`, and callers can round-trip unconditionally.
 
 ## Returns
 
-[`RxDBEntityId`](../type-aliases/RxDBEntityId.md)
+[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)

@@ -68,15 +68,15 @@ const Replayer: DefineComponent<
 >;
 ```
 
-Defined in: [rxdb-plugin-replay-vue/src/replayer.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-vue/src/replayer.ts#L36)
+Defined in: [rx-plugin-replay-vue/src/replayer.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-vue/src/replayer.ts#L36)
 
-The session replay component: mounts core's `mountReplayer` on the root `div`, routes prop changes through `update()`, and calls `destroy()` before unmounting.
+会话回放组件：在根 `div` 上挂核心的 `mountReplayer`，props 变化走 `update()`，卸载前 `destroy()`。
 
 ## Remarks
 
-Same set of inputs / outputs / commands as Angular `ao-replayer` and React `Replayer` (contracts/replayer-component.md §3), guaranteed by the parity cases.
-Events: `time-change` (replay time, ms), `commit-restore` ([ReplayerCommitRestoreEvent](../interfaces/ReplayerCommitRestoreEvent.md)).
-`rrweb` is lazily `import()`ed inside the core view and does not enter the bundle before this component is mounted.
+与 Angular `ao-replayer`、React `Replayer` 同一组输入 / 输出 / 命令（contracts/replayer-component.md §3），由 parity 用例保证。
+事件：`time-change`（回放时刻，ms）、`commit-restore`（[ReplayerCommitRestoreEvent](/api/rx-plugin-replay-vue/interfaces/ReplayerCommitRestoreEvent.md)）。
+`rrweb` 在核心视图里按需 `import()`，挂载这个组件之前不进包。
 
 ## Example
 

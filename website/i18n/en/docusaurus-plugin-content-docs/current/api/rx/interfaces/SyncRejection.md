@@ -1,12 +1,12 @@
 # SyncRejection
 
-Defined in: [packages/rx/src/sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L69)
+Defined in: [rx/src/sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L69)
 
-A rejection record carrying the moment it happened and the source changes.
+带发生时刻与源变更的被拒记录
 
 ## Extends
 
-- [`SyncRejectionReport`](SyncRejectionReport.md)
+- [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ A rejection record carrying the moment it happened and the source changes.
 at: Date;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L71)
+Defined in: [rx/src/sync-state.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L71)
 
-The push-commit moment.
+推送提交时刻
 
 ---
 
@@ -28,9 +28,9 @@ The push-commit moment.
 changeIds: readonly number[];
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L73)
+Defined in: [rx/src/sync-state.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L73)
 
-The local change ids (`RxDBChange.id`) of this entity that were marked rejected together.
+该实体被一并标为被拒的本地变更 id（`RxDBChange.id`）
 
 ---
 
@@ -40,13 +40,13 @@ The local change ids (`RxDBChange.id`) of this entity that were marked rejected 
 code: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L57)
+Defined in: [rx/src/sync-state.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L57)
 
-Database SQLSTATE, e.g. `42501`, `RX001`, `23503`.
+数据库 SQLSTATE，如 `42501`、`RX001`、`23503`
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`code`](SyncRejectionReport.md#code)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`code`](/api/rx/interfaces/SyncRejectionReport.md#code)
 
 ---
 
@@ -60,14 +60,13 @@ dependsOn?:
 };
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L63)
+Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L63)
 
-Points to the parent entity when a dependency failed; gives the constraint name when the parent entity cannot
-be located.
+依赖失败时指向父实体；定位不到父实体时给出约束名
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`dependsOn`](SyncRejectionReport.md#dependson)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`dependsOn`](/api/rx/interfaces/SyncRejectionReport.md#dependson)
 
 ---
 
@@ -77,13 +76,13 @@ be located.
 entity: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L51)
+Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L51)
 
-Entity name.
+实体名
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`entity`](SyncRejectionReport.md#entity)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`entity`](/api/rx/interfaces/SyncRejectionReport.md#entity)
 
 ---
 
@@ -93,13 +92,13 @@ Entity name.
 entityId: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L53)
+Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L53)
 
-The rejected entity's primary key.
+被拒实体的主键
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`entityId`](SyncRejectionReport.md#entityid)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`entityId`](/api/rx/interfaces/SyncRejectionReport.md#entityid)
 
 ---
 
@@ -109,13 +108,13 @@ The rejected entity's primary key.
 message: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L61)
+Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L61)
 
-The remote's raw message.
+远端原始消息
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`message`](SyncRejectionReport.md#message)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`message`](/api/rx/interfaces/SyncRejectionReport.md#message)
 
 ---
 
@@ -125,13 +124,13 @@ The remote's raw message.
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L49)
+Defined in: [rx/src/sync-state.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L49)
 
-Entity namespace.
+实体命名空间
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`namespace`](SyncRejectionReport.md#namespace)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`namespace`](/api/rx/interfaces/SyncRejectionReport.md#namespace)
 
 ---
 
@@ -141,13 +140,13 @@ Entity namespace.
 op: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L55)
+Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L55)
 
-The merged remote operation (taken from the remote receipt, not the type of a single source change).
+合并后的远端操作（取远端回执，不是单条源变更的类型）
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`op`](SyncRejectionReport.md#op)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`op`](/api/rx/interfaces/SyncRejectionReport.md#op)
 
 ---
 
@@ -157,11 +156,10 @@ The merged remote operation (taken from the remote receipt, not the type of a si
 reason: 'denied' | 'gone' | 'dependency';
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L59)
+Defined in: [rx/src/sync-state.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L59)
 
-Classification: `denied` rejected by RLS; `gone` the row no longer exists; `dependency` the depended-on parent
-entity failed.
+归类：`denied` 被 RLS 拒绝；`gone` 行已不存在；`dependency` 依赖的父实体失败
 
 #### Inherited from
 
-[`SyncRejectionReport`](SyncRejectionReport.md).[`reason`](SyncRejectionReport.md#reason)
+[`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`reason`](/api/rx/interfaces/SyncRejectionReport.md#reason)

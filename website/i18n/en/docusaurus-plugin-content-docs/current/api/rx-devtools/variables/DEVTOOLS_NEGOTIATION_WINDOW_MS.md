@@ -4,12 +4,12 @@
 const DEVTOOLS_NEGOTIATION_WINDOW_MS: 1000;
 ```
 
-Defined in: [v2/constants.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L23)
+Defined in: [v2/constants.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L23)
 
-Version decision window, in milliseconds.
+版本决策窗口，单位毫秒。
 
 ## Remarks
 
-Starts when the **legacy HANDSHAKE is first staged**, not when the panel initializes. Starting from init would let
-content-script injection waiting (the user authorization of `chrome.permissions.request`, with unbounded delay)
-exhaust the window, so the "both sides support v2" combination would reliably fall back to v1.
+从**首次暂存 legacy HANDSHAKE** 起算，不是从 panel 初始化起算。以 init 起算会让
+content script 注入等待（`chrome.permissions.request` 的用户授权，延迟无上界）
+把窗口耗尽，从而让「双方都支持 v2」的组合稳定退回 v1。

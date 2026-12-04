@@ -4,37 +4,37 @@
 function find_switch_branch_step(options): SwitchBranchStep[];
 ```
 
-Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/find-switch-branch-step.ts#L143)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/find-switch-branch-step.ts#L143)
 
 **`Internal`**
 
-Computes the switch path between two nodes in the tree
+算出树上两个节点之间的切换路径
 
 ## Parameters
 
-| Parameter | Type                    | Description                                                                                            |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `options` | `FindBranchPathOptions` | The start branch, the target branch, the current change ids of both sides, and the **full** branch set |
+| Parameter | Type                    | Description                                               |
+| --------- | ----------------------- | --------------------------------------------------------- |
+| `options` | `FindBranchPathOptions` | 起点分支、目标分支、两侧当前变更 id，以及**全量**分支集合 |
 
 ## Returns
 
-[`SwitchBranchStep`](../interfaces/SwitchBranchStep.md)[]
+[`SwitchBranchStep`](/api/rx-plugin-history/interfaces/SwitchBranchStep.md)[]
 
-Steps ordered by execution; an empty array when both sides stop at the same change id
+按执行顺序排好的步骤；两侧停在同一个变更 id 时为空数组
 
 ## Throws
 
-RxDBError When the parent chain has a cycle or points at a nonexistent branch (via [find\_branch\_path\_to\_root](find_branch_path_to_root.md))
+RxDBError 父链成环或指向不存在的分支时（经 [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md)）
 
 ## Remarks
 
-Four rules:
+规则四条：
 
-1. when the two nodes share an ancestor, the path is "current node → common ancestor → target node"
-2. without a common ancestor, the path is "current node → root → target node"
-3. every node on the path computes the change range of its own segment, i.e. `fromChangeId → toChangeId`
-4. `changeId` increases on every branch, so the **reverse-restoring** steps have `fromChangeId > toChangeId`,
-   while forward-applying ones are the opposite — the direction is expressed by the magnitude relation of these two numbers, with no second direction field on the step
+1. 两个节点有共同祖先时，路径是「当前节点 → 共同祖先 → 目标节点」
+2. 没有共同祖先时，路径是「当前节点 → 根 → 目标节点」
+3. 路径里每个节点都要算出自己那一段的变更区间，即 `fromChangeId → toChangeId`
+4. `changeId` 在每条分支上都递增，所以**逆向还原**的那些步骤 `fromChangeId > toChangeId`，
+   正向应用的则相反——方向由这两个数的大小关系表达，步骤上没有第二个方向字段
 
-There are two **early returns** that skip parent-chain traversal — an empty step list when the change ids are equal, and a single step for the same branch with different change ids —
-so this function is not a checkpoint of parent-chain integrity; see [find\_branch\_path\_to\_root](find_branch_path_to_root.md) for the rationale.
+有两处**提前返回**会跳过父链遍历——变更 id 相同时返回空步骤，同分支不同变更 id 时返回
+单步——因此本函数不是父链完整性的检查点，理由见 [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md)。

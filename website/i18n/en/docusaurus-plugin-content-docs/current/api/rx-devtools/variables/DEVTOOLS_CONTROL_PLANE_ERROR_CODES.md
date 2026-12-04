@@ -17,10 +17,10 @@ const DEVTOOLS_CONTROL_PLANE_ERROR_CODES: readonly [
 ];
 ```
 
-Defined in: [v2/errors.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L21)
+Defined in: [v2/errors.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L21)
 
-Control-plane error codes (exactly 12).
+控制面错误码（恰好 12 个）。
 
 ## Remarks
 
-The order matches the "Control-plane errors" section of US-904 phase B for item-by-item comparison.
+顺序与 US-904 阶段 B「控制面错误」一节一致，便于逐条比对。

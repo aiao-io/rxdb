@@ -1,12 +1,12 @@
 # AdminPreferences
 
-Defined in: [preferences/types.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L41)
+Defined in: [preferences/types.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L41)
 
-The admin shell's global preferences tree.
+后台外壳的全局偏好树。
 
 ## Remarks
 
-Persistence only saves the diff relative to the default values, so when a later version adjusts defaults, users who have not changed anything follow the new defaults.
+持久化只保存相对默认值的差异，因此后续版本调整默认值时未改动过的用户会跟随新默认。
 
 ## Properties
 
@@ -16,9 +16,9 @@ Persistence only saves the diff relative to the default values, so when a later 
 app: object;
 ```
 
-Defined in: [preferences/types.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L43)
+Defined in: [preferences/types.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L43)
 
-Application-level behavior.
+应用级行为。
 
 #### colorGrayMode
 
@@ -26,7 +26,7 @@ Application-level behavior.
 colorGrayMode: boolean;
 ```
 
-Grayscale mode.
+灰色模式。
 
 #### colorWeakMode
 
@@ -34,7 +34,7 @@ Grayscale mode.
 colorWeakMode: boolean;
 ```
 
-Color-weakness mode.
+色弱模式。
 
 #### compact
 
@@ -42,7 +42,7 @@ Color-weakness mode.
 compact: boolean;
 ```
 
-Compact density: tightens control sizes.
+紧凑密度：收紧控件尺寸。
 
 #### dynamicTitle
 
@@ -50,7 +50,7 @@ Compact density: tightens control sizes.
 dynamicTitle: boolean;
 ```
 
-The title follows the current page.
+标题随当前页面变化。
 
 #### layout
 
@@ -58,7 +58,7 @@ The title follows the current page.
 layout: LayoutMode;
 ```
 
-The layout mode.
+布局模式。
 
 #### locale
 
@@ -66,7 +66,7 @@ The layout mode.
 locale: string;
 ```
 
-The UI language; an empty string means following the runtime's current language.
+界面语言，空串表示跟随运行时当前语言。
 
 #### timezone
 
@@ -74,7 +74,7 @@ The UI language; an empty string means following the runtime's current language.
 timezone: string;
 ```
 
-The IANA timezone; an empty string means the browser timezone.
+IANA 时区，空串表示浏览器时区。
 
 #### watermark
 
@@ -82,7 +82,7 @@ The IANA timezone; an empty string means the browser timezone.
 watermark: boolean;
 ```
 
-Shows the watermark.
+显示水印。
 
 #### watermarkContent
 
@@ -90,7 +90,7 @@ Shows the watermark.
 watermarkContent: string;
 ```
 
-The watermark copy; an empty string uses the default copy provided by the host.
+水印文案，空串使用宿主提供的默认文案。
 
 ---
 
@@ -100,9 +100,9 @@ The watermark copy; an empty string uses the default copy provided by the host.
 breadcrumb: object;
 ```
 
-Defined in: [preferences/types.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L119)
+Defined in: [preferences/types.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L119)
 
-The breadcrumb.
+面包屑。
 
 #### enable
 
@@ -110,7 +110,7 @@ The breadcrumb.
 enable: boolean;
 ```
 
-Whether to show it.
+是否显示。
 
 #### hideOnlyOne
 
@@ -118,7 +118,7 @@ Whether to show it.
 hideOnlyOne: boolean;
 ```
 
-Hide it when there is only one level.
+只有一级时隐藏。
 
 #### showHome
 
@@ -126,7 +126,7 @@ Hide it when there is only one level.
 showHome: boolean;
 ```
 
-Show the home page as the first item.
+首项显示首页。
 
 #### showIcon
 
@@ -134,7 +134,7 @@ Show the home page as the first item.
 showIcon: boolean;
 ```
 
-Show icons.
+显示图标。
 
 #### styleType
 
@@ -142,7 +142,7 @@ Show icons.
 styleType: BreadcrumbStyle;
 ```
 
-The style.
+风格。
 
 ---
 
@@ -152,9 +152,9 @@ The style.
 content: object;
 ```
 
-Defined in: [preferences/types.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L64)
+Defined in: [preferences/types.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L64)
 
-The content area.
+内容区。
 
 #### compact
 
@@ -162,7 +162,7 @@ The content area.
 compact: ContentCompact;
 ```
 
-The width constraint.
+宽度约束。
 
 #### compactWidth
 
@@ -170,7 +170,7 @@ The width constraint.
 compactWidth: number;
 ```
 
-The maximum width (px) under `wide`.
+`wide` 时的最大宽度（px）。
 
 #### padding
 
@@ -178,7 +178,7 @@ The maximum width (px) under `wide`.
 padding: object;
 ```
 
-The padding on all four sides (px).
+四向内边距（px）。
 
 ##### padding.bottom
 
@@ -212,9 +212,9 @@ top: number;
 copyright: object;
 ```
 
-Defined in: [preferences/types.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L164)
+Defined in: [preferences/types.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L164)
 
-The copyright information.
+版权信息。
 
 #### companyName
 
@@ -222,7 +222,7 @@ The copyright information.
 companyName: string;
 ```
 
-The company name.
+公司名。
 
 #### companySiteLink
 
@@ -230,7 +230,7 @@ The company name.
 companySiteLink: string;
 ```
 
-The company website.
+公司网站。
 
 #### date
 
@@ -238,7 +238,7 @@ The company website.
 date: string;
 ```
 
-The year.
+年份。
 
 #### enable
 
@@ -246,7 +246,7 @@ The year.
 enable: boolean;
 ```
 
-Whether to show it.
+是否显示。
 
 #### icp
 
@@ -254,7 +254,7 @@ Whether to show it.
 icp: string;
 ```
 
-The filing (ICP) number.
+备案号。
 
 #### icpLink
 
@@ -262,7 +262,7 @@ The filing (ICP) number.
 icpLink: string;
 ```
 
-The filing (ICP) link.
+备案链接。
 
 ---
 
@@ -272,9 +272,9 @@ The filing (ICP) link.
 extension: Record<string, unknown>;
 ```
 
-Defined in: [preferences/types.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L220)
+Defined in: [preferences/types.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L220)
 
-The extension preferences registered by the application, keyed by extension key.
+应用注册的扩展偏好，键为扩展 key。
 
 ---
 
@@ -284,9 +284,9 @@ The extension preferences registered by the application, keyed by extension key.
 footer: object;
 ```
 
-Defined in: [preferences/types.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L155)
+Defined in: [preferences/types.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L155)
 
-The footer.
+页脚。
 
 #### enable
 
@@ -294,7 +294,7 @@ The footer.
 enable: boolean;
 ```
 
-Whether to show it.
+是否显示。
 
 #### fixed
 
@@ -302,7 +302,7 @@ Whether to show it.
 fixed: boolean;
 ```
 
-Fixed to the bottom of the viewport.
+固定在视口底部。
 
 #### height
 
@@ -310,7 +310,7 @@ Fixed to the bottom of the viewport.
 height: number;
 ```
 
-The height (px).
+高度（px）。
 
 ---
 
@@ -320,9 +320,9 @@ The height (px).
 header: object;
 ```
 
-Defined in: [preferences/types.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L112)
+Defined in: [preferences/types.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L112)
 
-The top bar.
+顶栏。
 
 #### height
 
@@ -330,7 +330,7 @@ The top bar.
 height: number;
 ```
 
-The top bar height (px).
+顶栏高度（px）。
 
 #### menuAlign
 
@@ -338,7 +338,7 @@ The top bar height (px).
 menuAlign: MenuAlign;
 ```
 
-The alignment of the top navigation menu.
+顶部导航菜单对齐。
 
 ---
 
@@ -348,9 +348,9 @@ The alignment of the top navigation menu.
 logo: object;
 ```
 
-Defined in: [preferences/types.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L179)
+Defined in: [preferences/types.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L179)
 
-The logo.
+Logo。
 
 #### enable
 
@@ -358,7 +358,7 @@ The logo.
 enable: boolean;
 ```
 
-Whether to show it.
+是否显示。
 
 #### showText
 
@@ -366,7 +366,7 @@ Whether to show it.
 showText: boolean;
 ```
 
-Also show the application name.
+同时显示应用名。
 
 #### source
 
@@ -374,7 +374,7 @@ Also show the application name.
 source: string;
 ```
 
-The image URL; an empty string shows only text.
+图片地址，空串只显示文字。
 
 ---
 
@@ -384,9 +384,9 @@ The image URL; an empty string shows only text.
 navigation: object;
 ```
 
-Defined in: [preferences/types.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L105)
+Defined in: [preferences/types.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L105)
 
-The navigation menu.
+导航菜单。
 
 #### accordion
 
@@ -394,7 +394,7 @@ The navigation menu.
 accordion: boolean;
 ```
 
-Accordion: only one group expanded per level.
+手风琴：同级只展开一个分组。
 
 #### styleType
 
@@ -402,7 +402,7 @@ Accordion: only one group expanded per level.
 styleType: NavigationStyle;
 ```
 
-The menu style.
+菜单风格。
 
 ---
 
@@ -412,9 +412,9 @@ The menu style.
 palette: object;
 ```
 
-Defined in: [preferences/types.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L199)
+Defined in: [preferences/types.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L199)
 
-The command palette.
+命令面板。
 
 #### maxResults
 
@@ -422,7 +422,7 @@ The command palette.
 maxResults: number;
 ```
 
-The maximum number of results per group.
+每组最多结果数。
 
 #### recents
 
@@ -430,7 +430,7 @@ The maximum number of results per group.
 recents: number;
 ```
 
-The number of recent usage entries shown on an empty query; 0 disables it.
+空查询时显示的最近使用条数，0 关闭。
 
 ---
 
@@ -440,9 +440,9 @@ The number of recent usage entries shown on an empty query; 0 disables it.
 shortcuts: object;
 ```
 
-Defined in: [preferences/types.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L206)
+Defined in: [preferences/types.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L206)
 
-The shortcuts.
+快捷键。
 
 #### disabled
 
@@ -450,7 +450,7 @@ The shortcuts.
 disabled: string[];
 ```
 
-The ids of the shortcuts disabled by the user.
+被用户关闭的快捷键 id。
 
 #### enable
 
@@ -458,7 +458,7 @@ The ids of the shortcuts disabled by the user.
 enable: boolean;
 ```
 
-The master switch.
+总开关。
 
 ---
 
@@ -468,9 +468,9 @@ The master switch.
 sidebar: object;
 ```
 
-Defined in: [preferences/types.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L88)
+Defined in: [preferences/types.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L88)
 
-The sidebar.
+侧栏。
 
 #### collapsed
 
@@ -478,7 +478,7 @@ The sidebar.
 collapsed: boolean;
 ```
 
-Collapse into an icon rail.
+折叠为图标轨。
 
 #### collapsedShowTitle
 
@@ -486,7 +486,7 @@ Collapse into an icon rail.
 collapsedShowTitle: boolean;
 ```
 
-Still show menu titles when collapsed.
+折叠时仍显示菜单标题。
 
 #### collapseWidth
 
@@ -494,7 +494,7 @@ Still show menu titles when collapsed.
 collapseWidth: number;
 ```
 
-The collapsed width (px).
+折叠宽度（px）。
 
 #### draggable
 
@@ -502,7 +502,7 @@ The collapsed width (px).
 draggable: boolean;
 ```
 
-Allow dragging to resize the width.
+允许拖拽调整宽度。
 
 #### enable
 
@@ -510,7 +510,7 @@ Allow dragging to resize the width.
 enable: boolean;
 ```
 
-Whether to render the sidebar.
+是否渲染侧栏。
 
 #### expandOnHover
 
@@ -518,7 +518,7 @@ Whether to render the sidebar.
 expandOnHover: boolean;
 ```
 
-Temporarily expand on hover when collapsed.
+折叠时悬停临时展开。
 
 #### width
 
@@ -526,7 +526,7 @@ Temporarily expand on hover when collapsed.
 width: number;
 ```
 
-The expanded width (px).
+展开宽度（px）。
 
 ---
 
@@ -536,9 +536,9 @@ The expanded width (px).
 tabbar: object;
 ```
 
-Defined in: [preferences/types.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L132)
+Defined in: [preferences/types.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L132)
 
-The tab bar.
+页签栏。
 
 #### draggable
 
@@ -546,7 +546,7 @@ The tab bar.
 draggable: boolean;
 ```
 
-Allow drag to reorder.
+允许拖拽排序。
 
 #### enable
 
@@ -554,7 +554,7 @@ Allow drag to reorder.
 enable: boolean;
 ```
 
-Whether to show it.
+是否显示。
 
 #### maxCount
 
@@ -562,7 +562,7 @@ Whether to show it.
 maxCount: number;
 ```
 
-The maximum number of tabs; 0 means unlimited.
+最多页签数，0 不限制。
 
 #### middleClickToClose
 
@@ -570,7 +570,7 @@ The maximum number of tabs; 0 means unlimited.
 middleClickToClose: boolean;
 ```
 
-Close a tab with a middle click.
+中键关闭页签。
 
 #### persist
 
@@ -578,7 +578,7 @@ Close a tab with a middle click.
 persist: TabbarPersist;
 ```
 
-The persistence location.
+持久化位置。
 
 #### showIcon
 
@@ -586,7 +586,7 @@ The persistence location.
 showIcon: boolean;
 ```
 
-Show icons.
+显示图标。
 
 #### showMaximize
 
@@ -594,7 +594,7 @@ Show icons.
 showMaximize: boolean;
 ```
 
-The context menu offers "Maximize content".
+右键菜单提供「内容最大化」。
 
 #### styleType
 
@@ -602,7 +602,7 @@ The context menu offers "Maximize content".
 styleType: TabbarStyle;
 ```
 
-The style.
+风格。
 
 #### visitHistory
 
@@ -610,7 +610,7 @@ The style.
 visitHistory: boolean;
 ```
 
-Record visit history.
+记录访问历史。
 
 #### wheelable
 
@@ -618,7 +618,7 @@ Record visit history.
 wheelable: boolean;
 ```
 
-Scroll tabs horizontally with the wheel.
+滚轮横向滚动页签。
 
 ---
 
@@ -628,9 +628,9 @@ Scroll tabs horizontally with the wheel.
 theme: object;
 ```
 
-Defined in: [preferences/types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L73)
+Defined in: [preferences/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L73)
 
-The theme decoration layer.
+主题装饰层。
 
 #### colorPrimary
 
@@ -638,7 +638,7 @@ The theme decoration layer.
 colorPrimary: string;
 ```
 
-The primary color (`#rrggbb`); an empty string follows the theme's own.
+主色（`#rrggbb`），空串跟随主题自带。
 
 #### fontSize
 
@@ -646,7 +646,7 @@ The primary color (`#rrggbb`); an empty string follows the theme's own.
 fontSize: number | null;
 ```
 
-The base font size (px); `null` follows the theme's own.
+基础字号（px），`null` 跟随主题自带。
 
 #### name
 
@@ -654,7 +654,7 @@ The base font size (px); `null` follows the theme's own.
 name: string;
 ```
 
-The theme name; `system` follows the system's dark / light mode.
+主题名；`system` 跟随系统明暗。
 
 #### radius
 
@@ -662,7 +662,7 @@ The theme name; `system` follows the system's dark / light mode.
 radius: Radius | null;
 ```
 
-The radius tier; `null` follows the theme's own.
+圆角档位，`null` 跟随主题自带。
 
 #### semiDarkHeader
 
@@ -670,7 +670,7 @@ The radius tier; `null` follows the theme's own.
 semiDarkHeader: boolean;
 ```
 
-Half-dark top bar.
+半深色顶栏。
 
 #### semiDarkSidebar
 
@@ -678,7 +678,7 @@ Half-dark top bar.
 semiDarkSidebar: boolean;
 ```
 
-Half-dark sidebar.
+半深色侧栏。
 
 ---
 
@@ -688,9 +688,9 @@ Half-dark sidebar.
 transition: object;
 ```
 
-Defined in: [preferences/types.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L188)
+Defined in: [preferences/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L188)
 
-The page transition.
+页面切换。
 
 #### enable
 
@@ -698,7 +698,7 @@ The page transition.
 enable: boolean;
 ```
 
-Enable the transition animation.
+启用切换动画。
 
 #### loading
 
@@ -706,7 +706,7 @@ Enable the transition animation.
 loading: boolean;
 ```
 
-The overlay loading state during navigation.
+导航中的遮罩加载态。
 
 #### name
 
@@ -714,7 +714,7 @@ The overlay loading state during navigation.
 name: TransitionName;
 ```
 
-The animation name.
+动画名。
 
 #### progress
 
@@ -722,7 +722,7 @@ The animation name.
 progress: boolean;
 ```
 
-The top progress bar.
+顶部进度条。
 
 ---
 
@@ -732,9 +732,9 @@ The top progress bar.
 widget: object;
 ```
 
-Defined in: [preferences/types.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/types.ts#L213)
+Defined in: [preferences/types.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L213)
 
-The top bar widgets.
+顶栏部件。
 
 #### hidden
 
@@ -742,7 +742,7 @@ The top bar widgets.
 hidden: WidgetKey[];
 ```
 
-The hidden widgets; `preferences` cannot be hidden.
+被隐藏的部件；`preferences` 不可隐藏。
 
 #### order
 
@@ -750,4 +750,4 @@ The hidden widgets; `preferences` cannot be hidden.
 order: WidgetKey[];
 ```
 
-The widget order, always a permutation of [WidgetKey](../type-aliases/WidgetKey.md).
+部件顺序，始终是 [WidgetKey](/api/rx-admin/type-aliases/WidgetKey.md) 的一个排列。

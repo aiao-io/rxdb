@@ -1,8 +1,8 @@
 # BrandProps
 
-Defined in: [layout/sidebar.tsx:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/sidebar.tsx#L18)
+Defined in: [layout/sidebar.tsx:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L18)
 
-Props of [Brand](../functions/Brand.md).
+[Brand](/api/rx-admin-react/functions/Brand.md) 的属性。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Props of [Brand](../functions/Brand.md).
 readonly icon?: ReactNode;
 ```
 
-Defined in: [layout/sidebar.tsx:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/sidebar.tsx#L20)
+Defined in: [layout/sidebar.tsx:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L20)
 
-The icon shown when there is no logo image.
+没有 Logo 图片时显示的图标。

@@ -4,21 +4,21 @@
 function createMiniProgramFileVFS(module, options): MiniProgramFileVFS;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:611](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L611)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:611](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L611)
 
-Creates a single-connection, rollback-journal mini program synchronous file VFS.
+创建单连接、回滚日志模式的小程序同步文件 VFS。
 
-The whole database is buffered in memory and flushed via `writeFileSync`; all hosts share the same module-level single-connection table,
-and a second connection to the same database file is rejected directly, without relying on the mini program to provide file locks.
-The storage layout is decided by `host.fileLayout`; see [MiniProgramFileLayout](../type-aliases/MiniProgramFileLayout.md).
+整库缓冲在内存、落盘走 `writeFileSync`；所有宿主共享同一张模块级单连接表，
+同一数据库文件的第二个连接直接拒绝，不指望小程序提供文件锁。
+存储布局由 `host.fileLayout` 决定，见 [MiniProgramFileLayout](/api/rx-adapter-miniprogram/type-aliases/MiniProgramFileLayout.md)。
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `module`  | [`WaSqliteEmscriptenModule`](../interfaces/WaSqliteEmscriptenModule.md)   |
-| `options` | [`MiniProgramFileVFSOptions`](../interfaces/MiniProgramFileVFSOptions.md) |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `module`  | [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)   |
+| `options` | [`MiniProgramFileVFSOptions`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFSOptions.md) |
 
 ## Returns
 
-[`MiniProgramFileVFS`](../interfaces/MiniProgramFileVFS.md)
+[`MiniProgramFileVFS`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFS.md)

@@ -1,8 +1,8 @@
 # StorageFilesystemEntry
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L23)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L23)
 
-A directory entry: exposes only the name and type the service layer needs, leaking no underlying handle.
+目录条目：只暴露服务层用得到的名称与类型，不泄漏底层句柄。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A directory entry: exposes only the name and type the service layer needs, leaki
 readonly kind: "directory" | "file";
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L27)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L27)
 
-The entry type.
+条目类型。
 
 ---
 
@@ -24,6 +24,6 @@ The entry type.
 readonly name: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L25)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L25)
 
-The entry's name within its owning directory (logical name, already decoded by the implementor).
+条目在所属目录内的名称（逻辑名，已由实现方解码）。

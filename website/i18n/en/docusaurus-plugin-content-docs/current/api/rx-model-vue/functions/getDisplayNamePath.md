@@ -4,31 +4,31 @@
 function getDisplayNamePath(tree, value): string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:135
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L135)
 
-Gets the full displayName path
+获取完整的 displayName 路径
 
 ## Parameters
 
-| Parameter | Type                                                | Description                          |
-| --------- | --------------------------------------------------- | ------------------------------------ |
-| `tree`    | [`FieldTreeNode`](../interfaces/FieldTreeNode.md)[] | Field tree                           |
-| `value`   | `string`                                            | Field path (e.g. `orders.createdAt`) |
+| Parameter | Type                                                               | Description                       |
+| --------- | ------------------------------------------------------------------ | --------------------------------- |
+| `tree`    | [`FieldTreeNode`](/api/rx-model-vue/interfaces/FieldTreeNode.md)[] | 字段树                            |
+| `value`   | `string`                                                           | 字段路径（如 `orders.createdAt`） |
 
 ## Returns
 
 `string`
 
-Display name path (e.g. `Order.Created at`)
+显示名路径（如 `订单.创建时间`）
 
 ## Description
 
-Given a field path (e.g. `orders.createdAt`), returns the full display name path (e.g. `Order.Created at`).
-Traverses the tree structure, joining the displayName of each level.
+给定字段路径（如 `orders.createdAt`），返回完整的显示名路径（如 `订单.创建时间`）。
+通过遍历树结构，将每一级的 displayName 拼接起来。
 
 ## Example
 
 ```ts
 const displayPath = getDisplayNamePath(tree, 'orders.createdAt');
-console.log(displayPath); // 'Order.Created at'
+console.log(displayPath); // '订单.创建时间'
 ```

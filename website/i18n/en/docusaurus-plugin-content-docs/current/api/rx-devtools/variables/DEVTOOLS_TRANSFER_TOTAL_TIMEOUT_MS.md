@@ -4,11 +4,11 @@
 const DEVTOOLS_TRANSFER_TOTAL_TIMEOUT_MS: 600000;
 ```
 
-Defined in: [v2/constants.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L78)
+Defined in: [v2/constants.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L78)
 
-Total duration cap of a transfer, in milliseconds; starts when START passes the guard.
+transfer 的总时长上限，单位毫秒；从 START 通过 guard 起算。
 
 ## Remarks
 
-10 minutes under the 1 GiB cap is equivalent to requiring a minimum throughput of roughly 1.7 MiB/s, and local IPC / Port easily exceeds that.
-The 15-second end-to-end time limit does not apply to streaming transfers — that value would inevitably false-kill at the 1 GiB cap.
+10 分钟在 1 GiB 上限下等价于要求约 1.7 MiB/s 的最低吞吐，本地 IPC / Port 远高于此。
+流式传输不适用 15 秒端到端时限——那个值在 1 GiB 上限下必然误杀。

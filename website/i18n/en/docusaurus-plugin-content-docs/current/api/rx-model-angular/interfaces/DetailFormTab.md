@@ -1,12 +1,12 @@
 # DetailFormTab
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:20
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L20)
 
-Form tab configuration (shows the basic information form of the entity)
+表单标签配置（展示实体的基本信息表单）
 
 ## Extends
 
-- [`DetailTabBase`](DetailTabBase.md)
+- [`DetailTabBase`](/api/rx-model-angular/interfaces/DetailTabBase.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ Form tab configuration (shows the basic information form of the entity)
 key: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L11)
 
-Unique identifier of the tab
+标签唯一标识
 
 #### Inherited from
 
-[`DetailTabBase`](DetailTabBase.md).[`key`](DetailTabBase.md#key)
+[`DetailTabBase`](/api/rx-model-angular/interfaces/DetailTabBase.md).[`key`](/api/rx-model-angular/interfaces/DetailTabBase.md#key)
 
 ---
 
@@ -32,13 +32,13 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L13)
 
-Display name of the tab
+标签显示名称
 
 #### Inherited from
 
-[`DetailTabBase`](DetailTabBase.md).[`label`](DetailTabBase.md#label)
+[`DetailTabBase`](/api/rx-model-angular/interfaces/DetailTabBase.md).[`label`](/api/rx-model-angular/interfaces/DetailTabBase.md#label)
 
 ---
 
@@ -48,10 +48,10 @@ Display name of the tab
 type: 'form';
 ```
 
-Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:22
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L22)
 
-Tab type: form
+标签类型：表单
 
 #### Overrides
 
-[`DetailTabBase`](DetailTabBase.md).[`type`](DetailTabBase.md#type)
+[`DetailTabBase`](/api/rx-model-angular/interfaces/DetailTabBase.md).[`type`](/api/rx-model-angular/interfaces/DetailTabBase.md#type)

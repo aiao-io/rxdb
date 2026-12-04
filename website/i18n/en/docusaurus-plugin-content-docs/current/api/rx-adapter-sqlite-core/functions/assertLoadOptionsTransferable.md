@@ -4,23 +4,23 @@
 function assertLoadOptionsTransferable(loadOptions, options): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L97)
+Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L97)
 
-Asserts that load options about to be passed across a worker can be structurally cloned.
+断言即将跨 worker 传递的 load options 可被结构化克隆。
 
-Comlink passes arguments via `postMessage`, and functions are outside the structured clone algorithm's support: putting
-callbacks like `locateFile` / `print` / `printErr` into `client.init(dbName, loadOptions)`
-throws `DataCloneError` at the worker boundary, and the error stack gives no clue which option caused it.
+Comlink 用 `postMessage` 传参，函数不在结构化克隆算法的支持范围内：把
+`locateFile` / `print` / `printErr` 这类回调塞进 `client.init(dbName, loadOptions)`
+会在 worker 边界抛 `DataCloneError`，而报错栈里看不出是哪个选项造成的。
 
-So it intercepts explicitly before crossing the thread boundary and names the option — neither silently dropping the callback (which would quietly send WASM localization down the wrong path),
-nor degrading back to the main thread (which would fake the appearance of thread isolation).
+因此在跨线程前显式拦截并点名选项 —— 既不静默丢弃回调（会让 WASM 定位悄悄走错路径），
+也不降级回主线程（会伪装出线程隔离的假象）。
 
 ## Parameters
 
-| Parameter     | Type                                                                      | Description                                                                |
-| ------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `loadOptions` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                     | Runtime options to be passed to `client.init`                              |
-| `options`     | [`CreateSqliteClientOptions`](../interfaces/CreateSqliteClientOptions.md) | Transport configuration, used to decide whether it really crosses a worker |
+| Parameter     | Type                                                                                               | Description                               |
+| ------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `loadOptions` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                              | 将被传给 `client.init` 的运行期选项       |
+| `options`     | [`CreateSqliteClientOptions`](/api/rx-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 配置，用于判断是否真的跨 worker |
 
 ## Returns
 
@@ -28,4 +28,4 @@ nor degrading back to the main thread (which would fake the appearance of thread
 
 ## Throws
 
-Throws [RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when function-typed options exist in worker / sharedWorker mode
+worker / sharedWorker 模式下存在函数型选项时抛 [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md)

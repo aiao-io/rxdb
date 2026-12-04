@@ -1,12 +1,12 @@
 # OnDeleteAction
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L70)
+Defined in: [rx/src/entity/relation-types.interface.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L70)
 
-Foreign key constraint action enumeration
-Defines the cascade behavior of SQLite foreign key constraints
+外键约束操作枚举
+定义 SQLite 外键约束的级联行为
 
-SQLite supports specifying ON DELETE and ON UPDATE behavior when defining foreign keys
-These constraints are enforced automatically at the database level, without application-layer intervention
+SQLite 支持在外键定义时指定 ON DELETE 和 ON UPDATE 的行为
+这些约束在数据库层面自动执行，无需应用层干预
 
 ## See
 
@@ -20,16 +20,16 @@ https://www.sqlite.org/foreignkeys.html
 CASCADE: 'CASCADE';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L92)
+Defined in: [rx/src/entity/relation-types.interface.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L92)
 
-Cascade delete
-When a parent table row is deleted, automatically delete all child table rows referencing it
+级联删除
+删除父表记录时，自动删除所有引用该记录的子表记录
 
 #### Example
 
 ```ts
-Deleting a user automatically deletes all of their orders
-**Warning:** use with caution, may cause large amounts of data to be deleted
+删除用户时自动删除其所有订单
+**警告：** 谨慎使用，可能导致大量数据被删除
 ```
 
 ---
@@ -40,11 +40,11 @@ Deleting a user automatically deletes all of their orders
 NO_ACTION: 'NO ACTION';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L77)
+Defined in: [rx/src/entity/relation-types.interface.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L77)
 
-Take no action (default)
-When a parent table row is deleted, do nothing to child table rows
-If references exist, the delete fails (foreign key constraint violation)
+不执行任何操作（默认）
+当父表记录被删除时，不对子表记录做任何处理
+如果存在引用，删除操作会失败（违反外键约束）
 
 #### Default
 
@@ -60,11 +60,11 @@ If references exist, the delete fails (foreign key constraint violation)
 RESTRICT: 'RESTRICT';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L84)
+Defined in: [rx/src/entity/relation-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L84)
 
-Restrict the delete
-If child table references exist, prevent deleting the parent table row
-Behavior is similar to NO_ACTION, but the check happens earlier
+限制删除
+如果存在子表引用，则阻止删除父表记录
+行为与 NO_ACTION 类似，但检查时机更早
 
 ---
 
@@ -74,16 +74,16 @@ Behavior is similar to NO_ACTION, but the check happens earlier
 SET_DEFAULT: 'SET DEFAULT';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L108)
+Defined in: [rx/src/entity/relation-types.interface.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L108)
 
-Set to default value
-When a parent table row is deleted, set the child table's foreign key fields to their default values
+设置为默认值
+删除父表记录时，将子表中的外键字段设置为其默认值
 
 #### Example
 
 ```ts
-When a department is deleted, set employees' department_id to the default department
-**Requires:** the foreign key field must have a DEFAULT value defined
+删除部门时，将员工的 department_id 设为默认部门
+**Requires:** 外键字段必须定义 DEFAULT 值
 ```
 
 ---
@@ -94,14 +94,14 @@ When a department is deleted, set employees' department_id to the default depart
 SET_NULL: 'SET NULL';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L100)
+Defined in: [rx/src/entity/relation-types.interface.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L100)
 
-Set to NULL
-When a parent table row is deleted, set the child table's foreign key fields to NULL
+设置为 NULL
+删除父表记录时，将子表中的外键字段设置为 NULL
 
 #### Example
 
 ```ts
-When a category is deleted, set products' category_id to NULL
-**Requires:** the foreign key field must allow NULL values
+删除分类时，将产品的 category_id 设为 NULL
+**Requires:** 外键字段必须允许 NULL 值
 ```

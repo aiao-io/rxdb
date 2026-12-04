@@ -4,15 +4,15 @@
 function EntityDetail(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L135)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L135)
 
-Tab-based entity detail component: a base form tab + relation table tabs.
+Tab 式实体详情组件：基础表单 Tab + 关系表格 Tab。
 
 ## Parameters
 
-| Parameter           | Type                                                      |
-| ------------------- | --------------------------------------------------------- |
-| `__namedParameters` | [`EntityDetailProps`](../interfaces/EntityDetailProps.md) |
+| Parameter           | Type                                                                       |
+| ------------------- | -------------------------------------------------------------------------- |
+| `__namedParameters` | [`EntityDetailProps`](/api/rx-model-react/interfaces/EntityDetailProps.md) |
 
 ## Returns
 

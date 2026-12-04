@@ -1,8 +1,8 @@
 # Oo1Capi
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L62)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L62)
 
-Minimal contract of `sqlite3.capi`: only the part needed to register the update hook is kept here.
+`sqlite3.capi` 的最小契约：这里只保留注册更新钩子所需的那一部分。
 
 ## Methods
 
@@ -16,15 +16,15 @@ sqlite3_update_hook(
 ): number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L63)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L63)
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
-| `db`      | `number` \| [`Oo1Database`](Oo1Database.md)                    |
-| `xUpdate` | (`userCtx`, `op`, `dbName`, `tableName`, `newRowId`) => `void` |
-| `userCtx` | `number`                                                       |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `db`      | `number` \| [`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md) |
+| `xUpdate` | (`userCtx`, `op`, `dbName`, `tableName`, `newRowId`) => `void`                     |
+| `userCtx` | `number`                                                                           |
 
 #### Returns
 

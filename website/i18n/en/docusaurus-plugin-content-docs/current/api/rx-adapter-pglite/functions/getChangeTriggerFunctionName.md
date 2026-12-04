@@ -4,23 +4,24 @@
 function getChangeTriggerFunctionName(metadata, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table-name-resolver.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table-name-resolver.ts#L117)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L117)
 
-The fully qualified name of the entity change trigger function: `"<schema>"."<table>_change_trigger_fn"`.
+实体变更触发器函数的完全限定名：`"<schema>"."<表名>_change_trigger_fn"`。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | Table set       |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | 表集        |
 
 ## Returns
 
 `string`
 
-The double-quoted function name, safe to insert into SQL directly
+双引号包裹的函数名，可直接插入 SQL
 
 ## Remarks
 
-Functions are partitioned by schema: if it hung under the logical namespace, the shadow table set's `CREATE OR REPLACE FUNCTION` would silently replace the main table set's copy (whose branch id is a hard-coded literal), and all subsequent writes from the main checkout would be recorded under another branch's name.
+函数按 schema 划分：挂在逻辑命名空间下的话，影子表集的 `CREATE OR REPLACE FUNCTION` 会把主表集那份
+（分支 id 是写死的字面量）静默换成自己的，主检出位此后的写入全记到别的分支名下。

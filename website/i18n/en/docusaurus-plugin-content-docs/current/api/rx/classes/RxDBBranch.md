@@ -1,39 +1,40 @@
 # RxDBBranch
 
-Defined in: [packages/rx/src/system/branch.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L138)
+Defined in: [rx/src/system/branch.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L138)
 
-Branch table
+分支表
 
-Records the current branch's information, including whether it is active, whether it is a local branch, whether it is a remote branch, etc.
+记录当前分支的信息，包括是否激活、是否本地分支、是否远程分支等
 
 ## Remarks
 
-The `parent` / `children` below are self-referencing relations, **not** a tree entity declaration — branches deliberately use `@Entity`
-rather than `@TreeEntity`. The `parentId` column is produced by the `parent` MANY_TO_ONE relation and has nothing to do with the tree capability.
+下面的 `parent` / `children` 是自引用关系，**不是**树实体声明——分支刻意用 `@Entity`
+而非 `@TreeEntity`。`parentId` 列由 `parent` 这条 MANY_TO_ONE 产生，与树能力无关。
 
-Tree queries are not used because using them would be wrong: a recursive CTE encountering broken links or cycles only truncates silently, returning
-a tree missing branches instead of an error, and it cannot give ordered paths or per-segment `fromChangeId` ranges. Branch parent-chain traversal is hand-written
-everywhere (`getPathToRoot` / `collectBranchChain` / `sync_branches` / `remove_branch`),
-each carrying its own bad-data detection. Do not put `@TreeEntity` back.
+不用树查询是因为用了会错：递归 CTE 碰到断链、成环只会静默截断，返回一棵少了枝干的树
+而不是报错，也给不出有序路径和逐段的 `fromChangeId` 区间。分支的父链遍历一律手写
+（`getPathToRoot` / `collectBranchChain` / `sync_branches` / `remove_branch`），
+各自带着坏数据检测。别把 `@TreeEntity` 装回来。
 
-**`activeKey` records "which checkout holds this branch"**: `NULL` means nobody holds it, the sentinel `'*active*'` is the main checkout
-(in and out together with `activated`, the convention `activated ⇔ activeKey = '*active*'`), and everything else is a writable checkout's hold key
-(US-314 B1.2). It exists to make the hold relationship a **unique constraint** — "only one true" cannot be expressed on a boolean column,
-but a `unique` + `nullable` column can: one cell only holds one value, so a branch has at most one holder; the same key at most
-appears once, so the main checkout rests on at most one branch and each writable checkout holds at most one branch.
+**`activeKey` 记的是「这条分支被哪个检出位持有」**：`NULL` 是没人持有，哨兵 `'*active*'` 是主检出位
+（与 `activated` 同进同出，口径 `activated ⇔ activeKey = '*active*'`），其余是可写检出位的持有键
+（US-314 B1.2）。它存在的理由是让持有关系成为一条**唯一约束**——布尔列上没法表达「只许一个 true」，
+而 `unique` + `nullable` 的列可以：一格只放得下一个值，所以一条分支至多一个持有者；同一个键至多
+出现一次，所以主检出位至多停在一条分支上、每个可写检出位至多持有一条分支。
 
-The cost is that these invariants are hand-maintained at 17 production write sites: the database-initial row in core `RxDB.ts`, the two places each in
-`system-repositories.ts` and `active-branch-guard.ts` that light up `main`, the branch-row creation in the history plugin's `create-branch.ts` and the sync plugin's
-`sync-branches.ts`, plus the switch (extinguish, light up) and migrate (clear old sentinels, backfill, light up with zero active) SQL in the pglite / sqlite-core
-adapters. Every site carries a "missing one site bypasses the unique constraint" comment, and the sites where the main checkout holds a branch must first go through
-`WorktreeBranchHeldError.throwIfHeld` — the invariants are guarded by people, not mechanically guaranteed.
+代价是这些不变量由 17 处生产写点手工维护：核心 `RxDB.ts` 的建库初始行、`system-repositories.ts`
+与 `active-branch-guard.ts` 点亮 `main` 的各两处，历史插件 `create-branch.ts` 与同步插件
+`sync-branches.ts` 建分支行，以及 pglite / sqlite-core 两个适配器的 switch（熄灭、点亮）与
+migrate（清旧哨兵、回填、零 active 点亮）SQL。每一处都带着「漏写一处就绕过唯一约束」的注释，
+主检出位要持有一条分支的那几处还得先过 `WorktreeBranchHeldError.throwIfHeld`——不变量靠人守，
+不是机械保证的。
 
-The real fix is to express the `activated` half in the schema: change `activated` into a generated column derived from `activeKey`
-(`GENERATED ALWAYS AS (activeKey = '*active*')`), leaving only the `activeKey` column at write sites. The two pre-B1.2
-directions (`activeKey` as a generated column, or dropping it in favor of a partial unique index on `activated`) cannot carry hold keys and no longer hold.
-It was not done because it would touch six adapters' system schema migrations and require migration steps for existing databases; changing write sites without
-changing the schema means swapping handwriting for the same number of calls, and the invariants would still be guarded by people. See
-"epic-006 deferred architecture items" in `requirements/roadmap.md` for the deferral record.
+真正的修法是让 `activated` 那一半由 schema 表达：`activated` 改成由 `activeKey` 推出的生成列
+（`GENERATED ALWAYS AS (activeKey = '*active*')`），写点只剩 `activeKey` 一列。B1.2 之前的两种
+方向（`activeKey` 改生成列、或去掉它改在 `activated` 上建部分唯一索引）装不下持有键，已经不成立。
+没做是因为它要动六个适配器的 system schema 迁移、并给既有库写迁移步骤；只改写点不改 schema
+等于把手写换成同样多的调用，不变量仍然靠人守。顺延记录见 `requirements/roadmap.md`
+的「epic-006 评审顺延的架构项」。
 
 ## Constructors
 
@@ -55,9 +56,9 @@ new RxDBBranch(): RxDBBranch;
 activated: boolean;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L157)
+Defined in: [rx/src/system/branch.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L157)
 
-Whether it is active
+是否激活
 
 ---
 
@@ -67,24 +68,24 @@ Whether it is active
 activeKey?: string | null;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L176)
+Defined in: [rx/src/system/branch.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L176)
 
-Hold key: `ACTIVE_BRANCH_KEY` when the main checkout rests on this branch, that checkout's hold key when held by a writable checkout,
-`null` when nobody holds it
+持有键：主检出位停在本分支时为 `ACTIVE_BRANCH_KEY`，被可写检出位持有时为那个检出位的持有键，
+没人持有时为 `null`
 
 #### Remarks
 
-Unique constraint + `NULL` not participating in uniqueness comparison = at most one active branch per database, and each writable checkout holds at most one branch.
-Only the schema can catch this constraint: however strict the runtime guard, it can only find out **after** both rows are written — and by then
-"who is the current branch" no longer has an answer.
+唯一约束 + `NULL` 不参与唯一比较 = 全库至多一条 active 分支、每个可写检出位至多持有一条分支。
+这条约束只有 schema 拦得住：运行期守卫再严，也只能在两行都写进去**之后**才发现，而那时
+「当前分支是谁」已经没有答案了。
 
-It is **not** a second active branch id. The main-checkout half's truth remains only in the `activated` column, this column stores
-a constant sentinel different from any branch id — storing the id would give the same fact two spellings, and when they drift there is no way to tell which is right.
-Therefore **every** site that writes `activated` must also write this column, `activated` and the sentinel must go in and out together.
+它**不是**第二份 active 分支 id。主检出位那一半的真相仍然只有 `activated` 一列，本列存的是
+一个与任何分支 id 都不相同的常量哨兵——存 id 会让同一个事实有两份写法，二者漂移时无法判定谁对。
+因此**每一处**写 `activated` 的地方都必须同时写本列，`activated` 与哨兵必须同进同出。
 
-Hold keys are the third kind of value added by US-314 B1.2, with the corresponding row's `activated` false. Before the main checkout holds a branch,
-`WorktreeBranchHeldError.throwIfHeld` runs first: lighting up writes the sentinel, which just overwrites the hold key, so the unique constraint never collides.
-Old sentinels can also only be cleared by value — clearing by "non-null" would wipe out hold keys too.
+持有键是 US-314 B1.2 加的第三种值，对应的那一行 `activated` 为假。主检出位要持有一条分支之前
+先过 `WorktreeBranchHeldError.throwIfHeld`：点亮写的是哨兵，正好把持有键覆盖掉，唯一约束撞不上。
+清旧哨兵也只能按值清，按「非空」清会连持有键一起抹掉。
 
 ---
 
@@ -94,9 +95,9 @@ Old sentinels can also only be cleared by value — clearing by "non-null" would
 changes$: RelationEntitiesObservable<typeof RxDBChange>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L208)
+Defined in: [rx/src/system/branch.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L208)
 
-Changes
+变更
 
 ---
 
@@ -106,9 +107,9 @@ Changes
 children$: RelationEntitiesObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L218)
+Defined in: [rx/src/system/branch.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L218)
 
-Child branches
+子分支
 
 ---
 
@@ -118,9 +119,9 @@ Child branches
 createdAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L192)
+Defined in: [rx/src/system/branch.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L192)
 
-Creation time
+创建时间
 
 #### Default
 
@@ -136,9 +137,9 @@ new Date();
 fromChangeId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L186)
+Defined in: [rx/src/system/branch.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L186)
 
-Source change ID
+来源变更 ID
 
 ---
 
@@ -148,7 +149,7 @@ Source change ID
 id: string;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L143)
+Defined in: [rx/src/system/branch.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L143)
 
 id
 
@@ -160,9 +161,9 @@ id
 local: boolean;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L147)
+Defined in: [rx/src/system/branch.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L147)
 
-Local branch
+本地分支
 
 ---
 
@@ -172,9 +173,9 @@ Local branch
 parent$: RelationEntityObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L203)
+Defined in: [rx/src/system/branch.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L203)
 
-Parent branch
+父分支
 
 ---
 
@@ -184,9 +185,9 @@ Parent branch
 parentId?: string | null;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L181)
+Defined in: [rx/src/system/branch.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L181)
 
-Parent branch ID
+父分支 ID
 
 ---
 
@@ -196,9 +197,9 @@ Parent branch ID
 remote: boolean;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L152)
+Defined in: [rx/src/system/branch.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L152)
 
-Branch already existing online
+线上已有分支
 
 ---
 
@@ -208,9 +209,9 @@ Branch already existing online
 remove: () => Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L269)
+Defined in: [rx/src/system/branch.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L269)
 
-Delete
+删除
 
 #### Returns
 
@@ -224,9 +225,9 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L273)
+Defined in: [rx/src/system/branch.ts:273](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L273)
 
-Reset data
+重置数据
 
 #### Returns
 
@@ -240,9 +241,9 @@ Reset data
 save: () => Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:277](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L277)
+Defined in: [rx/src/system/branch.ts:277](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L277)
 
-Save
+保存
 
 #### Returns
 
@@ -256,9 +257,9 @@ Save
 syncs$: RelationEntitiesObservable<typeof RxDBSync>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L213)
+Defined in: [rx/src/system/branch.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L213)
 
-syncs - this branch's Repository sync records
+syncs - 此分支的 Repository 同步记录
 
 ---
 
@@ -268,9 +269,9 @@ syncs - this branch's Repository sync records
 updatedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L198)
+Defined in: [rx/src/system/branch.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L198)
 
-Update time
+更新时间
 
 #### Default
 
@@ -286,7 +287,7 @@ new Date();
 static [ENTITY_STATIC_TYPES]: RxDBBranchStaticTypes;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L139)
+Defined in: [rx/src/system/branch.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L139)
 
 ---
 
@@ -296,15 +297,15 @@ Defined in: [packages/rx/src/system/branch.ts:139](https://github.com/aiao-io/rx
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L224)
+Defined in: [rx/src/system/branch.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L224)
 
-count query
+count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                          | Description   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`CountOptions`](../interfaces/CountOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](../type-aliases/RxDBBranchRuleGroup.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                    | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -318,15 +319,15 @@ count query
 static find: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L229)
+Defined in: [rx/src/system/branch.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L229)
 
-find query
+find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                               | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindOptions`](../interfaces/FindOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](../type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](../type-aliases/RxDBBranchOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                              | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -340,15 +341,15 @@ find query
 static findAll: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L236)
+Defined in: [rx/src/system/branch.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L236)
 
-findAll query
+findAll 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                     | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindAllOptions`](../interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](../type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](../type-aliases/RxDBBranchOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -362,15 +363,15 @@ findAll query
 static findByCursor: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L243)
+Defined in: [rx/src/system/branch.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L243)
 
-findByCursor query
+findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                               | Description   |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindByCursorOptions`](../interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](../type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](../type-aliases/RxDBBranchOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                              | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -384,15 +385,15 @@ findByCursor query
 static findOne: (options) => Observable<RxDBBranch | null>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L250)
+Defined in: [rx/src/system/branch.ts:250](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L250)
 
-findOne query
+findOne 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                     | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindOneOptions`](../interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](../type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](../type-aliases/RxDBBranchOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -406,15 +407,15 @@ findOne query
 static findOneOrFail: (options) => Observable<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L257)
+Defined in: [rx/src/system/branch.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L257)
 
-findOneOrFail query
+findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                 | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`FindOneOrFailOptions`](../interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](../type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](../type-aliases/RxDBBranchOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                                | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -428,15 +429,15 @@ findOneOrFail query
 static get: (options) => Observable<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/branch.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L264)
+Defined in: [rx/src/system/branch.ts:264](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L264)
 
-get query
+get 查询
 
 #### Parameters
 
-| Parameter | Type     | Description   |
-| --------- | -------- | ------------- |
-| `options` | `string` | Query options |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `options` | `string` | 查询选项    |
 
 #### Returns
 

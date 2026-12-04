@@ -1,26 +1,26 @@
 # QueryTableComponent
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L39)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L39)
 
-Entity table component with an integrated query builder
+集成查询构建器的实体表格组件
 
-Provides a filter area position above the entity table (via content projection),
-passing the query results of rxdb-query-builder down to the underlying EntityTableComponent.
+在实体表格上方提供筛选区域位置（通过内容投影），
+将 rx-query-builder 的查询结果传递给底层 EntityTableComponent。
 
-Usage:
+使用方式：
 
 ```html
-<rxdb-query-table [columns]="columns" [records]="filteredRecords()">
+<rx-query-table [columns]="columns" [records]="filteredRecords()">
   <div filterBar>
-    <rxdb-query-builder (queryChange)="onQueryChange($event)" [fields]="fields" />
+    <rx-query-builder (queryChange)="onQueryChange($event)" [fields]="fields" />
   </div>
-  <div emptyState>No data</div>
-</rxdb-query-table>
+  <div emptyState>暂无数据</div>
+</rx-query-table>
 ```
 
 ## Implements
 
-- [`QueryTableHandle`](../type-aliases/QueryTableHandle.md)
+- [`QueryTableHandle`](/api/rx-model-angular/type-aliases/QueryTableHandle.md)
 
 ## Constructors
 
@@ -42,7 +42,7 @@ new QueryTableComponent(): QueryTableComponent;
 readonly batchUpdated: OutputEmitterRef<BatchChangeItem[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L68)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L68)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly cellChanged: OutputEmitterRef<CellChangeEvent>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L65)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L65)
 
 ---
 
@@ -62,9 +62,9 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly cellClearable: InputSignal<((record, field) => boolean) | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L48)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L48)
 
-Business-layer callback that decides whether a cell can be cleared
+业务层回调判断单元格是否可清空
 
 ---
 
@@ -74,7 +74,7 @@ Business-layer callback that decides whether a cell can be cleared
 readonly cellErrorDetector: InputSignal<((record, field) => string | null) | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L45)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L45)
 
 ---
 
@@ -84,7 +84,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly columns: InputSignal<ColumnsDefine | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L41)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L41)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly entityTable: Signal<EntityTableComponent | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L75)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L75)
 
 ---
 
@@ -104,9 +104,9 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly filteredCount: InputSignal<number | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L55)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L55)
 
-Result count after filtering
+筛选后结果数
 
 ---
 
@@ -119,7 +119,7 @@ readonly iconClicked: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L67)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L67)
 
 ---
 
@@ -129,7 +129,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly idField: InputSignal<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L42)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L42)
 
 ---
 
@@ -139,7 +139,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly isDarkMode: InputSignal<boolean | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L46)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L46)
 
 ---
 
@@ -149,9 +149,9 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly loading: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L57)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L57)
 
-Whether to show the loading state
+是否显示加载状态
 
 ---
 
@@ -161,9 +161,9 @@ Whether to show the loading state
 readonly loadingMore: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L59)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L59)
 
-Loading more (data already present, small spinner at the bottom, does not block scrolling)
+加载更多中（已有数据，底部小 spinner，不拦截滚动）
 
 ---
 
@@ -173,9 +173,9 @@ Loading more (data already present, small spinner at the bottom, does not block 
 readonly loadMore: InputSignal<(() => void) | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L61)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L61)
 
-Callback to load more data when the bottom is reached, passed through to EntityTableComponent
+触底时加载更多数据的回调，透传给 EntityTableComponent
 
 ---
 
@@ -185,7 +185,7 @@ Callback to load more data when the bottom is reached, passed through to EntityT
 readonly nonClearableFields: InputSignal<ReadonlySet<string>>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L43)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L43)
 
 ---
 
@@ -195,9 +195,9 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly queryActive: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L51)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L51)
 
-Whether the query conditions are active (shows the filter status label)
+查询条件是否激活（显示筛选状态标签）
 
 ---
 
@@ -207,7 +207,7 @@ Whether the query conditions are active (shows the filter status label)
 readonly records: InputSignal<EntityTableRecord[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L40)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L40)
 
 ---
 
@@ -217,7 +217,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly rowDeleted: OutputEmitterRef<EntityTableRecord>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L66)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L66)
 
 ---
 
@@ -227,9 +227,9 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly rowDragEnabled: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L63)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L63)
 
-Whether to show the row drag handles, default `true`, passed through to EntityTableComponent
+是否显示行拖动手柄，缺省 `true`，透传给 EntityTableComponent
 
 ---
 
@@ -239,9 +239,9 @@ Whether to show the row drag handles, default `true`, passed through to EntityTa
 readonly rowMoved: OutputEmitterRef<RowMoveEvent>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L71)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L71)
 
-Single row drag-and-drop: the dragged row and its neighbors around the drop point
+单行拖放：被拖行与落点前后邻居
 
 ---
 
@@ -251,7 +251,7 @@ Single row drag-and-drop: the dragged row and its neighbors around the drop poin
 readonly rowReordered: OutputEmitterRef<string[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L69)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L69)
 
 ---
 
@@ -261,7 +261,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly scrollNearBottom: OutputEmitterRef<void>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L72)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L72)
 
 ---
 
@@ -274,7 +274,7 @@ readonly sortClicked: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L73)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L73)
 
 ---
 
@@ -284,7 +284,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly statusText: Signal<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L77)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L77)
 
 ---
 
@@ -294,7 +294,7 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly tableOptions: InputSignal<Partial<ListTableConstructorOptions> | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L44)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L44)
 
 ---
 
@@ -304,9 +304,9 @@ Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.
 readonly totalCount: InputSignal<number | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L53)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L53)
 
-Total result count (shown in the filter status bar)
+结果总数（显示在筛选状态栏中）
 
 ## Accessors
 
@@ -318,9 +318,9 @@ Total result count (shown in the filter status bar)
 get tableInstance(): ListTableAll | null;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L85)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L85)
 
-The current VTable instance; `null` before initialization.
+当前 VTable 表格实例；未初始化时为 `null`。
 
 ##### Returns
 
@@ -342,9 +342,9 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L89)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L89)
 
-Rolls back a cell value from the business layer (restores the original value when validation fails).
+从业务层回滚单元格值（校验失败时恢复原值）。
 
 #### Parameters
 
@@ -370,9 +370,9 @@ Rolls back a cell value from the business layer (restores the original value whe
 redrawTheme(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L93)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L93)
 
-Redraws the theme with the current dark mode and CSS variables.
+用当前暗色模式与 CSS 变量重绘主题。
 
 #### Returns
 
@@ -390,9 +390,9 @@ Redraws the theme with the current dark mode and CSS variables.
 restoreRecords(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L98)
+Defined in: [rx-model-angular/src/entity-table/query-table/query-table.component.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L98)
 
-Restores rows to the most recent order handed to the table (delegated to the internal entity table)
+把行恢复成最近一次交给表格的顺序（委托给内部实体表格）
 
 #### Returns
 

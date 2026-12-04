@@ -1,8 +1,8 @@
 # SchemaParserOptions
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L31)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L31)
 
-The parser configuration options.
+解析器配置选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ The parser configuration options.
 displayNameGenerator?: (fieldName, metadata?) => string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L64)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L64)
 
-A custom display name generator
+自定义显示名称生成器
 
 #### Parameters
 
@@ -36,10 +36,10 @@ A custom display name generator
 entityMetadataMap?: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L54)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L54)
 
-The entity metadata map (used to resolve the target entity's fields for relation fields).
-Keys are entity names, values are entity metadata.
+实体元数据映射（用于解析关系字段的目标实体字段）
+键为实体名称，值为实体元数据
 
 ---
 
@@ -49,15 +49,15 @@ Keys are entity names, values are entity metadata.
 fieldFilter?: (field) => boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L59)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L59)
 
-A custom field filter
+自定义字段过滤器
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `field`   | [`FieldMetadata`](FieldMetadata.md) |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `field`   | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
 
 #### Returns
 
@@ -71,9 +71,9 @@ A custom field filter
 includeComputedProperties?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L42)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L42)
 
-Whether computed properties are included
+是否包含计算属性
 
 #### Default
 
@@ -89,9 +89,9 @@ false;
 includeForeignKeys?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L36)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L36)
 
-Whether foreign key fields are included
+是否包含外键字段
 
 #### Default
 
@@ -107,9 +107,9 @@ false;
 includeRelations?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L48)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L48)
 
-Whether relation fields are included (used for the EXISTS operator)
+是否包含关系字段（用于 EXISTS 操作符）
 
 #### Default
 

@@ -4,15 +4,15 @@
 function isWorkingTreeDiffEmpty(diff): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L283)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:283](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L283)
 
-The empty form of `diff()`: this page has no changes to display.
+`diff()` 的空：这一页没有可展示的改动。
 
 ## Parameters
 
-| Parameter | Type                                                  |
-| --------- | ----------------------------------------------------- |
-| `diff`    | [`WorkingTreeDiff`](../interfaces/WorkingTreeDiff.md) |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
+| `diff`    | [`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md) |
 
 ## Returns
 
@@ -20,4 +20,6 @@ The empty form of `diff()`: this page has no changes to display.
 
 ## Remarks
 
-**The two granularities each look at their own side.** `diff.ts` fills only `entries` or `transactions` depending on `granularity`, and the other side is always an empty array; judging only `entries` makes a transaction-granularity diff always empty — the UI shows an empty-state illustration on a working tree that clearly has changes, while `commit()` happily commits a non-empty commit.
+**两个粒度各看各的那一边。** `diff.ts` 按 `granularity` 只填 `entries` 或 `transactions`，
+另一边恒为空数组；只判 `entries` 的话，事务粒度的 diff 永远是空——UI 在一个明明有改动的
+工作树上显示空状态插画，而 `commit()` 那边照常提交出一个非空的提交。

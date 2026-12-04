@@ -4,29 +4,30 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L50)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L50)
 
-Creates an infinite scroll resource from the current Angular injection context.
+从当前 Angular 注入上下文创建无限滚动资源。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                           | Description                                                     |
-| ------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `EntityType` | `T`                                                                            | Entity constructor                                              |
-| `options`    | [`InfiniteScrollOptions`](../type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | Cursor pagination options (`limit` / `orderBy` / `where`, etc.) |
+| Parameter    | Type                                                                                        | Description                                      |
+| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `EntityType` | `T`                                                                                         | 实体构造器                                       |
+| `options`    | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项（`limit` / `orderBy` / `where` 等） |
 
 ## Returns
 
-[`InfiniteScrollResource`](../interfaces/InfiniteScrollResource.md)&lt;`InstanceType`&lt;`T`&gt;&gt;
+[`InfiniteScrollResource`](/api/rx-angular/interfaces/InfiniteScrollResource.md)&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-An [InfiniteScrollResource](../interfaces/InfiniteScrollResource.md) released automatically with the injection context
+随注入上下文自动释放的 [InfiniteScrollResource](/api/rx-angular/interfaces/InfiniteScrollResource.md)
 
 ## Remarks
 
-**Must be called in an injection context** (inside a component/directive constructor or `runInInjectionContext`) — it registers a destruction hook via `inject(DestroyRef)` and unsubscribes automatically when the host is destroyed; callers need no manual cleanup.
+**必须在注入上下文中调用**（组件/指令构造器或 `runInInjectionContext` 内）——
+它经 `inject(DestroyRef)` 注册销毁钩子，宿主销毁时自动退订，调用方无需手动清理。

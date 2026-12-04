@@ -4,17 +4,17 @@
 function loadSubframeModuleFactory(): Promise<WaSqliteModuleFactory>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/subframe-glue.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/subframe-glue.ts#L20)
+Defined in: [rx-adapter-miniprogram/src/subframe-glue.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/subframe-glue.ts#L20)
 
-Loads the synchronous wa-sqlite module factory of `@subframe7536/sqlite-wasm`.
+载入 `@subframe7536/sqlite-wasm` 的同步 wa-sqlite 模块工厂。
 
-This build enables `ENABLE_FTS5`, so the mini program side can create FTS5 virtual tables too. The returned factory must be paired with the same package's
-[SUBFRAME\_WASM\_SUBPATH](../variables/SUBFRAME_WASM_SUBPATH.md) — the glue and the wasm are a pair, and mixing them across builds results in a `LinkError`.
+该构建开启了 `ENABLE_FTS5`，所以小程序侧也能建 FTS5 虚拟表。返回的工厂必须与同一个包的
+[SUBFRAME\_WASM\_SUBPATH](/api/rx-adapter-miniprogram/variables/SUBFRAME_WASM_SUBPATH.md) 配对使用 —— glue 与 wasm 是一对，跨构建混用会 `LinkError`。
 
 ## Returns
 
-`Promise`&lt;[`WaSqliteModuleFactory`](../type-aliases/WaSqliteModuleFactory.md)&gt;
+`Promise`&lt;[`WaSqliteModuleFactory`](/api/rx-adapter-miniprogram/type-aliases/WaSqliteModuleFactory.md)&gt;
 
 ## Throws
 
-Thrown when the glue does not export a module factory, usually meaning the dependency version has drifted.
+当 glue 未导出模块工厂时抛出，通常意味着依赖版本漂移。

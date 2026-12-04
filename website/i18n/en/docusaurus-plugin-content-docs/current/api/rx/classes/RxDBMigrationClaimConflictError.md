@@ -1,15 +1,15 @@
 # RxDBMigrationClaimConflictError
 
-Defined in: [packages/rx/src/system/migration.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L240)
+Defined in: [rx/src/system/migration.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L239)
 
-A migration with the same name has already had its execution right claimed by another RxDB instance
+同名迁移已被另一个 RxDB 实例认领执行权
 
 ## Remarks
 
-Only produced on the single "claim execution right" INSERT statement. A unique constraint hit inside a migration's own `up`
-will not become this error — that is a user data problem, and silently retrying would run a non-idempotent migration a second time.
+只在「认领执行权的 INSERT」这一条语句上产生。迁移自己的 `up` 里撞到的唯一约束
+不会变成这个错误 —— 那是用户数据的问题，静默重试会把一条非幂等迁移跑第二遍。
 
-Receiving it means this migration transaction has fully rolled back; the caller should re-read the executed set and retry.
+收到它意味着本次迁移事务已整体回滚，调用方应重新读取已执行集合后重试。
 
 ## Extends
 
@@ -23,14 +23,14 @@ Receiving it means this migration transaction has fully rolled back; the caller 
 new RxDBMigrationClaimConflictError(migrationName, cause): RxDBMigrationClaimConflictError;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L243)
+Defined in: [rx/src/system/migration.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L242)
 
 #### Parameters
 
-| Parameter       | Type      | Description                                         |
-| --------------- | --------- | --------------------------------------------------- |
-| `migrationName` | `string`  | The name of the migration whose claim was preempted |
-| `cause`         | `unknown` | -                                                   |
+| Parameter       | Type      | Description        |
+| --------------- | --------- | ------------------ |
+| `migrationName` | `string`  | 被抢先认领的迁移名 |
+| `cause`         | `unknown` | -                  |
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: [packages/rx/src/system/migration.ts:243](https://github.com/aiao-io
 readonly cause: unknown;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L246)
+Defined in: [rx/src/system/migration.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L245)
 
 #### Inherited from
 
@@ -62,7 +62,7 @@ Defined in: [packages/rx/src/system/migration.ts:246](https://github.com/aiao-io
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -76,9 +76,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly migrationName: string;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L245)
+Defined in: [rx/src/system/migration.ts:244](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L244)
 
-The name of the migration whose claim was preempted
+被抢先认领的迁移名
 
 ---
 
@@ -88,7 +88,7 @@ The name of the migration whose claim was preempted
 readonly name: "RxDBMigrationClaimConflictError" = 'RxDBMigrationClaimConflictError';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L241)
+Defined in: [rx/src/system/migration.ts:240](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L240)
 
 #### Overrides
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx/src/system/migration.ts:241](https://github.com/aiao-io
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -140,7 +140,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -209,7 +209,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

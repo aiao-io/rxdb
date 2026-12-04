@@ -1,8 +1,8 @@
 # RowReorderEvent
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L51)
+Defined in: [rx-model/src/entity-table/interfaces.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L51)
 
-A row reorder event.
+行重排事件
 
 ## Properties
 
@@ -12,6 +12,6 @@ A row reorder event.
 orderedIds: string[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L53)
+Defined in: [rx-model/src/entity-table/interfaces.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L53)
 
-The ordered list of row IDs after reordering
+重排后的行 ID 顺序列表

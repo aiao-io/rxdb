@@ -1,15 +1,17 @@
 # WorkingTreeCapturePort
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L320)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:320](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L320)
 
-The persistence operations capture needs
+捕获所需的持久化操作
 
 ## Remarks
 
-The port is **injected**: capture opens no transaction and picks no adapter itself; it only issues these few calls in order within the caller-provided transaction context. Real transaction atomicity is guaranteed by the adapter (the conformance suite verifies it on 6 backends); this module owns **order, conditions and side-effect scope**.
+端口是**注入**的：捕获自己不开事务、不选适配器，它只在调用方给的那个事务上下文里按顺序发这
+几笔。真实事务的原子性由适配器保证（conformance 套件在 6 个后端上核验），本模块负责的是
+**顺序、条件与副作用范围**。
 
-Implementations are bound to the current branch at construction, so the method signatures carry no `branch` —
-[captureCrudWrite](../functions/captureCrudWrite.md) validates the token first, confirming the branch is exactly the one the caller believes it is.
+实现方在构造时就绑定到当前分支，所以方法签名里没有 `branch`——
+[captureCrudWrite](/api/rx-plugin-working-tree/functions/captureCrudWrite.md) 会先校验 token，确认这条分支正是调用方以为的那条。
 
 ## Methods
 
@@ -19,21 +21,21 @@ Implementations are bound to the current branch at construction, so the method s
 bumpWorkingTreeRevision(entryCountDelta): Promise<number>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L354)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L354)
 
-Increments `workingTreeRevision` and adds the delta to `entryCount`
+递增 `workingTreeRevision`，并把 `entryCount` 加上增量
 
 #### Parameters
 
-| Parameter         | Type     | Description                               |
-| ----------------- | -------- | ----------------------------------------- |
-| `entryCountDelta` | `number` | The entry count change this fold produced |
+| Parameter         | Type     | Description              |
+| ----------------- | -------- | ------------------------ |
+| `entryCountDelta` | `number` | 本次折叠给出的条目数变化 |
 
 #### Returns
 
 `Promise`&lt;`number`&gt;
 
-The `workingTreeRevision` after the increment
+递增之后的 `workingTreeRevision`
 
 ---
 
@@ -43,16 +45,16 @@ The `workingTreeRevision` after the increment
 persistEntry(row, entryCountDelta): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L346)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L346)
 
-Persists the fold result
+落盘折叠结果
 
 #### Parameters
 
-| Parameter         | Type                                                           | Description                                                                     |
-| ----------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `row`             | [`WorkingTreeEntryRow`](WorkingTreeEntryRow.md) \| `undefined` | The folded row; `undefined` means **delete** that entity's unit (net no change) |
-| `entryCountDelta` | `number`                                                       | Comes from the same fold as `row`, forwarded as-is                              |
+| Parameter         | Type                                                                                                  | Description                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `row`             | [`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 折叠后的行；`undefined` 表示**删除**该实体的单元（净无变化） |
+| `entryCountDelta` | `number`                                                                                              | 与 `row` 同来自一次折叠，原样转交                            |
 
 #### Returns
 
@@ -66,19 +68,20 @@ Persists the fold result
 readActiveBranchToken(): Promise<ActiveBranchToken>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L330)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:330](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L330)
 
-Reads the currently persisted active branch token from the database
+读取库里当前持久化的 active 分支 token
 
 #### Returns
 
-`Promise`&lt;[`ActiveBranchToken`](ActiveBranchToken.md)&gt;
+`Promise`&lt;[`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)&gt;
 
-The current branch identity
+当前的分支身份
 
 #### Remarks
 
-Must read the **persisted** state. A `BroadcastChannel` or in-memory copy does not survive process restarts, and what this validation exists to block is precisely "another realm switched branches in the meantime".
+必须读**持久化**状态。`BroadcastChannel` 或内存里的副本都不跨进程重启，
+而这条校验要拦的恰恰是「另一个 realm 在期间切过分支」。
 
 ---
 
@@ -88,18 +91,18 @@ Must read the **persisted** state. A `BroadcastChannel` or in-memory copy does n
 readEntry(key): Promise<WorkingTreeEntryRow | undefined>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L338)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L338)
 
-Reads that entity's existing uncommitted unit
+读取该实体已有的未提交单元
 
 #### Parameters
 
-| Parameter | Type                                            | Description                |
-| --------- | ----------------------------------------------- | -------------------------- |
-| `key`     | [`WorkingTreeEntryKey`](WorkingTreeEntryKey.md) | The entity identity triple |
+| Parameter | Type                                                                                   | Description    |
+| --------- | -------------------------------------------------------------------------------------- | -------------- |
+| `key`     | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 实体身份三元组 |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeEntryRow`](WorkingTreeEntryRow.md) \| `undefined`&gt;
+`Promise`&lt;[`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined`&gt;
 
-The existing unit; `undefined` when there is none
+已有单元；没有则为 `undefined`

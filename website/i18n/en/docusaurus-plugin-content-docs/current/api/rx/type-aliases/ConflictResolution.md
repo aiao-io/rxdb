@@ -17,23 +17,21 @@ type ConflictResolution =
     };
 ```
 
-Defined in: [packages/rx/src/sync-contract/conflict.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L47)
+Defined in: [rx/src/sync-contract/conflict.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L47)
 
-Conflict resolution result
+冲突解决结果
 
 ## Remarks
 
-**At runtime only `KEEP_LOCAL` and `KEEP_REMOTE` can be applied automatically.**
+**运行时能自动应用的只有 `KEEP_LOCAL` 与 `KEEP_REMOTE`。**
 
-When `MERGE` or `DEFER` is returned, `pull` dispatches [ConflictPendingEvent](../classes/ConflictPendingEvent.md) to hand over
-the list of conflicts awaiting resolution, then **fails and rolls back the whole round** — nothing lands locally and
-the watermark does not advance. This is not a bug fallback but a deliberate fail-closed design: the watermark is a
-monotonic cursor, and advancing it past a skipped change loses that change forever, while the engine has no
-per-entity pending-conflict store to catch it.
+返回 `MERGE` 或 `DEFER` 时，`pull` 会派发 [ConflictPendingEvent](/api/rx/classes/ConflictPendingEvent.md) 交出待处理的
+冲突清单，然后**整轮抛错回滚** —— 本地不落库、水位线不推进。这不是缺陷兜底而是刻意的
+fail-closed：水位线是单调游标，跳过一条变更去推进它，那条变更就永久丢失，
+而引擎没有逐实体的挂起冲突存储来接住它。
 
-Therefore `PullResult.conflictsDeferred` is always `0` in a successful result.
+因此 `PullResult.conflictsDeferred` 在成功返回的结果里恒为 `0`。
 
-For three-way merges or interactive selection, the correct usage is: after receiving
-[ConflictPendingEvent](../classes/ConflictPendingEvent.md), finish the merge on the application side, apply the result as a
-normal local write, and call `pull()` again — at that point the resolver returning `KEEP_LOCAL` / `KEEP_REMOTE`
-converges.
+想做三方合并或交互式选择，正确的用法是：拿到 [ConflictPendingEvent](/api/rx/classes/ConflictPendingEvent.md) 后在应用侧
+完成合并、把结果作为一次普通的本地写入，再重新 `pull()`，此时解决器返回
+`KEEP_LOCAL` / `KEEP_REMOTE` 即可收敛。

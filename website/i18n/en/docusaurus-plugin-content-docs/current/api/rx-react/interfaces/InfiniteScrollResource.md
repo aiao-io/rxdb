@@ -4,7 +4,7 @@ sidebar_label: 'InfiniteScrollResource⟨T⟩'
 
 # InfiniteScrollResource`<T>`
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L88)
+Defined in: [rx-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L88)
 
 ## Type Parameters
 
@@ -20,9 +20,9 @@ Defined in: [rxdb-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L96)
+Defined in: [rx-react/src/useInfiniteScroll.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L96)
 
-The most recent load error.
+最近一次加载错误。
 
 ---
 
@@ -32,9 +32,9 @@ The most recent load error.
 readonly hasMore: boolean;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L98)
+Defined in: [rx-react/src/useInfiniteScroll.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L98)
 
-Whether a next page may still exist.
+是否仍可能存在下一页。
 
 ---
 
@@ -44,9 +44,9 @@ Whether a next page may still exist.
 readonly isEmpty: boolean;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L92)
+Defined in: [rx-react/src/useInfiniteScroll.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L92)
 
-The first load has completed and the result is empty.
+已完成首次加载且结果为空。
 
 ---
 
@@ -56,9 +56,9 @@ The first load has completed and the result is empty.
 readonly isLoading: boolean;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L94)
+Defined in: [rx-react/src/useInfiniteScroll.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L94)
 
-Whether a new page is currently being loaded.
+当前是否正在加载新页面。
 
 ---
 
@@ -68,9 +68,9 @@ Whether a new page is currently being loaded.
 readonly loadMore: () => void;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L100)
+Defined in: [rx-react/src/useInfiniteScroll.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L100)
 
-Loads the next page.
+加载下一页。
 
 #### Returns
 
@@ -84,9 +84,9 @@ Loads the next page.
 readonly refresh: () => void;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L102)
+Defined in: [rx-react/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L102)
 
-Clears the current pages and reloads the first page.
+清空当前页面并重新加载第一页。
 
 #### Returns
 
@@ -100,6 +100,6 @@ Clears the current pages and reloads the first page.
 readonly value: T[];
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L90)
+Defined in: [rx-react/src/useInfiniteScroll.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L90)
 
-Entities from all loaded pages merged together.
+已加载页面合并后的实体。

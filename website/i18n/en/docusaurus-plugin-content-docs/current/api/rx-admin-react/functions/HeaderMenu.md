@@ -4,19 +4,19 @@
 function HeaderMenu(props): ReactElement;
 ```
 
-Defined in: [layout/header.tsx:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/header.tsx#L70)
+Defined in: [layout/header.tsx:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/header.tsx#L70)
 
-Horizontal menu of the top navigation: hover a group to expand its children.
+顶部导航的水平菜单：分组悬停展开子项。
 
 ## Parameters
 
 | Parameter     | Type                              | Description |
 | ------------- | --------------------------------- | ----------- |
-| `props`       | \{ `nodes`: readonly `Node`[]; \} | Menu tree.  |
+| `props`       | \{ `nodes`: readonly `Node`[]; \} | 菜单树。    |
 | `props.nodes` | readonly `Node`[]                 | -           |
 
 ## Returns
 
 `ReactElement`
 
-The menu element.
+菜单元素。

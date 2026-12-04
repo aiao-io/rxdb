@@ -4,18 +4,18 @@
 function isDevToolsProviderDomain(value): value is 'database' | 'files' | 'settings';
 ```
 
-Defined in: [provider/descriptor.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L110)
+Defined in: [provider/descriptor.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L110)
 
-Checks whether a value is a known provider domain.
+判断值是否为已知的 provider 领域。
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `value`   | `unknown` | The value to check. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 
 value is "database" \| "files" \| "settings"
 
-`true` when the value is one of the three domains.
+是三个领域之一时为 `true`。

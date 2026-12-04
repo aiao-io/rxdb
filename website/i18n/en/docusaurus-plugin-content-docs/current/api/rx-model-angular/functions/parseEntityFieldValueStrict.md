@@ -16,17 +16,17 @@ function parseEntityFieldValueStrict(
     };
 ```
 
-Defined in: packages/rx-model/dist/entity-value.utils.d.ts:24
+Defined in: [rx-model/dist/entity-value.utils.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-value.utils.d.ts#L24)
 
-Strictly parses form input; on failure it returns a structured reason and the caller must not overwrite the original input.
+严格解析表单输入；失败时返回结构化原因，调用方不得覆盖原始输入。
 
 ## Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `type`    | `string`                                  |
-| `raw`     | `unknown`                                 |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md) |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `type`    | `string`                                                     |
+| `raw`     | `unknown`                                                    |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md) |
 
 ## Returns
 

@@ -4,23 +4,24 @@
 function resolveSearchScope(__namedParameters): readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/scope-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/scope-resolver.ts#L32)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L32)
 
-Computes the final list of collection names that participate in search aggregation (same order as `candidates`, deduplicated).
+计算最终参与搜索聚合的 collection 名列表（保持与 `candidates` 同序、去重）。
 
-Semantics:
+语义：
 
-- `excludedCollections` always takes effect first (plugin-level hard exclusion)
-- `requested` can only narrow further (intersected with the set remaining after `excluded`)
-- If `requested` contains names that don't exist in `candidates`, throws and lists all unknown names (fail-fast: a typo must surface, not masquerade as "no search results")
-- If `requested` is non-empty but the resolved scope is empty (all excluded), throws as well
-- The returned result is read-only for the caller
+- `excludedCollections` 总是先生效（插件级硬排除）
+- `requested` 只能进一步收窄（与 `excluded` 后剩余集合求交集）
+- 若 `requested` 中包含 `candidates` 中不存在的名称，抛错并列出全部未知名称
+  （fail-fast：拼错名字必须暴露，不能伪装成"无搜索结果"）
+- 若 `requested` 非空但解析后范围为空（全部被排除），同样抛错
+- 返回结果对调用方只读
 
 ## Parameters
 
-| Parameter           | Type                                                      |
-| ------------------- | --------------------------------------------------------- |
-| `__namedParameters` | [`ResolveScopeInput`](../interfaces/ResolveScopeInput.md) |
+| Parameter           | Type                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `__namedParameters` | [`ResolveScopeInput`](/api/rx-plugin-search/interfaces/ResolveScopeInput.md) |
 
 ## Returns
 

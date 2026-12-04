@@ -4,10 +4,12 @@
 const SYNC_DISABLED_REASON: 'sync is disabled (RxDBSync.enabled = false)';
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L175)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L175)
 
-Reason phrase used when `RxDBSync.enabled` is turned off.
+`RxDBSync.enabled` 被关闭时的原因短语
 
 ## Remarks
 
-Kept separate from SYNC\_TYPE\_INELIGIBILITY: the former says "this kind of repository never has this direction" — a configuration fact; this one says "it is capable but someone turned it off" — recoverable by changing one record. Callers (and users) need to be able to tell the two apart.
+与 SYNC\_TYPE\_INELIGIBILITY 分开：前者说「这类仓库天生就没有这个方向」，
+是配置决定的；这条说「有能力但被人关掉了」，改一行记录就能恢复。调用方（以及用户）
+需要能分清这两件事。

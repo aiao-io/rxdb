@@ -4,9 +4,9 @@
 function applyPatch<T>(current, patch): T;
 ```
 
-Defined in: [preferences/merge.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/merge.ts#L42)
+Defined in: [preferences/merge.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/merge.ts#L42)
 
-Deep-merges a patch: objects are recursed into, arrays and leaves are replaced wholesale, `undefined` is ignored, and `null` is a valid value.
+深合并补丁：对象递归，数组与叶子整体替换，`undefined` 忽略，`null` 是有效值。
 
 ## Type Parameters
 
@@ -16,13 +16,13 @@ Deep-merges a patch: objects are recursed into, arrays and leaves are replaced w
 
 ## Parameters
 
-| Parameter | Type      | Description        |
-| --------- | --------- | ------------------ |
-| `current` | `T`       | The current value. |
-| `patch`   | `unknown` | The patch.         |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `current` | `T`       | 当前值。    |
+| `patch`   | `unknown` | 补丁。      |
 
 ## Returns
 
 `T`
 
-The new value; inputs are not mutated.
+新值，不修改入参。

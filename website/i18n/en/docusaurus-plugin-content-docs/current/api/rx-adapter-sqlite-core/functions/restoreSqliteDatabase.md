@@ -4,36 +4,36 @@
 function restoreSqliteDatabase(source, input, options): Promise<SqliteRestoreOutcome>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:726](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L726)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:726](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L726)
 
-Restores an archive produced by [writeSqliteBackup](writeSqliteBackup.md) into an empty SQLite database.
+把 [writeSqliteBackup](/api/rx-adapter-sqlite-core/functions/writeSqliteBackup.md) 产出的归档恢复进一个空的 SQLite 库。
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                             |
-| --------- | --------------------------------------------------------------- | --------------------------------------- |
-| `source`  | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;   | Archive byte stream                     |
-| `input`   | [`SqliteRestoreInput`](../interfaces/SqliteRestoreInput.md)     | Adapter context                         |
-| `options` | [`SqliteRestoreOptions`](../interfaces/SqliteRestoreOptions.md) | Cancellation signal and stage callbacks |
+| Parameter | Type                                                                                     | Description        |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
+| `source`  | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                            | 归档字节流         |
+| `input`   | [`SqliteRestoreInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreInput.md)     | adapter 上下文     |
+| `options` | [`SqliteRestoreOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md) | 取消信号与阶段回调 |
 
 ## Returns
 
-`Promise`&lt;[`SqliteRestoreOutcome`](../interfaces/SqliteRestoreOutcome.md)&gt;
+`Promise`&lt;[`SqliteRestoreOutcome`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreOutcome.md)&gt;
 
-End marker, manifest, and the connection of an in-memory target
+结束标记、manifest，以及内存目标的连接
 
 ## Remarks
 
-Only writes into an **empty** target, with no merging or overwriting. Compatibility (adapter, engine major version, virtual table modules, system table / change encoding version,
-entity schema fingerprint, encryption auth domain) is determined before the first statement is written. Schema and rows are replayed in the same transaction; the commit only happens after the summary, watermark, and structure
-all check out; any failure rolls back.
+只写入**空**目标，不做合并或覆盖。兼容性（adapter、引擎大版本、虚表模块、系统表 / 变更编码版本、
+实体结构指纹、加密认证域）在写入第一条语句之前判定。结构与行在同一个事务里重放，摘要、水位与结构
+全部核对通过后才提交；任何失败都回滚。
 
-- Persistent targets: an exclusive Web Lock blocks concurrent connections and concurrent restores, and the in-database marker table blocks the next connection after "the page was closed mid-restore".
-  On failure everything in the target is deleted, and the target returns to the never-restored state.
-- In-memory targets: the restored connection is handed to the adapter for takeover via [SqliteRestoreOutcome.client](../interfaces/SqliteRestoreOutcome.md#client).
+- 持久化目标：独占 Web Lock 挡住并发连接与并发恢复，库内标记表挡住「恢复中途页面被关」后的下一次连接。
+  失败时删掉目标里的一切，目标回到从未恢复过的状态。
+- 内存目标：恢复出来的连接经 [SqliteRestoreOutcome.client](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreOutcome.md#client) 交给 adapter 接管。
 
-The client's change events are muted during restore: restored rows are not new changes. The input stream is cancelled on failure, and only the read lock is released on success.
+恢复期间客户端的变更事件是静音的：恢复出来的行不是新变更。输入流在失败时被取消，成功时只释放读锁。
 
 ## Throws
 
-RxDBBackupError see RxDBBackupErrorCode; `cleanup_pending` means even the cleanup after the failure did not finish
+RxDBBackupError 见 RxDBBackupErrorCode；`cleanup_pending` 表示失败后连清理也没做完

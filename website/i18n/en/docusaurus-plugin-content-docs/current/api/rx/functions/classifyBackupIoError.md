@@ -4,28 +4,31 @@
 function classifyBackupIoError(error, message): RxDBBackupError;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L103)
+Defined in: [rx/src/backup/backup-archive.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L103)
 
-Maps raw exceptions thrown by streams / storage onto a stable classification; already-classified errors are returned as-is.
+把流 / 存储抛出的原始异常映射到稳定分类；已分类的原样返回。
 
 ## Parameters
 
-| Parameter | Type      | Description                |
-| --------- | --------- | -------------------------- |
-| `error`   | `unknown` | The raw exception          |
-| `message` | `string`  | Human-readable description |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `error`   | `unknown` | 原始异常    |
+| `message` | `string`  | 人读说明    |
 
 ## Returns
 
-[`RxDBBackupError`](../classes/RxDBBackupError.md)
+[`RxDBBackupError`](/api/rx/classes/RxDBBackupError.md)
 
-The classified error.
+分类后的错误
 
 ## Remarks
 
-Out of space → `storage_full`; everything else → `io_error` (with the raw exception attached to `cause`). Two forms count as out of space:
+空间不足 → `storage_full`，其余 → `io_error`（原始异常挂在 `cause` 上）。空间不足认两种形态：
 
-- Browser storage's `QuotaExceededError`: identified by `name` rather than `instanceof DOMException`, since exceptions forwarded by Worker / Comlink only keep `name` across realms;
-- Node file streams (e.g. `Writable.toWeb(createWriteStream(...))`) with `code` `ENOSPC` / `EDQUOT`.
+- 浏览器存储的 `QuotaExceededError`：按 `name` 判别而不是 `instanceof DOMException`，
+  Worker / Comlink 转发的异常跨 realm 后只剩 `name`；
+- Node 文件流（如 `Writable.toWeb(createWriteStream(...))`）的 `code` 为 `ENOSPC` / `EDQUOT`。
 
-When the error is forwarded via Electron IPC or a Tauri command, `code` is lost; cross-process output streams should report out of space as `new DOMException(message, 'QuotaExceededError')`. Adapters reuse this at their own storage read/write points, guaranteeing that the same failure lands on the same code on every adapter.
+错误经 Electron IPC 或 Tauri 命令转发时 `code` 会丢，跨进程的输出流应以
+`new DOMException(message, 'QuotaExceededError')` 报空间不足。
+adapter 在自己的存储读写点复用它，保证同一种失败在所有 adapter 上落到同一个 code。

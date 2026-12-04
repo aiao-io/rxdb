@@ -1,21 +1,22 @@
 # createAdminI18n()
 
 ```ts
-function createAdminI18n(locale?): I18n;
+function createAdminI18n(locale?, deviceLocale?): I18n;
 ```
 
-Defined in: [i18n/index.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/i18n/index.ts#L21)
+Defined in: [i18n/index.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n/index.ts#L22)
 
-Creates a static runtime carrying only the shell catalog, Chinese by default; used when the application has no `I18n` of its own.
+创建只带外壳目录的静态运行时，缺省跟随宿主语言；应用没有自己的 `I18n` 时使用。
 
 ## Parameters
 
-| Parameter | Type     | Default value | Description                                |
-| --------- | -------- | ------------- | ------------------------------------------ |
-| `locale?` | `string` | `'zh-Hans'`   | The initial locale; defaults to `zh-Hans`. |
+| Parameter       | Type     | Description                                 |
+| --------------- | -------- | ------------------------------------------- |
+| `locale?`       | `string` | 初始语言，缺省跟随宿主语言。                |
+| `deviceLocale?` | `string` | 宿主语言；省略时读取 `navigator.language`。 |
 
 ## Returns
 
-[`I18n`](../../rx-i18n/classes/I18n.md)
+[`I18n`](/api/rx-i18n/classes/I18n.md)
 
-The runtime.
+运行时。

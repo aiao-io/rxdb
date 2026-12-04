@@ -1,8 +1,8 @@
 # SupabaseDataErrorOptions
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L68)
+Defined in: [rx-adapter-supabase/src/errors.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L68)
 
-The fields [SupabaseDataError](../classes/SupabaseDataError.md) keeps from the database error body
+[SupabaseDataError](/api/rx-adapter-supabase/classes/SupabaseDataError.md) 从数据库错误体里保留下来的字段
 
 ## Properties
 
@@ -12,9 +12,9 @@ The fields [SupabaseDataError](../classes/SupabaseDataError.md) keeps from the d
 readonly code?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L70)
+Defined in: [rx-adapter-supabase/src/errors.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L70)
 
-The error code returned by the database / PostgREST, e.g. SQLSTATE `42501`, `RX001`, or PostgREST's `PGRST202`
+数据库 / PostgREST 返回的错误码，例如 SQLSTATE `42501`、`RX001`，或 PostgREST 的 `PGRST202`
 
 ---
 
@@ -24,6 +24,6 @@ The error code returned by the database / PostgREST, e.g. SQLSTATE `42501`, `RX0
 readonly details?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L72)
+Defined in: [rx-adapter-supabase/src/errors.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L72)
 
-The database error's `DETAIL`; errors thrown by rxdb itself (like `RX001`) put JSON-form location info here
+数据库错误的 `DETAIL`；rxdb 自己抛的错误（如 `RX001`）在这里放 JSON 形式的定位信息

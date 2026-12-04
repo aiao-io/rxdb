@@ -4,20 +4,20 @@
 function findCheckByConstraintName(metadata, constraintName): EntityCheckMetadataOptions | undefined;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:496](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L496)
+Defined in: [rx/src/entity/check-constraint.ts:496](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L496)
 
-Looks up the CHECK declared in the entity metadata by constraint name (shared by drift comparison and violation normalization).
+按约束名反查实体元数据里声明的 CHECK（漂移比对与违约归一化共用）。
 
 ## Parameters
 
-| Parameter        | Type                                                  |
-| ---------------- | ----------------------------------------------------- |
-| `metadata`       | [`EntityMetadata`](../type-aliases/EntityMetadata.md) |
-| `constraintName` | `string`                                              |
+| Parameter        | Type                                                       |
+| ---------------- | ---------------------------------------------------------- |
+| `metadata`       | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
+| `constraintName` | `string`                                                   |
 
 ## Returns
 
-\| [`EntityCheckMetadataOptions`](../interfaces/EntityCheckMetadataOptions.md)
+\| [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md)
 \| `undefined`
 
-The declaration matching the constraint name; `undefined` when nothing was declared (or compilation failed).
+约束名匹配的声明；没声明过（或编译失败）时为 `undefined`

@@ -4,22 +4,23 @@
 function createDevToolsPanelEndpoint(ports): DevToolsPanelEndpoint;
 ```
 
-Defined in: [v2/panel-endpoint.ts:904](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L904)
+Defined in: [v2/panel-endpoint.ts:904](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L904)
 
-Creates the panel-side data plane client.
+创建 panel 侧数据面客户端。
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                               |
-| --------- | --------------------------------------------------------------------------- | ----------------------------------------- |
-| `ports`   | [`DevToolsPanelEndpointPorts`](../interfaces/DevToolsPanelEndpointPorts.md) | The send/receive callbacks and the clock. |
+| Parameter | Type                                                                                      | Description      |
+| --------- | ----------------------------------------------------------------------------------------- | ---------------- |
+| `ports`   | [`DevToolsPanelEndpointPorts`](/api/rx-devtools/interfaces/DevToolsPanelEndpointPorts.md) | 收发回调与时钟。 |
 
 ## Returns
 
-[`DevToolsPanelEndpoint`](../interfaces/DevToolsPanelEndpoint.md)
+[`DevToolsPanelEndpoint`](/api/rx-devtools/interfaces/DevToolsPanelEndpoint.md)
 
-A platform-independent data plane client.
+平台无关的数据面客户端。
 
 ## Remarks
 
-One instance serves exactly one transport connection; a reconnect must create a new one (same rationale as the negotiation machine: the v1 facade is terminal, and the boundary of terminal state is the connection itself).
+一个实例只服务一次 transport connection；重连必须重新创建（理由同协商机：
+v1 facade 是终态，而终态的边界正是连接本身）。

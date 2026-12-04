@@ -4,16 +4,16 @@
 function createSearchEngine(executor): SearchEngine;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L201)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L201)
 
-Constructs a `SearchEngine` bound to a SQL executor.
+构造一个 `SearchEngine`，绑定 SQL 执行器。
 
 ## Parameters
 
-| Parameter  | Type                                            |
-| ---------- | ----------------------------------------------- |
-| `executor` | [`FtsExecutor`](../type-aliases/FtsExecutor.md) |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
+| `executor` | [`FtsExecutor`](/api/rx-plugin-search/type-aliases/FtsExecutor.md) |
 
 ## Returns
 
-[`SearchEngine`](../interfaces/SearchEngine.md)
+[`SearchEngine`](/api/rx-plugin-search/interfaces/SearchEngine.md)

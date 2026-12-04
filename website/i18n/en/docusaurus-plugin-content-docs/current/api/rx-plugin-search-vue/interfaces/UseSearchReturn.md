@@ -1,8 +1,8 @@
 # UseSearchReturn
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L72)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L72)
 
-Return value of [useSearch](../functions/useSearch.md).
+[useSearch](/api/rx-plugin-search-vue/functions/useSearch.md) 返回值。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Return value of [useSearch](../functions/useSearch.md).
 clear: () => void;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L93)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L93)
 
-Clears the query and returns to idle
+清空查询并回到 idle
 
 #### Returns
 
@@ -28,9 +28,9 @@ Clears the query and returns to idle
 error: Readonly<Ref<SearchExecutionError | undefined>>;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L87)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L87)
 
-The most recent execution error (read-only).
+最近一次执行错误（只读）。
 
 ---
 
@@ -40,9 +40,9 @@ The most recent execution error (read-only).
 hasMore: Readonly<Ref<boolean>>;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L89)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L89)
 
-Whether there is another page (read-only).
+是否还有下一页（只读）。
 
 ---
 
@@ -52,9 +52,9 @@ Whether there is another page (read-only).
 loadMore: () => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L91)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L91)
 
-Loads the next page; no-op when there is no more
+加载下一页；无更多时 no-op
 
 #### Returns
 
@@ -68,9 +68,9 @@ Loads the next page; no-op when there is no more
 query: Ref<string>;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L74)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L74)
 
-Readable/writable query term; supports `v-model` and direct assignment. This is the **only** writable output.
+可读写查询词；支持 `v-model` 与直接赋值。这是**唯一**可写的输出。
 
 ---
 
@@ -80,15 +80,15 @@ Readable/writable query term; supports `v-model` and direct assignment. This is 
 results: Readonly<Ref<readonly SearchResult[]>>;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L83)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L83)
 
-The current results.
+当前结果。
 
 #### Remarks
 
-SRCHV-003: the four handle-driven outputs are all read-only. Earlier the internal writable `Ref` was returned as-is,
-allowing callers to forge `idle` as `error`, which permanently diverged the UI from the real handle
-before the next Observable emission. Angular uses read-only `Signal`s and React only returns values; this aligns with that.
+SRCHV-003：四个由 handle 驱动的输出一律只读。早先原样返回内部可写 `Ref`，
+调用方能把 `idle` 伪造成 `error`，在下一次 Observable emission 之前
+UI 与真实句柄永久分叉。Angular 用只读 `Signal`、React 只返回值，此处对齐。
 
 ---
 
@@ -98,9 +98,9 @@ before the next Observable emission. Angular uses read-only `Signal`s and React 
 retry: () => void;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L95)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L95)
 
-Retries with the last query term in the error state
+在 error 状态下以最后一次查询词重试
 
 #### Returns
 
@@ -114,6 +114,6 @@ Retries with the last query term in the error state
 state: Readonly<Ref<SearchState>>;
 ```
 
-Defined in: [packages/rx-plugin-search-vue/src/use-search.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-vue/src/use-search.ts#L85)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L85)
 
-The current state (read-only, see [UseSearchReturn.results](#results)).
+当前状态（只读，见 [UseSearchReturn.results](#results)）。

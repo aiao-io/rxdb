@@ -4,25 +4,25 @@
 function useCount<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L266)
+Defined in: [rx-react/src/hooks.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L266)
 
-Counts the matching entities.
+统计匹配实体数量。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                              | Description                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                               | Entity type.                                    |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt;&gt; | `count` query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                        | Description                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `EntityType` | `T`                                                                                                                                                         | 实体类型。                       |
+| `options`    | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt;&gt; | `count` 查询选项或幂等 factory。 |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`number`&gt;
+[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`number`&gt;
 
-A count resource with `0` as the initial value.
+以 `0` 为初值的数量资源。

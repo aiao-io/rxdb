@@ -1,12 +1,12 @@
 # CommitCapabilityVersions
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-capability.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L36)
+Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L36)
 
-The three capability version numbers this process supports.
+本进程支持的三个能力版本号。
 
 ## Extended by
 
-- [`CommitCapabilityInfo`](CommitCapabilityInfo.md)
+- [`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ The three capability version numbers this process supports.
 readonly codecVersion: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-capability.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L42)
+Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L42)
 
-The patch codec version
+patch 编解码版本
 
 ---
 
@@ -28,9 +28,9 @@ The patch codec version
 readonly protocolVersion: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-capability.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L38)
+Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L38)
 
-The command-layer protocol version
+命令层协议版本
 
 ---
 
@@ -40,6 +40,6 @@ The command-layer protocol version
 readonly schemaVersion: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-capability.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L40)
+Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-capability.ts#L40)
 
-The commit graph's physical shape version
+提交图物理形状版本

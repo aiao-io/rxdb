@@ -1,8 +1,8 @@
 # ThemeOption
 
-Defined in: [theme/themes.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L2)
+Defined in: [theme/themes.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L2)
 
-An available theme: its name and light/dark kind. The name must match a theme enabled in the application styles.
+可选主题：名称与明暗。名称必须与应用样式里启用的主题一致。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An available theme: its name and light/dark kind. The name must match a theme en
 readonly dark: boolean;
 ```
 
-Defined in: [theme/themes.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L6)
+Defined in: [theme/themes.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L6)
 
-Whether it is a dark theme.
+是否深色主题。
 
 ---
 
@@ -24,6 +24,6 @@ Whether it is a dark theme.
 readonly name: string;
 ```
 
-Defined in: [theme/themes.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L4)
+Defined in: [theme/themes.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L4)
 
-The theme name, i.e. the value of `data-theme`.
+主题名，即 `data-theme` 的值。

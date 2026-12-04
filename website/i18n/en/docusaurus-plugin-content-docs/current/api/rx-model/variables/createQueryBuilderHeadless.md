@@ -4,11 +4,11 @@
 const createQueryBuilderHeadless: <T>(options) => QueryBuilderController<T> = createQueryBuilderController;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/headless.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L197)
+Defined in: [rx-model/src/query-builder/services/headless.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L197)
 
-Headless alias of the query builder controller factory.
+查询构建器控制器工厂的 headless 别名。
 
-Creates a headless controller reusing an existing query service.
+创建复用现有查询服务的 headless 控制器。
 
 ## Type Parameters
 
@@ -18,10 +18,10 @@ Creates a headless controller reusing an existing query service.
 
 ## Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `options?` | [`QueryBuilderControllerOptions`](../interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `options?` | [`QueryBuilderControllerOptions`](/api/rx-model/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns
 
-[`QueryBuilderController`](../classes/QueryBuilderController.md)&lt;`T`&gt;
+[`QueryBuilderController`](/api/rx-model/classes/QueryBuilderController.md)&lt;`T`&gt;

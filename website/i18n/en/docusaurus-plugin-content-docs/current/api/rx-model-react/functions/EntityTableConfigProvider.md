@@ -4,17 +4,17 @@
 function EntityTableConfigProvider(props): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-table/config.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/config.tsx#L31)
+Defined in: [rx-model-react/src/entity-table/config.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/config.tsx#L31)
 
-Entity table configuration Provider component (equivalent to using ENTITY\_TABLE\_CONFIG.Provider directly).
+实体表格配置 Provider 组件（等价于直接使用 ENTITY\_TABLE\_CONFIG.Provider）。
 
 ## Parameters
 
-| Parameter         | Type                                                                                                | Description                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `props`           | \{ `children?`: `ReactNode`; `value`: [`EntityTableConfig`](../interfaces/EntityTableConfig.md); \} | `value` is the table configuration and `children` is the consuming subtree |
-| `props.children?` | `ReactNode`                                                                                         | -                                                                          |
-| `props.value`     | [`EntityTableConfig`](../interfaces/EntityTableConfig.md)                                           | -                                                                          |
+| Parameter         | Type                                                                                                                 | Description                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `props`           | \{ `children?`: `ReactNode`; `value`: [`EntityTableConfig`](/api/rx-model-react/interfaces/EntityTableConfig.md); \} | `value` 为表格配置，`children` 为消费子树 |
+| `props.children?` | `ReactNode`                                                                                                          | -                                         |
+| `props.value`     | [`EntityTableConfig`](/api/rx-model-react/interfaces/EntityTableConfig.md)                                           | -                                         |
 
 ## Returns
 

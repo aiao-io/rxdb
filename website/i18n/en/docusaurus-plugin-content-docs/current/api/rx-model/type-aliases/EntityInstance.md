@@ -4,12 +4,12 @@
 type EntityInstance = object;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/types.ts#L12)
+Defined in: [rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/types.ts#L12)
 
-RxDB entity instance (used for CRUD operations).
+RxDB 实体实例（用于 CRUD 操作）。
 
-The three-framework component libraries (Angular / React / Vue) each previously inlined a same-shaped copy; it is now converged into the core package
-and passed through uniformly: Angular / Vue via the package root's `export *` chain, React via an explicit re-export from the entity-list module.
+三端组件库（Angular / React / Vue）此前各自内联了同形副本，现收敛到核心包
+统一透传：Angular / Vue 经包根 `export *` 链、React 经 entity-list 模块显式再导出。
 
 ## Indexable
 
@@ -19,9 +19,9 @@ and passed through uniformly: Angular / Vue via the package root's `export *` ch
 
 ## Properties
 
-| Property                      | Modifier   | Type     | Defined in                                                                                                                                                                    |
-| ----------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="property-id"></a> `id` | `readonly` | `string` | [packages/rx-model/src/entity-list/types.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/types.ts#L14) |
+| Property                      | Modifier   | Type     | Defined in                                    |
+| ----------------------------- | ---------- | -------- | --------------------------------------------- |
+| <a id="property-id"></a> `id` | `readonly` | `string` | packages/rx-model/src/entity-list/types.ts:14 |
 
 ## Methods
 
@@ -31,7 +31,7 @@ and passed through uniformly: Angular / Vue via the package root's `export *` ch
 remove(): Promise<void>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/types.ts#L16)
+Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/types.ts#L16)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: [packages/rx-model/src/entity-list/types.ts:16](https://github.com/a
 save(): Promise<void>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/types.ts#L15)
+Defined in: [rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/types.ts#L15)
 
 #### Returns
 

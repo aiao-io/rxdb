@@ -1,19 +1,21 @@
 # CommitOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L59)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L59)
 
-The input of one `commit()` (contracts/core-api.md §4).
+一次 `commit()` 的入参（contracts/core-api.md §4）。
 
 ## Remarks
 
-**`authorId` and `operationId` are both required.** If the author were optional, one history would contain commits both with and without authors, and the latter can never say who committed in multi-device scenarios; if the operation id were optional, the idempotency key could only be composed from content, so "two commits with the same content" get judged as the same one (see
-`commit/commit-idempotency.ts`).
+**`authorId` 与 `operationId` 都是必填。** 作者可选的话，一条历史里会同时存在
+有作者与无作者的 commit，而后者在多设备场景里永远说不清是谁提交的；操作 id 可选的话，
+幂等键只能由内容合成，于是「同样内容的两次提交」会被判成同一次（见
+`commit/commit-idempotency.ts`）。
 
-**There is no selection input** — that is v1 hard ruling 1, not an incomplete signature (FR-041).
+**没有 selection 入参**——这是 v1 硬裁决 1，不是签名未完成（FR-041）。
 
 ## Extends
 
-- [`WorkingTreeCredentials`](WorkingTreeCredentials.md)
+- [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)
 
 ## Properties
 
@@ -23,9 +25,9 @@ The input of one `commit()` (contracts/core-api.md §4).
 readonly authorId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L61)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L61)
 
-The commit author; lands in the immutable history's `Commit.author`
+提交作者；落进不可变历史的 `Commit.author`
 
 ---
 
@@ -35,13 +37,13 @@ The commit author; lands in the immutable history's `Commit.author`
 readonly expectedBranch: ActiveBranchToken;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L80)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L80)
 
-The active branch identity at capture time
+捕获时的 active 分支身份
 
 #### Inherited from
 
-[`WorkingTreeCredentials`](WorkingTreeCredentials.md).[`expectedBranch`](WorkingTreeCredentials.md#expectedbranch)
+[`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md).[`expectedBranch`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md#expectedbranch)
 
 ---
 
@@ -51,13 +53,13 @@ The active branch identity at capture time
 readonly expectedHeadRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L83)
 
-The HEAD advance revision at capture time
+捕获时的 HEAD 推进 revision
 
 #### Inherited from
 
-[`WorkingTreeCredentials`](WorkingTreeCredentials.md).[`expectedHeadRevision`](WorkingTreeCredentials.md#expectedheadrevision)
+[`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md).[`expectedHeadRevision`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md#expectedheadrevision)
 
 ---
 
@@ -67,13 +69,13 @@ The HEAD advance revision at capture time
 readonly expectedWorkingTreeRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L86)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L86)
 
-The working tree revision at capture time
+捕获时的工作树 revision
 
 #### Inherited from
 
-[`WorkingTreeCredentials`](WorkingTreeCredentials.md).[`expectedWorkingTreeRevision`](WorkingTreeCredentials.md#expectedworkingtreerevision)
+[`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md).[`expectedWorkingTreeRevision`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md#expectedworkingtreerevision)
 
 ---
 
@@ -83,6 +85,6 @@ The working tree revision at capture time
 readonly operationId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L64)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L64)
 
-The caller's operation id; retries of the same logical commit must carry the same value
+调用方的操作 id；同一次逻辑提交的重试必须带同一个值

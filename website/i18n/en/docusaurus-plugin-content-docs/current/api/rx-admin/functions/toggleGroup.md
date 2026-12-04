@@ -4,21 +4,21 @@
 function toggleGroup(open, id, siblings, accordion): Set<string>;
 ```
 
-Defined in: [layout/menu.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L191)
+Defined in: [layout/menu.ts:191](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L191)
 
-Toggles a group's expanded state; in accordion mode only one sibling stays expanded.
+切换分组展开状态；手风琴模式下同级只保留一个展开。
 
 ## Parameters
 
-| Parameter   | Type                          | Description                                                                      |
-| ----------- | ----------------------------- | -------------------------------------------------------------------------------- |
-| `open`      | `ReadonlySet`&lt;`string`&gt; | The currently expanded group ids.                                                |
-| `id`        | `string`                      | The id of the group being toggled.                                               |
-| `siblings`  | readonly `string`[]           | The ids of the groups at the same level as the toggled group (including itself). |
-| `accordion` | `boolean`                     | Whether accordion mode is on.                                                    |
+| Parameter   | Type                          | Description                           |
+| ----------- | ----------------------------- | ------------------------------------- |
+| `open`      | `ReadonlySet`&lt;`string`&gt; | 当前展开的分组 id。                   |
+| `id`        | `string`                      | 被切换的分组 id。                     |
+| `siblings`  | readonly `string`[]           | 与被切换分组同级的分组 id（含自身）。 |
+| `accordion` | `boolean`                     | 是否手风琴。                          |
 
 ## Returns
 
 `Set`&lt;`string`&gt;
 
-The new expanded set.
+新的展开集合。

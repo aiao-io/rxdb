@@ -1,17 +1,17 @@
 # RxDBConstraintDriftError
 
-Defined in: [packages/rx/src/RxDBError.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L430)
+Defined in: [rx/src/RxDBError.ts:448](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L448)
 
-Storage constraints on an existing table do not match the entity metadata declaration (US-030, thrown during `init()`).
+已有表上的存储约束与实体元数据声明不一致（US-030，`init()` 时抛出）。
 
 ## Remarks
 
-The drift check is a read-only comparison: the set of constraint names deterministically generated from metadata versus the actual set of like objects
-in the database catalog, with missing and extra listed separately. Three kinds are included: `ck_` CHECK, `uq_` conditional unique indexes, `ex_` range exclusions
-(an `EXCLUDE` constraint on PG, its `_i` / `_u` two triggers on SQLite). Nothing is backfilled automatically — backfill is written by the user into
-`migrations`, which happens to run just before the drift check; after the user migration fills it in, `init()` passes again (AC#10).
+漂移检查是只读比对：元数据确定性生成的约束名集合与数据库目录里实际的同类对象集合，
+缺失与多余分别列出。比对纳入三类：`ck_` CHECK、`uq_` 条件唯一索引、`ex_` 区间排他
+（PG 是 `EXCLUDE` 约束，SQLite 是它的 `_i` / `_u` 两个触发器）。不自动补建——补建由用户写进
+`migrations`，它恰好排在漂移检查之前执行；用户迁移补上后再 `init()` 即通过（AC#10）。
 
-Foreign key constraints, `idx_` ordinary indexes, system CRUD triggers and FTS triggers are all outside the comparison scope (AC#16).
+外键约束、`idx_` 普通索引、系统 CRUD 触发器与 FTS 触发器都不在比对范围（AC#16）。
 
 ## Example
 
@@ -20,7 +20,7 @@ try {
   await rxdb.connect('local');
 } catch (error) {
   if (error instanceof RxDBConstraintDriftError) {
-    console.error('missing:', error.missing, 'extra:', error.extra);
+    console.error('缺失:', error.missing, '多余:', error.extra);
   } else {
     throw error;
   }
@@ -29,7 +29,7 @@ try {
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -45,17 +45,17 @@ new RxDBConstraintDriftError(
 ): RxDBConstraintDriftError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L431)
+Defined in: [rx/src/RxDBError.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L451)
 
 #### Parameters
 
-| Parameter       | Type                | Default value | Description                                                                                                                   |
-| --------------- | ------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `entity`        | `string`            | `undefined`   | The name of the entity where drift occurred (the `name` in metadata)                                                          |
-| `tableName`     | `string`            | `undefined`   | The name of the table where drift occurred (the `tableName` in metadata)                                                      |
-| `missing`       | readonly `string`[] | `undefined`   | Constraint names declared by metadata but absent in the database                                                              |
-| `extra`         | readonly `string`[] | `undefined`   | Constraint names present in the database but not declared by metadata                                                         |
-| `tableMissing?` | `boolean`           | `false`       | The table itself does not exist in the catalog (missing table), named separately from "table exists but constraints mismatch" |
+| Parameter       | Type                | Default value | Description                                                  |
+| --------------- | ------------------- | ------------- | ------------------------------------------------------------ |
+| `entity`        | `string`            | `undefined`   | 发生漂移的实体名（元数据里的 `name`）                        |
+| `tableName`     | `string`            | `undefined`   | 发生漂移的表名（元数据里的 `tableName`）                     |
+| `missing`       | readonly `string`[] | `undefined`   | 元数据声明了、库里没有的约束名                               |
+| `extra`         | readonly `string`[] | `undefined`   | 库里存在、元数据没声明的约束名                               |
+| `tableMissing?` | `boolean`           | `false`       | 表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名 |
 
 #### Returns
 
@@ -63,7 +63,7 @@ Defined in: [packages/rx/src/RxDBError.ts:431](https://github.com/aiao-io/rxdb/b
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -73,11 +73,21 @@ Defined in: [packages/rx/src/RxDBError.ts:431](https://github.com/aiao-io/rxdb/b
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### code \{#code\}
+
+```ts
+readonly code: "RX_CONSTRAINT_DRIFT";
+```
+
+Defined in: [rx/src/RxDBError.ts:449](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L449)
 
 ---
 
@@ -87,9 +97,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L433)
+Defined in: [rx/src/RxDBError.ts:453](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L453)
 
-The name of the entity where drift occurred (the `name` in metadata)
+发生漂移的实体名（元数据里的 `name`）
 
 ---
 
@@ -99,9 +109,9 @@ The name of the entity where drift occurred (the `name` in metadata)
 readonly extra: readonly string[];
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L439)
+Defined in: [rx/src/RxDBError.ts:459](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L459)
 
-Constraint names present in the database but not declared by metadata
+库里存在、元数据没声明的约束名
 
 ---
 
@@ -111,11 +121,11 @@ Constraint names present in the database but not declared by metadata
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -125,9 +135,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly missing: readonly string[];
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L437)
+Defined in: [rx/src/RxDBError.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L457)
 
-Constraint names declared by metadata but absent in the database
+元数据声明了、库里没有的约束名
 
 ---
 
@@ -137,11 +147,11 @@ Constraint names declared by metadata but absent in the database
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -151,11 +161,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -165,9 +175,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly tableMissing: boolean = false;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:441](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L441)
+Defined in: [rx/src/RxDBError.ts:461](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L461)
 
-The table itself does not exist in the catalog (missing table), named separately from "table exists but constraints mismatch"
+表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名
 
 ---
 
@@ -177,9 +187,9 @@ The table itself does not exist in the catalog (missing table), named separately
 readonly tableName: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:435](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L435)
+Defined in: [rx/src/RxDBError.ts:455](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L455)
 
-The name of the table where drift occurred (the `tableName` in metadata)
+发生漂移的表名（元数据里的 `tableName`）
 
 ---
 
@@ -189,7 +199,7 @@ The name of the table where drift occurred (the `tableName` in metadata)
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -203,7 +213,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -213,7 +223,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -272,7 +282,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -282,7 +292,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -301,4 +311,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

@@ -4,6 +4,6 @@
 type HttpRequestBuildFailure = 'body' | 'id' | 'headers' | 'method' | 'url';
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L233)
+Defined in: [rx-adapter-http/src/errors.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L233)
 
-The four causes of a request failing to build before being sent
+请求还没发出去就构造失败的四种成因

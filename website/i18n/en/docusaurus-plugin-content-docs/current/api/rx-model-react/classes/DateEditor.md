@@ -1,15 +1,15 @@
 # DateEditor
 
-Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:11
+Defined in: [rx-model/dist/entity-table/editors/date-editor.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/date-editor.d.ts#L11)
 
-Date-time picker editor
+日期时间选择编辑器
 
-Covers the cell directly with a native datetime-local input.
+直接覆盖单元格显示原生 datetime-local 输入框。
 
-- Enter / Tab: confirms
-- Escape: cancels (restores the original value)
-- Click outside: confirms and closes
-- "Clear" button: sets the value to null
+- Enter / Tab：确认
+- Escape：取消（恢复原始值）
+- 点击外部：确认并关闭
+- 「清除」按钮：将值设为 null
 
 ## Implements
 
@@ -35,9 +35,9 @@ new DateEditor(): DateEditor;
 readonly editorType: "date-editor" = "date-editor";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:14
+Defined in: [rx-model/dist/entity-table/editors/date-editor.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/date-editor.d.ts#L14)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 ## Methods
 
@@ -47,9 +47,9 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): Date | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:18
+Defined in: [rx-model/dist/entity-table/editors/date-editor.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/date-editor.d.ts#L18)
 
-Returns the currently selected date value
+返回当前选择的日期值
 
 #### Returns
 
@@ -67,9 +67,9 @@ Returns the currently selected date value
 isEditorElement(el): boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:22
+Defined in: [rx-model/dist/entity-table/editors/date-editor.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/date-editor.d.ts#L22)
 
-Determines whether the target element belongs to the editor overlay
+判断目标元素是否属于编辑器浮层
 
 #### Parameters
 
@@ -93,9 +93,9 @@ Determines whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:20
+Defined in: [rx-model/dist/entity-table/editors/date-editor.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/date-editor.d.ts#L20)
 
-Ends editing: cleans up the overlay panel and event listeners
+结束编辑：清理浮层面板与事件监听
 
 #### Returns
 
@@ -113,9 +113,9 @@ Ends editing: cleans up the overlay panel and event listeners
 onStart(ctx): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:16
+Defined in: [rx-model/dist/entity-table/editors/date-editor.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/date-editor.d.ts#L16)
 
-Opens the editor: builds the overlay panel and initializes the native datetime-local input
+打开编辑器：构建浮层面板并初始化原生 datetime-local 输入
 
 #### Parameters
 

@@ -4,9 +4,9 @@
 function rxDBColumnTypeToSqliteType(property): SqliteDataType;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L127)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L127)
 
-Converts RxDB property types to SQLite data types
+将 RxDB 属性类型转换为 SQLite 数据类型
 
 ## Parameters
 
@@ -18,4 +18,4 @@ Converts RxDB property types to SQLite data types
 
 ## Returns
 
-[`SqliteDataType`](../type-aliases/SqliteDataType.md)
+[`SqliteDataType`](/api/rx-adapter-sqlite-core/type-aliases/SqliteDataType.md)

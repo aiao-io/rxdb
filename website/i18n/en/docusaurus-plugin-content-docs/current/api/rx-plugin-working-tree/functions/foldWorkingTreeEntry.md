@@ -4,33 +4,38 @@
 function foldWorkingTreeEntry(existing, write): FoldOutcome;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L236)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L236)
 
-Folds one capture into the existing working tree unit
+把一次捕获折进已有的工作树单元
 
 ## Parameters
 
-| Parameter  | Type                                                                            | Description                                                                 |
-| ---------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `existing` | \| [`WorkingTreeEntryRow`](../interfaces/WorkingTreeEntryRow.md) \| `undefined` | The entity's existing uncommitted unit; pass `undefined` when there is none |
-| `write`    | [`CapturedWrite`](../interfaces/CapturedWrite.md)                               | The write captured this time                                                |
+| Parameter  | Type                                                                                                     | Description                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `existing` | \| [`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 该实体已有的未提交单元；没有则传 `undefined` |
+| `write`    | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)                               | 这一次被捕获的写                             |
 
 ## Returns
 
-[`FoldOutcome`](../type-aliases/FoldOutcome.md)
+[`FoldOutcome`](/api/rx-plugin-working-tree/type-aliases/FoldOutcome.md)
 
-Create row / update row / delete row, and how `entryCount` should move
+建行 / 改行 / 删行，以及 `entryCount` 该怎么动
 
 ## Remarks
 
-**Pure function**: it does not mutate `existing` or `write`; folding the same inputs twice yields the same result. The caller persists the returned `entry` directly and accumulates `entryCountDelta` into `rxdb_working_tree_state.entryCount` — **this must happen in the same transaction**, otherwise a crash splits the redundant column from the row count forever.
+**纯函数**：不改 `existing`、不改 `write`，同样输入折两次结果相同。调用方拿到 `entry` 直接落盘，
+拿到 `entryCountDelta` 累加进 `rxdb_working_tree_state.entryCount`——**必须在同一事务内**，
+否则崩溃后冗余列与行数就此分家。
 
-Four rules:
+四条规则：
 
-1. `patch` takes the latest composed value, `inversePatch` keeps the first captured value.
-2. `INSERT` followed by `DELETE` (the row does not exist at HEAD) → net no change, delete the entry and decrement the count, and do **not** leave a `delete` unit. Leaving one would make commit carry a record of "deleting a row that never existed at HEAD", which either errors or silently skips on replay.
-3. `origin` takes the latest write's origin; `remote_sync` is **not** exempt from folding — it creates a unit and counts just the same.
-4. **No value-level zeroing**: changing an UPDATE back to HEAD's original value does not dissolve into no unit, nor does it dissolve when `patch` and `inversePatch` are exactly equal. Whether to delete is HEAD's call, and the two patches are only local records. This is a known trade-off (see fileoverview), not an oversight.
+1. `patch` 取最新合成值，`inversePatch` 保持首次捕获值。
+2. `INSERT` 之后 `DELETE`（该行在 HEAD 不存在）→ 净无变化，删条目并递减计数，**不**留 `delete` 单元。
+   留下的话，commit 会带着一条「删除一个 HEAD 里根本不存在的行」的记录，重放时要么报错要么无声跳过。
+3. `origin` 取最新一次写入的来源；`remote_sync` **不**被折叠豁免，照样建单元、照样计数。
+4. **不做值级归零**：把 UPDATE 改回 HEAD 原值不会消解成无单元，`patch` 与 `inversePatch` 完全相等
+   时也不消解。删不删要由 HEAD 说了算，而这两份 patch 只是本地记录。这是已知取舍（见 fileoverview），
+   不是遗漏。
 
 ## Example
 

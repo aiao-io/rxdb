@@ -1,8 +1,8 @@
 # DevToolsI18nSnapshot
 
-Defined in: [i18n-port.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L38)
+Defined in: [i18n-port.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L38)
 
-The optional i18n snapshot of `database.inspect`.
+database.inspect 的可选国际化快照。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The optional i18n snapshot of `database.inspect`.
 readonly availableLocales: readonly string[];
 ```
 
-Defined in: [i18n-port.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L42)
+Defined in: [i18n-port.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L42)
 
-The available catalog languages.
+可用目录语言。
 
 ---
 
@@ -24,9 +24,9 @@ The available catalog languages.
 readonly canClearMissing: boolean;
 ```
 
-Defined in: [i18n-port.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L48)
+Defined in: [i18n-port.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L48)
 
-The current session simultaneously satisfies the capability tier, the write policy, the provider and the clear port.
+当前 session 同时满足能力档、写策略、provider 与清空端口。
 
 ---
 
@@ -36,9 +36,9 @@ The current session simultaneously satisfies the capability tier, the write poli
 readonly locale: string;
 ```
 
-Defined in: [i18n-port.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L40)
+Defined in: [i18n-port.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L40)
 
-The currently active language.
+当前生效语言。
 
 ---
 
@@ -48,9 +48,9 @@ The currently active language.
 readonly messages: readonly DevToolsI18nMessage[];
 ```
 
-Defined in: [i18n-port.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L44)
+Defined in: [i18n-port.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L44)
 
-The catalog rows including overridden versions.
+含被覆盖版本的目录行。
 
 ---
 
@@ -60,6 +60,6 @@ The catalog rows including overridden versions.
 readonly missingMessages: readonly DevToolsI18nMissingMessage[];
 ```
 
-Defined in: [i18n-port.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L46)
+Defined in: [i18n-port.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L46)
 
-The diagnostics for missing messages.
+缺失文案诊断。

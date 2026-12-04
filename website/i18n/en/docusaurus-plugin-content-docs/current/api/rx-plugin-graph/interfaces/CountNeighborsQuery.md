@@ -4,16 +4,16 @@ sidebar_label: 'CountNeighborsQuery⟨T⟩'
 
 # CountNeighborsQuery`<T>`
 
-Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query.interface.ts#L17)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L17)
 
-CountNeighbors query task
-Counts the neighbor nodes of the given node
+CountNeighbors 查询任务
+统计指定节点的邻居节点数量
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,7 +23,7 @@ Counts the neighbor nodes of the given node
 options: FindNeighborsOptions<T>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query.interface.ts#L19)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L19)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:19](https://github.c
 type: 'countNeighbors';
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query.interface.ts#L18)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L18)

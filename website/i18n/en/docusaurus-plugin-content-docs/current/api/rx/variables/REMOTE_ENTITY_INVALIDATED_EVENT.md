@@ -4,12 +4,15 @@
 const REMOTE_ENTITY_INVALIDATED_EVENT: 'REMOTE_ENTITY_INVALIDATED';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L145)
+Defined in: [rx/src/rx-events.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L149)
 
-Data of a remote entity has changed, and the local query cache for it is no longer trustworthy (US-023).
+远端某个实体的数据已变，本地针对它的查询缓存不再可信（US-023）。
 
 ## Remarks
 
-Reported by the host via [RxDB.invalidateRemoteEntity](../classes/RxDB.md#invalidateremoteentity) when it receives its own push channel (WebSocket / SSE / polling). The granularity is the **entire entity**, not a single row: the invalidation surface of `QueryCache` is determined by the query's `where`, and row-level information is of no use at this layer.
+由宿主在收到自己的推送通道（WebSocket / SSE / 轮询）时经
+[RxDB.invalidateRemoteEntity](/api/rx/classes/RxDB.md#invalidateremoteentity) 上报。粒度是**整个实体**而不是单行：
+`QueryCache` 的失效面由查询的 `where` 决定，行级信息在这一层没有用武之地。
 
-Unrelated to [REMOTE\_CHANGES\_PENDING\_EVENT](REMOTE_CHANGES_PENDING_EVENT.md) — the latter is not in [RxDBEventMap](../interfaces/RxDBEventMap.md) and has no dispatch site anywhere in the repo.
+与 [REMOTE\_CHANGES\_PENDING\_EVENT](/api/rx/variables/REMOTE_CHANGES_PENDING_EVENT.md) 无关 —— 后者不在 [RxDBEventMap](/api/rx/interfaces/RxDBEventMap.md) 里，
+全仓没有派发点。

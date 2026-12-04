@@ -1,8 +1,9 @@
 # RuntimeSqlExecutor
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L42)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L42)
 
-Atomic SQL execution interface. Same shape as `RxDBAdapterSqliteBase.rawQuery` of `@aiao/rx-adapter-sqlite-core`.
+原子 SQL 执行接口。与 `@aiao/rx-adapter-sqlite-core` 的
+`RxDBAdapterSqliteBase.rawQuery` 形状一致。
 
 ## Methods
 
@@ -16,7 +17,7 @@ rawQuery(sql, params?): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L43)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L43)
 
 #### Parameters
 

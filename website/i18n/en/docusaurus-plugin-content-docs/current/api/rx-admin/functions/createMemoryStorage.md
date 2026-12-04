@@ -4,18 +4,18 @@
 function createMemoryStorage(initial?): StorageLike;
 ```
 
-Defined in: [storage.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/storage.ts#L16)
+Defined in: [storage.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L16)
 
-Creates an in-memory store, for SSR, tests, or in-session persistence when storage is unavailable.
+创建内存存储，用于 SSR、测试或存储不可用时的会话内持久化。
 
 ## Parameters
 
-| Parameter  | Type                                                 | Description           |
-| ---------- | ---------------------------------------------------- | --------------------- |
-| `initial?` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | The initial contents. |
+| Parameter  | Type                                                 | Description |
+| ---------- | ---------------------------------------------------- | ----------- |
+| `initial?` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 初始内容。  |
 
 ## Returns
 
-[`StorageLike`](../interfaces/StorageLike.md)
+[`StorageLike`](/api/rx-admin/interfaces/StorageLike.md)
 
-The in-memory store.
+内存存储。

@@ -1,8 +1,8 @@
 # LayoutInput
 
-Defined in: [layout/layout-state.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L4)
+Defined in: [layout/layout-state.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L4)
 
-The input needed to derive the layout.
+推导布局所需的输入。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The input needed to derive the layout.
 readonly hasMenu: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L12)
+Defined in: [layout/layout-state.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L12)
 
-Whether there is a navigation menu.
+是否有导航菜单。
 
 ---
 
@@ -24,9 +24,9 @@ Whether there is a navigation menu.
 readonly isMobile: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L8)
+Defined in: [layout/layout-state.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L8)
 
-Whether the viewport is at mobile width.
+视口是否处于移动端宽度。
 
 ---
 
@@ -36,9 +36,9 @@ Whether the viewport is at mobile width.
 readonly maximized: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L10)
+Defined in: [layout/layout-state.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L10)
 
-Content maximized: temporarily hides the top bar, sidebar, and footer.
+内容最大化：临时隐藏顶栏、侧栏与页脚。
 
 ---
 
@@ -48,6 +48,6 @@ Content maximized: temporarily hides the top bar, sidebar, and footer.
 readonly prefs: AdminPreferences;
 ```
 
-Defined in: [layout/layout-state.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L6)
+Defined in: [layout/layout-state.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L6)
 
-The preferences.
+偏好。

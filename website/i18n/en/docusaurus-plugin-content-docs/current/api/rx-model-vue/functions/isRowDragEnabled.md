@@ -4,18 +4,18 @@
 function isRowDragEnabled(table): boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:75
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L75)
 
-Whether the table currently allows row dragging
+表格当前是否允许行拖动
 
 ## Parameters
 
-| Parameter | Type           | Description               |
-| --------- | -------------- | ------------------------- |
-| `table`   | `ListTableAll` | The target table instance |
+| Parameter | Type           | Description  |
+| --------- | -------------- | ------------ |
+| `table`   | `ListTableAll` | 目标表格实例 |
 
 ## Returns
 
 `boolean`
 
-`true` when [setRowDragEnabled](setRowDragEnabled.md) has never been called
+未调用过 [setRowDragEnabled](/api/rx-model-vue/functions/setRowDragEnabled.md) 时为 `true`

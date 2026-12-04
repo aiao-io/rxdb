@@ -1,8 +1,8 @@
 # ShortcutTarget
 
-Defined in: [shortcuts/registry.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L32)
+Defined in: [shortcuts/registry.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L32)
 
-A target onto which keyboard listeners can be mounted, which `window` / `document` naturally satisfy.
+可挂载键盘监听的目标，`window` / `document` 天然满足。
 
 ## Methods
 
@@ -16,9 +16,9 @@ addEventListener(
 ): void;
 ```
 
-Defined in: [shortcuts/registry.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L34)
+Defined in: [shortcuts/registry.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L34)
 
-Registers a listener.
+注册监听。
 
 #### Parameters
 
@@ -44,9 +44,9 @@ removeEventListener(
 ): void;
 ```
 
-Defined in: [shortcuts/registry.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L36)
+Defined in: [shortcuts/registry.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L36)
 
-Removes the listener.
+移除监听。
 
 #### Parameters
 

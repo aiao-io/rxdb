@@ -1,27 +1,27 @@
 # AdminLayoutComponent
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L73)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L73)
 
-Admin shell layout: sidebar / header / tab bar / content area / footer, plus the preferences drawer, command palette, lock screen and watermark.
-Layout mode, sizes and visibility are all driven by shell preferences; router-library-agnostic — the application only passes the current address and navigates in the `navigate` callback.
+后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。
+布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。
 
 ## Remarks
 
-Content projection: the default `<ng-content>` is the page content (router outlet); named slots `[brandIcon]` (brand icon when there is no Logo image),
-`[headerStart]` / `[headerEnd]` (extension content before / after the header widget area). Extra content on the right of menu items uses the `menuExtra` template input,
-whose template context is the menu node (`let-node`).
+内容投影：默认 `<ng-content>` 是页面内容（路由出口）；具名插槽 `[brandIcon]`（没有 Logo 图片时的品牌图标）、
+`[headerStart]` / `[headerEnd]`（顶栏部件区前 / 后的扩展内容）。菜单项右侧附加内容用 `menuExtra` 模板输入，
+模板上下文是菜单节点（`let-node`）。
 
-**Refresh = remount**: React rebuilds the content area with `key={refreshKey}`; Angular cannot rebuild `<ng-content>` projected content,
-so put the page content inside `*rxdbAdminPage` ([AdminPageDirective](AdminPageDirective.md)) and `shell.ui.refresh()` will destroy and rebuild that template instance.
-When projecting content directly (without the directive), refresh only rebuilds the `.admin-page` container; **the projected content itself is not rebuilt**.
+**刷新 = 重挂载**：React 以 `key={refreshKey}` 重建内容区；Angular 无法重建 `<ng-content>` 投影的内容，
+所以把页面内容放进 `*rxdbAdminPage`（[AdminPageDirective](/api/rx-admin-angular/classes/AdminPageDirective.md)）后，`shell.ui.refresh()` 会销毁并重建该模板实例。
+直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，**投影内容本身不会被重建**。
 
 ## Example
 
 ```html
-<rxdb-admin-layout [menu]="menu" [navigating]="navigating()" [url]="url()">
+<rx-admin-layout [menu]="menu" [navigating]="navigating()" [url]="url()">
   <svg [lucideIcon]="Database" brandIcon></svg>
   <router-outlet *rxdbAdminPage />
-</rxdb-admin-layout>
+</rx-admin-layout>
 ```
 
 ## Constructors
@@ -32,7 +32,7 @@ When projecting content directly (without the directive), refresh only rebuilds 
 new AdminLayoutComponent(): AdminLayoutComponent;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L107)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L107)
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:107](https:
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L81)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L81)
 
 ---
 
@@ -56,9 +56,9 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:81](https:/
 readonly menu: InputSignal<readonly MenuNode<LucideIconInput>[]>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L96)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L96)
 
-Navigation menu. Must be a stable reference (`computed` / field); creating a new array on every change detection would repeatedly trigger shell updates.
+导航菜单。须是稳定引用（`computed` / 字段），每次变更检测都新建数组会反复触发外壳更新。
 
 ---
 
@@ -68,9 +68,9 @@ Navigation menu. Must be a stable reference (`computed` / field); creating a new
 readonly menuExtra: InputSignal<MenuExtraTemplate | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L105)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L105)
 
-Template for extra content on the right of menu items; the context is the menu node.
+菜单项右侧附加内容的模板，上下文是菜单节点。
 
 ---
 
@@ -80,7 +80,7 @@ Template for extra content on the right of menu items; the context is the menu n
 protected readonly mobile: Signal<boolean>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L84)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L84)
 
 ---
 
@@ -90,9 +90,9 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:84](https:/
 readonly navigating: InputSignal<boolean>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L102)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L102)
 
-Navigation in progress (lazy-loaded routes, loaders), drives the top progress bar and loading overlay.
+导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。
 
 ---
 
@@ -102,7 +102,7 @@ Navigation in progress (lazy-loaded routes, loaders), drives the top progress ba
 protected readonly pageTemplate: Signal<AdminPageDirective | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L93)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L93)
 
 ---
 
@@ -112,9 +112,9 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:93](https:/
 protected readonly pageTitle: Signal<string>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L87)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L87)
 
-The brand name may be translated per the host catalog (`brand.titleKey`); reading the text revision recomputes after a language switch.
+品牌名可能按宿主目录翻译（`brand.titleKey`），读文案修订号使语言切换后重新计算。
 
 ---
 
@@ -124,7 +124,7 @@ The brand name may be translated per the host catalog (`brand.titleKey`); readin
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L83)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L83)
 
 ---
 
@@ -134,9 +134,9 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:83](https:/
 protected readonly refreshKey: Signal<number>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L92)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L92)
 
-Refresh counter: on change, rebuilds the page container and the `*rxdbAdminPage` template instance.
+刷新计数：变化时重建页面容器与 `*rxdbAdminPage` 模板实例。
 
 ---
 
@@ -146,16 +146,16 @@ Refresh counter: on change, rebuilds the page container and the `*rxdbAdminPage`
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L80)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L80)
 
-Translates shell text.
+翻译外壳文案。
 
 #### Parameters
 
-| Parameter | Type                                | Description     |
-| --------- | ----------------------------------- | --------------- |
-| `key`     | `string`                            | Text key.       |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU parameters. |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
@@ -169,7 +169,7 @@ Translates shell text.
 protected readonly textRevision: Signal<number>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L85)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L85)
 
 ---
 
@@ -179,7 +179,7 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:85](https:/
 protected readonly ui: Signal<ShellUiState>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L82)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L82)
 
 ---
 
@@ -189,9 +189,9 @@ Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:82](https:/
 readonly url: InputSignal<string>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L99)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L99)
 
-Current route address (path + query string); the shell syncs tabs, title and breadcrumb from it on route changes.
+当前路由地址（路径 + 查询串），路由变化时外壳据此同步页签、标题与面包屑。
 
 ## Methods
 
@@ -201,16 +201,16 @@ Current route address (path + query string); the shell syncs tabs, title and bre
 protected skipToContent(event): void;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-layout.component.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L125)
+Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-layout.component.ts#L125)
 
-Skip to main content: focuses the content area instead of following the `href="#layout-content"` navigation —
-the `<base href>` of Angular applications resolves a plain anchor link to "root path + anchor", causing a full page navigation.
+跳到主要内容：聚焦内容区而不是跟随 `href="#layout-content"` 导航——
+Angular 应用的 `<base href>` 会把纯锚点链接解析成「根路径 + 锚点」，造成整页跳转。
 
 #### Parameters
 
-| Parameter | Type    | Description  |
-| --------- | ------- | ------------ |
-| `event`   | `Event` | Click event. |
+| Parameter | Type    | Description |
+| --------- | ------- | ----------- |
+| `event`   | `Event` | 点击事件。  |
 
 #### Returns
 

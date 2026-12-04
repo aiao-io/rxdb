@@ -1,12 +1,12 @@
 # HttpAdapterError
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L26)
+Defined in: [rx-adapter-http/src/errors.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L26)
 
-Base class for HTTP adapter errors.
+HTTP 适配器错误基类。
 
 ## Remarks
 
-For categorization only — **never throw it directly**: callers discriminate by the concrete subclass's class name.
+只做归类，**不要直接抛它**——调用方按具体子类的类名判别。
 
 ## Extends
 
@@ -14,17 +14,17 @@ For categorization only — **never throw it directly**: callers discriminate by
 
 ## Extended by
 
-- [`HttpConfigError`](HttpConfigError.md)
-- [`HttpChangelogUnsupportedError`](HttpChangelogUnsupportedError.md)
-- [`HttpUnsupportedWireTypeError`](HttpUnsupportedWireTypeError.md)
-- [`HttpUnsupportedOperationError`](HttpUnsupportedOperationError.md)
-- [`HttpHandlerContractError`](HttpHandlerContractError.md)
-- [`HttpPaginationError`](HttpPaginationError.md)
-- [`HttpInvalidMetadataError`](HttpInvalidMetadataError.md)
-- [`HttpDisconnectedError`](HttpDisconnectedError.md)
-- [`HttpInvalidResponseError`](HttpInvalidResponseError.md)
-- [`HttpRequestBuildError`](HttpRequestBuildError.md)
-- [`HttpResponseError`](HttpResponseError.md)
+- [`HttpConfigError`](/api/rx-adapter-http/classes/HttpConfigError.md)
+- [`HttpChangelogUnsupportedError`](/api/rx-adapter-http/classes/HttpChangelogUnsupportedError.md)
+- [`HttpUnsupportedWireTypeError`](/api/rx-adapter-http/classes/HttpUnsupportedWireTypeError.md)
+- [`HttpUnsupportedOperationError`](/api/rx-adapter-http/classes/HttpUnsupportedOperationError.md)
+- [`HttpHandlerContractError`](/api/rx-adapter-http/classes/HttpHandlerContractError.md)
+- [`HttpPaginationError`](/api/rx-adapter-http/classes/HttpPaginationError.md)
+- [`HttpInvalidMetadataError`](/api/rx-adapter-http/classes/HttpInvalidMetadataError.md)
+- [`HttpDisconnectedError`](/api/rx-adapter-http/classes/HttpDisconnectedError.md)
+- [`HttpInvalidResponseError`](/api/rx-adapter-http/classes/HttpInvalidResponseError.md)
+- [`HttpRequestBuildError`](/api/rx-adapter-http/classes/HttpRequestBuildError.md)
+- [`HttpResponseError`](/api/rx-adapter-http/classes/HttpResponseError.md)
 
 ## Constructors
 
@@ -34,7 +34,7 @@ For categorization only — **never throw it directly**: callers discriminate by
 new HttpAdapterError(message, code): HttpAdapterError;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L27)
+Defined in: [rx-adapter-http/src/errors.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L27)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:27](https://github.com/aiao-
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -73,7 +73,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L29)
 
 ---
 
@@ -83,7 +83,7 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -97,7 +97,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -111,7 +111,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -125,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -149,7 +149,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -218,7 +218,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

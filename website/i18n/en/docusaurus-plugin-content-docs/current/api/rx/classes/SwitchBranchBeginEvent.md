@@ -1,12 +1,12 @@
 # SwitchBranchBeginEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:425](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L425)
+Defined in: [rx/src/rx-events.ts:430](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L430)
 
-Branch switch begin event
+分支切换开始事件
 
 ## Extends
 
-- [`SwitchBranchEventBase`](SwitchBranchEventBase.md)
+- [`SwitchBranchEventBase`](/api/rx/classes/SwitchBranchEventBase.md)
 
 ## Constructors
 
@@ -16,13 +16,13 @@ Branch switch begin event
 new SwitchBranchBeginEvent(branchName): SwitchBranchBeginEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L418)
+Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
 | Parameter    | Type     | Description |
 | ------------ | -------- | ----------- |
-| `branchName` | `string` | Branch name |
+| `branchName` | `string` | 分支名称    |
 
 #### Returns
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb
 
 #### Inherited from
 
-[`SwitchBranchEventBase`](SwitchBranchEventBase.md).[`constructor`](SwitchBranchEventBase.md#constructor)
+[`SwitchBranchEventBase`](/api/rx/classes/SwitchBranchEventBase.md).[`constructor`](/api/rx/classes/SwitchBranchEventBase.md#constructor)
 
 ## Properties
 
@@ -40,13 +40,13 @@ Defined in: [packages/rx/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb
 readonly branchName: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L420)
+Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L425)
 
-Branch name
+分支名称
 
 #### Inherited from
 
-[`SwitchBranchEventBase`](SwitchBranchEventBase.md).[`branchName`](SwitchBranchEventBase.md#branchname)
+[`SwitchBranchEventBase`](/api/rx/classes/SwitchBranchEventBase.md).[`branchName`](/api/rx/classes/SwitchBranchEventBase.md#branchname)
 
 ---
 
@@ -56,4 +56,4 @@ Branch name
 type: 'SWITCH_BRANCH_BEGIN' = SWITCH_BRANCH_BEGIN;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:426](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L426)
+Defined in: [rx/src/rx-events.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L431)

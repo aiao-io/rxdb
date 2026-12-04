@@ -1,12 +1,13 @@
 # CreateContext
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L151)
+Defined in: [rx-adapter-http/src/http.interface.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L151)
 
-Context for the `create` write entry point.
+`create` 写入口的上下文。
 
 ## Remarks
 
-`data` is `unknown`: core's duck signature is `create<R>(entityName, data: R)`, and the row type is decided **per call**, not by the adapter instance (same reason as [FetchMetadataContext](FetchMetadataContext.md)).
+`data` 是 `unknown`：core 的 duck 签名是 `create<R>(entityName, data: R)`，行类型由
+**每次调用**决定，不由适配器实例决定（理由同 [FetchMetadataContext](/api/rx-adapter-http/interfaces/FetchMetadataContext.md)）。
 
 ## Properties
 
@@ -16,7 +17,7 @@ Context for the `create` write entry point.
 data: unknown;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L153)
+Defined in: [rx-adapter-http/src/http.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L153)
 
 ---
 
@@ -26,4 +27,4 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:153](https://github.
 entityName: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L152)
+Defined in: [rx-adapter-http/src/http.interface.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L152)

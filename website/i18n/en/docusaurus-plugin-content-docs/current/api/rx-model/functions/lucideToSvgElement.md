@@ -4,20 +4,20 @@
 function lucideToSvgElement(icon, color, size?): SVGSVGElement;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/lucide-svg.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/lucide-svg.ts#L55)
+Defined in: [rx-model/src/entity-table/editors/lucide-svg.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/lucide-svg.ts#L55)
 
-Converts `LucideIconData` into an inline SVG element (built via the DOM API, immune to markup injection).
+将 `LucideIconData` 转为内联 SVG 元素（DOM API 构造，免疫标记注入）
 
 ## Parameters
 
-| Parameter | Type                                      | Default value | Description                                                |
-| --------- | ----------------------------------------- | ------------- | ---------------------------------------------------------- |
-| `icon`    | [`IconData`](../type-aliases/IconData.md) | `undefined`   | The lucide icon data                                       |
-| `color`   | `string`                                  | `undefined`   | The stroke color (falls back to currentColor when invalid) |
-| `size?`   | `number`                                  | `13`          | Width/height in pixels, default 13                         |
+| Parameter | Type                                                 | Default value | Description                              |
+| --------- | ---------------------------------------------------- | ------------- | ---------------------------------------- |
+| `icon`    | [`IconData`](/api/rx-model/type-aliases/IconData.md) | `undefined`   | lucide 图标数据                          |
+| `color`   | `string`                                             | `undefined`   | stroke 颜色（不合法时回退 currentColor） |
+| `size?`   | `number`                                             | `13`          | 宽高像素，默认 13                        |
 
 ## Returns
 
 `SVGSVGElement`
 
-The inline SVG element
+内联 SVG 元素

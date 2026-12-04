@@ -1,8 +1,8 @@
 # PasswordHasher
 
-Defined in: [widgets/lock.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L5)
+Defined in: [widgets/lock.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L5)
 
-Password hashing.
+密码哈希。
 
 ## Methods
 
@@ -12,19 +12,19 @@ Password hashing.
 hash(password, salt): Promise<string>;
 ```
 
-Defined in: [widgets/lock.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L12)
+Defined in: [widgets/lock.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L12)
 
-Hashes a password with a salt.
+对密码加盐哈希。
 
 #### Parameters
 
-| Parameter  | Type     | Description             |
-| ---------- | -------- | ----------------------- |
-| `password` | `string` | The plaintext.          |
-| `salt`     | `string` | The salt (hexadecimal). |
+| Parameter  | Type     | Description      |
+| ---------- | -------- | ---------------- |
+| `password` | `string` | 明文。           |
+| `salt`     | `string` | 盐（十六进制）。 |
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
-The hash (hexadecimal).
+哈希（十六进制）。

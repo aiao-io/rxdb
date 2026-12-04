@@ -4,31 +4,31 @@
 function write_new_branch(rxdb, executor, input): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L44)
+Defined in: [rx-plugin-history/src/create-branch.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L44)
 
 **`Internal`**
 
-Writes a new branch inside the caller's transaction: the branch row, plus the rows of each system contributor.
+在调用方的事务里写下一条新分支：分支行，再加每个系统贡献方的那几行。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                                            |
-| ---------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                  | The host; its entity manager and system contributors are taken from it |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's write transaction                         |
-| `input`    | [`NewBranchRowInput`](../interfaces/NewBranchRowInput.md)           | See [NewBranchRowInput](../interfaces/NewBranchRowInput.md)            |
+| Parameter  | Type                                                                          | Description                                                                    |
+| ---------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                             | 宿主；取它的实体管理器与系统贡献                                               |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)            | 调用方那个写事务的执行器                                                       |
+| `input`    | [`NewBranchRowInput`](/api/rx-plugin-history/interfaces/NewBranchRowInput.md) | 见 [NewBranchRowInput](/api/rx-plugin-history/interfaces/NewBranchRowInput.md) |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
-The branch row just written
+刚写下的分支行
 
 ## Remarks
 
-Split out of create\_branch's transaction body so the working tree plugin's "create branch from commit" (US-314) can reuse it: that path must pass
-capability gates inside its own managed transaction, and the fork point comes from the position recorded by that commit — a `(parent branch, null)` "stopped at the parent branch's own fork point"
-position cannot be expressed by `createBranch(id, fromChangeId)`'s inputs. Duplicate checks and parent resolution are left to the caller: the two paths
-validate in different orders, and folding them in here would force both sides to accommodate the other's order.
+从 create\_branch 的事务体里拆出来，给工作树插件的「从提交建分支」（US-314）复用：那条路径要在
+自己的受管事务里过能力门禁，分叉点由那个提交记下的位置给出——`(父分支, null)` 这种「停在父分支自己的分叉点上」
+的位置，`createBranch(id, fromChangeId)` 的入参表达不了。查重、解析父分支都留给调用方：两条路径各自的
+校验次序不同，揉进这里就得在两边都兜着对方的次序。
 
-The branch row is written before the contributor rows; contributors are called serially and an error aborts, see create\_branch for the rationale.
+分支行写在贡献行之前，贡献方串行调用、抛错即中断，理由见 create\_branch。

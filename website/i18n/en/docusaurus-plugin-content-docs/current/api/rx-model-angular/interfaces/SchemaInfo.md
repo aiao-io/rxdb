@@ -1,8 +1,8 @@
 # SchemaInfo
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:99
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L99)
 
-Schema info
+Schema 信息
 
 ## Properties
 
@@ -12,9 +12,9 @@ Schema info
 entityName: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:103
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L103)
 
-Entity name
+实体名称
 
 ---
 
@@ -24,6 +24,6 @@ Entity name
 fields: FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:107
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L107)
 
-Field list
+字段列表

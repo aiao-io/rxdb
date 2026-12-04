@@ -4,18 +4,18 @@
 function computeLayoutVars(layout): Record<string, string>;
 ```
 
-Defined in: [shell/root-binding.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L21)
+Defined in: [shell/root-binding.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L21)
 
-The CSS variables the layout writes onto the root element; the stylesheet and the three framework shells share the same values.
+布局写入根节点的 CSS 变量，样式表与三端壳共用同一份数值。
 
 ## Parameters
 
-| Parameter | Type                                          | Description         |
-| --------- | --------------------------------------------- | ------------------- |
-| `layout`  | [`LayoutState`](../interfaces/LayoutState.md) | The derived layout. |
+| Parameter | Type                                                     | Description    |
+| --------- | -------------------------------------------------------- | -------------- |
+| `layout`  | [`LayoutState`](/api/rx-admin/interfaces/LayoutState.md) | 推导出的布局。 |
 
 ## Returns
 
 `Record`&lt;`string`, `string`&gt;
 
-Variable name to value.
+变量名到值。

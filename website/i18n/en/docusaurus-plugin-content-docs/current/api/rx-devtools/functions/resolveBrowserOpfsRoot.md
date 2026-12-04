@@ -4,16 +4,17 @@
 function resolveBrowserOpfsRoot(): (() => Promise<FileSystemDirectoryHandle>) | undefined;
 ```
 
-Defined in: [connector-providers.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L60)
+Defined in: [connector-providers.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L60)
 
-Detects whether this page has OPFS.
+探测本页是否具备 OPFS。
 
 ## Returns
 
 (() => `Promise`&lt;`FileSystemDirectoryHandle`&gt;) \| `undefined`
 
-The root directory entry point when OPFS is available, otherwise `undefined`.
+有 OPFS 时返回根目录入口，否则 `undefined`。
 
 ## Remarks
 
-This is not a "fall back to another storage when unavailable" escape hatch, but the **capability declaration** the descriptor model requires: without OPFS the `files` domain is not declared, so the panel dims the file page instead of lighting it up and then failing operation by operation.
+这不是「拿不到就退化成别的存储」的兜底，而是 descriptor 模型要求的**能力申报**：
+没有 OPFS 就不宣告 `files` 领域，面板据此不点亮文件页，而不是点亮之后逐个操作失败。

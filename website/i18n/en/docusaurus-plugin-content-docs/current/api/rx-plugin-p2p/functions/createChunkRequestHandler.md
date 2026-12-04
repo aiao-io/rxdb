@@ -4,15 +4,15 @@
 function createChunkRequestHandler(manifest, readRange): (request, signal?) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L497)
+Defined in: [rx-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L497)
 
-Builds a chunk request handler that serves only this manifest's content.
+建立只服务本清单内容的块请求处理器。
 
 ## Parameters
 
 | Parameter   | Type                                                                         |
 | ----------- | ---------------------------------------------------------------------------- |
-| `manifest`  | [`P2PFileManifest`](../interfaces/P2PFileManifest.md)                        |
+| `manifest`  | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)        |
 | `readRange` | (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
 
 ## Returns
@@ -21,4 +21,4 @@ Builds a chunk request handler that serves only this manifest's content.
 
 ## Remarks
 
-Requests fetch by byte range, so the holder need not use the same chunk size as the requester; byte correctness is verified by the requester against its own manifest.
+请求按字节区间取数，持有方不必与请求方使用同一块大小；字节正确性由请求方按自己的清单校验。

@@ -14,14 +14,13 @@ type RemoteChangeResult =
     };
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L65)
+Defined in: [rx/src/rx-adapter.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L68)
 
-The remote processing result of a single source change
+单条源变更的远端处理结果
 
 ## Remarks
 
-`localId` corresponds to the local change id passed to `mergeChanges` (i.e. [RxDBChange.id](../classes/RxDBChange.md#id)).
-`applied` carries the `remoteId` assigned by the remote — the local change is persisted before pushing, so it carries
-a locally auto-incremented id, while the remote has its own sequence; only with the mapping can the local change log be
-marked with `remoteId`, so that later pulls recognize "this one I pushed myself" instead of landing it again as a new
-remote change. `rejected` carries the rejection details.
+`localId` 对应调用 `mergeChanges` 时传入的本地变更 id（即 [RxDBChange.id](/api/rx/classes/RxDBChange.md#id)）。
+`applied` 带上远端分配的 `remoteId`——本地变更在推送前就已落盘，带的是本地自增 id，
+而远端有自己的一套，拿到映射才能把本地变更日志标上 `remoteId`，后续拉取时据此认出
+「这条是我自己推上去的」而不是当成新的远端变更再落一遍。`rejected` 带上拒绝详情。

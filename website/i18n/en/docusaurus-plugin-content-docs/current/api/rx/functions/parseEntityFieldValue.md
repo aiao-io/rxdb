@@ -4,16 +4,16 @@
 function parseEntityFieldValue(type, raw): unknown;
 ```
 
-Defined in: [packages/rx/src/entity/entity-value.utils.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L95)
+Defined in: [rx/src/entity/entity-value.utils.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L95)
 
-Normalizes a raw value into the entity-side runtime representation per field type.
+按字段类型把原始值规范化成实体侧的运行时表示。
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                                                                                                                                                                                                                                           |
-| --------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`    | [`EntityFieldTypeName`](../type-aliases/EntityFieldTypeName.md) | The closed set [EntityFieldTypeName](../type-aliases/EntityFieldTypeName.md). Arbitrary strings are not accepted: unknown values always throw, so that config typos, generator version drift or unimplemented new enums are never disguised as "parsed successfully". |
-| `raw`     | `unknown`                                                       | The raw value; `null` and the empty string are uniformly normalized to `null`                                                                                                                                                                                         |
+| Parameter | Type                                                                 | Description                                                                                                                                                                          |
+| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `type`    | [`EntityFieldTypeName`](/api/rx/type-aliases/EntityFieldTypeName.md) | 封闭集合 [EntityFieldTypeName](/api/rx/type-aliases/EntityFieldTypeName.md)。不接受任意字符串：未知值一律抛错， 避免配置拼写错误、生成器版本漂移或新增枚举未实现被伪装成"解析成功"。 |
+| `raw`     | `unknown`                                                            | 原始值；`null` 与空串统一归一化为 `null`                                                                                                                                             |
 
 ## Returns
 
@@ -21,4 +21,4 @@ Normalizes a raw value into the entity-side runtime representation per field typ
 
 ## Throws
 
-When `type` is not a member of [EntityFieldTypeName](../type-aliases/EntityFieldTypeName.md), with the type name in the error message
+当 `type` 不是 [EntityFieldTypeName](/api/rx/type-aliases/EntityFieldTypeName.md) 的成员时抛出，错误信息带上该类型名

@@ -4,10 +4,10 @@
 const rxDBPluginReplay: Plugin<RxDBReplayOptions>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/plugin.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/plugin.ts#L103)
+Defined in: [rx-plugin-replay/src/plugin.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/plugin.ts#L103)
 
-Recording/replay plugin factory: `rxdb.use(rxDBPluginReplay, { createRecordingDb })`.
+录制回放插件工厂：`rxdb.use(rxDBPluginReplay, { createRecordingDb })`。
 
 ## Remarks
 
-Repeated `use()` on the same database returns the already-installed instance (options are not compared). Invalid options throw synchronously; the plugin is not registered and `rxdb.replay` is not attached.
+同一个库重复 `use()` 返回已装的那个实例（不比较选项）。选项非法时同步抛，插件不登记、`rxdb.replay` 不挂。

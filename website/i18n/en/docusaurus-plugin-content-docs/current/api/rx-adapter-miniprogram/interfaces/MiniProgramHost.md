@@ -1,12 +1,12 @@
 # MiniProgramHost
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L87)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L87)
 
-Platform-agnostic mini program host: synchronous files, user data directory, secure random source and platform id.
+平台无关的小程序宿主：同步文件、用户数据目录、安全随机源与平台 id。
 
-One implementation per platform; impersonating another platform with a global object that merely "looks like `wx`" is forbidden.
-The WeChat implementation is `createWechatMiniProgramHost(wx)`, Douyin's is `createDouyinMiniProgramHost(tt)`,
-and Alipay's is `createAlipayMiniProgramHost(my, options)`.
+每个平台一个实现，禁止用「形状像 `wx`」的全局对象冒充别的平台。
+微信实现见 `createWechatMiniProgramHost(wx)`，抖音见 `createDouyinMiniProgramHost(tt)`，
+支付宝见 `createAlipayMiniProgramHost(my, options)`。
 
 ## Properties
 
@@ -16,9 +16,9 @@ and Alipay's is `createAlipayMiniProgramHost(my, options)`.
 readonly capabilityNames: MiniProgramHostCapabilityNames;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L97)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L97)
 
-The capability names used in prechecks.
+预检能力名。
 
 ---
 
@@ -28,13 +28,13 @@ The capability names used in prechecks.
 readonly defaultWasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L124)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L124)
 
-The in-package wasm path used when `wasmPath` is not passed; defaults to [DEFAULT\_WASM\_PATH](../variables/DEFAULT_WASM_PATH.md), unset by WeChat.
+未传 `wasmPath` 时使用的代码包内 wasm 路径；缺省为 [DEFAULT\_WASM\_PATH](/api/rx-adapter-miniprogram/variables/DEFAULT_WASM_PATH.md)，微信不设。
 
 #### Remarks
 
-Douyin resolves relative paths against the current page directory, so only a code-package-root path starting with `/` loads from any page.
+抖音把相对路径按当前页面目录解析，只有以 `/` 开头的代码包根路径能在任意页面加载。
 
 ---
 
@@ -44,9 +44,9 @@ Douyin resolves relative paths against the current page directory, so only a cod
 readonly displayName: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L91)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L91)
 
-The error prefix, e.g. `WeChat mini program`.
+报错前缀，如 `微信小程序`。
 
 ---
 
@@ -56,14 +56,14 @@ The error prefix, e.g. `WeChat mini program`.
 readonly fileLayout?: MiniProgramFileLayout;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L117)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L117)
 
-The storage layout; defaults to `{ kind: 'single' }`, unset by WeChat.
+存储布局；缺省为 `{ kind: 'single' }`，微信不设。
 
 #### Remarks
 
-When Douyin overwrites an existing file the old file still counts against the quota until the write succeeds, and whole-file flushes cap the database at about half the quota;
-after hitting the quota there is no room even for a hot journal rollback, and the database can never be opened again; `chunked` only rewrites changed chunks and reserves rollback headroom.
+抖音覆盖写已有文件时旧文件在写成功前仍计入配额，整文件落盘让库上限只剩配额的一半左右，
+撞配额后热 journal 回滚也没有空间，库永久打不开；`chunked` 只重写改过的块并预留回滚余量。
 
 ---
 
@@ -73,9 +73,9 @@ after hitting the quota there is no room even for a hot journal rollback, and th
 readonly platform: "wechat" | "douyin" | "alipay";
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L89)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L89)
 
-The platform id, which must be in [MINI\_PROGRAM\_PLATFORM\_IDS](../variables/MINI_PROGRAM_PLATFORM_IDS.md).
+平台 id，必须在 [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) 中。
 
 ---
 
@@ -85,16 +85,16 @@ The platform id, which must be in [MINI\_PROGRAM\_PLATFORM\_IDS](../variables/MI
 readonly runtimeGlobal?: typeof globalThis;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L109)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L109)
 
-The real global object; when absent, the environment's `globalThis` is used.
+真实全局对象；缺省时用环境里的 `globalThis`。
 
 #### Remarks
 
-Douyin page modules' wrapper functions shadow `globalThis` to `undefined`, and `global` is only an empty shell without built-ins;
-only the `this` of a non-strict function is the real global object. The adapter is a strict-mode module and cannot obtain it,
-so the caller must obtain it in non-strict code and inject it. Patches are installed there, so RxDB and wa-sqlite can read them through free variables.
-If it is not the current realm's global object, it is rejected directly — no fallback to the environment.
+抖音页面模块的包装函数把 `globalThis` 遮蔽成 `undefined`，`global` 也只是不带内置对象的空壳，
+只有非严格函数的 `this` 才是真实全局对象。adapter 是严格模式模块拿不到它，
+要由调用方在非严格代码里取到后注入。补丁装在这里，RxDB 与 wa-sqlite 才能经自由变量读到。
+不是当前 realm 的全局对象时直接拒绝，不回退到环境。
 
 ---
 
@@ -104,9 +104,9 @@ If it is not the current realm's global object, it is rejected directly — no f
 readonly shortName: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L93)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L93)
 
-The platform short name used in file VFS errors, e.g. `WeChat`.
+文件 VFS 报错里的平台简称，如 `微信`。
 
 ---
 
@@ -116,9 +116,9 @@ The platform short name used in file VFS errors, e.g. `WeChat`.
 readonly userDataPath: string | undefined;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L99)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L99)
 
-The user data directory; `undefined` when the platform does not provide one, reported as missing by the precheck.
+用户数据目录；平台不提供时为 `undefined`，由预检报缺失。
 
 ---
 
@@ -128,9 +128,9 @@ The user data directory; `undefined` when the platform does not provide one, rep
 readonly wasmRuntimeName: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L95)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L95)
 
-The platform WASM runtime global name, e.g. `WXWebAssembly`.
+平台 WASM 运行时全局名，如 `WXWebAssembly`。
 
 ## Methods
 
@@ -142,13 +142,13 @@ getFileSystemManager():
   | undefined;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L126)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L126)
 
-The synchronous file system; returns `undefined` when the platform does not provide one, reported as missing by the precheck.
+同步文件系统；平台不提供时返回 `undefined`，由预检报缺失。
 
 #### Returns
 
-\| [`MiniProgramFileSystemManager`](MiniProgramFileSystemManager.md)
+\| [`MiniProgramFileSystemManager`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md)
 \| `undefined`
 
 ---
@@ -159,15 +159,15 @@ The synchronous file system; returns `undefined` when the platform does not prov
 prepareRuntime ? runtimeGlobal : Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L142)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L142)
 
-Called once when bootstrapping the runtime, before the common polyfills are installed, to let the host fill in platform-specific gaps or detect connection dependencies; unset by WeChat and Douyin, set by Alipay.
+引导运行时时、装通用 polyfill 之前调用一次，给宿主补齐平台特有的缺口或检测连接依赖的能力；微信、抖音不设，支付宝设。
 
 #### Parameters
 
-| Parameter       | Type                  | Description                             |
-| --------------- | --------------------- | --------------------------------------- |
-| `runtimeGlobal` | _typeof_ `globalThis` | The already-resolved real global object |
+| Parameter       | Type                  | Description          |
+| --------------- | --------------------- | -------------------- |
+| `runtimeGlobal` | _typeof_ `globalThis` | 已解析的真实全局对象 |
 
 #### Returns
 
@@ -175,7 +175,7 @@ Called once when bootstrapping the runtime, before the common polyfills are inst
 
 #### Remarks
 
-Only semantic-preserving patching is allowed; if it cannot be done, reject, and the bootstrap fails accordingly — no degrading.
+只许做保持语义的修补；做不到就 reject，引导随之失败，不许降级。
 
 ---
 
@@ -185,12 +185,12 @@ Only semantic-preserving patching is allowed; if it cannot be done, reject, and 
 requestRandomValues(length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L133)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L133)
 
-Requests exactly `length` bytes of cryptographically secure random numbers from the platform; must reject if impossible, no degrading.
+向平台申请恰好 `length` 字节的密码学安全随机数；做不到必须 reject，不许降级。
 
-Returns a freshly allocated buffer each time; the host must not read or write it after handing it over: the runtime uses it directly as the random pool, hands out pieces and zeroes them.
-Reusing a buffer that is still in use is detected as a contract violation and rejected.
+每次返回新分配的缓冲区，交出后宿主不再读写它：运行时直接把它当随机池，逐段发出并擦零。
+复用仍在使用的缓冲区会被识别为违约并拒绝。
 
 #### Parameters
 

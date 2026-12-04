@@ -1,8 +1,8 @@
 # DevToolsPanelUploadRequest
 
-Defined in: [v2/panel-endpoint.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L126)
+Defined in: [v2/panel-endpoint.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L126)
 
-Arguments of a single upload call.
+一次上传调用的入参。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Arguments of a single upload call.
 readonly params: (transferId) => unknown;
 ```
 
-Defined in: [v2/panel-endpoint.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L138)
+Defined in: [v2/panel-endpoint.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L138)
 
-Constructs the `params` of the `files.upload` request.
+构造 `files.upload` 请求的 `params`。
 
 #### Parameters
 
@@ -28,14 +28,12 @@ Constructs the `params` of the `files.upload` request.
 
 #### Remarks
 
-Is a **function** rather than an object: the connector-side `createChunkSink(transferId)` only
-receives a transferId, and the provider's only chance to learn which path the bytes should land
-at is to read that same transferId from the upload request's params. Letting the caller assemble
-it is better than this module stuffing keys into the caller's object.
+是**函数**而不是对象：connector 侧的 `createChunkSink(transferId)` 只拿得到 transferId，
+provider 想把字节落到哪个路径，唯一的机会就是从 upload 请求的 params 里拿到这同一个
+transferId。让调用方自己拼，好过本模块往调用方的对象里塞键。
 
-When it throws, `upload()` rejects with it unchanged — that is the caller's wiring error, not
-disguised as a protocol error; the registration and timers for this upload are torn down as
-usual and no frames are emitted.
+它抛出时 `upload()` 原样 reject——那是调用方的接线错误，不伪装成协议错误；
+这次上传的登记与计时器照常拆掉，什么帧都不会发出。
 
 ---
 
@@ -45,6 +43,6 @@ usual and no frames are emitted.
 readonly source: DevToolsPanelUploadSource;
 ```
 
-Defined in: [v2/panel-endpoint.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L140)
+Defined in: [v2/panel-endpoint.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L140)
 
-The byte source.
+字节来源。

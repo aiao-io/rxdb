@@ -4,9 +4,9 @@
 function dueStatus(dueDate, today): DueStatus | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/due-status.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/due-status.ts#L12)
+Defined in: [rx-plugin-board/src/due-status.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/due-status.ts#L14)
 
-Due date status relative to local today; returns `null` when there is no due date.
+截止日相对本地今天的状态；没有截止日返回 `null`。
 
 ## Parameters
 
@@ -17,4 +17,4 @@ Due date status relative to local today; returns `null` when there is no due dat
 
 ## Returns
 
-[`DueStatus`](../type-aliases/DueStatus.md) \| `null`
+[`DueStatus`](/api/rx-plugin-board/type-aliases/DueStatus.md) \| `null`

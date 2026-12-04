@@ -4,10 +4,10 @@
 const COMMIT_ERROR_CODES: readonly CommitErrorCode[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L183)
+Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L183)
 
-All commit error codes, in the declaration order of [CommitErrorCode](CommitErrorCode.md)
+全部提交错误码，顺序即 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md) 的声明顺序
 
 ## Remarks
 
-Derived from the constant rather than copied into a separate array: a hand-copied list missing one entry would not fail to compile anywhere.
+从常量派生而不是另抄一份数组：手抄的清单漏一条不会有任何一处编译失败。

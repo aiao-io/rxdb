@@ -4,6 +4,6 @@
 type BranchDiffOperation = 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [packages/rx-plugin-history/src/branch-compare.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/branch-compare.ts#L38)
+Defined in: [rx-plugin-history/src/branch-compare.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L38)
 
-The net operation of one entity between the two sides.
+一个实体在两侧之间的净操作。

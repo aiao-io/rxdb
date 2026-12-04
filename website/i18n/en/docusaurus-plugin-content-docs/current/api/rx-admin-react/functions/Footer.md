@@ -4,13 +4,13 @@
 function Footer(): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [layout/footer.tsx:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/footer.tsx#L8)
+Defined in: [layout/footer.tsx:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/footer.tsx#L8)
 
-Footer: copyright info and registration number.
+页脚：版权信息与备案号。
 
 ## Returns
 
 \| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
 \| `null`
 
-The footer element; empty when the layout doesn't show a footer.
+页脚元素；布局不显示页脚时为空。

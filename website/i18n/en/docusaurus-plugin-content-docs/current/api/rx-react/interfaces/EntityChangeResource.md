@@ -4,15 +4,15 @@ sidebar_label: 'EntityChangeResource⟨T⟩'
 
 # EntityChangeResource`<T>`
 
-Defined in: [rxdb-react/src/use-entity-change.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L35)
+Defined in: [rx-react/src/use-entity-change.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L35)
 
-Result of bridging entity patches into React rendering.
+实体 patch 到 React 渲染的桥接结果。
 
 ## Type Parameters
 
-| Type Parameter                    | Description          |
-| --------------------------------- | -------------------- |
-| <a id="type-parameter-t"></a> `T` | Entity instance type |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Properties
 
@@ -22,9 +22,9 @@ Result of bridging entity patches into React rendering.
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L46)
+Defined in: [rx-react/src/use-entity-change.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L46)
 
-Error of the patch stream; reset when the entity or time window changes.
+patch 流的错误；实体或时间窗切换时复位。
 
 ---
 
@@ -34,9 +34,9 @@ Error of the patch stream; reset when the entity or time window changes.
 readonly revision: number;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L48)
+Defined in: [rx-react/src/use-entity-change.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L48)
 
-Number of patches received, starting from `0`; intended for debugging and test assertions.
+已收到的 patch 次数，从 `0` 起算；用于调试与测试断言。
 
 ---
 
@@ -46,10 +46,12 @@ Number of patches received, starting from `0`; intended for debugging and test a
 readonly value: T | undefined;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L44)
+Defined in: [rx-react/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L44)
 
-The **same** entity instance that was passed in (not a copy).
+与入参**同一个**实体实例（不是副本）。
 
 #### Remarks
 
-Entities are in-place mutable class instances; the reference does not change across patches, so React's props/state comparison concludes "no change" and skips re-rendering. This hook forces re-renders through the self-incrementing [EntityChangeResource.revision](#revision), so a component gets the latest value as long as it reads entity fields during render.
+实体是原地可变的类实例，patch 前后引用不变，React 的 props/state 比较会判定
+「没变化」而跳过重渲染。这个 hook 靠 [EntityChangeResource.revision](#revision)
+的自增强制重渲染，因此组件只要在渲染里读了实体字段就能拿到最新值。

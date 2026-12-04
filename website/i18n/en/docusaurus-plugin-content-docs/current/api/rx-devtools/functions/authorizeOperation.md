@@ -4,22 +4,23 @@
 function authorizeOperation(input): DevToolsAuthorization;
 ```
 
-Defined in: [v2/authorization.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L172)
+Defined in: [v2/authorization.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L172)
 
-Applies the three-layer authorization to an operation request.
+对一次操作请求做三层授权。
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                                                     |
-| --------- | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `input`   | [`DevToolsAuthorizationInput`](../interfaces/DevToolsAuthorizationInput.md) | The local configuration and the requested domain and operation. |
+| Parameter | Type                                                                                      | Description                    |
+| --------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
+| `input`   | [`DevToolsAuthorizationInput`](/api/rx-devtools/interfaces/DevToolsAuthorizationInput.md) | 本地配置与被请求的领域、操作。 |
 
 ## Returns
 
-[`DevToolsAuthorization`](../type-aliases/DevToolsAuthorization.md)
+[`DevToolsAuthorization`](/api/rx-devtools/type-aliases/DevToolsAuthorization.md)
 
-One of the three conclusions.
+三种结论之一。
 
 ## Remarks
 
-The check order is fixed as capability → descriptor → mutationPolicy, and **unregistered operations are handled with the strictest treatment** (silently dropped): the type system cannot stop arbitrary strings on the wire, and defaulting to allow is the worst possible default here.
+判定顺序固定为 capability → descriptor → mutationPolicy，且**未登记的操作按最严处理**
+（静默丢弃）：类型系统挡不住 wire 上的任意字符串，此时默认放行是最坏的默认值。

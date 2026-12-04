@@ -1,8 +1,8 @@
 # OpfsOpenRetryOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L37)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L37)
 
-Options of [openOpfsWithRetry](../functions/openOpfsWithRetry.md).
+[openOpfsWithRetry](/api/rx-adapter-sqlite-core/functions/openOpfsWithRetry.md) 的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options of [openOpfsWithRetry](../functions/openOpfsWithRetry.md).
 readonly delaysMs?: readonly number[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L43)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L43)
 
-Backoff delay sequence; defaults to six steps starting at 50 ms and doubling each time (about 3 seconds in total)
+退避时长序列，默认 50 毫秒起逐次翻倍的六档（合计约 3 秒）
 
 ---
 
@@ -24,9 +24,9 @@ Backoff delay sequence; defaults to six steps starting at 50 ms and doubling eac
 readonly fileName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L39)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L39)
 
-The database file named in error messages
+错误信息里点名的库文件
 
 ---
 
@@ -36,9 +36,9 @@ The database file named in error messages
 readonly isAccessHandleBusy: () => Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L41)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L41)
 
-Whether the database file's synchronous access handle is currently held by another context
+库文件的同步访问句柄此刻是否被别的上下文占用
 
 #### Returns
 
@@ -52,9 +52,9 @@ Whether the database file's synchronous access handle is currently held by anoth
 readonly sleep?: (ms) => Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L45)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L45)
 
-The wait implementation; injected by tests
+等待的实现，测试注入
 
 #### Parameters
 

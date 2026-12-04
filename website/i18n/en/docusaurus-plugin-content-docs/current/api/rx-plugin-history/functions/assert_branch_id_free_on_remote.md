@@ -4,18 +4,18 @@
 function assert_branch_id_free_on_remote(version, branchId): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L88)
+Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L88)
 
 **`Internal`**
 
-Rejects when the remote already has a branch with the same name.
+远端已有同名分支就拒绝。
 
 ## Parameters
 
-| Parameter  | Type                                                | Description                                                      |
-| ---------- | --------------------------------------------------- | ---------------------------------------------------------------- |
-| `version`  | [`VersionManager`](../interfaces/VersionManager.md) | Takes the remote configuration and the remote repository from it |
-| `branchId` | `string`                                            | The id of the branch to create                                   |
+| Parameter  | Type                                                                    | Description          |
+| ---------- | ----------------------------------------------------------------------- | -------------------- |
+| `version`  | [`VersionManager`](/api/rx-plugin-history/interfaces/VersionManager.md) | 取远端配置与远端仓库 |
+| `branchId` | `string`                                                                | 要建的分支 id        |
 
 ## Returns
 
@@ -23,9 +23,9 @@ Rejects when the remote already has a branch with the same name.
 
 ## Throws
 
-RxDBError When the remote already has a branch with the same name
+RxDBError 远端已有同名分支时
 
 ## Remarks
 
-Not checked when no remote is configured or the remote adapter does not support queries: this is a best-effort pre-check, with the real mutual exclusion guaranteed by the local primary key constraint.
-It is a network round trip, so the caller must call it **outside** the transaction; see create\_branch for the rationale.
+没配远端、或远端适配器不支持查询时不查：这是一次尽力而为的预检，真正的互斥由本地主键约束兜底。
+它是网络往返，调用方必须在事务**外**调它，理由见 create\_branch。

@@ -1,23 +1,23 @@
 # AdminPageDirective
 
-Defined in: [rxdb-admin-angular/src/layout/admin-page.directive.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-page.directive.ts#L21)
+Defined in: [rx-admin-angular/src/layout/admin-page.directive.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-page.directive.ts#L21)
 
-Marks the page content of `AdminLayoutComponent` so "Refresh" can recreate it.
+标记 `AdminLayoutComponent` 的页面内容，让「刷新」能重新创建它。
 
 ## Remarks
 
-React rebuilds the content area with `key={refreshKey}`; Angular's `<ng-content>` projected content belongs to the parent view, so the layout cannot rebuild it.
-Put the page content inside `*rxdbAdminPage`, and the layout instantiates it as a template: when `shell.ui.refresh()` increments the refresh counter,
-the old instance is destroyed and a new one is created, so the components inside the page are recreated.
+React 用 `key={refreshKey}` 重建内容区；Angular 的 `<ng-content>` 投影内容归父视图所有，布局无法重建。
+把页面内容放进 `*rxdbAdminPage` 后，布局以模板的方式实例化它：`shell.ui.refresh()` 递增刷新计数时，
+旧实例销毁、新实例创建，页面内的组件随之重新创建。
 
-When projecting content directly without the directive, refresh only rebuilds the `.admin-page` container; **the projected content is not rebuilt**.
+不使用该指令、直接投影内容时，刷新只重建 `.admin-page` 容器，**投影进来的内容不会被重建**。
 
 ## Example
 
 ```html
-<rxdb-admin-layout [menu]="menu" [url]="url()">
+<rx-admin-layout [menu]="menu" [url]="url()">
   <router-outlet *rxdbAdminPage />
-</rxdb-admin-layout>
+</rx-admin-layout>
 ```
 
 ## Constructors
@@ -40,6 +40,6 @@ new AdminPageDirective(): AdminPageDirective;
 readonly template: TemplateRef<unknown>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/admin-page.directive.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/admin-page.directive.ts#L23)
+Defined in: [rx-admin-angular/src/layout/admin-page.directive.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/admin-page.directive.ts#L23)
 
-Template of the page content.
+页面内容的模板。

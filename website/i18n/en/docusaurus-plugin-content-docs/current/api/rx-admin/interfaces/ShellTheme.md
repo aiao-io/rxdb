@@ -1,8 +1,8 @@
 # ShellTheme
 
-Defined in: [shell/types.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L79)
+Defined in: [shell/types.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L79)
 
-Theme control.
+主题控制。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Theme control.
 readonly darkName: string | undefined;
 ```
 
-Defined in: [shell/types.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L87)
+Defined in: [shell/types.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L87)
 
-The dark theme name used by the half-dark sidebar / top bar; `undefined` when the available themes have no dark theme.
+半深色侧栏 / 顶栏使用的深色主题名；可选主题里没有深色主题时为 `undefined`。
 
 ---
 
@@ -24,9 +24,9 @@ The dark theme name used by the half-dark sidebar / top bar; `undefined` when th
 readonly isDark: ReadableStore<boolean>;
 ```
 
-Defined in: [shell/types.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L85)
+Defined in: [shell/types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L85)
 
-Whether it is currently dark.
+当前是否深色。
 
 ---
 
@@ -36,9 +36,9 @@ Whether it is currently dark.
 readonly options: readonly ThemeOption[];
 ```
 
-Defined in: [shell/types.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L81)
+Defined in: [shell/types.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L81)
 
-The available themes.
+可选主题。
 
 ---
 
@@ -48,9 +48,9 @@ The available themes.
 readonly resolved: ReadableStore<string>;
 ```
 
-Defined in: [shell/types.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L83)
+Defined in: [shell/types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L83)
 
-The resolved concrete theme name (`system` already resolved per the system's dark / light mode).
+已解析的具体主题名（`system` 已按系统明暗解析）。
 
 ## Methods
 
@@ -60,9 +60,9 @@ The resolved concrete theme name (`system` already resolved per the system's dar
 cycle(): void;
 ```
 
-Defined in: [shell/types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L94)
+Defined in: [shell/types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L94)
 
-Cycles through system → light → dark.
+在 system → 浅色 → 深色 之间循环。
 
 #### Returns
 
@@ -76,15 +76,15 @@ Cycles through system → light → dark.
 label(name): string;
 ```
 
-Defined in: [shell/types.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L99)
+Defined in: [shell/types.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L99)
 
-The display name of a theme.
+主题的显示名。
 
 #### Parameters
 
-| Parameter | Type     | Description                 |
-| --------- | -------- | --------------------------- |
-| `name`    | `string` | The theme name or `system`. |
+| Parameter | Type     | Description         |
+| --------- | -------- | ------------------- |
+| `name`    | `string` | 主题名或 `system`。 |
 
 #### Returns
 
@@ -98,15 +98,15 @@ The display name of a theme.
 set(name): void;
 ```
 
-Defined in: [shell/types.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L92)
+Defined in: [shell/types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L92)
 
-Selects a theme.
+选择主题。
 
 #### Parameters
 
-| Parameter | Type     | Description                 |
-| --------- | -------- | --------------------------- |
-| `name`    | `string` | The theme name or `system`. |
+| Parameter | Type     | Description         |
+| --------- | -------- | ------------------- |
+| `name`    | `string` | 主题名或 `system`。 |
 
 #### Returns
 

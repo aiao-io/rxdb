@@ -4,19 +4,21 @@ sidebar_label: 'EntityMutationsOptions⟨T⟩'
 
 # EntityMutationsOptions`<T>`
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L452)
+Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L452)
 
-Parameters of [getEntityMutations](../functions/getEntityMutations.md)
+[getEntityMutations](/api/rx/functions/getEntityMutations.md) 的入参
 
 ## Remarks
 
-Previously it was not exported, and its fields were snake_case: `getEntityMutations` itself is on the public surface, so outside the package you had to either copy the structure or write `Parameters<typeof getEntityMutations>[0]` just to name this object — this round exports the type as well, and the fields are now camelCase, consistent with the other interfaces in the repo.
+此前它既不导出、字段又是 snake_case：`getEntityMutations` 本身在公开面上，
+于是包外要么照抄一份结构、要么被迫写 `Parameters<typeof getEntityMutations>[0]`
+才能给这个对象起名——本轮把类型一并转出，字段也改成与仓内其余接口一致的 camelCase。
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                  | Description      |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md) | Root entity type |
+| Type Parameter                                                                                 | Default type                                       | Description |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 根实体类型  |
 
 ## Properties
 
@@ -26,13 +28,13 @@ Previously it was not exported, and its fields were snake_case: `getEntityMutati
 needRemoveEntities: object[];
 ```
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L461)
+Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L461)
 
-Entities to be removed
+待删除的实体
 
 #### Remarks
 
-Same source as getNeedRemoveEntities: it holds the Junctions on the other side of the relation, not root entities of type `T`.
+与 getNeedRemoveEntities 同源：装的是关系另一侧的 Junction，不是根实体 `T`。
 
 ---
 
@@ -42,6 +44,6 @@ Same source as getNeedRemoveEntities: it holds the Junctions on the other side o
 needSaveEntities: (InstanceType < T) > [];
 ```
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L454)
+Defined in: [rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L454)
 
-Entities to be written (whether each is an insert or an update is decided by its own [getEntityStatus](../functions/getEntityStatus.md))
+待写入（新增或更新由各自的 [getEntityStatus](/api/rx/functions/getEntityStatus.md) 判定）的实体

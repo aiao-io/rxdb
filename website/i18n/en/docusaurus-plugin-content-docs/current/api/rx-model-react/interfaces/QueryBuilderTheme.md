@@ -1,8 +1,8 @@
 # QueryBuilderTheme
 
-Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L19)
+Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L19)
 
-QueryBuilder theme interface: defines the component types of each UI slot, allowing them to be replaced with different UI library implementations.
+QueryBuilder 主题接口：定义各 UI 插槽的组件类型，允许替换为不同的 UI 库实现。
 
 ## Properties
 
@@ -12,9 +12,9 @@ QueryBuilder theme interface: defines the component types of each UI slot, allow
 fieldSelector: ComponentType<FieldSelectorProps>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L21)
+Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L21)
 
-Field selector component.
+字段选择器组件。
 
 ---
 
@@ -24,9 +24,9 @@ Field selector component.
 operatorSelector: ComponentType<OperatorSelectorProps>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L23)
+Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L23)
 
-Operator selector component.
+操作符选择器组件。
 
 ---
 
@@ -36,6 +36,6 @@ Operator selector component.
 valueInput: ComponentType<ValueInputProps>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L25)
+Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L25)
 
-Value input component.
+值输入组件。

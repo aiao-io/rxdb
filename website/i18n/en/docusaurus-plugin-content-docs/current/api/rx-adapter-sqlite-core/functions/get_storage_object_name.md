@@ -4,25 +4,25 @@
 function get_storage_object_name(constraintName, metadata, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table-name-resolver.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L156)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L156)
 
-Name of a database-level constraint object (conditional unique index, range exclusion constraint) within a given table set.
+库级约束对象（条件唯一索引、区间排他约束）在给定表集里的对象名。
 
 ## Parameters
 
-| Parameter        | Type                                                        | Description                                                           |
-| ---------------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| `constraintName` | `string`                                                    | Deterministic constraint name from the core (`storageConstraintName`) |
-| `metadata`       | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Metadata of the entity the constraint lives on                        |
-| `tableSet`       | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | Table set                                                             |
+| Parameter        | Type                                                       | Description                                       |
+| ---------------- | ---------------------------------------------------------- | ------------------------------------------------- |
+| `constraintName` | `string`                                                   | 核心给出的确定性约束名（`storageConstraintName`） |
+| `metadata`       | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 约束所在实体的元数据                              |
+| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | 表集                                              |
 
 ## Returns
 
 `string`
 
-Unchanged for the main table set or when there is no copy; otherwise replaces the trailing definition hash
+主表集或没有副本时原样；否则换掉末尾的定义哈希
 
 ## Remarks
 
-Only the hash is replaced, no suffix is added: the constraint name is generated right against the 63-byte limit, and adding a suffix would overflow an otherwise legal name.
-The range-exclusion trigger names are derived from this result by `exclusionTriggerNames`.
+只换哈希不加后缀：约束名本来就贴着 63 字节上限生成，加后缀会让本来合法的名字超长。
+区间排他的触发器名由 `exclusionTriggerNames` 在这个结果上派生。

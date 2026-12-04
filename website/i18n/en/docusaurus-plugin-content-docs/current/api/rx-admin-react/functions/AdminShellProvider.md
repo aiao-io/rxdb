@@ -4,19 +4,19 @@
 function AdminShellProvider(props): ReactElement;
 ```
 
-Defined in: [context.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L28)
+Defined in: [context.tsx:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L28)
 
-Provides the shell to the subtree and binds the shell to the browser during mount (shortcuts, theme, layout variables, title).
-To avoid first-screen flicker, call `shell.attach()` before the first render; `attach` is idempotent.
+为子树提供外壳，并在挂载期间把外壳绑定到浏览器（快捷键、主题、布局变量、标题）。
+为避免首屏闪烁，建议在首次渲染之前就调用 `shell.attach()`；`attach` 幂等。
 
 ## Parameters
 
-| Parameter | Type                                                                  | Description                |
-| --------- | --------------------------------------------------------------------- | -------------------------- |
-| `props`   | [`AdminShellProviderProps`](../interfaces/AdminShellProviderProps.md) | The shell and the subtree. |
+| Parameter | Type                                                                                   | Description  |
+| --------- | -------------------------------------------------------------------------------------- | ------------ |
+| `props`   | [`AdminShellProviderProps`](/api/rx-admin-react/interfaces/AdminShellProviderProps.md) | 外壳与子树。 |
 
 ## Returns
 
 `ReactElement`
 
-The Provider element.
+Provider 元素。

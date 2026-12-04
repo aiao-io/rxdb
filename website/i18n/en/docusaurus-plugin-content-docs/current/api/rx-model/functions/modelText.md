@@ -4,17 +4,17 @@
 function modelText(key, params?, i18n?): string;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L27)
+Defined in: [rx-model/src/i18n.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L27)
 
-Reads the component catalog, with the configured catalog taking priority.
+读取组件目录，应用配置的目录优先。
 
 ## Parameters
 
-| Parameter | Type                                      | Default value      |
-| --------- | ----------------------------------------- | ------------------ |
-| `key`     | `string`                                  | `undefined`        |
-| `params?` | `Record`&lt;`string`, `unknown`&gt;       | `undefined`        |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md) | `defaultModelI18n` |
+| Parameter | Type                                                 | Default value      |
+| --------- | ---------------------------------------------------- | ------------------ |
+| `key`     | `string`                                             | `undefined`        |
+| `params?` | `Record`&lt;`string`, `unknown`&gt;                  | `undefined`        |
+| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | `defaultModelI18n` |
 
 ## Returns
 

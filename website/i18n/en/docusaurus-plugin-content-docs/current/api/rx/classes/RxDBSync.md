@@ -1,16 +1,16 @@
 # RxDBSync
 
-Defined in: [packages/rx/src/system/sync.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L126)
+Defined in: [rx/src/system/sync.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L126)
 
-Repository sync metadata table
+Repository 同步元数据表
 
-Tracks the sync state of every repository on every branch, including:
+追踪每个 repository 在每个分支上的同步状态，包括：
 
-- Sync type (full/remote/local/none)
-- Last push/pull time
-- Last pushed/pulled changeId
-- The remote identity the cursor belongs to
-- Whether sync is enabled
+- 同步类型（full/remote/local/none）
+- 最后推送/拉取时间
+- 最后推送/拉取的 changeId
+- 游标所属的远端身份
+- 是否启用同步
 
 ## Constructors
 
@@ -32,9 +32,9 @@ new RxDBSync(): RxDBSync;
 branch?: RxDBBranch;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L210)
+Defined in: [rx/src/system/sync.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L210)
 
-The related branch
+关联分支
 
 ---
 
@@ -44,9 +44,9 @@ The related branch
 branchId: string;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L149)
+Defined in: [rx/src/system/sync.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L149)
 
-The ID of the branch it belongs to
+所属分支ID
 
 ---
 
@@ -56,9 +56,9 @@ The ID of the branch it belongs to
 createdAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L200)
+Defined in: [rx/src/system/sync.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L200)
 
-Creation time
+创建时间
 
 ---
 
@@ -68,9 +68,9 @@ Creation time
 enabled: boolean;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L195)
+Defined in: [rx/src/system/sync.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L195)
 
-Whether sync is enabled (the manual disable switch)
+是否启用同步（手动禁用开关）
 
 ---
 
@@ -80,9 +80,9 @@ Whether sync is enabled (the manual disable switch)
 entity: string;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L144)
+Defined in: [rx/src/system/sync.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L144)
 
-Entity name
+实体名称
 
 #### Example
 
@@ -98,10 +98,10 @@ Entity name
 id: string;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L132)
+Defined in: [rx/src/system/sync.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L132)
 
-Primary key ID
-Format: \{namespace\}:\{entity\}:\{branchId\}
+主键ID
+格式: \{namespace\}:\{entity\}:\{branchId\}
 
 #### Example
 
@@ -117,9 +117,9 @@ Format: \{namespace\}:\{entity\}:\{branchId\}
 lastPulledAt: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L175)
+Defined in: [rx/src/system/sync.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L175)
 
-Last pull time
+最后拉取时间
 
 ---
 
@@ -129,9 +129,9 @@ Last pull time
 lastPullRemoteChangeId: number | null;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L180)
+Defined in: [rx/src/system/sync.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L180)
 
-The last pulled remote changeId
+最后拉取的远程 changeId
 
 ---
 
@@ -141,9 +141,9 @@ The last pulled remote changeId
 lastPushedAt: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L170)
+Defined in: [rx/src/system/sync.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L170)
 
-Last push time
+最后推送时间
 
 ---
 
@@ -153,9 +153,9 @@ Last push time
 lastPushedChangeId: number | null;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L165)
+Defined in: [rx/src/system/sync.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L165)
 
-The last pushed local changeId
+最后推送的本地 changeId
 
 ---
 
@@ -165,9 +165,9 @@ The last pushed local changeId
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L138)
+Defined in: [rx/src/system/sync.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L138)
 
-Entity namespace
+实体命名空间
 
 #### Example
 
@@ -183,15 +183,15 @@ Entity namespace
 remoteBackendId: string | null;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L190)
+Defined in: [rx/src/system/sync.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L190)
 
-The remote identity this row's cursor belongs to (the return value of `RxDBAdapterRemoteBase.backendId()`)
+本行游标所属的远端身份（`RxDBAdapterRemoteBase.backendId()` 的返回值）
 
 #### Remarks
 
-Remote change ids are only monotonic within the same remote database: after the remote is rebuilt, ids start counting from scratch and an old cursor would skip past
-all of the new database's ids, making pulls silently come up empty. The cursor is only valid on the remote recorded in this column, and the sync entrance refuses to continue
-when it finds the remote identity has changed. `null` means not yet bound (rows written before system schema 9, or never exchanged data with the remote), bound on the first sync.
+远端 change id 只在同一个远端库里单调：远端重建后 id 从头计数，旧游标会越过新库的全部 id，
+拉取静默拉空。游标只在本列记下的远端上有效，同步入口发现远端身份变了就拒绝继续。
+`null` 表示还没绑定（系统 schema 9 之前写下的行，或从未与远端交换过数据），首次同步时绑定。
 
 ---
 
@@ -201,9 +201,9 @@ when it finds the remote identity has changed. `null` means not yet bound (rows 
 remove: () => Promise<RxDBSync>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L238)
+Defined in: [rx/src/system/sync.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L238)
 
-Delete
+删除
 
 #### Returns
 
@@ -217,9 +217,9 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L242)
+Defined in: [rx/src/system/sync.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L242)
 
-Reset data
+重置数据
 
 #### Returns
 
@@ -233,9 +233,9 @@ Reset data
 save: () => Promise<RxDBSync>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L246)
+Defined in: [rx/src/system/sync.ts:246](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L246)
 
-Save
+保存
 
 #### Returns
 
@@ -249,16 +249,16 @@ Save
 syncType: 'local' | 'remote' | 'filter' | 'full' | 'querycache' | 'none';
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L160)
+Defined in: [rx/src/system/sync.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L160)
 
-Sync type
+同步类型
 
-- full: local ↔ remote full sync
-- filter: local ↔ remote filtered sync (only syncs data matching the conditions)
-- querycache: query cache sync (maintains consistency between the local cache and remote data by query result sets)
-- remote: read-only remote data (pull only, no push)
-- local: local only (push only, no pull)
-- none: no sync (system tables or temporary data)
+- full: 本地 ↔ 远程完全同步
+- filter: 本地 ↔ 远程条件同步（只同步满足条件的数据）
+- querycache: 查询缓存同步（根据查询结果集进行本地缓存与远程数据的一致性维护）
+- remote: 只读远程数据（只 pull，不 push）
+- local: 只在本地（只 push，不 pull）
+- none: 不同步（系统表或临时数据）
 
 ---
 
@@ -268,9 +268,9 @@ Sync type
 updatedAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L205)
+Defined in: [rx/src/system/sync.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L205)
 
-Update time
+更新时间
 
 ---
 
@@ -280,13 +280,13 @@ Update time
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L233)
+Defined in: [rx/src/system/sync.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L233)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `options` | [`CountOptions`](../interfaces/CountOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](../type-aliases/RxDBSyncRuleGroup.md)&gt; |
+| Parameter | Type                                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rx/type-aliases/RxDBSyncRuleGroup.md)&gt; |
 
 #### Returns
 
@@ -300,13 +300,13 @@ Defined in: [packages/rx/src/system/sync.ts:233](https://github.com/aiao-io/rxdb
 static find: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L213)
+Defined in: [rx/src/system/sync.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L213)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                     |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options` | [`FindOptions`](../interfaces/FindOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](../type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](../type-aliases/RxDBSyncOrderByField.md)&gt; |
+| Parameter | Type                                                                                                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rx/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rx/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
 
@@ -320,13 +320,13 @@ Defined in: [packages/rx/src/system/sync.ts:213](https://github.com/aiao-io/rxdb
 static findAll: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L217)
+Defined in: [rx/src/system/sync.ts:217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L217)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                           |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options` | [`FindAllOptions`](../interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](../type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](../type-aliases/RxDBSyncOrderByField.md)&gt; |
+| Parameter | Type                                                                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rx/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rx/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
 
@@ -340,13 +340,13 @@ Defined in: [packages/rx/src/system/sync.ts:217](https://github.com/aiao-io/rxdb
 static findByCursor: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L229)
+Defined in: [rx/src/system/sync.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L229)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `options` | [`FindByCursorOptions`](../interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](../type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](../type-aliases/RxDBSyncOrderByField.md)&gt; |
+| Parameter | Type                                                                                                                                                                                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rx/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rx/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
 
@@ -360,13 +360,13 @@ Defined in: [packages/rx/src/system/sync.ts:229](https://github.com/aiao-io/rxdb
 static findOne: (options) => Observable<RxDBSync | null>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L221)
+Defined in: [rx/src/system/sync.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L221)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                           |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options` | [`FindOneOptions`](../interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](../type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](../type-aliases/RxDBSyncOrderByField.md)&gt; |
+| Parameter | Type                                                                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rx/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rx/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
 
@@ -380,13 +380,13 @@ Defined in: [packages/rx/src/system/sync.ts:221](https://github.com/aiao-io/rxdb
 static findOneOrFail: (options) => Observable<RxDBSync>;
 ```
 
-Defined in: [packages/rx/src/system/sync.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L225)
+Defined in: [rx/src/system/sync.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sync.ts#L225)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options` | [`FindOneOrFailOptions`](../interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](../type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](../type-aliases/RxDBSyncOrderByField.md)&gt; |
+| Parameter | Type                                                                                                                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBSync`, [`RxDBSyncRuleGroup`](/api/rx/type-aliases/RxDBSyncRuleGroup.md), [`RxDBSyncOrderByField`](/api/rx/type-aliases/RxDBSyncOrderByField.md)&gt; |
 
 #### Returns
 

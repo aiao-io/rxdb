@@ -4,8 +4,8 @@
 type UUID = `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L196)
+Defined in: [rx/src/entity/entity.interface.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L196)
 
-UUID type
-Represents the standard UUID string format
-Format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+UUID类型
+表示标准的UUID字符串格式
+格式为：xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx

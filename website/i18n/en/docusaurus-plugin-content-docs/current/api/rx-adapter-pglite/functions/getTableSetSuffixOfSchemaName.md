@@ -4,22 +4,22 @@
 function getTableSetSuffixOfSchemaName(schemaName): string | undefined;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table-name-resolver.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table-name-resolver.ts#L91)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L91)
 
-Recognizes which shadow table set a catalog schema name belongs to: it is a match when the segment after the last `$` has the shape of a table set suffix (US-314 B2.6).
+从目录里的 schema 名认出它属于哪一套影子表集：最后一个 `$` 之后那段是表集后缀的形状就是（US-314 B2.6）。
 
 ## Parameters
 
-| Parameter    | Type     | Description                         |
-| ------------ | -------- | ----------------------------------- |
-| `schemaName` | `string` | The schema name from `pg_namespace` |
+| Parameter    | Type     | Description                   |
+| ------------ | -------- | ----------------------------- |
+| `schemaName` | `string` | `pg_namespace` 里的 schema 名 |
 
 ## Returns
 
 `string` \| `undefined`
 
-The table set suffix; returns `undefined` for schemas that are not shadow table sets
+表集后缀；不是影子表集的 schema 返回 `undefined`
 
 ## Remarks
 
-Only the shape is checked: if an entity's namespace in the config happens to end with `$wt_…`, a suffix will be recognized there too, and the caller must exclude it using the namespace.
+只看形状：配置里实体的命名空间恰好以 `$wt_…` 结尾时也会认出一个后缀，调用方要拿命名空间把它排除掉。

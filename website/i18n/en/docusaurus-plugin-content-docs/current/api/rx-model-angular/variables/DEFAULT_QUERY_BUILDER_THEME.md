@@ -4,18 +4,18 @@
 const DEFAULT_QUERY_BUILDER_THEME: QueryBuilderTheme;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts#L19)
+Defined in: [rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts#L19)
 
-Default theme (native HTML implementation)
+默认主题（原生 HTML 实现）
 
 ## Description
 
-Does not depend on any third-party UI library, using standard HTML form elements.
-Suitable for lightweight scenarios or as a reference implementation for custom themes.
+不依赖任何第三方 UI 库，使用标准 HTML 表单元素。
+适合轻量级场景或作为自定义主题的参考实现。
 
 ## Example
 
 ```typescript
-// No extra configuration needed for the default theme, works out of the box
+// 默认主题无需额外配置，开箱即用
 imports: [QueryBuilderComponent];
 ```

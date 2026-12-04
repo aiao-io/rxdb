@@ -4,28 +4,28 @@
 function organizeFields(fields): FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:159
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L159)
 
-Groups and sorts fields
+对字段进行分组和排序
 
 ## Parameters
 
-| Parameter | Type                                                | Description         |
-| --------- | --------------------------------------------------- | ------------------- |
-| `fields`  | [`FieldMetadata`](../interfaces/FieldMetadata.md)[] | Field metadata list |
+| Parameter | Type                                                                 | Description    |
+| --------- | -------------------------------------------------------------------- | -------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
 
 ## Returns
 
-[`FieldMetadata`](../interfaces/FieldMetadata.md)[]
+[`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)[]
 
-The sorted field list
+排序后的字段列表
 
 ## Remarks
 
-Sorting rules:
+排序规则：
 
-1. Sort by hierarchy depth (the number of '.' in the field name)
-2. Within the same level, sort by field name alphabetically
+1. 按层级深度排序（字段名中 '.' 的数量）
+2. 同一层级按字段名字母顺序排序
 
 ## Example
 
@@ -38,7 +38,7 @@ const fields = [
 ];
 
 const sorted = organizeFields(fields);
-// Returns: [
+// 返回: [
 //   { name: 'id', ... },
 //   { name: 'name', ... },
 //   { name: 'orders.id', ... },

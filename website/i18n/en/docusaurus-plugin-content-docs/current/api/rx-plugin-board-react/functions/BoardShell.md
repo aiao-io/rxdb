@@ -4,15 +4,16 @@
 function BoardShell(__namedParameters): ReactNode;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/board-shell.tsx:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/board-shell.tsx#L195)
+Defined in: [rx-plugin-board-react/src/board-shell.tsx:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/board-shell.tsx#L196)
 
-Board shell (US-537 / US-539 AC#4 / #5): startup choice (create an empty board / load demo data / restore from backup), preparing and restoring states, toolbar (reset to demo data / restore from backup) and in-app confirmation; the board phase embeds [BoardView](BoardView.md).
+看板外壳（US-537 / US-539 AC#4 / #5）：启动选择（新建空看板 / 装载演示数据 / 从备份恢复）、
+准备中与恢复中、工具栏（重置为演示数据 / 从备份恢复）与应用内确认，看板阶段嵌入 [BoardView](/api/rx-plugin-board-react/functions/BoardView.md)。
 
 ## Parameters
 
-| Parameter           | Type                                                  |
-| ------------------- | ----------------------------------------------------- |
-| `__namedParameters` | [`BoardShellProps`](../interfaces/BoardShellProps.md) |
+| Parameter           | Type                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `__namedParameters` | [`BoardShellProps`](/api/rx-plugin-board-react/interfaces/BoardShellProps.md) |
 
 ## Returns
 
@@ -20,4 +21,6 @@ Board shell (US-537 / US-539 AC#4 / #5): startup choice (create an empty board /
 
 ## Remarks
 
-All orchestration lives in the core package's `BoardShellController` (active location, reloading the whole page to read back after restoring to a new database name, cross-page restoring state and reload on database switch); the component only renders its state and forwards user actions. Same functionality and same DOM contract (class names + data-testid) as Angular's `BoardShellComponent` and Vue's `BoardShell`. Styles are delivered via the `./board-view.css` subpath; consumers import it at the entry point.
+编排全部在核心包 `BoardShellController`（活动位置、恢复到新库名后整页重载读回、跨页面恢复中与切库重载），
+组件只渲染其状态并转发用户动作。与 Angular 的 `BoardShellComponent`、Vue 的 `BoardShell` 同功能同 DOM 契约
+（类名 + data-testid）。样式随 `./board-view.css` 子路径交付，消费端在入口引入。

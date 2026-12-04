@@ -1,14 +1,17 @@
 # HttpChangeFeedNotificationReport
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:404](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L404)
+Defined in: [rx-adapter-http/src/http.interface.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L404)
 
-The fact when a **parseable** change notification is received (US-023 AC#24).
+收到一条**读得懂**的变更通知时的事实（US-023 AC#24）。
 
 ## Remarks
 
-The sole reason this outlet exists is that **self-echo suppression happens inside the package** (D6): a suppressed notification never reaches `RxDB.invalidateRemoteEntity`, and from core's event stream outside the package it looks exactly like "never received at all". Trying to back out the suppression count from "backend broadcasts − core invalidations" would also count notifications lost while disconnected.
+这个出口存在的唯一理由是**自回声抑制发生在包内**（D6）：被抑制的那条通知不会走到
+`RxDB.invalidateRemoteEntity`，包外从 core 的事件流上看它和「压根没收到」一模一样。
+想从「后端广播条数 − core 失效条数」倒推抑制数，会把断线期间丢掉的通知一并算进去。
 
-**The report structure cannot carry row data** (D8): the fields are fixed, and any extra keys in the payload are never passed through. The notification's semantics is "some entity changed", not "what it changed into" — local rows have exactly one write path: `#pull → upsertMany`.
+**报告结构上带不了行数据**（D8）：字段是固定的这几个，载荷里多出来的键一律不透出。
+通知的语义是「某个实体变了」，不是「变成了什么」——本地行只有 `#pull → upsertMany` 一条写入路径。
 
 ## Properties
 
@@ -18,9 +21,9 @@ The sole reason this outlet exists is that **self-echo suppression happens insid
 clientId?: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:412](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L412)
+Defined in: [rx-adapter-http/src/http.interface.ts:412](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L412)
 
-The initiating `clientId` from the notification; `undefined` when the payload didn't carry one
+通知里的发起方 `clientId`；载荷没带时为 `undefined`
 
 ---
 
@@ -30,9 +33,9 @@ The initiating `clientId` from the notification; `undefined` when the payload di
 entity: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:408](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L408)
+Defined in: [rx-adapter-http/src/http.interface.ts:408](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L408)
 
-The entity name from the notification, passed through as-is (names this client hasn't registered appear here too, see D9)
+通知里的实体名，原样透出（本客户端没注册的名字也会出现在这里，见 D9）
 
 ---
 
@@ -42,9 +45,9 @@ The entity name from the notification, passed through as-is (names this client h
 namespace: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:410](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L410)
+Defined in: [rx-adapter-http/src/http.interface.ts:410](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L410)
 
-The namespace from the notification; `'public'` when the payload didn't carry one
+通知里的命名空间；载荷没带时为 `'public'`
 
 ---
 
@@ -54,13 +57,14 @@ The namespace from the notification; `'public'` when the payload didn't carry on
 suppressed: boolean;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L420)
+Defined in: [rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L420)
 
-Whether this notification didn't report an invalidation because "the initiator is this machine" (D6).
+这条通知是否因为「发起方就是本机」而没有上报失效（D6）。
 
 #### Remarks
 
-When `true`, this package **did not** call `RxDB.invalidateRemoteEntity` — that's not an error: this machine just wrote, local is already up to date, and asking the remote again would be a wasted trip.
+`true` 时本包**没有**调用 `RxDB.invalidateRemoteEntity`——这不是错误，是本机刚写完、
+本地已是最新，再查一次远端纯属白跑。
 
 ---
 
@@ -70,6 +74,6 @@ When `true`, this package **did not** call `RxDB.invalidateRemoteEntity` — tha
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:406](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L406)
+Defined in: [rx-adapter-http/src/http.interface.ts:406](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L406)
 
-Absolute URL of the notification endpoint
+通知端点的绝对 URL

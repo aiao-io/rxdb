@@ -1,28 +1,28 @@
 # TransactionExecutor
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
 
-The scope handle of one transaction.
+一次事务的作用域句柄。
 
 ## Remarks
 
-**Holding it = entitled to execute within this transaction; not holding it = must re-enqueue.**
-For transaction entries and positive/negative examples see [RxDBAdapterLocalBase.transaction](../classes/RxDBAdapterLocalBase.md#transaction); a transaction callback must not await `entity.save()`.
-Transaction identity is represented by **object identity**, no longer inferred from a boolean ambient state (`#transaction_lock`) on the adapter instance.
+**持有它 = 有权在该事务内执行；未持有 = 必须重新排队。**
+事务入口与正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)；事务回调不能等待 `entity.save()`。
+事务身份由**对象标识**表示，不再由适配器实例上的布尔环境态（`#transaction_lock`）推断。
 
-Why it exists: the old boolean ambient state could not distinguish two kinds of calls across `await` — nesting inside the then-current transaction body
-(`record.save()` → `entityManager.mutations` → `adapter.mutations`) versus outside concurrent writes
-(QueryCache / remote sync writing independently within the transaction window). Both enter through the same entry; treating everything as "nested"
-would sweep outside writes into someone else's transaction and lose them with the ROLLBACK (`SQLC-001` / `PGL-001`),
-and treating everything as "outside" would deadlock the startup flow.
+存在的理由：旧的布尔环境态跨 `await` 无法区分两类调用 —— 当时的事务体内嵌套
+（`record.save()` → `entityManager.mutations` → `adapter.mutations`）与外部并发写
+（QueryCache / 远端同步在事务窗口内的独立写入）。两者走同一个入口，一律按「嵌套」处理
+会让外部写入被卷进他人事务并跟着 ROLLBACK 一起丢失（`SQLC-001` / `PGL-001`），
+一律按「外部」处理又会把启动流程锁死。
 
-See `code-reviews/transaction-executor-design.md` §4 for the design.
+设计见 `code-reviews/transaction-executor-design.md` §4。
 
 ## Example
 
 ```ts
 await adapter.transaction(async executor => {
-  // Reads and writes through the executor belong to this transaction
+  // 走 executor 的读写归属本事务
   const repository = executor.getRepository(Todo);
   const todos = await repository.find({ where: { combinator: 'and', rules: [] } });
   await repository.update(todos[0], { done: true });
@@ -37,13 +37,13 @@ await adapter.transaction(async executor => {
 readonly id: string;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
 
-The transaction identifier, used for logging and assertions.
+事务标识，用于日志与断言。
 
 #### Remarks
 
-Do **not** use it to judge whether two executors are the same transaction — use object identity (`a === b`).
+**不要**用它判断两个 executor 是否同一个事务 —— 用对象标识（`a === b`）。
 
 ---
 
@@ -53,9 +53,9 @@ Do **not** use it to judge whether two executors are the same transaction — us
 readonly state: TransactionExecutorState;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
 
-Lifecycle state.
+生命周期状态。
 
 ---
 
@@ -65,14 +65,14 @@ Lifecycle state.
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
 
-Which business table set this transaction lands on: the one mounted by the instance that initiated it (US-314 writable checkouts)
+本事务落在哪一套业务表上：发起它的实例挂的那一套（US-314 可写检出位）
 
 #### Remarks
 
-Code inside the transaction that needs to read the "current branch" uses its `heldBranchWhere`: when mounted on a writable checkout, the current branch is the branch held by that table set,
-not the one active on the main checkout. [tableRef](#tableref) also uses it to assemble physical names.
+事务内要读「当前分支」的代码用它的 `heldBranchWhere`：挂在可写检出位上时，当前分支是那套表持有的分支，
+不是主检出位激活的那一条。[tableRef](#tableref) 拼物理名用的也是它。
 
 ## Methods
 
@@ -82,35 +82,35 @@ not the one active on the main checkout. [tableRef](#tableref) also uses it to a
 getRepository<T>(EntityType): IRepository<T>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
 
-Gets a repository within this transaction.
+在本事务内取仓库。
 
 #### Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
 | Parameter    | Type | Description |
 | ------------ | ---- | ----------- |
-| `EntityType` | `T`  | Entity type |
+| `EntityType` | `T`  | 实体类型    |
 
 #### Returns
 
-[`IRepository`](IRepository.md)&lt;`T`&gt;
+[`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;
 
 #### Remarks
 
-All reads and writes issued by this repository belong to this transaction, **reads included** — inside a transaction body a read through plain `adapter.query()`
-queues behind this very transaction, causing a hang (queue concurrency is 1).
+由该仓库发出的读写一律归属本事务，**读也一样** —— 事务体内经普通 `adapter.query()`
+的读会排在自己这个事务后面，造成挂起（队列并发度为 1）。
 
-Belonging follows the **calling entry** only, not the entity: entities read or created through this repository are no different from entities from elsewhere,
-and their `entity.save()` / `entity.remove()` are always outside calls that re-enqueue behind this transaction —
-awaiting them inside the transaction callback hangs (see the class-level note). To write within this transaction, use this repository's `create()` / `update()` /
-`remove()`, or this executor's [saveMany](#savemany) / [removeMany](#removemany) / [mutations](#mutations).
+归属只跟着**调用入口**走，不跟着实体走：经本仓库读出或建出的实体与别处来的实体没有区别，
+它们的 `entity.save()` / `entity.remove()` 一律是外部调用，会重新排队、排在本事务之后——
+事务回调里等待它们会挂起（见类级说明）。要在本事务内写，用本仓库的 `create()` / `update()` /
+`remove()`，或本 executor 的 [saveMany](#savemany) / [removeMany](#removemany) / [mutations](#mutations)。
 
 #### Example
 
@@ -118,8 +118,8 @@ awaiting them inside the transaction callback hangs (see the class-level note). 
 await adapter.transaction(async executor => {
   const repository = executor.getRepository(Todo);
   const [todo] = await repository.find({ where: { combinator: 'and', rules: [] } });
-  await repository.update(todo, { done: true }); // ✅ belongs to this transaction, undone together on rollback
-  // await todo.save(); // ❌ outside call: queued behind this transaction, awaiting it in the callback hangs
+  await repository.update(todo, { done: true }); // ✅ 属于本事务，回滚时一起撤销
+  // await todo.save(); // ❌ 外部调用：排在本事务之后，回调里等它会挂起
 });
 ```
 
@@ -135,17 +135,17 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
 
-Applies compacted changes within this transaction.
+在本事务内应用压缩后的变更。
 
 #### Parameters
 
-| Parameter          | Type                                                             | Description                                                      |
-| ------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `actions`          | [`SwitchVersionActions`](SwitchVersionActions.md)                | The compacted change operation set                               |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../classes/RxDBChange.md), `"id"`&gt;[] | Records to write into the local `RxDBChange` table along the way |
-| `disableTriggers?` | `boolean`                                                        | Whether to disable change triggers (pull and similar scenarios)  |
+| Parameter          | Type                                                                  | Description                            |
+| ------------------ | --------------------------------------------------------------------- | -------------------------------------- |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合                   |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | 需要一并写入本地 `RxDBChange` 表的记录 |
+| `disableTriggers?` | `boolean`                                                             | 是否禁用变更触发器（pull 等场景）      |
 
 #### Returns
 
@@ -153,12 +153,12 @@ Applies compacted changes within this transaction.
 
 #### Remarks
 
-The reason it lives on the executor rather than adding an executor parameter to `adapter.mergeChanges()`:
-the criterion "holding the executor means inside this transaction" must exist in exactly **one** place. Split into two places,
-"passed the executor parameter" and "called the executor's method" would each evolve different boundaries.
+之所以放在 executor 上而不是给 `adapter.mergeChanges()` 加一个 executor 形参：
+「持有 executor 才算在本事务内」这条判据必须只有**一处**。散成两处之后，
+「传了 executor 形参」与「调的是 executor 的方法」会各自演化出不同的边界。
 
-It is the main writer of the 4 transaction bodies in the sync chain (`merge-branch` / `cleanup-expired` /
-`pull-batch` / `pull-repository`).
+同步链路里 4 个事务体的主力写就是它（`merge-branch` / `cleanup-expired` /
+`pull-batch` / `pull-repository`）。
 
 ---
 
@@ -168,21 +168,21 @@ It is the main writer of the 4 transaction bodies in the sync chain (`merge-bran
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
 
-Executes entity mutations within this transaction.
+在本事务内执行实体变更。
 
 #### Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                 | Description           |
-| --------- | ---------------------------------------------------- | --------------------- |
-| `options` | [`RxDBMutationsMap`](RxDBMutationsMap.md)&lt;`T`&gt; | The bulk mutation set |
+| Parameter | Type                                                                    | Description  |
+| --------- | ----------------------------------------------------------------------- | ------------ |
+| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量变更集合 |
 
 #### Returns
 
@@ -196,20 +196,20 @@ Executes entity mutations within this transaction.
 query(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
 
-Executes a raw query within this transaction, without re-enqueueing.
+在本事务内执行原始查询，不再入队。
 
 #### Parameters
 
-| Parameter | Type                 | Description      |
-| --------- | -------------------- | ---------------- |
-| `sql`     | `string`             | SQL statement    |
-| `params?` | readonly `unknown`[] | Bound parameters |
+| Parameter | Type                 | Description |
+| --------- | -------------------- | ----------- |
+| `sql`     | `string`             | SQL 语句    |
+| `params?` | readonly `unknown`[] | 绑定参数    |
 
 #### Returns
 
-`Promise`&lt;[`RawQueryResult`](RawQueryResult.md)&gt;
+`Promise`&lt;[`RawQueryResult`](/api/rx/interfaces/RawQueryResult.md)&gt;
 
 ---
 
@@ -219,21 +219,21 @@ Executes a raw query within this transaction, without re-enqueueing.
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
 
-Removes multiple entities within this transaction.
+在本事务内删除多个实体。
 
 #### Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                        | Description            |
-| ---------- | --------------------------- | ---------------------- |
-| `entities` | `InstanceType`&lt;`T`&gt;[] | The entities to remove |
+| Parameter  | Type                        | Description  |
+| ---------- | --------------------------- | ------------ |
+| `entities` | `InstanceType`&lt;`T`&gt;[] | 待删除的实体 |
 
 #### Returns
 
@@ -247,9 +247,9 @@ Removes multiple entities within this transaction.
 run<T>(fun): Promise<T>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
 
-Nests inner work: reuses this transaction, neither opening a new one nor enqueueing.
+嵌套内层工作：复用本事务，不新开，也不入队。
 
 #### Type Parameters
 
@@ -259,9 +259,9 @@ Nests inner work: reuses this transaction, neither opening a new one nor enqueue
 
 #### Parameters
 
-| Parameter | Type                                 | Description                                                     |
-| --------- | ------------------------------------ | --------------------------------------------------------------- |
-| `fun`     | (`executor`) => `Promise`&lt;`T`&gt; | The inner work; its argument is the same transaction's executor |
+| Parameter | Type                                 | Description                           |
+| --------- | ------------------------------------ | ------------------------------------- |
+| `fun`     | (`executor`) => `Promise`&lt;`T`&gt; | 内层工作，参数是同一个事务的 executor |
 
 #### Returns
 
@@ -269,8 +269,8 @@ Nests inner work: reuses this transaction, neither opening a new one nor enqueue
 
 #### Remarks
 
-Replaces the old `runInTransaction()` — the latter judged "already in a transaction" by ambient state,
-and using it to open a semantically independent concurrent transaction would silently merge into the current one.
+取代旧的 `runInTransaction()` —— 后者靠环境态判断「是否已在事务中」，
+拿它开一个语义上独立的并发事务会被静默并进当前事务。
 
 ---
 
@@ -280,21 +280,21 @@ and using it to open a semantically independent concurrent transaction would sil
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
 
-Saves multiple entities within this transaction.
+在本事务内保存多个实体。
 
 #### Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                        | Description          |
-| ---------- | --------------------------- | -------------------- |
-| `entities` | `InstanceType`&lt;`T`&gt;[] | The entities to save |
+| Parameter  | Type                        | Description  |
+| ---------- | --------------------------- | ------------ |
+| `entities` | `InstanceType`&lt;`T`&gt;[] | 待保存的实体 |
 
 #### Returns
 
@@ -302,8 +302,8 @@ Saves multiple entities within this transaction.
 
 #### Remarks
 
-Same semantics as `adapter.saveMany()`; the difference is only belonging: this copy belongs to this transaction.
-Calling `adapter.saveMany()` inside a transaction body is an **outside call** that re-enqueues behind this transaction.
+与 `adapter.saveMany()` 同语义，区别只在归属：这一份属于本事务。
+事务体内调 `adapter.saveMany()` 是**外部调用**，会重新排队并排在本事务之后。
 
 ---
 
@@ -313,29 +313,29 @@ Calling `adapter.saveMany()` inside a transaction body is an **outside call** th
 tableRef(EntityType): string;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
 
-Resolves an entity into this backend's **physical table reference**, already quoted per the dialect, ready to splice into SQL.
+把实体解析成本后端的**物理表引用**，已按方言加好引号，可直接拼进 SQL。
 
 #### Parameters
 
-| Parameter    | Type                                          | Description |
-| ------------ | --------------------------------------------- | ----------- |
-| `EntityType` | [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Parameter    | Type                                               | Description |
+| ------------ | -------------------------------------------------- | ----------- |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Returns
 
 `string`
 
-A table reference that can be inserted directly into SQL
+可直接插入 SQL 的表引用
 
 #### Remarks
 
-`metadata.tableName` is the **logical** table name, not the physical table name of any backend: PGlite builds the `namespace`
-into a schema (`"rxdb"."rxdb_commit_capability"`), the SQLite family splices it into a table name prefix
-(`"rxdb$rxdb_commit_capability"`). Splicing `tableName` directly into SQL finds the table on **neither** side.
+`metadata.tableName` 是**逻辑**表名，不是任何后端的物理表名：PGlite 把 `namespace`
+建成 schema（`"rxdb"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
+（`"rxdb$rxdb_commit_capability"`）。拿 `tableName` 直接拼 SQL 在**两边都**找不到表。
 
-The naming rules belong to the adapter, not to this package — so the executor answers it, rather than `packages/rx`
-forking per backend and copying the rules once more. It only serves the one kind of statement described in `system/sql-literal.ts` (single, no placeholders,
-CAS); ordinary reads and writes go through [getRepository](#getrepository) / [mutations](#mutations), where table names are resolved by the adapter
-itself and callers need not know the physical naming.
+命名规则属于适配器，不属于本包 —— 所以由 executor 回答，而不是在 `packages/rx`
+里按后端分叉再抄一份。只服务 `system/sql-literal.ts` 说的那一类语句（单条、无占位符
+的 CAS）；普通读写走 [getRepository](#getrepository) / [mutations](#mutations)，那里的表名由适配器
+自己解析，调用方不需要知道物理命名。

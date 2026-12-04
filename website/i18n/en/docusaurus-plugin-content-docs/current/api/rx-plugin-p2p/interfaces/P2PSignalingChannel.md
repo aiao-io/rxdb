@@ -1,8 +1,8 @@
 # P2PSignalingChannel
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L5)
+Defined in: [rx-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L5)
 
-Server signaling only relays authenticated SDP/ICE and never participates in byte transfer.
+服务器信令只转发已认证的 SDP/ICE，不参与字节传输。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Server signaling only relays authenticated SDP/ICE and never participates in byt
 readonly close?: () => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L11)
+Defined in: [rx-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L11)
 
-Closes the signaling channel.
+关闭信令通道。
 
 #### Returns
 
@@ -28,9 +28,9 @@ Closes the signaling channel.
 readonly receive: (signal?) => Promise<P2PSignalingMessage>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L9)
+Defined in: [rx-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L9)
 
-Receives the next signaling message.
+接收下一条信令消息。
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Receives the next signaling message.
 
 #### Returns
 
-`Promise`&lt;[`P2PSignalingMessage`](../type-aliases/P2PSignalingMessage.md)&gt;
+`Promise`&lt;[`P2PSignalingMessage`](/api/rx-plugin-p2p/type-aliases/P2PSignalingMessage.md)&gt;
 
 ---
 
@@ -50,15 +50,15 @@ Receives the next signaling message.
 readonly send: (message) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L7)
+Defined in: [rx-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L7)
 
-Sends a signaling message.
+发送一条信令消息。
 
 #### Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
-| `message` | [`P2PSignalingMessage`](../type-aliases/P2PSignalingMessage.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `message` | [`P2PSignalingMessage`](/api/rx-plugin-p2p/type-aliases/P2PSignalingMessage.md) |
 
 #### Returns
 

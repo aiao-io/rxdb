@@ -4,28 +4,29 @@ sidebar_label: 'RxDBResource⟨T⟩'
 
 # RxDBResource`<T>`
 
-Defined in: [rxdb-react/src/hooks.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L27)
+Defined in: [rx-react/src/hooks.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L27)
 
-Resource snapshot returned by the React query hooks for the current render.
+React 查询 hook 在当前 render 返回的资源快照。
 
 ## Remarks
 
-| Phase                     | isLoading | hasValue | isEmpty       | error       | value                          |
-| ------------------------- | --------- | -------- | ------------- | ----------- | ------------------------------ |
-| Before first subscription | `true`    | `false`  | `undefined`   | `undefined` | `defaultValue`                 |
-| Data received             | `false`   | `true`   | whether empty | `undefined` | new value                      |
-| Query criteria changed    | `true`    | `false`  | `undefined`   | `undefined` | last successful value          |
-| Entity or method changed  | `true`    | `false`  | `undefined`   | `undefined` | `defaultValue` of the new type |
-| Error                     | `false`   | `false`  | `undefined`   | error       | last successful value          |
-| Completed without a value | `false`   | `false`  | `undefined`   | `undefined` | current value                  |
+| 阶段           | isLoading | hasValue | isEmpty     | error       | value                   |
+| -------------- | --------- | -------- | ----------- | ----------- | ----------------------- |
+| 首次订阅前     | `true`    | `false`  | `undefined` | `undefined` | `defaultValue`          |
+| 收到数据       | `false`   | `true`   | 是否为空    | `undefined` | 新值                    |
+| 查询条件变化   | `true`    | `false`  | `undefined` | `undefined` | 上一次成功值            |
+| 实体或方法变化 | `true`    | `false`  | `undefined` | `undefined` | 新类型的 `defaultValue` |
+| 出错           | `false`   | `false`  | `undefined` | 错误        | 上一次成功值            |
+| 无值完成       | `false`   | `false`  | `undefined` | `undefined` | 当前值                  |
 
-Query criteria changes use stale-while-revalidate: `value` is kept temporarily, but `hasValue` flips to `false` synchronously, so the old value is never claimed to belong to the new query. The resource is a plain read-only snapshot for each render and can be destructured directly.
+查询条件变化采用 stale-while-revalidate：`value` 暂时保留，但 `hasValue` 会同步变为
+`false`，因此旧值不会被宣称属于新查询。资源是每次 render 的普通只读快照，可以直接解构。
 
 ## Type Parameters
 
-| Type Parameter                    | Description        |
-| --------------------------------- | ------------------ |
-| <a id="type-parameter-t"></a> `T` | Query result type. |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
+| <a id="type-parameter-t"></a> `T` | 查询结果类型。 |
 
 ## Properties
 
@@ -35,9 +36,9 @@ Query criteria changes use stale-while-revalidate: `value` is kept temporarily, 
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L31)
+Defined in: [rx-react/src/hooks.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L31)
 
-The most recent query error.
+最近一次查询错误。
 
 ---
 
@@ -47,9 +48,9 @@ The most recent query error.
 readonly hasValue: boolean;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L37)
+Defined in: [rx-react/src/hooks.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L37)
 
-Whether the current query has produced a successful value.
+当前查询是否已产生成功值。
 
 ---
 
@@ -59,9 +60,9 @@ Whether the current query has produced a successful value.
 readonly isEmpty: boolean | undefined;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L35)
+Defined in: [rx-react/src/hooks.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L35)
 
-Whether the successful result is empty; `undefined` while loading or on error.
+成功结果是否为空；加载或错误状态为 undefined。
 
 ---
 
@@ -71,9 +72,9 @@ Whether the successful result is empty; `undefined` while loading or on error.
 readonly isLoading: boolean;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L33)
+Defined in: [rx-react/src/hooks.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L33)
 
-Whether the current query is still waiting for a result.
+当前查询是否仍在等待结果。
 
 ---
 
@@ -83,6 +84,6 @@ Whether the current query is still waiting for a result.
 readonly value: T;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L29)
+Defined in: [rx-react/src/hooks.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L29)
 
-Current value; the last successful value is kept when the query fails.
+当前值；查询失败时保留最后一次成功值。

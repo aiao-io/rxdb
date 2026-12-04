@@ -4,19 +4,20 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [use-working-tree.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L165)
+Defined in: [use-working-tree.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L165)
 
-Reads and writes the working tree of the current database.
+读写当前数据库的工作树。
 
 ## Returns
 
-[`WorkingTreeResource`](../interfaces/WorkingTreeResource.md)
+[`WorkingTreeResource`](/api/rx-plugin-working-tree-vue/interfaces/WorkingTreeResource.md)
 
-See [WorkingTreeResource](../interfaces/WorkingTreeResource.md)
+见 [WorkingTreeResource](/api/rx-plugin-working-tree-vue/interfaces/WorkingTreeResource.md)
 
 ## Throws
 
-Throws one distinct message each when there is no provider or the database is not ready yet; when the async source creation fails, the creation error is rethrown as-is (same semantics as `useRxDB`).
+没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
+原样抛出创建异常（与 `useRxDB` 同语义）
 
 ## Example
 
@@ -29,21 +30,27 @@ await tree.status();
 </script>
 
 <template>
-  <span v-if="tree.statusState.value.phase === 'empty'">No uncommitted changes</span>
+  <span v-if="tree.statusState.value.phase === 'empty'">没有未提交的改动</span>
   <span v-else-if="tree.statusState.value.phase === 'success'">
-    {{ tree.statusState.value.value.entryCount }} uncommitted
+    {{ tree.statusState.value.value.entryCount }} 条未提交
   </span>
 </template>
 ```
 
 ## Remarks
 
-**Must be called in setup** — it obtains the database via `useRxDB()` (`inject` is only available during setup).
+**必须在 setup 中调用** —— 它经 `useRxDB()` 取库（`inject` 只在 setup 期可用）。
 
-**The creation entry point itself issues no IO**: all fourteen cells start as `idle`, and the database is only read when a method is actually called. Querying on mount would make every component that only wants `commit()` waste a query round on mount.
+**创建入口本身一次 IO 都不发**：十四格初值全是 `idle`，只有真的调了方法才会去读库。
+挂上就查会让每个只想拿到 `commit()` 的组件在挂载时白发一轮查询。
 
-**No change stream**: state only updates after commands issued through this entry point, so there are no subscriptions to unsubscribe from here. Changes written in from other tabs, or writes that go directly through `entity.save()`, will not push a fresh status — call `status()` again when you need the latest value. This faithfully reflects that the core side has no working-tree change stream yet; it is not a skipped step here.
+**没有变更流**：状态只在经本入口发出的命令之后更新，因此这里也没有需要退订的订阅。
+别的标签页写进来的改动、直接走 `entity.save()` 的写入，都不会推一份新的 status 过来
+—— 需要最新值就再调一次 `status()`。这是核心侧至今没有工作树变更流的如实反映，
+不是这里省了一步。
 
-State is held in a `shallowRef`: the whole state is a new object every time, and deep reactivity would only make Vue needlessly walk fourteen fixed-structure trees.
+状态装在 `shallowRef` 里：整份状态每次都是新对象，深响应只会让 Vue 白白遍历十四棵
+结构固定的树。
 
-When the database cannot be obtained, it **throws instead of** returning a default value implying "everything is clean": that would disguise "the entry point is not wired up" as "no uncommitted changes" — staying silent exactly when it matters most to speak up.
+数据库取不到时**抛错而不是**返回一份「一切干净」的默认值：那会把「入口没接上」
+伪装成「没有未提交变更」，恰好是最需要出声的时候不出声。

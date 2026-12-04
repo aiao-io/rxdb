@@ -4,21 +4,21 @@
 function buildTableOptions(records, columns, isDarkMode, options?): ListTableConstructorOptions;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:25
+Defined in: [rx-model/dist/entity-table/vtable/table-factory.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-factory.d.ts#L25)
 
-Builds the ListTable initialization options
+构建 ListTable 初始化选项
 
 ## Parameters
 
-| Parameter    | Type                                                        | Description                                                         |
-| ------------ | ----------------------------------------------------------- | ------------------------------------------------------------------- |
-| `records`    | [`EntityTableRecord`](../interfaces/EntityTableRecord.md)[] | The table row data                                                  |
-| `columns`    | `ColumnsDefine` \| `undefined`                              | Column definitions                                                  |
-| `isDarkMode` | `boolean`                                                   | Whether to use the dark theme                                       |
-| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;              | Additional options (optional), overriding the default configuration |
+| Parameter    | Type                                                                           | Description                    |
+| ------------ | ------------------------------------------------------------------------------ | ------------------------------ |
+| `records`    | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
+| `columns`    | `ColumnsDefine` \| `undefined`                                                 | 列定义                         |
+| `isDarkMode` | `boolean`                                                                      | 是否暗色主题                   |
+| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                                 | 额外选项（可选），覆盖默认配置 |
 
 ## Returns
 
 `ListTableConstructorOptions`
 
-The ListTable constructor options
+ListTable 构造选项

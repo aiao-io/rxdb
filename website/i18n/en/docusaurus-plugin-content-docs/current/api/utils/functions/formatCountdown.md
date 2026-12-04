@@ -4,17 +4,17 @@
 function formatCountdown(startDate, endDate, config?): string;
 ```
 
-Defined in: [packages/utils/src/date/formatCountdown.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/date/formatCountdown.ts#L15)
+Defined in: [utils/src/date/formatCountdown.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/formatCountdown.ts#L15)
 
-Countdown
+倒计时
 
 ## Parameters
 
-| Parameter   | Type                                           | Description       |
-| ----------- | ---------------------------------------------- | ----------------- |
-| `startDate` | `Date`                                         | The start time    |
-| `endDate`   | `Date`                                         | The end time      |
-| `config?`   | `ParseTimeConfig` \| `FormatCountdownFunction` | The configuration |
+| Parameter   | Type                                           | Description |
+| ----------- | ---------------------------------------------- | ----------- |
+| `startDate` | `Date`                                         | 开始时间    |
+| `endDate`   | `Date`                                         | 结束时间    |
+| `config?`   | `ParseTimeConfig` \| `FormatCountdownFunction` | 配置        |
 
 ## Returns
 

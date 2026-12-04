@@ -1,14 +1,14 @@
-# rxdb-plugin-tree-react
+# rx-plugin-tree-react
 
-The React integration layer for [`@aiao/rx-plugin-tree`](../rx-plugin-tree/README.md). Wires the four tree queries into React state.
+[`@aiao/rx-plugin-tree`](/api/rx-plugin-tree/README.md) 的 React 集成层。把四个树查询接到 React 状态。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-tree @aiao/rx-react @aiao/rx-plugin-tree-react react rxjs
 ```
 
-## Usage
+## 用法
 
 ```tsx
 import { useCountDescendants, useFindDescendants } from '@aiao/rx-plugin-tree-react';
@@ -21,7 +21,7 @@ export function CategoryTree({ rootId }: { readonly rootId: string }) {
 
   return (
     <section aria-busy={children.isLoading}>
-      <h2>{total.value} descendants total</h2>
+      <h2>共 {total.value} 个后代</h2>
       <ul>
         {children.value.map(node => (
           <li key={String(node.id)}>{node.name}</li>
@@ -32,26 +32,26 @@ export function CategoryTree({ rootId }: { readonly rootId: string }) {
 }
 ```
 
-The four hooks depend on the `TreeRepository` registered by the plugin; the application must call `rxdb.use(rxDBPluginTree)` and then `init()`.
+四个 hook 依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)` 再 `init()`。
 
 ## API
 
-| Hook                  | Repository method  | Result type                       | Default |
-| --------------------- | ------------------ | --------------------------------- | ------- |
-| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`    |
-| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`     |
-| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`    |
-| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`     |
+| Hook                  | 仓储方法           | 结果类型                          | 默认值 |
+| --------------------- | ------------------ | --------------------------------- | ------ |
+| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`   |
+| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`    |
+| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
+| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
 
-All four are thin wrappers around [`useRepositoryQuery`](../rx-react/README.md): they only decide "which repository method to query and what the default value is"; subscription, error and loading state are entirely handled by `@aiao/rx-react`, and `RxDBResource`'s state combinations are exactly the same as the core hooks.
+都是 [`useRepositoryQuery`](/api/rx-react/README.md) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅、错误与加载状态全部由 `@aiao/rx-react` 负责，`RxDBResource` 的状态组合与核心 hooks 完全一致。
 
-The generics are narrowed to `TreeEntityType`: entities whose instances do not satisfy `ITreeEntity` (missing `createdAt` / `updatedAt`) are rejected at compile time.
+泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 
-Symmetric functionality across the three frameworks: see [`@aiao/rx-plugin-tree-angular`](../rx-plugin-tree-angular/README.md) for Angular and [`@aiao/rx-plugin-tree-vue`](../rx-plugin-tree-vue/README.md) for Vue.
+三框架同功能对称：Angular 见 [`@aiao/rx-plugin-tree-angular`](/api/rx-plugin-tree-angular/README.md)，Vue 见 [`@aiao/rx-plugin-tree-vue`](/api/rx-plugin-tree-vue/README.md)。
 
-## Migration
+## 迁移
 
-These four hooks used to be exported by `@aiao/rx-react`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
+这四个 hook 曾由 `@aiao/rx-react` 导出。改从本包取，见 [tree-split 迁移说明](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md)。
 
 ## License
 
@@ -59,9 +59,9 @@ These four hooks used to be exported by `@aiao/rx-react`. Import them from this 
 
 ## Functions
 
-| Function                                                | Description                              |
-| ------------------------------------------------------- | ---------------------------------------- |
-| [useCountAncestors](functions/useCountAncestors.md)     | Counts the ancestors of a tree entity.   |
-| [useCountDescendants](functions/useCountDescendants.md) | Counts the descendants of a tree entity. |
-| [useFindAncestors](functions/useFindAncestors.md)       | Finds all ancestors of a tree entity.    |
-| [useFindDescendants](functions/useFindDescendants.md)   | Finds all descendants of a tree entity.  |
+| Function                                                                          | Description            |
+| --------------------------------------------------------------------------------- | ---------------------- |
+| [useCountAncestors](/api/rx-plugin-tree-react/functions/useCountAncestors.md)     | 统计树实体的祖先数量。 |
+| [useCountDescendants](/api/rx-plugin-tree-react/functions/useCountDescendants.md) | 统计树实体的后代数量。 |
+| [useFindAncestors](/api/rx-plugin-tree-react/functions/useFindAncestors.md)       | 查找树实体的全部祖先。 |
+| [useFindDescendants](/api/rx-plugin-tree-react/functions/useFindDescendants.md)   | 查找树实体的全部后代。 |

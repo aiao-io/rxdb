@@ -4,44 +4,48 @@
 function gateExternalNotify<TResult>(request, notify): TResult;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L70)
+Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L70)
 
-Judges one external update notification, executing the notification body only when allowed
+判定一次外部更新通知，放行时才执行通知体
 
 ## Type Parameters
 
-| Type Parameter                                | Description                                                                                 |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-tresult"></a> `TResult` | The notification body's return type; the gate passes it through as-is, without any wrapping |
+| Type Parameter                                | Description                                  |
+| --------------------------------------------- | -------------------------------------------- |
+| <a id="type-parameter-tresult"></a> `TResult` | 通知体的返回类型；门禁原样透传，不做任何包装 |
 
 ## Parameters
 
-| Parameter | Type                                                                      | Description                                  |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------------- |
-| `request` | [`ExternalNotifyGateRequest`](../interfaces/ExternalNotifyGateRequest.md) | Entity name, target class and capability bit |
-| `notify`  | () => `TResult`                                                           | The **not-yet-invoked** notification body    |
+| Parameter | Type                                                                                               | Description            |
+| --------- | -------------------------------------------------------------------------------------------------- | ---------------------- |
+| `request` | [`ExternalNotifyGateRequest`](/api/rx-plugin-working-tree/interfaces/ExternalNotifyGateRequest.md) | 实体名、目标类与能力位 |
+| `notify`  | () => `TResult`                                                                                    | **还没被调用的**通知体 |
 
 ## Returns
 
 `TResult`
 
-`notify()`'s return value itself
+`notify()` 的返回值本身
 
 ## Throws
 
-[WorkingTreeWriteRejectedError](../classes/WorkingTreeWriteRejectedError.md) thrown when the target is a versioned business entity and the commit capability is enabled;
-in that case `notify` is never invoked
+[WorkingTreeWriteRejectedError](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md) 目标是版本化业务实体且已启用提交能力时抛出；
+此时 `notify` 一次都不会被调用
 
 ## Remarks
 
-The judgment is **not written a second time here**; it asks [classifyWriteEntrance](classifyWriteEntrance.md) directly. The `operation` / `columns` / `untrackedFields` fed in are formal parameters the matrix requires, not criteria: row 11 lands `reject` unconditionally on versioned targets, and whatever values the three take never reach the step that inspects them (see `classifyVersionedTarget`). Approximating here by "which columns changed" is a second judgment outside the matrix.
+判定**不在这里另写一份**，直接问 [classifyWriteEntrance](/api/rx-plugin-working-tree/functions/classifyWriteEntrance.md)。送进去的
+`operation` / `columns` / `untrackedFields` 是矩阵要求的形参而不是判据：行 11 在版本化目标上
+无条件落 `reject`，三者取什么值都到不了看它们的那一步（见 `classifyVersionedTarget`）。
+在这里按「改了哪些列」做近似取舍，就是矩阵之外的第二份判定。
 
-**The core does not call this function directly**; it calls the same-named forwarding gate on the capture hook; that layer translates the entity identity into a `targetClass` before landing here. The core side therefore knows no capture semantics at all, while the judgment still exists in exactly one place.
+**核心不直接调本函数**，它调的是捕获钩子上的同名转交门；那一层把实体身份翻成 `targetClass`
+之后才落到这里。核心侧因此一个捕获语义都不认识，而判定仍只有这一份。
 
 ## Example
 
 ```ts
-// The plugin's capture runtime — it owns the classification and the capability bit
+// 插件的捕获运行时——归类与能力位都在它手上
 gateExternalNotify<T>(entityName: string, namespace: string | undefined, notify: () => T): T {
   return gateExternalNotify(
     { entityName, targetClass: this.targetClassOf(entityName, namespace), capabilityEnabled: true },

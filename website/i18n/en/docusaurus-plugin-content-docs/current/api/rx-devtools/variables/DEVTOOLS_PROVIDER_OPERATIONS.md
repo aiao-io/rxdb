@@ -4,9 +4,9 @@
 const DEVTOOLS_PROVIDER_OPERATIONS: object;
 ```
 
-Defined in: [provider/descriptor.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L50)
+Defined in: [provider/descriptor.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L50)
 
-Operations each domain may declare; **the order is the protocol definition order**.
+每个领域可声明的操作，**顺序即协议定义顺序**。
 
 ## Type Declaration
 
@@ -30,6 +30,6 @@ readonly settings: readonly ["clear", "export"];
 
 ## Remarks
 
-`operations` in a descriptor must be an ordered subset of this list. Order is required rather than "set equality suffices"
-so that a descriptor has a unique canonical form: otherwise the same capability would have N! legal spellings,
-and cross-platform fixture comparison and snapshot tests would falsely fail over write order.
+descriptor 里的 `operations` 必须是本列表的有序子集。要求有序而不是「集合相等即可」，
+是为了让 descriptor 有唯一的规范形式：否则同一份能力有 N! 种合法写法，
+跨端 fixture 对比与快照测试都会因书写顺序而假红。

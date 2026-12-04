@@ -4,13 +4,13 @@ sidebar_label: 'QueryBuilderServiceOptions⟨T⟩'
 
 # QueryBuilderServiceOptions`<T>`
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:13
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L13)
 
-QueryBuilderService options
+QueryBuilderService 选项
 
 ## Extended by
 
-- [`QueryBuilderControllerOptions`](QueryBuilderControllerOptions.md)
+- [`QueryBuilderControllerOptions`](/api/rx-model-vue/interfaces/QueryBuilderControllerOptions.md)
 
 ## Type Parameters
 
@@ -26,9 +26,9 @@ QueryBuilderService options
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:31
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L31)
 
-Configuration options
+配置选项
 
 ---
 
@@ -38,9 +38,9 @@ Configuration options
 fields?: FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:27
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L27)
 
-Field metadata
+字段元数据
 
 ---
 
@@ -50,9 +50,9 @@ Field metadata
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:15
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L15)
 
-Text runtime.
+文案运行时。
 
 ---
 
@@ -62,9 +62,9 @@ Text runtime.
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:23
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L23)
 
-Initial RxDB Query
+初始 RxDB Query
 
 ---
 
@@ -74,9 +74,9 @@ Initial RxDB Query
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:19
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L19)
 
-Initial query state
+初始查询状态
 
 ---
 
@@ -86,9 +86,9 @@ Initial query state
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:35
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L35)
 
-Custom operator registry
+自定义操作符注册表
 
 ---
 
@@ -98,9 +98,9 @@ Custom operator registry
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:43
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L43)
 
-Custom converter
+自定义转换器
 
 ---
 
@@ -110,6 +110,6 @@ Custom converter
 validationService?: ValidationService;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:39
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L39)
 
-Custom validation service
+自定义校验服务

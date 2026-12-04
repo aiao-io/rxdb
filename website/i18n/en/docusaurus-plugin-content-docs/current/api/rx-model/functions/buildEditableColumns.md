@@ -4,28 +4,29 @@
 function buildEditableColumns(source, options?): ColumnDefine[];
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L120)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L129)
 
-Builds editable VTable column definitions from EntityMetadata.
+根据 EntityMetadata 构建可编辑的 VTable 列定义
 
-Columns are ordered as follows:
+按照以下顺序排列列：
 
-1. The ID column
-2. Regular property columns (skipping SKIP_FIELDS and DISPLAY_ONLY_FIELDS)
-3. Computed property columns
-4. Foreign key relation columns
-5. The createdAt / updatedAt system time columns
-6. The actions column (view + delete; delete is derived from the entity's `permissions.delete`, see [deriveEntityCapabilities](deriveEntityCapabilities.md))
+1. ID 列
+2. 普通属性列（跳过 SKIP_FIELDS 和 DISPLAY_ONLY_FIELDS）
+3. 计算属性列
+4. 外键关系列
+5. createdAt / updatedAt 系统时间列
+6. 操作列（查看 + 删除；删除按行派生，见 [deriveRowCapabilities](/api/rx-model/functions/deriveRowCapabilities.md)：简写看实体的 `permissions.delete`，
+   规则形式看这一行的作用域与 `grants`）
 
 ## Parameters
 
-| Parameter  | Type                                                                          | Description            |
-| ---------- | ----------------------------------------------------------------------------- | ---------------------- |
-| `source`   | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)                   | Entity metadata        |
-| `options?` | [`BuildEditableColumnsOptions`](../interfaces/BuildEditableColumnsOptions.md) | Optional build options |
+| Parameter  | Type                                                                                     | Description  |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------ |
+| `source`   | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                               | 实体元数据   |
+| `options?` | [`BuildEditableColumnsOptions`](/api/rx-model/interfaces/BuildEditableColumnsOptions.md) | 可选构建选项 |
 
 ## Returns
 
 `ColumnDefine`[]
 
-The array of editable column definitions
+可编辑的列定义数组

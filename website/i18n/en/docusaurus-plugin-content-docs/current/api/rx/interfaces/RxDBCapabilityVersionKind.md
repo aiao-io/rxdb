@@ -1,14 +1,17 @@
 # RxDBCapabilityVersionKind
 
-Defined in: [packages/rx/src/system/migration.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L149)
+Defined in: [rx/src/system/migration.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L148)
 
-Which "number" to report to the user on a version mismatch — **the plugin capability's own**.
+版本不匹配时报给用户的「哪个号」——**插件能力自己的**。
 
 ## Remarks
 
-Capability version numbers are defined by the plugin that contributes them; core cannot enumerate them, nor should it: third-party plugins must also be able to report readable version mismatches, and core cannot pre-enumerate their number names. So this does not enumerate number names — it asks for one extra thing only: **which capability it belongs to**.
+能力版本号由贡献它的插件定义，核心数不清也不该数：第三方插件同样要能报出可读的版本不匹配，
+而它的号名核心不可能预先枚举。于是这里不枚举号名，只多要一样东西——**归属哪个能力**。
 
-It is needed because a number name alone has no ownership: with several plugins installed, "the commit protocol version is wrong" does not point back to which package to upgrade. With the capability name attached, it matches the attribution of `RxDBCapabilityClaim` in `capability-watermark.ts` and the name reported by the "unclaimed capability guard" — one consistent measure across all three places.
+要它是因为号名单独拿出来没有归属：用户同时装着几个插件时，一句「commit protocol 版本不对」
+指不回该升哪个包。带上能力名就和 `capability-watermark.ts` 里 `RxDBCapabilityClaim` 的归因、
+以及「未认领能力守卫」报的那个名字对上了，三处口径一致。
 
 ## Properties
 
@@ -18,9 +21,9 @@ It is needed because a number name alone has no ownership: with several plugins 
 readonly capability: string;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L151)
+Defined in: [rx/src/system/migration.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L150)
 
-The capability name, same value as the `IRxDBPlugin.name` of the plugin that contributes it
+能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值
 
 ---
 
@@ -30,6 +33,6 @@ The capability name, same value as the `IRxDBPlugin.name` of the plugin that con
 readonly kind: string;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L154)
+Defined in: [rx/src/system/migration.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L153)
 
-The number name within that capability, e.g. `'commit protocol'`; rendered verbatim into the error message
+该能力内部的号名，如 `'commit protocol'`；原样渲染进错误消息

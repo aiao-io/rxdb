@@ -20,38 +20,27 @@ type WorktreeUnavailableReason =
   | 'name_taken';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
 
-The reasons a worktree cannot be opened or renamed.
+检出位打不开、改不了名的原因。
 
-- `not_configured`: no `worktrees.adapter` was given when installing the working tree plugin, so there is no
-  way to know where to build the snapshot database (read-only worktrees)
-- `unsupported_adapter`: the main or snapshot database's adapter lacks the snapshot primitives, or the main
-  database's adapter cannot create a writable worktree's table set
-- `adapter_mismatch`: the snapshot database's adapter is not the same backend as the main database, so the
-  rows cannot be moved across storage shapes
-- `branch_not_found`: the target branch does not exist
-- `branch_not_materialized`: only metadata for the target branch is available locally; switch onto it once on
-  the main worktree to materialize the remote snapshot first (opening a worktree, or switching branches inside
-  a writable worktree)
-- `incomplete_entities`: the main instance has a table that must be copied, but the snapshot instance has no
-  matching entity class (most likely the plugin that generates it was not added to `worktrees.plugins`)
-- `unreachable_target`: the commit is not on the active branch HEAD's reachable parent chain (same name and
-  criterion as `restore()`)
-- `incompatible_schema`: the path walked back contains entities this client does not recognize (same name and
-  criterion as `restore()`)
-- `restoring_working_tree`: there is a restore in progress on the active branch, the working tree holds the
-  restored changes, and the starting point to walk back from is not HEAD
-- `locks_unavailable`: the runtime has no `navigator.locks`, so it cannot tell whether any context is using a
-  worktree
-- `in_use`: the worktree in `attach()` / `mount()` / `remove()` is currently open elsewhere
-- `not_found`: the worktree in `attach()` does not exist, is not a persistently owned read-only worktree, or
-  is not built yet; the worktree in `mount()` / `remove()` is not a writable worktree, or the branch it holds
-  no longer exists
-- `schema_mismatch`: the app's entity structure changed after `attach()`'s read-only worktree was built
-- `schema_rebuild_failed`: `mount()`'s writable worktree fingerprint mismatches (entity structure or a
-  plugin's table-attached auxiliary objects changed), the rebuild under the new structure failed and the whole
-  transaction rolled back, leaving the worktree as-is; `cause` is the original error from the rebuild
-  (US-314 B2.6)
-- `invalid_name`: the name given to `add()` / `rename()` is empty after trimming leading/trailing whitespace
-- `name_taken`: the name given to `add()` / `rename()` is already used by another writable worktree
+- `not_configured`：装工作树插件时没给 `worktrees.adapter`，不知道快照库建在哪（只读检出位）
+- `unsupported_adapter`：主库或快照库的适配器没有快照原语，或主库适配器建不了可写检出位的表集
+- `adapter_mismatch`：快照库的适配器与主库不是同一种后端，存储形态的行搬不过去
+- `branch_not_found`：目标分支不存在
+- `branch_not_materialized`：目标分支本地只有 metadata，要先在主检出位上切过去一次把远端快照物化下来
+  （打开检出位，或在可写检出位里切分支）
+- `incomplete_entities`：主实例上有一张要复制的表，快照实例上没有对应的实体类
+  （多半是生成它的插件没装进 `worktrees.plugins`）
+- `unreachable_target`：提交不在 active 分支 HEAD 的可达父链上（与 `restore()` 同名同口径）
+- `incompatible_schema`：往回推的路径上有本客户端认不出的实体（与 `restore()` 同名同口径）
+- `restoring_working_tree`：active 分支上有进行中的恢复，工作树里是恢复出来的变更，推回去的起点不是 HEAD
+- `locks_unavailable`：运行时没有 `navigator.locks`，判断不了有没有上下文在用一个检出位
+- `in_use`：`attach()` / `mount()` / `remove()` 的检出位正在别处打开着
+- `not_found`：`attach()` 的检出位不存在、不是持久归属的只读检出位，或还没建完；`mount()` / `remove()` 的检出位不是可写检出位，
+  或它持有的分支已经不在了
+- `schema_mismatch`：`attach()` 的只读检出位建好之后，应用的实体结构变了
+- `schema_rebuild_failed`：`mount()` 的可写检出位指纹不符（实体结构或插件建在表上的附属对象变了），按新结构重建失败、
+  整笔回滚，检出位原样；`cause` 是重建时的原始错误（US-314 B2.6）
+- `invalid_name`：`add()` / `rename()` 给的名字去掉首尾空白后是空的
+- `name_taken`：`add()` / `rename()` 给的名字已经被另一个可写检出位用了

@@ -1,12 +1,16 @@
 # PGliteRestoredDatabase
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L21)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L21)
 
-One-shot database handle obtained after restoring to a memory target.
+恢复到内存目标后得到的一次性数据库句柄。
 
 ## Remarks
 
-A memory database only lives inside the PGlite instance that created it — there is no "reopen the same location" — so the restore result cannot stay in storage waiting for the next connection like an IndexedDB target; the instance itself must be handed to the adapter. The handle can be claimed only once, and only by the RxDB instance validated during restore, with the same set of extensions: compatibility (schema fingerprint, auth domain, extensions) was judged against that instance, and letting a different instance with the same name but a different schema claim it would bypass the validation. When unused, the caller is responsible for [PGliteRestoredDatabase.close](#close).
+内存库只活在创建它的 PGlite 实例里，没有「重新打开同一个位置」这回事，所以恢复结果不能像
+IndexedDB 目标那样留在存储里等下一次连接——只能把实例本身交给 adapter。句柄只能被领取一次，
+且只能被恢复时校验过的那个 RxDB 实例、以同一组扩展领取：兼容性（schema 指纹、认证域、扩展）
+是对那个实例判定的，同名但 schema 不同的另一个实例领走它就等于绕过了校验。
+不用时调用方负责 [PGliteRestoredDatabase.close](#close)。
 
 ## Example
 
@@ -28,17 +32,17 @@ new PGliteRestoredDatabase(
 ): PGliteRestoredDatabase;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L32)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L32)
 
 **`Internal`**
 
 #### Parameters
 
-| Parameter    | Type                               |
-| ------------ | ---------------------------------- |
-| `pglite`     | `PGlite`                           |
-| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md) |
-| `extensions` | readonly `string`[]                |
+| Parameter    | Type                              |
+| ------------ | --------------------------------- |
+| `pglite`     | `PGlite`                          |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `extensions` | readonly `string`[]               |
 
 #### Returns
 
@@ -54,9 +58,9 @@ Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:3
 get consumed(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L27)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L27)
 
-Whether the handle has been claimed or closed.
+句柄是否已被领取或关闭。
 
 ##### Returns
 
@@ -70,18 +74,18 @@ Whether the handle has been claimed or closed.
 assertAdoptableBy(rxdb, extensions): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L50)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L50)
 
 **`Internal`**
 
-Admission check before the adapter connects: the claimant must be the RxDB instance validated during restore.
+adapter 连接前的准入检查：领取方必须是恢复时校验过的那个 RxDB 实例。
 
 #### Parameters
 
-| Parameter    | Type                               | Description                                                            |
-| ------------ | ---------------------------------- | ---------------------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md) | The claimant                                                           |
-| `extensions` | readonly `string`[]                | The claimant adapter's extensions (result of `pgliteBackupExtensions`) |
+| Parameter    | Type                              | Description                                              |
+| ------------ | --------------------------------- | -------------------------------------------------------- |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) | 领取方                                                   |
+| `extensions` | readonly `string`[]               | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns
 
@@ -89,11 +93,12 @@ Admission check before the adapter connects: the claimant must be the RxDB insta
 
 #### Remarks
 
-The client only knows the database name; instance identity can only be judged by the adapter, so this step lives in the adapter, before [PGliteRestoredDatabase.take](#take). A failed check does not consume the handle; the correct instance can still claim it.
+客户端只知道库名，实例身份只有 adapter 能判断，所以这一步放在 adapter 里、先于
+[PGliteRestoredDatabase.take](#take)。检查失败不消费句柄，正确的实例仍可领取。
 
 #### Throws
 
-RxDBBackupError `invalid_state` when it is not the validated instance, the extensions differ, or it was already claimed
+RxDBBackupError `invalid_state` 不是校验过的实例、扩展不一致或已领取
 
 ---
 
@@ -103,9 +108,9 @@ RxDBBackupError `invalid_state` when it is not the validated instance, the exten
 close(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L75)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L75)
 
-Discards an unclaimed instance; does nothing when already claimed (the instance is the adapter's to manage).
+丢弃未被领取的实例；已领取时什么都不做（实例归 adapter 管）。
 
 #### Returns
 
@@ -119,25 +124,25 @@ Discards an unclaimed instance; does nothing when already claimed (the instance 
 take(dbName, extensions): PGlite;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L68)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L68)
 
 **`Internal`**
 
-Claims the restored instance.
+领取恢复好的实例。
 
 #### Parameters
 
-| Parameter    | Type                | Description                                                            |
-| ------------ | ------------------- | ---------------------------------------------------------------------- |
-| `dbName`     | `string`            | The claimant's database name (`rxdb.config.dbName`)                    |
-| `extensions` | readonly `string`[] | Extensions loaded by the claimant (result of `pgliteBackupExtensions`) |
+| Parameter    | Type                | Description                                         |
+| ------------ | ------------------- | --------------------------------------------------- |
+| `dbName`     | `string`            | 领取方的库名（`rxdb.config.dbName`）                |
+| `extensions` | readonly `string`[] | 领取方加载的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns
 
 `PGlite`
 
-The PGlite instance; ownership transfers with it
+PGlite 实例，所有权随之转移
 
 #### Throws
 
-RxDBBackupError `invalid_state` when already claimed / closed, or the database name or extensions do not match the restore target
+RxDBBackupError `invalid_state` 已领取 / 已关闭，或库名、扩展与恢复目标不一致

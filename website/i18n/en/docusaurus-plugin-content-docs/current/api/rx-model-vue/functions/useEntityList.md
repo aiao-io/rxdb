@@ -4,22 +4,22 @@
 function useEntityList<T>(options?): UseEntityListResult<T>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L96)
+Defined in: [rx-model-vue/src/headless.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L96)
 
-Vue entity list binding; query, ordering, pagination, records and capability inputs only sync items that actually changed.
+Vue 实体列表绑定；查询、排序、分页、记录与能力输入只同步真正变化的项。
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                   | Default type                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `options?` | [`EntityListControllerOptions`](../interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `options?` | [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns
 
-[`UseEntityListResult`](../interfaces/UseEntityListResult.md)&lt;`T`&gt;
+[`UseEntityListResult`](/api/rx-model-vue/interfaces/UseEntityListResult.md)&lt;`T`&gt;

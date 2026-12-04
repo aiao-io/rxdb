@@ -1,14 +1,16 @@
 # SyncStateResource
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L24)
+Defined in: [rx-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L24)
 
-Return value of [useSyncState](../functions/useSyncState.md).
+[useSyncState](/api/rx-angular/functions/useSyncState.md) 的返回值。
 
 ## Remarks
 
-Fields map one-to-one to the core's `SyncState`, each wrapped in its own `Signal`: when the template only reads `online`, a change to `pendingCount` does not make it re-evaluate.
+字段与核心的 `SyncState` 一一对应，只是每一项各自装进 `Signal`：
+模板只读了 `online` 时，`pendingCount` 的变化不会让它重新求值。
 
-Equivalent implementations across all three frameworks: React `useSyncState` (render snapshot), Vue `useSyncState` (`ComputedRef`); field names and semantics are exactly the same, only the container shape differs.
+三端等价实现：React `useSyncState`（渲染快照）、Vue `useSyncState`（`ComputedRef`），
+字段名与语义完全一致，只是容器形态不同。
 
 ## Properties
 
@@ -18,9 +20,9 @@ Equivalent implementations across all three frameworks: React `useSyncState` (re
 readonly lastConflict: Signal<SyncConflict | null>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L34)
+Defined in: [rx-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L34)
 
-The previous conflict decision; **not** cleared by later successes, it is a historical fact.
+上一次冲突判定；**不会**被后续成功清空，它是历史事实。
 
 ---
 
@@ -30,9 +32,9 @@ The previous conflict decision; **not** cleared by later successes, it is a hist
 readonly lastError: Signal<Error | null>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L32)
+Defined in: [rx-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L32)
 
-The previous push failure; cleared after one successful round.
+上一次回推失败；成功一轮后清空。
 
 ---
 
@@ -42,9 +44,9 @@ The previous push failure; cleared after one successful round.
 readonly lastRejections: Signal<readonly SyncRejection[]>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L36)
+Defined in: [rx-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L36)
 
-The rejection list produced by the most recent round with rejected pushes; **not** cleared by later successes, replaced wholesale when the next round has rejections.
+最近一轮有被拒的推送产生的被拒列表；**不会**被后续成功清空，下一轮有被拒时整体替换。
 
 ---
 
@@ -54,9 +56,9 @@ The rejection list produced by the most recent round with rejected pushes; **not
 readonly online: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L26)
+Defined in: [rx-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L26)
 
-Whether the remote is currently reachable.
+远端当前是否可达。
 
 ---
 
@@ -66,9 +68,9 @@ Whether the remote is currently reachable.
 readonly pendingCount: Signal<number>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L28)
+Defined in: [rx-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L28)
 
-Changes not yet pushed to the remote, summed across both push paths (changelog pending + QueryCache outbox).
+两条推送路径合计仍未推到远端的变更数（changelog 待推 + QueryCache 出站）。
 
 ---
 
@@ -78,6 +80,6 @@ Changes not yet pushed to the remote, summed across both push paths (changelog p
 readonly syncing: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L30)
+Defined in: [rx-angular/src/use-sync-state.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L30)
 
-Whether a push round is in progress.
+是否有一轮回推正在进行。

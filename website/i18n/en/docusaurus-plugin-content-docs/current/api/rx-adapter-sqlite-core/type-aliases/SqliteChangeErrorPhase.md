@@ -4,9 +4,9 @@
 type SqliteChangeErrorPhase = 'query' | 'process';
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L65)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L65)
 
-Phase at which change handling failed
+变更处理失败的阶段
 
-- `query`: reading the changed row back failed; the content of this change is entirely unknown
-- `process`: the row was read, but conversion or entity event dispatch failed
+- `query`：回读变更行失败，这条变更的内容完全未知
+- `process`：行已读到，转换或派发实体事件时失败

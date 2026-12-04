@@ -1,8 +1,8 @@
 # ValueInputProps
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L31)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L31)
 
-Props of [ValueInput](../functions/ValueInput.md).
+[ValueInput](/api/rx-model-react/functions/ValueInput.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [ValueInput](../functions/ValueInput.md).
 enumOptions?: unknown[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L39)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L39)
 
-Enum option list.
+枚举选项列表。
 
 ---
 
@@ -24,9 +24,9 @@ Enum option list.
 errorMessage?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L45)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L45)
 
-Validation error message (shown as a tooltip and error styling).
+校验错误提示（显示为 tooltip 与错误样式）。
 
 ---
 
@@ -36,9 +36,9 @@ Validation error message (shown as a tooltip and error styling).
 fieldType?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L33)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L33)
 
-Field type, defaults to `'string'`.
+字段类型，缺省 `'string'`。
 
 ---
 
@@ -48,9 +48,9 @@ Field type, defaults to `'string'`.
 onValueChange?: (value) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L47)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L47)
 
-Value change callback.
+值变更回调。
 
 #### Parameters
 
@@ -70,15 +70,15 @@ Value change callback.
 onWhereChange?: (where) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L49)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L49)
 
-Subquery change callback.
+子查询变更回调。
 
 #### Parameters
 
-| Parameter | Type                                                                                                             |
-| --------- | ---------------------------------------------------------------------------------------------------------------- |
-| `where`   | \| [`QueryBuilderRuleGroup`](QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
+| Parameter | Type                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `where`   | \| [`QueryBuilderRuleGroup`](/api/rx-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
 
 #### Returns
 
@@ -92,9 +92,9 @@ Subquery change callback.
 operator?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L35)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L35)
 
-Operator, defaults to `'='`.
+操作符，缺省 `'='`。
 
 ---
 
@@ -104,9 +104,9 @@ Operator, defaults to `'='`.
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L41)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L41)
 
-Target field list of a relation field (used for exists subqueries).
+关系字段的目标字段列表（exists 子查询用）。
 
 ---
 
@@ -116,9 +116,9 @@ Target field list of a relation field (used for exists subqueries).
 value?: unknown;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L37)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L37)
 
-Current value, defaults to `''`.
+当前值，缺省 `''`。
 
 ---
 
@@ -128,6 +128,6 @@ Current value, defaults to `''`.
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L43)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L43)
 
-The where subquery of an exists rule.
+exists 规则的 where 子查询。

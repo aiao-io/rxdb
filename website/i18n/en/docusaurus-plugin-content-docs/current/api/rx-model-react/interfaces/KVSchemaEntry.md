@@ -1,8 +1,8 @@
 # KVSchemaEntry
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:69
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L69)
 
-Property description of a single key in keyValue mode
+keyValue 模式中单个键的属性描述
 
 ## Properties
 
@@ -12,9 +12,9 @@ Property description of a single key in keyValue mode
 label?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:71
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L71)
 
-Display label (defaults to the key name)
+显示标签（默认用键名）
 
 ---
 
@@ -24,9 +24,9 @@ Display label (defaults to the key name)
 nullable?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:77
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L77)
 
-Whether the value can be null
+是否可以为 null
 
 ---
 
@@ -36,9 +36,9 @@ Whether the value can be null
 required?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:75
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L75)
 
-Whether the key is required
+是否必填
 
 ---
 
@@ -48,6 +48,6 @@ Whether the key is required
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:73
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L73)
 
-Value type (used for input validation)
+值类型（用于输入验证）

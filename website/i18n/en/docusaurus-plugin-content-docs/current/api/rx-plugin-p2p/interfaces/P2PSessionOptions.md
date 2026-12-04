@@ -1,8 +1,8 @@
 # P2PSessionOptions
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L77)
+Defined in: [rx-plugin-p2p/src/session/session.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L77)
 
-Options for opening a session.
+打开会话的选项。
 
 ## Properties
 
@@ -15,9 +15,9 @@ readonly authenticate: (credential, context) =>
   | null;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L89)
+Defined in: [rx-plugin-p2p/src/session/session.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L89)
 
-Verifies the peer's credential and returns the user and device verified by the auth host; returning null or throwing rejects the session, and must settle within `helloTimeoutMs`.
+校验对端凭据，返回认证宿主验证过的用户与设备；返回 null 或抛错即拒绝会话，须在 `helloTimeoutMs` 内兑现。
 
 #### Parameters
 
@@ -29,8 +29,8 @@ Verifies the peer's credential and returns the user and device verified by the a
 
 #### Returns
 
-\| [`P2PPrincipal`](P2PPrincipal.md)
-\| `Promise`&lt;[`P2PPrincipal`](P2PPrincipal.md) \| `null`&gt;
+\| [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md)
+\| `Promise`&lt;[`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md) \| `null`&gt;
 \| `null`
 
 ---
@@ -41,9 +41,9 @@ Verifies the peer's credential and returns the user and device verified by the a
 readonly connectionId: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L83)
+Defined in: [rx-plugin-p2p/src/session/session.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L83)
 
-The connection identifier assigned by the signaling layer; the peer's credential must be bound to it, so a captured credential replayed on another connection is invalid.
+信令层分配的连接标识；对端凭据必须绑定到它，截获的凭据重放到别的连接即失效。
 
 ---
 
@@ -53,9 +53,9 @@ The connection identifier assigned by the signaling layer; the peer's credential
 readonly credential: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L87)
+Defined in: [rx-plugin-p2p/src/session/session.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L87)
 
-The identity credential sent to the peer, issued by the auth host and bound to the `connectionId`.
+发给对端的身份凭据，由认证宿主签发并绑定到 `connectionId`。
 
 ---
 
@@ -65,9 +65,9 @@ The identity credential sent to the peer, issued by the auth host and bound to t
 readonly heartbeatIntervalMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L101)
+Defined in: [rx-plugin-p2p/src/session/session.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L101)
 
-Heartbeat interval (milliseconds), default 5000; pings are also sent during the handshake, so the peer does not declare the local side lost while local credential verification is slow.
+心跳间隔（毫秒），缺省 5000；握手期间同样发 ping，本端验凭据慢时对端不会判本端失联。
 
 ---
 
@@ -77,11 +77,11 @@ Heartbeat interval (milliseconds), default 5000; pings are also sent during the 
 readonly heartbeatTimeoutMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L107)
+Defined in: [rx-plugin-p2p/src/session/session.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L107)
 
-How long after readiness without any frame from the peer declares it lost (milliseconds), default 15000, must be larger than the heartbeat interval.
-Rounded up to N periods at the heartbeat interval: from readiness, N consecutive complete periods without any frame trigger the verdict —
-after the peer stops sending, the session ends between N and N + 1 intervals.
+就绪后多久收不到对端任何帧即判失联（毫秒），缺省 15000，须大于心跳间隔。
+按心跳间隔向上取整成 N 个周期，就绪起连续 N 个完整周期收不到任何帧即判定：
+对端停发后在 N 到 N + 1 个间隔之间结束会话。
 
 ---
 
@@ -91,10 +91,10 @@ after the peer stops sending, the session ends between N and N + 1 intervals.
 readonly helloTimeoutMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L99)
+Defined in: [rx-plugin-p2p/src/session/session.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L99)
 
-Handshake deadline (milliseconds), default 10000: from opening the session to receiving the peer's hello and finishing verifying its credential.
-Ends with `peer_lost` when no hello arrives; ends with `unauthorized` when hello arrived but `authenticate` did not settle within the deadline.
+握手时限（毫秒），缺省 10000：从打开会话到收到对端 hello、并验完它的凭据。
+没收到 hello 以 `peer_lost` 结束；收到了而 `authenticate` 没在时限内兑现，以 `unauthorized` 结束。
 
 ---
 
@@ -104,9 +104,9 @@ Ends with `peer_lost` when no hello arrives; ends with `unauthorized` when hello
 readonly local: P2PPeerIdentity;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L85)
+Defined in: [rx-plugin-p2p/src/session/session.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L85)
 
-The local identity.
+本端身份。
 
 ---
 
@@ -116,9 +116,9 @@ The local identity.
 readonly protocols: readonly P2PProtocol[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L94)
+Defined in: [rx-plugin-p2p/src/session/session.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L94)
 
-The protocols supported by the local side; protocol names must not be duplicated.
+本端支持的协议；协议名不得重复。
 
 ---
 
@@ -128,9 +128,9 @@ The protocols supported by the local side; protocol names must not be duplicated
 readonly role: P2PSessionRole;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L81)
+Defined in: [rx-plugin-p2p/src/session/session.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L81)
 
-The local side's role.
+本端的角色。
 
 ---
 
@@ -140,6 +140,6 @@ The local side's role.
 readonly transport: P2PByteTransport;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L79)
+Defined in: [rx-plugin-p2p/src/session/session.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L79)
 
-The established byte channel; the session exclusively owns its receive side.
+已建立的字节通道；会话独占它的接收。

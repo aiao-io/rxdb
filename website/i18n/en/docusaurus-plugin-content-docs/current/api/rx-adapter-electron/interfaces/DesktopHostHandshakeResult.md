@@ -1,8 +1,8 @@
 # DesktopHostHandshakeResult
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:160
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L160)
 
-Response to a `handshake` request.
+`handshake` 请求的响应。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Response to a `handshake` request.
 readonly protocolVersion: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:162
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L162)
 
-The wire protocol version the host speaks; the renderer decides from it whether to proceed with sending `open`.
+host 所讲的线协议版本；renderer 据此决定要不要继续往下发 `open`。

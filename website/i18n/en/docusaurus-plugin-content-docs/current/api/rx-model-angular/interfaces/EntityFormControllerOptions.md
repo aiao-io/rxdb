@@ -1,12 +1,12 @@
 # EntityFormControllerOptions
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:72
+Defined in: [rx-model/dist/entity-form/headless.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L72)
 
-Inputs required to create the headless form.
+创建 headless 表单所需的输入。
 
 ## Extended by
 
-- [`EntityDetailControllerOptions`](EntityDetailControllerOptions.md)
+- [`EntityDetailControllerOptions`](/api/rx-model-angular/interfaces/EntityDetailControllerOptions.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Inputs required to create the headless form.
 readonly data?: EntityFormData;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:74
+Defined in: [rx-model/dist/entity-form/headless.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L74)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:74
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:75
+Defined in: [rx-model/dist/entity-form/headless.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L75)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:75
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:73
+Defined in: [rx-model/dist/entity-form/headless.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L73)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:73
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:77
+Defined in: [rx-model/dist/entity-form/headless.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L77)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:77
 readonly mode?: FormMode;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:76
+Defined in: [rx-model/dist/entity-form/headless.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L76)
 
 ---
 
@@ -66,4 +66,4 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:76
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:78
+Defined in: [rx-model/dist/entity-form/headless.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L78)

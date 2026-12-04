@@ -4,17 +4,17 @@
 function restoreTableRecords(table, records, committed): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:87
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L87)
 
-Restores the table rows to the most recently committed order
+把表格行恢复成最近一次提交的顺序
 
 ## Parameters
 
-| Parameter   | Type                                                                 | Description                                                              |
-| ----------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `table`     | `ListTableAll`                                                       | The target table instance                                                |
-| `records`   | [`EntityTableRecord`](../interfaces/EntityTableRecord.md)[]          | The record array handed to the table (it will be modified back in place) |
-| `committed` | readonly [`EntityTableRecord`](../interfaces/EntityTableRecord.md)[] | The order snapshot recorded at the most recent `setRecords` call         |
+| Parameter   | Type                                                                                    | Description                            |
+| ----------- | --------------------------------------------------------------------------------------- | -------------------------------------- |
+| `table`     | `ListTableAll`                                                                          | 目标表格实例                           |
+| `records`   | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[]          | 交给表格的那份记录数组（会被原地改回） |
+| `committed` | readonly [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] | 最近一次 `setRecords` 时记下的顺序副本 |
 
 ## Returns
 
@@ -22,5 +22,5 @@ Restores the table rows to the most recently committed order
 
 ## Remarks
 
-VTable's drag-and-drop reorder performs an in-place `splice` on the passed-in array, so the record array handed in is already in the dragged order at this point;
-the host component must therefore keep an extra copy each time it hands data over, and use it to change the array back and repaint on failure or rejection.
+VTable 拖放换位是对传入数组原地 `splice`，交进去的记录数组此时已是拖后的顺序；
+所以宿主组件每次交数据时要另存一份副本，失败或被拒时用它把数组改回去再重绘。

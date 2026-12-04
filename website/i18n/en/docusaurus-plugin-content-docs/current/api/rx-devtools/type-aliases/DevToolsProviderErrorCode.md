@@ -4,6 +4,6 @@
 type DevToolsProviderErrorCode = (typeof DEVTOOLS_PROVIDER_ERROR_CODES)[number];
 ```
 
-Defined in: [v2/errors.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L68)
+Defined in: [v2/errors.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L68)
 
-Provider data-plane error codes.
+provider 数据面错误码。

@@ -1,8 +1,8 @@
 # DesktopHostOpenRequest
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:103
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L103)
 
-Opens a database session.
+打开一个数据库会话。
 
 ## Properties
 
@@ -12,14 +12,14 @@ Opens a database session.
 readonly batchTimeout?: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:113
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L113)
 
-Debounce window for change events (milliseconds), omitted to use the host's default.
+变更事件的防抖窗口（毫秒），省略时用 host 的默认值。
 
 #### Remarks
 
-Same semantics as the wasm client's option of the same name. Batching lands on the host side rather than the renderer side:
-merging happens before events cross processes, saving exactly the messages that would otherwise be moved across IPC one by one.
+与 wasm 客户端的同名选项同义。批处理落在 host 侧而不是 renderer 侧：
+合并发生在事件跨进程之前，省下的正是本来要一条条搬过 IPC 的那些消息。
 
 ---
 
@@ -29,7 +29,7 @@ merging happens before events cross processes, saving exactly the messages that 
 readonly kind: "open";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:104
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L104)
 
 ---
 
@@ -39,4 +39,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly storage: DesktopSqliteFileStorage;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:105
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L105)

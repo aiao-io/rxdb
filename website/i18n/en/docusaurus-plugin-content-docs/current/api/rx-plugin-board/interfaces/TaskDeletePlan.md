@@ -1,8 +1,8 @@
 # TaskDeletePlan
 
-Defined in: [packages/rx-plugin-board/src/delete-service.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/delete-service.ts#L26)
+Defined in: [rx-plugin-board/src/delete-service.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L26)
 
-Task deletion plan.
+任务删除清单。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Task deletion plan.
 readonly kind: "task";
 ```
 
-Defined in: [packages/rx-plugin-board/src/delete-service.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/delete-service.ts#L27)
+Defined in: [rx-plugin-board/src/delete-service.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L27)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/delete-service.ts:27](https://github.c
 readonly taskId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/delete-service.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/delete-service.ts#L28)
+Defined in: [rx-plugin-board/src/delete-service.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L28)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/delete-service.ts:28](https://github.c
 readonly taskLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/delete-service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/delete-service.ts#L31)
+Defined in: [rx-plugin-board/src/delete-service.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L31)
 
 ---
 
@@ -42,6 +42,6 @@ Defined in: [packages/rx-plugin-board/src/delete-service.ts:31](https://github.c
 readonly taskTitle: string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/delete-service.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/delete-service.ts#L30)
+Defined in: [rx-plugin-board/src/delete-service.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L30)
 
-The task title shown in the confirmation.
+确认时展示的任务标题。

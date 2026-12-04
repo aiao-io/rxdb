@@ -4,15 +4,15 @@
 function peerIdentityKey(identity): string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L20)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L20)
 
-The stable key of an identity, used for per-peer registration and deduplication; the key differs whenever the user, device or instance differs.
+身份的稳定键，用于按对端登记与去重；用户、设备或实例任一不同，键就不同。
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `identity` | [`P2PPeerIdentity`](../interfaces/P2PPeerIdentity.md) |
+| Parameter  | Type                                                                  |
+| ---------- | --------------------------------------------------------------------- |
+| `identity` | [`P2PPeerIdentity`](/api/rx-plugin-p2p/interfaces/P2PPeerIdentity.md) |
 
 ## Returns
 

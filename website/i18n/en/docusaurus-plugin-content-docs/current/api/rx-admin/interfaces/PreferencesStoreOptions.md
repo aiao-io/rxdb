@@ -1,8 +1,8 @@
 # PreferencesStoreOptions
 
-Defined in: [preferences/store.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L44)
+Defined in: [preferences/store.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L44)
 
-The construction options of [PreferencesStore](../classes/PreferencesStore.md).
+[PreferencesStore](/api/rx-admin/classes/PreferencesStore.md) 的构造选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction options of [PreferencesStore](../classes/PreferencesStore.md).
 readonly constraints?: Readonly<Record<string, PreferenceConstraint>>;
 ```
 
-Defined in: [preferences/store.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L52)
+Defined in: [preferences/store.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L52)
 
-Leaf value constraints, usually derived by `deriveConstraints`.
+叶子取值约束，通常由 `deriveConstraints` 派生。
 
 ---
 
@@ -24,9 +24,9 @@ Leaf value constraints, usually derived by `deriveConstraints`.
 readonly debounceMs?: number;
 ```
 
-Defined in: [preferences/store.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L58)
+Defined in: [preferences/store.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L58)
 
-The persistence debounce in milliseconds, 150 by default.
+持久化防抖毫秒数，缺省 150。
 
 ---
 
@@ -36,9 +36,9 @@ The persistence debounce in milliseconds, 150 by default.
 readonly defaults?: AdminPreferences;
 ```
 
-Defined in: [preferences/store.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L50)
+Defined in: [preferences/store.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L50)
 
-The application-level defaults tree, defaulting to [defaultPreferences](../variables/defaultPreferences.md).
+应用级默认树，缺省 [defaultPreferences](/api/rx-admin/variables/defaultPreferences.md)。
 
 ---
 
@@ -48,9 +48,9 @@ The application-level defaults tree, defaulting to [defaultPreferences](../varia
 readonly extensions?: readonly PreferenceExtension[];
 ```
 
-Defined in: [preferences/store.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L54)
+Defined in: [preferences/store.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L54)
 
-Business extension preferences, whose defaults merge into the defaults tree.
+业务扩展偏好，默认值并入默认树。
 
 ---
 
@@ -60,9 +60,9 @@ Business extension preferences, whose defaults merge into the defaults tree.
 readonly host?: PreferencesHost;
 ```
 
-Defined in: [preferences/store.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L60)
+Defined in: [preferences/store.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L60)
 
-The host event source: cross-tab sync and flushing to storage when the page hides; no listening by default.
+宿主事件源：跨标签同步与页面隐藏时落盘；缺省不监听。
 
 ---
 
@@ -74,19 +74,19 @@ readonly migrateLegacy?: (storage) =>
   | null;
 ```
 
-Defined in: [preferences/store.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L56)
+Defined in: [preferences/store.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L56)
 
-Reads the legacy version key on first use (when storage is empty) and returns the preference patch to merge in.
+首次使用（存储为空）时读取旧版本键，返回要并入的偏好补丁。
 
 #### Parameters
 
-| Parameter | Type                            |
-| --------- | ------------------------------- |
-| `storage` | [`StorageLike`](StorageLike.md) |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
+| `storage` | [`StorageLike`](/api/rx-admin/interfaces/StorageLike.md) |
 
 #### Returns
 
-\| [`DeepPartial`](../type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](AdminPreferences.md)&gt;
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
 \| `null`
 
 ---
@@ -97,9 +97,9 @@ Reads the legacy version key on first use (when storage is empty) and returns th
 readonly storage: StorageLike;
 ```
 
-Defined in: [preferences/store.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L46)
+Defined in: [preferences/store.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L46)
 
-The persistence medium.
+持久化介质。
 
 ---
 
@@ -109,6 +109,6 @@ The persistence medium.
 readonly storageKey?: string;
 ```
 
-Defined in: [preferences/store.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L48)
+Defined in: [preferences/store.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L48)
 
-The storage key, defaulting to [PREFERENCES\_STORAGE\_KEY](../variables/PREFERENCES_STORAGE_KEY.md).
+存储键，缺省 [PREFERENCES\_STORAGE\_KEY](/api/rx-admin/variables/PREFERENCES_STORAGE_KEY.md)。

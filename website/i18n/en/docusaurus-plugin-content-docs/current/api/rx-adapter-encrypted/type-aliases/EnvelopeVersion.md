@@ -4,6 +4,6 @@
 type EnvelopeVersion = 1 | 2;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/envelope.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/envelope.ts#L21)
+Defined in: [rx-adapter-encrypted/src/envelope.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L21)
 
-Envelope versions that can be parsed; new writes always use v2, v1 is read only for explicit migration.
+可被解析的信封版本；新写入固定使用 v2，v1 仅供显式迁移读取。

@@ -1,8 +1,8 @@
 # CompiledCheckConstraint
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:456](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L456)
+Defined in: [rx/src/entity/check-constraint.ts:456](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L456)
 
-Compiles an entity-level CHECK into `{ name, expression }`: the constraint name + the normalized expression.
+编译实体级 CHECK 为 `{ name, expression }`：约束名 + 规范化表达式。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Compiles an entity-level CHECK into `{ name, expression }`: the constraint name 
 expression: string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:460](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L460)
+Defined in: [rx/src/entity/check-constraint.ts:460](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L460)
 
-The normalized SQL expression (embeddable directly into `CONSTRAINT ... CHECK (...)`).
+规范化 SQL 表达式（可直接嵌入 `CONSTRAINT ... CHECK (...)`）。
 
 ---
 
@@ -24,6 +24,6 @@ The normalized SQL expression (embeddable directly into `CONSTRAINT ... CHECK (.
 name: string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:458](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L458)
+Defined in: [rx/src/entity/check-constraint.ts:458](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L458)
 
-The deterministic constraint name (containing the `ck_` prefix and the expression hash).
+确定性约束名（含 `ck_` 前缀与表达式哈希）。

@@ -25,9 +25,9 @@ type ColdReplayMismatch =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L57)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L57)
 
-One difference between the replay result and the actual contents of the business tables.
+重放结果与业务表实际内容的一处差异。
 
 ## Union Members
 
@@ -51,7 +51,7 @@ One difference between the replay result and the actual contents of the business
 readonly actual: unknown;
 ```
 
-The value in the business table; `undefined` when the column does not exist
+业务表里的值；该列不存在时为 `undefined`
 
 #### entity
 
@@ -59,7 +59,7 @@ The value in the business table; `undefined` when the column does not exist
 readonly entity: string;
 ```
 
-The entity name
+实体名
 
 #### entityId
 
@@ -67,7 +67,7 @@ The entity name
 readonly entityId: string;
 ```
 
-The entity primary key
+实体主键
 
 #### field
 
@@ -75,7 +75,7 @@ The entity primary key
 readonly field: string;
 ```
 
-The column name that mismatches
+对不上的列名
 
 #### kind
 
@@ -83,7 +83,7 @@ The column name that mismatches
 readonly kind: "field_mismatch";
 ```
 
-A column of the same row mismatches
+同一行的某一列对不上
 
 #### namespace
 
@@ -91,7 +91,7 @@ A column of the same row mismatches
 readonly namespace: string;
 ```
 
-The namespace the entity belongs to
+实体所属命名空间
 
 #### replayed
 
@@ -99,7 +99,7 @@ The namespace the entity belongs to
 readonly replayed: unknown;
 ```
 
-The value produced by the replay; `undefined` when the column does not exist
+重放得到的值；该列不存在时为 `undefined`
 
 ---
 
@@ -120,7 +120,7 @@ The value produced by the replay; `undefined` when the column does not exist
 readonly entity: string;
 ```
 
-The entity name
+实体名
 
 #### entityId
 
@@ -128,7 +128,7 @@ The entity name
 readonly entityId: string;
 ```
 
-The entity primary key
+实体主键
 
 #### kind
 
@@ -136,8 +136,7 @@ The entity primary key
 readonly kind: "replay_only_row";
 ```
 
-The replay produced a row the business tables do not have — a **phantom capture**, a unit written that should
-not have been
+重放出了业务表没有的行——**幻影捕获**，写了不该写的单元
 
 #### namespace
 
@@ -145,7 +144,7 @@ not have been
 readonly namespace: string;
 ```
 
-The namespace the entity belongs to
+实体所属命名空间
 
 ---
 
@@ -166,7 +165,7 @@ The namespace the entity belongs to
 readonly entity: string;
 ```
 
-The entity name
+实体名
 
 #### entityId
 
@@ -174,7 +173,7 @@ The entity name
 readonly entityId: string;
 ```
 
-The entity primary key
+实体主键
 
 #### kind
 
@@ -182,7 +181,7 @@ The entity primary key
 readonly kind: "business_only_row";
 ```
 
-The business table has a row the replay does not — a **missed mount point capture**
+业务表有而重放里没有——**挂载点漏捕获**
 
 #### namespace
 
@@ -190,4 +189,4 @@ The business table has a row the replay does not — a **missed mount point capt
 readonly namespace: string;
 ```
 
-The namespace the entity belongs to
+实体所属命名空间

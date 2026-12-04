@@ -4,36 +4,39 @@
 function readActiveBranchToken(executor): Promise<ActiveBranchToken>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L176)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L176)
 
-Reads this instance's current branch token: the branch held by the table set it is mounted on
+读本实例当前分支的令牌：挂的那套表持有的分支
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                       |
-| ---------- | ------------------------------------------------------------------- | --------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's transaction executor |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
 
 ## Returns
 
-`Promise`&lt;[`ActiveBranchToken`](../interfaces/ActiveBranchToken.md)&gt;
+`Promise`&lt;[`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)&gt;
 
-The branch id and activation revision
-
-## Throws
-
-NoActiveBranchError when the main table set has zero active branches
+分支 id 与激活态 revision
 
 ## Throws
 
-AmbiguousActiveBranchError when the main table set has multiple active branches
+NoActiveBranchError 主表集零 active 分支时
 
 ## Throws
 
-RxDBError when mounted on a writable checkout and the branch held by that table set is gone
+AmbiguousActiveBranchError 主表集多 active 分支时
+
+## Throws
+
+RxDBError 挂在可写检出位上、而那套表持有的分支不见了时
 
 ## Remarks
 
-The two fields come from two tables, but must be read in the **same transaction**: reading separately lets a switch branch interleave, leaving a token whose branch id belongs to the old branch and revision to the new one — a state that never existed.
+两个字段来自两张表，但必须在**同一个事务**里读：分开读的话，中间可以插进一次
+switch branch，于是令牌里的分支 id 属于旧分支、revision 属于新分支——一个从未存在过的状态。
 
-The main table set still goes through the "exactly one active" guard; mounted on a writable checkout (US-314 B1.4) it reads that one row by the held key (`WorktreeTableSet.heldBranchWhere`). A missing held branch means the checkout is already closed, and it must not fall back to the main checkout's branch: that would record this table set's writes into another branch's working tree.
+主表集照旧过「恰好一个 active」的守卫；挂在可写检出位上（US-314 B1.4）按持有键读那一条
+（`WorktreeTableSet.heldBranchWhere`）。持有分支不见了就是检出位已经关掉，不能退回主检出位的分支：
+那等于把这套表上的写记进别的分支的工作树。

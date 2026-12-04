@@ -1,8 +1,8 @@
 # CompiledExclusionConstraint
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L100)
+Defined in: [rx/src/entity/exclusion-constraint.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L100)
 
-A compiled exclusion range: shared by both backends' DDL, drift comparison, and violation normalization.
+编译后的区间排他：两后端 DDL、漂移比对与违约归一化共用。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A compiled exclusion range: shared by both backends' DDL, drift comparison, and 
 equal: readonly CompiledExclusionColumn[];
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L104)
+Defined in: [rx/src/entity/exclusion-constraint.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L104)
 
-Equality columns.
+相等列。
 
 ---
 
@@ -24,9 +24,9 @@ Equality columns.
 name: string;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L102)
+Defined in: [rx/src/entity/exclusion-constraint.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L102)
 
-The deterministic constraint name (starting with `ex_`, containing the definition hash).
+确定性约束名（`ex_` 起头，含定义哈希）。
 
 ---
 
@@ -36,6 +36,6 @@ The deterministic constraint name (starting with `ex_`, containing the definitio
 ranges: readonly CompiledExclusionRange[];
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L106)
+Defined in: [rx/src/entity/exclusion-constraint.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L106)
 
-Range dimensions.
+区间维。

@@ -4,12 +4,12 @@
 type RxDBBranchSwitchTakeover = 'switched' | 'not_applicable';
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L181)
+Defined in: [rx/src/rx-plugin-system.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L181)
 
-One takeover declaration
+一次接管表态
 
 ## Remarks
 
-Made of two literals rather than a `boolean`: at the call site `if (await c.takeOverBranchSwitch(ctx))` reads like
-"can it switch", while what it answers is "does this switch still need me" — the two readings give opposite behavior on the day a `!` is missed,
-and neither errors.
+做成两个字面量而不是 `boolean`：调用点上 `if (await c.takeOverBranchSwitch(ctx))` 读起来像
+「能不能切」，而它答的是「这次切换还要不要我做」——两种读法在漏掉 `!` 那天给出相反的行为，
+且都不报错。

@@ -4,19 +4,19 @@
 function collectReorderedIds(table, idField): string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:51
+Defined in: [rx-model/dist/entity-table/vtable/table-operations.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-operations.d.ts#L51)
 
-Collects the IDs of non-readonly rows after drag-and-drop reordering.
+收集拖拽排序后的非只读行 ID 列表
 
 ## Parameters
 
-| Parameter | Type           | Description                     |
-| --------- | -------------- | ------------------------------- |
-| `table`   | `ListTableAll` | The target table instance       |
-| `idField` | `string`       | The name of the record ID field |
+| Parameter | Type           | Description    |
+| --------- | -------------- | -------------- |
+| `table`   | `ListTableAll` | 目标表格实例   |
+| `idField` | `string`       | 记录 ID 字段名 |
 
 ## Returns
 
 `string`[]
 
-The non-readonly row IDs in the current row order
+按当前行顺序排列的非只读行 ID

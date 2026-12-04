@@ -4,9 +4,9 @@
 function createGraphQueryResult<T>(items, truncated): GraphQueryResult<T>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-query-result.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query-result.ts#L4)
+Defined in: [rx-plugin-graph/src/graph-query-result.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query-result.ts#L4)
 
-Attaches a non-enumerable truncation state to the array while preserving the existing array comparison and serialization behavior.
+给数组附加不可枚举的截断状态，保持既有数组比较与序列化行为。
 
 ## Type Parameters
 
@@ -23,4 +23,4 @@ Attaches a non-enumerable truncation state to the array while preserving the exi
 
 ## Returns
 
-[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;`T`&gt;
+[`GraphQueryResult`](/api/rx-plugin-graph/type-aliases/GraphQueryResult.md)&lt;`T`&gt;

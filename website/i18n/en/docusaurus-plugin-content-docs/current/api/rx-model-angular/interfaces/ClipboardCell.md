@@ -1,8 +1,8 @@
 # ClipboardCell
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:4
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L4)
 
-Clipboard snapshot of a single cell
+单个单元格的剪贴板快照
 
 ## Properties
 
@@ -12,9 +12,9 @@ Clipboard snapshot of a single cell
 cellType: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:12
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L12)
 
-Cell type
+单元格类型
 
 ---
 
@@ -24,9 +24,9 @@ Cell type
 col: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:6
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L6)
 
-Column index
+列索引
 
 ---
 
@@ -36,9 +36,9 @@ Column index
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:8
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L8)
 
-Field name
+字段名
 
 ---
 
@@ -48,9 +48,9 @@ Field name
 propertyType?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:14
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L14)
 
-Property type
+属性类型
 
 ---
 
@@ -60,6 +60,6 @@ Property type
 value: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:10
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L10)
 
-Cell value
+单元格值

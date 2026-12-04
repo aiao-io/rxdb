@@ -4,30 +4,34 @@
 function requiredQueryCacheColumns(metadata): ReadonlyMap<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L51)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L51)
 
-Computes the columns that "remote rows must carry": those that are NOT NULL on the local table and **have no default value available at table creation time**.
+算出「远端行必须自带」的列：本地表上 NOT NULL 且**建表时拿不到默认值**的那些。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 ## Returns
 
 `ReadonlyMap`&lt;`string`, `string`&gt;
 
-Property name (or relation name) → physical column name; a row carrying any one of them counts as complete
+属性名（或关系名）→ 物理列名；行里带其中任一个都算带齐
 
 ## Remarks
 
-The criteria mirror `create_table_column_sql` in `create_table_sql.ts` clause by clause — however a column is created there, it is judged the same way here; both places must change together:
+判据逐条对齐 `create_table_sql.ts` 的 `create_table_column_sql` —— 那里怎么建，
+这里就怎么判，两处必须同改：
 
-- `nullable` is true → created without `NOT NULL`, so missing is fine;
-- uuid primary key → the DDL provides `DEFAULT (lower(hex(randomblob(16))))`;
-- integer primary key → `PRIMARY KEY AUTOINCREMENT`, so omission auto-increments;
-- literal `default` → goes into the DDL `DEFAULT` clause (except binary, which the DDL explicitly skips);
-- **function `default`** → not a single character enters the DDL. `EntityBase.createdAt` with `default: () => new Date()` is exactly this branch: it is a **repository layer** thing, while QueryCache writes via raw SQL that bypasses the repository — so the column is created NOT NULL, the remote side does not carry it, and the INSERT is bound to be rejected.
+- `nullable` 为真 → 建出来没有 `NOT NULL`，缺了无所谓；
+- uuid 主键 → DDL 给了 `DEFAULT (lower(hex(randomblob(16))))`；
+- integer 主键 → `PRIMARY KEY AUTOINCREMENT`，省略即自增；
+- 字面量 `default` → 进 DDL 的 `DEFAULT` 子句（binary 除外，DDL 明确跳过它）；
+- **函数 `default`** → 一个字都不进 DDL。`EntityBase.createdAt` 的
+  `default: () => new Date()` 正是这一支：它是**仓储层**的东西，而 QueryCache 的落地
+  是绕开仓储的裸 SQL，于是列建成 NOT NULL、远端又不带，INSERT 必然被拒。
 
-Relation columns get two exemptions: `relation.nullable` / `SET NULL`; literal `default` is exempt only for `MANY_TO_ONE` — the DDL DEFAULT clause is emitted only for that kind, and `ONE_TO_ONE` defaults contribute not a single character to the create-table statement.
+关系列走 `relation.nullable` / `SET NULL` 两道豁免；字面量 `default` 只对 `MANY_TO_ONE`
+豁免 —— DDL 的 DEFAULT 子句只发给这一种，`ONE_TO_ONE` 的默认值一个字都不进建表语句。

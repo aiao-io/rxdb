@@ -1,13 +1,13 @@
 # CommitChangeUnitContent
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L77)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L77)
 
-The part of the unit content that goes into the digest — exactly the nine columns `CommitChangeSet` persists.
+进摘要的那部分单元内容——恰好是 `CommitChangeSet` 持久化的九列。
 
 ## Remarks
 
-Shaped as a single column type so computeChangeUnitFingerprint's formal parameter says clearly "which fields go into the digest".
-Adding a field to this interface = changing the criteria of every existing fingerprint in the database, and the `UNIT_DOMAIN` version number **must** change with it.
+单列成型是为了让 computeChangeUnitFingerprint 的形参说清楚「哪些字段进摘要」。
+往这个接口上加字段 = 改变全库已有指纹的口径，**必须**同时换 `UNIT_DOMAIN` 的版本号。
 
 ## Properties
 
@@ -17,9 +17,9 @@ Adding a field to this interface = changing the criteria of every existing finge
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L85)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L85)
 
-The entity name
+实体名
 
 ---
 
@@ -29,9 +29,9 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L87)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L87)
 
-The entity primary key
+实体主键
 
 ---
 
@@ -41,9 +41,9 @@ The entity primary key
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L93)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L93)
 
-The reverse field change bundle, used for restore; `null` when NEW has no reverse content
+反向字段变更包，用于恢复；NEW 无反向内容时为 `null`
 
 ---
 
@@ -53,9 +53,9 @@ The reverse field change bundle, used for restore; `null` when NEW has no revers
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L83)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L83)
 
-The entity namespace
+实体命名空间
 
 ---
 
@@ -65,9 +65,9 @@ The entity namespace
 readonly operation: CommitChangeUnitOperation;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L89)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L89)
 
-The operation type
+操作类型
 
 ---
 
@@ -77,9 +77,9 @@ The operation type
 readonly origin: CommitChangeUnitOrigin;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L95)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L95)
 
-The change origin; uncommitted changes produced by remote sync are `remote_sync`
+变更来源；远端同步产生的未提交变化是 `remote_sync`
 
 ---
 
@@ -89,9 +89,9 @@ The change origin; uncommitted changes produced by remote sync are `remote_sync`
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L91)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L91)
 
-The forward field change bundle; `null` when DELETE has no forward content
+正向字段变更包；DELETE 无正向内容时为 `null`
 
 ---
 
@@ -101,9 +101,9 @@ The forward field change bundle; `null` when DELETE has no forward content
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L81)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L81)
 
-The owning transaction id; `null` for non-transactional writes
+所属事务 id；非事务写入为 `null`
 
 ---
 
@@ -113,6 +113,6 @@ The owning transaction id; `null` for non-transactional writes
 readonly unitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/change-unit.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L79)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L79)
 
-The unit id; multiple rows of the complete transaction share the same value — splitting it is splitting an atomic write into multiple independent changes
+单元 id；完整事务的多行共享同一个值——拆散它等于把原子写入拆成多笔独立变更

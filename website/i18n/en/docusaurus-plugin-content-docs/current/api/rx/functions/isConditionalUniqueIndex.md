@@ -4,15 +4,15 @@
 function isConditionalUniqueIndex(index): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/conditional-unique-index.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/conditional-unique-index.ts#L40)
+Defined in: [rx/src/entity/conditional-unique-index.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L40)
 
-Whether the index is a conditional unique index (one that declares `where`).
+索引是否是条件唯一索引（声明了 `where`）。
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `index`   | [`EntityIndexMetadataOptions`](../interfaces/EntityIndexMetadataOptions.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `index`   | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) |
 
 ## Returns
 

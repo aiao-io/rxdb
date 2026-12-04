@@ -1,8 +1,8 @@
 # ValidationRule
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L8)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L8)
 
-A validation rule.
+验证规则
 
 ## Properties
 
@@ -12,9 +12,9 @@ A validation rule.
 appliesTo?: PropertyType[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L17)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L17)
 
-The field types this rule applies to (optional; undefined means it applies to all types).
+适用的字段类型（可选，undefined 表示适用于所有类型）
 
 ---
 
@@ -24,9 +24,9 @@ The field types this rule applies to (optional; undefined means it applies to al
 message: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L22)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L22)
 
-The error message.
+错误消息
 
 ---
 
@@ -36,9 +36,9 @@ The error message.
 messageKey?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L25)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L25)
 
-Key in the built-in copy catalog.
+内置文案目录键。
 
 ---
 
@@ -48,9 +48,9 @@ Key in the built-in copy catalog.
 name: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L12)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L12)
 
-The name of the rule.
+规则名称
 
 ---
 
@@ -60,18 +60,18 @@ The name of the rule.
 validate: context => boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L31)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L31)
 
-The validation function.
+验证函数
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `context` | [`ValidationContext`](ValidationContext.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `context` | [`ValidationContext`](/api/rx-model/interfaces/ValidationContext.md) |
 
 #### Returns
 
 `boolean`
 
-true means passed, false means failed.
+true 表示通过，false 表示失败

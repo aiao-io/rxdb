@@ -1,8 +1,9 @@
 # ChangeRecordEvent
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L8)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L8)
 
-Single-row change event payload dispatched by SQLite update_hook. Collected by each backend's SqliteClient and distributed in batches to the RxDB upper layers.
+SQLite update_hook 派发的单行变更事件载荷。
+由各后端 SqliteClient 收集后批量分发给 RxDB 上层。
 
 ## Properties
 
@@ -12,7 +13,7 @@ Single-row change event payload dispatched by SQLite update_hook. Collected by e
 dbName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
 
 ---
 
@@ -22,7 +23,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](http
 rowId: bigint;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
 
 ---
 
@@ -32,7 +33,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](http
 tableName: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
 
 ---
 
@@ -42,4 +43,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](http
 type: SQLiteChangeType;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L9)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L9)

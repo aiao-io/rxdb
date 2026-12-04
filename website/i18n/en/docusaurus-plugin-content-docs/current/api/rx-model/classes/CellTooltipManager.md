@@ -1,8 +1,8 @@
 # CellTooltipManager
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L30)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L30)
 
-Cell error tooltip lifecycle management
+单元格错误 tooltip 生命周期管理
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L65)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L65)
 
-Cleans up the timer on destroy
+销毁时清理定时器
 
 #### Returns
 
@@ -40,9 +40,9 @@ Cleans up the timer on destroy
 hide(setTooltip): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L55)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L55)
 
-Hides the tooltip
+隐藏 tooltip
 
 #### Parameters
 
@@ -69,9 +69,9 @@ showError(
 ): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L35)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L35)
 
-Shows the error tooltip after a delay
+延迟显示错误 tooltip
 
 #### Parameters
 

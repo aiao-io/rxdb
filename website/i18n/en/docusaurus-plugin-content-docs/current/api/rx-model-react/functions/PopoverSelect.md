@@ -4,15 +4,15 @@
 function PopoverSelect(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L41)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L41)
 
-Dropdown select component based on the Popover API.
+基于 Popover API 的下拉选择组件。
 
 ## Parameters
 
-| Parameter           | Type                                                        |
-| ------------------- | ----------------------------------------------------------- |
-| `__namedParameters` | [`PopoverSelectProps`](../interfaces/PopoverSelectProps.md) |
+| Parameter           | Type                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `__namedParameters` | [`PopoverSelectProps`](/api/rx-model-react/interfaces/PopoverSelectProps.md) |
 
 ## Returns
 

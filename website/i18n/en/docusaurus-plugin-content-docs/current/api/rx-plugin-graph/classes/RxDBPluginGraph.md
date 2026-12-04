@@ -1,14 +1,18 @@
 # RxDBPluginGraph
 
-Defined in: [rxdb-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/plugin.ts#L16)
+Defined in: [rx-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/plugin.ts#L16)
 
-RxDB plugin interface
+RxDB 插件接口
 
 ## Remarks
 
-Inside `install()`, the plugin receives a [LifecycleScope](../../utils/classes/LifecycleScope.md) **dedicated to this connection epoch**: for every host change registered, one revocation entry is `acquire()`d on the scope; on disconnect the host releases them serially in reverse order. The plugin therefore needs no list of its own of "what was installed, what to tear down", and no terminal-state marker — the scope itself has the three states `active / disposing / disposed`.
+插件在 `install()` 里拿到一个**本次连接纪元专属**的 [LifecycleScope](/api/utils/classes/LifecycleScope.md)：
+每登记一处宿主改动，就在作用域上 `acquire()` 一条撤销条目；断开连接时宿主按
+逆序串行释放它们。插件因此不需要自己维护「装了什么、该拆什么」的清单，
+也不需要终态标记——作用域自己有 `active / disposing / disposed` 三态。
 
-The scope is **not reused across epochs**: after `disconnectAll()`, a re-`connect()` passes a brand-new scope instance to `install()`. Storing it on an instance field and reading it across epochs yields an already-released old object.
+作用域**不跨纪元复用**：`disconnectAll()` 之后重新 `connect()`，`install()`
+会被传入一个全新的作用域实例。把它存到实例字段上跨纪元读，读到的是已释放的旧对象。
 
 ## Example
 
@@ -28,11 +32,11 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -42,13 +46,13 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 new RxDBPluginGraph(rxdb): RxDBPluginGraph;
 ```
 
-Defined in: rxdb/dist/rxdb-plugin.d.ts:184
+Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/rx-plugin.d.ts#L184)
 
 #### Parameters
 
-| Parameter | Type                               |
-| --------- | ---------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -56,7 +60,7 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:184
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -66,19 +70,22 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:184
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rxdb-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/plugin.ts#L17)
+Defined in: [rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/plugin.ts#L17)
 
-Declares that this plugin has migrated to scope-based teardown.
+声明本插件已迁移到作用域拆卸。
 
 #### Remarks
 
-When the value is `'scoped'`, the host stops after releasing the plugin's scope and **no longer** calls [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy). Dual-version plugins (that must install into both old and new hosts) implement both: an old host does not recognize this field and only calls `destroy()`; a new host recognizes it and only releases the scope — neither side cleans up twice.
+取值为 `'scoped'` 时宿主释放完插件作用域就收手，**不再**调用 [IRxDBPlugin.destroy](/api/rx/interfaces/IRxDBPlugin.md#destroy)。
+双版本插件（既要能装进旧宿主又要能装进新宿主）两样都写：旧宿主不认识本字段、只会走
+`destroy()`；新宿主认识，于是只走作用域，两边都不会清理两次。
 
-The reason this is an explicit marker rather than checking whether `install.length` has a parameter: transpiled output, `Function.prototype.bind` and minifiers all rewrite parameter counts, so treating it as a contract would misjudge.
+之所以要显式标记而不是去看 `install.length` 有没有形参：转译产物、`Function.prototype.bind`
+与压缩器都会改写形参个数，把它当契约会误判。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -88,13 +95,13 @@ The reason this is an explicit marker rather than checking whether `install.leng
 name: Uncapitalize<string> = 'graph';
 ```
 
-Defined in: [rxdb-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/plugin.ts#L18)
+Defined in: [rx-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/plugin.ts#L18)
 
-Plugin name, used for logging and host-side error attribution
+插件名，用于日志与宿主侧的错误归因
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -104,11 +111,11 @@ Plugin name, used for logging and host-side error attribution
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: rxdb/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -118,15 +125,15 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [rxdb-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/plugin.ts#L20)
+Defined in: [rx-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/plugin.ts#L20)
 
-Installs the plugin.
+安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                                                                                           |
-| --------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md) | Plugin activation scope of the current connection epoch; one `acquire()` wraps only one possibly-throwing acquisition |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -134,10 +141,11 @@ Installs the plugin.
 
 #### Remarks
 
-A throw (including a `Promise` rejection) counts as a failed install: the host first releases, in reverse order, **the parts already registered on `scope`**, then propagates the original error to `connect()`. Cleanup errors during rollback are only logged and never mask the install error.
+抛错（含 `Promise` reject）视为安装失败：宿主会先把**已经登记进 `scope` 的部分**
+逆序释放掉，再把原错误传播给 `connect()`。回滚期间的清理错误只记日志，不会盖掉安装错误。
 
-Implementations that omit the parameter do not break the contract — `install()` and `install(scope)` both satisfy this interface.
+实现方不写形参不破坏契约——`install()` 与 `install(scope)` 同样满足本接口。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)

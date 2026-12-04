@@ -4,6 +4,6 @@
 type DevToolsUnavailableReason = (typeof DEVTOOLS_UNAVAILABLE_REASONS)[number];
 ```
 
-Defined in: [provider/descriptor.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L75)
+Defined in: [provider/descriptor.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L75)
 
-Reasons why a provider is unavailable.
+provider 不可用的原因。

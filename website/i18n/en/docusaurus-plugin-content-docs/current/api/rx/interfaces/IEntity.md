@@ -1,14 +1,14 @@
 # IEntity
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L164)
+Defined in: [rx/src/entity/entity.interface.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L164)
 
-Entity base interface
-Defines the basic properties shared by all entities, to sync better with remote data
-All entity classes should implement this interface
+实体基础接口
+定义所有实体共有的基本属性，为了能更好地与远程数据同步
+所有实体类都应该实现这个接口
 
 ## Extended by
 
-- [`ITreeEntity`](../../rx-plugin-tree/interfaces/ITreeEntity.md)
+- [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md)
 
 ## Properties
 
@@ -18,9 +18,9 @@ All entity classes should implement this interface
 createdAt: Date;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L173)
+Defined in: [rx/src/entity/entity.interface.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L173)
 
-Creation time
+创建时间
 
 ---
 
@@ -30,9 +30,9 @@ Creation time
 createdBy?: string | null;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L183)
+Defined in: [rx/src/entity/entity.interface.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L183)
 
-Created by
+创建人
 
 ---
 
@@ -42,7 +42,7 @@ Created by
 id: RxDBEntityId;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L168)
+Defined in: [rx/src/entity/entity.interface.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L168)
 
 id
 
@@ -54,9 +54,9 @@ id
 updatedAt: Date;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L178)
+Defined in: [rx/src/entity/entity.interface.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L178)
 
-Update time
+更新时间
 
 ---
 
@@ -66,6 +66,6 @@ Update time
 updatedBy?: string | null;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L188)
+Defined in: [rx/src/entity/entity.interface.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L188)
 
-Updated by
+更新人

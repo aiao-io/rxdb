@@ -4,19 +4,18 @@
 type LocalRxDBAdapter = IRxDBAdapter & RxDBAdapterLocalBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:363](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L363)
+Defined in: [rx/src/rx-adapter.ts:366](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L366)
 
-The complete shape of a local adapter: the interface contract + the local base-class capabilities.
+本地适配器的完整形态：接口契约 + 本地基类能力。
 
 ## Remarks
 
-The object emitted by the `localAdapter$` branch satisfies both at once, and callers always mix members from the two
-sides, so the "intersection" is the real type on this chain, not either half.
+`localAdapter$` 这一支发出的对象同时满足两者，调用方也总是两边的成员混着用，
+因此「交集」才是这条链上的真实类型，而不是某一半。
 
-Naming it instead of rewriting `IRxDBAdapter & RxDBAdapterLocalBase` in every signature saves more than twenty
-copy-pastes, but there is also a hard compile-time reason: this intersection propagates across packages through an
-**inferred** return type, and an anonymous intersection cannot be named through `@aiao/rx` when downstream packages
-emit declarations — the `@aiao/source` condition resolves the bare specifier to `src/index.ts`, so the emitter falls
-back to a relative path pointing into `packages/rx/src/`, dragging core-package source into the downstream
-compilation (ng-packagr enforces `rootDir` per entry point and immediately reports TS6059). A named alias gives the
-emitter a symbol that can be named through the barrel, and the escape no longer happens.
+给它一个名字而不是在每处签名里重抄 `IRxDBAdapter & RxDBAdapterLocalBase`，除了少抄
+二十遍，还有一条编译期的硬理由：这个交集会经**推断**出来的返回类型跨包传播，而匿名
+交集在下游包做声明发射时没法经 `@aiao/rx` 命名——`@aiao/source` 条件把裸说明符解析
+到 `src/index.ts`，发射器于是退回一条指向 `packages/rx/src/` 的相对路径，把核心包源码
+拽进下游的编译程序（ng-packagr 给每个入口点强制 `rootDir`，当场判 TS6059）。具名别名
+让发射器有一个可经 barrel 命名的符号，逃逸不再发生。

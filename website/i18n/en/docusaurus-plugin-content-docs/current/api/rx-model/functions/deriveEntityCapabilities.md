@@ -4,27 +4,28 @@
 function deriveEntityCapabilities(metadata, context?): EntityCapabilities;
 ```
 
-Defined in: [packages/rx-model/src/entity-capabilities.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-capabilities.ts#L47)
+Defined in: [rx-model/src/entity-capabilities.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L139)
 
-Derives UI capabilities from entity metadata.
+由实体元数据派生界面能力
 
 ## Parameters
 
-| Parameter  | Type                                                                                       | Description                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md), `"permissions"`&gt; | Entity metadata (only its `permissions` are read)                                              |
-| `context?` | [`EntityCapabilityContext`](../interfaces/EntityCapabilityContext.md)                      | Instance-side context, see [EntityCapabilityContext](../interfaces/EntityCapabilityContext.md) |
+| Parameter  | Type                                                                             | Description                                                                                     |
+| ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `metadata` | `Declared`                                                                       | 实体元数据（只读其中的 `permissions` 与 `access`）                                              |
+| `context?` | [`EntityCapabilityContext`](/api/rx-model/interfaces/EntityCapabilityContext.md) | 实例侧上下文，见 [EntityCapabilityContext](/api/rx-model/interfaces/EntityCapabilityContext.md) |
 
 ## Returns
 
-[`EntityCapabilities`](../interfaces/EntityCapabilities.md)
+[`EntityCapabilities`](/api/rx-model/interfaces/EntityCapabilities.md)
 
-Three capabilities; operations that are not declared count as `'both'`, i.e. available.
+三项能力；未声明的操作按 `'both'` 计，即可用
 
 ## Example
 
 ```typescript
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
-  readOnly: rxdb.readOnly
+  readOnly: rxdb.readOnly,
+  grants: rxdb.grants.snapshot
 });
 ```

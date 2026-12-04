@@ -1,8 +1,8 @@
 # SqliteBackendOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L35)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L35)
 
-Options for opening the SQLite backend.
+打开 SQLite 后端的选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options for opening the SQLite backend.
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L45)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L45)
 
-SQLite page cache size (KB, default 51200)
+SQLite 页缓存大小（KB，默认 51200）
 
 ---
 
@@ -24,9 +24,9 @@ SQLite page cache size (KB, default 51200)
 locateFile?: (name) => string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L43)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L43)
 
-WASM file path resolver
+WASM 文件路径解析器
 
 #### Parameters
 
@@ -46,9 +46,9 @@ WASM file path resolver
 opfs?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L39)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L39)
 
-Enables OPFS persistence (Worker only)
+启用 OPFS 持久化（仅 Worker）
 
 ---
 
@@ -58,9 +58,9 @@ Enables OPFS persistence (Worker only)
 vfs?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L37)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L37)
 
-Virtual file system name
+虚拟文件系统名
 
 ---
 
@@ -70,6 +70,6 @@ Virtual file system name
 wasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L41)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L41)
 
-Custom WASM file path
+自定义 WASM 文件路径

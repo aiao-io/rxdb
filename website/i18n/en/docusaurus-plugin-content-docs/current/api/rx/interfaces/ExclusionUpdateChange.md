@@ -1,8 +1,8 @@
 # ExclusionUpdateChange
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L35)
+Defined in: [rx/src/system/exclusion-write-order.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L35)
 
-The before and after values of an update: `patch` is the new value being written, `inversePatch` is the old value being replaced (both may contain only the changed columns).
+一条更新的前后值：`patch` 是写下去的新值，`inversePatch` 是被替换的旧值（都可只含变更列）。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The before and after values of an update: `patch` is the new value being written
 readonly inversePatch: Readonly<Record<string, unknown>> | null;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L37)
+Defined in: [rx/src/system/exclusion-write-order.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L37)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx/src/system/exclusion-write-order.ts:37](https://github.
 readonly patch: Readonly<Record<string, unknown>> | null;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L36)
+Defined in: [rx/src/system/exclusion-write-order.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L36)

@@ -4,37 +4,32 @@
 function pendingQueryCacheWriteIds(rxdb, namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L471)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L477)
 
-Gets the entity ids of a QueryCache repository currently **held by the outbound queue**.
+取出某个 QueryCache 仓库当前**被出站队列占着**的实体 id。
 
 ## Parameters
 
-| Parameter   | Type                               | Description       |
-| ----------- | ---------------------------------- | ----------------- |
-| `rxdb`      | [`RxDB`](../../rx/classes/RxDB.md) | The RxDB instance |
-| `namespace` | `string`                           | The namespace     |
-| `entity`    | `string`                           | The entity name   |
+| Parameter   | Type                              | Description |
+| ----------- | --------------------------------- | ----------- |
+| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例   |
+| `namespace` | `string`                          | 命名空间    |
+| `entity`    | `string`                          | 实体名      |
 
 ## Returns
 
 `Promise`&lt;`ReadonlySet`&lt;`string`&gt;&gt;
 
-The entity ids in the queue not yet pushed back to the remote; an empty set when the queue is empty
+队列里还没推回远端的那些实体 id；队列为空时是空集
 
 ## Remarks
 
-The row-selection conditions are verbatim the same source as
-[flushQueryCacheOutbox](flushQueryCacheOutbox.md) (same branch, `remoteId = null`,
-`revertChangeId = null`, after the waterline), because "who the queue manages"
-and "who gets replayed" must be the same set — the moment two separately
-written filters drift is the moment data gets wrongly deleted.
+取行条件与 [flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) 逐字同源（同分支、`remoteId = null`、
+`revertChangeId = null`、水位线之后），因为「谁归队列管」和「谁会被重放」必须是
+同一个集合 —— 两边各写一份过滤条件，漂移的那一刻就是数据被误删的那一刻。
 
-Does **not** look at `RxDBSync.enabled`: with sync turned off for a repository
-the queue never flushes, so those rows stay local forever. They are still
-user data that exists only locally, and deleting them as "remote returned
-nothing = orphan" would lose them for good.
+**不**看 `RxDBSync.enabled`：仓库关掉同步时队列永远不会 flush，那些行于是永远留在本地。
+它们仍然是只有本地有的用户数据，按「远端没返回 = 孤儿」删掉就再也找不回来了。
 
-With no `RxDBSync` record it reads everything as "no waterline" and creates no
-record: this is a pure read, and creating a record for a repository that has
-never synced would conjure a sync state with waterline 0 out of thin air.
+没有 `RxDBSync` 记录时按「没有水位线」读全量，不新建记录：这是一次纯读，
+给一个还没同步过的仓库建记录会凭空多出一条水位线为 0 的同步状态。

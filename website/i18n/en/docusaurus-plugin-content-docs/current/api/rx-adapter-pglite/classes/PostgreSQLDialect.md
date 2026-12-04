@@ -1,20 +1,20 @@
 # PostgreSQLDialect
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L56)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L56)
 
-PostgreSQL dialect implementation
+PostgreSQL 方言实现
 
-Key differences:
+关键差异：
 
-- Parameter placeholders: $1, $2, $3 (instead of SQLite's ?)
-- RETURNING clause: supports returning inserted/updated rows
-- Identifier escaping: double quotes
-- JSON operators: -\>\> and -\>
-- String concatenation: ||
+- 参数占位符：$1, $2, $3（而不是 SQLite 的 ?）
+- RETURNING 子句：支持返回插入/更新的行
+- 标识符转义：双引号
+- JSON 操作符：-\>\> 和 -\>
+- 字符串连接：||
 
 ## Implements
 
-- [`ISqlDialect`](../interfaces/ISqlDialect.md)
+- [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md)
 
 ## Constructors
 
@@ -36,25 +36,25 @@ new PostgreSQLDialect(): PostgreSQLDialect;
 escapeIdentifier(identifier): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L65)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L65)
 
-Escapes an identifier (table name, column name, etc.)
+转义标识符（表名、列名等）
 
 #### Parameters
 
-| Parameter    | Type     | Description    |
-| ------------ | -------- | -------------- |
-| `identifier` | `string` | The identifier |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `identifier` | `string` | 标识符      |
 
 #### Returns
 
 `string`
 
-The escaped identifier
+转义后的标识符
 
 #### Implementation of
 
-[`ISqlDialect`](../interfaces/ISqlDialect.md).[`escapeIdentifier`](../interfaces/ISqlDialect.md#escapeidentifier)
+[`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`escapeIdentifier`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#escapeidentifier)
 
 ---
 
@@ -68,23 +68,23 @@ generateBatchInsert(
 ): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L87)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L87)
 
-Generates batch insert SQL (with RETURNING)
+生成批量插入 SQL（带 RETURNING）
 
 #### Parameters
 
-| Parameter   | Type       | Description           |
-| ----------- | ---------- | --------------------- |
-| `tableName` | `string`   | Table name            |
-| `columns`   | `string`[] | Array of column names |
-| `rowCount`  | `number`   | Number of rows        |
+| Parameter   | Type       | Description |
+| ----------- | ---------- | ----------- |
+| `tableName` | `string`   | 表名        |
+| `columns`   | `string`[] | 列名数组    |
+| `rowCount`  | `number`   | 行数        |
 
 #### Returns
 
 `string`
 
-SQL statement
+SQL 语句
 
 ---
 
@@ -100,39 +100,41 @@ generateBatchUpdate(
 ): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L125)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L125)
 
-Generates batch update SQL (using the UPDATE ... FROM pattern)
+生成批量更新 SQL（使用 UPDATE ... FROM 模式）
 
-Each row occupies `1 + updateColumns.length` parameters, in the order "primary key, ...update columns".
+每行占 `1 + updateColumns.length` 个参数，顺序是「主键, ...更新列」。
 
-The original implementation always generated `FROM (VALUES ($1))` while declaring an alias list of 1+N columns, and did not escape the update column names — feeding that into PG gives 42P10
-(`table "temp" has 1 columns available but N columns specified`),
-and three existing test cases had baked this shape in with `toContain` as the expected value (PGL-014).
+原实现固定生成 `FROM (VALUES ($1))`，别名列表却声明 1+N 列，
+且更新列名未转义 —— 送进 PG 是 42P10
+(`table "temp" has 1 columns available but N columns specified`)，
+而三条既有用例把这个形态 `toContain` 成了正确期望（PGL-014）。
 
-Parameters inside `VALUES` are text in PG's eyes. When the target column is not a text type, the target type must be supplied via `columnTypes`, otherwise PG reports
-`column "age" is of type integer but expression is of type text` —
-this method has no access to entity metadata, so types can only be supplied by the caller.
+`VALUES` 里的参数在 PG 眼里是 text。目标列不是文本类型时，必须通过
+`columnTypes` 给出目标类型，否则 PG 报
+`column "age" is of type integer but expression is of type text` ——
+本方法拿不到实体 metadata，类型只能由调用方提供。
 
 #### Parameters
 
-| Parameter       | Type                                                 | Default value | Description                                                                                           |
-| --------------- | ---------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
-| `tableName`     | `string`                                             | `undefined`   | Table name                                                                                            |
-| `pkColumn`      | `string`                                             | `undefined`   | Primary key column name                                                                               |
-| `updateColumns` | `string`[]                                           | `undefined`   | Array of update column names                                                                          |
-| `rowCount?`     | `number`                                             | `1`           | Number of rows in the batch, default 1                                                                |
-| `columnTypes?`  | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | `{}`          | Column name → PostgreSQL type, used to generate `::type` casts; columns not given are treated as text |
+| Parameter       | Type                                                 | Default value | Description                                                            |
+| --------------- | ---------------------------------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `tableName`     | `string`                                             | `undefined`   | 表名                                                                   |
+| `pkColumn`      | `string`                                             | `undefined`   | 主键列名                                                               |
+| `updateColumns` | `string`[]                                           | `undefined`   | 更新列名数组                                                           |
+| `rowCount?`     | `number`                                             | `1`           | 批量行数，默认 1                                                       |
+| `columnTypes?`  | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | `{}`          | 列名 → PostgreSQL 类型，用于生成 `::type` 转换；未给出的列按 text 处理 |
 
 #### Returns
 
 `string`
 
-SQL template
+SQL 模板
 
 #### Throws
 
-When `rowCount` is less than 1 or `updateColumns` is empty
+`rowCount` 小于 1 或 `updateColumns` 为空
 
 ---
 
@@ -142,19 +144,19 @@ When `rowCount` is less than 1 or `updateColumns` is empty
 getConcatOperator(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L76)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L76)
 
-Gets the string concatenation operator
+获取字符串连接操作符
 
 #### Returns
 
 `string`
 
-The string concatenation operator
+字符串连接操作符
 
 #### Implementation of
 
-[`ISqlDialect`](../interfaces/ISqlDialect.md).[`getConcatOperator`](../interfaces/ISqlDialect.md#getconcatoperator)
+[`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getConcatOperator`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getconcatoperator)
 
 ---
 
@@ -164,19 +166,19 @@ The string concatenation operator
 getJsonExtractOperator(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L71)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L71)
 
-Gets the JSON extract operator
+获取 JSON 提取操作符
 
 #### Returns
 
 `string`
 
-The JSON extract operator
+JSON 提取操作符
 
 #### Implementation of
 
-[`ISqlDialect`](../interfaces/ISqlDialect.md).[`getJsonExtractOperator`](../interfaces/ISqlDialect.md#getjsonextractoperator)
+[`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getJsonExtractOperator`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getjsonextractoperator)
 
 ---
 
@@ -186,25 +188,25 @@ The JSON extract operator
 getParameterPlaceholder(index): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L61)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L61)
 
-Gets the parameter placeholder
+获取参数占位符
 
 #### Parameters
 
-| Parameter | Type     | Description               |
-| --------- | -------- | ------------------------- |
-| `index`   | `number` | Parameter index (1-based) |
+| Parameter | Type     | Description           |
+| --------- | -------- | --------------------- |
+| `index`   | `number` | 参数索引（从 1 开始） |
 
 #### Returns
 
 `string`
 
-The placeholder string
+占位符字符串
 
 #### Implementation of
 
-[`ISqlDialect`](../interfaces/ISqlDialect.md).[`getParameterPlaceholder`](../interfaces/ISqlDialect.md#getparameterplaceholder)
+[`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getParameterPlaceholder`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getparameterplaceholder)
 
 ---
 
@@ -214,16 +216,16 @@ The placeholder string
 getReturningClause(): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/sql\_dialect.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/sql_dialect.ts#L57)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L57)
 
-Gets the RETURNING clause for auto-increment primary keys
+获取自增主键的 RETURNING 子句
 
 #### Returns
 
 `string`
 
-The RETURNING clause string
+RETURNING 子句字符串
 
 #### Implementation of
 
-[`ISqlDialect`](../interfaces/ISqlDialect.md).[`getReturningClause`](../interfaces/ISqlDialect.md#getreturningclause)
+[`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getReturningClause`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getreturningclause)

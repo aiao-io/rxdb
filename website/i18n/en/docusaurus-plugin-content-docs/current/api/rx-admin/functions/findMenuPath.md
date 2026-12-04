@@ -4,9 +4,9 @@
 function findMenuPath<T>(nodes, url): MenuNode<T>[];
 ```
 
-Defined in: [layout/menu.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L65)
+Defined in: [layout/menu.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L65)
 
-Finds the menu path (root to leaf) that the URL lives on. The longest route prefix wins, and for the same route the deeper node is taken; the root path `/` only matches exactly.
+找到地址所在的菜单路径（从根到叶）。最长路由前缀优先，同一路由取更深节点；根路径 `/` 只精确匹配。
 
 ## Type Parameters
 
@@ -16,13 +16,13 @@ Finds the menu path (root to leaf) that the URL lives on. The longest route pref
 
 ## Parameters
 
-| Parameter | Type                                                          | Description      |
-| --------- | ------------------------------------------------------------- | ---------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The menu tree.   |
-| `url`     | `string`                                                      | The current URL. |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
+| `url`     | `string`                                                                 | 当前地址。  |
 
 ## Returns
 
-[`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[]
+[`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[]
 
-The path; an empty array when nothing matches.
+路径；没有匹配返回空数组。

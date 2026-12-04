@@ -4,15 +4,15 @@
 const rxDBPluginQueryCache: Plugin<RxDBPluginQueryCacheOptions>;
 ```
 
-Defined in: [rxdb-plugin-querycache/src/plugin.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-querycache/src/plugin.ts#L50)
+Defined in: [rx-plugin-querycache/src/plugin.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-querycache/src/plugin.ts#L50)
 
-QueryCache read engine plugin factory.
+QueryCache 读引擎插件工厂。
 
 ## Param
 
 **db**
 
-Host instance
+宿主实例
 
 ## Example
 

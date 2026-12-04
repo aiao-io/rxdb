@@ -1,8 +1,8 @@
 # WorkingTreeCaptureRuntimeOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L83)
 
-The host capabilities needed to construct the capture runtime.
+构造捕获运行时所需的宿主能力。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The host capabilities needed to construct the capture runtime.
 readonly domain: VersionedDomain;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L88)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L88)
 
-The versioned domain: entity classification is fixed; a getter may return the raw SQL judgment domain including newly created shadow tables
+版本化域：实体分类固定；可用 getter 返回包含新建影子表的原始 SQL 判定域
 
 ---
 
@@ -24,9 +24,9 @@ The versioned domain: entity classification is fixed; a getter may return the ra
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L85)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L85)
 
-Used to create working tree unit instances
+造工作树单元实例用
 
 ---
 
@@ -36,9 +36,9 @@ Used to create working tree unit instances
 readonly newUnitId?: () => string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L104)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L104)
 
-The unit id generator; only tests need to inject a deterministic value
+单元 id 生成器；仅测试需要注入确定值
 
 #### Returns
 
@@ -52,9 +52,9 @@ The unit id generator; only tests need to inject a deterministic value
 readonly systemEntityIdentities: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L101)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L101)
 
-The system entities' identity set (`namespace:name`, shaped like `rxdb:RxDBBranch`); used when the namespace is known
+系统实体的身份集合（`namespace:name`，形如 `rxdb:RxDBBranch`）；命名空间已知时用它
 
 ---
 
@@ -64,11 +64,12 @@ The system entities' identity set (`namespace:name`, shaped like `rxdb:RxDBBranc
 readonly systemEntityNames: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L98)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L98)
 
-The system entities' bare-name set; used in entity-name-only situations (mount point 4)
+系统实体的裸名集合；只有实体名的场合（挂载点 4）用它
 
 #### Remarks
 
-Two projections of the same registry as [systemEntityIdentities](#systementityidentities), not two lists. Bare-name matching inherently cannot recognize namespaces, so it only has a say when [domain](#domain) does not recognize the name — see
-[WorkingTreeCaptureRuntime.targetClassOf](../classes/WorkingTreeCaptureRuntime.md#targetclassof).
+与 [systemEntityIdentities](#systementityidentities) 是同一份登记簿的两种投影，不是两份清单。裸名判定天然
+认不出命名空间，因此它只在 [domain](#domain) 不认得这个名字时才有发言权——见
+[WorkingTreeCaptureRuntime.targetClassOf](/api/rx-plugin-working-tree/classes/WorkingTreeCaptureRuntime.md#targetclassof)。

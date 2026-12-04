@@ -16,21 +16,20 @@ type QueryOptions<T> =
   | RepositoryQueryExtensions<T>[keyof RepositoryQueryExtensions<T>];
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.interface.ts#L91)
+Defined in: [rx/src/repository/QueryManager.interface.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L91)
 
-The options union of a single query task
+一次查询任务的选项联合
 
 ## Type Parameters
 
-| Type Parameter                                                            | Description                        |
-| ------------------------------------------------------------------------- | ---------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](EntityType.md) | The entity class the query targets |
+| Type Parameter                                                                                 | Description      |
+| ---------------------------------------------------------------------------------------------- | ---------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 查询针对的实体类 |
 
 ## Remarks
 
-The input type of `QueryManager.createTask()`, and also the raw material of the task-deduplication fingerprint: two
-subscriptions whose `QueryOptions` structures serialize equal are merged onto the same task.
+`QueryManager.createTask()` 的入参类型，也是任务去重指纹的原料：同一个 `QueryOptions`
+结构序列化后相等的两次订阅会并到同一条任务上。
 
-The last branch comes from the module augmentation of [RepositoryQueryExtensions](../interfaces/RepositoryQueryExtensions.md)
-— custom query tasks defined by plugin packages join the union through it, which is why plugins that implement a
-Repository or replace the QueryManager need this type.
+末尾那一支来自 [RepositoryQueryExtensions](/api/rx/interfaces/RepositoryQueryExtensions.md) 的模块扩展——插件包自定义的查询任务
+由此并进联合，因此实现 Repository 或替换 QueryManager 的插件需要这个类型。

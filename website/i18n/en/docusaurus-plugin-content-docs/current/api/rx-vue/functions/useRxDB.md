@@ -4,16 +4,17 @@
 function useRxDB(): RxDB;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L225)
+Defined in: [rx-vue/src/rx-vue.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L225)
 
-Gets the current ready RxDB instance.
+获取当前已就绪的 RxDB 实例。
 
 ## Returns
 
-[`RxDB`](../../rx/classes/RxDB.md)
+[`RxDB`](/api/rx/classes/RxDB.md)
 
-The current RxDB instance.
+当前 RxDB 实例。
 
 ## Throws
 
-No provider and database not ready each throw a distinct message; when an async source fails to create, the creation error is thrown as-is (same semantics as Angular / React).
+没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
+原样抛出创建异常（与 Angular / React 同语义）。

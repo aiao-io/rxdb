@@ -4,22 +4,23 @@
 function isValidPathSegment(name): name is string;
 ```
 
-Defined in: [provider/logical-path.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/logical-path.ts#L29)
+Defined in: [provider/logical-path.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L29)
 
-Checks whether a path segment is valid.
+判断一个路径段是否合法。
 
 ## Parameters
 
-| Parameter | Type      | Description           |
-| --------- | --------- | --------------------- |
-| `name`    | `unknown` | The segment to check. |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `name`    | `unknown` | 待检查的段。 |
 
 ## Returns
 
 `name is string`
 
-`true` when valid.
+合法时为 `true`。
 
 ## Remarks
 
-Non-empty, contains no separators, and is not `.` / `..`. Relative path markers are rejected outright here instead of being resolved in place — resolving would let the peer describe a location outside the root with `a/../../b`, and the resolved result would look perfectly normal.
+非空、不含分隔符、且不是 `.` / `..`。相对路径记号在这里被整条拒绝而不是就地解析——
+解析等于允许对端用 `a/../../b` 描述根外的位置，而解析后的结果看上去完全正常。

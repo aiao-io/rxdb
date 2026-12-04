@@ -1,18 +1,18 @@
 # LWWConflictResolver
 
-Defined in: [packages/rx/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/LWWConflictResolver.ts#L27)
+Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/LWWConflictResolver.ts#L27)
 
-Last-Write-Wins conflict resolver
+Last-Write-Wins 冲突解决器
 
-Compares the `createdAt` (edit time) of both sides' changes; the later change wins.
-This is the default conflict resolution strategy
+比较两侧变更的 `createdAt`（编辑时刻），更晚的变更胜出。
+这是默认的冲突解决策略
 
 ## Remarks
 
-Both sides must be the same kind of time: the local side is the edit time of the machine's pending changes, the remote side is the edit time when the pusher wrote them,
-the remote adapter must preserve `createdAt` as-is when pushing (Supabase records the push time separately in `updatedAt`).
-If rewritten to the push time, a side that pushed after being offline for a long time would beat others' later edits by its push time.
-Timestamps on both sides come from different devices' clocks, and a device with a fast clock gains an edge in conflicts — an inherent limitation of LWW.
+两侧必须是同一种时间：本地一侧是本机待推变更的编辑时刻，远端一侧是推送方写入时的编辑时刻，
+远端适配器推送时要原样保留 `createdAt`（Supabase 把推送时刻另记在 `updatedAt`）。
+改写成推送时刻的话，离线很久才推送的一方会凭推送时刻压过别人更晚的编辑。
+两侧时刻来自不同设备的时钟，时钟偏快的设备在冲突中占优，这是 LWW 本身的限制。
 
 ## Example
 
@@ -21,15 +21,15 @@ const resolver = new LWWConflictResolver();
 const resolution = await resolver.resolve(conflict);
 
 if (resolution.type === 'KEEP_LOCAL') {
-  // use the local change
+  // 使用本地变更
 } else {
-  // use the remote change
+  // 使用远程变更
 }
 ```
 
 ## Implements
 
-- [`ConflictResolver`](../interfaces/ConflictResolver.md)
+- [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md)
 
 ## Constructors
 
@@ -51,32 +51,32 @@ new LWWConflictResolver(): LWWConflictResolver;
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/LWWConflictResolver.ts#L41)
+Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/LWWConflictResolver.ts#L41)
 
-Resolves a single conflict
+解决单个冲突
 
-Compares the createdAt timestamps of the local and remote changes; the later one wins.
+比较本地和远程变更的 createdAt 时间戳，更晚的胜出。
 
-When the timestamps are equal, the tie is broken by `clientId` lexicographic order — this is **globally deterministic**: the two replicas
-see the same pair of clientIds from their own perspectives, so they converge to the same data after resolving independently.
-A fixed "local wins" would make both A and B keep their own, diverging permanently and re-conflicting on every sync.
-When `clientId` is missing or identical on both sides there is nothing to discriminate by, and it falls back to local-wins.
+时间戳相同时按 `clientId` 字典序决胜 —— 这是**全局确定**的：两个副本从各自视角
+拿到的是同一对 clientId，因此独立解决后会收敛到同一份数据。
+若固定「本地优先」，A 和 B 都会保留自己，永久分叉且每次同步都再冲突一次。
+`clientId` 缺失或两侧相同时无从判别，退回本地优先。
 
 #### Parameters
 
-| Parameter  | Type                                    | Description          |
-| ---------- | --------------------------------------- | -------------------- |
-| `conflict` | [`Conflict`](../interfaces/Conflict.md) | Conflict information |
+| Parameter  | Type                                         | Description |
+| ---------- | -------------------------------------------- | ----------- |
+| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息    |
 
 #### Returns
 
-`Promise`&lt;[`ConflictResolution`](../type-aliases/ConflictResolution.md)&gt;
+`Promise`&lt;[`ConflictResolution`](/api/rx/type-aliases/ConflictResolution.md)&gt;
 
-Conflict resolution result
+冲突解决结果
 
 #### Implementation of
 
-[`ConflictResolver`](../interfaces/ConflictResolver.md).[`resolve`](../interfaces/ConflictResolver.md#resolve)
+[`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md).[`resolve`](/api/rx/interfaces/ConflictResolver.md#resolve)
 
 ---
 
@@ -86,24 +86,24 @@ Conflict resolution result
 resolveAll(conflicts): Promise<ConflictResolution[]>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/LWWConflictResolver.ts#L73)
+Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/LWWConflictResolver.ts#L73)
 
-Resolves conflicts in a batch
+批量解决冲突
 
-Calls resolve() one by one
+逐个调用 resolve() 方法
 
 #### Parameters
 
-| Parameter   | Type                                      | Description       |
-| ----------- | ----------------------------------------- | ----------------- |
-| `conflicts` | [`Conflict`](../interfaces/Conflict.md)[] | The conflict list |
+| Parameter   | Type                                           | Description |
+| ----------- | ---------------------------------------------- | ----------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表    |
 
 #### Returns
 
-`Promise`&lt;[`ConflictResolution`](../type-aliases/ConflictResolution.md)[]&gt;
+`Promise`&lt;[`ConflictResolution`](/api/rx/type-aliases/ConflictResolution.md)[]&gt;
 
-The resolution result list
+解决结果列表
 
 #### Implementation of
 
-[`ConflictResolver`](../interfaces/ConflictResolver.md).[`resolveAll`](../interfaces/ConflictResolver.md#resolveall)
+[`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md).[`resolveAll`](/api/rx/interfaces/ConflictResolver.md#resolveall)

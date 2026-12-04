@@ -4,9 +4,9 @@
 function isEntityMatchWhere<T>(entity, ruleGroup): boolean;
 ```
 
-Defined in: [packages/rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/query-matching.utils.ts#L398)
+Defined in: [rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/query-matching.utils.ts#L398)
 
-Determines whether an entity matches a rule group.
+判断实体是否匹配规则组
 
 ## Type Parameters
 
@@ -16,22 +16,22 @@ Determines whether an entity matches a rule group.
 
 ## Parameters
 
-| Parameter   | Type                                                   | Description                                                                                             |
-| ----------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `entity`    | `object` \| `null` \| `undefined`                      | The entity to judge; `null` / `undefined` (the inversePatch of INSERT, the patch of DELETE) never match |
-| `ruleGroup` | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`T`&gt; | The rule group                                                                                          |
+| Parameter   | Type                                                        | Description                                                                             |
+| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `entity`    | `object` \| `null` \| `undefined`                           | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
+| `ruleGroup` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt; | 规则组                                                                                  |
 
 ## Returns
 
 `boolean`
 
-`true` on a match
+命中返回 `true`
 
 ## Remarks
 
-Same semantics as the SQL side's `WHERE` evaluation (an empty `and` group matches everything, an empty `or` group also matches everything),
-so it can recompute in memory the filters the adapter would otherwise have pushed down to SQL.
+与 SQL 侧 `WHERE` 求值同一套语义（空 `and` 组匹配全部、空 `or` 组同样匹配全部），
+因此可以用它在内存里复算适配器本应下推给 SQL 的过滤条件。
 
 ## Throws
 
-RxDBError when evaluation reaches an unrecognizable condition (such as an uppercase combinator), with the condition's original text in the error; short-circuited ones do not throw
+RxDBError 求值走到认不出的条件时（如大写组合子），错误里带该条件的原文；短路跳过的不报

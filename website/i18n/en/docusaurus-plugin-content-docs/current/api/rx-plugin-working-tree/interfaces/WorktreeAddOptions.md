@@ -1,8 +1,8 @@
 # WorktreeAddOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L89)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L85)
 
-Options for [WorktreeManager.add](../classes/WorktreeManager.md#add).
+[WorktreeManager.add](/api/rx-plugin-working-tree/classes/WorktreeManager.md#add) 的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options for [WorktreeManager.add](../classes/WorktreeManager.md#add).
 readonly name?: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L91)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L87)
 
-The name (GitHub Desktop's Worktree name); defaults to the branch id
+名字（GitHub Desktop 的 Worktree name），缺省用分支 id
 
 ---
 
@@ -24,11 +24,11 @@ The name (GitHub Desktop's Worktree name); defaults to the branch id
 readonly owner?: WorktreeOwner;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L99)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L95)
 
-The ownership, defaulting to `persistent`.
+归属，缺省 `persistent`。
 
 #### Remarks
 
-`persistent`: like git and GitHub Desktop, survives restarts, and the branch stays held until [WorktreeManager.remove](../classes/WorktreeManager.md#remove).
-`session`: once the claiming tab (or Node process) ends, any `prune()` can reclaim it; uncommitted changes remain on the branch.
+`persistent`：与 git、GitHub Desktop 一致，重启之后还在，分支一直被占到 [WorktreeManager.remove](/api/rx-plugin-working-tree/classes/WorktreeManager.md#remove)。
+`session`：认领它的标签页（或 Node 进程）一结束，任何一处的 `prune()` 都能回收它；未提交的改动留在分支上。

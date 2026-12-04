@@ -4,18 +4,18 @@
 function applyPopoverPosition(el, triggerRect, gap?, minSpaceBelow?): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/popover-position.d.ts:23
+Defined in: [rx-model/dist/query-builder/utils/popover-position.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/popover-position.d.ts#L23)
 
-Applies the result of calcPopoverPosition directly to the popover DOM element.
+将 calcPopoverPosition 的结果直接应用到弹出层 DOM 元素。
 
 ## Parameters
 
-| Parameter        | Type          | Description                                                                          |
-| ---------------- | ------------- | ------------------------------------------------------------------------------------ |
-| `el`             | `HTMLElement` | The popover DOM element                                                              |
-| `triggerRect`    | `DOMRect`     | The DOMRect of the trigger button                                                    |
-| `gap?`           | `number`      | The gap between the trigger element and the popover (in px, default 2)               |
-| `minSpaceBelow?` | `number`      | The threshold for judging whether the space below is sufficient (in px, default 120) |
+| Parameter        | Type          | Description                                     |
+| ---------------- | ------------- | ----------------------------------------------- |
+| `el`             | `HTMLElement` | 弹出层 DOM 元素                                 |
+| `triggerRect`    | `DOMRect`     | 触发按钮的 DOMRect                              |
+| `gap?`           | `number`      | 触发元素与弹出层之间的间距（单位 px，默认 2）   |
+| `minSpaceBelow?` | `number`      | 判断下方空间是否充足的阈值（单位 px，默认 120） |
 
 ## Returns
 

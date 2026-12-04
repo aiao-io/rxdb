@@ -4,6 +4,6 @@
 type TaskFieldPatch = Partial<TaskDraft>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L47)
+Defined in: [rx-plugin-board/src/detail-service.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L47)
 
-Field patch for save-as-you-edit (board v2 detail sidebar): lists only the fields changed this time.
+即改即存的字段补丁（看板 v2 详情侧栏）：只列出本次改动的字段。

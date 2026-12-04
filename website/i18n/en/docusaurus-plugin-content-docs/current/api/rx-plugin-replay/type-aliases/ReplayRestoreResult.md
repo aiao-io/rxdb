@@ -14,9 +14,9 @@ type ReplayRestoreResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L17)
+Defined in: [rx-plugin-replay/src/types.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L17)
 
-Result of `restoreToCommit()`: the part of the working tree `restore()` result that replay uses.
+`restoreToCommit()` 的结果：工作树 `restore()` 结果里回放用得上的那部分。
 
 ## Union Members
 
@@ -43,7 +43,7 @@ readonly ok: true;
 readonly restoredCount: number;
 ```
 
-Number of entries written into the working tree; `0` is a no-op
+写进工作树的条目数；`0` 是一次 no-op
 
 #### sessionId
 
@@ -51,7 +51,7 @@ Number of entries written into the working tree; `0` is a no-op
 readonly sessionId: string | null;
 ```
 
-Id of the restore session established this time; `null` on a no-op
+本次建立的恢复会话 id；no-op 时为 `null`
 
 #### workingTreeRevision
 
@@ -59,7 +59,7 @@ Id of the restore session established this time; `null` on a no-op
 readonly workingTreeRevision: number;
 ```
 
-Working tree revision after this call
+本次调用之后的工作树 revision
 
 ---
 
@@ -74,6 +74,6 @@ Working tree revision after this call
 
 ## Remarks
 
-Does not reference `WorkingTreeRestoreResult` of `@aiao/rx-plugin-working-tree` directly: it is an optional peer, and once a type import enters the
-public signature it stays in the `.d.ts`, so strict consumers without it installed cannot even compile recording. The diagnostic details on rejection (`conflict` / `incompatible`)
-are still on the object at runtime; if you need the type, use the working tree's `restore()` directly.
+不直接引用 `@aiao/rx-plugin-working-tree` 的 `WorkingTreeRestoreResult`：它是可选 peer，类型导入一旦进了
+公开签名就会留在 `.d.ts` 里，没装它的 strict 消费方连录制都编不过。被拒时的诊断细节（`conflict` / `incompatible`）
+运行时仍在对象上，要类型就直接用工作树的 `restore()`。

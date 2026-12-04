@@ -4,11 +4,11 @@
 const CONNECTOR_MUTATION_POLICY: DevToolsMutationPolicy = 'omit';
 ```
 
-Defined in: [connector-providers.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L49)
+Defined in: [connector-providers.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L49)
 
-Default write switch for the in-page connector.
+页内 connector 的默认写入开关。
 
 ## Remarks
 
-Defaults to `'omit'`: `upload` / `create-directory` / `delete` in `files` are all `full`-tier write operations,
-and "wiring up the provider" should not open the write path as a side effect. The owner must opt in to writes explicitly.
+默认 `'omit'`：`files` 的 `upload` / `create-directory` / `delete` 都是 `full` 档写操作，
+「接上 provider」这一步不应该顺带把写路径也打开。owner 要写入必须显式表态。

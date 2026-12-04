@@ -4,25 +4,25 @@
 function isStaleEntityEvent<T>(rxdb, event): boolean;
 ```
 
-Defined in: [packages/rx/src/query/stale-event.utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/stale-event.utils.ts#L62)
+Defined in: [rx/src/query/stale-event.utils.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/stale-event.utils.ts#L62)
 
-Determines whether an entity change event is stale relative to the entity cache.
+判断一条实体变更事件相对实体缓存是否陈旧。
 
-Returns `false` when the entity is absent from the cache — there is nothing to compare against, and the event is then the only source of information.
-The `patch` of a DELETE event is `null`, which likewise falls into "cannot judge → do not block".
+缓存里没有该实体时返回 `false`——无从比较，且此时事件正是唯一的信息来源。
+DELETE 事件的 `patch` 是 `null`，同样落到「无从判断 → 不拦」。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                 | Description                                                                  |
-| --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../classes/RxDB.md)                                                         | The RxDB instance, used to resolve the entity type and read the entity cache |
-| `event`   | [`RxDBEntityLocalEventData`](../type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; | The local entity change event                                                |
+| Parameter | Type                                                                                      | Description                               |
+| --------- | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                                         | RxDB 实例，用于解析实体类型与读取实体缓存 |
+| `event`   | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; | 本地实体变更事件                          |
 
 ## Returns
 

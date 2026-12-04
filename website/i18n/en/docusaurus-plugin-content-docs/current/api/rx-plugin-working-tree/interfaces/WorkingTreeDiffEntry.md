@@ -1,16 +1,18 @@
 # WorkingTreeDiffEntry
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L70)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L70)
 
-How one uncommitted unit looks in the diff.
+一条未提交单元在 diff 里的样子。
 
 ## Remarks
 
-The nine fields align one-to-one with `CommitChangeSet`'s nine columns — at commit time these units become the change set as-is, and mismatched field sets on the two sides would mean "what I see" and "what I commit" are not the same batch of data.
+九个字段与 `CommitChangeSet` 的九列逐一对齐——提交时这批单元原样变成变更集，
+两边的字段集对不上就意味着「我看到的」与「我提交的」不是同一批数据。
 
-**Does not carry `sourceChangeId`.** It is diagnostics-only, and the `rxdb_change` row it points to can be taken away by branch-delete cascade, compaction merge and expiry cleanup; spreading it into the diff invites callers to use it as a replay data source.
-Nor does it carry `id` or `fingerprint`: the former is the pagination cursor's internal carrier (see [WorkingTreeDiff.nextCursor](WorkingTreeDiff.md#nextcursor)),
-the latter is for fold judgment — neither is part of "what changed this time".
+**不带 `sourceChangeId`。** 它只诊断，且指向的 `rxdb_change` 行会被删分支级联、
+压缩合并与失效清理带走；摊进 diff 等于邀请调用方拿它当重放数据来源。
+也不带 `id` 与 `fingerprint`：前者是分页游标的内部载体（见 [WorkingTreeDiff.nextCursor](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md#nextcursor)），
+后者是折叠判定用的，两者都不是「这次改了什么」的一部分。
 
 ## Properties
 
@@ -20,9 +22,9 @@ the latter is for fold judgment — neither is part of "what changed this time".
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L81)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L81)
 
-The entity name
+实体名
 
 ---
 
@@ -32,9 +34,9 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L84)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L84)
 
-The entity primary key
+实体主键
 
 ---
 
@@ -44,9 +46,9 @@ The entity primary key
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L93)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L93)
 
-The inverse patch
+逆向补丁
 
 ---
 
@@ -56,9 +58,9 @@ The inverse patch
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L78)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L78)
 
-The entity namespace
+实体命名空间
 
 ---
 
@@ -68,9 +70,9 @@ The entity namespace
 readonly operation: WorkingTreeEntryOperation;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L87)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L87)
 
-The operation type
+操作类型
 
 ---
 
@@ -80,9 +82,9 @@ The operation type
 readonly origin: WriteEntryOrigin;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L96)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L96)
 
-The change origin; `remote_sync` is **not exempt** (hard ruling 6)
+变更来源；`remote_sync` **不豁免**（硬裁决 6）
 
 ---
 
@@ -92,9 +94,9 @@ The change origin; `remote_sync` is **not exempt** (hard ruling 6)
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L90)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L90)
 
-The forward patch
+正向补丁
 
 ---
 
@@ -104,9 +106,9 @@ The forward patch
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L75)
 
-The owning transaction id; `null` for a single `save()`
+所属事务 id；单次 `save()` 为 `null`
 
 ---
 
@@ -116,6 +118,6 @@ The owning transaction id; `null` for a single `save()`
 readonly unitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L72)
 
-The change unit id; shared by all entities of the complete transaction
+变更单元 id；完整事务的全部实体共享同一个

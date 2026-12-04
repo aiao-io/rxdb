@@ -4,28 +4,28 @@
 function parseEntityFieldsDescriptor(value): EntityFieldsDescriptor;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L983)
+Defined in: [rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L983)
 
-Parses and validates a fields descriptor coming from the network or storage.
+解析并校验来自网络或存储的字段描述。
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `value`   | `unknown` | Any untrusted input |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `value`   | `unknown` | 任意未受信输入 |
 
 ## Returns
 
-[`EntityFieldsDescriptor`](../interfaces/EntityFieldsDescriptor.md)
+[`EntityFieldsDescriptor`](/api/rx/interfaces/EntityFieldsDescriptor.md)
 
-A freshly constructed descriptor object; unknown keys at any level never appear in the return value
+全新构造的描述对象；任意层级的未知键都不会出现在返回值里
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) on `dtoVersion` mismatch, missing known keys or wrong types,
-non-JSON-safe values, or field combinations violating INV-4 / INV-5 / INV-6
+[RxDBError](/api/rx/classes/RxDBError.md) `dtoVersion` 不匹配、已知键缺失或类型错误、
+值非 JSON-safe，或字段组合违反 INV-4 / INV-5 / INV-6
 
 ## Remarks
 
-Unknown keys are silently dropped, known keys are strictly validated (D6.1). Foreign config keys across formats fall into the former:
-that is the registration-time `invalidFormatConfig`'s job — the parser only removes them.
+未知键静默丢弃、已知键严格校验（D6.1）。跨 format 的陌生配置键属于前者：
+那是注册期 `invalidFormatConfig` 的职责，解析器只负责把它删掉。

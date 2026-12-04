@@ -1,8 +1,8 @@
 # CardDropColumnView
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L18)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L18)
 
-Column view: container rectangle + visible card rectangles + complete task sequence (including rows that are filtered out or outside the render window).
+列视图：容器矩形 + 可见卡片矩形 + 完整任务序列（含被过滤或不在渲染窗口内的行）。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Column view: container rectangle + visible card rectangles + complete task seque
 readonly cards: readonly object[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L21)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L21)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:21](https://github.
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L19)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L19)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:19](https://github.
 readonly rect: object;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L20)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L20)
 
 #### bottom
 
@@ -66,4 +66,4 @@ readonly top: number;
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L22)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L22)

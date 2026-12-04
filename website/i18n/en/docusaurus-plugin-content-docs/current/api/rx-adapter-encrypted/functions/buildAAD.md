@@ -4,24 +4,24 @@
 function buildAAD(parts): Uint8Array;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/envelope.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/envelope.ts#L190)
+Defined in: [rx-adapter-encrypted/src/envelope.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L190)
 
-Deterministic v2 AAD constructor.
+v2 确定性 AAD 构造器。
 
-Each field uses a uint32 big-endian length prefix, and the primary key additionally carries a type tag. The database authentication domain, entity namespace,
-table, column, record and kid all participate in authentication; no string content can move a tuple boundary.
+每个字段使用 uint32 大端长度前缀，主键另带类型标签。数据库认证域、实体 namespace、
+表、列、记录和 kid 都参与认证，任意字符串内容都不能移动 tuple 边界。
 
 ## Parameters
 
-| Parameter                 | Type                                                                                                                                                                                                     |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `parts`                   | \{ `columnName`: `string`; `databaseNamespace`: `string`; `entityNamespace`: `string`; `kid`: `string`; `primaryKey`: [`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md); `tableName`: `string`; \} |
-| `parts.columnName`        | `string`                                                                                                                                                                                                 |
-| `parts.databaseNamespace` | `string`                                                                                                                                                                                                 |
-| `parts.entityNamespace`   | `string`                                                                                                                                                                                                 |
-| `parts.kid`               | `string`                                                                                                                                                                                                 |
-| `parts.primaryKey`        | [`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)                                                                                                                                                  |
-| `parts.tableName`         | `string`                                                                                                                                                                                                 |
+| Parameter                 | Type                                                                                                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parts`                   | \{ `columnName`: `string`; `databaseNamespace`: `string`; `entityNamespace`: `string`; `kid`: `string`; `primaryKey`: [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md); `tableName`: `string`; \} |
+| `parts.columnName`        | `string`                                                                                                                                                                                                |
+| `parts.databaseNamespace` | `string`                                                                                                                                                                                                |
+| `parts.entityNamespace`   | `string`                                                                                                                                                                                                |
+| `parts.kid`               | `string`                                                                                                                                                                                                |
+| `parts.primaryKey`        | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)                                                                                                                                                  |
+| `parts.tableName`         | `string`                                                                                                                                                                                                |
 
 ## Returns
 

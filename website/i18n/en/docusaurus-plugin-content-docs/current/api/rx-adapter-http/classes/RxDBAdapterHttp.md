@@ -1,12 +1,15 @@
 # RxDBAdapterHttp
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L95)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L95)
 
-QueryCache remote adapter backed by the user's own REST API.
+基于用户自有 REST API 的 QueryCache 远程适配器。
 
 ## Remarks
 
-**Transport belongs to this class, not to handlers.** A handler only does protocol mapping: `request()` produces the request description, `parse()` decodes the response body. Sending requests, injecting auth, extracting status codes, classifying errors, pagination and chunking all live on this side. If handlers sent requests themselves, the guarantor of contracts AC#12 / #13 / #16 would become the integrator, and this package could only degrade into documentation advice.
+**transport 归本类，不归 handler。** handler 只做协议映射：`request()` 产出请求描述，
+`parse()` 解码响应体。发请求、注入 auth、提取状态码、分类错误、翻页、分块全在这一侧。
+让 handler 自己发请求的话，AC#12 / #13 / #16 三条契约的担保人就变成接入方，
+本包只能退化成文档劝告。
 
 ## Example
 
@@ -16,7 +19,7 @@ const rxdb = new RxDB({
   entities: [Recipe],
   sync: `{ type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }`
 });
-// the read engine comes with the plugin (`@aiao/rx-plugin-querycache`); if it's missing, `connect()` rejects outright
+// 读引擎随插件走（`@aiao/rx-plugin-querycache`），漏装时 `connect()` 直接拒绝
 rxdb.use(rxDBPluginQueryCache);
 rxdb.adapter(
   'http',
@@ -39,11 +42,11 @@ rxdb.adapter(
 
 ## Extends
 
-- [`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md)
+- [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md)
 
 ## Implements
 
-- [`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md)
+- [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)
 
 ## Constructors
 
@@ -53,14 +56,14 @@ rxdb.adapter(
 new RxDBAdapterHttp(rxdb, options): RxDBAdapterHttp;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L172)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L172)
 
 #### Parameters
 
-| Parameter | Type                                                        | Description                                               |
-| --------- | ----------------------------------------------------------- | --------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                          | host RxDB instance                                        |
-| `options` | [`HttpAdapterOptions`](../interfaces/HttpAdapterOptions.md) | baseUrl, handlers and optional numeric/auth configuration |
+| Parameter | Type                                                                          | Description                             |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                             | 宿主 RxDB 实例                          |
+| `options` | [`HttpAdapterOptions`](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md) | baseUrl、handlers 与可选的数值/认证配置 |
 
 #### Returns
 
@@ -68,11 +71,11 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:172](https://github
 
 #### Throws
 
-HttpConfigError empty baseUrl, missing a required handler, or any numeric option that is not a finite positive integer
+HttpConfigError baseUrl 为空、缺必选 handler，或任一数值配置不是 finite 正整数
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`constructor`](../../rx/classes/RxDBAdapterRemoteBase.md#constructor)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`constructor`](/api/rx/classes/RxDBAdapterRemoteBase.md#constructor)
 
 ## Properties
 
@@ -82,9 +85,9 @@ HttpConfigError empty baseUrl, missing a required handler, or any numeric option
 readonly config: HttpNumericConfig;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L124)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L124)
 
-The validated numeric configuration, fixed at construction time
+已校验的数值配置，构造期定型
 
 ---
 
@@ -94,9 +97,9 @@ The validated numeric configuration, fixed at construction time
 create?: <R>(entityName, data) => Observable<R>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L140)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L140)
 
-Creates an entity. Only **exists** when `onCreate` is configured.
+创建实体。仅在配置了 `onCreate` 时**存在**。
 
 #### Type Parameters
 
@@ -117,9 +120,11 @@ Creates an entity. Only **exists** when `onCreate` is configured.
 
 #### Remarks
 
-`QueryCacheEngine` feature-detects with `if (!this.remoteAdapter.create)`, so "unsupported" must manifest as **property absence**, not as a method that always throws — the latter would make the probe return `true` and turn AC#4's clear "Remote adapter does not support create" into a runtime surprise.
+`QueryCacheEngine` 用 `if (!this.remoteAdapter.create)` 做特性探测，所以「不支持」
+必须表现为**属性缺席**，不能是一个总在抛错的方法——后者会让探测判 `true`，
+AC#4 那句清晰的「Remote adapter does not support create」变成运行期意外。
 
-That's why only the type is `declare`d here; the body is attached on demand by `#installWriteDucks()` at construction time.
+因此这里只 `declare` 类型，实体由构造期的 `#installWriteDucks()` 按需挂上。
 
 ---
 
@@ -129,9 +134,9 @@ That's why only the type is `declare`d here; the body is attached on demand by `
 delete?: (entityName, ids) => Observable<void>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L146)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L146)
 
-Deletes entities. Only exists when `onDelete` is configured, for the same reason as [RxDBAdapterHttp.create](#create).
+删除实体。仅在配置了 `onDelete` 时存在，理由同 [RxDBAdapterHttp.create](#create)。
 
 #### Parameters
 
@@ -152,13 +157,13 @@ Deletes entities. Only exists when `onDelete` is configured, for the same reason
 readonly name: "http" = ADAPTER_NAME;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L121)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L121)
 
-The adapter name, identical to the key used when registering with `RxDB.adapter()`; error messages and `getAdapter()` both identify the adapter by it
+适配器名，与 `RxDB.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`name`](../../rx/interfaces/IRxDBAdapter.md#name)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`name`](/api/rx/interfaces/IRxDBAdapter.md#name)
 
 ---
 
@@ -168,9 +173,9 @@ The adapter name, identical to the key used when registering with `RxDB.adapter(
 readonly options: HttpAdapterOptions;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L174)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L174)
 
-baseUrl, handlers and optional numeric/auth configuration
+baseUrl、handlers 与可选的数值/认证配置
 
 ---
 
@@ -180,11 +185,11 @@ baseUrl, handlers and optional numeric/auth configuration
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
+Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L351)
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`repository_cache`](../../rx/classes/RxDBAdapterRemoteBase.md#repository_cache)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`repository_cache`](/api/rx/classes/RxDBAdapterRemoteBase.md#repository_cache)
 
 ---
 
@@ -194,11 +199,11 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterHttp, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
+Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L350)
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`repository_map`](../../rx/classes/RxDBAdapterRemoteBase.md#repository_map)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`repository_map`](/api/rx/classes/RxDBAdapterRemoteBase.md#repository_map)
 
 ---
 
@@ -208,11 +213,33 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
 readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
+Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L349)
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`rxdb`](../../rx/classes/RxDBAdapterRemoteBase.md#rxdb)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`rxdb`](/api/rx/classes/RxDBAdapterRemoteBase.md#rxdb)
+
+---
+
+### supportsDeferredForeignKeys \{#supportsdeferredforeignkeys\}
+
+```ts
+readonly supportsDeferredForeignKeys: boolean;
+```
+
+Defined in: [rx/dist/rx-adapter.d.ts:836](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L836)
+
+能否在同一个请求里先把外键写空、再补写（[RemoteMergeOptions.deferredForeignKeys](/api/rx/interfaces/RemoteMergeOptions.md#deferredforeignkeys)，US-038）
+
+#### Remarks
+
+默认 `false`。不支持的适配器收不到延迟外键：外键成环、同一批里互相引用的行推不上去，同步插件让这个环以
+`remote-unsupported` 失败，而不是把它们推上去撞外键、再按被拒把本地行对齐删掉。只有确实实现了补写的适配器
+才声明 `true`，忽略第四个参数的实现不能声明。
+
+#### Inherited from
+
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`supportsDeferredForeignKeys`](/api/rx/classes/RxDBAdapterRemoteBase.md#supportsdeferredforeignkeys)
 
 ---
 
@@ -222,9 +249,9 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
 update?: <R>(entityName, id, data) => Observable<R>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L143)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L143)
 
-Updates an entity. Only exists when `onUpdate` is configured, for the same reason as [RxDBAdapterHttp.create](#create).
+更新实体。仅在配置了 `onUpdate` 时存在，理由同 [RxDBAdapterHttp.create](#create)。
 
 #### Type Parameters
 
@@ -254,21 +281,26 @@ Updates an entity. Only exists when `onUpdate` is configured, for the same reaso
 get changeFeedEnabled(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L163)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L163)
 
-Whether the change-notification channel **should** be running right now, flipped by [RxDBAdapterHttp.startChangeFeed](#startchangefeed) / [RxDBAdapterHttp.stopChangeFeed](#stopchangefeed).
+变更通知通道此刻**要不要**跑，由 [RxDBAdapterHttp.startChangeFeed](#startchangefeed) /
+[RxDBAdapterHttp.stopChangeFeed](#stopchangefeed) 翻转。
 
 ##### Remarks
 
-This is **intent**, not connection state: it stays `true` while the channel is backing off and reconnecting, or when the runtime has no `EventSource` at all. For the liveness of the connection itself, look at the two diagnostic callbacks `changeFeed.onOpen` (reports connected) and `changeFeed.onUnavailable` (reports failure; except for `malformed-message`, where the connection is still alive) — `EventSource` exposes no status code, and a boolean returned here can't answer "why is it not connected", it would only conflate two different problems into one.
+这是**意图**，不是连接状态：通道正在退避重连、或所在运行时压根没有 `EventSource` 时，
+它照样是 `true`。想知道连接本身的死活，看 `changeFeed.onOpen`（报接通）与 `changeFeed.onUnavailable`
+（报故障；`malformed-message` 除外，连接还在）两个诊断回调——`EventSource` 不暴露状态码，
+一个从这里返回的布尔值答不了「为什么没连上」，只会把两种问题混成一种。
 
-(Sitting between the write ducks and the constructor is a lint `member-ordering` requirement: accessors come after fields and before the constructor. Semantically it belongs to the group of runtime switches below.)
+（夹在写 duck 与构造函数之间是 lint `member-ordering` 的要求：访问器排在字段之后、
+构造函数之前。语义上它属于下面那组运行时开关。）
 
 ##### Returns
 
 `boolean`
 
-Always `false` when `changeFeed` is not configured
+未配 `changeFeed` 时恒为 `false`
 
 ## Methods
 
@@ -278,7 +310,7 @@ Always `false` when `changeFeed` is not configured
 backendId(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:478](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L478)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:478](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L478)
 
 #### Returns
 
@@ -286,15 +318,16 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:478](https://github
 
 #### Throws
 
-HttpChangelogUnsupportedError always
+HttpChangelogUnsupportedError 总是
 
 #### Remarks
 
-The remote identity is only used to validate changelog cursors; v1 has no changelog, hence no cursor to validate. Returning a placeholder would make the sync plugin believe the remote identity has been verified.
+远端身份只用来校验变更日志游标，v1 没有 changelog 就没有游标可校验；返回占位值会让
+同步插件以为远端身份已核实。
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`backendId`](../../rx/classes/RxDBAdapterRemoteBase.md#backendid)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`backendId`](/api/rx/classes/RxDBAdapterRemoteBase.md#backendid)
 
 ---
 
@@ -304,7 +337,7 @@ The remote identity is only used to validate changelog cursors; v1 has no change
 branchExists ? branchId : Promise<boolean>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:944
+Defined in: [rx/dist/rx-adapter.d.ts:1011](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L1011)
 
 #### Parameters
 
@@ -318,7 +351,74 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:944
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`branchExists`](../../rx/classes/RxDBAdapterRemoteBase.md#branchexists)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`branchExists`](/api/rx/classes/RxDBAdapterRemoteBase.md#branchexists)
+
+---
+
+### callerGrants()? \{#callergrants\}
+
+```ts
+callerGrants?(): Promise<readonly RxDBGrant[]>;
+```
+
+Defined in: [rx/dist/rx-adapter.d.ts:880](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L880)
+
+当前调用者在各作用域上的成员权限（US-029），可选能力
+
+#### Returns
+
+`Promise`&lt;readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[]&gt;
+
+调用者在每个作用域上的权限；没有任何权限时为空数组
+
+#### Remarks
+
+实现了它，这个远端就是授权快照（`rxdb.grants`）的来源：有实体声明了作用域（`access`）时，远端连接时、
+同步每一轮进门时与 `rxdb.grants.refresh()` 都问它一次（之前先核对调用者身份），应用不能再自己设入。
+没有实体声明作用域时一次都不问，没部署对应服务端函数的旧服务端照常可用。
+
+授权必须来自服务端按当前会话的裁决（Supabase 读 `rxdb_caller_grants()`），不能取自令牌里的声明：
+成员关系改了，下一次请求就该生效。读不到时抛错：服务端没部署对应函数这类配置错误让连接失败，
+连不上远端（离线）时核心沿用上次的快照。
+
+#### Inherited from
+
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`callerGrants`](/api/rx/classes/RxDBAdapterRemoteBase.md#callergrants)
+
+---
+
+### callerIdentity() \{#calleridentity\}
+
+```ts
+callerIdentity(): Promise<RxDBIdentity>;
+```
+
+Defined in: [rx/dist/rx-adapter.d.ts:865](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L865)
+
+当前调用者的身份：这个适配器此刻是以谁的名义和远端说话
+
+#### Returns
+
+`Promise`&lt;[`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md)&gt;
+
+当前后端 scope 与当前调用者 subject；必须与应用声明的 `RxDBOptions.identity` 同口径
+
+#### Throws
+
+[RxDBError](/api/rx/classes/RxDBError.md) 适配器不报告调用者身份（基类的默认行为）
+
+#### Remarks
+
+声明了 `RxDBOptions.identity` 的实例，在每次与远端交换数据之前问它一次，对不上就停下。
+因此要回答**此刻**的调用者而不是连接时的：会话令牌可能在两次请求之间换了主人。实现应当只读本地已有的会话状态，
+不要为它单独发网络请求。
+
+不是抽象方法：只有声明了身份的实例才会问它，不支持它的适配器照常使用；
+声明了身份却问到不支持的适配器时，抛错而不是当作通过——无法核对就等于没有这道防线。
+
+#### Inherited from
+
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`callerIdentity`](/api/rx/classes/RxDBAdapterRemoteBase.md#calleridentity)
 
 ---
 
@@ -328,31 +428,36 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:944
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L210)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L210)
 
-Establishes no long-lived connection; performs local validation only.
+不建立长连接，只做本地校验。
 
 #### Returns
 
-`Promise`&lt;[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md)&gt;
+`Promise`&lt;[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)&gt;
 
-the adapter itself
+适配器自身
 
 #### Remarks
 
-**Sends no probe request**: an unreachable remote at this moment doesn't mean the configuration is wrong — that's a query-time network error, left to `isNetworkError` to classify. Applications that want to confirm reachability at startup call [RxDBAdapterHttp.isTableExisted](#istableexisted) themselves; that's an explicit choice, not framework behavior.
+**不发探测请求**：远端此刻不可达不代表配置错，那是查询期的网络错误，
+交给 `isNetworkError` 分类。想在启动时确认可达性的应用自己调
+[RxDBAdapterHttp.isTableExisted](#istableexisted)，那是显式选择而非框架行为。
 
-**A long-lived connection exists only when `changeFeed` is configured**, and it is established last: a `connect()` whose validation failed shouldn't leave a live notification connection behind. The channel itself failing to connect doesn't affect this method's return — per US-023 AC#17 it only diagnoses, never throws.
+**配了 `changeFeed` 才有长连接**，且它建在最后：校验没过的 `connect()` 不该留下一条
+活着的通知连接。通道自身连不上不影响本方法的返回——它按 US-023 AC#17 只诊断不抛错。
 
-The channel is driven by the **intent bit** [RxDBAdapterHttp.changeFeedEnabled](#changefeedenabled), not by "configured means on": a channel the caller manually stopped via [RxDBAdapterHttp.stopChangeFeed](#stopchangefeed) must not be silently resurrected by the next reconnect (backend switches and epoch transitions both land here).
+通道走的是[RxDBAdapterHttp.changeFeedEnabled](#changefeedenabled)这个**意图位**而不是「配了就开」：
+调用方手动 [RxDBAdapterHttp.stopChangeFeed](#stopchangefeed) 掉的通道，不该被下一次重连
+（切后端、纪元交替都会走到这里）悄悄复活。
 
 #### Throws
 
-HttpUnsupportedWireTypeError a registered entity declares bigint / binary fields
+HttpUnsupportedWireTypeError 已注册实体声明了 bigint / binary 字段
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`connect`](../../rx/interfaces/IRxDBAdapter.md#connect)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`connect`](/api/rx/interfaces/IRxDBAdapter.md#connect)
 
 ---
 
@@ -362,9 +467,9 @@ HttpUnsupportedWireTypeError a registered entity declares bigint / binary fields
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L245)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L245)
 
-Cancels in-flight requests.
+取消进行中的请求。
 
 #### Returns
 
@@ -372,19 +477,23 @@ Cancels in-flight requests.
 
 #### Remarks
 
-Cancellation goes through the **error channel**: completing an Observable that never emitted would make core's `forkJoin` silently produce "zero remote rows" and mark the whole table orphaned — far more dangerous than throwing.
+中止走 **error 通道**：complete 一个没发射过的 Observable 会让 core 的 `forkJoin`
+静默产出「远端零条」，整表判成孤儿，比抛错危险得多。
 
-**Write requests already sent are not rolled back** — HTTP has no transactions, and pretending a rollback is possible is more dangerous than not rolling back.
+**已发出的写请求不回滚**——HTTP 没有事务，假装能回滚比不回滚更危险。
 
-The conditional-request cache is cleared along the way (AC#28): those responses are bound to the auth identity and remote state from before the disconnect; reusing them across a disconnect would let the first queries after reconnect read the world of the previous connection.
+顺带清空条件请求缓存（AC#28）：那些响应绑定的是断开前的认证身份与远端状态，
+跨越一次断开继续复用，等于让重连后的第一批查询读到上一段连接的世界。
 
-The change-notification channel is stopped too, **including any pending reconnect**: closing only the connection without canceling the timer would let the reconnect inside the backoff window re-establish the connection after the disconnect.
+变更通知通道一并停掉，**含待执行的重连**：只关连接不取消定时器的话，退避窗口里的那次
+重连会在断开之后把连接重新建起来。
 
-But [RxDBAdapterHttp.changeFeedEnabled](#changefeedenabled) is **left alone**: a disconnect is a lifecycle event, not the caller changing their mind. Clearing it too would let one reconnect eat the user's "I want notifications" choice.
+但[RxDBAdapterHttp.changeFeedEnabled](#changefeedenabled)**不动**：断开是生命周期事件，不是调用方
+改了主意。把它一并清掉的话，一次重连就会把用户「我要收通知」的选择吃掉。
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`disconnect`](../../rx/interfaces/IRxDBAdapter.md#disconnect)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`disconnect`](/api/rx/interfaces/IRxDBAdapter.md#disconnect)
 
 ---
 
@@ -394,28 +503,30 @@ But [RxDBAdapterHttp.changeFeedEnabled](#changefeedenabled) is **left alone**: a
 fetchMetadata(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L391)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:391](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L391)
 
-Fetches metadata for all entities matching `query`.
+拉取满足 `query` 的全部实体元数据。
 
 #### Parameters
 
-| Parameter    | Type                                                               | Description                                              |
-| ------------ | ------------------------------------------------------------------ | -------------------------------------------------------- |
-| `entityName` | `string`                                                           | entity name                                              |
-| `query`      | [`RuleGroup`](../../rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | the query condition, passed through to the handler as-is |
+| Parameter    | Type                                                              | Description                  |
+| ------------ | ----------------------------------------------------------------- | ---------------------------- |
+| `entityName` | `string`                                                          | 实体名                       |
+| `query`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 查询条件，原样透传给 handler |
 
 #### Returns
 
-`Observable`&lt;[`QueryCacheEntityMetadata`](../../rx/interfaces/QueryCacheEntityMetadata.md)[]&gt;
+`Observable`&lt;[`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[]&gt;
 
 #### Remarks
 
-**Emits exactly once and then completes** (AC#23). The whole pagination loop lives inside one `Promise`, which `from(promise)` satisfies naturally; per-page emission would leave the caller's `forkJoin` with only the last page, the earlier pages would be lost on the spot, and those ids would then be judged "deleted on the remote".
+**恰好发射一次再 complete**（AC#23）。翻页循环整体落在一个 `Promise` 里，
+`from(promise)` 天然满足这条；逐页发射会让调用方的 `forkJoin` 只留最后一页，
+前面各页当场丢失，那些 id 随即被判成「远端已删除」。
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`fetchMetadata`](../../rx/classes/RxDBAdapterRemoteBase.md#fetchmetadata)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`fetchMetadata`](/api/rx/classes/RxDBAdapterRemoteBase.md#fetchmetadata)
 
 ---
 
@@ -425,9 +536,9 @@ Fetches metadata for all entities matching `query`.
 findByIds<R>(entityName, ids): Observable<R[]>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:413](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L413)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:413](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L413)
 
-Batch-fetches full rows by a list of ids.
+按 id 列表批量拉取完整行。
 
 #### Type Parameters
 
@@ -437,10 +548,10 @@ Batch-fetches full rows by a list of ids.
 
 #### Parameters
 
-| Parameter    | Type       | Description              |
-| ------------ | ---------- | ------------------------ |
-| `entityName` | `string`   | entity name              |
-| `ids`        | `string`[] | the list of ids to fetch |
+| Parameter    | Type       | Description        |
+| ------------ | ---------- | ------------------ |
+| `entityName` | `string`   | 实体名             |
+| `ids`        | `string`[] | 需要拉取的 id 列表 |
 
 #### Returns
 
@@ -448,11 +559,12 @@ Batch-fetches full rows by a list of ids.
 
 #### Remarks
 
-Same emission contract as [RxDBAdapterHttp.fetchMetadata](#fetchmetadata) (AC#33): all chunks merged, then emit exactly once and complete. What per-chunk emission would lose are the full rows destined for the local cache.
+与 [RxDBAdapterHttp.fetchMetadata](#fetchmetadata) 同款发射契约（AC#33）：所有块合并后
+恰好发射一次再 complete。逐块发射丢掉的是要写进本地缓存的完整行。
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`findByIds`](../../rx/classes/RxDBAdapterRemoteBase.md#findbyids)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`findByIds`](/api/rx/classes/RxDBAdapterRemoteBase.md#findbyids)
 
 ---
 
@@ -465,7 +577,7 @@ getChangeCount(): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:494](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L494)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:494](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L494)
 
 #### Returns
 
@@ -476,11 +588,11 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:494](https://github
 
 #### Throws
 
-HttpChangelogUnsupportedError always (returning `0` would likewise be read as "no remote changes")
+HttpChangelogUnsupportedError 总是（返回 `0` 同样会被读成「远端无变更」）
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`getChangeCount`](../../rx/classes/RxDBAdapterRemoteBase.md#getchangecount)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`getChangeCount`](/api/rx/classes/RxDBAdapterRemoteBase.md#getchangecount)
 
 ---
 
@@ -490,14 +602,14 @@ HttpChangelogUnsupportedError always (returning `0` would likewise be read as "n
 getRepository<E, RT>(): RT;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L442)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:442](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L442)
 
 #### Type Parameters
 
-| Type Parameter                                                                                               | Default type                                                   |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| <a id="type-parameter-e"></a> `E` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md)              | -                                                              |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](../../rx/interfaces/IRepository.md)&lt;`E`&gt; | [`IRepository`](../../rx/interfaces/IRepository.md)&lt;`E`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-e"></a> `E` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)              | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`E`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`E`&gt; |
 
 #### Returns
 
@@ -505,21 +617,22 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:442](https://github
 
 #### Throws
 
-HttpUnsupportedOperationError always
+HttpUnsupportedOperationError 总是
 
 #### Remarks
 
-The QueryCache's primary repository is assembled by core using the **local** adapter; there is nothing to return on this side.
+QueryCache 的主仓储由 core 用**本地**适配器组装，本类这一侧没有可返回的东西。
 
-This group doesn't even declare parameters (same as [RxDBAdapterHttp.pullChanges](#pullchanges)): a function with fewer parameters still satisfies `IRxDBAdapter`, while leaving an `_entities` that only exists to match the signature would make readers think it's used.
+这一组连形参都不声明（同 [RxDBAdapterHttp.pullChanges](#pullchanges)）：函数少写形参照样
+满足 `IRxDBAdapter`，而留一个只为凑签名的 `_entities` 会让读者以为它被用上了。
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`getRepository`](../../rx/interfaces/IRxDBAdapter.md#getrepository)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`getRepository`](/api/rx/interfaces/IRxDBAdapter.md#getrepository)
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`getRepository`](../../rx/classes/RxDBAdapterRemoteBase.md#getrepository)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`getRepository`](/api/rx/classes/RxDBAdapterRemoteBase.md#getrepository)
 
 ---
 
@@ -529,15 +642,15 @@ This group doesn't even declare parameters (same as [RxDBAdapterHttp.pullChanges
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:347](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L347)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:347](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L347)
 
-Answers by **remote resource reachability**, never fudges with a constant `true`.
+按**远端资源可达性**回答，不恒 `true` 蒙混。
 
 #### Parameters
 
-| Parameter    | Type                                                | Description               |
-| ------------ | --------------------------------------------------- | ------------------------- |
-| `EntityType` | [`EntityType`](../../rx/type-aliases/EntityType.md) | the entity class to check |
+| Parameter    | Type                                               | Description    |
+| ------------ | -------------------------------------------------- | -------------- |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 要检查的实体类 |
 
 #### Returns
 
@@ -545,13 +658,15 @@ Answers by **remote resource reachability**, never fudges with a constant `true`
 
 #### Remarks
 
-`2xx` → `true`, `404` → `false`, any other status code and transport failures → throw. Throwing rather than returning `false` is deliberate: "unknown" and "does not exist" must stay distinct; reading a 500 as "table doesn't exist" would let callers decide on a false answer.
+`2xx` → `true`，`404` → `false`，其余状态码与传输失败 → 抛错。
+抛错而不是返回 `false` 是刻意的：「不知道」和「不存在」必须区分，
+把 500 读成「表不存在」会让调用方基于一个假答案做决定。
 
-When `onIsTableExisted` is not configured, reuses `onFetchMetadata` with a `limit: 1` probe.
+未配 `onIsTableExisted` 时复用 `onFetchMetadata` 的 `limit: 1` 探测。
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`isTableExisted`](../../rx/interfaces/IRxDBAdapter.md#istableexisted)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`isTableExisted`](/api/rx/interfaces/IRxDBAdapter.md#istableexisted)
 
 ---
 
@@ -561,19 +676,19 @@ When `onIsTableExisted` is not configured, reuses `onFetchMetadata` with a `limi
 mergeChanges(): Promise<RemoteMergeResult>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L499)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:499](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L499)
 
 #### Returns
 
-`Promise`&lt;[`RemoteMergeResult`](../../rx/interfaces/RemoteMergeResult.md)&gt;
+`Promise`&lt;[`RemoteMergeResult`](/api/rx/interfaces/RemoteMergeResult.md)&gt;
 
 #### Throws
 
-HttpChangelogUnsupportedError always
+HttpChangelogUnsupportedError 总是
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`mergeChanges`](../../rx/classes/RxDBAdapterRemoteBase.md#mergechanges)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`mergeChanges`](/api/rx/classes/RxDBAdapterRemoteBase.md#mergechanges)
 
 ---
 
@@ -583,13 +698,13 @@ HttpChangelogUnsupportedError always
 mutations<E>(): Promise<InstanceType<E>[]>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:463](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L463)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:463](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L463)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-e-1"></a> `E` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-e-1"></a> `E` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
 
@@ -597,15 +712,16 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:463](https://github
 
 #### Throws
 
-HttpUnsupportedOperationError always
+HttpUnsupportedOperationError 总是
 
 #### Remarks
 
-Doesn't affect QueryCache bulk writes: once `EntityManager.mutations` classifies a batch as QueryCache, it takes `#mutations_query_cache`'s remote-then-local path and never comes through here.
+不影响 QueryCache 的批量写：`EntityManager.mutations` 判定为 QueryCache 批后走
+`#mutations_query_cache` 的 remote-then-local，根本不经过这里。
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`mutations`](../../rx/interfaces/IRxDBAdapter.md#mutations)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`mutations`](/api/rx/interfaces/IRxDBAdapter.md#mutations)
 
 ---
 
@@ -615,15 +731,15 @@ Doesn't affect QueryCache bulk writes: once `EntityManager.mutations` classifies
 pullBranches?(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:945
+Defined in: [rx/dist/rx-adapter.d.ts:1012](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L1012)
 
 #### Returns
 
-`Promise`&lt;[`RemoteBranchInfo`](../../rx/interfaces/RemoteBranchInfo.md)[]&gt;
+`Promise`&lt;[`RemoteBranchInfo`](/api/rx/interfaces/RemoteBranchInfo.md)[]&gt;
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`pullBranches`](../../rx/classes/RxDBAdapterRemoteBase.md#pullbranches)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pullBranches`](/api/rx/classes/RxDBAdapterRemoteBase.md#pullbranches)
 
 ---
 
@@ -633,23 +749,24 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:945
 pullChanges(): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L489)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:489](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L489)
 
 #### Returns
 
-`Promise`&lt;[`RemoteChange`](../../rx/interfaces/RemoteChange.md)[]&gt;
+`Promise`&lt;[`RemoteChange`](/api/rx/interfaces/RemoteChange.md)[]&gt;
 
 #### Throws
 
-HttpChangelogUnsupportedError always
+HttpChangelogUnsupportedError 总是
 
 #### Remarks
 
-Returning an empty array **counts as failure**: Full-sync would read it as "no remote changes" and overwrite local knowledge. v1 has no changelog; an unsupported throw is the only honest behavior.
+返回空数组**算失败**：Full-sync 会把它读成「远端无变更」并覆盖本地认知。
+v1 没有 changelog，unsupported throw 是唯一诚实行为。
 
 #### Overrides
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`pullChanges`](../../rx/classes/RxDBAdapterRemoteBase.md#pullchanges)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pullChanges`](/api/rx/classes/RxDBAdapterRemoteBase.md#pullchanges)
 
 ---
 
@@ -663,29 +780,30 @@ pullChangesBatch?(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:875
+Defined in: [rx/dist/rx-adapter.d.ts:942](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L942)
 
-Batch-fetches change records for multiple entities (single HTTP request)
+批量拉取多个实体的变更记录（单次 HTTP 请求）
 
-Each entity may have a different sinceId (watermark); server-side OR filtering fetches all entities' changes in a single request.
+每个实体可以有不同的 sinceId（水位线），通过服务端 OR 过滤
+实现单次请求获取所有实体的变更。
 
 #### Parameters
 
-| Parameter    | Type                                                            | Description                                                 |
-| ------------ | --------------------------------------------------------------- | ----------------------------------------------------------- |
-| `requests`   | [`PullBatchRequest`](../../rx/interfaces/PullBatchRequest.md)[] | per-entity pull request (namespace + entity name + sinceId) |
-| `limit`      | `number`                                                        | maximum number to pull                                      |
-| `branchIds?` | `string`[]                                                      | list of branch IDs (ancestor branches supported)            |
+| Parameter    | Type                                                           | Description                                        |
+| ------------ | -------------------------------------------------------------- | -------------------------------------------------- |
+| `requests`   | [`PullBatchRequest`](/api/rx/interfaces/PullBatchRequest.md)[] | 每个实体的拉取请求（namespace + 实体名 + sinceId） |
+| `limit`      | `number`                                                       | 最大拉取数量                                       |
+| `branchIds?` | `string`[]                                                     | 分支 ID 列表（支持包含祖先分支）                   |
 
 #### Returns
 
-`Promise`&lt;[`RemoteChange`](../../rx/interfaces/RemoteChange.md)[]&gt;
+`Promise`&lt;[`RemoteChange`](/api/rx/interfaces/RemoteChange.md)[]&gt;
 
-array of change records, ordered by id ASC
+变更记录数组，按 id ASC 排序
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`pullChangesBatch`](../../rx/classes/RxDBAdapterRemoteBase.md#pullchangesbatch)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pullChangesBatch`](/api/rx/classes/RxDBAdapterRemoteBase.md#pullchangesbatch)
 
 ---
 
@@ -700,7 +818,7 @@ pushBranches ? branches : (
 );
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:940
+Defined in: [rx/dist/rx-adapter.d.ts:1007](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L1007)
 
 #### Parameters
 
@@ -717,7 +835,7 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:940
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`pushBranches`](../../rx/classes/RxDBAdapterRemoteBase.md#pushbranches)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pushBranches`](/api/rx/classes/RxDBAdapterRemoteBase.md#pushbranches)
 
 ---
 
@@ -727,13 +845,13 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:940
 removeMany<E>(): Promise<InstanceType<E>[]>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:452](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L452)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L452)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-e-2"></a> `E` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-e-2"></a> `E` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
 
@@ -741,11 +859,11 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:452](https://github
 
 #### Throws
 
-HttpUnsupportedOperationError always (same as [RxDBAdapterHttp.saveMany](#savemany))
+HttpUnsupportedOperationError 总是（同 [RxDBAdapterHttp.saveMany](#savemany)）
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`removeMany`](../../rx/interfaces/IRxDBAdapter.md#removemany)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`removeMany`](/api/rx/interfaces/IRxDBAdapter.md#removemany)
 
 ---
 
@@ -755,20 +873,20 @@ HttpUnsupportedOperationError always (same as [RxDBAdapterHttp.saveMany](#savema
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
+Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L354)
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](../../rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](../../rx/type-aliases/EntityType.md)&gt; |
+| Type Parameter                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter         | Type                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName`  | `string`                                                                                                               |
-| `RepositoryClass` | [`AdapterRepositoryConstructor`](../../rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterHttp`, `RT`&gt; |
+| Parameter         | Type                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                              |
+| `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterHttp`, `RT`&gt; |
 
 #### Returns
 
@@ -776,7 +894,7 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 
 #### Inherited from
 
-[`RxDBAdapterRemoteBase`](../../rx/classes/RxDBAdapterRemoteBase.md).[`repository`](../../rx/classes/RxDBAdapterRemoteBase.md#repository)
+[`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`repository`](/api/rx/classes/RxDBAdapterRemoteBase.md#repository)
 
 ---
 
@@ -786,13 +904,13 @@ Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 saveMany<E>(): Promise<InstanceType<E>[]>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L447)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:447](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L447)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-e-3"></a> `E` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-e-3"></a> `E` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
 
@@ -800,11 +918,11 @@ Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:447](https://github
 
 #### Throws
 
-HttpUnsupportedOperationError always (the Full/Filter write path; v1 has no Full-sync)
+HttpUnsupportedOperationError 总是（Full/Filter 写路径，v1 无 Full-sync）
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`saveMany`](../../rx/interfaces/IRxDBAdapter.md#savemany)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`saveMany`](/api/rx/interfaces/IRxDBAdapter.md#savemany)
 
 ---
 
@@ -814,9 +932,9 @@ HttpUnsupportedOperationError always (the Full/Filter write path; v1 has no Full
 startChangeFeed(): void;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:277](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L277)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:277](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L277)
 
-Connects the change-notification channel.
+接通变更通知通道。
 
 #### Returns
 
@@ -824,19 +942,26 @@ Connects the change-notification channel.
 
 #### Remarks
 
-Idempotent: if already running it just re-establishes the connection (`start()` itself "closes the previous one first"), never leaving a second one behind. After connecting it triggers a full invalidation as usual (D7) — "from now on I can receive changes" is the same sentence for the first connection and for reconnection.
+幂等：已经开着时只是重建连接（`start()` 自带「先收口上一条」），不会留下第二条。
+连上之后照常触发一次全量失效（D7）——「从这一刻起我能收到变更了」对首次连接与
+重新接通是同一句话。
 
-**Connection state is checked first**, on the same basis as [RxDBAdapterHttp.version](#version): opening a live SSE on an already-`disconnect()`ed adapter is a real resource leak.
+**连接状态先判**，与 [RxDBAdapterHttp.version](#version) 同一条口径：在一个已经
+`disconnect()` 的适配器上开出一条活着的 SSE，是实打实的资源泄漏。
 
-The bit checked here is `#connected`, not the one `#assertConnected` checks. **"Never `connect()`ed" and "already `disconnect()`ed" are the same thing for this method**: in both cases there has been no successful `connect()` yet, which means `#assertConfiguredEntitiesSupported()` hasn't run either — `new` + `startChangeFeed()` alone would bypass the wire-format validation, open a real connection on an adapter whose reachability is unknown, and run the D7 full invalidation against an entity table not yet confirmed usable.
+这里判的是 `#connected` 而不是 `#assertConnected` 那一位。**「从未 `connect()`」
+与「已 `disconnect()`」在这个方法上是同一件事**：两种情况下都还没有一次成功的
+`connect()`，也就意味着 `#assertConfiguredEntitiesSupported()` 还没跑过——
+用 `new` + `startChangeFeed()` 就能绕开线格式校验、在一个连不连得上都不知道的
+适配器上开出真连接，还会对着一份尚未确认可用的实体表做 D7 全量失效。
 
 #### Throws
 
-HttpDisconnectedError never `connect()`ed, or already `disconnect()`ed
+HttpDisconnectedError 尚未 `connect()`，或已 `disconnect()`
 
 #### Throws
 
-HttpUnsupportedOperationError `changeFeed` not configured
+HttpUnsupportedOperationError 未配置 `changeFeed`
 
 ---
 
@@ -846,9 +971,9 @@ HttpUnsupportedOperationError `changeFeed` not configured
 stopChangeFeed(): void;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L299)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L299)
 
-Disconnects the change-notification channel, **including any pending reconnect**.
+断开变更通知通道，**含待执行的重连**。
 
 #### Returns
 
@@ -856,13 +981,16 @@ Disconnects the change-notification channel, **including any pending reconnect**
 
 #### Remarks
 
-No one re-delivers remote changes that happened while disconnected; the full invalidation on the next [RxDBAdapterHttp.startChangeFeed](#startchangefeed) is where the catch-up happens.
+断开期间远端的变更没有人会补发，重新
+[RxDBAdapterHttp.startChangeFeed](#startchangefeed) 时的那次全量失效才是补课的地方。
 
-Unlike [RxDBAdapterHttp.startChangeFeed](#startchangefeed), this method **doesn't check the open state**: on an already-`disconnect()`ed adapter the channel is already stopped, both paths lead to the same endpoint, and throwing for that would force a try block onto a plain "turn off the switch" cleanup. An idempotent stop isn't a fallback — it hides no difference.
+与 [RxDBAdapterHttp.startChangeFeed](#startchangefeed) 不同，本方法**不判断开状态**：已经
+`disconnect()` 的适配器上通道本来就停着，两条路通向同一个终点，为此抛错只会让
+「关掉开关」这种收尾动作平白需要一个 try。幂等的停止不是兜底——它没有掩盖任何差异。
 
 #### Throws
 
-HttpUnsupportedOperationError `changeFeed` not configured
+HttpUnsupportedOperationError 未配置 `changeFeed`
 
 ---
 
@@ -872,9 +1000,9 @@ HttpUnsupportedOperationError `changeFeed` not configured
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/RxDBAdapterHttp.ts:321](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L321)
+Defined in: [rx-adapter-http/src/RxDBAdapterHttp.ts:321](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L321)
 
-Returns the **remote server** version.
+返回**远端服务端**版本。
 
 #### Returns
 
@@ -882,18 +1010,23 @@ Returns the **remote server** version.
 
 #### Remarks
 
-Consistent with the sqlite / pglite / supabase adapters (all return the backend engine version). HTTP has no built-in RPC, so it relies on the optional `onVersion` handler; when unconfigured it throws rather than falling back to this package's `package.json` version — that would be passing off the adapter version as the backend version.
+与 sqlite / pglite / supabase 三家口径一致（都返回后端引擎版本）。HTTP 没有内建
+RPC，因此靠可选的 `onVersion` handler；未配置时抛错而**不**回落到本包
+`package.json` 的版本号——那是拿适配器版本冒充后端版本。
 
-**Disconnect state is checked first**: on an already-`disconnect()`ed adapter, "no `onVersion` configured" is not the answer the caller should see right now — the configuration problem will still be there on the next connect, while the lifecycle problem is the truth of this particular call. The reverse order (checking the handler first) would also make the `#assertConnected` below unreachable on the missing-handler path, which is one of the two reasons it exists (the other being `findByIds` with an empty id list).
+**断开状态先判**：已 `disconnect()` 的适配器上，「未配 `onVersion`」不是调用方
+此刻该看见的答案——配置问题下次连上仍在，而生命周期问题是当下这一次调用的实情。
+反过来（先判 handler）还会让下面那句 `#assertConnected` 在缺 handler 的路径上
+永远走不到，而那条路径正是它存在的两个理由之一（另一个是空 id 列表的 `findByIds`）。
 
 #### Throws
 
-HttpDisconnectedError the adapter is disconnected
+HttpDisconnectedError 适配器已断开
 
 #### Throws
 
-HttpUnsupportedOperationError `onVersion` not configured
+HttpUnsupportedOperationError 未配置 `onVersion`
 
 #### Implementation of
 
-[`IRxDBAdapter`](../../rx/interfaces/IRxDBAdapter.md).[`version`](../../rx/interfaces/IRxDBAdapter.md#version)
+[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`version`](/api/rx/interfaces/IRxDBAdapter.md#version)

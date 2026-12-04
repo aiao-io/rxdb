@@ -14,20 +14,17 @@ type SyncBranchSkipReason =
     };
 ```
 
-Defined in: [packages/rx-plugin-sync/src/sync-branches.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/sync-branches.ts#L67)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L67)
 
-The specific reason a remote branch was skipped this round.
+一条远端分支本轮被跳过的具体原因。
 
 ## Remarks
 
-The three causes are mutually exclusive — the processing order guarantees each
-skipped branch falls into exactly one of them:
+三种成因互斥——处理顺序保证每条被跳过的分支只会落进其中一种：
 
-- `invalid-id`: the branch's own id does not fit the local `rxdb_branch.id` (see isUsableBranchId).
-- `unresolved-from-change-id`: the fork-point change has not been pulled
-  locally yet, and `fromChangeId` cannot be translated into a local id.
-- `ancestor-skipped`: the branch itself is fine, but its **direct parent** was
-  skipped this round (no matter which cause skipped the parent). `ancestorId`
-  records that direct parent's id, not the root cause at the top of the chain —
-  to trace the root cause, recurse up via `skipReasons[ancestorId]` until the
-  cause found is no longer `ancestor-skipped`.
+- `invalid-id`：分支自己的 id 落不进本地 `rxdb_branch.id`（见 isUsableBranchId）。
+- `unresolved-from-change-id`：分叉点变更还没拉到本地，`fromChangeId` 翻译不出本地 id。
+- `ancestor-skipped`：分支自身没有问题，但它的**直接父**本轮已经被跳过（不管父是因为
+  哪一种成因被跳的）。`ancestorId` 记的是那个直接父的 id，不是链路最顶端的根因——
+  要追根因，沿 `skipReasons[ancestorId]` 递归上溯，直到查到的原因不再是
+  `ancestor-skipped` 为止。

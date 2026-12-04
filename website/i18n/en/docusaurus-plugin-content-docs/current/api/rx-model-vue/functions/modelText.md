@@ -4,17 +4,17 @@
 function modelText(key, params?, i18n?): string;
 ```
 
-Defined in: packages/rx-model/dist/i18n.d.ts:21
+Defined in: [rx-model/dist/i18n.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L21)
 
-Reads the component catalog; the configured application catalog takes precedence.
+读取组件目录，应用配置的目录优先。
 
 ## Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `key`     | `string`                                  |
-| `params?` | `Record`&lt;`string`, `unknown`&gt;       |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md) |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
+| `key`     | `string`                                                 |
+| `params?` | `Record`&lt;`string`, `unknown`&gt;                      |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) |
 
 ## Returns
 

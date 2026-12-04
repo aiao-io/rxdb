@@ -1,8 +1,8 @@
 # QueryDragDropState
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L28)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L28)
 
-Drag state snapshot.
+拖拽状态快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Drag state snapshot.
 depth?: number;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L33)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L33)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.t
 draggedItemId: string | null;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L29)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L29)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.t
 dropMode: QueryDropMode | null;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L31)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L31)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.t
 isValidTarget: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L32)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L32)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.t
 targetItemId: string | null;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L30)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L30)

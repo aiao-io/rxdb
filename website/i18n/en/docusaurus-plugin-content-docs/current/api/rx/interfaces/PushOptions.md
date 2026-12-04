@@ -1,8 +1,8 @@
 # PushOptions
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L198)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L201)
 
-Options for push operations
+Push 操作选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options for push operations
 batchSize?: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L203)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L206)
 
-Maximum number of items per push
+单次推送的最大数量
 
 #### Default
 
@@ -30,10 +30,10 @@ Maximum number of items per push
 repositoryFilter?: (string | RepositoryIdentifier)[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L211)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L214)
 
-Optional entity filter list (for repository-level sync)
-Only pushes changes of the specified entities
+可选的实体过滤列表（用于 repository-level sync）
+只推送指定实体的变更
 
 #### Examples
 

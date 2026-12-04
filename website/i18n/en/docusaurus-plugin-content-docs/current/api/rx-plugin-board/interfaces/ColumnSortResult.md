@@ -1,8 +1,8 @@
 # ColumnSortResult
 
-Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/column-sort-service.ts#L23)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L23)
 
-Column sort result: whether anything was actually written (zero writes when already in the target order).
+本列排序结果：是否实际写入（已是目标顺序则零写）。
 
 ## Properties
 
@@ -12,4 +12,4 @@ Column sort result: whether anything was actually written (zero writes when alre
 readonly written: boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/column-sort-service.ts#L24)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L24)

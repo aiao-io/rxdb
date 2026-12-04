@@ -15,9 +15,9 @@ type WorkingTreeEnableIfEmptyResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L106)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L106)
 
-The three outcomes of [WorkingTreeManager.enableIfEmpty](../classes/WorkingTreeManager.md#enableifempty).
+[WorkingTreeManager.enableIfEmpty](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#enableifempty) 的三种结局。
 
 ## Union Members
 
@@ -36,7 +36,7 @@ The three outcomes of [WorkingTreeManager.enableIfEmpty](../classes/WorkingTreeM
 readonly capability: CommitCapabilityInfo;
 ```
 
-The capability info after enabling
+启用后的能力信息
 
 #### kind
 
@@ -44,7 +44,7 @@ The capability info after enabling
 readonly kind: "enabled";
 ```
 
-The discriminator: this call performed the enable
+判别位：本次调用完成了启用
 
 ---
 
@@ -63,7 +63,7 @@ The discriminator: this call performed the enable
 readonly capability: CommitCapabilityInfo;
 ```
 
-The capability info as it stands
+现状的能力信息
 
 #### kind
 
@@ -71,7 +71,7 @@ The capability info as it stands
 readonly kind: "already_enabled";
 ```
 
-The discriminator: the database was already enabled, and this call changed nothing
+判别位：库本来就已启用，本次调用什么都没改
 
 ---
 
@@ -89,12 +89,10 @@ The discriminator: the database was already enabled, and this call changed nothi
 readonly kind: "not_empty";
 ```
 
-The discriminator: the database already has content, so per the rule it is not auto-enabled; a manual
-`enable()` still works
+判别位：库里已有内容，按规则不自动启用；手动 `enable()` 仍可用
 
 ## Remarks
 
-A discriminated union rather than `{ enabled: boolean; … }`: the three outcomes each carry their own
-payload — `enabled` and `already_enabled` carry capability info, `not_empty` carries nothing. Flattened into
-one object, a capability info (or a nullable field) would have to be fabricated for "the enable that did not
-happen", and callers would be forced to handle four combinations, two of which are fake.
+做成判别联合而不是 `{ enabled: boolean; … }`：三种结局各有各的载荷——`enabled` 与
+`already_enabled` 带能力信息，`not_empty` 什么都没有。拍平成一个对象就要给「没发生的
+那次启用」编造一份能力信息（或可空字段），调用方被迫处理四种组合，其中两种是假的。

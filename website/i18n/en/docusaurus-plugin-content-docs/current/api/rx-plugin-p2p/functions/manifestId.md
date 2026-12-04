@@ -4,9 +4,9 @@
 function manifestId(contentHash, holderId): string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L51)
+Defined in: [rx-plugin-p2p/src/manifest.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L51)
 
-Creates the manifest primary key, making writes idempotent for the same content and holder.
+创建清单主键，保证同一内容和持有者的写入幂等。
 
 ## Parameters
 

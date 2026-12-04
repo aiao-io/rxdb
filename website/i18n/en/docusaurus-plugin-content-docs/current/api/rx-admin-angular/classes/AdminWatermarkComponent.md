@@ -1,8 +1,8 @@
 # AdminWatermarkComponent
 
-Defined in: [rxdb-admin-angular/src/watermark.component.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/watermark.component.ts#L22)
+Defined in: [rx-admin-angular/src/watermark.component.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/watermark.component.ts#L22)
 
-Watermark: a tiled rotated-text overlay that intercepts no interaction. Not rendered when preferences disable it or the text is empty.
+水印：平铺的旋转文字覆盖层，不拦截任何交互。偏好关闭或文案为空时不渲染。
 
 ## Constructors
 
@@ -24,4 +24,4 @@ new AdminWatermarkComponent(): AdminWatermarkComponent;
 protected readonly background: Signal<string>;
 ```
 
-Defined in: [rxdb-admin-angular/src/watermark.component.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/watermark.component.ts#L23)
+Defined in: [rx-admin-angular/src/watermark.component.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/watermark.component.ts#L23)

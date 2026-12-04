@@ -4,19 +4,19 @@
 function toggleWidgetHidden(hidden, key): WidgetKey[];
 ```
 
-Defined in: [widgets/widget-order.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/widget-order.ts#L36)
+Defined in: [widgets/widget-order.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/widget-order.ts#L36)
 
-Toggles widget visibility; the settings entry cannot be hidden.
+切换部件的显隐；设置入口不可隐藏。
 
 ## Parameters
 
-| Parameter | Type                                                   | Description             |
-| --------- | ------------------------------------------------------ | ----------------------- |
-| `hidden`  | readonly [`WidgetKey`](../type-aliases/WidgetKey.md)[] | The current hidden set. |
-| `key`     | [`WidgetKey`](../type-aliases/WidgetKey.md)            | The widget key.         |
+| Parameter | Type                                                              | Description    |
+| --------- | ----------------------------------------------------------------- | -------------- |
+| `hidden`  | readonly [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[] | 当前隐藏集合。 |
+| `key`     | [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)            | 部件键。       |
 
 ## Returns
 
-[`WidgetKey`](../type-aliases/WidgetKey.md)[]
+[`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[]
 
-The new hidden set.
+新的隐藏集合。

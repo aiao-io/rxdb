@@ -4,11 +4,11 @@
 type PerformSearch = (query, page, signal?) => Promise<SearchPage>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-handle.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-handle.ts#L44)
+Defined in: [rx-plugin-search/src/core/search-handle.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-handle.ts#L44)
 
-The "actual work" function injected by plugin.ts: given a query term and a page number, returns the results for that page.
+由 plugin.ts 注入的"真正干活"函数：给定查询词与页号，返回该页结果。
 
-Page numbers are 0-based; empty queries are filtered out by the handle before invocation, so this function never receives an empty string.
+页号从 0 开始；空查询由 handle 在调用前过滤，此函数不会收到空串。
 
 ## Parameters
 
@@ -20,4 +20,4 @@ Page numbers are 0-based; empty queries are filtered out by the handle before in
 
 ## Returns
 
-`Promise`&lt;[`SearchPage`](../interfaces/SearchPage.md)&gt;
+`Promise`&lt;[`SearchPage`](/api/rx-plugin-search/interfaces/SearchPage.md)&gt;

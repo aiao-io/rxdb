@@ -7,6 +7,6 @@ type EntityRelationManyToManyMetadata = SetRequired<
 >;
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:487](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L487)
+Defined in: [rx/src/entity/relation-types.interface.ts:487](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L487)
 
-Many-to-many
+多对多

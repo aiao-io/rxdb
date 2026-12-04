@@ -1,8 +1,8 @@
 # RemoteBranchInfo
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1115)
+Defined in: [rx/src/rx-adapter.ts:1194](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1194)
 
-Remote branch information
+远程分支信息
 
 ## Properties
 
@@ -12,7 +12,7 @@ Remote branch information
 createdAt?: string | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1119)
+Defined in: [rx/src/rx-adapter.ts:1198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1198)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:1119](https://github.com/aiao-io/rx
 fromChangeId?: number | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1117)
+Defined in: [rx/src/rx-adapter.ts:1196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1196)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:1117](https://github.com/aiao-io/rx
 id: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1116)
+Defined in: [rx/src/rx-adapter.ts:1195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1195)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:1116](https://github.com/aiao-io/rx
 parentId?: string | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1118)
+Defined in: [rx/src/rx-adapter.ts:1197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1197)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:1118](https://github.com/aiao-io/rx
 updatedAt?: string | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1120)
+Defined in: [rx/src/rx-adapter.ts:1199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1199)

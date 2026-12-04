@@ -4,19 +4,19 @@
 function getOperatorsForType(type, operators?): OperatorDefinition[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:47
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L47)
 
-Gets the operators applicable to a field type
+根据字段类型获取适用的操作符
 
 ## Parameters
 
-| Parameter    | Type                                                          | Description                                                                     |
-| ------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `type`       | [`PropertyType`](../type-aliases/PropertyType.md)             | Field type                                                                      |
-| `operators?` | [`OperatorDefinition`](../interfaces/OperatorDefinition.md)[] | Operator definition list (defaults to the built-in operators DEFAULT_OPERATORS) |
+| Parameter    | Type                                                                         | Description                                            |
+| ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `type`       | [`PropertyType`](/api/rx-model-vue/type-aliases/PropertyType.md)             | 字段类型                                               |
+| `operators?` | [`OperatorDefinition`](/api/rx-model-vue/interfaces/OperatorDefinition.md)[] | 操作符定义列表（默认使用内置操作符 DEFAULT_OPERATORS） |
 
 ## Returns
 
-[`OperatorDefinition`](../interfaces/OperatorDefinition.md)[]
+[`OperatorDefinition`](/api/rx-model-vue/interfaces/OperatorDefinition.md)[]
 
-Array of operators applicable to this field type
+适用于该字段类型的操作符数组

@@ -1,14 +1,14 @@
 # ActiveBranchEntityHost
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L145)
+Defined in: [rx/src/system/active-branch-guard.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L145)
 
-The minimal capability [resolveSingleActiveBranch](../functions/resolveSingleActiveBranch.md) needs to create `main`.
+[resolveSingleActiveBranch](/api/rx/functions/resolveSingleActiveBranch.md) 建 `main` 时需要的最小能力。
 
 ## Remarks
 
-Narrowed to a structural type instead of taking `RxDB` directly, so that the first-time migration can call it —
-migration code only has an `EntityManager` at hand (see the parameters of `commit/enable-migration.ts`), not an `RxDB`
-instance. `RxDB` structurally satisfies this interface, and both call sites share the same implementation.
+收窄成结构类型而不是直接收 `RxDB`，是为了让首次启用迁移能调它——迁移手里只有
+`EntityManager`（见 `commit/enable-migration.ts` 的入参），没有 `RxDB` 实例。
+`RxDB` 结构上满足本接口，两处调用方共用同一份实现。
 
 ## Properties
 
@@ -18,6 +18,6 @@ instance. `RxDB` structurally satisfies this interface, and both call sites shar
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L147)
+Defined in: [rx/src/system/active-branch-guard.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L147)
 
-Used to `instantiate(RxDBBranch)`.
+用来 `instantiate(RxDBBranch)`

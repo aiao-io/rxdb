@@ -17,6 +17,6 @@ const CHECK_OPERATORS: readonly [
 ];
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L35)
+Defined in: [rx/src/entity/check-constraint.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L35)
 
-Whitelist of CHECK operators (US-030 AC#9). The `exists` / `contains` family / `startsWith` family are not included.
+CHECK 的操作符白名单（US-030 AC#9）。`exists` / `contains` 系 / `startsWith` 系不在其中。

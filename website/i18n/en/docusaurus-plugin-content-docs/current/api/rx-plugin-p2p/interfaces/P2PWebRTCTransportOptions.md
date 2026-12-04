@@ -1,8 +1,8 @@
 # P2PWebRTCTransportOptions
 
-Defined in: [packages/rx-plugin-p2p/src/session/webrtc-transport.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L31)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L31)
 
-WebRTC adapter options.
+WebRTC 适配器选项。
 
 ## Properties
 
@@ -12,7 +12,7 @@ WebRTC adapter options.
 readonly maxMessageSize?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/webrtc-transport.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L36)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L36)
 
-Byte limit of a single message (including the 1-byte fragment header), default 65536, the SCTP floor when un-negotiated; must not be smaller than 1024.
-Can be set to `RTCPeerConnection.sctp.maxMessageSize`.
+单条消息的字节上限（含 1 字节分片头），默认 65536，即 SCTP 未协商时的下限；不得小于 1024。
+可传 `RTCPeerConnection.sctp.maxMessageSize`。

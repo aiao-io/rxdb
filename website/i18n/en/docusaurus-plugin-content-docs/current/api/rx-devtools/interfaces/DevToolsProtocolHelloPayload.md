@@ -1,8 +1,8 @@
 # DevToolsProtocolHelloPayload
 
-Defined in: [v2/wire.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L109)
+Defined in: [v2/wire.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L109)
 
-The `PROTOCOL_HELLO` payload.
+`PROTOCOL_HELLO` 载荷。
 
 ## Properties
 
@@ -12,6 +12,6 @@ The `PROTOCOL_HELLO` payload.
 readonly supportedVersions: readonly number[];
 ```
 
-Defined in: [v2/wire.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L111)
+Defined in: [v2/wire.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L111)
 
-Non-empty, strictly descending, deduplicated, ≤ 8 items, each within 1–255.
+非空、严格降序、去重、≤ 8 项，每项 1–255。

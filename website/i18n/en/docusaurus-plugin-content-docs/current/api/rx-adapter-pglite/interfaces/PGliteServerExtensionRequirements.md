@@ -1,8 +1,8 @@
 # PGliteServerExtensionRequirements
 
-Defined in: [packages/rx-adapter-pglite/src/pglite-server-extensions.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite-server-extensions.ts#L17)
+Defined in: [rx-adapter-pglite/src/pglite-server-extensions.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite-server-extensions.ts#L17)
 
-Server extensions the adapter loads on the user's behalf.
+适配器替用户装载的服务端扩展。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Server extensions the adapter loads on the user's behalf.
 readonly btreeGist: boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite-server-extensions.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite-server-extensions.ts#L19)
+Defined in: [rx-adapter-pglite/src/pglite-server-extensions.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite-server-extensions.ts#L19)
 
-Whether to load `btree_gist` (true when any entity declares `exclusions`)
+是否装载 `btree_gist`（有实体声明了 `exclusions`）

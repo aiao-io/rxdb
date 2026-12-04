@@ -1,8 +1,8 @@
 # PhoneFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L61)
+Defined in: [rx/src/entity/cascade-options.interface.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L61)
 
-Phone number.
+电话号码。
 
 ## Properties
 
@@ -12,4 +12,4 @@ Phone number.
 kind: 'phone';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L62)
+Defined in: [rx/src/entity/cascade-options.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L62)

@@ -4,9 +4,9 @@
 function trapTabFocus<T>(focusables, active, backwards): T | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/focus-trap.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/focus-trap.ts#L28)
+Defined in: [rx-plugin-board/src/focus-trap.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/focus-trap.ts#L28)
 
-Tab focus cycle target.
+Tab 焦点循环目标。
 
 ## Type Parameters
 
@@ -16,15 +16,15 @@ Tab focus cycle target.
 
 ## Parameters
 
-| Parameter    | Type           | Description                                           |
-| ------------ | -------------- | ----------------------------------------------------- |
-| `focusables` | readonly `T`[] | Focusable elements inside the dialog (document order) |
-| `active`     | `T` \| `null`  | Current focus                                         |
-| `backwards`  | `boolean`      | Whether it is `Shift + Tab`                           |
+| Parameter    | Type           | Description                    |
+| ------------ | -------------- | ------------------------------ |
+| `focusables` | readonly `T`[] | 对话框内可聚焦元素（文档顺序） |
+| `active`     | `T` \| `null`  | 当前焦点                       |
+| `backwards`  | `boolean`      | 是否 `Shift + Tab`             |
 
 ## Returns
 
 `T` \| `null`
 
-The element to focus when taking over: wraps around at the ends and pulls the focus back into the dialog when it is outside the sequence;
-`null` when the focus is in the middle (delegated to the browser default order) or the dialog has no focusable elements
+需要接管时要聚焦的元素：首尾绕回，焦点不在序列里时拉回对话框；
+焦点在中间（交给浏览器默认顺序）或对话框里没有可聚焦元素时为 `null`

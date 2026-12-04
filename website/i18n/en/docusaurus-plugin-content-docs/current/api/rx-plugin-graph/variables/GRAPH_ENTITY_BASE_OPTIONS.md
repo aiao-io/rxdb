@@ -4,10 +4,11 @@
 const GRAPH_ENTITY_BASE_OPTIONS: EntityMetadataOptions;
 ```
 
-Defined in: [rxdb-plugin-graph/src/constants.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/constants.ts#L15)
+Defined in: [rx-plugin-graph/src/constants.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/constants.ts#L15)
 
-Metadata options of the graph entity base class
+图实体基类的元数据选项
 
 ## Remarks
 
-Living in this zero-dependency module is what lets the `/generator` subpath read it without importing [GraphEntityBase](../classes/GraphEntityBase.md) — the latter would evaluate decorators and rxjs along with it, while the generator only runs at build time.
+放在这个零依赖模块里，`/generator` 子路径才能读到它而不必导入 [GraphEntityBase](/api/rx-plugin-graph/classes/GraphEntityBase.md)
+——后者会连带求值装饰器与 rxjs，而生成器只在构建期跑。

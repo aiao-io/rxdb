@@ -4,31 +4,31 @@
 function tryGetEntityStatus<T>(target): EntityStatus<T> | undefined;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L131)
+Defined in: [rx/src/rx-utils.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L131)
 
-Probes for entity status: returns `undefined` when not found, does not throw.
+探测实体状态：查不到返回 `undefined`，不抛错。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type      | Description                                           |
-| --------- | --------- | ----------------------------------------------------- |
-| `target`  | `unknown` | Any object; it is not required to be a mounted entity |
+| Parameter | Type      | Description                      |
+| --------- | --------- | -------------------------------- |
+| `target`  | `unknown` | 任意对象；不要求它是已挂载的实体 |
 
 ## Returns
 
-[`EntityStatus`](../interfaces/EntityStatus.md)&lt;`T`&gt; \| `undefined`
+[`EntityStatus`](/api/rx/interfaces/EntityStatus.md)&lt;`T`&gt; \| `undefined`
 
-The entity status object, or `undefined` when absent
+实体状态对象，没有则 `undefined`
 
 ## Remarks
 
-Same as [tryGetEntityMetadata](tryGetEntityMetadata.md): after [getEntityStatus](getEntityStatus.md) became fail-fast,
-call sites that **already had an `if (!status)` branch** should explicitly switch to this entry point —
-their guards were previously invisible to the type system (the declaration said non-null),
-and only after switching is the guard actually covered by type checking.
+同 [tryGetEntityMetadata](/api/rx/functions/tryGetEntityMetadata.md)：[getEntityStatus](/api/rx/functions/getEntityStatus.md) 改成 fail-fast 之后，
+那些**本来就写了 `if (!status)` 分支**的调用点要显式改用这个入口 ——
+它们的守卫此前对类型系统是不可见的（声明说非空），
+换过来之后守卫才真正被类型检查覆盖。

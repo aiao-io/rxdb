@@ -1,8 +1,8 @@
 # SingleSelectFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L128)
+Defined in: [rx/src/entity/cascade-options.interface.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L128)
 
-Single selection. Its carrier is [EnumProperty](EnumProperty.md), and the option set is determined by its `enum`.
+单项选择。载体是 [EnumProperty](/api/rx/interfaces/EnumProperty.md)，选项集合由其 `enum` 决定。
 
 ## Properties
 
@@ -12,4 +12,4 @@ Single selection. Its carrier is [EnumProperty](EnumProperty.md), and the option
 kind: 'singleSelect';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L129)
+Defined in: [rx/src/entity/cascade-options.interface.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L129)

@@ -4,20 +4,20 @@
 function localizeEntityFormFields(metadata, fields, i18n?): FormFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/localized-metadata.d.ts:19
+Defined in: [rx-model/dist/localized-metadata.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/localized-metadata.d.ts#L19)
 
-Updates the display labels in an already-open form, preserving the field configs and the caller's data state.
+更新已打开表单中的显示标签，保留字段配置与调用方的数据状态。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description                                         |
-| ---------- | ----------------------------------------------------------- | --------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | The original entity metadata the form belongs to.   |
-| `fields`   | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[]     | The already-built form fields.                      |
-| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | The component runtime that can inspect the catalog. |
+| Parameter  | Type                                                                   | Description              |
+| ---------- | ---------------------------------------------------------------------- | ------------------------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)             | 表单所属的原实体元数据。 |
+| `fields`   | [`FormFieldConfig`](/api/rx-model-vue/interfaces/FormFieldConfig.md)[] | 已构造的表单字段。       |
+| `i18n?`    | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)               | 可检视目录的组件运行时。 |
 
 ## Returns
 
-[`FormFieldConfig`](../interfaces/FormFieldConfig.md)[]
+[`FormFieldConfig`](/api/rx-model-vue/interfaces/FormFieldConfig.md)[]
 
-Only fields that hit the catalog are cloned with their display name replaced.
+仅命中目录的字段会被克隆并替换显示名。

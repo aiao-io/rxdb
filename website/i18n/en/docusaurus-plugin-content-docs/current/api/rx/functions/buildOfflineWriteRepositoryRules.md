@@ -11,26 +11,29 @@ function buildOfflineWriteRepositoryRules(
 )[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/pushable-repository-rules.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/pushable-repository-rules.ts#L45)
+Defined in: [rx/src/sync-contract/pushable-repository-rules.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/pushable-repository-rules.ts#L45)
 
-Builds the OR group for "repositories that are writable offline but have no changelog endpoint"; the shape is identical to [buildPushableRepositoryRules](buildPushableRepositoryRules.md).
+按「离线可写但没有 changelog 端点的仓库」构造 OR 组，形状与
+[buildPushableRepositoryRules](/api/rx/functions/buildPushableRepositoryRules.md) 完全一致。
 
 ## Parameters
 
-| Parameter    | Type                                                                                                              | Description                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities`   | readonly [`EntityType`](../type-aliases/EntityType.md)[]                                                          | `config.entities`, the source of truth for the repository set                                                                                                       |
-| `syncConfig` | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) | The instance resolver `rxdb.entitySync` (including instance overrides); when `config.sync` is passed, resolution follows entity declaration \> global fallback only |
-| `repoSyncs`  | [`RxDBSync`](../classes/RxDBSync.md)[]                                                                            | Sync records already existing on the current branch                                                                                                                 |
+| Parameter    | Type                                                                                                                        | Description                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `entities`   | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]                                                               | `config.entities`，仓库集合真源                                                             |
+| `syncConfig` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传 `config.sync` 时只按实体声明 \> 全局回退解析 |
+| `repoSyncs`  | [`RxDBSync`](/api/rx/classes/RxDBSync.md)[]                                                                                 | 当前分支上已存在的同步记录                                                                  |
 
 ## Returns
 
 (
-\| [`Rule`](../type-aliases/Rule.md)&lt;[`RxDBChange`](../classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](../classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;
-\| [`RuleGroupBase`](../interfaces/RuleGroupBase.md)&lt;[`RxDBChange`](../classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](../classes/RxDBChange.md)&gt;, [`Rule`](../type-aliases/Rule.md)&lt;[`RxDBChange`](../classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](../classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;&gt;)[]
+\| [`Rule`](/api/rx/type-aliases/Rule.md)&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;
+\| [`RuleGroupBase`](/api/rx/interfaces/RuleGroupBase.md)&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md)&gt;, [`Rule`](/api/rx/type-aliases/Rule.md)&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;&gt;)[]
 
-One AND rule per repository awaiting replay; an empty array when there are no such repositories.
+每个待重放仓库一条 AND 规则；没有这类仓库时返回空数组
 
 ## Remarks
 
-The criterion is `offlineWrite && !push` (at this stage only `querycache`), which is exactly complementary to `push` in [buildPushableRepositoryRules](buildPushableRepositoryRules.md): the two rule sets never overlap, so adding the counts from both sides never double-counts the same row.
+判据是 `offlineWrite && !push`（现阶段只有 `querycache`），与
+[buildPushableRepositoryRules](/api/rx/functions/buildPushableRepositoryRules.md) 的 `push` 恰好互补：两组规则永不重叠，
+因此把两侧的计数直接相加不会重复计算同一行。

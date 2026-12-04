@@ -1,8 +1,8 @@
 # UseSearchReturn
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L48)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L48)
 
-Return value of [useSearch](../functions/useSearch.md).
+[useSearch](/api/rx-plugin-search-angular/functions/useSearch.md) 返回值。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Return value of [useSearch](../functions/useSearch.md).
 clear: () => void;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L62)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L62)
 
-Clears the query and returns to idle
+清空查询并回到 idle
 
 #### Returns
 
@@ -30,9 +30,9 @@ readonly error: Signal<
   | undefined>;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L56)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L56)
 
-The most recent execution error (read-only)
+最近一次执行错误（只读）
 
 ---
 
@@ -42,9 +42,9 @@ The most recent execution error (read-only)
 readonly hasMore: Signal<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L58)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L58)
 
-Whether there is another page (read-only)
+是否还有下一页（只读）
 
 ---
 
@@ -54,9 +54,9 @@ Whether there is another page (read-only)
 loadMore: () => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L60)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L60)
 
-Loads the next page; no-op when there is no more
+加载下一页；无更多时 no-op
 
 #### Returns
 
@@ -70,9 +70,9 @@ Loads the next page; no-op when there is no more
 readonly query: WritableSignal<string>;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L50)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L50)
 
-Writable signal; writing it triggers the underlying `handle.setQuery` (plugin debounce)
+可写 signal；写入即触发底层 `handle.setQuery`（插件防抖）
 
 ---
 
@@ -82,9 +82,9 @@ Writable signal; writing it triggers the underlying `handle.setQuery` (plugin de
 readonly results: Signal<readonly SearchResult[]>;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L52)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L52)
 
-The current results (read-only)
+当前结果（只读）
 
 ---
 
@@ -94,9 +94,9 @@ The current results (read-only)
 retry: () => void;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L64)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L64)
 
-Retries with the last query term in the error state
+在 error 状态下以最后一次查询词重试
 
 #### Returns
 
@@ -110,6 +110,6 @@ Retries with the last query term in the error state
 readonly state: Signal<SearchState>;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L54)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L54)
 
-The current state (read-only)
+当前状态（只读）

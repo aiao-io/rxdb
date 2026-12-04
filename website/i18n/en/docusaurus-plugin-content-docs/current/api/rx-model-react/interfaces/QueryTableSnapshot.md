@@ -4,19 +4,19 @@ sidebar_label: 'QueryTableSnapshot⟨T⟩'
 
 # QueryTableSnapshot`<T>`
 
-Defined in: packages/rx-model/dist/entity-table/headless.d.ts:5
+Defined in: [rx-model/dist/entity-table/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L5)
 
-Renderless snapshot of the query table reusing the list state.
+查询表格复用列表状态的无渲染快照。
 
 ## Extends
 
-- [`EntityListSnapshot`](EntityListSnapshot.md)&lt;`T`&gt;
+- [`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                     | Default type                                                           |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -26,11 +26,11 @@ Renderless snapshot of the query table reusing the list state.
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:18
+Defined in: [rx-model/dist/entity-list/headless.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L18)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`capabilities`](EntityListSnapshot.md#capabilities)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`capabilities`](/api/rx-model-react/interfaces/EntityListSnapshot.md#capabilities)
 
 ---
 
@@ -40,11 +40,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:18
 readonly error: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:17
+Defined in: [rx-model/dist/entity-list/headless.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L17)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`error`](EntityListSnapshot.md#error)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`error`](/api/rx-model-react/interfaces/EntityListSnapshot.md#error)
 
 ---
 
@@ -54,13 +54,13 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:17
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:14
+Defined in: [rx-model/dist/entity-list/headless.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L14)
 
-Whether there is a next page; empty when the data source does not provide a total.
+是否还有下一页；数据源未提供总数时为空。
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`hasNext`](EntityListSnapshot.md#hasnext)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`hasNext`](/api/rx-model-react/interfaces/EntityListSnapshot.md#hasnext)
 
 ---
 
@@ -70,11 +70,11 @@ Whether there is a next page; empty when the data source does not provide a tota
 readonly loading: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:16
+Defined in: [rx-model/dist/entity-list/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L16)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`loading`](EntityListSnapshot.md#loading)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`loading`](/api/rx-model-react/interfaces/EntityListSnapshot.md#loading)
 
 ---
 
@@ -84,11 +84,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:16
 readonly page: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:8
+Defined in: [rx-model/dist/entity-list/headless.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L8)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`page`](EntityListSnapshot.md#page)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`page`](/api/rx-model-react/interfaces/EntityListSnapshot.md#page)
 
 ---
 
@@ -98,11 +98,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:8
 readonly pageSize: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:9
+Defined in: [rx-model/dist/entity-list/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L9)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`pageSize`](EntityListSnapshot.md#pagesize)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`pageSize`](/api/rx-model-react/interfaces/EntityListSnapshot.md#pagesize)
 
 ---
 
@@ -112,11 +112,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:9
 readonly query: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/headless.d.ts:6
+Defined in: [rx-model/dist/entity-table/headless.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L6)
 
 #### Overrides
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`query`](EntityListSnapshot.md#query)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`query`](/api/rx-model-react/interfaces/EntityListSnapshot.md#query)
 
 ---
 
@@ -126,11 +126,11 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:6
 readonly records: readonly T[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:10
+Defined in: [rx-model/dist/entity-list/headless.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L10)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`records`](EntityListSnapshot.md#records)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`records`](/api/rx-model-react/interfaces/EntityListSnapshot.md#records)
 
 ---
 
@@ -140,11 +140,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:10
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:15
+Defined in: [rx-model/dist/entity-list/headless.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L15)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`selectedIds`](EntityListSnapshot.md#selectedids)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`selectedIds`](/api/rx-model-react/interfaces/EntityListSnapshot.md#selectedids)
 
 ---
 
@@ -154,11 +154,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:15
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:7
+Defined in: [rx-model/dist/entity-list/headless.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L7)
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`sorts`](EntityListSnapshot.md#sorts)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`sorts`](/api/rx-model-react/interfaces/EntityListSnapshot.md#sorts)
 
 ---
 
@@ -168,10 +168,10 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:7
 readonly total: number | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:12
+Defined in: [rx-model/dist/entity-list/headless.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L12)
 
-Known total; empty when the data source does not provide one.
+已知总数；数据源未提供时为空。
 
 #### Inherited from
 
-[`EntityListSnapshot`](EntityListSnapshot.md).[`total`](EntityListSnapshot.md#total)
+[`EntityListSnapshot`](/api/rx-model-react/interfaces/EntityListSnapshot.md).[`total`](/api/rx-model-react/interfaces/EntityListSnapshot.md#total)

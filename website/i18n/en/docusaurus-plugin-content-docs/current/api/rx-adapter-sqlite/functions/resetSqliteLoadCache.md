@@ -4,9 +4,9 @@
 function resetSqliteLoadCache(): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official-load.utils.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official-load.utils.ts#L27)
+Defined in: [rx-adapter-sqlite/src/sqlite-official-load.utils.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official-load.utils.ts#L27)
 
-Clears the official sqlite-wasm module cache; for tests that need isolated module state only.
+清除官方 sqlite-wasm 模块缓存；仅供需要隔离模块状态的测试调用。
 
 ## Returns
 

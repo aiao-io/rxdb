@@ -1,16 +1,16 @@
 # MultiSelectEditor
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:20
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L20)
 
-VTable custom multi-select editor
+VTable 自定义多选编辑器
 
-Pops up an overlay with a checkbox list, supporting toggle multi-select; disabled options cannot be checked.
-On end-edit, writes the selected id list (comma-separated) back to the cell, and provides the id array via the onCommit callback.
-When no initial selection is explicitly passed, reads from the cell's origin value.
+弹出浮层显示 checkbox 列表，支持 toggle 多选；禁用的选项不可勾选。
+结束编辑时以选中 id 列表（逗号分隔）写回单元格，并通过 onCommit 回调给出 id 数组。
+未显式传入初始选中时，从单元格 origin 值读取。
 
 ## Extends
 
-- [`GlobalOverlayEditor`](GlobalOverlayEditor.md)
+- [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md)
 
 ## Constructors
 
@@ -24,17 +24,17 @@ new MultiSelectEditor(
 ): MultiSelectEditor;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:33
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L33)
 
-Creates a multi-select editor
+创建多选编辑器
 
 #### Parameters
 
-| Parameter      | Type                                                        | Description                                                                                          |
-| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `options`      | [`MultiSelectOption`](../interfaces/MultiSelectOption.md)[] | All selectable options                                                                               |
-| `selectedIds?` | `string`[] \| `null`                                        | Initially selected option IDs; when not passed (null / undefined), read from the cell's origin value |
-| `onCommit?`    | (`ids`) => `void`                                           | Commit callback on end-edit, receiving the currently selected ID list                                |
+| Parameter      | Type                                                                         | Description                                                         |
+| -------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `options`      | [`MultiSelectOption`](/api/rx-model-react/interfaces/MultiSelectOption.md)[] | 全部可选项                                                          |
+| `selectedIds?` | `string`[] \| `null`                                                         | 初始选中的选项 ID；不传（null / undefined）时从单元格 origin 值读取 |
+| `onCommit?`    | (`ids`) => `void`                                                            | 结束编辑时的提交回调，收到当前选中的 ID 列表                        |
 
 #### Returns
 
@@ -42,7 +42,7 @@ Creates a multi-select editor
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`constructor`](GlobalOverlayEditor.md#constructor)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`constructor`](/api/rx-model-react/classes/GlobalOverlayEditor.md#constructor)
 
 ## Properties
 
@@ -52,11 +52,11 @@ Creates a multi-select editor
 protected container: HTMLElement | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L67)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`container`](GlobalOverlayEditor.md#container)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`container`](/api/rx-model-react/classes/GlobalOverlayEditor.md#container)
 
 ---
 
@@ -66,11 +66,11 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 protected editCol: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L71)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`editCol`](GlobalOverlayEditor.md#editcol)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`editCol`](/api/rx-model-react/classes/GlobalOverlayEditor.md#editcol)
 
 ---
 
@@ -80,13 +80,13 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 readonly editorType: "multiselect-editor" = "multiselect-editor";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:25
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L25)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`editorType`](GlobalOverlayEditor.md#editortype)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`editorType`](/api/rx-model-react/classes/GlobalOverlayEditor.md#editortype)
 
 ---
 
@@ -96,11 +96,11 @@ VTable editor type identifier (the editor name registered with VTable)
 protected editRow: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L72)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`editRow`](GlobalOverlayEditor.md#editrow)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`editRow`](/api/rx-model-react/classes/GlobalOverlayEditor.md#editrow)
 
 ---
 
@@ -110,11 +110,11 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L66)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`messages`](GlobalOverlayEditor.md#messages)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`messages`](/api/rx-model-react/classes/GlobalOverlayEditor.md#messages)
 
 ---
 
@@ -128,11 +128,11 @@ protected table:
   | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L68)
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`table`](GlobalOverlayEditor.md#table)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`table`](/api/rx-model-react/classes/GlobalOverlayEditor.md#table)
 
 ## Accessors
 
@@ -144,7 +144,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 get protected focusedIndex(): number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L75)
 
 ##### Returns
 
@@ -152,7 +152,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`focusedIndex`](GlobalOverlayEditor.md#focusedindex)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`focusedIndex`](/api/rx-model-react/classes/GlobalOverlayEditor.md#focusedindex)
 
 ---
 
@@ -164,7 +164,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 get protected initialFocusIndex(): number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:22
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L22)
 
 ##### Returns
 
@@ -172,7 +172,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`initialFocusIndex`](GlobalOverlayEditor.md#initialfocusindex)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`initialFocusIndex`](/api/rx-model-react/classes/GlobalOverlayEditor.md#initialfocusindex)
 
 ---
 
@@ -184,7 +184,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 get protected itemCount(): number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:23
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L23)
 
 ##### Returns
 
@@ -192,7 +192,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`itemCount`](GlobalOverlayEditor.md#itemcount)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`itemCount`](/api/rx-model-react/classes/GlobalOverlayEditor.md#itemcount)
 
 ## Methods
 
@@ -202,9 +202,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L89)
 
-Repositions the overlay panel to the new cell rectangle
+根据新的单元格矩形重新定位浮层面板
 
 #### Parameters
 
@@ -218,7 +218,7 @@ Repositions the overlay panel to the new cell rectangle
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`adjustPosition`](GlobalOverlayEditor.md#adjustposition)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`adjustPosition`](/api/rx-model-react/classes/GlobalOverlayEditor.md#adjustposition)
 
 ---
 
@@ -228,7 +228,7 @@ Repositions the overlay panel to the new cell rectangle
 protected buildRows(panel): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:40
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L40)
 
 #### Parameters
 
@@ -242,7 +242,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`buildRows`](GlobalOverlayEditor.md#buildrows)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`buildRows`](/api/rx-model-react/classes/GlobalOverlayEditor.md#buildrows)
 
 ---
 
@@ -252,7 +252,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 protected close(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L96)
 
 #### Returns
 
@@ -260,7 +260,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`close`](GlobalOverlayEditor.md#close)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`close`](/api/rx-model-react/classes/GlobalOverlayEditor.md#close)
 
 ---
 
@@ -270,9 +270,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 getValue(): string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:39
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L39)
 
-Returns the ids of the currently selected options, joined with comma + space (storage value format, not display names)
+返回当前选中选项的 id，以逗号加空格拼接（存储值口径，非显示名）
 
 #### Returns
 
@@ -280,7 +280,7 @@ Returns the ids of the currently selected options, joined with comma + space (st
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`getValue`](GlobalOverlayEditor.md#getvalue)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`getValue`](/api/rx-model-react/classes/GlobalOverlayEditor.md#getvalue)
 
 ---
 
@@ -290,9 +290,9 @@ Returns the ids of the currently selected options, joined with comma + space (st
 isEditorElement(target): boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L87)
 
-Determines whether the target element belongs to the overlay panel
+判断目标元素是否属于浮层面板
 
 #### Parameters
 
@@ -306,7 +306,7 @@ Determines whether the target element belongs to the overlay panel
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`isEditorElement`](GlobalOverlayEditor.md#iseditorelement)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`isEditorElement`](/api/rx-model-react/classes/GlobalOverlayEditor.md#iseditorelement)
 
 ---
 
@@ -316,7 +316,7 @@ Determines whether the target element belongs to the overlay panel
 protected onDeleteKey(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L95)
 
 #### Returns
 
@@ -324,7 +324,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onDeleteKey`](GlobalOverlayEditor.md#ondeletekey)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onDeleteKey`](/api/rx-model-react/classes/GlobalOverlayEditor.md#ondeletekey)
 
 ---
 
@@ -334,9 +334,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 onEnd(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:37
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L37)
 
-Triggers the commit callback with the currently selected ID list on end-edit
+结束编辑时以当前选中的 ID 列表触发提交回调
 
 #### Returns
 
@@ -344,7 +344,7 @@ Triggers the commit callback with the currently selected ID list on end-edit
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onEnd`](GlobalOverlayEditor.md#onend)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onEnd`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onend)
 
 ---
 
@@ -354,7 +354,7 @@ Triggers the commit callback with the currently selected ID list on end-edit
 protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:42
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L42)
 
 #### Parameters
 
@@ -369,7 +369,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onFocusChange`](GlobalOverlayEditor.md#onfocuschange)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onFocusChange`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onfocuschange)
 
 ---
 
@@ -379,7 +379,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 protected onRowClick(idx): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:41
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L41)
 
 #### Parameters
 
@@ -393,7 +393,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onRowClick`](GlobalOverlayEditor.md#onrowclick)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onRowClick`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onrowclick)
 
 ---
 
@@ -403,9 +403,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 onStart(ctx): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:35
+Defined in: [rx-model/dist/entity-table/editors/multiselect-editor.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts#L35)
 
-Opens the overlay: when there is no explicit initial selection, parses the selected ids from the cell's origin value
+打开浮层：无显式初始选中时从单元格 origin 值解析已选 id
 
 #### Parameters
 
@@ -419,7 +419,7 @@ Opens the overlay: when there is no explicit initial selection, parses the selec
 
 #### Overrides
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`onStart`](GlobalOverlayEditor.md#onstart)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onStart`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onstart)
 
 ---
 
@@ -429,7 +429,7 @@ Opens the overlay: when there is no explicit initial selection, parses the selec
 protected refocusTable(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L97)
 
 #### Returns
 
@@ -437,7 +437,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`refocusTable`](GlobalOverlayEditor.md#refocustable)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`refocusTable`](/api/rx-model-react/classes/GlobalOverlayEditor.md#refocustable)
 
 ---
 
@@ -447,7 +447,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L93)
 
 #### Parameters
 
@@ -461,7 +461,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`rowAt`](GlobalOverlayEditor.md#rowat)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`rowAt`](/api/rx-model-react/classes/GlobalOverlayEditor.md#rowat)
 
 ---
 
@@ -471,7 +471,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 protected setFocused(idx): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L94)
 
 #### Parameters
 
@@ -485,4 +485,4 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Inherited from
 
-[`GlobalOverlayEditor`](GlobalOverlayEditor.md).[`setFocused`](GlobalOverlayEditor.md#setfocused)
+[`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`setFocused`](/api/rx-model-react/classes/GlobalOverlayEditor.md#setfocused)

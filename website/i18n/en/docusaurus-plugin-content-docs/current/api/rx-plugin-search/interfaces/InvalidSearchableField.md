@@ -1,8 +1,8 @@
 # InvalidSearchableField
 
-Defined in: [packages/rx-plugin-search/src/core/schema-validator.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/schema-validator.ts#L38)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L38)
 
-Details of a schema validation failure.
+Schema 校验失败详情。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Details of a schema validation failure.
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/schema-validator.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/schema-validator.ts#L40)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L40)
 
-Entity name (e.g. `Article`)
+实体名（如 `Article`）
 
 ---
 
@@ -24,9 +24,9 @@ Entity name (e.g. `Article`)
 readonly field: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/schema-validator.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/schema-validator.ts#L42)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L42)
 
-Field name (the name of the property declaration, Uncapitalize)
+字段名（property 声明的 name，Uncapitalize）
 
 ---
 
@@ -36,6 +36,6 @@ Field name (the name of the property declaration, Uncapitalize)
 readonly type: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/schema-validator.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/schema-validator.ts#L44)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L44)
 
-Actual type string
+实际类型字符串

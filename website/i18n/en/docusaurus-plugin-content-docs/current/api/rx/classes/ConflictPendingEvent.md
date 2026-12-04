@@ -1,10 +1,10 @@
 # ConflictPendingEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L549)
+Defined in: [rx/src/rx-events.ts:554](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L554)
 
-Conflict pending event
+冲突待处理事件
 
-Fired when a conflict resolution result is DEFER
+当有冲突解决结果为 DEFER 时触发
 
 ## Constructors
 
@@ -14,13 +14,13 @@ Fired when a conflict resolution result is DEFER
 new ConflictPendingEvent(conflicts): ConflictPendingEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:552](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L552)
+Defined in: [rx/src/rx-events.ts:557](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L557)
 
 #### Parameters
 
-| Parameter   | Type                                      | Description               |
-| ----------- | ----------------------------------------- | ------------------------- |
-| `conflicts` | [`Conflict`](../interfaces/Conflict.md)[] | The pending conflict list |
+| Parameter   | Type                                           | Description      |
+| ----------- | ---------------------------------------------- | ---------------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 待处理的冲突列表 |
 
 #### Returns
 
@@ -34,9 +34,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:552](https://github.com/aiao-io/rxdb
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:554](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L554)
+Defined in: [rx/src/rx-events.ts:559](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L559)
 
-The pending conflict list
+待处理的冲突列表
 
 ---
 
@@ -46,4 +46,4 @@ The pending conflict list
 readonly type: "CONFLICT_PENDING" = CONFLICT_PENDING_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:550](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L550)
+Defined in: [rx/src/rx-events.ts:555](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L555)

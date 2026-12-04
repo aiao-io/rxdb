@@ -1,15 +1,15 @@
 # JsonEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L15)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L15)
 
-JSON / KeyValue editor
+JSON / KeyValue 编辑器
 
-The overlay shows a textarea with syntax hints, suitable for editing json and keyValue types.
+浮层显示带语法提示的 textarea，适合编辑 json 和 keyValue 类型。
 
-- Ctrl+Enter: validate and commit
-- Escape: cancel (restore the original value)
-- Click outside: best-effort commit (commit if the JSON is valid, otherwise keep the original value)
-- JSON format errors shown in real time
+- Ctrl+Enter：验证并提交
+- Escape：取消（恢复原始值）
+- 点击外部：best-effort 提交（JSON 合法则提交，否则保持原始值）
+- 实时显示 JSON 格式错误
 
 ## Implements
 
@@ -35,9 +35,9 @@ new JsonEditor(): JsonEditor;
 readonly editorType: "json-editor" = 'json-editor';
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L26)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L26)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 ## Methods
 
@@ -47,9 +47,9 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L160)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L160)
 
-Returns the value currently being edited
+返回当前编辑值
 
 #### Returns
 
@@ -67,9 +67,9 @@ Returns the value currently being edited
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L171)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L171)
 
-Checks whether the target element belongs to the editor overlay
+判断目标元素是否属于编辑器浮层
 
 #### Parameters
 
@@ -93,9 +93,9 @@ Checks whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L165)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L165)
 
-Ends editing: cleans up the overlay panel and event listeners
+结束编辑：清理浮层面板与事件监听
 
 #### Returns
 
@@ -113,9 +113,9 @@ Ends editing: cleans up the overlay panel and event listeners
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L29)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L29)
 
-Opens the editor: builds the overlay textarea panel and initializes the original value
+打开编辑器：构建浮层 textarea 面板并初始化原始值
 
 #### Parameters
 

@@ -4,29 +4,29 @@
 function sqlStringLiteral(value): string;
 ```
 
-Defined in: [packages/rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sql-literal.ts#L64)
+Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L64)
 
-Formats a string as an SQL string literal.
+把字符串拼成 SQL 字符串字面量。
 
 ## Parameters
 
-| Parameter | Type     | Description                                                  |
-| --------- | -------- | ------------------------------------------------------------ |
-| `value`   | `string` | The raw string (possibly from a caller, such as a branch ID) |
+| Parameter | Type     | Description                             |
+| --------- | -------- | --------------------------------------- |
+| `value`   | `string` | 字符串原文（可能来自调用方，如分支 ID） |
 
 ## Returns
 
 `string`
 
-The literal wrapped in single quotes, with inner single quotes doubled
+单引号包裹、内部单引号已加倍的字面量
 
 ## Remarks
 
-Doubling single quotes is the SQL-standard escape, complete for both PostgreSQL (`standard_conforming_strings` defaults to
-`on` since 9.1, so backslash is no longer an escape character) and SQLite (backslash was never an escape character) — neither side needs,
-and neither side **should** apply, any processing of backslashes.
+单引号加倍是 SQL 标准转义，对 PostgreSQL（`standard_conforming_strings` 自 9.1 起默认为
+`on`，反斜杠不再是转义符）与 SQLite（反斜杠从来就不是转义符）都完备——两边都不需要，
+也**不应该**再对反斜杠做任何处理。
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when the value contains NUL: PostgreSQL would reject the whole statement and SQLite would silently truncate it,
-both of which are harder to diagnose than an exception
+[RxDBError](/api/rx/classes/RxDBError.md) 值含 NUL 时：PostgreSQL 会拒绝整条语句，SQLite 会静默截断，
+两种结果都比抛错难排查

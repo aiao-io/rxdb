@@ -4,22 +4,22 @@
 function getRxDBBackupAuthDomain(rxdb): string | null;
 ```
 
-Defined in: [packages/rx/src/backup/backup-target.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-target.ts#L14)
+Defined in: [rx/src/backup/backup-target.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L14)
 
-The encryption auth domain: the library name when some entity declares an encrypted column (same source as the keyring's namespace), otherwise `null`.
+加密认证域：有实体声明加密列时为库名（与 keyring 的 namespace 同源），否则 `null`。
 
 ## Parameters
 
-| Parameter | Type                         | Description             |
-| --------- | ---------------------------- | ----------------------- |
-| `rxdb`    | [`RxDB`](../classes/RxDB.md) | An `init()`-ed instance |
+| Parameter | Type                              | Description        |
+| --------- | --------------------------------- | ------------------ |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns
 
 `string` \| `null`
 
-The auth domain
+认证域
 
 ## Remarks
 
-The backup side writes it into the manifest and the restore side compares against it; both sides must be the same algorithm, so it lives in the core rather than one copy per adapter.
+备份端写进 manifest、恢复端拿来比较，两端必须是同一个算法，所以放在核心而不是各 adapter 里各写一份。

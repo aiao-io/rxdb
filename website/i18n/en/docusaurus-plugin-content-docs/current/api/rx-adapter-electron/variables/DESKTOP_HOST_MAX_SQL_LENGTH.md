@@ -4,12 +4,15 @@
 const DESKTOP_HOST_MAX_SQL_LENGTH: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts:13
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts#L13)
 
-Length cap for a single SQL text on the SQLite wire protocol (UTF-16 code units).
+SQLite 线协议上单条 SQL 文本的长度上限（UTF-16 码元）。
 
 ## Remarks
 
-Restore splices a row entry from the archive verbatim into an `INSERT … VALUES` statement sent downstream: entries are split at 1 MiB, a single row that exceeds it gets an entry to itself, up to 32 MiB (`SQLITE_BACKUP_MAX_ENTRY_BYTES`). The UTF-8 byte count is never smaller than the UTF-16 code unit count, so 64 Mi code units fit the largest entry plus the statement prefix. Protocol v1's 1_000_000 cannot even fit one regular entry; the relaxation takes effect together with protocol v2, so an old host is rejected at the handshake instead of refusing a statement mid-restore.
+恢复把归档里的一个行条目原样拼进一条 `INSERT … VALUES` 下发：条目按 1 MiB 切分，单行超过时
+独占一个条目，最大到 32 MiB（`SQLITE_BACKUP_MAX_ENTRY_BYTES`）。UTF-8 字节数不小于 UTF-16 码元数，
+所以 64 Mi 码元能装下最大的条目加上语句前缀。协议 v1 的 1_000_000 连一个常规条目都装不下，
+放宽随协议 v2 一起生效，老 host 在握手时就被拒绝，而不是在恢复中途拒收一条语句。
 
-The PGlite wire protocol does not follow the relaxation and keeps its own 1_000_000.
+PGlite 线协议不跟着放宽，仍是它自己的 1_000_000。

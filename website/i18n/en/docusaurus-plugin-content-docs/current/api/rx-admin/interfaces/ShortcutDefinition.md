@@ -1,8 +1,8 @@
 # ShortcutDefinition
 
-Defined in: [shortcuts/registry.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L40)
+Defined in: [shortcuts/registry.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L40)
 
-The declaration of a shortcut.
+一条快捷键的声明。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The declaration of a shortcut.
 readonly allowInInput?: boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L54)
+Defined in: [shortcuts/registry.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L54)
 
-Whether it responds inside an input field; by default combos containing Ctrl / Meta / Alt respond, plain character keys do not.
+在输入框里是否响应；缺省为含 Ctrl / Meta / Alt 的组合响应，纯字符键不响应。
 
 ---
 
@@ -24,9 +24,9 @@ Whether it responds inside an input field; by default combos containing Ctrl / M
 readonly combo: string;
 ```
 
-Defined in: [shortcuts/registry.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L44)
+Defined in: [shortcuts/registry.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L44)
 
-The key combo text, such as `Mod+K`.
+组合键文本，如 `Mod+K`。
 
 ---
 
@@ -36,15 +36,15 @@ The key combo text, such as `Mod+K`.
 readonly handler: (event) => void;
 ```
 
-Defined in: [shortcuts/registry.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L50)
+Defined in: [shortcuts/registry.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L50)
 
-Executed on a match.
+命中时执行。
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `event`   | [`KeyEventLike`](KeyEventLike.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `event`   | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md) |
 
 #### Returns
 
@@ -58,9 +58,9 @@ Executed on a match.
 readonly id: string;
 ```
 
-Defined in: [shortcuts/registry.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L42)
+Defined in: [shortcuts/registry.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L42)
 
-The unique identifier, used for enabling / disabling and listing in the UI.
+唯一标识，用于启停和在界面中列出。
 
 ---
 
@@ -70,9 +70,9 @@ The unique identifier, used for enabling / disabling and listing in the UI.
 readonly label?: string;
 ```
 
-Defined in: [shortcuts/registry.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L48)
+Defined in: [shortcuts/registry.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L48)
 
-The literal description, used when there is no `labelKey`.
+说明的字面量，无 `labelKey` 时使用。
 
 ---
 
@@ -82,9 +82,9 @@ The literal description, used when there is no `labelKey`.
 readonly labelKey?: string;
 ```
 
-Defined in: [shortcuts/registry.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L46)
+Defined in: [shortcuts/registry.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L46)
 
-The translation key of the description.
+说明的翻译键。
 
 ---
 
@@ -94,9 +94,9 @@ The translation key of the description.
 readonly when?: () => boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L52)
+Defined in: [shortcuts/registry.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L52)
 
-When it returns `false` the shortcut does not respond this time (e.g. while the screen is locked).
+返回 `false` 时本次不响应（例如锁屏时）。
 
 #### Returns
 

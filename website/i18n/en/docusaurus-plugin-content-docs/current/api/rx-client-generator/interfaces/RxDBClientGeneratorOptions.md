@@ -1,8 +1,8 @@
 # RxDBClientGeneratorOptions
 
-Defined in: [core/RxDBClientGenerator.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L45)
+Defined in: [core/RxDBClientGenerator.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L45)
 
-Code shape and query type configuration of the RxDB client generator.
+RxDB 客户端生成器的代码形态与查询类型配置。
 
 ## Properties
 
@@ -12,10 +12,10 @@ Code shape and query type configuration of the RxDB client generator.
 relationQueryDeep?: number;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L53)
+Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L53)
 
-Relation query depth
-Minimum is 1
+关系查询深度
+最小为 1
 
 #### Default
 
@@ -26,11 +26,11 @@ Minimum is 1
 #### Examples
 
 ```ts
-1 allows querying own basic properties + basic properties of own relations
+1 允许查询自己的基本属性 + 自己的关系的基本属性
 ```
 
 ```ts
-2 allows querying own basic properties + basic properties of own relations + basic properties of the relations of own relations
+2 允许查询自己的基本属性 + 自己的关系的基本属性 + 自己关系的关系的基本属性
 ```
 
 ---
@@ -41,9 +41,9 @@ Minimum is 1
 splitFiles?: boolean;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L58)
+Defined in: [core/RxDBClientGenerator.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L58)
 
-Whether to split by entity name into separate files, with the index file exporting all entities collectively
+是否按 entity 名字拆分到独立文件，index 文件集合导出所有 entity
 
 #### Default
 

@@ -4,26 +4,26 @@
 function findNodeByValue(nodes, value): FieldTreeNode | undefined;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:303](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L303)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:303](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L303)
 
-Finds a node in the tree
+在树中查找节点
 
 ## Parameters
 
-| Parameter | Type                                                | Description                   |
-| --------- | --------------------------------------------------- | ----------------------------- |
-| `nodes`   | [`FieldTreeNode`](../interfaces/FieldTreeNode.md)[] | Tree node list                |
-| `value`   | `string`                                            | Value to find (the full path) |
+| Parameter | Type                                                           | Description            |
+| --------- | -------------------------------------------------------------- | ---------------------- |
+| `nodes`   | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | 树节点列表             |
+| `value`   | `string`                                                       | 要查找的值（完整路径） |
 
 ## Returns
 
-[`FieldTreeNode`](../interfaces/FieldTreeNode.md) \| `undefined`
+[`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md) \| `undefined`
 
-The found node or undefined
+找到的节点或 undefined
 
 ## Example
 
 ```ts
 const node = findNodeByValue(tree, 'orders.items.productName');
-console.log(node?.displayName); // 'Product name'
+console.log(node?.displayName); // '商品名称'
 ```

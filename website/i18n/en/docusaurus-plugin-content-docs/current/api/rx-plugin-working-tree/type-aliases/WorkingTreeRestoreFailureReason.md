@@ -4,12 +4,11 @@
 type WorkingTreeRestoreFailureReason = 'conflict' | 'dirty_working_tree' | 'incompatible_schema' | 'unreachable_target';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L81)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L81)
 
-The cause of a rejected `restore()` call.
+一次 `restore()` 被拒的成因。
 
 ## Remarks
 
-The discriminator is a `reason` rather than "which field is present": restore has more than one failure exit,
-and discriminating by field would make every old call site's `else` branch silently treat each new reason as
-an old one.
+判别位做成 `reason` 而不是「哪个字段在」：restore 的失败出口不止一种，靠字段判别的话，每加一个
+新原因，所有旧调用点的 `else` 分支都会静默地把新原因当成旧原因处理。

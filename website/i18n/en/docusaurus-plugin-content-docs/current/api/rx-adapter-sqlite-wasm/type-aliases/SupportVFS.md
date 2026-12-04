@@ -4,12 +4,12 @@
 type SupportVFS = 'memory' | 'idb' | 'idb-memory' | 'opfs' | 'fs-handle';
 ```
 
-Defined in: [packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts#L15)
+Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts#L15)
 
-Supported @subframe7536/sqlite-wasm storage presets
+支持的 @subframe7536/sqlite-wasm 存储预设
 
-- `memory`: `MemoryVFS` + wa-sqlite.wasm, purely in-memory
-- `idb`: `IDBBatchAtomicVFS` + wa-sqlite-async.wasm, IndexedDB persistence
-- `idb-memory`: `IDBMirrorVFS` + wa-sqlite-async.wasm, memory + IndexedDB mirror
-- `opfs`: `OPFSCoopSyncVFS` + wa-sqlite.wasm, OPFS (Worker required)
-- `fs-handle`: `OPFSAnyContextVFS` + wa-sqlite-async.wasm, FileSystemDirectoryHandle
+- `memory`: `MemoryVFS` + wa-sqlite.wasm，纯内存
+- `idb`: `IDBBatchAtomicVFS` + wa-sqlite-async.wasm，IndexedDB 持久化
+- `idb-memory`: `IDBMirrorVFS` + wa-sqlite-async.wasm，内存 + IndexedDB 镜像
+- `opfs`: `OPFSCoopSyncVFS` + wa-sqlite.wasm，OPFS（必须 Worker）
+- `fs-handle`: `OPFSAnyContextVFS` + wa-sqlite-async.wasm，FileSystemDirectoryHandle

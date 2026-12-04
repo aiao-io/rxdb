@@ -1,14 +1,14 @@
-# rxdb-plugin-search-angular
+# rx-plugin-search-angular
 
-The Angular integration layer for [`@aiao/rx-plugin-search`](../rx-plugin-search/README.md). Provides `useSearch()`, which adapts the search plugin's `SearchHandle` into an Angular signal consumption interface.
+[`@aiao/rx-plugin-search`](/api/rx-plugin-search/README.md) 的 Angular 集成层。提供 `useSearch()`，将搜索插件的 `SearchHandle` 适配为 Angular signal 消费接口。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-plugin-search-angular @angular/core rxjs
 ```
 
-## Usage
+## 用法
 
 ```typescript
 import { Component, input } from '@angular/core';
@@ -53,68 +53,68 @@ export class SearchPage {
 }
 ```
 
-`startSearch()` must complete before creating `SearchPage`. The plugin declares `inject: ['adapter:local']`, so the host installs it only after the local
-adapter is ready; therefore FTS is already installed by the time `await connect()` returns. `database.searchPlugin.ready`
-is an explicit confirmation of "is it installed" — it resolves on success, rejects with the original error on failure, and rejects with `destroyed` after the epoch is released (disconnect / rollback).
-It is one per connection epoch, so it must be read again after reconnecting.
+`startSearch()` 必须在创建 `SearchPage` 前完成。插件声明 `inject: ['adapter:local']`，宿主在本地
+适配器就绪后才安装它，因此 `await connect()` 返回时 FTS 已经装好；`database.searchPlugin.ready`
+是「装上没有」的显式确认——安装成功 resolve，失败 reject 原始错误，纪元被释放（断连 / 回滚）后
+reject `destroyed`。它一个连接纪元一格，重连之后要重新读一次。
 
-`useSearch` returns `UseSearchReturn`. The binding layer holds the underlying `SearchHandle` and automatically
-calls `destroy()` when the component is destroyed or the input is rebuilt; callers should not destroy the handle again.
+`useSearch` 返回 `UseSearchReturn`。绑定层持有底层 `SearchHandle`，组件销毁或输入重建时自动
+`destroy()`；调用方不应再次销毁 handle。
 
-### Signal inputs and the rebuild contract (consistent across all three frameworks)
+### Signal 入参与重建契约（三端一致）
 
-Both `source` and `options` accept plain values or `Signal`s. When the resolved value changes, the old `SearchHandle` is destroyed and
-a new handle is seeded with the **user's current query**:
+`source` 与 `options` 都接受普通值或 `Signal`。解析值变化时旧 `SearchHandle` 被销毁、
+新 handle 以**用户当前 query** 播种：
 
-- `initialQuery` only acts as a seed **at first creation** and does not participate in the rebuild criteria afterwards,
-  so passing `initialQuery: query()` does not rebuild the handle on every keystroke;
-- `options` are compared semantically (`collections` / `debounce` / `pageSize` / `snippetLength`) rather than by reference,
-  so a new object literal produced by each recomputation does not trigger a rebuild;
-- after a rebuild, `loadMore` / `clear` / `retry` are always routed to the latest handle, and late emissions from the old handle no longer write to the signal;
-- the old handle is `destroy()`ed by the rebuild path itself and does not pile up on the `DestroyRef`.
+- `initialQuery` **只在首次创建时**作种子，此后不再参与重建判据，
+  因此传 `initialQuery: query()` 不会导致每次击键重建 handle；
+- `options` 按语义（`collections` / `debounce` / `pageSize` / `snippetLength`）而非引用比较，
+  每次重算新建的字面量不触发重建；
+- 重建后 `loadMore` / `clear` / `retry` 一律路由到最新 handle，旧 handle 的晚到 emission 不再写入 signal；
+- 旧 handle 由重建路径自己 `destroy()`，不会堆积到 `DestroyRef` 上。
 
-The criteria are shared across all three frameworks via core's `searchOptionsEqual`, so rebuild timing never differs by framework.
+判据由 core 的 `searchOptionsEqual` 三端共用，重建时机不会因框架而异。
 
-Symmetric functionality across the three frameworks: React uses `useSearch` ([`@aiao/rx-plugin-search-react`](../rx-plugin-search-react/README.md)), Vue uses `useSearch` ([`@aiao/rx-plugin-search-vue`](../rx-plugin-search-vue/README.md)).
+三框架同功能对称：React 用 `useSearch`（[`@aiao/rx-plugin-search-react`](/api/rx-plugin-search-react/README.md)），Vue 用 `useSearch`（[`@aiao/rx-plugin-search-vue`](/api/rx-plugin-search-vue/README.md)）。
 
-## Documentation
+## 文档
 
-- Repository home: [https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
-- See the project documentation site for framework integration and search guides
+- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 框架集成与搜索指南见项目文档站
 
 ## License
 
 [MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
 
-rxdb-plugin-search-angular - Angular integration layer
+rx-plugin-search-angular - Angular 集成层
 
-Provides `useSearch()`, which adapts `@aiao/rx-plugin-search`'s `SearchHandle` into an Angular signal
-consumption interface. Naming is consistent with the React / Vue binding layers.
+提供 `useSearch()`，将 `@aiao/rx-plugin-search` 的 `SearchHandle` 适配为 Angular signal
+消费接口。命名与 React / Vue 绑定层一致。
 
 ## Classes
 
-| Class                                                   | Description                                                                                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [SearchExecutionError](classes/SearchExecutionError.md) | Runtime execution error (SQL failure / storage unavailable); recoverable via [SearchHandle.retry](interfaces/SearchHandle.md#retry). |
+| Class                                                                                 | Description                                                                                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [SearchExecutionError](/api/rx-plugin-search-angular/classes/SearchExecutionError.md) | 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rx-plugin-search-angular/interfaces/SearchHandle.md#retry) 恢复。 |
 
 ## Interfaces
 
-| Interface                                          | Description                                                                                                                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [SearchHandle](interfaces/SearchHandle.md)         | The reactive handle returned by `collection.search()` / `rxDB.search()`.                                                                                          |
-| [SearchOptions](interfaces/SearchOptions.md)       | Adjustable parameters for a single search request; can override the [SearchPluginOptions](../rx-plugin-search/interfaces/SearchPluginOptions.md) global defaults. |
-| [SearchResult](interfaces/SearchResult.md)         | A single search hit.                                                                                                                                              |
-| [SearchSourceLike](interfaces/SearchSourceLike.md) | The minimal data source shape exposing a `search()` method (`RxDB` / `RxCollection`).                                                                             |
-| [UseSearchReturn](interfaces/UseSearchReturn.md)   | Return value of [useSearch](functions/useSearch.md).                                                                                                              |
+| Interface                                                                        | Description                                                                                                              |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [SearchHandle](/api/rx-plugin-search-angular/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchOptions](/api/rx-plugin-search-angular/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
+| [SearchResult](/api/rx-plugin-search-angular/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
+| [SearchSourceLike](/api/rx-plugin-search-angular/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [UseSearchReturn](/api/rx-plugin-search-angular/interfaces/UseSearchReturn.md)   | [useSearch](/api/rx-plugin-search-angular/functions/useSearch.md) 返回值。                                               |
 
 ## Type Aliases
 
-| Type Alias                                 | Description                                          |
-| ------------------------------------------ | ---------------------------------------------------- |
-| [SearchState](type-aliases/SearchState.md) | The five states of the `SearchHandle` state machine. |
+| Type Alias                                                               | Description                 |
+| ------------------------------------------------------------------------ | --------------------------- |
+| [SearchState](/api/rx-plugin-search-angular/type-aliases/SearchState.md) | `SearchHandle` 状态机五态。 |
 
 ## Functions
 
-| Function                            | Description                                                           |
-| ----------------------------------- | --------------------------------------------------------------------- |
-| [useSearch](functions/useSearch.md) | Adapts the reactive outputs of a `SearchHandle` into Angular signals. |
+| Function                                                          | Description                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------- |
+| [useSearch](/api/rx-plugin-search-angular/functions/useSearch.md) | 将 `SearchHandle` 的响应式输出适配为 Angular signal。 |

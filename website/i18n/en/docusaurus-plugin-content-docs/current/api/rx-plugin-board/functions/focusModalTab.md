@@ -4,19 +4,19 @@
 function focusModalTab(root, backwards): boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/focus-trap.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/focus-trap.ts#L44)
+Defined in: [rx-plugin-board/src/focus-trap.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/focus-trap.ts#L44)
 
-Confines Tab within the modal; an empty modal focuses the container, middle positions keep the browser order.
+将模态框的 Tab 限制在框内；空框聚焦容器，中间位置沿用浏览器顺序。
 
 ## Parameters
 
-| Parameter   | Type          | Description                           |
-| ----------- | ------------- | ------------------------------------- |
-| `root`      | `HTMLElement` | The root element of the current board |
-| `backwards` | `boolean`     | Whether Shift + Tab was pressed       |
+| Parameter   | Type          | Description          |
+| ----------- | ------------- | -------------------- |
+| `root`      | `HTMLElement` | 当前看板的根元素     |
+| `backwards` | `boolean`     | 是否按下 Shift + Tab |
 
 ## Returns
 
 `boolean`
 
-true when the focus has been taken over
+已接管焦点时为 true

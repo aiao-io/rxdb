@@ -1,12 +1,13 @@
 # WorkingTreeEntryRow
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L75)
 
-The row persisted after folding (the mutable part of `rxdb_working_tree_entry`)
+折叠之后落盘的那一行（`rxdb_working_tree_entry` 的可变部分）
 
 ## Remarks
 
-Does not include `id` / `branch` / `createdAt` / `updatedAt`: those four fields are decided by the storage layer and unique constraints, and the fold rules have no opinion about them. Including them would force a pure function to fabricate primary keys and timestamps.
+不含 `id` / `branch` / `createdAt` / `updatedAt`：那四个字段由存储层与唯一约束决定，
+折叠规则对它们没有意见。把它们放进来只会逼着纯函数去编造主键与时间戳。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Does not include `id` / `branch` / `createdAt` / `updatedAt`: those four fields 
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L80)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L80)
 
-The entity name
+实体名
 
 ---
 
@@ -28,9 +29,9 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L83)
 
-The entity primary key
+实体主键
 
 ---
 
@@ -40,9 +41,9 @@ The entity primary key
 readonly fingerprint: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L95)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L95)
 
-The fingerprint after the latest write
+最新一次写入后的指纹
 
 ---
 
@@ -52,9 +53,9 @@ The fingerprint after the latest write
 readonly inversePatch: WorkingTreePatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L92)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L92)
 
-The inverse patch from the **first capture**
+**首次捕获**的逆向 patch
 
 ---
 
@@ -64,9 +65,9 @@ The inverse patch from the **first capture**
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L77)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L77)
 
-The namespace the entity belongs to
+实体所属命名空间
 
 ---
 
@@ -76,9 +77,9 @@ The namespace the entity belongs to
 readonly operation: WorkingTreeEntryOperation;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L86)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L86)
 
-The net operation relative to HEAD after folding
+折叠后相对 HEAD 的净操作
 
 ---
 
@@ -88,9 +89,9 @@ The net operation relative to HEAD after folding
 readonly origin: WriteEntryOrigin;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L98)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L98)
 
-The latest write's origin
+最新一次写入的来源
 
 ---
 
@@ -100,9 +101,9 @@ The latest write's origin
 readonly patch: WorkingTreePatch;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L89)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L89)
 
-The latest composed forward patch
+最新合成的正向 patch
 
 ---
 
@@ -112,9 +113,9 @@ The latest composed forward patch
 readonly sourceChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L107)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L107)
 
-The latest write's source change; diagnostics only
+最新一次写入的来源 change；仅诊断
 
 ---
 
@@ -124,9 +125,9 @@ The latest write's source change; diagnostics only
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L104)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L104)
 
-The transaction the latest write belongs to
+最新一次写入所属的事务
 
 ---
 
@@ -136,6 +137,6 @@ The transaction the latest write belongs to
 readonly unitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L101)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L101)
 
-The atomic unit the latest write belongs to
+最新一次写入所属的原子单元

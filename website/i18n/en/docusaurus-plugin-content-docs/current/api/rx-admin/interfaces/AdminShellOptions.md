@@ -4,9 +4,9 @@ sidebar_label: 'AdminShellOptions⟨TIcon⟩'
 
 # AdminShellOptions`<TIcon>`
 
-Defined in: [shell/types.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L27)
+Defined in: [shell/types.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L27)
 
-The options for creating the shell.
+创建外壳的选项。
 
 ## Type Parameters
 
@@ -22,9 +22,9 @@ The options for creating the shell.
 readonly brand?: object;
 ```
 
-Defined in: [shell/types.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L37)
+Defined in: [shell/types.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L37)
 
-The brand: the application name used in the sidebar / top bar, the dynamic title, and the default watermark copy.
+品牌：用于侧栏 / 顶栏的应用名、动态标题与水印默认文案。
 
 #### documentTitleKey?
 
@@ -32,7 +32,7 @@ The brand: the application name used in the sidebar / top bar, the dynamic title
 readonly documentTitleKey?: string;
 ```
 
-The document title translation key in the application runtime's default namespace.
+应用运行时默认命名空间中的文档标题翻译键。
 
 #### title
 
@@ -46,7 +46,7 @@ readonly title: string;
 readonly titleKey?: string;
 ```
 
-The brand translation key in the application runtime's default namespace.
+应用运行时默认命名空间中的品牌翻译键。
 
 ---
 
@@ -56,9 +56,9 @@ The brand translation key in the application runtime's default namespace.
 readonly defaults?: DeepPartial<AdminPreferences>;
 ```
 
-Defined in: [shell/types.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L49)
+Defined in: [shell/types.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L49)
 
-The application-level default preferences, overriding the in-package defaults.
+应用级默认偏好，覆盖包内默认值。
 
 ---
 
@@ -68,9 +68,9 @@ The application-level default preferences, overriding the in-package defaults.
 readonly extensions?: readonly PreferenceExtension[];
 ```
 
-Defined in: [shell/types.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L51)
+Defined in: [shell/types.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L51)
 
-The business extension preferences, shown in the "Extensions" tab.
+业务扩展偏好，显示在「拓展」页签。
 
 ---
 
@@ -80,9 +80,9 @@ The business extension preferences, shown in the "Extensions" tab.
 readonly homeUrl?: string;
 ```
 
-Defined in: [shell/types.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L35)
+Defined in: [shell/types.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L35)
 
-The home page URL: go back here after the last tab is closed, `/` by default.
+首页地址：关闭最后一个页签后回到这里，缺省 `/`。
 
 ---
 
@@ -92,9 +92,9 @@ The home page URL: go back here after the last tab is closed, `/` by default.
 readonly host?: ShellHost;
 ```
 
-Defined in: [shell/types.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L63)
+Defined in: [shell/types.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L63)
 
-The host object, taking the globals by default.
+宿主对象，缺省取全局。
 
 ---
 
@@ -104,9 +104,9 @@ The host object, taking the globals by default.
 readonly i18n?: I18n;
 ```
 
-Defined in: [shell/types.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L45)
+Defined in: [shell/types.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L45)
 
-The application's own i18n runtime; `adminMessages` needs to be added to its `catalogs`. Defaults to a static runtime containing only the shell catalog (Chinese).
+应用自己的国际化运行时；需要把 `adminMessages` 加入它的 `catalogs`。缺省使用跟随宿主语言的静态运行时。
 
 ---
 
@@ -116,9 +116,9 @@ The application's own i18n runtime; `adminMessages` needs to be added to its `ca
 readonly initialUrl?: string;
 ```
 
-Defined in: [shell/types.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L33)
+Defined in: [shell/types.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L33)
 
-The initial URL, `window.location.pathname` by default.
+初始地址，缺省取 `window.location.pathname`。
 
 ---
 
@@ -128,9 +128,9 @@ The initial URL, `window.location.pathname` by default.
 readonly lockHasher?: PasswordHasher;
 ```
 
-Defined in: [shell/types.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L61)
+Defined in: [shell/types.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L61)
 
-The lock screen password hashing, PBKDF2-SHA256 (Web Crypto) by default.
+锁屏密码哈希，缺省 PBKDF2-SHA256（Web Crypto）。
 
 ---
 
@@ -140,9 +140,9 @@ The lock screen password hashing, PBKDF2-SHA256 (Web Crypto) by default.
 readonly menu?: readonly MenuNode<TIcon>[];
 ```
 
-Defined in: [shell/types.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L31)
+Defined in: [shell/types.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L31)
 
-The initial navigation menu, later updated via [AdminShell.setMenu](AdminShell.md#setmenu).
+初始导航菜单，之后用 [AdminShell.setMenu](/api/rx-admin/interfaces/AdminShell.md#setmenu) 更新。
 
 ---
 
@@ -154,19 +154,19 @@ readonly migrateLegacy?: (storage) =>
   | null;
 ```
 
-Defined in: [shell/types.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L53)
+Defined in: [shell/types.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L53)
 
-Migrates preferences from the legacy storage key on first use.
+首次使用时从旧版本存储键迁移偏好。
 
 #### Parameters
 
-| Parameter | Type                            |
-| --------- | ------------------------------- |
-| `storage` | [`StorageLike`](StorageLike.md) |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
+| `storage` | [`StorageLike`](/api/rx-admin/interfaces/StorageLike.md) |
 
 #### Returns
 
-\| [`DeepPartial`](../type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](AdminPreferences.md)&gt;
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
 \| `null`
 
 ---
@@ -177,9 +177,9 @@ Migrates preferences from the legacy storage key on first use.
 readonly mobileBreakpoint?: number;
 ```
 
-Defined in: [shell/types.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L59)
+Defined in: [shell/types.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L59)
 
-The mobile breakpoint (px), 768 by default.
+移动端断点（px），缺省 768。
 
 ---
 
@@ -189,9 +189,9 @@ The mobile breakpoint (px), 768 by default.
 readonly navigate: (url) => void;
 ```
 
-Defined in: [shell/types.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L29)
+Defined in: [shell/types.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L29)
 
-The route navigation; the shell itself is router-agnostic.
+路由跳转，外壳本身与路由库无关。
 
 #### Parameters
 
@@ -211,9 +211,9 @@ The route navigation; the shell itself is router-agnostic.
 readonly storage?: object;
 ```
 
-Defined in: [shell/types.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L55)
+Defined in: [shell/types.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L55)
 
-The persistence media, `localStorage` / `sessionStorage` by default.
+持久化介质，缺省取 `localStorage` / `sessionStorage`。
 
 #### local?
 
@@ -235,9 +235,9 @@ readonly session?: StorageLike;
 readonly storagePrefix?: string;
 ```
 
-Defined in: [shell/types.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L57)
+Defined in: [shell/types.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L57)
 
-The storage key prefix, used for isolation when multiple apps share an origin, `aiao.admin` by default.
+存储键前缀，同源多应用时用于隔离，缺省 `aiao.admin`。
 
 ---
 
@@ -247,6 +247,6 @@ The storage key prefix, used for isolation when multiple apps share an origin, `
 readonly themes?: readonly ThemeOption[];
 ```
 
-Defined in: [shell/types.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L47)
+Defined in: [shell/types.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L47)
 
-The available themes; must match the daisyUI themes enabled in the styles, `light` / `dark` by default.
+可选主题，必须与样式里启用的 daisyUI 主题一致，缺省 `light` / `dark`。

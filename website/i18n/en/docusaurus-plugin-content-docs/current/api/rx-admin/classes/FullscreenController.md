@@ -1,15 +1,14 @@
 # FullscreenController
 
-Defined in: [widgets/fullscreen.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L46)
+Defined in: [widgets/fullscreen.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L46)
 
-Browser fullscreen control; state syncs with `fullscreenchange` (even Esc exits are detected).
+浏览器全屏控制，状态随 `fullscreenchange` 同步（Esc 退出也能感知）。
 
 ## Remarks
 
-The browser may reject fullscreen requests when there is no user gesture, the iframe lacks
-permission, or the host view does not support it (the Promise rejects or never settles).
-The controller funnels these cases into an `unsupported` state instead of throwing unhandled
-errors, so buttons disable themselves and tell the user the environment cannot do it.
+浏览器可能在无用户手势、iframe 权限不足或宿主视图不支持时拒绝全屏请求（Promise
+拒绝甚至永不响应）。控制器把这些情况收敛为 `unsupported` 状态而不是抛出未处理
+错误，按钮据此禁用并提示用户当前环境不可用。
 
 ## Constructors
 
@@ -19,15 +18,15 @@ errors, so buttons disable themselves and tell the user the environment cannot d
 new FullscreenController(document): FullscreenController;
 ```
 
-Defined in: [widgets/fullscreen.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L66)
+Defined in: [widgets/fullscreen.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L66)
 
-Creates the controller.
+创建控制器。
 
 #### Parameters
 
-| Parameter  | Type                                                                       | Description                                                                                             |
-| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `document` | [`FullscreenDocument`](../interfaces/FullscreenDocument.md) \| `undefined` | The document; when omitted (SSR / tests), toggling becomes a no-op and the state is marked unsupported. |
+| Parameter  | Type                                                                                  | Description                                            |
+| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `document` | [`FullscreenDocument`](/api/rx-admin/interfaces/FullscreenDocument.md) \| `undefined` | 文档；缺省（SSR / 测试）时切换为空操作并标记为不支持。 |
 
 #### Returns
 
@@ -43,13 +42,13 @@ Creates the controller.
 get isFullscreen(): ReadableStore<boolean>;
 ```
 
-Defined in: [widgets/fullscreen.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L53)
+Defined in: [widgets/fullscreen.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L53)
 
-Whether fullscreen is active.
+是否处于全屏。
 
 ##### Returns
 
-[`ReadableStore`](../interfaces/ReadableStore.md)&lt;`boolean`&gt;
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`boolean`&gt;
 
 ---
 
@@ -61,13 +60,13 @@ Whether fullscreen is active.
 get unsupported(): ReadableStore<boolean>;
 ```
 
-Defined in: [widgets/fullscreen.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L58)
+Defined in: [widgets/fullscreen.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L58)
 
-Whether fullscreen is currently unusable in this environment: the capability is missing, or the most recent toggle was rejected / never settled.
+环境当前是否无法使用全屏：能力缺失，或最近一次切换被拒绝 / 无响应。
 
 ##### Returns
 
-[`ReadableStore`](../interfaces/ReadableStore.md)&lt;`boolean`&gt;
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`boolean`&gt;
 
 ## Methods
 
@@ -77,9 +76,9 @@ Whether fullscreen is currently unusable in this environment: the capability is 
 destroy(): void;
 ```
 
-Defined in: [widgets/fullscreen.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L92)
+Defined in: [widgets/fullscreen.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L90)
 
-Stops listening.
+停止监听。
 
 #### Returns
 
@@ -93,9 +92,9 @@ Stops listening.
 toggle(): Promise<void>;
 ```
 
-Defined in: [widgets/fullscreen.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L75)
+Defined in: [widgets/fullscreen.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L75)
 
-Enters or exits fullscreen.
+进入或退出全屏。
 
 #### Returns
 

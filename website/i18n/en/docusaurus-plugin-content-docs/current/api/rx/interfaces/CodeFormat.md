@@ -1,8 +1,8 @@
 # CodeFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L66)
+Defined in: [rx/src/entity/cascade-options.interface.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L66)
 
-Source code. When `language` is non-empty it is passed through as-is, without validating whether the language exists.
+源代码。`language` 非空时原样透传，不校验语言是否存在。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Source code. When `language` is non-empty it is passed through as-is, without va
 kind: 'code';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L67)
+Defined in: [rx/src/entity/cascade-options.interface.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L67)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:67](https://git
 language?: string;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L68)
+Defined in: [rx/src/entity/cascade-options.interface.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L68)

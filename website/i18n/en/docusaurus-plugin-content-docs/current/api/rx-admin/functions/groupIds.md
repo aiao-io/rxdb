@@ -4,9 +4,9 @@
 function groupIds<T>(nodes): string[];
 ```
 
-Defined in: [layout/menu.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L158)
+Defined in: [layout/menu.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L158)
 
-The ids of all groups (nodes with children) in the menu, including nested groups, pre-order.
+菜单里的全部分组（有子项的节点）id，含嵌套分组，先序。
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ The ids of all groups (nodes with children) in the menu, including nested groups
 
 ## Parameters
 
-| Parameter | Type                                                          | Description    |
-| --------- | ------------------------------------------------------------- | -------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The menu tree. |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
 
 ## Returns
 
 `string`[]
 
-The group ids.
+分组 id。

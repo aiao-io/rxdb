@@ -4,65 +4,65 @@
 function compactChanges<T>(changes, actions?): SwitchVersionActions;
 ```
 
-Defined in: [packages/rx/src/sync-contract/compact-changes.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/compact-changes.ts#L46)
+Defined in: [rx/src/sync-contract/compact-changes.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/compact-changes.ts#L46)
 
-Compacts a change list into SwitchVersionActions (specialized for the Push scenario).
+压缩变更列表为 SwitchVersionActions（专用于 Push 场景）
 
-Uses state-machine logic to process change compaction, specialized for the Push scenario:
+使用状态机逻辑处理变更压缩，针对 Push 场景特化：
 
-- Data created locally and then deleted (INSERT → DELETE with `inversePatch` null) does not need to be pushed
-- Deletion of data that already exists remotely (`inversePatch` not null) must push a DELETE
+- 本地新建后删除的数据（INSERT → DELETE 且 inversePatch 为 null）不需要 push
+- 远程已有数据的删除（inversePatch 不为 null）必须 push DELETE
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](../interfaces/IRxDBChange.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                            | Description                                      |
-| ---------- | --------------------------------------------------------------- | ------------------------------------------------ |
-| `changes`  | `T`[]                                                           | The raw change list (sorted by id automatically) |
-| `actions?` | [`SwitchVersionActions`](../interfaces/SwitchVersionActions.md) | -                                                |
+| Parameter  | Type                                                                 | Description                      |
+| ---------- | -------------------------------------------------------------------- | -------------------------------- |
+| `changes`  | `T`[]                                                                | 原始变更列表（会自动按 id 排序） |
+| `actions?` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | -                                |
 
 ## Returns
 
-[`SwitchVersionActions`](../interfaces/SwitchVersionActions.md)
+[`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)
 
-The compacted operation set.
+压缩后的操作集合
 
 ## Example
 
 ```typescript
-// Scenario 1: created locally and then deleted (no push needed)
+// 场景1：本地新建后删除（不需要 push）
 const changes1 = [
   { type: 'INSERT', entityId: '1', patch: { name: 'Alice' }, inversePatch: null },
   `{ type: 'DELETE', entityId: '1', patch: null, inversePatch: null }`
 ];
 const actions1 = compactChanges(changes1);
-// actions1.deletes.size === 0 (local data the server has never seen; no need to notify deletion)
+// actions1.deletes.size === 0（本地数据，服务器从未见过，不需要通知删除）
 
-// Scenario 2: remote data deleted (must push DELETE)
+// 场景2：远程数据被删除（必须 push DELETE）
 const changes2 = [
   { type: 'UPDATE', entityId: '1', patch: { name: 'Bob' }, inversePatch: { name: 'Alice' } },
   `{ type: 'DELETE', entityId: '1', patch: null, inversePatch: { name: 'Bob' } }`
 ];
 const actions2 = compactChanges(changes2);
-// actions2.deletes.size === 1 (the server has this data; deletion must be notified)
+// actions2.deletes.size === 1（服务器有这条数据，必须通知删除）
 ```
 
 ## Remarks
 
-**Compaction rules (Push-only)**:
+**压缩规则（Push 专用）**：
 
-- `INSERT → DELETE` + `inversePatch === null` → cancel out (created locally, the server has never seen it)
-- `INSERT → DELETE` + `inversePatch !== null` → keep the DELETE (the server already has the old data)
-- `INSERT → UPDATE*` → merge into INSERT (insert the final state at once)
-- `UPDATE → UPDATE*` → merge into UPDATE (merge all patches)
-- `UPDATE → DELETE` → keep the DELETE (the server must know the data was deleted)
+- `INSERT → DELETE` + `inversePatch === null` → 抵消（本地新建，服务器从未见过）
+- `INSERT → DELETE` + `inversePatch !== null` → 保留 DELETE（服务器已有旧数据）
+- `INSERT → UPDATE*` → 合并为 INSERT（一次性插入最终状态）
+- `UPDATE → UPDATE*` → 合并为 UPDATE（合并所有 patch）
+- `UPDATE → DELETE` → 保留 DELETE（服务器必须知道数据被删除）
 
-**Difference from `get_switch_version_actions`**:
+**与 `get_switch_version_actions` 的区别**：
 
-- `get_switch_version_actions`: branch switch scenario, `INSERT → DELETE` cancels out completely
-- `compactChanges`: Push scenario, decides whether the server must be notified based on `inversePatch`
+- `get_switch_version_actions`：分支切换场景，`INSERT → DELETE` 完全抵消
+- `compactChanges`：Push 场景，基于 `inversePatch` 判断是否需要通知服务器

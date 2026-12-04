@@ -4,17 +4,17 @@ sidebar_label: 'FindNeighborsOptions⟨T, U, V⟩'
 
 # FindNeighborsOptions`<T, U, V>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L153)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L153)
 
-Graph neighbor query options (basic)
+图邻居查询选项（基础）
 
 ## Type Parameters
 
-| Type Parameter                                                                                          | Default type                                                |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md)         | [`EntityType`](../../rx/type-aliases/EntityType.md)         |
-| <a id="type-parameter-u"></a> `U`                                                                       | [`GraphWhere`](../type-aliases/GraphWhere.md)&lt;`T`&gt;    |
-| <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](../type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](../type-aliases/EdgeFilterOptions.md) |
+| Type Parameter                                                                                                            | Default type                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)                            | [`EntityType`](/api/rx/type-aliases/EntityType.md)                            |
+| <a id="type-parameter-u"></a> `U`                                                                                         | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;    |
+| <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) |
 
 ## Properties
 
@@ -24,13 +24,13 @@ Graph neighbor query options (basic)
 direction?: "in" | "out" | "both";
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L170)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L170)
 
-Query direction
+查询方向
 
-- 'in': in-edge neighbors (nodes pointing at the current node)
-- 'out': out-edge neighbors (nodes pointed to from the current node)
-- 'both': neighbors in both directions (default)
+- 'in': 入边邻居（指向当前节点的节点）
+- 'out': 出边邻居（从当前节点指出的节点）
+- 'both': 双向邻居（默认）
 
 #### Default
 
@@ -46,18 +46,18 @@ Query direction
 edgeWhere?: V;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L224)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L224)
 
-Edge filter conditions
-Applied to the properties of connecting edges (weight, custom properties, etc.)
+边过滤条件
+应用于连接边的属性（权重、自定义属性等）
 
 #### Example
 
 ```typescript
-// Only query high-weight neighbors (requires weight enabled)
+// 只查询高权重的邻居（需要启用 weight）
 edgeWhere: `{ weight: { min: 5 } }`;
 
-// Only query relations of a specific category
+// 只查询特定类别的关系
 edgeWhere: `{ properties: { category: 'business' } }`;
 ```
 
@@ -69,9 +69,9 @@ edgeWhere: `{ properties: { category: 'business' } }`;
 entityId: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L161)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L161)
 
-ID of the starting node
+起始节点 ID
 
 ---
 
@@ -81,14 +81,14 @@ ID of the starting node
 level?: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L203)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L203)
 
-Maximum number of hops (excludes the starting node)
+最大跳数（不包含起始节点）
 
-- 0: query no neighbors (findNeighbors returns an empty array, countNeighbors returns 0)
-- 1: only direct neighbors (1 hop)
-- 2: 1-hop + 2-hop neighbors
-- 3: 1-hop + 2-hop + 3-hop neighbors
+- 0: 不查询任何邻居（findNeighbors 返回空数组，countNeighbors 返回 0）
+- 1: 仅直接邻居（1跳）
+- 2: 1跳 + 2跳邻居
+- 3: 1跳 + 2跳 + 3跳邻居
 
 #### Default
 
@@ -106,23 +106,23 @@ Maximum number of hops (excludes the starting node)
 
 #### Remarks
 
-- **The result excludes the starting node itself**
-- When level \< 0, it is normalized to 1
-- When level \> 100, it is capped at 100 (to prevent performance issues)
-- Results are deduplicated automatically (when the same node is reachable via different paths, only the shortest path is returned)
+- **返回结果不包含起始节点本身**
+- 当 level \< 0 时，会被规范化为 1
+- 当 level \> 100 时，会被限制为 100（防止性能问题）
+- 结果自动去重（同一节点通过不同路径到达时只返回最短路径）
 
 #### Example
 
 ```typescript
-// Find direct friends (1 hop)
+// 查询直接好友（1跳）
 findNeighbors({ entityId: 'user1', level: 1 });
-// returns: [{ node: friend1, edge: {...}, level: 1 }, ...]
+// 返回: [{ node: friend1, edge: {...}, level: 1 }, ...]
 
-// Find friends of friends (2nd-degree connections, 1 hop + 2 hops)
+// 查询好友的好友（2度人脉，1跳+2跳）
 findNeighbors({ entityId: 'user1', level: 2 });
-// returns: [
-//   { node: friend1, edge: {...}, level: 1 },      // 1 hop
-//   { node: friendOfFriend, edge: {...}, level: 2 } // 2 hops
+// 返回: [
+//   { node: friend1, edge: {...}, level: 1 },      // 1跳
+//   { node: friendOfFriend, edge: {...}, level: 2 } // 2跳
 // ]
 ```
 
@@ -134,9 +134,9 @@ findNeighbors({ entityId: 'user1', level: 2 });
 limit?: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L231)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L231)
 
-Maximum number of nodes returned by findNeighbors; countNeighbors ignores this field.
+findNeighbors 最多返回的节点数；countNeighbors 忽略此字段。
 
 #### Default
 
@@ -156,7 +156,7 @@ Maximum number of nodes returned by findNeighbors; countNeighbors ignores this f
 where?: U;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L209)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L209)
 
-Node filter conditions
-Applied to the properties of neighbor nodes
+节点过滤条件
+应用于邻居节点的属性

@@ -4,10 +4,11 @@
 const ENTITY_FIELDS_DTO_VERSION: 1 = 1;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L182)
+Defined in: [rx/src/entity/entity-field.utils.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L182)
 
-Protocol version of the field descriptor DTO.
+字段描述 DTO 的协议版本。
 
 ## Remarks
 
-Single source of truth: `describeEntityFields()` writes it and `parseEntityFieldsDescriptor()` validates it first. Any version mismatch fails parsing outright — no cross-version compatibility.
+唯一真相源：`describeEntityFields()` 写入它，`parseEntityFieldsDescriptor()` 先校验它。
+版本不匹配一律解析失败，不做跨版本兼容。

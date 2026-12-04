@@ -4,17 +4,18 @@ sidebar_label: 'ReadableStore⟨T⟩'
 
 # ReadableStore`<T>`
 
-Defined in: [store.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L10)
+Defined in: [store.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L10)
 
-A synchronous snapshot + subscription source.
+同步快照 + 订阅源。
 
 ## Remarks
 
-The three framework bindings bridge it to their own reactive primitives: React's `useSyncExternalStore`, Vue's `shallowRef`, Angular's `toSignal`. `value` must keep its reference stable when the input has not changed.
+三端绑定把它桥接到各自的响应式原语：React 的 `useSyncExternalStore`、Vue 的 `shallowRef`、
+Angular 的 `toSignal`。`value` 必须在输入未变时保持引用稳定。
 
 ## Extended by
 
-- [`ShortcutPreferences`](ShortcutPreferences.md)
+- [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md)
 
 ## Type Parameters
 
@@ -30,9 +31,9 @@ The three framework bindings bridge it to their own reactive primitives: React's
 readonly changes$: Observable<T>;
 ```
 
-Defined in: [store.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L14)
+Defined in: [store.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L14)
 
-An observable that replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更的可观察对象。
 
 ---
 
@@ -42,9 +43,9 @@ An observable that replays the current value and pushes subsequent changes.
 readonly value: T;
 ```
 
-Defined in: [store.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L12)
+Defined in: [store.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L12)
 
-The synchronous snapshot of the current value.
+当前值的同步快照。
 
 ## Methods
 
@@ -54,18 +55,18 @@ The synchronous snapshot of the current value.
 subscribe(listener): () => void;
 ```
 
-Defined in: [store.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L20)
+Defined in: [store.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L20)
 
-Subscribes to subsequent changes without replaying the current value.
+订阅后续变更，不回放当前值。
 
 #### Parameters
 
-| Parameter  | Type                | Description          |
-| ---------- | ------------------- | -------------------- |
-| `listener` | (`value`) => `void` | The change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-The unsubscribe function.
+退订函数。
 
 () => `void`

@@ -4,18 +4,18 @@
 function encodeCanonicalBase64(bytes): string;
 ```
 
-Defined in: [v2/base64.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/base64.ts#L62)
+Defined in: [v2/base64.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/base64.ts#L62)
 
-Encodes a byte sequence as RFC 4648 standard base64 (with canonical padding).
+把字节序列编码为 RFC 4648 标准 base64（带规范 padding）。
 
 ## Parameters
 
-| Parameter | Type         | Description          |
-| --------- | ------------ | -------------------- |
-| `bytes`   | `Uint8Array` | The bytes to encode. |
+| Parameter | Type         | Description  |
+| --------- | ------------ | ------------ |
+| `bytes`   | `Uint8Array` | 待编码字节。 |
 
 ## Returns
 
 `string`
 
-A canonical base64 string; an empty input yields an empty string.
+规范 base64 字符串；空输入返回空串。

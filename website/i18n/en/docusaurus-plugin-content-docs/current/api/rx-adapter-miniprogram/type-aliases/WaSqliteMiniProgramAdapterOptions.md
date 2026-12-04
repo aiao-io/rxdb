@@ -4,6 +4,6 @@
 type WaSqliteMiniProgramAdapterOptions = WaSqliteMiniProgramOptions | WaSqliteMiniProgramHostOptions;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L246)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:246](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L246)
 
-The config accepted by the adapter and the client: either `wechat` or `host`.
+adapter 与客户端接收的配置：`wechat` 与 `host` 二选一。

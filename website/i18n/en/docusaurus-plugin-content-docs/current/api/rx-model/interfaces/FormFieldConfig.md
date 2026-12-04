@@ -1,8 +1,8 @@
 # FormFieldConfig
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L16)
+Defined in: [rx-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L16)
 
-Form field configuration
+表单字段配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Form field configuration
 displayName: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L20)
+Defined in: [rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L20)
 
-Display name
+显示名称
 
 ---
 
@@ -24,9 +24,9 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L44)
+Defined in: [rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L44)
 
-Whether it is an encrypted column
+是否为加密列
 
 ---
 
@@ -36,9 +36,9 @@ Whether it is an encrypted column
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L32)
+Defined in: [rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L32)
 
-Allowed values of the enum type
+枚举类型的可选值
 
 ---
 
@@ -48,9 +48,9 @@ Allowed values of the enum type
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L18)
+Defined in: [rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L18)
 
-Field name
+字段名
 
 ---
 
@@ -60,9 +60,9 @@ Field name
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L40)
+Defined in: [rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L40)
 
-Field semantic annotation (affects only display and control selection, not the runtime value type)
+字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 
 ---
 
@@ -72,9 +72,9 @@ Field semantic annotation (affects only display and control selection, not the r
 helpText?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L52)
+Defined in: [rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L52)
 
-Help text
+帮助文本
 
 ---
 
@@ -84,9 +84,9 @@ Help text
 hidden?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L46)
+Defined in: [rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L46)
 
-Whether it is hidden
+是否隐藏
 
 ---
 
@@ -96,9 +96,9 @@ Whether it is hidden
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L34)
+Defined in: [rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L34)
 
-Schema for key-value type fields
+键值类型字段的 Schema
 
 ---
 
@@ -108,9 +108,9 @@ Schema for key-value type fields
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L26)
+Defined in: [rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L26)
 
-Whether it can be null
+是否可为空
 
 ---
 
@@ -120,9 +120,9 @@ Whether it can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L42)
+Defined in: [rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L42)
 
-Display metadata for enum/multi-select values (label / color / disabled)
+枚举/多选值的展示元数据（label / color / disabled）
 
 ---
 
@@ -132,9 +132,9 @@ Display metadata for enum/multi-select values (label / color / disabled)
 order?: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L48)
+Defined in: [rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L48)
 
-Ordering weight
+排序权重
 
 ---
 
@@ -144,9 +144,9 @@ Ordering weight
 placeholder?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L50)
+Defined in: [rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L50)
 
-Placeholder
+占位提示
 
 ---
 
@@ -156,9 +156,9 @@ Placeholder
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L24)
+Defined in: [rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L24)
 
-Whether it is read-only
+是否只读
 
 ---
 
@@ -168,9 +168,9 @@ Whether it is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L36)
+Defined in: [rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L36)
 
-Name of the entity the relation field refers to
+关系字段关联的实体名
 
 ---
 
@@ -180,9 +180,9 @@ Name of the entity the relation field refers to
 relatedNamespace?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L38)
+Defined in: [rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L38)
 
-Namespace of the entity the relation field refers to
+关系字段关联实体的命名空间
 
 ---
 
@@ -192,9 +192,9 @@ Namespace of the entity the relation field refers to
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L28)
+Defined in: [rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L28)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -204,9 +204,9 @@ Whether it is required
 span?: 1 | 2;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L54)
+Defined in: [rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L54)
 
-Number of grid columns it spans (1 or 2)
+占据的栅格列数（1 或 2）
 
 ---
 
@@ -216,9 +216,9 @@ Number of grid columns it spans (1 or 2)
 type: EntityFieldType;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L22)
+Defined in: [rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L22)
 
-Field type
+字段类型
 
 ---
 
@@ -228,6 +228,6 @@ Field type
 unique?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L30)
+Defined in: [rx-model/src/entity-form/interfaces.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L30)
 
-Whether it is unique
+是否唯一

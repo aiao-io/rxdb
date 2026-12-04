@@ -4,26 +4,26 @@
 function getRelationIgnoreKeys(relation): string[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:68
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L68)
 
-Gets the keys that the relation needs to ignore (to avoid circular references)
+获取关系需要忽略的键（避免循环引用）
 
 ## Parameters
 
-| Parameter  | Type                                                                        | Description              |
-| ---------- | --------------------------------------------------------------------------- | ------------------------ |
-| `relation` | [`EntityRelationMetadata`](../../rx/type-aliases/EntityRelationMetadata.md) | Entity relation metadata |
+| Parameter  | Type                                                                       | Description    |
+| ---------- | -------------------------------------------------------------------------- | -------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) | 实体关系元数据 |
 
 ## Returns
 
 `string`[]
 
-List of keys to ignore
+需要忽略的键列表
 
 ## Remarks
 
-For ONE_TO_MANY and MANY_TO_MANY relations, returns mappedProperty (if it exists)
-to avoid infinite recursion
+对于 ONE_TO_MANY 和 MANY_TO_MANY 关系，返回 mappedProperty（如果存在）
+以避免无限递归
 
 ## Example
 

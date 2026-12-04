@@ -1,25 +1,25 @@
 # EntityMetadataOptions
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L113)
+Defined in: [rx/src/entity/entity-options.interface.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L188)
 
-Entity definition metadata options interface.
-Used to configure the complete options of the `@Entity` decorator, defining the structure and behavior of the entity.
+实体定义元数据选项接口
+用于配置 `@Entity` 装饰器的完整选项，定义实体的结构和行为
 
-This interface is the core of entity definition and contains all of an entity's configuration:
+这个接口是实体定义的核心，包含了实体的所有配置信息：
 
-- Basic information: name, namespace, display name
-- Structural information: properties, relations, indexes
-- Behavioral information: abstract-class flag, logging configuration, sync strategy
+- 基本信息：名称、命名空间、显示名称
+- 结构信息：属性、关系、索引
+- 行为信息：抽象类标记、日志配置、同步策略
 
 ## Example
 
 ```typescript
 @Entity({
   name: 'User',
-  displayName: 'User',
+  displayName: '用户',
   properties: [
-    { name: 'name', type: PropertyType.string, displayName: 'Name' },
-    `{ name: 'age', type: PropertyType.number, displayName: 'Age' }`
+    { name: 'name', type: PropertyType.string, displayName: '姓名' },
+    `{ name: 'age', type: PropertyType.number, displayName: '年龄' }`
   ],
   relations: [
     { name: 'profile', kind: RelationKind.ONE_TO_ONE, mappedEntity: 'Profile', mappedProperty: 'user' },
@@ -37,10 +37,22 @@ class User extends EntityBase {}
 abstract?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L188)
+Defined in: [rx/src/entity/entity-options.interface.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L263)
 
-Whether it is an abstract entity.
-Abstract classes cannot be instantiated.
+是否为抽象实体
+抽象类是不能被实例化的
+
+---
+
+### access? \{#access\}
+
+```ts
+access?: EntityAccessOptions;
+```
+
+Defined in: [rx/src/entity/entity-options.interface.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L404)
+
+行所属的作用域，见 [EntityAccessOptions](/api/rx/interfaces/EntityAccessOptions.md)；规则形式的写权限要求声明它
 
 ---
 
@@ -50,18 +62,16 @@ Abstract classes cannot be instantiated.
 checks?: EntityCheckMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L281)
+Defined in: [rx/src/entity/entity-options.interface.ts:356](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L356)
 
-Entity-level CHECK constraints (single-row invariants, enforced at the storage layer).
+实体级 CHECK 约束（单行不变量，落在存储层）。
 
-A property-level `check` is its syntactic sugar; the two join inheritance merging together by `name` — a
-same-name item on a child entity overrides the parent's, and items with different names all take effect. The
-constraint name is generated deterministically from the prefix `ck_` + table name + `name` + the 8-character
-hash of the normalized expression; changing the expression without renaming is judged as drift (US-030 AC#11).
+属性级 `check` 是它的语法糖；两者按 `name` 一起进继承合并——子实体同名项覆盖
+父实体的，异名项全部生效。约束名由前缀 `ck_` + 表名 + `name` + 规范化表达式
+8 位哈希确定性生成，改表达式不改名即判为漂移（US-030 AC#11）。
 
-When an existing table does not match the declaration, `init()` throws `RxDBConstraintDriftError` without
-auto-creating it; creation is written by the user into `migrations`, which happen to run right before the
-drift check.
+已有表与声明不一致时 `init()` 抛 `RxDBConstraintDriftError`，不自动补建；
+补建由用户写进 `migrations`，它恰好排在漂移检查之前执行。
 
 #### Example
 
@@ -101,30 +111,30 @@ class Item extends EntityBase {}
 computedProperties?: EntityPropertyMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L219)
+Defined in: [rx/src/entity/entity-options.interface.ts:294](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L294)
 
-Computed properties.
-Dynamically computed read-only properties, not stored in the database.
+计算属性
+动态计算的只读属性，不存储在数据库中
 
-## Usage conditions
+## 使用条件
 
-- The corresponding feature must be enabled in `features` (e.g. `tree: { hasChildren: true }`)
-- Readable on the entity only, not modifiable
+- 必须在 `features` 中启用对应功能（如 `tree:{ hasChildren: true }`）
+- 仅在实体上可读，不可修改
 
-## Computation sources
+## 计算来源
 
-1. **Database query**: for example the `hasChildren` property of a tree structure
-2. **Class method**: computed via a getter method, e.g. `fullName = firstName + lastName`
-3. **Complex logic**: dynamically generated from business rules (to be implemented)
+1. **数据库查询**：例如树结构的 `hasChildren` 属性
+2. **类方法**：通过 getter 方法计算，如 `fullName = firstName + lastName`
+3. **复杂逻辑**：基于业务规则动态生成（待实现）
 
 #### Example
 
 ```typescript
-// A computed property in a tree structure
+// 树结构中的计算属性
 computedProperties: [`{ name: 'hasChildren', type: PropertyType.boolean }`];
 ```
 
-**Note:** currently used only in tree structures (the `tree` feature).
+**注意：** 当前仅在树结构（`tree` feature）中使用
 
 ---
 
@@ -134,14 +144,14 @@ computedProperties: [`{ name: 'hasChildren', type: PropertyType.boolean }`];
 displayName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L140)
+Defined in: [rx/src/entity/entity-options.interface.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L215)
 
-Display name.
+显示名称
 
 #### Example
 
 ```ts
-('User', 'Order item');
+('用户', '订单项');
 ```
 
 ---
@@ -152,22 +162,18 @@ Display name.
 exclusions?: EntityExclusionMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L312)
+Defined in: [rx/src/entity/entity-options.interface.ts:387](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L387)
 
-Entity-level interval exclusion constraints: two rows are mutually exclusive when all their equal columns are
-equal and their intervals intersect in every dimension (US-030 phase C).
+实体级区间排他约束：相等列全部相等、且每一维区间都相交的两行互斥（US-030 阶段 C）。
 
-On PG this becomes `EXCLUDE USING gist` (`btree_gist` is loaded by the adapter); on SQLite it becomes two
-triggers for insert / update; violations are normalized on both backends into `RxDBExclusionViolationError`
-carrying both sides' intervals. Inheritance merging is by `name` — a same-name item on a child entity overrides
-the parent's, and items with different names all take effect. The constraint name is generated
-deterministically from `ex_` + table name + `name` + the hash of the normalized definition; when an existing
-table does not match the declaration, `init()` throws `RxDBConstraintDriftError` without auto-creating it.
+PG 落成 `EXCLUDE USING gist`（`btree_gist` 由适配器加载），SQLite 落成插入 / 更新两个触发器，
+违约在两后端都归一成 `RxDBExclusionViolationError`，携带双方区间。按 `name` 进继承合并——
+子实体同名项覆盖父实体的，异名项全部生效。约束名由 `ex_` + 表名 + `name` + 规范化定义哈希
+确定性生成；已有表与声明不一致时 `init()` 抛 `RxDBConstraintDriftError`，不自动补建。
 
-A NULL endpoint means unbounded on that side; empty intervals and inverted intervals conflict with no row —
-to reject inverted intervals, add a separate CHECK. Checks run per row immediately (no deferred checks):
-writes where two rows **swap** intervals — a legal final state that nonetheless passes through overlap
-regardless of order — are not supported and must be done in two steps through an intermediate value.
+端点 NULL 即该侧无界；空区间与倒置区间不与任何行冲突，要拒绝倒置区间请另加 CHECK。
+检查按行即时进行（不提供延迟检查）：两行**互换**区间这类终态合法、却无论顺序都经过重叠的
+写入不支持，须经中间值分两步写。
 
 #### Example
 
@@ -195,10 +201,10 @@ class BomLineOccurrence extends EntityBase {}
 extends?: string[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L146)
+Defined in: [rx/src/entity/entity-options.interface.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L221)
 
-The list of inherited entity names.
-Indicates which entities the current entity inherits from.
+继承的实体名称列表
+表示当前实体继承自哪些实体
 
 ---
 
@@ -208,9 +214,9 @@ Indicates which entities the current entity inherits from.
 features?: EntityMetadataFeatures;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L317)
+Defined in: [rx/src/entity/entity-options.interface.ts:392](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L392)
 
-Feature flags.
+功能特性
 
 ---
 
@@ -220,12 +226,11 @@ Feature flags.
 foreignKeys?: EntityForeignKeyMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L246)
+Defined in: [rx/src/entity/entity-options.interface.ts:321](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L321)
 
-Entity-level multi-column foreign key constraints.
+实体级多列外键约束。
 
-Single-column relations still use `relations`; use this configuration only when multiple columns must be
-validated as one unit.
+单列关系仍使用 `relations`；只有需要把多列作为一个整体校验时才使用本配置。
 
 ---
 
@@ -235,10 +240,10 @@ validated as one unit.
 indexes?: EntityIndexMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L239)
+Defined in: [rx/src/entity/entity-options.interface.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L314)
 
-The entity's index configuration.
-Indexes defined by this entity itself, not including inherited ones.
+实体的索引配置
+自己定义的索引，不包括继承的
 
 ---
 
@@ -248,23 +253,21 @@ Indexes defined by this entity itself, not including inherited ones.
 log?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L177)
+Defined in: [rx/src/entity/entity-options.interface.ts:252](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L252)
 
-Whether to write a change log (`rxdb_change`).
+是否写变更日志（`rxdb_change`）
 
 #### Remarks
 
-Once turned off, writes to this table produce no change-log entries, so none of the capabilities built on it
-can see this entity:
+关掉之后这张表的写不产生变更日志，于是建在它上面的能力一个也看不见这个实体：
 
-- History and undo/redo do not record its changes;
-- Branch switches do not project its rows; all branches see the same data;
-- Sync push does not push its local changes;
-- Saving does not dispatch the entity's CREATE / UPDATE events; live queries cannot see inserts and updates and must re-read themselves; removal still dispatches REMOVE as usual (and NEW at construction is dispatched as usual too);
-- The draft-cache plugin does not take its drafts; with the working-tree plugin installed it does not enter version control (status / diff / commit / restore all exclude it).
+- 历史与撤销 / 重做不记录它的改动；
+- 切换分支不投影它的行，所有分支看到同一份数据；
+- 同步推送不推它的本地改动；
+- 保存不派发实体的 CREATE / UPDATE 事件，活查询看不到新增与修改、要自己重读；删除照常派发 REMOVE（构造时的 NEW 也照常派发）；
+- 草稿缓存插件不收它的草稿；装了工作树插件时它不进版本控制（status / diff / commit / restore 都不含它）。
 
-Suitable for data maintained by the library itself that needs no traceability (such as the storage plugin's
-file metadata) — not a performance switch for business entities.
+适合库自己维护、不需要回溯的数据（如 storage 插件的文件元数据），不是业务实体的性能开关。
 
 #### Default
 
@@ -280,24 +283,21 @@ true;
 manualOrder?: boolean | ManualOrderOptions;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:360](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L360)
+Defined in: [rx/src/entity/entity-options.interface.ts:440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L440)
 
-Manual ordering: `true` means one sequence for the whole table, `{ groupBy }` means one sequence per group field.
+手动排序：`true` 为整表一条序列，`{ groupBy }` 为按分组字段各自一条序列
 
 #### Remarks
 
-Explicit opt-in: enabled only when declared; entities that merely happen to have a `sortOrder` field behave
-unchanged. Once enabled, the entity must declare its own `sortOrder`: string, writable, non-computed,
-unencrypted, non-null (`nullable` is false, i.e. `NOT NULL` at table creation) — violations report
-`invalidManualOrder` at registration time. Inherited nearest-first along the prototype chain; a subclass may
-write `false` to turn it off, or rewrite the group fields.
+显式 opt-in：只有声明了才启用，恰好有 `sortOrder` 字段的实体行为不变。
+启用后实体必须自己声明 `sortOrder`：string、可写、非计算、非加密、非空（`nullable` 为假，建表即 `NOT NULL`），
+违反在注册期报 `invalidManualOrder`。沿原型链就近继承，子类可写 `false` 关掉、或改写分组字段。
 
-Group fields must be scalar columns of the entity itself (including many-to-one foreign key columns),
-non-computed, writable, unencrypted — see [ManualOrderOptions](ManualOrderOptions.md). Queries without
-`orderBy` default to ordering by `[group fields… asc, sortOrder asc, id asc]`; writes that changed the group
-fields without providing a `sortOrder` are appended within the transaction to the end of the new group.
+分组字段只能是实体自身的标量列（含多对一外键列），非计算、可写、非加密，见 [ManualOrderOptions](/api/rx/interfaces/ManualOrderOptions.md)。
+未给 `orderBy` 的查询默认按 `[分组字段… asc, sortOrder asc, id asc]` 排；
+改了分组字段而没给 `sortOrder` 的写入在事务内追加到新组末尾。
 
-Not called `sortable`: property-level / relation-level `sortable` already means "the column header can be sorted".
+不叫 `sortable`：属性级 / 关系级的 `sortable` 已表示「列头可排序」。
 
 #### Default
 
@@ -332,9 +332,9 @@ class Todo extends EntityBase implements ISortableEntity {
 name: Capitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L127)
+Defined in: [rx/src/entity/entity-options.interface.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L202)
 
-Name.
+名称
 
 ---
 
@@ -344,12 +344,12 @@ Name.
 namespace?: Lowercase<string>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L122)
+Defined in: [rx/src/entity/entity-options.interface.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L197)
 
-Namespace.
-May only contain lowercase English letters.
-Becomes a schema in postgres.
-Becomes a table prefix in sqlite.
+命名空间
+只能包含小写的英文字母
+在 postgres 里会变成 schema
+在 sqlite 会变成 table 的前缀
 
 #### Example
 
@@ -371,13 +371,13 @@ Becomes a table prefix in sqlite.
 permissions?: EntityPermissionOptions;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L324)
+Defined in: [rx/src/entity/entity-options.interface.ts:399](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L399)
 
-Write-operation permissions, see [EntityPermissionOptions](EntityPermissionOptions.md).
+写操作权限，见 [EntityPermissionOptions](/api/rx/interfaces/EntityPermissionOptions.md)
 
 #### Default
 
-All three operations are `'both'`.
+三操作都是 `'both'`
 
 ---
 
@@ -387,10 +387,10 @@ All three operations are `'both'`.
 properties?: EntityPropertyMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L194)
+Defined in: [rx/src/entity/entity-options.interface.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L269)
 
-The entity's property table.
-Properties defined by this entity itself, not including inherited ones.
+实体的属性表
+自己定义的属性，不包括继承的
 
 ---
 
@@ -400,20 +400,19 @@ Properties defined by this entity itself, not including inherited ones.
 relations?: EntityRelationMetadataOptions[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L233)
+Defined in: [rx/src/entity/entity-options.interface.ts:308](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L308)
 
-The entity's relation configuration.
-Relations defined by this entity itself, not including inherited ones.
+实体的关系配置
+自己定义的关系，不包括继承的
 
-Defines the associations between this entity and other entities, supporting four relation types:
+定义实体与其他实体之间的关联关系，支持四种关系类型：
 
-- ONE_TO_ONE: a one-to-one relation, such as a user and a user profile
-- ONE_TO_MANY: a one-to-many relation, such as a user and the user's many posts
-- MANY_TO_ONE: a many-to-one relation, such as many posts and one author
-- MANY_TO_MANY: a many-to-many relation, such as students and courses
+- ONE_TO_ONE：一对一关系，如用户和用户资料
+- ONE_TO_MANY：一对多关系，如用户和用户的多篇文章
+- MANY_TO_ONE：多对一关系，如多篇文章和一个作者
+- MANY_TO_MANY：多对多关系，如学生和课程
 
-The system automatically handles foreign keys, queries and association operations according to the relation
-configuration.
+系统会根据关系配置自动处理外键、查询和关联操作
 
 ---
 
@@ -423,16 +422,16 @@ configuration.
 repository?: RxDBRepositoryName;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L159)
+Defined in: [rx/src/entity/entity-options.interface.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L234)
 
-Custom repository.
+自定义 repository
 
 #### Remarks
 
-The value comes from the facade-axis registry [RxDBRepositoryName](../type-aliases/RxDBRepositoryName.md): the
-core `Repository` and the facades plugins register via `declare module` (such as `TreeRepository` /
-`GraphRepository`) are first-class citizens alike in completion. When the name has not been registered via
-`RxDB.repository()`, `EntityManager.init()` still throws to block it.
+取值来自门面轴注册表 [RxDBRepositoryName](/api/rx/type-aliases/RxDBRepositoryName.md)：核心的 `Repository`
+与插件经 `declare module` 注册的门面（如 `TreeRepository` / `GraphRepository`）
+在补全里同为一等公民。
+名字没经 `RxDB.repository()` 登记过时，`EntityManager.init()` 仍会抛错拦下。
 
 #### Default
 
@@ -448,9 +447,9 @@ core `Repository` and the facades plugins register via `declare module` (such as
 sync?: SyncOptions;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L182)
+Defined in: [rx/src/entity/entity-options.interface.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L257)
 
-Entity sync configuration.
+实体同步配置
 
 ---
 
@@ -460,8 +459,8 @@ Entity sync configuration.
 tableName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L134)
+Defined in: [rx/src/entity/entity-options.interface.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L209)
 
-Table name.
-The table name in the database.
-When omitted, it is the same as `name`.
+表名称
+数据库中的表名称
+没有填写就是 name 一样

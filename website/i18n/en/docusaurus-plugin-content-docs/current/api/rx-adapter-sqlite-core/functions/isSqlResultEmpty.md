@@ -4,18 +4,18 @@
 function isSqlResultEmpty(result): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L77)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L77)
 
-Checks whether a sqlite result is empty
+检查 sqlite 结果是否为空
 
 ## Parameters
 
-| Parameter | Type                                                          | Description         |
-| --------- | ------------------------------------------------------------- | ------------------- |
-| `result`  | [`SqliteSuccessResult`](../interfaces/SqliteSuccessResult.md) | SQLite query result |
+| Parameter | Type                                                                                   | Description     |
+| --------- | -------------------------------------------------------------------------------------- | --------------- |
+| `result`  | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | SQLite 查询结果 |
 
 ## Returns
 
 `boolean`
 
-Whether the result is empty
+是否为空结果

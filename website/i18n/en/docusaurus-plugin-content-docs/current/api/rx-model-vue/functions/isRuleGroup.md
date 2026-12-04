@@ -4,9 +4,9 @@
 function isRuleGroup<T>(item): item is QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:176
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L176)
 
-Type guard: determines whether the item is a rule group
+类型守卫：判断是否为规则组
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Type guard: determines whether the item is a rule group
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                    | Description                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `item`    | \| [`QueryBuilderRule`](../type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](../interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | The rule or rule group to test |
+| Parameter | Type                                                                                                                                                                                  | Description          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `item`    | \| [`QueryBuilderRule`](/api/rx-model-vue/type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model-vue/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | 待判断的规则或规则组 |
 
 ## Returns
 
 `item is QueryBuilderRuleGroup<T>`
 
-Returns true if it is a rule group, otherwise false
+若为规则组则返回 true，否则返回 false

@@ -7,6 +7,6 @@ const TIMEZONE_ZONES: ReadonlyArray<{
 }>;
 ```
 
-Defined in: [widgets/timezone.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L17)
+Defined in: [widgets/timezone.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L17)
 
-Common timezones, grouped geographically with ascending offsets within each group.
+常用时区，按地理分组、组内偏移升序。

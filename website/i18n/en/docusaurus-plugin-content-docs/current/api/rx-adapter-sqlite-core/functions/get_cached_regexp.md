@@ -4,25 +4,25 @@
 function get_cached_regexp(pattern, flags?): RegExp;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L123)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L123)
 
-RegExp factory with an LRU-ish cache, reused by the SQLite `regexp` / `regexp_replace` custom functions.
+带 LRU-ish 缓存的 RegExp 工厂，供 SQLite `regexp` / `regexp_replace` 自定义函数复用。
 
-The whole cache is cleared when its size exceeds 128 (a simple guard against memory growth); patterns over 1000 characters throw directly to prevent ReDoS.
+缓存容量超过 128 时整体清空（简单防内存暴涨），pattern 超 1000 字符直接抛错防 ReDoS。
 
 ## Parameters
 
-| Parameter | Type     | Default value | Description                                       |
-| --------- | -------- | ------------- | ------------------------------------------------- |
-| `pattern` | `string` | `undefined`   | Regular expression source string                  |
-| `flags?`  | `string` | `''`          | Regular expression flags, empty string by default |
+| Parameter | Type     | Default value | Description        |
+| --------- | -------- | ------------- | ------------------ |
+| `pattern` | `string` | `undefined`   | 正则表达式源串     |
+| `flags?`  | `string` | `''`          | 正则标志，默认空串 |
 
 ## Returns
 
 `RegExp`
 
-The cached RegExp instance
+缓存的 RegExp 实例
 
 ## Throws
 
-When the pattern length exceeds 1000
+当 pattern 长度超过 1000

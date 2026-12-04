@@ -1,8 +1,8 @@
 # P2PReply
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L29)
+Defined in: [rx-plugin-p2p/src/session/session.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L29)
 
-The reply to a request.
+一次请求的应答。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The reply to a request.
 readonly payload: Uint8Array;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L33)
+Defined in: [rx-plugin-p2p/src/session/session.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L33)
 
-Binary payload.
+二进制负载。
 
 ---
 
@@ -24,6 +24,6 @@ Binary payload.
 readonly result: P2PJsonValue;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L31)
+Defined in: [rx-plugin-p2p/src/session/session.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L31)
 
-JSON result.
+JSON 结果。

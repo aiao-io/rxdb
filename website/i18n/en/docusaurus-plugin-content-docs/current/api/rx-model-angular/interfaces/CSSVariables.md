@@ -1,8 +1,8 @@
 # CSSVariables
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:3
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L3)
 
-Collection of daisyUI theme CSS variables
+daisyUI 主题 CSS 变量集合
 
 ## Properties
 
@@ -12,9 +12,9 @@ Collection of daisyUI theme CSS variables
 base100: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:7
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L7)
 
-base-100 panel background color
+base-100 面板背景色
 
 ---
 
@@ -24,9 +24,9 @@ base-100 panel background color
 base200: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:9
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L9)
 
-base-200 secondary background color
+base-200 次级背景色
 
 ---
 
@@ -36,9 +36,9 @@ base-200 secondary background color
 base300: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:11
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L11)
 
-base-300 border/divider color
+base-300 边框/分隔线颜色
 
 ---
 
@@ -48,9 +48,9 @@ base-300 border/divider color
 baseContent: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:13
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L13)
 
-Base content text color
+基础内容文字色
 
 ---
 
@@ -60,9 +60,9 @@ Base content text color
 primary: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:15
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L15)
 
-Primary color
+主色调
 
 ---
 
@@ -72,9 +72,9 @@ Primary color
 primaryContent: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:17
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L17)
 
-Text color on the primary color
+主色调上的文字颜色
 
 ---
 
@@ -84,9 +84,9 @@ Text color on the primary color
 radiusBox: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:19
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L19)
 
-Corner radius size
+圆角尺寸
 
 ---
 
@@ -96,6 +96,6 @@ Corner radius size
 rootBg: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:5
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L5)
 
-Root background color
+根背景色

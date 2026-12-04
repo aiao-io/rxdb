@@ -4,22 +4,22 @@
 function createMediaQueryStore(matchMedia, query): object;
 ```
 
-Defined in: [media.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/media.ts#L22)
+Defined in: [media.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L22)
 
-Turns a media query's match state into a reactive store.
+把媒体查询的匹配状态做成响应式存储。
 
 ## Parameters
 
-| Parameter    | Type                                                         | Description                                                        |
-| ------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `matchMedia` | [`MatchMedia`](../type-aliases/MatchMedia.md) \| `undefined` | The host's `matchMedia`; always `false` when absent (SSR / tests). |
-| `query`      | `string`                                                     | The media query.                                                   |
+| Parameter    | Type                                                                    | Description                                             |
+| ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
+| `matchMedia` | [`MatchMedia`](/api/rx-admin/type-aliases/MatchMedia.md) \| `undefined` | 宿主的 `matchMedia`；缺省（SSR / 测试）时恒为 `false`。 |
+| `query`      | `string`                                                                | 媒体查询。                                              |
 
 ## Returns
 
 `object`
 
-A read-only store and a stop-listening function.
+只读存储与停止监听函数。
 
 ### stop
 

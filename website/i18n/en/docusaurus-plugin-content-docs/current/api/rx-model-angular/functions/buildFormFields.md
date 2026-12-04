@@ -4,24 +4,24 @@
 function buildFormFields(metadata, mode, i18n?): FormFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-fields.d.ts:11
+Defined in: [rx-model/dist/entity-form/form-fields.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-fields.d.ts#L11)
 
-Builds the form field list from the entity metadata and the form mode
+根据实体元数据和表单模式构建表单字段列表
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `mode`     | [`FormMode`](../type-aliases/FormMode.md)                   | The form mode   |
-| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | -               |
+| Parameter  | Type                                                         | Description |
+| ---------- | ------------------------------------------------------------ | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)   | 实体元数据  |
+| `mode`     | [`FormMode`](/api/rx-model-angular/type-aliases/FormMode.md) | 表单模式    |
+| `i18n?`    | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md) | -           |
 
 ## Returns
 
-[`FormFieldConfig`](../interfaces/FormFieldConfig.md)[]
+[`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[]
 
-The form field configuration list
+表单字段配置列表
 
 ## Remarks
 
-Create mode excludes computed fields and contains no system fields; edit mode appends readonly system fields; view mode sets all fields readonly
+创建模式排除计算字段且不含系统字段；编辑模式追加只读的系统字段；查看模式全部字段设为只读

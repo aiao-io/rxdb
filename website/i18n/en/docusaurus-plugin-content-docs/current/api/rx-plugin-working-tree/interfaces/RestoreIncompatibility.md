@@ -1,14 +1,16 @@
 # RestoreIncompatibility
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L117)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L117)
 
-The stable description of the first incompatible node (FR-050).
+首个不兼容节点的稳定描述（FR-050）。
 
 ## Remarks
 
-All four pieces are indispensable: without `commitId` the user doesn't know which node to inspect; without `direction` they don't know whether to look at `patch` or `inversePatch`; without `namespace` / `entity` they don't know which table; without `manifest` they don't know whether to upgrade the client or downgrade the data.
+四样缺一不可：没有 `commitId` 用户不知道查哪个节点；没有 `direction` 不知道该看 `patch`
+还是 `inversePatch`；没有 `namespace` / `entity` 不知道是哪张表；没有 `manifest` 不知道
+该升客户端还是该降数据。
 
-**Does not carry patch content.** This object goes into logs and reports, and the patch may hold ciphertext of encrypted columns (FR-043).
+**不带 patch 内容。** 这个对象会进日志与上报，而 patch 里可能躺着加密列的密文（FR-043）。
 
 ## Properties
 
@@ -18,9 +20,9 @@ All four pieces are indispensable: without `commitId` the user doesn't know whic
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L119)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L119)
 
-The **first** incompatible commit id in replay order
+重放顺序上**第一个**不兼容的 commit id
 
 ---
 
@@ -30,9 +32,9 @@ The **first** incompatible commit id in replay order
 readonly direction: "reverse";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L122)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L122)
 
-The replay direction of this step, see [RestoreReplayDirection](../type-aliases/RestoreReplayDirection.md)
+这一步的重放方向，见 [RestoreReplayDirection](/api/rx-plugin-working-tree/type-aliases/RestoreReplayDirection.md)
 
 ---
 
@@ -42,9 +44,9 @@ The replay direction of this step, see [RestoreReplayDirection](../type-aliases/
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L128)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L128)
 
-The ChangeSet's target entity name
+该 ChangeSet 的目标实体名
 
 ---
 
@@ -54,9 +56,9 @@ The ChangeSet's target entity name
 readonly manifest: RestoreVersionManifest;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L131)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L131)
 
-The version manifest, see [RestoreVersionManifest](RestoreVersionManifest.md)
+版本 manifest，见 [RestoreVersionManifest](/api/rx-plugin-working-tree/interfaces/RestoreVersionManifest.md)
 
 ---
 
@@ -66,6 +68,6 @@ The version manifest, see [RestoreVersionManifest](RestoreVersionManifest.md)
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L125)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L125)
 
-The ChangeSet's target entity namespace
+该 ChangeSet 的目标实体命名空间

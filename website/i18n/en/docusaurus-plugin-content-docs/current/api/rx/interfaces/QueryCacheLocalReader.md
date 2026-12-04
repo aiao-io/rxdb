@@ -4,26 +4,25 @@ sidebar_label: 'QueryCacheLocalReader⟨T⟩'
 
 # QueryCacheLocalReader`<T>`
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L88)
+Defined in: [rx/src/repository/query-cache.interface.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L88)
 
-The local exit on the read side of QueryCache (US-020 D8).
+QueryCache 读侧的本地出口（US-020 D8）。
 
 ## Remarks
 
-The production implementation is the entity's local `IRepository`: `where` is pushed down into SQL and entity
-instances are returned. The reason it is narrowed here to an interface with only `find`, instead of depending
-on `IRepository` directly: this class works by `entityName` and cannot obtain the entity class, so the type
-parameter of `IRepository<T extends EntityType>` cannot be filled in at this layer.
+生产实现就是该实体的本地 `IRepository`：`where` 下推成 SQL、返回实体实例。
+之所以在这里收窄成只有 `find` 的一个接口，而不是直接依赖 `IRepository`：
+本类按 `entityName` 工作，拿不到实体类，`IRepository<T extends EntityType>` 的
+类型参数在这一层无从填写。
 
-The contract has no "not found" branch — a read failure must be thrown upwards. A cache read silently
-degrading into an empty set looks to the caller exactly like "the remote really has no data", and that is the
-hardest class of failure to diagnose.
+契约里没有「读不到」这个分支 —— 读失败必须上抛。缓存读静默降级成空集合，
+对调用方看起来与「远端确实没有数据」完全一样，是最难查的一类故障。
 
 ## Type Parameters
 
-| Type Parameter                    | Description          |
-| --------------------------------- | -------------------- |
-| <a id="type-parameter-t"></a> `T` | Entity instance type |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Methods
 
@@ -33,19 +32,19 @@ hardest class of failure to diagnose.
 find(options): Promise<T[]>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L95)
+Defined in: [rx/src/repository/query-cache.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L95)
 
-Reads local rows by query conditions.
+按查询条件读取本地行。
 
 #### Parameters
 
-| Parameter       | Type                                                                   | Description                                                                        |
-| --------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `options`       | \{ `where`: [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`T`&gt;; \} | Only `where`; `limit` / `offset` / `orderBy` are handled by the upper-layer facade |
-| `options.where` | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`T`&gt;                 | -                                                                                  |
+| Parameter       | Type                                                                        | Description                                               |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `options`       | \{ `where`: [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt;; \} | 仅 `where`；`limit` / `offset` / `orderBy` 由上层门面负责 |
+| `options.where` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt;                 | -                                                         |
 
 #### Returns
 
 `Promise`&lt;`T`[]&gt;
 
-The matching entity instances.
+匹配的实体实例

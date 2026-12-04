@@ -4,6 +4,6 @@
 type AdminMessageKey = keyof typeof adminZhHansMessages;
 ```
 
-Defined in: [i18n/zh-hans.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/i18n/zh-hans.ts#L256)
+Defined in: [i18n/zh-hans.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n/zh-hans.ts#L256)
 
-Shell message keys.
+外壳文案键。

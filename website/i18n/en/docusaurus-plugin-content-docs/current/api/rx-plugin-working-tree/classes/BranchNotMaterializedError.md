@@ -1,30 +1,26 @@
 # BranchNotMaterializedError
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L123)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L123)
 
-Insufficient materialization basis; the whole attempt rolls back entirely with `branch_not_materialized` (FR-044).
+物化依据不足，整次尝试以 `branch_not_materialized` 全量回滚（FR-044）。
 
 ## Remarks
 
-The discriminative power of the eight causes lives entirely in this class, which is why it is not a bare
-[RxDBError](../../rx/classes/RxDBError.md): `stage_missing` means pull again from scratch, `stage_incomplete` means
-continue from where the last pull stopped, `intent_drift` means retry with a fresh intent, `stage_tampered` means
-throw this staging away wholesale and re-pull (continuing would only leave the bad pages in place), `page_conflict`
-means another path is continuing the same staging (it is not corrupted itself — re-judge the resume position once
-and keep pulling), and `target_already_materialized` means this branch should never have taken this path;
-`source_unavailable` and `source_failed` have nothing to do with the database's state — the former means this
-connection has no snapshot source yet (the sync plugin is not installed or not connected), the latter means the
-source failed to deliver this time (most likely the network), and the pages already persisted stay put for the
-next switch to continue from. Collapsing these into one error code would leave callers no choice but to start
-over every time.
+八个成因的分辨力全在这个类上，所以它不是一个裸 [RxDBError](/api/rx/classes/RxDBError.md)：`stage_missing` 要重新拉一遍，
+`stage_incomplete` 可以接着上次拉，`intent_drift` 要换一份意图重来，`stage_tampered` 要把这份
+staging 整个丢掉重拉（接着拉只会把坏页留在原地），`page_conflict` 说明另一路正在续同一份
+staging（它本身没坏，重判一次续用位置再接着拉），`target_already_materialized` 说明这条分支
+本来就不该走这条路；`source_unavailable` 与 `source_failed` 与库里的状态无关——前者说的是
+这条连接上还没有快照来源（同步插件没装或没连上），后者说的是来源方这一次没给出来（多半是
+网络），已落库的页留着，下一次切换接着拉。合并成一个错误码之后，调用方只能一律重来。
 
-The staging is **not deleted as a side effect** of throwing: that half payload, together with its `scopeManifest`,
-is exactly what diagnosing "why the last attempt did not connect" needs. Cleanup is a capability listed separately
-under FR-044 (discardMaterializationAttempt); it is the caller's decision, not a side effect of the judgment.
+抛出时 staging **不被顺手删掉**：那半份 payload 连同它的 `scopeManifest` 正是诊断「上一次为什么
+没接上」需要的东西。清理是 FR-044 单列的一条能力（discardMaterializationAttempt），
+是调用方的决定，不是判定的副作用。
 
 ## Extends
 
-- [`RxDBError`](../../rx/classes/RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -40,17 +36,17 @@ new BranchNotMaterializedError(
 ): BranchNotMaterializedError;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L143)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L143)
 
 #### Parameters
 
-| Parameter   | Type                                                                            | Description                                                                                              |
-| ----------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `branchId`  | `string`                                                                        | The id of the target branch whose materialization failed                                                 |
-| `attemptId` | `string` \| `null`                                                              | The attempt id of this attempt, usable for cleanup or resumption; `null` when no attempt has started yet |
-| `reason`    | [`BranchNotMaterializedReason`](../type-aliases/BranchNotMaterializedReason.md) | The cause                                                                                                |
-| `detail`    | `string`                                                                        | A human-readable supplement                                                                              |
-| `cause?`    | `unknown`                                                                       | The original error thrown by the source; only `source_failed` carries it                                 |
+| Parameter   | Type                                                                                                     | Description                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `branchId`  | `string`                                                                                                 | 物化失败的目标分支 id                                              |
+| `attemptId` | `string` \| `null`                                                                                       | 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null` |
+| `reason`    | [`BranchNotMaterializedReason`](/api/rx-plugin-working-tree/type-aliases/BranchNotMaterializedReason.md) | 成因                                                               |
+| `detail`    | `string`                                                                                                 | 人读的补充说明                                                     |
+| `cause?`    | `unknown`                                                                                                | 来源方抛出的原始错误；只有 `source_failed` 带它                    |
 
 #### Returns
 
@@ -58,17 +54,17 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materializa
 
 #### Remarks
 
-`attemptId` is nullable because `source_unavailable` (and `source_failed` failing at intent-freeze time) is judged
-**before any** attempt begins: at that moment the database has not a single staging row. Inventing a nonexistent
-id would make discardMaterializationAttempt silently succeed when the user passes it (cleanup is idempotent),
-so "what does this id point to" could never be answered.
+`attemptId` 可空是因为 `source_unavailable`（以及冻结意图时就失败的 `source_failed`）在
+**任何** attempt 开始之前就判定了：那一刻库里连一行 staging 都没有。给它编一个不存在的 id
+的话，用户拿着它去 discardMaterializationAttempt 会静默成功（清理是幂等的），
+于是「这个 id 指向什么」永远问不出答案。
 
-`cause` is carried as-is rather than folded into `detail`: the network error's type and status code are what the
-caller uses to decide between "retry later" and "prompt the user", and folding them into a string leaves only a sentence.
+`cause` 原样挂着而不是折进 `detail`：网络错误的类型与状态码是调用方决定「稍后重试」还是
+「提示用户」的依据，折成字符串之后就只剩一句话了。
 
 #### Overrides
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`constructor`](../../rx/classes/RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -78,9 +74,9 @@ caller uses to decide between "retry later" and "prompt the user", and folding t
 readonly attemptId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L145)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L145)
 
-The attempt id of this attempt, usable for cleanup or resumption; `null` when no attempt has started yet
+本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null`
 
 ---
 
@@ -90,9 +86,9 @@ The attempt id of this attempt, usable for cleanup or resumption; `null` when no
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L144)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L144)
 
-The id of the target branch whose materialization failed
+物化失败的目标分支 id
 
 ---
 
@@ -102,13 +98,13 @@ The id of the target branch whose materialization failed
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L148)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L148)
 
-The original error thrown by the source; only `source_failed` carries it
+来源方抛出的原始错误；只有 `source_failed` 带它
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`cause`](../../rx/classes/RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -118,9 +114,9 @@ The original error thrown by the source; only `source_failed` carries it
 readonly code: CommitErrorCode = CommitErrorCode.branch_not_materialized;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L125)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L125)
 
-The error code, always [CommitErrorCode.branch\_not\_materialized](../variables/CommitErrorCode.md#branch_not_materialized)
+错误码，恒为 [CommitErrorCode.branch\_not\_materialized](/api/rx-plugin-working-tree/variables/CommitErrorCode.md#branch_not_materialized)
 
 ---
 
@@ -130,9 +126,9 @@ The error code, always [CommitErrorCode.branch\_not\_materialized](../variables/
 readonly detail: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L147)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L147)
 
-A human-readable supplement
+人读的补充说明
 
 ---
 
@@ -142,11 +138,11 @@ A human-readable supplement
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`message`](../../rx/classes/RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -156,11 +152,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`name`](../../rx/classes/RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -170,9 +166,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: BranchNotMaterializedReason;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L146)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L146)
 
-The cause
+成因
 
 ---
 
@@ -182,11 +178,11 @@ The cause
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stack`](../../rx/classes/RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -196,7 +192,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -210,7 +206,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`stackTraceLimit`](../../rx/classes/RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -220,7 +216,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -279,7 +275,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`captureStackTrace`](../../rx/classes/RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -289,7 +285,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -308,4 +304,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](../../rx/classes/RxDBError.md).[`prepareStackTrace`](../../rx/classes/RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

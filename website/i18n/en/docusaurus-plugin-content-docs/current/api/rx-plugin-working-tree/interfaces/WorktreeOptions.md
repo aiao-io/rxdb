@@ -1,8 +1,8 @@
 # WorktreeOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-options.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L20)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-options.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L20)
 
-Options for read-only checkouts.
+只读检出位的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options for read-only checkouts.
 readonly adapter: AdapterFactory;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-options.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L22)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-options.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L22)
 
-The adapter factory for the snapshot database, see [WorktreeAdapterFactory](../type-aliases/WorktreeAdapterFactory.md)
+快照库的适配器工厂，见 [WorktreeAdapterFactory](/api/rx-plugin-working-tree/type-aliases/WorktreeAdapterFactory.md)
 
 ---
 
@@ -24,11 +24,11 @@ The adapter factory for the snapshot database, see [WorktreeAdapterFactory](../t
 readonly plugins?: readonly Plugin[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-options.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L30)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-options.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-options.ts#L30)
 
-Read-side plugins installed on the snapshot instance (such as tree, graph).
+装到快照实例上的读侧插件（如树、图）。
 
 #### Remarks
 
-Entity-class-generating plugins must match the main instance, otherwise the tables they generate have no corresponding class on the snapshot instance and opening fails with `incomplete_entities`.
-Do not install write-side plugins (history, sync, workspace, working tree, storage, search): on a read-only instance they have nothing to do, and some need to write to the database.
+生成实体类的插件要与主实例一致，否则它生成的表在快照实例上没有对应的类，打开时报 `incomplete_entities`。
+不要装写侧插件（历史、同步、workspace、工作树、storage、搜索）：只读实例上它们无事可做，有的还要写库。

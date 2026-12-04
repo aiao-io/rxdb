@@ -4,23 +4,23 @@
 function buildRules(entityRules, rxdbNamedImports, siblingNamedImports?): string[];
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L57)
+Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L57)
 
-Renders rule data into rule type literals, and registers the required named imports along the way.
+把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。
 
 ## Parameters
 
-| Parameter              | Type                                              | Description                                                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entityRules`          | [`RuleTypeData`](../interfaces/RuleTypeData.md)[] | Rule data produced by [generateEntityRules](generateEntityRules.md)                                                                                                                                           |
-| `rxdbNamedImports`     | `Set`&lt;`string`&gt;                             | Set of rule names imported from `@aiao/rx`, filled in on the spot while rendering                                                                                                                             |
-| `siblingNamedImports?` | `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt;      | Named import sets of sibling entity files in the same directory; `Partial<XxxKeyValue>` produced by recursive relations is registered under the peer entity's name; registration is skipped when not provided |
+| Parameter              | Type                                                                    | Description                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `entityRules`          | [`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[] | [generateEntityRules](/api/rx-client-generator/functions/generateEntityRules.md) 产出的规则数据          |
+| `rxdbNamedImports`     | `Set`&lt;`string`&gt;                                                   | 从 `@aiao/rx` 引入的规则名集合，渲染时就地补齐                                                           |
+| `siblingNamedImports?` | `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt;                            | 同目录实体文件的命名导入集合，关系递归产生的 `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记 |
 
 ## Returns
 
 `string`[]
 
-Array of rule type literals, in the same order as `entityRules`
+规则类型字面量数组，顺序与 `entityRules` 一致
 
 ## Example
 

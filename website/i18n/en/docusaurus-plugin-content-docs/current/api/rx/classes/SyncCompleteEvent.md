@@ -1,10 +1,10 @@
 # SyncCompleteEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L499)
+Defined in: [rx/src/rx-events.ts:504](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L504)
 
-Sync complete event
+同步完成事件
 
-Fired when a pull() or push() operation completes successfully
+当 pull() 或 push() 操作成功完成时触发
 
 ## Constructors
 
@@ -14,14 +14,14 @@ Fired when a pull() or push() operation completes successfully
 new SyncCompleteEvent(direction, result): SyncCompleteEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:502](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L502)
+Defined in: [rx/src/rx-events.ts:507](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L507)
 
 #### Parameters
 
-| Parameter   | Type                                                                                          | Description    |
-| ----------- | --------------------------------------------------------------------------------------------- | -------------- |
-| `direction` | [`SyncDirection`](../type-aliases/SyncDirection.md)                                           | Sync direction |
-| `result`    | \| [`PullResult`](../interfaces/PullResult.md) \| [`PushResult`](../interfaces/PushResult.md) | Sync result    |
+| Parameter   | Type                                                                                                    | Description |
+| ----------- | ------------------------------------------------------------------------------------------------------- | ----------- |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md)                                                | 同步方向    |
+| `result`    | \| [`PullResult`](/api/rx/interfaces/PullResult.md) \| [`PushResult`](/api/rx/interfaces/PushResult.md) | 同步结果    |
 
 #### Returns
 
@@ -35,9 +35,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:502](https://github.com/aiao-io/rxdb
 readonly direction: SyncDirection;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L504)
+Defined in: [rx/src/rx-events.ts:509](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L509)
 
-Sync direction
+同步方向
 
 ---
 
@@ -49,9 +49,9 @@ readonly result:
   | PushResult;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:506](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L506)
+Defined in: [rx/src/rx-events.ts:511](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L511)
 
-Sync result
+同步结果
 
 ---
 
@@ -61,4 +61,4 @@ Sync result
 readonly type: "SYNC_COMPLETE" = SYNC_COMPLETE_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L500)
+Defined in: [rx/src/rx-events.ts:505](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L505)

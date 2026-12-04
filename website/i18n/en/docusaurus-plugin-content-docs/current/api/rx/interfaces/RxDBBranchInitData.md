@@ -1,8 +1,8 @@
 # RxDBBranchInitData
 
-Defined in: [packages/rx/src/system/types.ts:761](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L761)
+Defined in: [rx/src/system/types.ts:761](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L761)
 
-Initialization data.
+初始化数据
 
 ## Properties
 
@@ -12,9 +12,9 @@ Initialization data.
 activated?: boolean;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:769](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L769)
+Defined in: [rx/src/system/types.ts:769](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L769)
 
-Whether it is activated.
+是否激活
 
 ---
 
@@ -24,9 +24,9 @@ Whether it is activated.
 createdAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:786](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L786)
+Defined in: [rx/src/system/types.ts:786](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L786)
 
-Creation time.
+创建时间
 
 #### Default
 
@@ -42,9 +42,9 @@ new Date();
 fromChangeId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:773](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L773)
+Defined in: [rx/src/system/types.ts:773](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L773)
 
-Source change ID.
+来源变更 ID
 
 ---
 
@@ -54,9 +54,9 @@ Source change ID.
 id?: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:765](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L765)
+Defined in: [rx/src/system/types.ts:765](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L765)
 
-id.
+id
 
 ---
 
@@ -66,9 +66,9 @@ id.
 local?: boolean;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:777](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L777)
+Defined in: [rx/src/system/types.ts:777](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L777)
 
-Whether it is local.
+是否本地
 
 ---
 
@@ -78,9 +78,9 @@ Whether it is local.
 remote?: boolean;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L781)
+Defined in: [rx/src/system/types.ts:781](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L781)
 
-Whether it is remote.
+是否远程
 
 ---
 
@@ -90,9 +90,9 @@ Whether it is remote.
 updatedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:791](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L791)
+Defined in: [rx/src/system/types.ts:791](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L791)
 
-Update time.
+更新时间
 
 #### Default
 

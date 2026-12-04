@@ -4,32 +4,38 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rxdb-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-sync-state.ts#L51)
+Defined in: [rx-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-sync-state.ts#L51)
 
-Reads the current database's sync state.
+读取当前数据库的同步状态。
 
 ## Returns
 
-[`SyncStateResource`](../type-aliases/SyncStateResource.md)
+[`SyncStateResource`](/api/rx-react/type-aliases/SyncStateResource.md)
 
-See [SyncStateResource](../type-aliases/SyncStateResource.md)
+见 [SyncStateResource](/api/rx-react/type-aliases/SyncStateResource.md)
 
 ## Throws
 
-No Provider in the component tree, the Provider has no `db`, and an async source not ready yet each throw a distinct message; when an async source fails to create, the creation error is thrown as-is (same semantics as `useRxDB`)
+组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
+不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useRxDB` 同语义）
 
 ## Example
 
 ```tsx
 const sync = useSyncState();
 
-return sync.online ? null : <span>Offline · {sync.pendingCount} pending push</span>;
+return sync.online ? null : <span>离线 · 待推 {sync.pendingCount} 条</span>;
 ```
 
 ## Remarks
 
-Uses `useSyncExternalStore` instead of `useState` + `useEffect`: the state source lives outside React (an RxJS stream), while the `useEffect` version renders one extra "initial value" frame after mount before switching to the real value — the panel would flash "online, 0 pending pushes" first, which is exactly the lie it must not tell. `getSnapshot` reads the object cached by the hub itself; the reference is unchanged across renders for the same state, so it causes no extra re-renders.
+走 `useSyncExternalStore` 而不是 `useState` + `useEffect`：状态源在 React 之外
+（RxJS 流），而 `useEffect` 版本会在挂载后多渲染一帧「初值」再切到真值 ——
+面板会先闪一下「在线、0 条待推」，恰好是最不该撒的谎。`getSnapshot` 读的是 hub 自己
+缓存的那份对象，同一状态跨 render 引用不变，因此不会引起额外重渲染。
 
-The third parameter (`getServerSnapshot`) reads the same snapshot as the client: the hub exists from database construction time, so there is a value to read under SSR too — no need for a separate set of server-side initial values.
+第三个参数（`getServerSnapshot`）与客户端读同一份快照：hub 在库构造时就存在，
+SSR 下同样有值可读，不需要另立一套服务端初值。
 
-When the database is unavailable it **throws instead of** returning an "everything is fine" default: that would masquerade "the panel is not connected" as "there is nothing to push" — staying silent exactly when a voice is needed most.
+数据库取不到时**抛错而不是**返回一份「一切正常」的默认值：那会把「面板没接上」
+伪装成「没有待推变更」，恰好是最需要出声的时候不出声。

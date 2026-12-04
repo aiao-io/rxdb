@@ -1,8 +1,8 @@
 # UseEntityDetailResult
 
-Defined in: [packages/rx-model-vue/src/headless.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L109)
+Defined in: [rx-model-vue/src/headless.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L109)
 
-The controller and reactive snapshot of UseEntityDetailResult.
+UseEntityDetailResult 的控制器与响应式快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The controller and reactive snapshot of UseEntityDetailResult.
 readonly controller: EntityDetailController;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L110)
+Defined in: [rx-model-vue/src/headless.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L110)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-model-vue/src/headless.ts:110](https://github.com/aiao-
 readonly snapshot: ShallowRef<EntityDetailSnapshot>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L111)
+Defined in: [rx-model-vue/src/headless.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L111)

@@ -1,12 +1,12 @@
 # SourceFile
 
-Defined in: [core/ts-morph-browser.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L251)
+Defined in: [core/ts-morph-browser.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L251)
 
-Lightweight source file interface used by the generator.
+生成器使用的轻量源文件接口。
 
-This interface only maintains in-memory TypeScript structures and text and never touches a real filesystem; disk commits in the CLI are handled by the
-builder. Read the content with [getText](#gettext); `save`/`saveSync` are kept for compatibility with ts-morph callers,
-but they explicitly throw an error stating that the filesystem is not supported.
+该接口只维护内存中的 TypeScript 结构和文本，不连接真实文件系统；CLI 的磁盘提交由
+构建器负责。使用 [getText](#gettext) 读取内容；`save`/`saveSync` 为兼容 ts-morph 调用方保留，
+但会明确抛出不支持文件系统的错误。
 
 ## Methods
 
@@ -16,7 +16,7 @@ but they explicitly throw an error stating that the filesystem is not supported.
 addClass(structure): ClassDeclaration;
 ```
 
-Defined in: [core/ts-morph-browser.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L252)
+Defined in: [core/ts-morph-browser.ts:252](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L252)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [core/ts-morph-browser.ts:252](https://github.com/aiao-io/rxdb/blob/
 addEnum(structure): EnumDeclarationStructure;
 ```
 
-Defined in: [core/ts-morph-browser.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L256)
+Defined in: [core/ts-morph-browser.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L256)
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: [core/ts-morph-browser.ts:256](https://github.com/aiao-io/rxdb/blob/
 addExportDeclaration(structure): void;
 ```
 
-Defined in: [core/ts-morph-browser.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L258)
+Defined in: [core/ts-morph-browser.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L258)
 
 #### Parameters
 
@@ -76,7 +76,7 @@ Defined in: [core/ts-morph-browser.ts:258](https://github.com/aiao-io/rxdb/blob/
 addImportDeclaration(structure): void;
 ```
 
-Defined in: [core/ts-morph-browser.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L257)
+Defined in: [core/ts-morph-browser.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L257)
 
 #### Parameters
 
@@ -96,7 +96,7 @@ Defined in: [core/ts-morph-browser.ts:257](https://github.com/aiao-io/rxdb/blob/
 addInterface(structure): AddedInterface;
 ```
 
-Defined in: [core/ts-morph-browser.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L253)
+Defined in: [core/ts-morph-browser.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L253)
 
 #### Parameters
 
@@ -116,7 +116,7 @@ Defined in: [core/ts-morph-browser.ts:253](https://github.com/aiao-io/rxdb/blob/
 addModule(structure): AddedModule;
 ```
 
-Defined in: [core/ts-morph-browser.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L254)
+Defined in: [core/ts-morph-browser.ts:254](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L254)
 
 #### Parameters
 
@@ -136,7 +136,7 @@ Defined in: [core/ts-morph-browser.ts:254](https://github.com/aiao-io/rxdb/blob/
 addTypeAlias(structure): TypeAliasDeclarationStructure;
 ```
 
-Defined in: [core/ts-morph-browser.ts:255](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L255)
+Defined in: [core/ts-morph-browser.ts:255](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L255)
 
 #### Parameters
 
@@ -156,7 +156,7 @@ Defined in: [core/ts-morph-browser.ts:255](https://github.com/aiao-io/rxdb/blob/
 addVariableStatement(structure): void;
 ```
 
-Defined in: [core/ts-morph-browser.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L259)
+Defined in: [core/ts-morph-browser.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L259)
 
 #### Parameters
 
@@ -176,7 +176,7 @@ Defined in: [core/ts-morph-browser.ts:259](https://github.com/aiao-io/rxdb/blob/
 getClasses(): ClassDeclaration[];
 ```
 
-Defined in: [core/ts-morph-browser.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L260)
+Defined in: [core/ts-morph-browser.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L260)
 
 #### Returns
 
@@ -190,7 +190,7 @@ Defined in: [core/ts-morph-browser.ts:260](https://github.com/aiao-io/rxdb/blob/
 getFilePath(): string;
 ```
 
-Defined in: [core/ts-morph-browser.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L261)
+Defined in: [core/ts-morph-browser.ts:261](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L261)
 
 #### Returns
 
@@ -204,7 +204,7 @@ Defined in: [core/ts-morph-browser.ts:261](https://github.com/aiao-io/rxdb/blob/
 getText(): string;
 ```
 
-Defined in: [core/ts-morph-browser.ts:262](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L262)
+Defined in: [core/ts-morph-browser.ts:262](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L262)
 
 #### Returns
 
@@ -218,9 +218,9 @@ Defined in: [core/ts-morph-browser.ts:262](https://github.com/aiao-io/rxdb/blob/
 save(): Promise<void>;
 ```
 
-Defined in: [core/ts-morph-browser.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L268)
+Defined in: [core/ts-morph-browser.ts:268](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L268)
 
-Async compatibility entry point.
+异步兼容入口。
 
 #### Returns
 
@@ -228,7 +228,7 @@ Async compatibility entry point.
 
 #### Throws
 
-Always throws; the in-memory generator provides no filesystem writes
+始终抛出；内存生成器不提供文件系统写入
 
 ---
 
@@ -238,9 +238,9 @@ Always throws; the in-memory generator provides no filesystem writes
 saveSync(): void;
 ```
 
-Defined in: [core/ts-morph-browser.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L273)
+Defined in: [core/ts-morph-browser.ts:273](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L273)
 
-Sync compatibility entry point.
+同步兼容入口。
 
 #### Returns
 
@@ -248,7 +248,7 @@ Sync compatibility entry point.
 
 #### Throws
 
-Always throws; the in-memory generator provides no filesystem writes
+始终抛出；内存生成器不提供文件系统写入
 
 ---
 
@@ -258,7 +258,7 @@ Always throws; the in-memory generator provides no filesystem writes
 setContent(content): void;
 ```
 
-Defined in: [core/ts-morph-browser.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/ts-morph-browser.ts#L263)
+Defined in: [core/ts-morph-browser.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/ts-morph-browser.ts#L263)
 
 #### Parameters
 

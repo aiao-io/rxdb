@@ -1,8 +1,8 @@
 # FieldExtractorConfig
 
-Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L37)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L37)
 
-Field extractor configuration
+字段提取器配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Field extractor configuration
 relationQueryDeep?: number;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L39)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L39)
 
-Relation query depth, default 4
+关系查询深度，默认 4
 
 ---
 
@@ -24,6 +24,6 @@ Relation query depth, default 4
 systemFields?: string[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L41)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L41)
 
-System field list, default ['id', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy']
+系统字段列表，默认 ['id', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy']

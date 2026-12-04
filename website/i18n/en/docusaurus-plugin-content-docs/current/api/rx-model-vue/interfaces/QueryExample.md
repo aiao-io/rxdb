@@ -1,8 +1,8 @@
 # QueryExample
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:19
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L19)
 
-Query example interface
+查询示例接口
 
 ## Properties
 
@@ -12,9 +12,9 @@ Query example interface
 description: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:23
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L23)
 
-Description of the example
+示例描述
 
 ---
 
@@ -24,9 +24,9 @@ Description of the example
 modelName: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:25
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L25)
 
-Name of the model the example corresponds to
+示例对应的模型名称
 
 ---
 
@@ -36,9 +36,9 @@ Name of the model the example corresponds to
 name: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:21
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L21)
 
-Name of the example
+示例名称
 
 ---
 
@@ -48,6 +48,6 @@ Name of the example
 query: unknown;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:27
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L27)
 
-Content of the example query (its structure is determined by the specific model)
+示例查询内容（结构由具体模型决定）

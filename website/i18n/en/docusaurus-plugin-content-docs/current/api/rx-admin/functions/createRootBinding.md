@@ -4,18 +4,18 @@
 function createRootBinding(root): RootBinding;
 ```
 
-Defined in: [shell/root-binding.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L50)
+Defined in: [shell/root-binding.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L50)
 
-Creates the root element binding.
+创建根节点绑定。
 
 ## Parameters
 
-| Parameter | Type                                        | Description       |
-| --------- | ------------------------------------------- | ----------------- |
-| `root`    | [`RootTarget`](../interfaces/RootTarget.md) | The root element. |
+| Parameter | Type                                                   | Description |
+| --------- | ------------------------------------------------------ | ----------- |
+| `root`    | [`RootTarget`](/api/rx-admin/interfaces/RootTarget.md) | 根节点。    |
 
 ## Returns
 
-[`RootBinding`](../interfaces/RootBinding.md)
+[`RootBinding`](/api/rx-admin/interfaces/RootBinding.md)
 
-The binding.
+绑定。

@@ -4,16 +4,19 @@
 const useRxDB: UseRxDB<RxDB> = defaultProvider.useRxDB;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:371](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L371)
+Defined in: [rx-react/src/rx-react.tsx:371](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L371)
 
-Reads the explicitly passed RxDB, or the nearest [RxDBProvider](RxDBProvider.md).
+读取显式传入的 RxDB，或最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)。
 
 ## Param
 
 **db**
 
-Optional explicit database; reads the nearest Provider when omitted.
+可选的显式数据库；省略时读取最近的 Provider。
 
 ## Throws
 
-No Provider in the component tree, the Provider has no `db`, and an async source not ready yet each throw a distinct message; when an async source fails to create, the creation error is thrown as-is; when a Promise source whose Provider was disconnected (unmount or hidden by `<Activity>`) is reconnected, or a factory hands back an already-destroyed instance, an error explaining the reason is thrown (see [RxDBSource](../type-aliases/RxDBSource.md)).
+组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
+不同的文案；异步 source 创建失败时原样抛出创建异常；Provider 断开（卸载或 `<Activity>`
+隐藏）过的 Promise source 被重新接通、或工厂交回已被销毁的实例时，抛出说明原因的错误
+（见 [RxDBSource](/api/rx-react/type-aliases/RxDBSource.md)）。

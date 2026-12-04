@@ -4,23 +4,23 @@
 function applyClipboard(table, clipboard, columns?): PendingWrite[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:46
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L46)
 
-Collects pending write operations from the internal clipboard (matched by column position, Excel-like behavior).
-cellType must match; rows/columns are reused cyclically when there are not enough.
-Skips readonly rows, new rows and non-writable columns (column-level readonly, system / selection / action columns);
-if the target column defines a menuList, values outside the enum range are skipped.
+从内部剪贴板收集待写入操作（按列位置匹配，类 Excel 行为）。
+cellType 必须一致；行/列数不足时循环复用。
+跳过只读行、新增行与不可写列（列级只读、系统 / 选择 / 操作列）；
+若目标列定义了 menuList，则跳过不在枚举范围内的值。
 
 ## Parameters
 
-| Parameter   | Type                                                      | Description                                                                                                             |
-| ----------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `table`     | `ListTableAll`                                            | The target table instance                                                                                               |
-| `clipboard` | [`ClipboardContent`](../type-aliases/ClipboardContent.md) | The internal clipboard content                                                                                          |
-| `columns?`  | readonly `Record`&lt;`string`, `unknown`&gt;[]            | List of column definitions (optional), used to read column property types, enum options and column-level readonly flags |
+| Parameter   | Type                                                                     | Description                                                    |
+| ----------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `table`     | `ListTableAll`                                                           | 目标表格实例                                                   |
+| `clipboard` | [`ClipboardContent`](/api/rx-model-vue/type-aliases/ClipboardContent.md) | 内部剪贴板内容                                                 |
+| `columns?`  | readonly `Record`&lt;`string`, `unknown`&gt;[]                           | 列定义列表（可选），用于读取列属性类型、枚举选项与列级只读标记 |
 
 ## Returns
 
-[`PendingWrite`](../interfaces/PendingWrite.md)[]
+[`PendingWrite`](/api/rx-model-vue/interfaces/PendingWrite.md)[]
 
-List of pending write operations
+待写入操作列表

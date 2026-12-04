@@ -1,15 +1,15 @@
 # RawQueryResult
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L257)
+Defined in: [rx/src/rx-adapter.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L260)
 
-The return shape of [IRxDBAdapter.rawQuery](IRxDBAdapter.md#rawquery)
+[IRxDBAdapter.rawQuery](/api/rx/interfaces/IRxDBAdapter.md#rawquery) 的返回形态
 
 ## Remarks
 
-Rows are a **two-dimensional array**, not an array of objects: the column names of a raw query are decided by the SQL itself,
-and the adapter has no metadata to name them by; column names live separately in `columns`, one-to-one with each row's indices. Callers wanting object shape must zip it themselves.
+行是**二维数组**而不是对象数组：裸查询的列名由 SQL 自己决定，适配器没有元数据可据以命名，
+列名单独放在 `columns` 里、与每行的下标一一对应。调用方要对象形态得自己 zip。
 
-Write statements (UPDATE / DELETE) only fill `rowsAffected`; `rows` and `columns` are empty.
+写语句（UPDATE / DELETE）只填 `rowsAffected`，`rows` 与 `columns` 为空。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Write statements (UPDATE / DELETE) only fill `rowsAffected`; `rows` and `columns
 columns: string[];
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L260)
+Defined in: [rx/src/rx-adapter.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L263)
 
 ---
 
@@ -29,7 +29,7 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:260](https://github.com/aiao-io/rxd
 rows: unknown[][];
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L259)
+Defined in: [rx/src/rx-adapter.ts:262](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L262)
 
 ---
 
@@ -39,4 +39,4 @@ Defined in: [packages/rx/src/rxdb-adapter.ts:259](https://github.com/aiao-io/rxd
 rowsAffected: number;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L258)
+Defined in: [rx/src/rx-adapter.ts:261](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L261)

@@ -4,23 +4,23 @@
 function entityToFormData(entity, fields): EntityFormData;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/form-data.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/form-data.ts#L17)
+Defined in: [rx-model/src/entity-form/form-data.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/form-data.ts#L17)
 
-Converts an entity object into form data
+将实体对象转换为表单数据
 
 ## Parameters
 
-| Parameter | Type                                                    | Description          |
-| --------- | ------------------------------------------------------- | -------------------- |
-| `entity`  | `Record`&lt;`string`, `unknown`&gt;                     | Source entity object |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field config    |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `entity`  | `Record`&lt;`string`, `unknown`&gt;                                | 源实体对象   |
+| `fields`  | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 
-[`EntityFormData`](../interfaces/EntityFormData.md)
+[`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md)
 
-Form data containing only the fields declared in the field config
+仅包含字段配置中声明字段的表单数据
 
 ## Remarks
 
-Fields that do not exist on the entity are filled with null
+实体上不存在的字段以 null 填充

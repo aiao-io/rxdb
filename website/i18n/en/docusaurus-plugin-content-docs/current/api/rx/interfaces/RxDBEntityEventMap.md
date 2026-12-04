@@ -1,12 +1,12 @@
 # RxDBEntityEventMap
 
-Defined in: [packages/rx/src/rxdb-events.ts:666](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L666)
+Defined in: [rx/src/rx-events.ts:671](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L671)
 
-RxDB entity event map interface
+RxDB 实体事件映射接口
 
 ## Extended by
 
-- [`RxDBEventMap`](RxDBEventMap.md)
+- [`RxDBEventMap`](/api/rx/interfaces/RxDBEventMap.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ RxDB entity event map interface
 ENTITY_LOCAL_CREATE: EntityLocalCreatedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:668](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L668)
+Defined in: [rx/src/rx-events.ts:673](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L673)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:668](https://github.com/aiao-io/rxdb
 ENTITY_LOCAL_NEW: EntityLocalNewEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:667](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L667)
+Defined in: [rx/src/rx-events.ts:672](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L672)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:667](https://github.com/aiao-io/rxdb
 ENTITY_LOCAL_REMOVE: EntityLocalRemovedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:670](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L670)
+Defined in: [rx/src/rx-events.ts:675](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L675)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:670](https://github.com/aiao-io/rxdb
 ENTITY_LOCAL_UPDATE: EntityLocalUpdatedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:669](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L669)
+Defined in: [rx/src/rx-events.ts:674](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L674)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:669](https://github.com/aiao-io/rxdb
 ENTITY_REMOTE_CREATE: EntityRemoteCreatedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:671](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L671)
+Defined in: [rx/src/rx-events.ts:676](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L676)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:671](https://github.com/aiao-io/rxdb
 ENTITY_REMOTE_REMOVE: EntityRemoteRemovedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:673](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L673)
+Defined in: [rx/src/rx-events.ts:678](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L678)
 
 ---
 
@@ -76,4 +76,4 @@ Defined in: [packages/rx/src/rxdb-events.ts:673](https://github.com/aiao-io/rxdb
 ENTITY_REMOTE_UPDATE: EntityRemoteUpdatedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:672](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L672)
+Defined in: [rx/src/rx-events.ts:677](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L677)

@@ -1,14 +1,13 @@
 # QueryCacheOutboxProvider
 
-Defined in: [packages/rx/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-outbox.interface.ts#L31)
+Defined in: [rx/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-outbox.interface.ts#L31)
 
-Query outbox provider — registered by a plugin via `RxDB.queryCacheOutbox()` inside `install(scope)`.
+查询出站队列提供者 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheOutbox()` 登记。
 
 ## Remarks
 
-Only exposes the one question the core actually needs to ask. `flushQueryCacheOutbox` /
-`countQueryCacheOutbox` are not here: their callers (the sync listener, the DevTools panel) are already on the
-plugin side, and the core does not need to know them.
+只暴露核心真正要问的那一个问题。`flushQueryCacheOutbox` / `countQueryCacheOutbox`
+不在这里：它们的调用者（同步监听器、DevTools 面板）都已在插件侧，核心不必认识它们。
 
 ## Methods
 
@@ -18,19 +17,19 @@ plugin side, and the core does not need to know them.
 pendingWriteIds(namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-outbox.interface.ts#L39)
+Defined in: [rx/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-outbox.interface.ts#L39)
 
-Gets the entity ids of a QueryCache repository that are currently **occupied by the outbox queue**.
+取某个 QueryCache 仓库当前**被出站队列占着**的实体 id。
 
 #### Parameters
 
-| Parameter   | Type     | Description                     |
-| ----------- | -------- | ------------------------------- |
-| `namespace` | `string` | Namespace                       |
-| `entity`    | `string` | The entity name in the metadata |
+| Parameter   | Type     | Description      |
+| ----------- | -------- | ---------------- |
+| `namespace` | `string` | 命名空间         |
+| `entity`    | `string` | 元数据里的实体名 |
 
 #### Returns
 
 `Promise`&lt;`ReadonlySet`&lt;`string`&gt;&gt;
 
-The entity ids in the queue that have not yet been pushed back to the remote; an empty set when the queue is empty.
+队列里还没推回远端的那些实体 id；队列为空时是空集

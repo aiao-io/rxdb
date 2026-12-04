@@ -1,20 +1,23 @@
 # Task
 
-Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:11
+Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L11)
 
-`Task` — a board task: a sortable domain grouped by `columnId` (manually ordered within a column).
+`Task` —— 看板任务：以 `columnId` 为分组字段的排序域（列内手动排序）。
 
 ## Remarks
 
-No separate `board_id`: the board is derived from the owning column, a single source of truth (US-534). `dueDate` is a plain date string `YYYY-MM-DD`, never converted through `Date` / UTC (US-536); stored in column `due_date`. Title and description declare `searchable` from the first persisted version, and the search plugin maintains the index from phase A (first slice of the epic). The storage layer does not auto-create indexes for foreign keys: `(columnId, sortOrder)` serves column rendering, default ordering within the group and the column / board deletion plans.
+无独立 `board_id`：board 由所属列推导，单一真相源（US-534）。
+`dueDate` 是纯日期串 `YYYY-MM-DD`，不经 `Date` / UTC 换算（US-536）；存储列 `due_date`。
+标题与描述自首个持久化版本起声明 `searchable`，搜索插件从阶段 A 起维护索引（epic 首轮切片）。
+存储层不为外键自动建索引：`(columnId, sortOrder)` 同时服务列渲染、组内默认排序与删列 / 删板清单。
 
 ## Extends
 
-- [`EntityBase`](../../rx/classes/EntityBase.md)
+- [`EntityBase`](/api/rx/classes/EntityBase.md)
 
 ## Implements
 
-- [`ISortableEntity`](../../rx/interfaces/ISortableEntity.md)
+- [`ISortableEntity`](/api/rx/interfaces/ISortableEntity.md)
 
 ## Properties
 
@@ -24,7 +27,7 @@ No separate `board_id`: the board is derived from the owning column, a single so
 columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:12
+Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L12)
 
 ---
 
@@ -34,14 +37,14 @@ Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:12
 readonly createdAt: Date;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:36
+Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L36)
 
-Creation time.
-Automatically set to the current time when the entity is created.
+创建时间
+实体创建时自动设置为当前时间
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`createdAt`](../../rx/classes/EntityBase.md#createdat)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`createdAt`](/api/rx/classes/EntityBase.md#createdat)
 
 ---
 
@@ -51,14 +54,14 @@ Automatically set to the current time when the entity is created.
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:46
+Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L46)
 
-Creator ID.
-Records the ID of the user who created this entity.
+创建者ID
+记录创建此实体的用户ID
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`createdBy`](../../rx/classes/EntityBase.md#createdby)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`createdBy`](/api/rx/classes/EntityBase.md#createdby)
 
 ---
 
@@ -68,7 +71,7 @@ Records the ID of the user who created this entity.
 description: string | null;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:14
+Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L14)
 
 ---
 
@@ -78,7 +81,7 @@ Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:14
 dueDate: string | null;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:15
+Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L15)
 
 ---
 
@@ -88,14 +91,14 @@ Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:15
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:31
+Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L31)
 
-Unique entity identifier.
-An automatically generated UUID used as the primary key.
+实体唯一标识符
+自动生成的UUID，作为主键
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`id`](../../rx/classes/EntityBase.md#id)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`id`](/api/rx/classes/EntityBase.md#id)
 
 ---
 
@@ -105,9 +108,9 @@ An automatically generated UUID used as the primary key.
 remove: () => Promise<Task>;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:97
+Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L97)
 
-Deletes the entity.
+删除
 
 #### Returns
 
@@ -115,7 +118,7 @@ Deletes the entity.
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`remove`](../../rx/classes/EntityBase.md#remove)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`remove`](/api/rx/classes/EntityBase.md#remove)
 
 ---
 
@@ -125,9 +128,9 @@ Deletes the entity.
 reset: () => void;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:101
+Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L101)
 
-Resets the data.
+重置数据
 
 #### Returns
 
@@ -135,7 +138,7 @@ Resets the data.
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`reset`](../../rx/classes/EntityBase.md#reset)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`reset`](/api/rx/classes/EntityBase.md#reset)
 
 ---
 
@@ -145,9 +148,9 @@ Resets the data.
 save: () => Promise<Task>;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:110
+Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L110)
 
-Saves the entity.
+保存实体。
 
 #### Returns
 
@@ -155,11 +158,13 @@ Saves the entity.
 
 #### Remarks
 
-This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rx/interfaces/TransactionExecutor.md#getrepository) instead. See [RxDBAdapterLocalBase.transaction](../../rx/classes/RxDBAdapterLocalBase.md#transaction) for complete positive and negative examples.
+本入口不持有事务执行器，会重新进入适配器队列。
+事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
+完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`save`](../../rx/classes/EntityBase.md#save)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`save`](/api/rx/classes/EntityBase.md#save)
 
 ---
 
@@ -169,9 +174,9 @@ This entry point does not hold a transaction executor and re-enters the adapter 
 sortOrder: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:16
+Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L16)
 
-Sort key, non-null.
+排序键，非空
 
 #### Implementation of
 
@@ -185,7 +190,7 @@ Sort key, non-null.
 title: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:13
+Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L13)
 
 ---
 
@@ -195,14 +200,14 @@ Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:13
 readonly updatedAt: Date;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:41
+Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L41)
 
-Update time.
-Automatically set to the current time when the entity is created or updated.
+更新时间
+实体创建或更新时自动设置为当前时间
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedAt`](../../rx/classes/EntityBase.md#updatedat)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedAt`](/api/rx/classes/EntityBase.md#updatedat)
 
 ---
 
@@ -212,11 +217,11 @@ Automatically set to the current time when the entity is created or updated.
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:51
+Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L51)
 
-Updater ID.
-Records the ID of the user who last updated this entity.
+更新者ID
+记录最后更新此实体的用户ID
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedBy`](../../rx/classes/EntityBase.md#updatedby)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedBy`](/api/rx/classes/EntityBase.md#updatedby)

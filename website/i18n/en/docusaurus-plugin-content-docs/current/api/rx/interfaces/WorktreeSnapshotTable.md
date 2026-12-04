@@ -1,8 +1,8 @@
 # WorktreeSnapshotTable
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L34)
+Defined in: [rx/src/worktree-snapshot.interface.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L34)
 
-One table to copy into the snapshot database.
+一张要复制进快照库的表。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One table to copy into the snapshot database.
 readonly EntityType: EntityType;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L36)
+Defined in: [rx/src/worktree-snapshot.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L36)
 
-The entity class on the snapshot instance: same namespace and same name as the main instance's entity
+快照实例上的实体类：与主实例的实体同命名空间、同名
 
 ---
 
@@ -24,6 +24,6 @@ The entity class on the snapshot instance: same namespace and same name as the m
 readonly pages: AsyncIterable<WorktreeSnapshotPage>;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L38)
+Defined in: [rx/src/worktree-snapshot.interface.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L38)
 
-The pages read from the main database, in read order
+主库读出的页，按读出的顺序

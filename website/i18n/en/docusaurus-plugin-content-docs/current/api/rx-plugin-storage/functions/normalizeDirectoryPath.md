@@ -4,9 +4,9 @@
 function normalizeDirectoryPath(path?): string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/paths.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/paths.ts#L60)
+Defined in: [rx-plugin-storage/src/paths.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L60)
 
-Normalizes a directory path to the form starting with `/` and without a trailing `/`.
+把目录路径规范化为以 `/` 开头且不带结尾 `/` 的形式。
 
 ## Parameters
 
@@ -20,5 +20,4 @@ Normalizes a directory path to the form starting with `/` and without a trailing
 
 ## Throws
 
-[StorageInvalidPathError](../classes/StorageInvalidPathError.md) is thrown when
-the path contains an empty segment, a backslash, `.`, `..`, or leading/trailing whitespace.
+[StorageInvalidPathError](/api/rx-plugin-storage/classes/StorageInvalidPathError.md) 路径含空段、反斜杠、`.`、`..` 或首尾空白时抛出。

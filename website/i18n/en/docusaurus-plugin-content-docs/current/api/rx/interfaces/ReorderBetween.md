@@ -4,20 +4,20 @@ sidebar_label: 'ReorderBetween⟨Id⟩'
 
 # ReorderBetween`<Id>`
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L74)
+Defined in: [rx/src/sortable/sortable.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L74)
 
-Reorder target: move to between two neighbors.
+重排目标：移动到两个邻居之间
 
 ## Remarks
 
-When moving to the head of the sequence, `prevId` is `null`; when moving to the tail, `nextId` is `null`; both
-being `null` is invalid — to move to the end, use [ReorderToGroupEnd](ReorderToGroupEnd.md).
+移到序列首部时 `prevId` 为 `null`，移到尾部时 `nextId` 为 `null`；两侧都为 `null` 不合法，
+要移到末尾请用 [ReorderToGroupEnd](/api/rx/interfaces/ReorderToGroupEnd.md)。
 
 ## Type Parameters
 
-| Type Parameter                      | Description             |
-| ----------------------------------- | ----------------------- |
-| <a id="type-parameter-id"></a> `Id` | Entity primary key type |
+| Type Parameter                      | Description  |
+| ----------------------------------- | ------------ |
+| <a id="type-parameter-id"></a> `Id` | 实体主键类型 |
 
 ## Properties
 
@@ -27,10 +27,9 @@ being `null` is invalid — to move to the end, use [ReorderToGroupEnd](ReorderT
 expectedGroup?: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L80)
+Defined in: [rx/src/sortable/sortable.interface.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L80)
 
-Optional expected target group; its key set matches the group fields. Reports staleTarget when the neighbors
-are found to have changed groups inside the transaction.
+可选的期望目标分组；键集合与分组字段一致，事务内发现邻居已换组时报 staleTarget。
 
 ---
 
@@ -40,9 +39,9 @@ are found to have changed groups inside the transaction.
 nextId: Id | null;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L78)
+Defined in: [rx/src/sortable/sortable.interface.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L78)
 
-The row after the target position; `null` when moving to the tail.
+目标位置之后的那一行；移到尾部时为 `null`
 
 ---
 
@@ -52,6 +51,6 @@ The row after the target position; `null` when moving to the tail.
 prevId: Id | null;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L76)
+Defined in: [rx/src/sortable/sortable.interface.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L76)
 
-The row before the target position; `null` when moving to the head.
+目标位置之前的那一行；移到首部时为 `null`

@@ -4,28 +4,28 @@ sidebar_label: 'EntityStatus⟨T⟩'
 
 # EntityStatus`<T>`
 
-Defined in: [packages/rx/src/entity/entity-status.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L38)
+Defined in: [rx/src/entity/entity-status.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L38)
 
-Entity status manager
+实体状态管理器
 
-Responsibilities:
+职责：
 
-1. State tracking: local/remote/modified/removed mark the entity's lifecycle state
-2. Change recording: records all change history (patches) of the entity, supporting undo/redo
-3. Relation management: maintains relation caches between entities, handles cascade operations
-4. Change notification: publishes entity change events through RxJS Subjects
+1. 状态跟踪：local/remote/modified/removed 标记实体的生命周期状态
+2. 变更记录：记录实体的所有变更历史（patches），支持撤销/重做
+3. 关系管理：维护实体间的关系缓存，处理级联操作
+4. 变更通知：通过 RxJS Subject 发布实体变更事件
 
-Architecture:
+架构设计：
 
-- Uses a Proxy to intercept property modifications and record changes automatically
-- Relation caches are managed by the EntityRelationCache submodule (including deferred deletion of many-to-many Junctions)
-- Lazy-loaded caches (patch/fingerprint), computed on demand to avoid wasted work
+- 使用 Proxy 拦截属性修改，自动记录变更
+- 关系缓存由 EntityRelationCache 子模块管理（含多对多 Junction 延迟删除）
+- 懒加载缓存（patch/fingerprint），按需计算避免性能浪费
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Description |
-| ----------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 ## Implements
 
@@ -39,10 +39,10 @@ Architecture:
 protected _fingerprint?: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L135)
+Defined in: [rx/src/entity/entity-status.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L135)
 
-Entity fingerprint
-Used to uniquely identify the entity's version
+实体指纹
+用于唯一标识实体的版本
 
 ---
 
@@ -52,9 +52,9 @@ Used to uniquely identify the entity's version
 protected _local: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L103)
+Defined in: [rx/src/entity/entity-status.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L103)
 
-Marks whether the entity exists in the local database
+标识实体是否存在于本地数据库
 
 ---
 
@@ -64,9 +64,9 @@ Marks whether the entity exists in the local database
 protected _modified: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L108)
+Defined in: [rx/src/entity/entity-status.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L108)
 
-Marks whether the entity has been modified
+标识实体是否已被修改
 
 ---
 
@@ -76,10 +76,10 @@ Marks whether the entity has been modified
 protected _origin: InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L129)
+Defined in: [rx/src/entity/entity-status.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L129)
 
-The entity's original data
-Used to compare changes and to restore
+实体原始数据
+用于比较变更和恢复
 
 ---
 
@@ -89,9 +89,9 @@ Used to compare changes and to restore
 protected _patch_cache?: Partial<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L123)
+Defined in: [rx/src/entity/entity-status.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L123)
 
-Entity change cache
+实体变更缓存
 
 ---
 
@@ -101,9 +101,9 @@ Entity change cache
 protected _patches: EntityPatch<T>[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L118)
+Defined in: [rx/src/entity/entity-status.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L118)
 
-Array of entity change records
+实体变更记录数组
 
 ---
 
@@ -113,9 +113,9 @@ Array of entity change records
 protected _remote: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L98)
+Defined in: [rx/src/entity/entity-status.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L98)
 
-Marks whether the entity exists in the remote database
+标识实体是否存在于远程数据库
 
 ---
 
@@ -125,9 +125,9 @@ Marks whether the entity exists in the remote database
 protected _removed: boolean = false;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L113)
+Defined in: [rx/src/entity/entity-status.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L113)
 
-Marks whether the entity has been deleted
+标识实体是否已被删除
 
 ---
 
@@ -137,10 +137,10 @@ Marks whether the entity has been deleted
 readonly patches$: Observable<EntityPatch<T>[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L160)
+Defined in: [rx/src/entity/entity-status.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L160)
 
-Observable stream of entity change records
-Used to subscribe to entity changes
+实体变更记录的可观察流
+用于订阅实体变更
 
 ---
 
@@ -150,10 +150,10 @@ Used to subscribe to entity changes
 readonly proxyTarget: InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L154)
+Defined in: [rx/src/entity/entity-status.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L154)
 
-The entity proxy object
-Used to intercept and record property access and modification on the object
+实体代理对象
+用于拦截并记录对象的属性访问和修改
 
 ---
 
@@ -163,9 +163,9 @@ Used to intercept and record property access and modification on the object
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L325)
+Defined in: [rx/src/entity/entity-status.ts:325](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L325)
 
-The RxDB instance
+RxDB 实例
 
 ---
 
@@ -175,13 +175,13 @@ The RxDB instance
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L148)
+Defined in: [rx/src/entity/entity-status.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L148)
 
-The table set mounted on this instance when the entity was created or read (US-314 B2.4).
+建出或读出这个实体时本实例挂的那套表（US-314 B2.4）。
 
 #### Remarks
 
-Checked against the table set currently mounted on the instance before writing: after a remount, old entity objects cannot write into a different table set (see `WorktreeTableSetMismatchError`).
+写之前与实例此刻挂的那套表核对：换挂之后旧的实体对象写不进另一套表（见 `WorktreeTableSetMismatchError`）。
 
 ---
 
@@ -191,9 +191,9 @@ Checked against the table set currently mounted on the instance before writing: 
 readonly target: InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L140)
+Defined in: [rx/src/entity/entity-status.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L140)
 
-The entity's raw object
+实体原始对象
 
 #### Implementation of
 
@@ -209,24 +209,32 @@ The entity's raw object
 get fingerprint(): string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L307)
+Defined in: [rx/src/entity/entity-status.ts:307](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L307)
 
-Entity fingerprint (identifies the content version of **the same reference**)
-Format: `${id}@${updatedAt.getTime()}@${content revision number}`
+实体指纹（标识**同一个引用**的内容版本）
+格式：`${id}@${updatedAt.getTime()}@${内容修订号}`
 
-Uses:
+用途：
 
-- Determines whether the content of the same entity reference has changed (`QueryTask.#next` decides whether to emit based on it)
-- Cache key generation
-- Conflict detection
+- 判断同一个实体引用的内容是否已被改动（`QueryTask.#next` 据此决定要不要发射）
+- 缓存键生成
+- 冲突检测
 
 ##### Remarks
 
-The third segment is a **content revision number** internal to the EntityStatus instance: it increments only when the visible value was really changed (local edits, `reset` undoing real differences, `replace`/`mergeExternal` writing in different values); purely derived cache invalidation (`invalidateCache`, `modified = false` after a save completes, writing back the same value) does not advance it. It exists because the first two segments are insufficient: external incremental backfill **does not guarantee an `updatedAt`** (a `notifyExternalUpdate` patch may contain only business fields, and `QueryManager` even deliberately drops patches that contain "only `updatedAt`"), so under the old format "the value changed but `updatedAt` did not" produced no difference, and live queries stayed on stale values forever.
+第三段是 EntityStatus 实例内部的**内容修订号**：可见值真的被改动过才 +1
+（本地编辑、`reset` 撤销掉真实差异、`replace`/`mergeExternal` 写入了不同的值）；
+纯派生缓存失效（`invalidateCache`、保存完成的 `modified = false`、写回同样的值）不推进。
+加它是因为前两段不够：
+外部增量回填**不保证带 `updatedAt`**（`notifyExternalUpdate` 的 patch 可以只有业务字段，
+`QueryManager` 还会专门丢掉「只有 `updatedAt`」的 patch），于是「值变了但 `updatedAt` 没变」
+在旧格式下算不出差异，活查询永远停在旧值上。
 
-Therefore this fingerprint can only be compared **along the time axis for the same reference**: the revision number is a per-instance counter, not comparable across different `EntityStatus` instances — two freshly hydrated references are both 0, but their numbers after separate edits are not comparable. To ask "are two references the same version of the same row", compare `id` + `updatedAt`, not the whole fingerprint string.
+因此本指纹**只能沿时间轴比较同一个引用**：修订号是实例内计数，不同 `EntityStatus`
+实例之间不可比 —— 两个刚水合的引用都是 0，但各自改过之后的号码没有可比性。
+「两个引用是不是同一行的同一版本」请比 `id` + `updatedAt`，不要比整串指纹。
 
-Lazy-loaded: generated and cached on first access; reading itself does not advance the revision number.
+懒加载：首次访问时生成并缓存；读取本身不推进修订号。
 
 ##### Returns
 
@@ -242,10 +250,10 @@ Lazy-loaded: generated and cached on first access; reading itself does not advan
 get generation(): number;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L269)
+Defined in: [rx/src/entity/entity-status.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L269)
 
-The current generation, incremented once per reset()/replace().
-Used by proxy.ts to determine whether a debounce-queued checkChange has expired; see the comment at the #generation declaration.
+当前代数，每次 reset()/replace() 递增一次。
+供 proxy.ts 判断某次防抖排队的 checkChange 是否已经过期，见 #generation 声明处注释。
 
 ##### Returns
 
@@ -261,14 +269,14 @@ Used by proxy.ts to determine whether a debounce-queued checkChange has expired;
 get inversePatch(): Partial<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L254)
+Defined in: [rx/src/entity/entity-status.ts:254](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L254)
 
-The inverse change content (for undo operations)
-Returns the origin values of the properties in the patch
+逆向变更内容（用于撤销操作）
+返回 origin 中对应 patch 的属性值
 
-For example: patch = \{ name: 'new' \} → inversePatch = \{ name: 'old' \}
+例如：patch = \{ name: 'new' \} → inversePatch = \{ name: 'old' \}
 
-Note: returns `{}` to mean "no real change", never null.
+注意：返回 `{}` 表示"无真实变更"，不返回 null。
 
 ##### Returns
 
@@ -284,9 +292,9 @@ Note: returns `{}` to mean "no real change", never null.
 get local(): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L206)
+Defined in: [rx/src/entity/entity-status.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L206)
 
-Whether it is local data
+是否是本地数据
 
 ##### Returns
 
@@ -298,9 +306,9 @@ Whether it is local data
 set local(value): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L209)
+Defined in: [rx/src/entity/entity-status.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L209)
 
-Whether it is local
+是否在本地
 
 ##### Parameters
 
@@ -326,10 +334,10 @@ Whether it is local
 get modified(): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L166)
+Defined in: [rx/src/entity/entity-status.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L166)
 
-Whether the entity has been modified
-Marks whether entity properties have changed (compared with origin)
+实体是否已修改
+标记实体属性是否发生过变更（与 origin 对比）
 
 ##### Returns
 
@@ -341,12 +349,14 @@ Marks whether entity properties have changed (compared with origin)
 set modified(value): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L178)
+Defined in: [rx/src/entity/entity-status.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L178)
 
-Sets the modification state
-Clears caches so the next access to patch/fingerprint recomputes
+设置修改状态
+清理缓存确保下次访问 patch/fingerprint 时重新计算
 
-**Does not advance the content revision number**: this path looks like a "local edit entry point", but it is also how adapters write computed columns from query results back into shared cache entities (`m[prop] = value` → proxy set → here). Advancing it here would make tree queries see their own backfill as "the result changed" and emit again — self-excitation.
+**不推进内容修订号**：这条路看着像「本地编辑入口」，实际上适配器把查询算出来的
+computed 列写回共享缓存实体走的也是它（`m[prop] = value` → proxy set → 这里）。
+在这里推进会让树查询把自己的回填看成「结果变了」而再发一次 —— 自激。
 
 ##### Parameters
 
@@ -372,7 +382,7 @@ Clears caches so the next access to patch/fingerprint recomputes
 get origin(): InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L279)
+Defined in: [rx/src/entity/entity-status.ts:279](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L279)
 
 ##### Returns
 
@@ -384,9 +394,9 @@ Defined in: [packages/rx/src/entity/entity-status.ts:279](https://github.com/aia
 set origin(value): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L276)
+Defined in: [rx/src/entity/entity-status.ts:276](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L276)
 
-Sets the original value
+设置原始值
 
 ##### Parameters
 
@@ -408,20 +418,24 @@ Sets the original value
 get patch(): Partial<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L231)
+Defined in: [rx/src/entity/entity-status.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L231)
 
-The current change content (relative to origin)
-Returns the set of properties that differ from origin, used to generate database update statements
+当前变更内容（相对于 origin）
+返回与 origin 不同的属性集合，用于生成数据库更新语句
 
-Optimization: only compares the modified property keys, avoiding a full traversal
+优化：只比较被修改过的属性键，避免全量遍历
 
-Comparison uses `isEqual` deep comparison, keeping the same equality semantics as the Proxy set interception (proxy.ts).
-Deep comparison is required: after a successful save, adapters backfill origin with `structuredClone`; reference comparison would leave permanent false diffs on Date / json / array columns, causing every UPDATE to write back repeatedly.
+比较用 `isEqual` 深比较，与 Proxy set 拦截（proxy.ts）保持同一套相等语义。
+必须深比较：适配器保存成功后会用 `structuredClone` 回填 origin，
+引用比较会让 Date / json / 数组列永久残留假 diff，导致每次 UPDATE 重复写回。
 
-Edge case (inherited from `isEqual`): values with a custom `toString()` are judged by their `toString()` result, not their fields. If a column stores such objects (URL / Error / domain value objects), two instances with the same `toString()` but different fields would be judged "unchanged" → the key does not enter the patch → the write is silently dropped. For such columns, store plain serializable objects, or normalize yourself before assignment.
+边界（继承自 `isEqual`）：自定义了 `toString()` 的值按 `toString()` 结果判等，
+不看字段。若某列存的是这类对象（URL / Error / 领域值对象），两个 `toString()`
+相同但字段不同的实例会被判为「没变」→ 该键不进 patch → 静默丢写。
+这类列请存可序列化的普通对象，或自行在赋值前 normalize。
 
-Note: returns `{}` to mean "no real change" (equal to origin), never null.
-The type signature drops `| null`, aligning with runtime behavior.
+注意：返回 `{}` 表示"无真实变更"（与 origin 相等），不返回 null。
+类型签名取消 `| null`，与运行时行为对齐。
 
 ##### Returns
 
@@ -437,9 +451,9 @@ The type signature drops `| null`, aligning with runtime behavior.
 get patches(): EntityPatch<T>[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L261)
+Defined in: [rx/src/entity/entity-status.ts:261](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L261)
 
-Gets the changes
+获取变化
 
 ##### Returns
 
@@ -459,9 +473,9 @@ Gets the changes
 get remote(): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L196)
+Defined in: [rx/src/entity/entity-status.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L196)
 
-Whether it is remote data
+是否是远程数据
 
 ##### Returns
 
@@ -473,9 +487,9 @@ Whether it is remote data
 set remote(value): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L199)
+Defined in: [rx/src/entity/entity-status.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L199)
 
-Whether it is remote
+是否在远程
 
 ##### Parameters
 
@@ -501,9 +515,9 @@ Whether it is remote
 get removed(): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L186)
+Defined in: [rx/src/entity/entity-status.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L186)
 
-Whether it has been deleted
+是否已删除
 
 ##### Returns
 
@@ -515,7 +529,7 @@ Whether it has been deleted
 set removed(value): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L189)
+Defined in: [rx/src/entity/entity-status.ts:189](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L189)
 
 ##### Parameters
 
@@ -535,16 +549,16 @@ Defined in: [packages/rx/src/entity/entity-status.ts:189](https://github.com/aia
 addRelationEntity(relation, entity): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:689](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L689)
+Defined in: [rx/src/entity/entity-status.ts:689](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L689)
 
-Delegates to EntityRelationCache.add — see relation-cache.ts
+委托给 EntityRelationCache.add — 见 relation-cache.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `relation` | [`EntityRelationMetadata`](../type-aliases/EntityRelationMetadata.md) |
-| `entity`   | `any`                                                                 |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
+| `entity`   | `any`                                                                      |
 
 #### Returns
 
@@ -558,15 +572,15 @@ Delegates to EntityRelationCache.add — see relation-cache.ts
 applyExternal(data): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:521](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L521)
+Defined in: [rx/src/entity/entity-status.ts:521](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L521)
 
-Applies a piece of external data, automatically choosing the merge strategy based on whether the entity currently has unsaved edits.
+应用一份外部数据，并按实体当前是否有未保存编辑自动选择合并策略。
 
 #### Parameters
 
-| Parameter | Type                                       | Description                                                  |
-| --------- | ------------------------------------------ | ------------------------------------------------------------ |
-| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | External data (a whole-row backfill or an incremental patch) |
+| Parameter | Type                                       | Description                           |
+| --------- | ------------------------------------------ | ------------------------------------- |
+| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 外部数据（整行回填或增量 patch 均可） |
 
 #### Returns
 
@@ -574,14 +588,17 @@ Applies a piece of external data, automatically choosing the merge strategy base
 
 #### Remarks
 
-This is the **single** strategy entry point for "external data landing on a cached entity":
+这是「外部数据落到已缓存实体」的**唯一**策略入口：
 
-- `modified === false`: goes through [replace](#replace), overwriting the whole row and resetting the baseline;
-- `modified === true`: goes through [mergeExternal](#mergeexternal), moving the baseline forward while dodging local edits field by field.
+- `modified === false`：走 [replace](#replace)，整行覆盖并重设基线；
+- `modified === true`：走 [mergeExternal](#mergeexternal)，基线前移但逐字段避让本地编辑。
 
-It is split out into this method rather than letting each call site decide, because a missed decision fails silently: directly `replace`ing a dirty entity would write the user's unsaved edits into `_origin` and zero out `_modified`, and `patch` would clear along with it — the UI looks unchanged, the next `save()` is a no-op, and the edits are lost forever with no error anywhere. All three paths — query result backfill, cross-tab events, and whole-batch backfill of remote live queries — hit cached entities, and a missed decision in any one of them reproduces the same bug.
+拆出这个方法而不是让各调用点自己判，是因为漏判的后果是静默的：直接 `replace` 一个脏实体
+会把用户尚未保存的编辑写进 `_origin` 并把 `_modified` 归零，`patch` 随之清空 —— UI 看起来
+没变，下一次 `save()` 却是 no-op，编辑永久丢失且全程无报错。查询结果回填、跨 tab 事件、
+远端活查询整批回填三条路径都会命中缓存实体，任一处漏判都会复现同一个 bug。
 
-This method does **no staleness judgment**. Callers that may receive late events must first intercept with `isStaleEventPayload`.
+本方法**不做时效性判断**。调用方若可能收到迟到的事件，需先用 `isStaleEventPayload` 拦截。
 
 ---
 
@@ -595,17 +612,17 @@ applyWriteResult(
 ): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L564)
+Defined in: [rx/src/entity/entity-status.ts:564](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L564)
 
-Cleanup after a successful write: advances the baseline with the row returned by the database, keeping local edits made after the submission as unsaved changes.
+写入成功后的收尾：以数据库返回的行推进基线，提交之后才产生的本地编辑保留为未保存改动。
 
 #### Parameters
 
-| Parameter   | Type                                       | Description                                                                                                                                 |
-| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `row`       | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | The row returned by the database (the new baseline)                                                                                         |
-| `submitted` | `object`                                   | The field values submitted by this write: for updates the submitted patch; for creates the whole row at the moment the INSERT was generated |
-| `mark`      | `number`                                   | The edit sequence number at submission time, from [writeMark](#writemark)                                                                   |
+| Parameter   | Type                                       | Description                                                              |
+| ----------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| `row`       | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 数据库返回的行（新基线）                                                 |
+| `submitted` | `object`                                   | 本次写入提交的字段值：更新是提交的 patch，创建是生成 INSERT 那一刻的整行 |
+| `mark`      | `number`                                   | 提交时的编辑序号，取自 [writeMark](#writemark)                           |
 
 #### Returns
 
@@ -613,15 +630,18 @@ Cleanup after a successful write: advances the baseline with the row returned by
 
 #### Remarks
 
-Writes are asynchronous, and the user may keep editing while waiting. Two kinds of local edits are preserved; all other fields take the database-returned values:
+写入是异步的，等待期间用户可能继续编辑。保留的是两类本地编辑，其余字段一律取数据库返回的值：
 
-- fields changed only after the submission (edit sequence number greater than `mark`);
-- fields not in this submission that still differ from the old baseline (when only some fields were submitted, the remaining unsaved edits wait for the next save).
-  Preserved fields have patch / `modified` recomputed against the new baseline, and the next `save()` writes them out.
+- 提交之后（编辑序号大于 `mark`）才改的字段；
+- 不在本次提交里、仍与旧基线不同的字段（只提交了部分字段时，其余未保存编辑留到下一次保存）。
+  保留的字段按新基线重算 patch / `modified`，下一次 `save()` 会把它们写出去。
 
-The criterion is "changed after the submission", not "current value equals the submitted value": callers can submit values never written on the instance (e.g. computing a new count incrementally and handing it straight to the repository), in which case the old value on the instance is not a new edit and must not overwrite the value the database just wrote.
+判据是「提交之后有没有改过」而不是「当前值是否等于提交值」：调用方可以提交实例上从未写过的值
+（例如按增量算出新计数直接交给仓储），那时实例上的旧值不是新编辑，不能盖回数据库刚写下的值。
 
-Difference from [replace](#replace): `replace` overwrites the whole row and zeroes `modified`, so new input during the wait disappears and the next `save()` is again a no-op. Difference from [mergeExternal](#mergeexternal): the latter always keeps local values for keys still in the patch, so a just-submitted value rewritten by the database (triggers, type normalization) would linger as a false difference forever; here the database wins.
+与 [replace](#replace) 的区别：`replace` 整行覆盖并归零 `modified`，等待期间的新输入随之消失，
+下一次 `save()` 还是空操作。与 [mergeExternal](#mergeexternal) 的区别：后者对仍在 patch 里的键一律保留本地值，
+刚提交的值若被数据库改写（触发器、类型归一）会一直残留成假差异；这里以数据库为准。
 
 ---
 
@@ -631,26 +651,26 @@ Difference from [replace](#replace): `replace` overwrites the whole row and zero
 checkChange(recordAt?): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:592](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L592)
+Defined in: [rx/src/entity/entity-status.ts:592](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L592)
 
-Records an entity change
+记录实体变更
 
-Mechanism:
+机制：
 
-1. Computes the current patch and inversePatch
-2. Appends the change record to the patches array
-3. Publishes the change event through a Subject
+1. 计算当前 patch 和 inversePatch
+2. 将变更记录追加到 patches 数组
+3. 通过 Subject 发布变更事件
 
-Timestamp notes:
+时间戳说明：
 
-- recordAt: business time (Date), used for display and ordering
-- timeStamp: performance time (performance.now), used for high-precision timing and ordering
+- recordAt: 业务时间（Date），用于显示和排序
+- timeStamp: 性能时间（performance.now），用于高精度计时和排序
 
 #### Parameters
 
-| Parameter   | Type   | Description                             |
-| ----------- | ------ | --------------------------------------- |
-| `recordAt?` | `Date` | The change record time; defaults to now |
+| Parameter   | Type   | Description                |
+| ----------- | ------ | -------------------------- |
+| `recordAt?` | `Date` | 变更记录时间，默认当前时间 |
 
 #### Returns
 
@@ -664,15 +684,15 @@ Timestamp notes:
 checkpoint(): (committed) => void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L374)
+Defined in: [rx/src/entity/entity-status.ts:374](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L374)
 
 **`Internal`**
 
-Saves the pre-write state of the transaction; on rollback restores the baseline while keeping local edits made during the wait.
+保存事务写入前的状态，回滚时恢复基线并保留等待期间的本地编辑。
 
 #### Returns
 
-The finalizer receiving the commit result; repeated calls have no side effects
+接收提交结果的收尾函数；重复调用无副作用
 
 (`committed`) => `void`
 
@@ -684,15 +704,15 @@ The finalizer receiving the commit result; repeated calls have no side effects
 cleanRelationEntity(relation): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:699](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L699)
+Defined in: [rx/src/entity/entity-status.ts:699](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L699)
 
-Delegates to EntityRelationCache.clean — see relation-cache.ts
+委托给 EntityRelationCache.clean — 见 relation-cache.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `relation` | [`EntityRelationMetadata`](../type-aliases/EntityRelationMetadata.md) |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
 
 #### Returns
 
@@ -706,15 +726,15 @@ Delegates to EntityRelationCache.clean — see relation-cache.ts
 forgetRemovedJunctions(junctions): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:670](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L670)
+Defined in: [rx/src/entity/entity-status.ts:670](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L670)
 
-Saved deleted Junctions are no longer pending deletion; delegates to EntityRelationCache.forgetRemovedJunctions.
+保存删掉的 Junction 不再待删；委托给 EntityRelationCache.forgetRemovedJunctions。
 
 #### Parameters
 
-| Parameter   | Type                       | Description                        |
-| ----------- | -------------------------- | ---------------------------------- |
-| `junctions` | `Iterable`&lt;`object`&gt; | The Junctions deleted by this save |
+| Parameter   | Type                       | Description             |
+| ----------- | -------------------------- | ----------------------- |
+| `junctions` | `Iterable`&lt;`object`&gt; | 这次保存删掉的 Junction |
 
 #### Returns
 
@@ -728,31 +748,31 @@ Saved deleted Junctions are no longer pending deletion; delegates to EntityRelat
 getNeedRemoveEntities(): object[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:655](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L655)
+Defined in: [rx/src/entity/entity-status.ts:655](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L655)
 
-Gets the list of entities that need deletion
+获取需要删除的实体列表
 
-Deletion strategy:
+删除策略：
 
-- Many-to-many relations: delete the Junction entities (intermediate table records)
-- Other relations: associated entities are not deleted automatically (left to the business layer)
+- 多对多关系：删除 Junction 实体（中间表记录）
+- 其他关系：不自动删除关联实体（由业务层决定）
 
-Junction entity handling:
+Junction 实体处理：
 
-1. Added to #remove_junction_set on removeRelationEntity
-2. Deleted together on save (guaranteeing transaction consistency)
-3. Only local=true ones are deleted (unsaved ones need no deletion)
+1. removeRelationEntity 时加入 #remove_junction_set
+2. 保存时统一删除（保证事务一致性）
+3. 只删除 local=true 的（未保存的无需删除）
 
-Design rationale:
+设计理由：
 
-- Cascade deletion of ONE_TO_MANY/MANY_TO_ONE is handled by database foreign key constraints
-- MANY_TO_MANY has no direct foreign key, so Junctions must be deleted at the application layer
+- ONE_TO_MANY/MANY_TO_ONE 的级联删除由数据库外键约束处理
+- MANY_TO_MANY 没有直接的外键，需要应用层删除 Junction
 
 #### Returns
 
 `object`[]
 
-Array of Junction entities pending deletion
+待删除的 Junction 实体数组
 
 ---
 
@@ -762,28 +782,28 @@ Array of Junction entities pending deletion
 getNeedSaveEntities(): InstanceType<T>[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:624](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L624)
+Defined in: [rx/src/entity/entity-status.ts:624](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L624)
 
-Gets the list of entities that need saving
+获取需要保存的实体列表
 
-Logic:
+逻辑：
 
-1. Always includes the current entity (this.proxyTarget)
-2. Iterates the caches of all relation types
-3. Filters out related entities with modified=true
-4. Adds child entities from one-to-many sets that were unbound by `remove()` or had their foreign key nulled but not yet persisted
+1. 始终包含当前实体（this.proxyTarget）
+2. 遍历所有关系类型的缓存
+3. 筛选出 modified=true 的关联实体
+4. 加上一对多集合 `remove()` 解绑、外键置空还没落库的子实体
 
-Notes:
+注意：
 
-- This method only finds directly related entities, without recursion
-- Recursive lookup is handled by entity.utils.ts's getNeedSaveEntities
-- Returned entities need further filtering (ordered by dependency order)
+- 此方法只查找直接关联的实体，不递归
+- 递归查找由 entity.utils.ts 的 getNeedSaveEntities 处理
+- 返回的实体需要进一步过滤（根据依赖顺序排序）
 
 #### Returns
 
 `InstanceType`&lt;`T`&gt;[]
 
-Array of entities needing saving (includes itself and modified related entities)
+需要保存的实体数组（包含自身和修改过的关联实体）
 
 ---
 
@@ -793,15 +813,15 @@ Array of entities needing saving (includes itself and modified related entities)
 getRelationCache(relation): Set<any>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:704](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L704)
+Defined in: [rx/src/entity/entity-status.ts:704](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L704)
 
-Delegates to EntityRelationCache.get — see relation-cache.ts
+委托给 EntityRelationCache.get — 见 relation-cache.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `relation` | [`EntityRelationMetadata`](../type-aliases/EntityRelationMetadata.md) |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
 
 #### Returns
 
@@ -815,15 +835,15 @@ Delegates to EntityRelationCache.get — see relation-cache.ts
 getRelationObservableEntry(relation): RelationObservableEntry | undefined;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:709](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L709)
+Defined in: [rx/src/entity/entity-status.ts:709](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L709)
 
-Delegates to EntityRelationCache.getObservableEntry — see relation-cache.ts
+委托给 EntityRelationCache.getObservableEntry — 见 relation-cache.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `relation` | [`EntityRelationMetadata`](../type-aliases/EntityRelationMetadata.md) |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
 
 #### Returns
 
@@ -837,7 +857,7 @@ Delegates to EntityRelationCache.getObservableEntry — see relation-cache.ts
 invalidateCache(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:718](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L718)
+Defined in: [rx/src/entity/entity-status.ts:718](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L718)
 
 #### Returns
 
@@ -851,17 +871,17 @@ Defined in: [packages/rx/src/entity/entity-status.ts:718](https://github.com/aia
 markChanged(key, value?): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L362)
+Defined in: [rx/src/entity/entity-status.ts:362](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L362)
 
-Records a property change
-Called on Proxy set interception, synchronously recording which properties were modified
+记录属性变更
+在 Proxy set 拦截时调用，同步记录哪些属性被修改
 
 #### Parameters
 
-| Parameter | Type                            | Description                                                                   |
-| --------- | ------------------------------- | ----------------------------------------------------------------------------- |
-| `key`     | keyof `InstanceType`&lt;`T`&gt; | The modified property key                                                     |
-| `value?`  | `unknown`                       | The value of this edit; kept until the database backfill overwrites the field |
+| Parameter | Type                            | Description                            |
+| --------- | ------------------------------- | -------------------------------------- |
+| `key`     | keyof `InstanceType`&lt;`T`&gt; | 被修改的属性键                         |
+| `value?`  | `unknown`                       | 本次编辑值；在数据库回填覆盖字段前保留 |
 
 #### Returns
 
@@ -875,13 +895,18 @@ Called on Proxy set interception, synchronously recording which properties were 
 markContentChanged(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:735](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L735)
+Defined in: [rx/src/entity/entity-status.ts:735](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L735)
 
-Declares that "the entity's visible content was just changed by an **external event**", advancing the content revision number (the third segment of [fingerprint](#fingerprint)).
+声明「实体的可见内容刚被**外部事件**改动过」，推进内容修订号（[fingerprint](#fingerprint) 第三段）。
 
-This is the **only** entry point that advances the revision number, and deliberately has exactly one caller: the step where `QueryManager` materializes an external event payload into the cached entity. All value-changing methods ([replace](#replace), [mergeExternal](#mergeexternal), proxy set → `modified = true`) do not advance it, because they double as the paths by which **queries backfill their own results**: adapters write computed columns from SQL (`hasChildren`/`level`/…) back into shared cache entities through exactly these paths, and advancing inside them would make a query see its own backfill as "the result changed" and emit again — self-excitation.
+这是**唯一**推进修订号的入口，且刻意只有一个调用方：`QueryManager` 把外部事件负载
+物化进缓存实体的那一步。所有改值的方法（[replace](#replace)、[mergeExternal](#mergeexternal)、
+proxy set → `modified = true`）都不推进，因为它们同时是**查询自己回填结果**的路径：
+适配器把 SQL 算出来的 computed 列（`hasChildren`/`level`/…）写回共享缓存实体走的正是
+这几条，在它们内部推进会让查询把自己的回填看成「结果变了」而再发一次 —— 自激。
 
-Only the caller knows that "this write came from an external event", so the judgment is left to the caller; the caller is likewise responsible for first confirming that the visible value really changed — unconditional calls cause redundant emissions.
+「这次写入来自外部事件」这个信息只有调用方知道，所以判断留给调用方；
+调用方同样有责任先确认可见值真的变了 —— 无条件调用会导致多余发射。
 
 #### Returns
 
@@ -895,15 +920,15 @@ Only the caller knows that "this write came from an external event", so the judg
 mergeExternal(data): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:479](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L479)
+Defined in: [rx/src/entity/entity-status.ts:479](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L479)
 
-Applies an external update while **dodging local unsaved edits field by field**.
+应用外部更新，但**逐字段避让**本地未保存的编辑。
 
 #### Parameters
 
-| Parameter | Type                                       | Description                                 |
-| --------- | ------------------------------------------ | ------------------------------------------- |
-| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | External event payload (incremental fields) |
+| Parameter | Type                                       | Description              |
+| --------- | ------------------------------------------ | ------------------------ |
+| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 外部事件负载（增量字段） |
 
 #### Returns
 
@@ -911,15 +936,18 @@ Applies an external update while **dodging local unsaved edits field by field**.
 
 #### Remarks
 
-The difference from [replace](#replace) lies in handling "dirty entities": `replace` does `Object.assign` onto target, resets `_origin` and zeroes `_modified` — the user's unsaved edits get written into the baseline, the patch clears, the UI looks unchanged, and the next `save()` silently no-ops, losing the edits forever.
+与 [replace](#replace) 的区别在于「脏实体」的处理：`replace` 会 `Object.assign` 到 target
+并重设 `_origin`、把 `_modified` 归零 —— 用户尚未保存的编辑被一并写进基线后 patch 清空，
+UI 看起来没变，下一次 `save()` 却静默 no-op，编辑永久丢失。
 
-The semantics here:
+这里的语义是：
 
-- the `_origin` baseline **always moves forward** to the external values (undo should return to the state after the external advance, not an earlier stale value);
-- keys still holding real differences in the current patch **keep local values**, not overwritten by external ones;
-- all remaining keys sync to the external values.
+- `_origin` 基线**一律前移**到外部值（撤销应回到外部推进后的状态，而非更早的陈旧值）；
+- 当前 patch 中仍有真实差异的键**保留本地值**，不被外部值覆盖；
+- 其余键同步为外部值。
 
-`patch` is then recomputed as "current value vs new baseline", so it naturally converges to empty when the external value happens to equal the local edit (nothing left to write); `_modified` is recomputed the same way, not unconditionally zeroed.
+`patch` 随后按「当前值 vs 新基线」重算，因此外部值恰好等于本地编辑时会自然收敛为空
+（确实无需再写）；`_modified` 也据此重算，而不是被无条件归零。
 
 ---
 
@@ -929,16 +957,16 @@ The semantics here:
 removeRelationEntity(relation, entity): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:694](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L694)
+Defined in: [rx/src/entity/entity-status.ts:694](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L694)
 
-Delegates to EntityRelationCache.remove — see relation-cache.ts
+委托给 EntityRelationCache.remove — 见 relation-cache.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `relation` | [`EntityRelationMetadata`](../type-aliases/EntityRelationMetadata.md) |
-| `entity`   | `any`                                                                 |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
+| `entity`   | `any`                                                                      |
 
 #### Returns
 
@@ -952,13 +980,13 @@ Delegates to EntityRelationCache.remove — see relation-cache.ts
 replace(data): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L442)
+Defined in: [rx/src/entity/entity-status.ts:442](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L442)
 
-Re-syncs the current entity reference with external data
-Used for safe backfill after a query cache hit, avoiding mis-recording user modifications through the Proxy.
+使用外部数据重新同步当前实体引用
+用于查询缓存命中后的安全回填，避免通过 Proxy 误记用户修改。
 
-Note: the local _removed flag is not cleared, so cache backfill does not "resurrect" entities already marked deleted.
-The state of a user-initiated delete must not be overwritten by remote cache backfill.
+注意：本地 _removed 标志不被清除，避免缓存回填"复活"已标记删除的实体。
+用户主动标记删除的状态不应被远端缓存回填覆盖。
 
 #### Parameters
 
@@ -978,20 +1006,21 @@ The state of a user-initiated delete must not be overwritten by remote cache bac
 reset(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:419](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L419)
+Defined in: [rx/src/entity/entity-status.ts:419](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L419)
 
-Resets the entity state to the initial state (origin)
+重置实体状态到初始状态（origin）
 
-Operations:
+操作：
 
-1. Deletes keys on proxyTarget that origin lacks (in the `createEntityRef` sparse-hydration scenario, properties added only after construction never existed in origin, and `Object.assign` alone cannot remove them)
-2. Restores all properties of proxyTarget to origin's values
-3. Clears the modified flag
-4. Clears the change history (patches)
-5. Increments generation, invalidating previously queued but not-yet-fired debounced checkChange (see the #generation comment)
-6. Publishes an empty change event
+1. 删除 proxyTarget 上 origin 没有的 key（ ：`createEntityRef` 稀疏水合场景下
+   构造后才新增的属性在 origin 里从未存在过，仅 Object.assign 无法把它们清除）
+2. 恢复 proxyTarget 的所有属性到 origin 的值
+3. 清除 modified 标记
+4. 清空变更历史（patches）
+5. 递增 generation，作废此前排队但尚未触发的防抖 checkChange（见 #generation 注释）
+6. 发布空的变更事件
 
-Use case: undo all unsaved modifications
+使用场景：撤销所有未保存的修改
 
 #### Returns
 
@@ -1005,16 +1034,16 @@ Use case: undo all unsaved modifications
 setRelationObservableEntry(relation, entry): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:714](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L714)
+Defined in: [rx/src/entity/entity-status.ts:714](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L714)
 
-Delegates to EntityRelationCache.setObservableEntry — see relation-cache.ts
+委托给 EntityRelationCache.setObservableEntry — 见 relation-cache.ts
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `relation` | [`EntityRelationMetadata`](../type-aliases/EntityRelationMetadata.md) |
-| `entry`    | `RelationObservableEntry`                                             |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
+| `entry`    | `RelationObservableEntry`                                                  |
 
 #### Returns
 
@@ -1028,22 +1057,24 @@ Delegates to EntityRelationCache.setObservableEntry — see relation-cache.ts
 writeMark(submitted): number;
 ```
 
-Defined in: [packages/rx/src/entity/entity-status.ts:540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L540)
+Defined in: [rx/src/entity/entity-status.ts:540](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-status.ts#L540)
 
-Takes the edit sequence number at the moment of write submission; handed together with the submitted values to [applyWriteResult](#applywriteresult) after the write succeeds.
+写入提交那一刻的编辑序号，写入成功后连同提交值交给 [applyWriteResult](#applywriteresult)。
 
 #### Parameters
 
-| Parameter   | Type     | Description                         |
-| ----------- | -------- | ----------------------------------- |
-| `submitted` | `object` | The field values of this submission |
+| Parameter   | Type     | Description      |
+| ----------- | -------- | ---------------- |
+| `submitted` | `object` | 本次提交的字段值 |
 
 #### Returns
 
 `number`
 
-When `submitted` is exactly the object previously taken from [patch](#patch), returns the sequence number from the moment it was computed; otherwise returns the current sequence number
+`submitted` 正是之前从 [patch](#patch) 取到的对象时，返回算出它那一刻的序号；否则返回当前序号
 
 #### Remarks
 
-`EntityManager.update` takes the patch before calling the repository, and the write may sit in the transaction queue for a while; recognizing the moment this patch was computed means edits during the queue wait also count as "after submission" and are not overwritten by backfill. Submission values assembled by the caller (not the object taken from `patch`) count from the moment of this call.
+`EntityManager.update` 在调用仓储之前就取走了 patch，写入可能还要在事务队列里排一阵；
+认出这份 patch 算出的时刻，排队期间的编辑同样算「提交之后」，不会被回填盖掉。
+调用方自己拼的提交值（不是 `patch` 取出的对象）按调用这一刻算。

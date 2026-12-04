@@ -1,8 +1,8 @@
 # DrawerSection
 
-Defined in: [preferences/drawer-model.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L64)
+Defined in: [preferences/drawer-model.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L64)
 
-A group within the drawer.
+抽屉里的一个分组。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A group within the drawer.
 readonly id: string;
 ```
 
-Defined in: [preferences/drawer-model.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L66)
+Defined in: [preferences/drawer-model.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L66)
 
-The group identifier.
+分组标识。
 
 ---
 
@@ -24,9 +24,9 @@ The group identifier.
 readonly rows: DrawerRow[];
 ```
 
-Defined in: [preferences/drawer-model.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L70)
+Defined in: [preferences/drawer-model.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L70)
 
-The settings rows within the group.
+分组内的设置行。
 
 ---
 
@@ -36,6 +36,6 @@ The settings rows within the group.
 readonly title: string;
 ```
 
-Defined in: [preferences/drawer-model.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/drawer-model.ts#L68)
+Defined in: [preferences/drawer-model.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L68)
 
-The group title.
+分组标题。

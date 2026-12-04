@@ -78,9 +78,9 @@ function assertDesktopHostResponse<TKind>(
     >;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:451
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L451)
 
-Validates a host response and converts error responses back into local exceptions.
+校验一条 host 应答，并把错误应答还原成本地异常。
 
 ## Type Parameters
 
@@ -90,28 +90,28 @@ Validates a host response and converts error responses back into local exception
 
 ## Parameters
 
-| Parameter  | Type      | Description                                  |
-| ---------- | --------- | -------------------------------------------- |
-| `expected` | `TKind`   | The expected response type                   |
-| `value`    | `unknown` | The unvalidated payload returned by the host |
+| Parameter  | Type      | Description           |
+| ---------- | --------- | --------------------- |
+| `expected` | `TKind`   | 期望的应答类型        |
+| `value`    | `unknown` | host 返回的未校验负载 |
 
 ## Returns
 
 \| `Extract`&lt;\{
 `kind`: `"handshake"`;
-`result`: [`DesktopHostHandshakeResult`](../interfaces/DesktopHostHandshakeResult.md);
+`result`: [`DesktopHostHandshakeResult`](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeResult.md);
 \}, \{
 `kind`: `TKind`;
 \}&gt;
 \| `Extract`&lt;\{
 `kind`: `"open"`;
-`result`: [`DesktopHostOpenResult`](../interfaces/DesktopHostOpenResult.md);
+`result`: [`DesktopHostOpenResult`](/api/rx-adapter-electron/interfaces/DesktopHostOpenResult.md);
 \}, \{
 `kind`: `TKind`;
 \}&gt;
 \| `Extract`&lt;\{
 `kind`: `"execute"`;
-`result`: [`SqliteSuccessResult`](../../rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md);
+`result`: [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md);
 \}, \{
 `kind`: `TKind`;
 \}&gt;
@@ -138,22 +138,22 @@ Validates a host response and converts error responses back into local exception
 `kind`: `TKind`;
 \}&gt;
 \| `Extract`&lt;\{
-`code`: [`RxDBAdapterDesktopErrorCode`](../type-aliases/RxDBAdapterDesktopErrorCode.md);
+`code`: [`RxDBAdapterDesktopErrorCode`](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md);
 `kind`: `"error"`;
 `message`: `string`;
 \}, \{
 `kind`: `TKind`;
 \}&gt;
 
-The response corresponding to `expected`
+与 `expected` 对应的应答
 
 ## Remarks
 
-This is the unwrapping point paired with [DesktopHostResponse](../type-aliases/DesktopHostResponse.md): error responses are turned
-back into [RxDBAdapterDesktopError](../classes/RxDBAdapterDesktopError.md) and thrown here, so callers still write ordinary `try/catch`
-and never feel the IPC in between. Error codes are first screened by isRxDBAdapterDesktopErrorCode;
-strings outside the contract are always treated as protocol violations.
+这是与 [DesktopHostResponse](/api/rx-adapter-electron/type-aliases/DesktopHostResponse.md) 配套的解包点：错误应答在这里重新变回
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 抛出，因此调用方写的仍是普通的 `try/catch`，
+感觉不到中间隔着一条 IPC。错误码先经 isRxDBAdapterDesktopErrorCode 过一遍，
+不在契约内的字符串一律按协议违规处理。
 
 ## Throws
 
-[RxDBAdapterDesktopError](../classes/RxDBAdapterDesktopError.md) throws with the host's original error code when the host reports an error; throws `protocol_violation` when the response shape does not match
+[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`

@@ -1,30 +1,26 @@
 # RxDBPluginSearch
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L181)
+Defined in: [rx-plugin-search/src/plugin.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L181)
 
-The main class of `@aiao/rx-plugin-search`.
+`@aiao/rx-plugin-search` 主类。
 
-Responsibilities:
+职责：
 
-- Validates the adapter at the `createRxDatabase` stage (fail-fast)
-- Installs FTS5 + backfill + caches the searchable index at the `install()`
-  stage (the timing is decided by the host per [RxDBPluginSearch.inject](#inject);
-  the plugin itself does not wait on dependencies)
-- Mounts the `search` / `searchCollection` entries on [RxDB](../../rx/classes/RxDB.md)
-- Subscribes to `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` to dispatch silent re-queries to registered handles
-- The shadow tables of writable checkouts each have their own full-text index
-  (US-314 B2.5): built in the same transaction when the table set is created,
-  backfilled when a table set without one is mounted; queries resolve table
-  names by the table set this instance has mounted, and registered handles
-  re-query after a mount switch
+- `createRxDatabase` 阶段校验 adapter（fail-fast）
+- `install()` 阶段安装 FTS5 + backfill + 缓存 searchable 索引（时机由宿主按
+  [RxDBPluginSearch.inject](#inject) 决定，插件自己不等依赖）
+- 在 [RxDB](/api/rx/classes/RxDB.md) 上挂载 `search` / `searchCollection` 入口
+- 订阅 `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` 向注册的 handle 派发静默重查
+- 可写检出位的影子表各有一份全文索引（US-314 B2.5）：建表集时在同一笔事务里建，挂上一套还没有的表时补建；
+  查询按本实例挂着的那套表解析表名，换挂之后已注册的 handle 重查
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -34,14 +30,14 @@ Responsibilities:
 new RxDBPluginSearch(rxdb, options?): RxDBPluginSearch;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:292](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L292)
+Defined in: [rx-plugin-search/src/plugin.ts:292](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L292)
 
 #### Parameters
 
-| Parameter  | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                            |
-| `options?` | [`SearchPluginOptions`](../interfaces/SearchPluginOptions.md) |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                |
+| `options?` | [`SearchPluginOptions`](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) |
 
 #### Returns
 
@@ -49,7 +45,7 @@ Defined in: [packages/rx-plugin-search/src/plugin.ts:292](https://github.com/aia
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -59,24 +55,21 @@ Defined in: [packages/rx-plugin-search/src/plugin.ts:292](https://github.com/aia
 readonly inject: readonly ["adapter:local"];
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L225)
+Defined in: [rx-plugin-search/src/plugin.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L225)
 
-Installed only after the local adapter is ready.
+本地适配器就绪之后才安装。
 
 #### Remarks
 
-Before this declaration, the waiting lived on the plugin itself: `#runInstall()`
-first did `rxdb.connect(localAdapterName)` then
-`firstValueFrom(adapterConnected$)`, while `RxDB.connect()` was itself waiting
-for plugin installation to finish — both sides waiting on each other, dodging
-the deadlock only via the timing convention "`adapterConnected$` must be set
-before plugin installation". Handed to the host, `install()` being called
-means the bootstrap chain (migration, table creation, indexes) has finished;
-take the instance directly from [RxDB.localAdapterSync](../../rx/classes/RxDB.md#localadaptersync).
+声明之前这段等待写在插件自己身上：`#runInstall()` 先 `rxdb.connect(localAdapterName)`
+再 `firstValueFrom(adapterConnected$)`，而 `RxDB.connect()` 又在等插件安装完成——
+两边互等，只靠「`adapterConnected$` 必须早于插件安装置位」这条时序约定绕开死锁。
+交给宿主之后，`install()` 被调用即代表引导链（迁移、建表、索引）已经跑完，
+直接 [RxDB.localAdapterSync](/api/rx/classes/RxDB.md#localadaptersync) 取实例即可。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`inject`](../../rx/interfaces/IRxDBPlugin.md#inject)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
 ---
 
@@ -86,21 +79,20 @@ take the instance directly from [RxDB.localAdapterSync](../../rx/classes/RxDB.md
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L235)
+Defined in: [rx-plugin-search/src/plugin.ts:235](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L235)
 
-Teardown is entirely handed to the scope.
+拆卸完全交给作用域。
 
 #### Remarks
 
-The old `SearchPluginPhase` state machine is gone: `installing` / `failed` are
-accounted by the host scheduler, and `destroyed` is expressed by `scope.state`.
-The cache reset moved from `destroy()` into one undo entry of the scope
-(`search:state`), so the two-step teardown of "release the scope first, then
-one more `destroy()`" converges into one step.
+原来的 `SearchPluginPhase` 状态机已经没有了：`installing` / `failed` 由宿主调度器
+记账，`destroyed` 由 `scope.state` 表达。缓存复位从 `destroy()` 挪进作用域的一条
+撤销条目（`search:state`），于是「先释放作用域、再补一次 `destroy()`」的两步拆卸
+收敛成一步。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -110,13 +102,13 @@ one more `destroy()`" converges into one step.
 readonly name: Uncapitalize<string> = 'search';
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L236)
+Defined in: [rx-plugin-search/src/plugin.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L236)
 
-The plugin name, used for logging and host-side error attribution
+插件名，用于日志与宿主侧的错误归因
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -126,9 +118,9 @@ The plugin name, used for logging and host-side error attribution
 readonly options: SearchPluginOptions;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L238)
+Defined in: [rx-plugin-search/src/plugin.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L238)
 
-The plugin-level defaults (page size, debounce, snippet, excluded collections)
+插件级默认项（页大小、防抖、snippet、排除 collection）
 
 ---
 
@@ -138,11 +130,11 @@ The plugin-level defaults (page size, debounce, snippet, excluded collections)
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ---
 
@@ -152,29 +144,21 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 readonly worktreeTableSet: WorktreeTableSetHooks;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L249)
+Defined in: [rx-plugin-search/src/plugin.ts:249](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L249)
 
-The contribution to the writable checkout's table set (US-314 B2.5 / B2.6).
+对可写检出位那套表的贡献（US-314 B2.5 / B2.6）。
 
 #### Remarks
 
-`created`: the tables are just created; build full-text indexes for the member
-tables and backfill inside the transaction that created them. A throw rolls
-back the whole transaction — the checkout together with its indexes is either
-fully built or leaves nothing behind. Not built when not installed (scope
-absent, or installation failed): nothing is searchable then anyway; when that
-table set is mounted later, backfill at the first search.
+`created`：表刚建好，在建它的那笔事务里给成员表建全文索引并回填。抛错整笔回滚，检出位连同索引要么都建好、要么一处不留。
+没装上（作用域不在、或安装失败）时不建：那时本来就搜不了，之后挂上这套表、头一次搜的时候补建。
 
-`fingerprint`: the signature of every installation plan on the backend and the
-members (field and tokenizer versions), folded into the checkout's fingerprint —
-when it changes, the whole set is rebuilt on mount and the indexes are rebuilt
-along. Computed from the plans read at `install()`, regardless of whether the
-installation succeeded: indexes missing after a failed installation are
-backfilled by the first search.
+`fingerprint`：后端与成员上每个安装计划的签名（字段与分词版本），并进检出位的指纹——变了，检出位挂上时整套重建、
+索引跟着重建。按 `install()` 时读出的计划算，与安装成没成无关：装失败时缺的索引由头一次搜补建。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`worktreeTableSet`](../../rx/interfaces/IRxDBPlugin.md#worktreetableset)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`worktreeTableSet`](/api/rx/interfaces/IRxDBPlugin.md#worktreetableset)
 
 ## Accessors
 
@@ -186,35 +170,31 @@ backfilled by the first search.
 get ready(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L288)
+Defined in: [rx-plugin-search/src/plugin.ts:288](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L288)
 
-Resolves when the FTS5 installation completes; rejects on failure, letting host
-apps wait on the critical path and handle fatal errors like
-[SearchSchemaMismatchError](SearchSchemaMismatchError.md). The plugin does not
-log on its own; the host decides error display and telemetry strategy by
-explicitly `await`ing this promise.
+当 FTS5 安装完成时 resolve；若失败则 reject，便于宿主应用在关键路径等待并处理
+[SearchSchemaMismatchError](/api/rx-plugin-search/classes/SearchSchemaMismatchError.md) 等致命错误。插件不擅自记录日志；宿主通过显式
+`await` 此 promise 决定错误展示与遥测策略。
 
 ##### Remarks
 
-One deferred per connection epoch, with these states:
+一个连接纪元一格 deferred，各态如下：
 
-| Moment                                    | `ready`                                  |
-| ----------------------------------------- | ---------------------------------------- |
-| Before `connect()` / dependency not ready | **pending**                              |
-| Installing                                | pending                                  |
-| Installation succeeded                    | resolve                                  |
-| Installation failed                       | reject (the original installation error) |
-| Scope released (disconnect / rollback)    | reject (`destroyed`)                     |
+| 时机                          | `ready`                |
+| ----------------------------- | ---------------------- |
+| `connect()` 之前 / 依赖未就绪 | **pending**            |
+| 安装中                        | pending                |
+| 安装成功                      | resolve                |
+| 安装失败                      | reject（原始安装错误） |
+| 作用域被释放（断连 / 回滚）   | reject（`destroyed`）  |
 
-The old convention of "reject before installed" being replaced by pending is
-deliberate: once dependency scheduling landed, "not yet my turn to install" and
-"cannot install" are no longer the same thing — the former is just not time
-yet. Under the old convention there was a race window between `await connect()`
-and `await ready` — with `connect()` in flight, `ready` had already rejected,
-and the caller got an error unrelated to the real cause.
+「未安装先 reject」的老口径被 pending 取代是有意的：依赖调度落地之后，
+「还没轮到装」与「装不起来」不再是同一件事，前者只是还没到时候。老口径下
+`await connect()` 与 `await ready` 之间存在一个竞态窗口——`connect()` 在飞时
+`ready` 已经 reject，调用方拿到的错误与真实原因无关。
 
-The returned promise is replaced each epoch. Holding the same reference across
-a disconnect reads the result of **that epoch**; re-read `ready` after reconnecting.
+返回的 promise 逐纪元更换。跨断连持有同一个引用读到的是**那一纪元**的结果，
+重连之后要重新读一次 `ready`。
 
 ##### Returns
 
@@ -228,23 +208,23 @@ a disconnect reads the result of **that epoch**; re-read `ready` after reconnect
 createHandle(performSearch, options?): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:404](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L404)
+Defined in: [rx-plugin-search/src/plugin.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L404)
 
-Creates a [SearchHandle](../interfaces/SearchHandle.md) by directly injecting `performSearch`.
+直接以注入 `performSearch` 的方式创建 [SearchHandle](/api/rx-plugin-search/interfaces/SearchHandle.md)。
 
-For framework binding layers and integration tests (easy to mock the executor);
-production paths should use [search](#search) / [searchCollection](#searchcollection).
+供框架绑定层与集成测试使用（便于 mock 执行器）；生产路径请使用 [search](#search) /
+[searchCollection](#searchcollection)。
 
 #### Parameters
 
-| Parameter       | Type                                                | Description                                                                                      |
-| --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `performSearch` | [`PerformSearch`](../type-aliases/PerformSearch.md) | The real query execution function; its inputs are the normalized query terms and the page number |
-| `options?`      | [`SearchOptions`](../interfaces/SearchOptions.md)   | Per-call overrides (debounce / initialQuery)                                                     |
+| Parameter       | Type                                                                   | Description                                    |
+| --------------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
+| `performSearch` | [`PerformSearch`](/api/rx-plugin-search/type-aliases/PerformSearch.md) | 真实查询执行函数；入参是归一化后的查询词与页号 |
+| `options?`      | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md)   | 单次调用级覆盖（debounce / initialQuery）      |
 
 #### Returns
 
-[`SearchHandle`](../interfaces/SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-search/interfaces/SearchHandle.md)
 
 ---
 
@@ -254,15 +234,15 @@ production paths should use [search](#search) / [searchCollection](#searchcollec
 install(scope): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L302)
+Defined in: [rx-plugin-search/src/plugin.ts:302](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L302)
 
-Installs the plugin.
+安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                                                                                     |
-| --------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md) | This connection epoch's plugin activation scope; one `acquire()` wraps only one acquisition step that may throw |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -270,17 +250,14 @@ Installs the plugin.
 
 #### Remarks
 
-Throwing (including a `Promise` rejection) counts as an installation failure:
-the host first releases **the part already registered into `scope`** in reverse
-order, then propagates the original error to `connect()`. Cleanup errors during
-rollback are only logged and never overwrite the installation error.
+抛错（含 `Promise` reject）视为安装失败：宿主会先把**已经登记进 `scope` 的部分**
+逆序释放掉，再把原错误传播给 `connect()`。回滚期间的清理错误只记日志，不会盖掉安装错误。
 
-An implementor not writing the parameter breaks no contract — `install()` and
-`install(scope)` satisfy this interface equally.
+实现方不写形参不破坏契约——`install()` 与 `install(scope)` 同样满足本接口。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)
 
 ---
 
@@ -290,36 +267,33 @@ An implementor not writing the parameter breaks no contract — `install()` and
 search(query, options?): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:353](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L353)
+Defined in: [rx-plugin-search/src/plugin.ts:353](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L353)
 
-The cross-collection aggregate search entry.
+跨 collection 聚合搜索入口。
 
-`query` can be a string (a one-shot query) or an `Observable<string>` (wired to
-an input stream, with built-in debounce). `SearchOptions.collections` further
-narrows the scope (accepting entity names or table names); containing unknown
-names, or being empty after intersecting with the plugin-level
-`excludedCollections`, throws (fail-fast).
+`query` 可以是字符串（一次性查询）或 `Observable<string>`（对接输入流，自带防抖）。
+`SearchOptions.collections` 用于进一步收窄范围（接受实体名或表名）；
+包含未知名称或与插件级 `excludedCollections` 求交后为空时抛错（fail-fast）。
 
 #### Parameters
 
-| Parameter  | Type                                              |
-| ---------- | ------------------------------------------------- |
-| `query`    | `string` \| `Observable`&lt;`string`&gt;          |
-| `options?` | [`SearchOptions`](../interfaces/SearchOptions.md) |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `query`    | `string` \| `Observable`&lt;`string`&gt;                             |
+| `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 
-[`SearchHandle`](../interfaces/SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-search/interfaces/SearchHandle.md)
 
 #### Throws
 
-When the plugin is not installed (before `db.connect()`) or the scope is
-released — symmetric with [searchCollection](#searchcollection). Does **not**
-degrade into an empty-result handle, see `#assertInstalled`.
+插件未安装（`db.connect()` 之前）或作用域已释放时抛错——与
+[searchCollection](#searchcollection) 对称。**不会**降级成空结果句柄，见 `#assertInstalled`。
 
 #### Throws
 
-The original installation error when `install()` failed.
+`install()` 失败时抛出原始安装错误。
 
 ---
 
@@ -333,33 +307,30 @@ searchCollection(
 ): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-search/src/plugin.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/plugin.ts#L378)
+Defined in: [rx-plugin-search/src/plugin.ts:378](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L378)
 
-The search entry limited to a single collection (by entity name or table name).
+限定单个 collection（按实体名或表名）的搜索入口。
 
-If the given collection is not indexed (no `searchable` fields) or is excluded
-by `excludedCollections`, it throws; the host should confirm installation via
-[RxDBPluginSearch.ready](#ready) before calling.
+若给定 collection 未被索引（无 `searchable` 字段）或被 `excludedCollections` 排除，抛错；
+宿主应在调用前通过 [RxDBPluginSearch.ready](#ready) 确认安装完成。
 
 #### Parameters
 
-| Parameter    | Type                                              |
-| ------------ | ------------------------------------------------- |
-| `collection` | `string`                                          |
-| `query`      | `string` \| `Observable`&lt;`string`&gt;          |
-| `options?`   | [`SearchOptions`](../interfaces/SearchOptions.md) |
+| Parameter    | Type                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| `collection` | `string`                                                             |
+| `query`      | `string` \| `Observable`&lt;`string`&gt;                             |
+| `options?`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 
-[`SearchHandle`](../interfaces/SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-search/interfaces/SearchHandle.md)
 
 #### Throws
 
-When the plugin is not installed (before `db.connect()`) or the scope is
-released — symmetric with [search](#search). This guard runs before the
-"not searchable" judgment, avoiding misreporting "the plugin is not installed"
-as "this collection is not searchable".
+插件未安装（`db.connect()` 之前）或作用域已释放时抛错——与 [search](#search) 对称。
+该守卫先于「不可搜索」判断，避免把「插件没装」误报成「这个 collection 不可搜索」。
 
 #### Throws
 
-The original installation error when `install()` failed.
+`install()` 失败时抛出原始安装错误。

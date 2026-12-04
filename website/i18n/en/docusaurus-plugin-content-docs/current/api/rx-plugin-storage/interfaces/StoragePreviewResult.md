@@ -1,8 +1,8 @@
 # StoragePreviewResult
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L9)
+Defined in: [rx-plugin-storage/src/object-url.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L9)
 
-A file preview result that can be explicitly disposed.
+可显式释放的文件预览结果。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A file preview result that can be explicitly disposed.
 dispose: () => void;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L15)
+Defined in: [rx-plugin-storage/src/object-url.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L15)
 
-Revokes the object URL; calling again is a no-op.
+释放对象 URL；重复调用是空操作。
 
 #### Returns
 
@@ -28,9 +28,9 @@ Revokes the object URL; calling again is a no-op.
 type: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L13)
+Defined in: [rx-plugin-storage/src/object-url.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L13)
 
-The MIME type the caller should use when rendering the preview.
+调用方渲染预览时应使用的 MIME 类型。
 
 ---
 
@@ -40,6 +40,6 @@ The MIME type the caller should use when rendering the preview.
 url: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/object-url.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/object-url.ts#L11)
+Defined in: [rx-plugin-storage/src/object-url.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/object-url.ts#L11)
 
-The browser object URL.
+浏览器对象 URL。

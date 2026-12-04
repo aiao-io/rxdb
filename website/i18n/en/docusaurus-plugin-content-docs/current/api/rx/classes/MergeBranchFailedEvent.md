@@ -1,16 +1,16 @@
 # MergeBranchFailedEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L471)
+Defined in: [rx/src/rx-events.ts:476](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L476)
 
-Branch merge failed event
+分支合并失败事件
 
 ## Remarks
 
-See [MERGE\_BRANCH\_FAILED](../variables/MERGE_BRANCH_FAILED.md) for the semantics: the merge did not finish, but the part already applied will **not** be rolled back.
+语义见 [MERGE\_BRANCH\_FAILED](/api/rx/variables/MERGE_BRANCH_FAILED.md)：合并没走完，但已应用的部分**不会**被撤销。
 
 ## Extends
 
-- [`MergeBranchEventBase`](MergeBranchEventBase.md)
+- [`MergeBranchEventBase`](/api/rx/classes/MergeBranchEventBase.md)
 
 ## Constructors
 
@@ -20,14 +20,14 @@ See [MERGE\_BRANCH\_FAILED](../variables/MERGE_BRANCH_FAILED.md) for the semanti
 new MergeBranchFailedEvent(sourceBranch, targetBranch): MergeBranchFailedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L447)
+Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L452)
 
 #### Parameters
 
-| Parameter      | Type     | Description        |
-| -------------- | -------- | ------------------ |
-| `sourceBranch` | `string` | Source branch name |
-| `targetBranch` | `string` | Target branch name |
+| Parameter      | Type     | Description  |
+| -------------- | -------- | ------------ |
+| `sourceBranch` | `string` | 源分支名称   |
+| `targetBranch` | `string` | 目标分支名称 |
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb
 
 #### Inherited from
 
-[`MergeBranchEventBase`](MergeBranchEventBase.md).[`constructor`](MergeBranchEventBase.md#constructor)
+[`MergeBranchEventBase`](/api/rx/classes/MergeBranchEventBase.md).[`constructor`](/api/rx/classes/MergeBranchEventBase.md#constructor)
 
 ## Properties
 
@@ -45,13 +45,13 @@ Defined in: [packages/rx/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb
 readonly sourceBranch: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L449)
+Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L454)
 
-Source branch name
+源分支名称
 
 #### Inherited from
 
-[`MergeBranchEventBase`](MergeBranchEventBase.md).[`sourceBranch`](MergeBranchEventBase.md#sourcebranch)
+[`MergeBranchEventBase`](/api/rx/classes/MergeBranchEventBase.md).[`sourceBranch`](/api/rx/classes/MergeBranchEventBase.md#sourcebranch)
 
 ---
 
@@ -61,13 +61,13 @@ Source branch name
 readonly targetBranch: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L451)
+Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L456)
 
-Target branch name
+目标分支名称
 
 #### Inherited from
 
-[`MergeBranchEventBase`](MergeBranchEventBase.md).[`targetBranch`](MergeBranchEventBase.md#targetbranch)
+[`MergeBranchEventBase`](/api/rx/classes/MergeBranchEventBase.md).[`targetBranch`](/api/rx/classes/MergeBranchEventBase.md#targetbranch)
 
 ---
 
@@ -77,4 +77,4 @@ Target branch name
 readonly type: "MERGE_BRANCH_FAILED" = MERGE_BRANCH_FAILED;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L472)
+Defined in: [rx/src/rx-events.ts:477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L477)

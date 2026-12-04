@@ -4,25 +4,26 @@
 function cleanupIncompletePGliteRestore(target): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L446)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:446](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L446)
 
-Cleans up a restore that never finished (the page closed mid-restore, or the cleanup after a failed restore itself failed).
+清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
 ## Parameters
 
-| Parameter | Type                                                          | Description                          |
-| --------- | ------------------------------------------------------------- | ------------------------------------ |
-| `target`  | [`PGliteRestoreTarget`](../interfaces/PGliteRestoreTarget.md) | The same target used for the restore |
+| Parameter | Type                                                                              | Description            |
+| --------- | --------------------------------------------------------------------------------- | ---------------------- |
+| `target`  | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 恢复时使用的同一个目标 |
 
 ## Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when residue was actually cleaned up
+确实清理了残留时为 `true`
 
 ## Remarks
 
-Failing to take the exclusive lock means the target is being connected to or is mid-restore; report `target_busy` instead of deleting a database someone else is using. When there is no marker, do nothing — a healthy database can never be deleted from here.
+拿不到独占锁说明目标正被连接或正在恢复，报 `target_busy` 而不是去删别人正在用的库。
+没有标记时什么都不做——一个正常的库永远不会被这里删掉。
 
 ## Throws
 

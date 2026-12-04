@@ -9,16 +9,19 @@ type InfiniteScrollOptions<T> =
   EntityStaticType<T, 'findByCursorOptions'> | (() => EntityStaticType<T, 'findByCursorOptions'>);
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L79)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L79)
 
-Angular infinite scroll query options or a reactive options reader.
+Angular 无限滚动查询选项或响应式选项读取器。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Remarks
 
-RAN-014: previously hardcoded to the generic `FindByCursorOptions<T>`, so a custom `findByCursorOptions` declared by an entity via `ENTITY_STATIC_TYPES` had no effect on the Angular side — the same declaration that React/Vue enforce, Angular let through. After deriving from [EntityStaticType](../../rx/type-aliases/EntityStaticType.md), all three are consistent: the declared shape is used when the entity declares one, and only otherwise does it fall back to `FindByCursorOptions<T, object>`.
+RAN-014：此前写死为通用的 `FindByCursorOptions<T>`，实体经 `ENTITY_STATIC_TYPES`
+声明的自定义 `findByCursorOptions` 在 Angular 侧完全不生效 —— 同一份声明
+React/Vue 会强制、Angular 放行。改走 [EntityStaticType](/api/rx/type-aliases/EntityStaticType.md) 派生后三端一致：
+实体声明了就用声明的形状，没声明才退回 `FindByCursorOptions<T, object>`。

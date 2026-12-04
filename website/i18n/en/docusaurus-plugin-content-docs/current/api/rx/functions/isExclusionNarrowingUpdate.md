@@ -4,17 +4,17 @@
 function isExclusionNarrowingUpdate(metadata, change): boolean;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L103)
+Defined in: [rx/src/system/exclusion-write-order.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L103)
 
-Whether an update "narrows" with respect to all exclusion ranges of the entity: it touches at least one exclusion column, the equality columns are unchanged,
-and every new range dimension falls within the old range (endpoint comparison; an inverted / empty range is still an empty range after narrowing).
+一条更新对实体的全部区间排他而言是否「收窄」：至少碰了一列排他列，相等列不变，
+每一维新区间都落在旧区间之内（端点比较；倒置 / 空区间收窄后仍是空区间）。
 
 ## Parameters
 
-| Parameter  | Type                                                              | Description                                                   |
-| ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md)             | The entity metadata                                           |
-| `change`   | [`ExclusionUpdateChange`](../interfaces/ExclusionUpdateChange.md) | The old and new values of the update (keyed by property name) |
+| Parameter  | Type                                                                   | Description                |
+| ---------- | ---------------------------------------------------------------------- | -------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)             | 实体元数据                 |
+| `change`   | [`ExclusionUpdateChange`](/api/rx/interfaces/ExclusionUpdateChange.md) | 更新的新旧值（属性名为键） |
 
 ## Returns
 

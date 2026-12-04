@@ -1,17 +1,17 @@
 # BoardColumnSortService
 
-Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/column-sort-service.ts#L66)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L66)
 
-Column sorting (US-535): one-time reorder via the column menu "Sort by due date" / "Sort by title".
+本列排序（US-535）：列菜单「按截止日排序」「按标题排序」的一次性重排。
 
 ## Remarks
 
-Not a persistent sort mode: tasks created afterwards still append to the column tail and dragging keeps working as usual.
-The facade `Repository.reorder()` opens its own transaction and the executor's `IRepository` has no `reorder()`;
-awaiting the facade inside an outer transaction would queue behind itself and hang forever — so this service uses executor transactions:
-re-read the whole column → validate keys → compute the target order → generate new keys for the whole column → write only `sortOrder`.
-Only the local, fully-versioned primary endpoint is supported: remote-only / QueryCache are rejected before writing
-(the same criterion the engine `Repository` uses, since computing keys from a partial local sequence would diverge from the remote).
+不是持久排序模式：之后新建的任务仍追加到列尾，拖拽照常生效。
+门面 `Repository.reorder()` 自行开启事务，executor 的 `IRepository` 没有 `reorder()`；
+在外层事务里等待门面会排队等待自身而永久挂起——所以本服务走 executor 事务：
+重读整列 → 校验键 → 算目标顺序 → 生成整列新键 → 只写 `sortOrder`。
+只支持本地完整版本化主端：remote-only / QueryCache 在写入前拒绝
+（引擎 `Repository` 的同款判据，本地只有序列子集时拿它算键会与远端不一致）。
 
 ## Constructors
 
@@ -25,15 +25,15 @@ new BoardColumnSortService(
 ): BoardColumnSortService;
 ```
 
-Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/column-sort-service.ts#L67)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L67)
 
 #### Parameters
 
-| Parameter  | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                            |
-| `ctx`      | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
-| `notifier` | [`BoardWriteNotifier`](BoardWriteNotifier.md)                 |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
 
 #### Returns
 
@@ -47,15 +47,15 @@ Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:67](https://git
 sortColumn(columnId, mode): Promise<ColumnSortResult>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/column-sort-service.ts#L73)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L73)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `mode`     | [`ColumnSortMode`](../type-aliases/ColumnSortMode.md)     |
+| Parameter  | Type                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``               |
+| `mode`     | [`ColumnSortMode`](/api/rx-plugin-board/type-aliases/ColumnSortMode.md) |
 
 #### Returns
 
-`Promise`&lt;[`ColumnSortResult`](../interfaces/ColumnSortResult.md)&gt;
+`Promise`&lt;[`ColumnSortResult`](/api/rx-plugin-board/interfaces/ColumnSortResult.md)&gt;

@@ -1,8 +1,8 @@
 # WorkspaceCacheEntry
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L150)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L150)
 
-Deep snapshot of a draft returned by RxDBPluginWorkspace.list.
+RxDBPluginWorkspace.list 返回的草稿深快照。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Deep snapshot of a draft returned by RxDBPluginWorkspace.list.
 cacheId: `${string}:${string}:${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L152)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L152)
 
-The draft's persisted primary key.
+草稿的持久化主键。
 
 ---
 
@@ -24,9 +24,9 @@ The draft's persisted primary key.
 data: Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L160)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L160)
 
-Deep snapshot of the draft with no shared references to the plugin's internal state.
+与插件内部状态无共享引用的草稿深快照。
 
 ---
 
@@ -36,9 +36,9 @@ Deep snapshot of the draft with no shared references to the plugin's internal st
 entity: string;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L156)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L156)
 
-Entity name.
+实体名。
 
 ---
 
@@ -48,9 +48,9 @@ Entity name.
 id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L158)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L158)
 
-Entity UUID.
+实体 UUID。
 
 ---
 
@@ -60,6 +60,6 @@ Entity UUID.
 namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L154)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L154)
 
-Entity namespace.
+实体 namespace。

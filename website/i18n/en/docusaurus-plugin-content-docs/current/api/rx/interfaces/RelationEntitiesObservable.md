@@ -4,10 +4,10 @@ sidebar_label: 'RelationEntitiesObservable⟨T⟩'
 
 # RelationEntitiesObservable`<T>`
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L221)
+Defined in: [rx/src/entity/entity.interface.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L221)
 
-Access interface for multiple relation objects
-Provides observation and manipulation of a set of related entities
+多个关系对象的访问接口
+提供对多个关联实体集合的观察和操作能力
 
 ## Extends
 
@@ -15,9 +15,9 @@ Provides observation and manipulation of a set of related entities
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -27,15 +27,15 @@ Provides observation and manipulation of a set of related entities
 add: (...entities) => void;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L232)
+Defined in: [rx/src/entity/entity.interface.ts:232](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L232)
 
-Adds related entities
+添加关联实体
 
 #### Parameters
 
-| Parameter     | Type                        | Description                 |
-| ------------- | --------------------------- | --------------------------- |
-| ...`entities` | `InstanceType`&lt;`T`&gt;[] | The list of entities to add |
+| Parameter     | Type                        | Description      |
+| ------------- | --------------------------- | ---------------- |
+| ...`entities` | `InstanceType`&lt;`T`&gt;[] | 要添加的实体列表 |
 
 #### Returns
 
@@ -49,9 +49,9 @@ Adds related entities
 count$: Observable<number>;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L225)
+Defined in: [rx/src/entity/entity.interface.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L225)
 
-Observable of the number of related entities
+关联实体数量的可观察对象
 
 ---
 
@@ -61,7 +61,7 @@ Observable of the number of related entities
 operator: (Operator<any, InstanceType<T>[]>) | undefined;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:17
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L17)
 
 #### Deprecated
 
@@ -79,15 +79,15 @@ Internal implementation detail, do not use directly. Will be made internal in v8
 remove: (...entities) => void;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L239)
+Defined in: [rx/src/entity/entity.interface.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L239)
 
-Removes related entities
+移除关联实体
 
 #### Parameters
 
-| Parameter     | Type                        | Description                    |
-| ------------- | --------------------------- | ------------------------------ |
-| ...`entities` | `InstanceType`&lt;`T`&gt;[] | The list of entities to remove |
+| Parameter     | Type                        | Description      |
+| ------------- | --------------------------- | ---------------- |
+| ...`entities` | `InstanceType`&lt;`T`&gt;[] | 要移除的实体列表 |
 
 #### Returns
 
@@ -101,7 +101,7 @@ Removes related entities
 source: (Observable<any>) | undefined;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:13
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L13)
 
 #### Deprecated
 
@@ -121,7 +121,7 @@ Internal implementation detail, do not use directly. Will be made internal in v8
 forEach(next): Promise<void>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:90
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L90)
 
 Used as a NON-CANCELLABLE means of subscribing to an observable, for use with
 APIs that expect promises, like `async/await`. You cannot unsubscribe from this.
@@ -183,7 +183,7 @@ rejects with the handled error.
 forEach(next, promiseCtor): Promise<void>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:102
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L102)
 
 ##### Parameters
 
@@ -219,7 +219,7 @@ to whatever promise implementation you wanted. Will be removed in v8.
 lift<R>(operator?): Observable<R>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:42
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L42)
 
 Creates a new Observable, with this Observable instance as the source, and the passed
 operator defined as the new observable's operator.
@@ -263,7 +263,7 @@ scratch" section here: https://rxjs.dev/guide/operators
 pipe(): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:103
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L103)
 
 ##### Returns
 
@@ -279,7 +279,7 @@ Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/interna
 pipe<A>(op1): Observable<A>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:104
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L104)
 
 ##### Type Parameters
 
@@ -307,7 +307,7 @@ Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/interna
 pipe<A, B>(op1, op2): Observable<B>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:105
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L105)
 
 ##### Type Parameters
 
@@ -341,7 +341,7 @@ pipe<A, B, C>(
 ): Observable<C>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:106
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L106)
 
 ##### Type Parameters
 
@@ -378,7 +378,7 @@ pipe<A, B, C, D>(
 ): Observable<D>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:107
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L107)
 
 ##### Type Parameters
 
@@ -418,7 +418,7 @@ pipe<A, B, C, D, E>(
 ): Observable<E>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:108
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L108)
 
 ##### Type Parameters
 
@@ -461,7 +461,7 @@ pipe<A, B, C, D, E, F>(
 ): Observable<F>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:109
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L109)
 
 ##### Type Parameters
 
@@ -507,7 +507,7 @@ pipe<A, B, C, D, E, F, G>(
 ): Observable<G>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:110
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L110)
 
 ##### Type Parameters
 
@@ -556,7 +556,7 @@ pipe<A, B, C, D, E, F, G, H>(
 ): Observable<H>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:111
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L111)
 
 ##### Type Parameters
 
@@ -608,7 +608,7 @@ pipe<A, B, C, D, E, F, G, H, I>(
 ): Observable<I>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:112
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L112)
 
 ##### Type Parameters
 
@@ -663,7 +663,7 @@ pipe<A, B, C, D, E, F, G, H, I>(
 ): Observable<unknown>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:113
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L113)
 
 ##### Type Parameters
 
@@ -712,7 +712,7 @@ Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/interna
 subscribe(observerOrNext?): Subscription;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:43
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L43)
 
 ##### Parameters
 
@@ -738,7 +738,7 @@ subscribe(
 ): Subscription;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:45
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L45)
 
 ##### Parameters
 
@@ -770,7 +770,7 @@ Instead of passing separate callback arguments, use an observer argument. Signat
 toPromise(): Promise<InstanceType<T>[] | undefined>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:115
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L115)
 
 ##### Returns
 
@@ -790,7 +790,7 @@ Replaced with firstValueFrom and lastValueFrom. Will be removed in v8. Details: 
 toPromise(PromiseCtor): Promise<InstanceType<T>[] | undefined>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:117
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L117)
 
 ##### Parameters
 
@@ -816,7 +816,7 @@ Replaced with firstValueFrom and lastValueFrom. Will be removed in v8. Details: 
 toPromise(PromiseCtor): Promise<InstanceType<T>[] | undefined>;
 ```
 
-Defined in: node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:119
+Defined in: [node\_modules/.pnpm/rxjs@7.8.2/node\_modules/rxjs/dist/types/internal/Observable.d.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/dist/types/internal/Observable.d.ts#L119)
 
 ##### Parameters
 

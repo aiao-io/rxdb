@@ -4,15 +4,15 @@
 function FieldSelector(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L30)
+Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/field-selector/field-selector.tsx#L30)
 
-Field selector component: tree-structured fields + filtering + expand/collapse of relation fields.
+字段选择器组件：树形字段结构 + 过滤 + 关系字段展开/折叠。
 
 ## Parameters
 
-| Parameter           | Type                                                        |
-| ------------------- | ----------------------------------------------------------- |
-| `__namedParameters` | [`FieldSelectorProps`](../interfaces/FieldSelectorProps.md) |
+| Parameter           | Type                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `__namedParameters` | [`FieldSelectorProps`](/api/rx-model-react/interfaces/FieldSelectorProps.md) |
 
 ## Returns
 

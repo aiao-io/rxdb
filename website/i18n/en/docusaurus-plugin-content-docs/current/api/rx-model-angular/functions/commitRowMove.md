@@ -4,23 +4,24 @@
 function commitRowMove(move, hooks): Promise<boolean>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:91
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L91)
 
-Coordinates persisting a row drag-and-drop move
+协调一次行拖放的落库
 
 ## Parameters
 
-| Parameter | Type                                                        | Description                                  |
-| --------- | ----------------------------------------------------------- | -------------------------------------------- |
-| `move`    | [`RowMoveEvent`](../interfaces/RowMoveEvent.md)             | The drag-and-drop result read from the table |
-| `hooks`   | [`RowMoveCommitHooks`](../interfaces/RowMoveCommitHooks.md) | UI hooks                                     |
+| Parameter | Type                                                                           | Description        |
+| --------- | ------------------------------------------------------------------------------ | ------------------ |
+| `move`    | [`RowMoveEvent`](/api/rx-model-angular/interfaces/RowMoveEvent.md)             | 表格读出的拖放结果 |
+| `hooks`   | [`RowMoveCommitHooks`](/api/rx-model-angular/interfaces/RowMoveCommitHooks.md) | 界面钩子           |
 
 ## Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when the write succeeded; `false` when the drag is not allowed or the write failed, in which case the table has already been restored to its original order
+落库成功为 `true`；不允许拖拽或落库失败为 `false`，此时表格已恢复原顺序
 
 ## Remarks
 
-When not allowed, nothing is written and the table is restored immediately (programmatically triggered drag events are rejected the same way). On success the table is left unchanged and refreshed by the live query re-reading the database; on failure it is explicitly restored, and the next drag works as usual.
+不允许时零写入，直接恢复表格（程序触发的拖放事件同样被拒）。成功后不改表格，
+由活查询按数据库重查的结果刷新；失败时显式恢复，下一次拖拽照常可用。

@@ -1,8 +1,8 @@
 # DevToolsSnapshotSource
 
-Defined in: [provider/types.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L61)
+Defined in: [provider/types.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L61)
 
-The materialization source of snapshots, implemented by whoever holds the storage-global exclusive lock.
+快照的物化来源，由持有 storage 全局独占锁的一方实现。
 
 ## Methods
 
@@ -12,22 +12,24 @@ The materialization source of snapshots, implemented by whoever holds the storag
 capture(signal): Promise<DevToolsSnapshotCaptureResult>;
 ```
 
-Defined in: [provider/types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L73)
+Defined in: [provider/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L73)
 
-Materializes the metadata and committed logical files inside the storage-global exclusive lock.
+在 storage 全局独占锁内物化元数据与已提交的逻辑文件。
 
 #### Parameters
 
-| Parameter | Type          | Description                                                                                                                    |
-| --------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `signal`  | `AbortSignal` | The abort signal; once aborted (or after aborting) it should stop waiting as soon as possible and reclaim temporary resources. |
+| Parameter | Type          | Description                                            |
+| --------- | ------------- | ------------------------------------------------------ |
+| `signal`  | `AbortSignal` | 中止信号；已中止或中止后应尽快停止等待并回收临时资源。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsSnapshotCaptureResult`](../type-aliases/DevToolsSnapshotCaptureResult.md)&gt;
+`Promise`&lt;[`DevToolsSnapshotCaptureResult`](/api/rx-devtools/type-aliases/DevToolsSnapshotCaptureResult.md)&gt;
 
-A complete batch of records, or a report of epoch invalidation.
+完整的一批记录，或 epoch 失效的报告。
 
 #### Remarks
 
-The implementation must finish materialization and sort by `(logicalPath, id)` **before releasing the lock**; sorting outside the lock would re-expose an already-consistent batch to concurrent writers. Both waiting for the lock and materialization must respond to `signal`: the 15-second end-to-end deadline and explicit cancellation both interrupt through it.
+实现必须在**释放锁之前**完成物化并按 `(logicalPath, id)` 排序；锁外排序会把
+一个已经一致的批次重新暴露给并发写者。等锁与物化都要响应 `signal`：
+15 秒端到端 deadline 与显式取消都通过它中断。

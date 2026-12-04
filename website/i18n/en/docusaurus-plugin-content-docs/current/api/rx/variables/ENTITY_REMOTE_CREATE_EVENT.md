@@ -4,10 +4,16 @@
 const ENTITY_REMOTE_CREATE_EVENT: 'ENTITY_REMOTE_CREATE';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L32)
+Defined in: [rx/src/rx-events.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L36)
 
-Entity creation pulled from the remote side.
+远端有一行新建了
 
 ## Remarks
 
-The three `ENTITY_REMOTE_*` events and their corresponding `ENTITY_LOCAL_*` counterparts are **two separate sets**, because their payload shapes differ: remote events carry the full row `data` without `patch` / `inversePatch` — remote changes do not participate in local undo/redo, so inverse patches are meaningless here.
+三个 `ENTITY_REMOTE_*` 与对应的 `ENTITY_LOCAL_*` 是**两套**，因为载荷形状不同：
+远端事件只带 `data`，没有 `patch` / `inversePatch`——远端变更不参与本地 undo/redo，
+逆向补丁在这里没有意义。
+
+`data` 里有哪些字段由远端适配器决定，不保证是整行，靠载荷的 `id` 认出是哪一行。
+`@aiao/rx-adapter-supabase` 的变更通知不带行内容（US-225），`data` 只有 `{ id }`：
+要内容就按 `id` 拉取，内容以订阅者自己的身份读，读不读得到由远端的权限裁决。

@@ -1,8 +1,8 @@
 # FieldMetadata
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L126)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L126)
 
-Field metadata
+字段元数据
 
 ## Properties
 
@@ -12,9 +12,9 @@ Field metadata
 description?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L145)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L145)
 
-Field description
+字段描述
 
 ---
 
@@ -24,9 +24,9 @@ Field description
 displayName: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L135)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L135)
 
-Display name
+显示名称
 
 ---
 
@@ -36,9 +36,9 @@ Display name
 enum?: unknown[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L160)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L160)
 
-Enum values (if applicable)
+枚举值（如果适用）
 
 ---
 
@@ -48,9 +48,9 @@ Enum values (if applicable)
 isRelation?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L170)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L170)
 
-Whether it is a relation field
+是否是关系字段
 
 ---
 
@@ -60,9 +60,9 @@ Whether it is a relation field
 keyValueFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L190)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L190)
 
-List of keyValue sub-property fields (used for nested property queries)
+keyValue 子属性字段列表（用于嵌套属性查询）
 
 ---
 
@@ -72,9 +72,9 @@ List of keyValue sub-property fields (used for nested property queries)
 name: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L130)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L130)
 
-Field name
+字段名称
 
 ---
 
@@ -84,9 +84,9 @@ Field name
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L155)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L155)
 
-Whether it can be null
+是否可空
 
 ---
 
@@ -96,9 +96,9 @@ Whether it can be null
 pattern?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L165)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L165)
 
-Regular expression validation (string type)
+正则验证（字符串类型）
 
 ---
 
@@ -108,9 +108,9 @@ Regular expression validation (string type)
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L185)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L185)
 
-Field list of the relation target entity (used for EXISTS subqueries)
+关系目标实体的字段列表（用于 EXISTS 子查询）
 
 ---
 
@@ -120,9 +120,9 @@ Field list of the relation target entity (used for EXISTS subqueries)
 relationKind?: "1:1" | "1:m" | "m:1" | "m:n";
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L180)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L180)
 
-Relation type (1:1, 1:m, m:1, m:n)
+关系类型（1:1, 1:m, m:1, m:n）
 
 ---
 
@@ -132,9 +132,9 @@ Relation type (1:1, 1:m, m:1, m:n)
 relationTarget?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L175)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L175)
 
-Name of the relation target entity
+关系目标实体名称
 
 ---
 
@@ -144,9 +144,9 @@ Name of the relation target entity
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L150)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L150)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -156,6 +156,6 @@ Whether it is required
 type: PropertyType;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L140)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L140)
 
-Field type
+字段类型

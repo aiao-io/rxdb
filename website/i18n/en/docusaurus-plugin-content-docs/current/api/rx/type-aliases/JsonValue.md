@@ -12,12 +12,11 @@ type JsonValue =
     };
 ```
 
-Defined in: [packages/rx/src/entity/entity-value.utils.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L296)
+Defined in: [rx/src/entity/entity-value.utils.ts:296](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L296)
 
-A JSON-serializable value.
+JSON 可序列化的值。
 
 ## Remarks
 
-The upper bound of the type of [FieldValidationError.value](../interfaces/FieldValidationError.md#value): the error object
-must survive a direct `JSON.stringify` and a trip over the network, so `Date` / `bigint` / `Uint8Array` are always
-normalized to strings first, and values that cannot be converted safely are simply omitted.
+[FieldValidationError.value](/api/rx/interfaces/FieldValidationError.md#value) 的类型上界：错误对象要能直接 `JSON.stringify` 后过网络，
+因此 `Date` / `bigint` / `Uint8Array` 一律先规范化成字符串，无法安全转换的干脆不带。

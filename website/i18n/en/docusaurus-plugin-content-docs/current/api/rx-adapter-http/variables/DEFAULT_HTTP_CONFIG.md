@@ -4,12 +4,15 @@
 const DEFAULT_HTTP_CONFIG: HttpNumericConfig;
 ```
 
-Defined in: [packages/rx-adapter-http/src/config.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/config.ts#L20)
+Defined in: [rx-adapter-http/src/config.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/config.ts#L20)
 
-Defaults for the six numeric options.
+六个数值配置的默认值。
 
 ## Remarks
 
-`pageSize` / `idChunkSize` match the supabase adapter's `SUPABASE_PAGE_SIZE` (1000) and `SUPABASE_IN_CHUNK_SIZE` (100) — under the same metadata contract there's no reason for the two adapters to differ, and a difference would only turn "switching adapters changes pagination behavior" into something that needs investigating.
+`pageSize` / `idChunkSize` 对标 supabase 适配器的 `SUPABASE_PAGE_SIZE`（1000）与
+`SUPABASE_IN_CHUNK_SIZE`（100）——同一份 metadata 契约下两家取值不同没有理由，
+只会让「换个适配器就翻页行为变了」变成需要排查的现象。
 
-`conditionalCacheSize` only takes effect when `conditionalRequests: true`, but its default is still given in full: it determines the cache hit rate; too small just wastes requests, never produces wrong results.
+`conditionalCacheSize` 只在 `conditionalRequests: true` 时才有作用，但默认值仍然给足：
+它决定的是缓存命中率，取小了只是白发请求，不会产生错误结果。

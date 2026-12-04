@@ -4,16 +4,16 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rxdb-react/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-action.ts#L11)
+Defined in: [rx-react/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-action.ts#L11)
 
-Return value of [useAction](../functions/useAction.md).
+[useAction](/api/rx-react/functions/useAction.md) 的返回值。
 
 ## Type Parameters
 
-| Type Parameter                                | Description                                            |
-| --------------------------------------------- | ------------------------------------------------------ |
-| <a id="type-parameter-options"></a> `Options` | Input type of `execute`; `void` when there is no input |
-| <a id="type-parameter-rt"></a> `RT`           | Return type of the async function                      |
+| Type Parameter                                | Description                             |
+| --------------------------------------------- | --------------------------------------- |
+| <a id="type-parameter-options"></a> `Options` | `execute` 的入参类型；无入参时为 `void` |
+| <a id="type-parameter-rt"></a> `RT`           | 异步函数的返回值类型                    |
 
 ## Properties
 
@@ -23,9 +23,9 @@ Return value of [useAction](../functions/useAction.md).
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rxdb-react/src/use-action.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-action.ts#L23)
+Defined in: [rx-react/src/use-action.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-action.ts#L23)
 
-Triggers one invocation.
+触发一次调用。
 
 #### Parameters
 
@@ -39,7 +39,10 @@ Triggers one invocation.
 
 #### Remarks
 
-Function identity is stable across renders, so it can be used directly in `useEffect` / `useCallback` dependency arrays. What it calls is always the `promiseFn` from the **latest committed render**: this holds even when invoked from this commit's layout effects (including parent components') or from events dispatched synchronously during commit; concurrent renders that are suspended or discarded and never committed cannot change it.
+函数 identity 跨渲染稳定，可以直接进 `useEffect` / `useCallback` 的依赖数组，
+同时调用的始终是**最新一次已提交渲染**传入的 `promiseFn`：从这次提交的 layout effect
+（含父组件的）或提交途中同步派发的事件里调用也是如此；挂起或被丢弃、没有提交的并发渲染
+不会改写它。
 
 ---
 
@@ -49,6 +52,6 @@ Function identity is stable across renders, so it can be used directly in `useEf
 readonly isPending: boolean;
 ```
 
-Defined in: [rxdb-react/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-action.ts#L13)
+Defined in: [rx-react/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-action.ts#L13)
 
-Whether there are in-flight calls; for concurrent calls it counts them, and only returns to `false` after the last one settles.
+是否还有在途调用；并发时按**计数**判断，最后一个 settle 后才回到 `false`。

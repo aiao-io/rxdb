@@ -1,8 +1,8 @@
 # PlatformSource
 
-Defined in: [shortcuts/combo.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L150)
+Defined in: [shortcuts/combo.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L150)
 
-The fields of `navigator` relevant to platform detection.
+`navigator` 里与平台判断相关的字段。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The fields of `navigator` relevant to platform detection.
 readonly platform?: string;
 ```
 
-Defined in: [shortcuts/combo.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L152)
+Defined in: [shortcuts/combo.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L152)
 
-The deprecated but widely available platform name.
+已废弃但普遍可用的平台名。
 
 ---
 
@@ -24,9 +24,9 @@ The deprecated but widely available platform name.
 readonly userAgent?: string;
 ```
 
-Defined in: [shortcuts/combo.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L154)
+Defined in: [shortcuts/combo.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L154)
 
-The UA string.
+UA 字符串。
 
 ---
 
@@ -36,9 +36,9 @@ The UA string.
 readonly userAgentData?: object;
 ```
 
-Defined in: [shortcuts/combo.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L156)
+Defined in: [shortcuts/combo.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L156)
 
-The UA Client Hints.
+UA Client Hints。
 
 #### platform?
 

@@ -4,6 +4,6 @@
 type EntityRelationFieldDescriptor = EntityToManyRelationFieldDescriptor | EntityToOneRelationFieldDescriptor;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:321](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L321)
+Defined in: [rx/src/entity/entity-field.utils.ts:321](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L321)
 
-Relation field descriptor. Narrow to a concrete branch via the top-level `cardinality`.
+关系字段描述。用顶层 `cardinality` 收窄到具体分支。

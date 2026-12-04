@@ -1,8 +1,8 @@
 # RxDBPluginWorkspaceOptions
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L108)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L108)
 
-Workspace plugin configuration.
+Workspace 插件配置。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Workspace plugin configuration.
 autoSave?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L114)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L114)
 
-Whether to automatically write drafts to IndexedDB after changes.
+草稿变更后是否自动写入 IndexedDB。
 
 #### Default Value
 

@@ -1,8 +1,8 @@
 # P2PInboundRequest
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L45)
+Defined in: [rx-plugin-p2p/src/session/session.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L45)
 
-An inbound request passed to a protocol handler.
+传给协议处理函数的入站请求。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An inbound request passed to a protocol handler.
 readonly method: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L47)
+Defined in: [rx-plugin-p2p/src/session/session.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L47)
 
-The method name within the protocol.
+协议内的方法名。
 
 ---
 
@@ -24,9 +24,9 @@ The method name within the protocol.
 readonly params: P2PJsonValue;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L49)
+Defined in: [rx-plugin-p2p/src/session/session.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L49)
 
-JSON parameters.
+JSON 参数。
 
 ---
 
@@ -36,9 +36,9 @@ JSON parameters.
 readonly payload: Uint8Array;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L51)
+Defined in: [rx-plugin-p2p/src/session/session.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L51)
 
-Binary payload.
+二进制负载。
 
 ---
 
@@ -48,9 +48,9 @@ Binary payload.
 readonly peer: P2PPeerIdentity;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L53)
+Defined in: [rx-plugin-p2p/src/session/session.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L53)
 
-The authenticated peer identity.
+已认证的对端身份。
 
 ---
 
@@ -60,6 +60,6 @@ The authenticated peer identity.
 readonly signal: AbortSignal;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L55)
+Defined in: [rx-plugin-p2p/src/session/session.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L55)
 
-Aborts when the peer cancels this request or when the session ends.
+对端取消这次请求、或会话结束时中止。

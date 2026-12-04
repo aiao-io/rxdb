@@ -1,8 +1,8 @@
 # OperatorSelectorProps
 
-Defined in: [packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L16)
+Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L16)
 
-Props of [OperatorSelector](../functions/OperatorSelector.md).
+[OperatorSelector](/api/rx-model-react/functions/OperatorSelector.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [OperatorSelector](../functions/OperatorSelector.md).
 fieldMetadata?: FieldMetadata;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L18)
+Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L18)
 
-Field metadata (takes precedence over fieldType when deriving operators).
+字段元数据（优先于 fieldType 推导操作符）。
 
 ---
 
@@ -24,9 +24,9 @@ Field metadata (takes precedence over fieldType when deriving operators).
 fieldType?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L20)
+Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L20)
 
-Field type (operators are derived from the type when no metadata is given), defaults to `'string'`.
+字段类型（无元数据时按类型推导操作符），缺省 `'string'`。
 
 ---
 
@@ -36,9 +36,9 @@ Field type (operators are derived from the type when no metadata is given), defa
 onOperatorChange?: (operator) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L24)
+Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L24)
 
-Selection callback.
+选中回调。
 
 #### Parameters
 
@@ -58,6 +58,6 @@ Selection callback.
 selectedOperator?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L22)
+Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L22)
 
-Currently selected operator, defaults to `'='`.
+当前选中操作符，缺省 `'='`。

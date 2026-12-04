@@ -1,12 +1,13 @@
 # FindByIdsHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L137)
+Defined in: [rx-adapter-http/src/http.interface.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L137)
 
-Protocol mapping for `findByIds`.
+`findByIds` 的协议 mapping。
 
 ## Remarks
 
-A chunk returning **fewer** rows than its id count is a **legal** result (the remote really deleted them); the adapter won't retry or backfill empty objects for that. When a row carries `updatedAt`, it must be an ISO 8601 string with a timezone (same basis as metadata).
+某块返回的行数**少于**该块 id 数是**合法**结果（远端确实删了），
+适配器不会据此重试或补空对象。行带 `updatedAt` 时须是带时区的 ISO 8601（与 metadata 同口径）。
 
 ## Methods
 
@@ -16,16 +17,16 @@ A chunk returning **fewer** rows than its id count is a **legal** result (the re
 parse(body, ctx): unknown[];
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L141)
+Defined in: [rx-adapter-http/src/http.interface.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L141)
 
-Parses the already-JSON-decoded response body
+解析已 JSON 解码的响应体
 
 #### Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `body`    | `unknown`                                 |
-| `ctx`     | [`FindByIdsContext`](FindByIdsContext.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `body`    | `unknown`                                                                 |
+| `ctx`     | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
 
 #### Returns
 
@@ -39,16 +40,16 @@ Parses the already-JSON-decoded response body
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L139)
+Defined in: [rx-adapter-http/src/http.interface.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L139)
 
-Produces the request description for this chunk. Pure function; no network
+产出本块请求描述。纯函数，不碰网络
 
 #### Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `ctx`     | [`FindByIdsContext`](FindByIdsContext.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `ctx`     | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
 
 #### Returns
 
-[`HttpRequestSpec`](HttpRequestSpec.md)
+[`HttpRequestSpec`](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)

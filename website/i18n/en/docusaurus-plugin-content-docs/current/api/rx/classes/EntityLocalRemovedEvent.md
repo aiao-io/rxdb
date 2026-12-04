@@ -1,10 +1,10 @@
 # EntityLocalRemovedEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L356)
+Defined in: [rx/src/rx-events.ts:361](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L361)
 
-Local entity removed event
+本地实体删除成功事件
 
-Fired when an entity is successfully deleted from the database.
+当实体从数据库中被成功删除时触发。
 
 ## Constructors
 
@@ -14,13 +14,13 @@ Fired when an entity is successfully deleted from the database.
 new EntityLocalRemovedEvent(entities): EntityLocalRemovedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:358](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L358)
+Defined in: [rx/src/rx-events.ts:363](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L363)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities` | [`RxDBEntityLocalRemovedEventData`](../interfaces/RxDBEntityLocalRemovedEventData.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt;[] |
+| Parameter  | Type                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entities` | [`RxDBEntityLocalRemovedEventData`](/api/rx/interfaces/RxDBEntityLocalRemovedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx/src/rxdb-events.ts:358](https://github.com/aiao-io/rxdb
 readonly entities: RxDBEntityLocalRemovedEventData<EntityType>[];
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:358](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L358)
+Defined in: [rx/src/rx-events.ts:363](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L363)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [packages/rx/src/rxdb-events.ts:358](https://github.com/aiao-io/rxdb
 type: 'ENTITY_LOCAL_REMOVE' = ENTITY_LOCAL_REMOVE_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L357)
+Defined in: [rx/src/rx-events.ts:362](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L362)

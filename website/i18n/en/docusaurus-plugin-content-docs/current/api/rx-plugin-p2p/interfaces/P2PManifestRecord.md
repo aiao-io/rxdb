@@ -1,17 +1,17 @@
 # P2PManifestRecord
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L15)
+Defined in: [rx-plugin-p2p/src/manifest.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L15)
 
-A holder record: a device verified by the auth host holds some content.
+持有声明：认证宿主验证过的某台设备持有某个内容。
 
 ## Remarks
 
-The record changes only when a file is acquired or explicitly deleted, and carries no expiry. Whether a device is online is answered by signaling presence, mDNS
-or connection probing — never written into this synced record (US-704).
+声明只在获得文件或显式删除文件时变更，不带过期时间。设备是否在线由信令 presence、mDNS
+或连接探测回答，不写进这条同步记录（US-704）。
 
 ## Extends
 
-- [`P2PFileManifest`](P2PFileManifest.md)
+- [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)
 
 ## Properties
 
@@ -21,13 +21,13 @@ or connection probing — never written into this synced record (US-704).
 readonly chunkHashes: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L17)
+Defined in: [rx-plugin-p2p/src/chunking.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L17)
 
-SHA-256 of each chunk (lowercase hex), in chunk order.
+每块的 SHA-256（小写 hex），按块序排列。
 
 #### Inherited from
 
-[`P2PFileManifest`](P2PFileManifest.md).[`chunkHashes`](P2PFileManifest.md#chunkhashes)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`chunkHashes`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#chunkhashes)
 
 ---
 
@@ -37,13 +37,13 @@ SHA-256 of each chunk (lowercase hex), in chunk order.
 readonly chunkSize: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L15)
+Defined in: [rx-plugin-p2p/src/chunking.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L15)
 
-Fixed chunk size (the last chunk may be shorter); the chunking follows the requester's manifest.
+定长块大小（末块可更短）；块划分以请求方清单为准。
 
 #### Inherited from
 
-[`P2PFileManifest`](P2PFileManifest.md).[`chunkSize`](P2PFileManifest.md#chunksize)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`chunkSize`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#chunksize)
 
 ---
 
@@ -53,13 +53,13 @@ Fixed chunk size (the last chunk may be shorter); the chunking follows the reque
 readonly contentHash: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L9)
+Defined in: [rx-plugin-p2p/src/chunking.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L9)
 
-SHA-256 of the whole file (lowercase hex), the content-addressing primary key.
+整个文件的 SHA-256（小写 hex），内容寻址的主键。
 
 #### Inherited from
 
-[`P2PFileManifest`](P2PFileManifest.md).[`contentHash`](P2PFileManifest.md#contenthash)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`contentHash`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#contenthash)
 
 ---
 
@@ -69,13 +69,13 @@ SHA-256 of the whole file (lowercase hex), the content-addressing primary key.
 readonly fileName: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L11)
+Defined in: [rx-plugin-p2p/src/chunking.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L11)
 
-File name for display; not part of content verification.
+展示用文件名；不参与内容校验。
 
 #### Inherited from
 
-[`P2PFileManifest`](P2PFileManifest.md).[`fileName`](P2PFileManifest.md#filename)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`fileName`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#filename)
 
 ---
 
@@ -85,13 +85,13 @@ File name for display; not part of content verification.
 readonly holderId: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L19)
+Defined in: [rx-plugin-p2p/src/manifest.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L19)
 
-Holder ID derived from the authenticated principal and device.
+由认证主体与设备派生的持有者 ID。
 
 #### Overrides
 
-[`P2PFileManifest`](P2PFileManifest.md).[`holderId`](P2PFileManifest.md#holderid)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`holderId`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#holderid)
 
 ---
 
@@ -101,9 +101,9 @@ Holder ID derived from the authenticated principal and device.
 readonly id: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L17)
+Defined in: [rx-plugin-p2p/src/manifest.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L17)
 
-Primary key derived from `contentHash` and `holderId`; writes are idempotent for the same device and content.
+由 `contentHash` 与 `holderId` 派生的主键，同一设备对同一内容的写入幂等。
 
 ---
 
@@ -113,13 +113,13 @@ Primary key derived from `contentHash` and `holderId`; writes are idempotent for
 readonly size: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L13)
+Defined in: [rx-plugin-p2p/src/chunking.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L13)
 
-File size in bytes.
+文件字节数。
 
 #### Inherited from
 
-[`P2PFileManifest`](P2PFileManifest.md).[`size`](P2PFileManifest.md#size)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`size`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#size)
 
 ---
 
@@ -129,13 +129,13 @@ File size in bytes.
 readonly sourceUrl?: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L19)
+Defined in: [rx-plugin-p2p/src/chunking.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L19)
 
-Server fallback download URL.
+服务器回退下载地址。
 
 #### Inherited from
 
-[`P2PFileManifest`](P2PFileManifest.md).[`sourceUrl`](P2PFileManifest.md#sourceurl)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`sourceUrl`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#sourceurl)
 
 ---
 
@@ -145,10 +145,10 @@ Server fallback download URL.
 readonly updatedAt: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L21)
+Defined in: [rx-plugin-p2p/src/manifest.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L21)
 
-The holder's write moment (epoch milliseconds, holder's clock); only used to compare old vs. new for the same holder, never compared against the local clock.
+持有方写入时刻（epoch 毫秒，持有方时钟）；只用于同一持有者的新旧比较，不与本机时钟比较。
 
 #### Overrides
 
-[`P2PFileManifest`](P2PFileManifest.md).[`updatedAt`](P2PFileManifest.md#updatedat)
+[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`updatedAt`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#updatedat)

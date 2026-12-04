@@ -1,16 +1,17 @@
 # WorkingTreeCaptureMountPoint
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:33
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L33)
 
-A write primitive that must have working tree capture mounted.
+一条必须挂载工作树捕获的写原语。
 
 ## Remarks
 
-`method` narrows to `keyof RawWritePrimitives`: registering a nonexistent primitive, or renaming a primitive and forgetting to change this, is a **compile error** rather than a silently mismatched rule.
+`method` 窄到 `keyof RawWritePrimitives`：登记一个不存在的原语、或原语改名后忘了改这里，
+都是**编译错误**而不是一条静默失配的规则。
 
 ## Extends
 
-- [`WorkingTreeWritePrimitiveSignature`](WorkingTreeWritePrimitiveSignature.md)
+- [`WorkingTreeWritePrimitiveSignature`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md)
 
 ## Properties
 
@@ -20,13 +21,13 @@ A write primitive that must have working tree capture mounted.
 readonly host: string;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:18
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L18)
 
-The name of the abstract base class declaring the method
+声明该方法的抽象基类名
 
 #### Inherited from
 
-[`WorkingTreeWritePrimitiveSignature`](WorkingTreeWritePrimitiveSignature.md).[`host`](WorkingTreeWritePrimitiveSignature.md#host)
+[`WorkingTreeWritePrimitiveSignature`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md).[`host`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md#host)
 
 ---
 
@@ -36,13 +37,13 @@ The name of the abstract base class declaring the method
 readonly method: keyof RawWritePrimitives;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:37
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L37)
 
-Which write primitive this row mounts
+这一行挂的是哪个写原语
 
 #### Overrides
 
-[`WorkingTreeWritePrimitiveSignature`](WorkingTreeWritePrimitiveSignature.md).[`method`](WorkingTreeWritePrimitiveSignature.md#method)
+[`WorkingTreeWritePrimitiveSignature`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md).[`method`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md#method)
 
 ---
 
@@ -52,9 +53,9 @@ Which write primitive this row mounts
 readonly ordinal: WorkingTreeCaptureMountPointOrdinal;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:35
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L35)
 
-Which row of the contract §1 table this corresponds to
+对应契约 §1 表格的第几行
 
 ---
 
@@ -64,13 +65,13 @@ Which row of the contract §1 table this corresponds to
 readonly parameters: readonly string[];
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:22
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L22)
 
-The formal parameter names, in declaration order; optional markers and types do not participate
+形参名，按声明顺序；可选标记与类型不参与
 
 #### Inherited from
 
-[`WorkingTreeWritePrimitiveSignature`](WorkingTreeWritePrimitiveSignature.md).[`parameters`](WorkingTreeWritePrimitiveSignature.md#parameters)
+[`WorkingTreeWritePrimitiveSignature`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md).[`parameters`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md#parameters)
 
 ---
 
@@ -80,6 +81,6 @@ The formal parameter names, in declaration order; optional markers and types do 
 readonly why: string;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:39
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L39)
 
-Why it must be mounted — the registry itself must be readable as documentation
+为什么必须挂——注册表本身要能当文档读

@@ -4,28 +4,28 @@
 function parseUpdatedAt(value, context): number;
 ```
 
-Defined in: [packages/rx/src/repository/updated-at.utils.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/updated-at.utils.ts#L22)
+Defined in: [rx/src/repository/updated-at.utils.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/updated-at.utils.ts#L22)
 
-Parses `updatedAt` into a millisecond point in time.
+把 `updatedAt` 解析成毫秒时间点。
 
 ## Parameters
 
-| Parameter | Type     | Description                                                               |
-| --------- | -------- | ------------------------------------------------------------------------- |
-| `value`   | `string` | The time string to parse                                                  |
-| `context` | `string` | The context used to locate the error, e.g. `"the remote of entity 'p-1'"` |
+| Parameter | Type     | Description                                           |
+| --------- | -------- | ----------------------------------------------------- |
+| `value`   | `string` | 待解析的时间串                                        |
+| `context` | `string` | 报错时用于定位的上下文，例如 `"实体 'p-1' 的 remote"` |
 
 ## Returns
 
 `number`
 
-The millisecond point in time
+毫秒时间点
 
 ## Throws
 
-TypeError when no point in time can be parsed.
+TypeError 解析不出时间点时抛出。
 
 ## Remarks
 
-Does not return 0, and does not treat parse failure as "stale": that would let one piece of bad data turn the entire QueryCache into
-a full re-pull on every round, completely silently. Failing to pull and re-pulling forever are both failures, but the latter cannot be diagnosed.
+不返回 0、也不把解析失败当成「过期」：那会让一条坏数据把整个 QueryCache 变成
+每轮全量重拉，而且完全无声。拉不动和永远重拉都是故障，但后者查不出来。

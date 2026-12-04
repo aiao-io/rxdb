@@ -1,8 +1,8 @@
 # BranchMaterializationPageRequest
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L48)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L48)
 
-What to tell the source side when requesting a page.
+向来源方要页时交代的事。
 
 ## Properties
 
@@ -12,14 +12,14 @@ What to tell the source side when requesting a page.
 readonly fromPageIndex: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L62)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L62)
 
-Which page to start from; non-zero when resuming
+从第几页开始给；续用时不是 0
 
 #### Remarks
 
-This field is the whole of "resumable pulling": without it, resumption could only pull from the start again,
-and the 900 pages left by an attempt that crashed at page 900 would be rewritten as-is — keeping them would then be pointless.
+这一格是「可续拉」的全部：不给的话，续用只能从头拉一遍，而崩在第 900 页的那次尝试
+留下的 900 页会被原样重写——留得住也就没有意义了。
 
 ---
 
@@ -29,9 +29,9 @@ and the 900 pages left by an attempt that crashed at page 900 would be rewritten
 readonly intent: BranchMaterializationIntent;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L53)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L53)
 
-The intent frozen for this attempt; when resuming an old staging, it is byte-for-byte identical to the one frozen on that row
+本次冻结下来的意图；续用一份旧 staging 时，它与那一行上冻结的逐字相同
 
 ---
 
@@ -41,14 +41,14 @@ The intent frozen for this attempt; when resuming an old staging, it is byte-for
 readonly previousPage: BranchMaterializationPage | null;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L71)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L71)
 
-The last page in the staging; `null` when pulling from the start
+staging 里最后一页；从头拉时为 `null`
 
 #### Remarks
 
-The page order only says "which page", not "pulled up to where". The cursor lives in the source side's own payload and is handed back
-as-is on resumption, so the source side does not have to keep a second copy of the progress elsewhere that could drift from the staging.
+页序只说「第几页」，说不出「拉到了哪」。游标写在来源方自己的 payload 里，续拉时原样交还，
+来源方不必在别处另存一份会与 staging 漂移的进度。
 
 ---
 
@@ -58,6 +58,6 @@ as-is on resumption, so the source side does not have to keep a second copy of t
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L50)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L50)
 
-The id of the target branch to materialize
+要物化的目标分支 id

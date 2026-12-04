@@ -4,13 +4,13 @@ sidebar_label: 'QueryBuilderControllerOptions⟨T⟩'
 
 # QueryBuilderControllerOptions`<T>`
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:26
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L26)
 
-Options for creating the query state machine.
+创建查询状态机的选项。
 
 ## Extends
 
-- [`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md)&lt;`T`&gt;
+- [`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt;
 
 ## Type Parameters
 
@@ -26,13 +26,13 @@ Options for creating the query state machine.
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:31
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L31)
 
-Configuration options
+配置选项
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`config`](QueryBuilderServiceOptions.md#config)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`config`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#config)
 
 ---
 
@@ -42,13 +42,13 @@ Configuration options
 fields?: FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:27
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L27)
 
-Field metadata
+字段元数据
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`fields`](QueryBuilderServiceOptions.md#fields)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`fields`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#fields)
 
 ---
 
@@ -58,13 +58,13 @@ Field metadata
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:15
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L15)
 
-Text runtime.
+文案运行时。
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`i18n`](QueryBuilderServiceOptions.md#i18n)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`i18n`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#i18n)
 
 ---
 
@@ -74,13 +74,13 @@ Text runtime.
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:23
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L23)
 
-Initial RxDB Query
+初始 RxDB Query
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`initialQuery`](QueryBuilderServiceOptions.md#initialquery)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`initialQuery`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#initialquery)
 
 ---
 
@@ -90,13 +90,13 @@ Initial RxDB Query
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:19
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L19)
 
-Initial query state
+初始查询状态
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`initialState`](QueryBuilderServiceOptions.md#initialstate)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`initialState`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#initialstate)
 
 ---
 
@@ -106,13 +106,13 @@ Initial query state
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:35
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L35)
 
-Custom operator registry
+自定义操作符注册表
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`operatorRegistry`](QueryBuilderServiceOptions.md#operatorregistry)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`operatorRegistry`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#operatorregistry)
 
 ---
 
@@ -122,13 +122,13 @@ Custom operator registry
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:43
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L43)
 
-Custom converter
+自定义转换器
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`queryConverter`](QueryBuilderServiceOptions.md#queryconverter)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`queryConverter`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#queryconverter)
 
 ---
 
@@ -138,7 +138,7 @@ Custom converter
 readonly readonly?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:27
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L27)
 
 ---
 
@@ -148,10 +148,10 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:27
 validationService?: ValidationService;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:39
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L39)
 
-Custom validation service
+自定义校验服务
 
 #### Inherited from
 
-[`QueryBuilderServiceOptions`](QueryBuilderServiceOptions.md).[`validationService`](QueryBuilderServiceOptions.md#validationservice)
+[`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md).[`validationService`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md#validationservice)

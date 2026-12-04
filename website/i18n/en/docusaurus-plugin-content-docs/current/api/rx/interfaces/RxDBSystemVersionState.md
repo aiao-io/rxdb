@@ -1,15 +1,15 @@
 # RxDBSystemVersionState
 
-Defined in: [packages/rx/src/system/migration.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L117)
+Defined in: [rx/src/system/migration.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L116)
 
-The two version numbers read out of the migration records
+从迁移记录里读出来的两个版本号
 
 ## Remarks
 
-A fresh database reads `{ schemaVersion: 0, codecVersion: 0 }` — **0 means "no watermark row", not "version 0"**,
-because watermark numbers are numbered from 1 ([getRxDBSystemVersionState](../functions/getRxDBSystemVersionState.md) rejects encodings with a `0` prefix). So
-"uninitialized" and "behind" are the same path downstream: both fail [isCurrentRxDBSystemVersion](../functions/isCurrentRxDBSystemVersion.md),
-and both run that whole idempotent `migrateSystemSchema()`.
+全新库读到的是 `{ schemaVersion: 0, codecVersion: 0 }`——**0 表示「没有水位行」而不是「版本 0」**，
+因为水位号从 1 起编（[getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 拒绝 `0` 前缀的编码）。于是
+「未初始化」和「落后」在下游是同一条路径：都不满足 [isCurrentRxDBSystemVersion](/api/rx/functions/isCurrentRxDBSystemVersion.md)，
+都走那一整块幂等的 `migrateSystemSchema()`。
 
 ## Properties
 
@@ -19,9 +19,9 @@ and both run that whole idempotent `migrateSystemSchema()`.
 codecVersion: number;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L122)
+Defined in: [rx/src/system/migration.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L121)
 
-The change codec version; `0` means the database has no watermark row yet
+变更编解码版本，`0` 表示库里还没有水位行
 
 ---
 
@@ -31,6 +31,6 @@ The change codec version; `0` means the database has no watermark row yet
 schemaVersion: number;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L119)
+Defined in: [rx/src/system/migration.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L118)
 
-The system table schema version; `0` means the database has no watermark row yet
+系统表结构版本，`0` 表示库里还没有水位行

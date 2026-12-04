@@ -4,6 +4,6 @@
 const DEVTOOLS_MIN_CHUNK_BYTES: 1;
 ```
 
-Defined in: [v2/constants.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L81)
+Defined in: [v2/constants.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L81)
 
-Minimum decoded bytes of a single chunk; an empty chunk is always illegal.
+单个 chunk 解码后的最小字节数；空 chunk 一律非法。

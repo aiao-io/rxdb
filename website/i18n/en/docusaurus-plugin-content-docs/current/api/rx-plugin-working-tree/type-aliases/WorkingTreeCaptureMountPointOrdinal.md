@@ -4,6 +4,6 @@
 type WorkingTreeCaptureMountPointOrdinal = 1 | 2 | 3 | 4;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:25
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L25)
 
-The row number in the contract §1 table, 1–4.
+契约 §1 表格里的行号，1–4。

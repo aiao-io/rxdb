@@ -1,9 +1,9 @@
 # HistoryScopeType
 
 ```ts
-type HistoryScopeType = 'database' | 'repository' | 'entity';
+type HistoryScopeType = 'database' | 'repository' | 'repositories' | 'entity';
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L217)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L220)
 
-History record scope type
+历史记录作用域类型

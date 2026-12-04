@@ -4,9 +4,9 @@ sidebar_label: 'QueryBuilderConfig⟨T⟩'
 
 # QueryBuilderConfig`<T>`
 
-Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:6
+Defined in: [rx-model/dist/query-builder/models/config.interface.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/config.interface.d.ts#L6)
 
-Query builder configuration
+查询构建器配置
 
 ## Type Parameters
 
@@ -22,9 +22,9 @@ Query builder configuration
 customOperators?: OperatorDefinition[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:22
+Defined in: [rx-model/dist/query-builder/models/config.interface.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/config.interface.d.ts#L22)
 
-Custom operators
+自定义操作符
 
 ---
 
@@ -34,9 +34,9 @@ Custom operators
 initialQuery?: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:14
+Defined in: [rx-model/dist/query-builder/models/config.interface.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/config.interface.d.ts#L14)
 
-Initial query
+初始查询
 
 ---
 
@@ -46,9 +46,9 @@ Initial query
 maxNestingLevel?: number;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:18
+Defined in: [rx-model/dist/query-builder/models/config.interface.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/config.interface.d.ts#L18)
 
-Maximum nesting level (defaults to 5)
+最大嵌套层级（默认 5）
 
 ---
 
@@ -58,9 +58,9 @@ Maximum nesting level (defaults to 5)
 readonly?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:26
+Defined in: [rx-model/dist/query-builder/models/config.interface.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/config.interface.d.ts#L26)
 
-Whether to enable read-only mode
+是否只读模式
 
 ---
 
@@ -70,6 +70,6 @@ Whether to enable read-only mode
 schema?: SchemaInfo;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:10
+Defined in: [rx-model/dist/query-builder/models/config.interface.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/config.interface.d.ts#L10)
 
-Schema information
+Schema 信息

@@ -1,8 +1,8 @@
 # ReplaySessionInfo
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L42)
+Defined in: [rx-plugin-replay/src/types.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L42)
 
-Summary of one recording session (`listSessions()` / `exportSession()`).
+一个录制会话的概要（`listSessions()` / `exportSession()`）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Summary of one recording session (`listSessions()` / `exportSession()`).
 readonly bytes: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L53)
+Defined in: [rx-plugin-replay/src/types.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L53)
 
-Sum of the byte counts of stored events (UTF-8 length after `JSON.stringify`).
+已落库事件的字节数之和（`JSON.stringify` 后的 UTF-8 长度）。
 
 ---
 
@@ -24,9 +24,9 @@ Sum of the byte counts of stored events (UTF-8 length after `JSON.stringify`).
 readonly eventCount: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L51)
+Defined in: [rx-plugin-replay/src/types.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L51)
 
-Number of stored events (including markers).
+已落库事件数（含标记）。
 
 ---
 
@@ -36,7 +36,7 @@ Number of stored events (including markers).
 readonly id: string;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L43)
+Defined in: [rx-plugin-replay/src/types.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L43)
 
 ---
 
@@ -46,9 +46,9 @@ Defined in: [packages/rx-plugin-replay/src/types.ts:43](https://github.com/aiao-
 readonly lastEventAt: Date | null;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L46)
+Defined in: [rx-plugin-replay/src/types.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L46)
 
-The largest event timestamp in the last batch successfully stored; `null` when there are no events yet.
+最后一次成功落库那批里最大的事件时间戳；尚无事件时为 `null`。
 
 ---
 
@@ -58,7 +58,7 @@ The largest event timestamp in the last batch successfully stored; `null` when t
 readonly startedAt: Date;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L44)
+Defined in: [rx-plugin-replay/src/types.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L44)
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: [packages/rx-plugin-replay/src/types.ts:44](https://github.com/aiao-
 readonly status: ReplaySessionStatus;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L47)
+Defined in: [rx-plugin-replay/src/types.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L47)
 
 ---
 
@@ -78,6 +78,6 @@ Defined in: [packages/rx-plugin-replay/src/types.ts:47](https://github.com/aiao-
 readonly truncatedCode: ReplayTruncatedCode | null;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L49)
+Defined in: [rx-plugin-replay/src/types.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L49)
 
-Always present when `status === 'truncated'`, otherwise `null`.
+`status === 'truncated'` 时必有，否则 `null`。

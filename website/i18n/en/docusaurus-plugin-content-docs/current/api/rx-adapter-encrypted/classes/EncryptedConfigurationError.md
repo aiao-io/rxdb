@@ -1,12 +1,12 @@
 # EncryptedConfigurationError
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L104)
+Defined in: [rx-adapter-encrypted/src/errors.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L104)
 
-Configuration errors in the schema / initialization / lifecycle phases.
+Schema / 初始化 / 生命周期阶段的配置错误。
 
 ## Extends
 
-- [`EncryptedError`](EncryptedError.md)
+- [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md)
 
 ## Constructors
 
@@ -16,13 +16,13 @@ Configuration errors in the schema / initialization / lifecycle phases.
 new EncryptedConfigurationError(init): EncryptedConfigurationError;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L106)
+Defined in: [rx-adapter-encrypted/src/errors.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L106)
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `init`    | [`EncryptedErrorInit`](../interfaces/EncryptedErrorInit.md) & `object` |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `init`    | [`EncryptedErrorInit`](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md) & `object` |
 
 #### Returns
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:106](https://github.com
 
 #### Overrides
 
-[`EncryptedError`](EncryptedError.md).[`constructor`](EncryptedError.md#constructor)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`constructor`](/api/rx-adapter-encrypted/classes/EncryptedError.md#constructor)
 
 ## Properties
 
@@ -40,11 +40,11 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:106](https://github.com
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L63)
+Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L63)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`cause`](EncryptedError.md#cause)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`cause`](/api/rx-adapter-encrypted/classes/EncryptedError.md#cause)
 
 ---
 
@@ -54,11 +54,11 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:63](https://github.com/
 readonly code: ConfigurationCode;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L105)
+Defined in: [rx-adapter-encrypted/src/errors.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L105)
 
 #### Overrides
 
-[`EncryptedError`](EncryptedError.md).[`code`](EncryptedError.md#code)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`code`](/api/rx-adapter-encrypted/classes/EncryptedError.md#code)
 
 ---
 
@@ -68,11 +68,11 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:105](https://github.com
 readonly entity?: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L60)
+Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L60)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`entity`](EncryptedError.md#entity)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`entity`](/api/rx-adapter-encrypted/classes/EncryptedError.md#entity)
 
 ---
 
@@ -82,11 +82,11 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:60](https://github.com/
 readonly hint?: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L62)
+Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L62)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`hint`](EncryptedError.md#hint)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`hint`](/api/rx-adapter-encrypted/classes/EncryptedError.md#hint)
 
 ---
 
@@ -96,11 +96,11 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:62](https://github.com/
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`message`](EncryptedError.md#message)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`message`](/api/rx-adapter-encrypted/classes/EncryptedError.md#message)
 
 ---
 
@@ -110,11 +110,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`name`](EncryptedError.md#name)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`name`](/api/rx-adapter-encrypted/classes/EncryptedError.md#name)
 
 ---
 
@@ -124,11 +124,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly property?: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/errors.ts#L61)
+Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L61)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`property`](EncryptedError.md#property)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`property`](/api/rx-adapter-encrypted/classes/EncryptedError.md#property)
 
 ---
 
@@ -138,8 +138,8 @@ Defined in: [packages/rx-adapter-encrypted/src/errors.ts:61](https://github.com/
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`EncryptedError`](EncryptedError.md).[`stack`](EncryptedError.md#stack)
+[`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`stack`](/api/rx-adapter-encrypted/classes/EncryptedError.md#stack)

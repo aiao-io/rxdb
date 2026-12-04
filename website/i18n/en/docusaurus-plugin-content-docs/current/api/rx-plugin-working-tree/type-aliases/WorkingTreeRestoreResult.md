@@ -28,9 +28,9 @@ type WorkingTreeRestoreResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L102)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L102)
 
-The result of a `restore()` call.
+一次 `restore()` 的结果。
 
 ## Union Members
 
@@ -51,7 +51,7 @@ The result of a `restore()` call.
 readonly ok: true;
 ```
 
-This restore has been persisted; with `restoredCount: 0` it is a no-op that wrote nothing
+本次恢复已落库；`restoredCount: 0` 时是一次什么都没写的 no-op
 
 #### restoredCount
 
@@ -59,7 +59,7 @@ This restore has been persisted; with `restoredCount: 0` it is a no-op that wrot
 readonly restoredCount: number;
 ```
 
-The number of entries written into the working tree
+写进工作树的条目数
 
 #### sessionId
 
@@ -67,7 +67,7 @@ The number of entries written into the working tree
 readonly sessionId: string | null;
 ```
 
-The id of the restore session created this time; `null` on a no-op (no session was created)
+本次建立的恢复会话 id；no-op 时为 `null`（没建会话）
 
 #### workingTreeRevision
 
@@ -75,7 +75,7 @@ The id of the restore session created this time; `null` on a no-op (no session w
 readonly workingTreeRevision: number;
 ```
 
-The working tree revision after this call; on a no-op, the value from before the call
+本次调用之后的工作树 revision；no-op 时等于调用前的值
 
 ---
 
@@ -95,7 +95,7 @@ The working tree revision after this call; on a no-op, the value from before the
 readonly conflict: CommitConflict;
 ```
 
-The diagnostic value; **not persisted**, and there is no "clear the conflict" API
+诊断值；**不入库**，也没有「清除冲突」的 API
 
 #### ok
 
@@ -103,7 +103,7 @@ The diagnostic value; **not persisted**, and there is no "clear the conflict" AP
 readonly ok: false;
 ```
 
-The three captured slots do not match, or the CAS missed; not a single byte was persisted
+三个捕获位对不上，或 CAS 未命中；一个字节都没落地
 
 #### reason
 
@@ -111,7 +111,7 @@ The three captured slots do not match, or the CAS missed; not a single byte was 
 readonly reason: "conflict";
 ```
 
-The discriminator
+判别位
 
 ---
 
@@ -130,7 +130,7 @@ The discriminator
 readonly ok: false;
 ```
 
-The working tree is not clean, and this restore was rejected; persistent state is unchanged
+工作树不干净，本次恢复被拒；持久状态零变化
 
 #### reason
 
@@ -138,7 +138,7 @@ The working tree is not clean, and this restore was rejected; persistent state i
 readonly reason: "dirty_working_tree";
 ```
 
-The discriminator
+判别位
 
 ---
 
@@ -158,7 +158,7 @@ The discriminator
 readonly incompatible: RestoreIncompatibility;
 ```
 
-The stable description of the first incompatible node, **with no patch content** (FR-050, FR-043)
+首个不兼容节点的稳定描述，**不含 patch 内容**（FR-050、FR-043）
 
 #### ok
 
@@ -166,7 +166,7 @@ The stable description of the first incompatible node, **with no patch content**
 readonly ok: false;
 ```
 
-The replay path contains entities this client does not recognize; persistent state is unchanged
+重放路径上有本客户端认不出的实体；持久状态零变化
 
 #### reason
 
@@ -174,7 +174,7 @@ The replay path contains entities this client does not recognize; persistent sta
 readonly reason: "incompatible_schema";
 ```
 
-The discriminator
+判别位
 
 ---
 
@@ -193,7 +193,7 @@ The discriminator
 readonly ok: false;
 ```
 
-The target commit cannot be reached from the current HEAD; persistent state is unchanged
+目标 commit 从当前 HEAD 够不到；持久状态零变化
 
 #### reason
 
@@ -201,14 +201,13 @@ The target commit cannot be reached from the current HEAD; persistent state is u
 readonly reason: "unreachable_target";
 ```
 
-The discriminator
+判别位
 
 ## Remarks
 
-The success exit has exactly four fields, **not one more**: when a caller wants to see "what was restored",
-the handiest implementation is to copy the patch onto it, and that patch may hold ciphertext of encrypted
-columns (FR-043). To see the content, use `diff()` — restored entries have the same shape there as
-hand-written changes.
+成功出口恰好四个字段，**一个都不多**：调用方想看看「恢复了什么」时，最顺手的实现是把 patch
+抄一份挂上来，而那份 patch 里可能躺着加密列的密文（FR-043）。要看内容走 `diff()`，恢复出来的
+条目在那里与手写变更同形。
 
-`restoredCount: 0` plus `sessionId: null` is the entire meaning of a no-op; no separate `noop` boolean bit is
-added — one more bit is one more place that can disagree with `restoredCount` (FR-042).
+`restoredCount: 0` 加 `sessionId: null` 就是 no-op 的全部含义，不另立一个 `noop` 布尔位——多一位
+就多一个会与 `restoredCount` 对不上的地方（FR-042）。

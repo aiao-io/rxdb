@@ -1,8 +1,8 @@
 # PushResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L96)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L96)
 
-Push operation result
+Push 操作结果
 
 ## Properties
 
@@ -12,10 +12,10 @@ Push operation result
 compacted: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L119)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L119)
 
-Number of changes compacted/discarded
-For example: INSERT → DELETE changes are discarded
+被压缩/丢弃的变更数量
+例如：INSERT → DELETE 的变更会被丢弃
 
 ---
 
@@ -25,9 +25,9 @@ For example: INSERT → DELETE changes are discarded
 failed: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L113)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L113)
 
-Number of changes that failed to push
+推送失败的变更数量
 
 ---
 
@@ -37,13 +37,13 @@ Number of changes that failed to push
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L134)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L134)
 
-All repositories that failed in this push (in repository order); an empty array when none failed
+本次推送中所有失败的仓库（按仓库顺序），没有失败时为空数组
 
-Same measure as [PullResult.failures](PullResult.md#failures): in multi-repository aggregation, neither keep only the first error,
-nor convert "one repository failed" into `failed += 1` — the unit of `failed` is **change count**,
-and mixing in repository counts would directly break `originalCount = pushed + failed + rejected + compacted`.
+与 [PullResult.failures](/api/rx/interfaces/PullResult.md#failures) 同口径：多仓库聚合时不能只留第一个错误，
+也不能把「一个仓库失败」折算成 `failed += 1` —— `failed` 的单位是**变更条数**，
+混进仓库计数会直接破坏 `originalCount = pushed + failed + rejected + compacted`。
 
 ---
 
@@ -53,10 +53,10 @@ and mixing in repository counts would directly break `originalCount = pushed + f
 originalCount: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L125)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L125)
 
-Original change count before compaction
-Relation: originalCount = pushed + failed + rejected + compacted
+压缩前的原始变更数量
+关系：originalCount = pushed + failed + rejected + compacted
 
 ---
 
@@ -66,9 +66,9 @@ Relation: originalCount = pushed + failed + rejected + compacted
 pushed: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L100)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L100)
 
-Number of changes accepted (applied) by the remote (after compaction)
+被远端接受（applied）的变更数量（压缩后）
 
 ---
 
@@ -78,10 +78,10 @@ Number of changes accepted (applied) by the remote (after compaction)
 rejected: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L108)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L108)
 
-Number of changes rejected by the remote and already marked locally (after compaction, same measure as `pushed`)
+被远端拒绝并已在本地落标记的变更数量（压缩后，与 `pushed` 同口径）
 
 #### Remarks
 
-Rejection is terminal: these changes have crossed the watermark and will not be pushed again; see `SyncState.lastRejections` for details.
+被拒是终态：这些变更越过了水位线，不会再推；详情见 `SyncState.lastRejections`。

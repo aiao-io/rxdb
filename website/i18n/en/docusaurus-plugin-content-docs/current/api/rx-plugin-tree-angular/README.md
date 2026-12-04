@@ -1,14 +1,14 @@
-# rxdb-plugin-tree-angular
+# rx-plugin-tree-angular
 
-The Angular integration layer for [`@aiao/rx-plugin-tree`](../rx-plugin-tree/README.md). Wires the four tree queries into Angular signals.
+[`@aiao/rx-plugin-tree`](/api/rx-plugin-tree/README.md) 的 Angular 集成层。把四个树查询接到 Angular signal。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-tree @aiao/rx-angular @aiao/rx-plugin-tree-angular @angular/core rxjs
 ```
 
-## Usage
+## 用法
 
 ```typescript
 import { Component, input } from '@angular/core';
@@ -20,7 +20,7 @@ import { useCountDescendants, useFindDescendants } from '@aiao/rx-plugin-tree-an
     @if (children.error(); as error) {
       <p role="alert">{{ error.message }}</p>
     } @else {
-      <h2>{{ total.value() }} descendants total</h2>
+      <h2>共 {{ total.value() }} 个后代</h2>
       <ul>
         @for (node of children.value(); track node.id) {
           <li>{{ node.name }}</li>
@@ -37,46 +37,46 @@ export class CategoryTreeComponent {
 }
 ```
 
-The four functions must be called in an injection context (a field initializer or `runInInjectionContext`). They depend on the `TreeRepository` registered by the plugin; the application must call `rxdb.use(rxDBPluginTree)` and then `init()`.
+四个函数必须在注入上下文里调用（字段初始化器或 `runInInjectionContext`）。它们依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)` 再 `init()`。
 
 ## API
 
-| Function              | Repository method  | Result type                       | Default |
-| --------------------- | ------------------ | --------------------------------- | ------- |
-| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`    |
-| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`     |
-| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`    |
-| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`     |
+| 函数                  | 仓储方法           | 结果类型                          | 默认值 |
+| --------------------- | ------------------ | --------------------------------- | ------ |
+| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`   |
+| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`    |
+| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
+| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
 
-All four are thin wrappers around [`useRepositoryQuery`](../rx-angular/README.md): they only decide "which repository method to query and what the default value is"; subscription and destruction are entirely handled by `@aiao/rx-angular`. Every field of `RxDBResource` is a signal, so read values with parentheses.
+都是 [`useRepositoryQuery`](/api/rx-angular/README.md) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与销毁全部由 `@aiao/rx-angular` 负责。`RxDBResource` 的每个字段都是 signal，读值要带括号。
 
-The generics are narrowed to `TreeEntityType`: entities whose instances do not satisfy `ITreeEntity` (missing `createdAt` / `updatedAt`) are rejected at compile time.
+泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 
-Symmetric functionality across the three frameworks: see [`@aiao/rx-plugin-tree-react`](../rx-plugin-tree-react/README.md) for React and [`@aiao/rx-plugin-tree-vue`](../rx-plugin-tree-vue/README.md) for Vue.
+三框架同功能对称：React 见 [`@aiao/rx-plugin-tree-react`](/api/rx-plugin-tree-react/README.md)，Vue 见 [`@aiao/rx-plugin-tree-vue`](/api/rx-plugin-tree-vue/README.md)。
 
-## Migration
+## 迁移
 
-These four functions used to be exported by `@aiao/rx-angular`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
+这四个函数曾由 `@aiao/rx-angular` 导出。改从本包取，见 [tree-split 迁移说明](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md)。
 
 ## License
 
 [MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
 
-rxdb-plugin-tree-angular - Angular integration layer
+rx-plugin-tree-angular - Angular 集成层
 
-Provides the four functions `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`,
-wiring the tree queries registered by `@aiao/rx-plugin-tree` into Angular signals.
-Naming is consistent with the React / Vue binding layers.
+提供 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
+四个函数，把 `@aiao/rx-plugin-tree` 注册的树查询接到 Angular signal。
+命名与 React / Vue 绑定层一致。
 
 ## Remarks
 
-These four functions depend on the `TreeRepository` registered by the plugin; the application must call `rxdb.use(rxDBPluginTree)` first.
+这四个函数依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)`。
 
 ## Functions
 
-| Function                                                | Description                                         |
-| ------------------------------------------------------- | --------------------------------------------------- |
-| [useCountAncestors](functions/useCountAncestors.md)     | Counts the ancestors in the tree structure          |
-| [useCountDescendants](functions/useCountDescendants.md) | Counts the descendants in the tree structure        |
-| [useFindAncestors](functions/useFindAncestors.md)       | Finds all ancestor entities in the tree structure   |
-| [useFindDescendants](functions/useFindDescendants.md)   | Finds all descendant entities in the tree structure |
+| Function                                                                            | Description                |
+| ----------------------------------------------------------------------------------- | -------------------------- |
+| [useCountAncestors](/api/rx-plugin-tree-angular/functions/useCountAncestors.md)     | 统计树结构中的祖先数量     |
+| [useCountDescendants](/api/rx-plugin-tree-angular/functions/useCountDescendants.md) | 统计树结构中的子孙数量     |
+| [useFindAncestors](/api/rx-plugin-tree-angular/functions/useFindAncestors.md)       | 查找树结构中的所有祖先实体 |
+| [useFindDescendants](/api/rx-plugin-tree-angular/functions/useFindDescendants.md)   | 查找树结构中的所有子孙实体 |

@@ -1,8 +1,8 @@
 # RxDBBackupErrorDetails
 
-Defined in: [packages/rx/src/backup/backup-error.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L47)
+Defined in: [rx/src/backup/backup-error.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-error.ts#L47)
 
-Structured details of a backup error.
+备份错误的结构化细节。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Structured details of a backup error.
 readonly actual?: unknown;
 ```
 
-Defined in: [packages/rx/src/backup/backup-error.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L53)
+Defined in: [rx/src/backup/backup-error.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-error.ts#L53)
 
-The actual value in the archive or at the scene.
+归档或现场的实际值。
 
 ---
 
@@ -24,9 +24,9 @@ The actual value in the archive or at the scene.
 readonly expected?: unknown;
 ```
 
-Defined in: [packages/rx/src/backup/backup-error.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L51)
+Defined in: [rx/src/backup/backup-error.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-error.ts#L51)
 
-The value expected by the target.
+目标期望的值。
 
 ---
 
@@ -36,6 +36,6 @@ The value expected by the target.
 readonly field?: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup-error.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L49)
+Defined in: [rx/src/backup/backup-error.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-error.ts#L49)
 
-The metadata field or format position that went wrong, e.g. `rxdb.systemSchemaVersion`, `sha256`.
+出问题的元数据字段或格式位置，例如 `rxdb.systemSchemaVersion`、`sha256`。

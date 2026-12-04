@@ -1,18 +1,17 @@
 # EntityForeignKeyMetadataOptions
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:576](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L576)
+Defined in: [rx/src/entity/property-types.interface.ts:576](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L576)
 
-Entity-level foreign key constraint.
+实体级外键约束。
 
 ## Remarks
 
-Relation metadata handles single-column foreign keys; cross-column business invariants are declared with this
-configuration. `properties` and `mappedProperties` correspond positionally one to one, and the referenced side
-must have a matching unique index.
+关系元数据负责单列外键；跨列业务不变量用本配置声明。`properties` 与
+`mappedProperties` 按位置一一对应，引用端必须有匹配的唯一索引。
 
 ## Extends
 
-- [`ICascadeOptions`](ICascadeOptions.md)
+- [`ICascadeOptions`](/api/rx/interfaces/ICascadeOptions.md)
 
 ## Properties
 
@@ -22,9 +21,9 @@ must have a matching unique index.
 mappedEntity: Capitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:582](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L582)
+Defined in: [rx/src/entity/property-types.interface.ts:582](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L582)
 
-The referenced entity.
+被引用实体。
 
 ---
 
@@ -34,9 +33,9 @@ The referenced entity.
 mappedNamespace?: Lowercase<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:584](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L584)
+Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L584)
 
-The referenced entity's namespace; defaults to inheriting the current entity's namespace.
+被引用实体命名空间，默认继承当前实体命名空间。
 
 ---
 
@@ -46,9 +45,9 @@ The referenced entity's namespace; defaults to inheriting the current entity's n
 mappedProperties: [string, ...string[]];
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:586](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L586)
+Defined in: [rx/src/entity/property-types.interface.ts:586](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L586)
 
-The referenced entity's property or relation-ID fields.
+被引用实体的属性或关系 ID 字段。
 
 ---
 
@@ -58,9 +57,9 @@ The referenced entity's property or relation-ID fields.
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:578](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L578)
+Defined in: [rx/src/entity/property-types.interface.ts:578](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L578)
 
-Constraint name.
+约束名。
 
 ---
 
@@ -76,33 +75,33 @@ onDelete?:
   | OnDeleteAction;
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L182)
+Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L182)
 
-Cascade behavior on delete.
-Defines how the child table's foreign key is handled when the parent table record is deleted.
+删除时的级联行为
+定义删除父表记录时如何处理子表的外键
 
 #### Example
 
 ```typescript
-// Cascade-delete orders when the user is deleted
+// 删除用户时级联删除订单
 onDelete: OnDeleteAction.CASCADE;
 
-// Set the product's category ID to NULL when the category is deleted
+// 删除分类时将产品的分类ID设为NULL
 onDelete: OnDeleteAction.SET_NULL;
 
-// Do not allow deleting a user who still has orders
+// 如果有订单则不允许删除用户
 onDelete: OnDeleteAction.RESTRICT;
 ```
 
 #### Default
 
 ```ts
-Inferred automatically from the relation type
+根据关系类型自动推断;
 ```
 
 #### Inherited from
 
-[`ICascadeOptions`](ICascadeOptions.md).[`onDelete`](ICascadeOptions.md#ondelete)
+[`ICascadeOptions`](/api/rx/interfaces/ICascadeOptions.md).[`onDelete`](/api/rx/interfaces/ICascadeOptions.md#ondelete)
 
 ---
 
@@ -118,30 +117,30 @@ onUpdate?:
   | OnUpdateAction;
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L205)
+Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L205)
 
-Cascade behavior on update.
-Defines how the child table's foreign key is handled when the parent table's primary key is updated.
+更新时的级联行为
+定义更新父表主键时如何处理子表的外键
 
 #### Example
 
 ```typescript
-// Cascade-update the order's user_id when the user ID is updated
+// 更新用户ID时级联更新订单的user_id
 onUpdate: OnUpdateAction.CASCADE;
 
-// Do not allow updating the primary key (recommended)
+// 不允许更新主键（推荐）
 onUpdate: OnUpdateAction.RESTRICT;
 ```
 
 #### Default
 
 ```ts
-OnUpdateAction.RESTRICT (updating the primary key is not recommended)
+OnUpdateAction.RESTRICT（推荐不更新主键）
 ```
 
 #### Inherited from
 
-[`ICascadeOptions`](ICascadeOptions.md).[`onUpdate`](ICascadeOptions.md#onupdate)
+[`ICascadeOptions`](/api/rx/interfaces/ICascadeOptions.md).[`onUpdate`](/api/rx/interfaces/ICascadeOptions.md#onupdate)
 
 ---
 
@@ -151,6 +150,6 @@ OnUpdateAction.RESTRICT (updating the primary key is not recommended)
 properties: [string, ...string[]];
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:580](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L580)
+Defined in: [rx/src/entity/property-types.interface.ts:580](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L580)
 
-The current entity's property or relation-ID fields.
+当前实体的属性或关系 ID 字段。

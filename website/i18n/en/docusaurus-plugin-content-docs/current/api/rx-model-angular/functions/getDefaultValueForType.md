@@ -4,18 +4,18 @@
 function getDefaultValueForType(type): unknown;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:21
+Defined in: [rx-model/dist/query-builder/utils/value-input.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/value-input.d.ts#L21)
 
-Returns the default value for the specified input control type.
+返回指定输入控件类型的默认值。
 
 ## Parameters
 
-| Parameter | Type     | Description                                             |
-| --------- | -------- | ------------------------------------------------------- |
-| `type`    | `string` | The input control type (a return value of getInputType) |
+| Parameter | Type     | Description                           |
+| --------- | -------- | ------------------------------------- |
+| `type`    | `string` | 输入控件类型（getInputType 的返回值） |
 
 ## Returns
 
 `unknown`
 
-The default value for the corresponding type: false for boolean, [] for range/array/enum-array, undefined for subquery, null for none/number/date, and '' for the rest
+对应类型的默认值：boolean 为 false、range/array/enum-array 为 []、subquery 为 undefined、none/number/date 为 null、其余为 ''

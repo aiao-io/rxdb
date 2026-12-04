@@ -1,8 +1,8 @@
 # DesktopHostOpenResult
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:165
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L165)
 
-Response to an `open` request.
+`open` 请求的响应。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Response to an `open` request.
 readonly beginSystemMigrationTransactionSql: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:187
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L187)
 
-The strongest-lock SQL the host backend uses for system schema migrations.
+host 后端做系统 schema 迁移时使用的最强锁 SQL。
 
 ---
 
@@ -24,9 +24,9 @@ The strongest-lock SQL the host backend uses for system schema migrations.
 readonly beginTransactionSql: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:185
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L185)
 
-The SQL the host backend uses to open ordinary transactions.
+host 后端开启普通事务使用的 SQL。
 
 ---
 
@@ -36,15 +36,15 @@ The SQL the host backend uses to open ordinary transactions.
 readonly protocolVersion: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:183
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L183)
 
-The wire protocol version the host speaks; same source as [DesktopHostHandshakeResult.protocolVersion](DesktopHostHandshakeResult.md#protocolversion).
+host 所讲的线协议版本；与 [DesktopHostHandshakeResult.protocolVersion](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeResult.md#protocolversion) 同源。
 
 #### Remarks
 
-Version negotiation really happens at the [DesktopHostHandshakeRequest](DesktopHostHandshakeRequest.md) step; keeping a copy here is the **second**
-line of defense: with a proxy in between, or the host swapped between two requests, this copy still catches the mismatch.
-It is also the only check point for old renderers — remove it, and a 0.0.x renderer connecting to a new host can no longer verify the version.
+版本协商真正发生在 [DesktopHostHandshakeRequest](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeRequest.md) 那一步，这里保留一份是**第二道**：
+中间隔着代理、或 host 在两次请求之间被换掉时，这一份仍会把不一致拦下来。
+它也是老 renderer 唯一的核对点——去掉它，一个 0.0.x 的 renderer 接上新 host 就再也验不了版本。
 
 ---
 
@@ -54,14 +54,14 @@ It is also the only check point for old renderers — remove it, and a 0.0.x ren
 readonly resolvedLocation: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:174
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L174)
 
-The resolved **logical** location, for diagnostics and logs only (AC#3).
+已解析的**逻辑**位置，仅供诊断与日志（AC#3）。
 
 #### Remarks
 
-Deliberately not a physical absolute path: handing the renderer the physical root directory would mean handing it
-extra filesystem intelligence, and it does not need that intelligence to do its job.
+刻意不是物理绝对路径：renderer 拿到物理根目录等于拿到了额外的文件系统情报，
+而它并不需要这份情报就能工作。
 
 ---
 
@@ -71,4 +71,4 @@ extra filesystem intelligence, and it does not need that intelligence to do its 
 readonly sessionId: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:166
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L166)

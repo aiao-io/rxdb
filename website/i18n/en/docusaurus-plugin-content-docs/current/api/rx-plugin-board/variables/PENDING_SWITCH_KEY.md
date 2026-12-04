@@ -4,6 +4,6 @@
 const PENDING_SWITCH_KEY: 'rxdb-board-pending-switch' = 'rxdb-board-pending-switch';
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L19)
+Defined in: [rx-plugin-board/src/board-storage.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L19)
 
-Pending switch database name record key (localStorage): after restore completes, the whole page reloads and only a successful read-back turns it into the active position.
+待切换库名记录键（localStorage）：恢复完成后整页重载、读回成功才转成活动位置。

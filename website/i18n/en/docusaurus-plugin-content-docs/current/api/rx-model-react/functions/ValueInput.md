@@ -4,15 +4,15 @@
 function ValueInput(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L146)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L146)
 
-Value input component: derives the input form from the field type + operator.
+值输入组件：按字段类型 + 操作符推导输入形态。
 
 ## Parameters
 
-| Parameter           | Type                                                  |
-| ------------------- | ----------------------------------------------------- |
-| `__namedParameters` | [`ValueInputProps`](../interfaces/ValueInputProps.md) |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `__namedParameters` | [`ValueInputProps`](/api/rx-model-react/interfaces/ValueInputProps.md) |
 
 ## Returns
 

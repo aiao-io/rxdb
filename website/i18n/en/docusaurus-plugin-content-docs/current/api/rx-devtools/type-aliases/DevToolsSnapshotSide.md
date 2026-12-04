@@ -4,11 +4,11 @@
 type DevToolsSnapshotSide = 'meta' | 'file';
 ```
 
-Defined in: [provider/types.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L31)
+Defined in: [provider/types.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L31)
 
-Whether a snapshot record comes from metadata or the file body.
+一条快照记录来自元数据还是文件本体。
 
 ## Remarks
 
-The "two kinds of missing" judgment (metadata without a file / file without metadata) rests entirely on this field:
-a `logicalPath` appearing only as `meta` or only as `file` is one kind of missing.
+「两类缺失」（有元数据无文件 / 有文件无元数据）的判定完全建立在这个字段上：
+同一 `logicalPath` 只出现 `meta` 或只出现 `file`，就是一类缺失。

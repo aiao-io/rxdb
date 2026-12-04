@@ -1,8 +1,8 @@
 # ShellUiState
 
-Defined in: [layout/ui-state.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L4)
+Defined in: [layout/ui-state.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L4)
 
-The shell's transient UI state, not persisted.
+外壳的瞬时界面状态，不持久化。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The shell's transient UI state, not persisted.
 readonly drawerOpen: boolean;
 ```
 
-Defined in: [layout/ui-state.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L6)
+Defined in: [layout/ui-state.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L6)
 
-Whether the mobile sidebar drawer is open.
+移动端侧栏抽屉是否打开。
 
 ---
 
@@ -24,9 +24,9 @@ Whether the mobile sidebar drawer is open.
 readonly hoverExpanded: boolean;
 ```
 
-Defined in: [layout/ui-state.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L8)
+Defined in: [layout/ui-state.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L8)
 
-Whether the collapsed sidebar is temporarily expanded due to hover.
+折叠的侧栏是否因悬停而临时展开。
 
 ---
 
@@ -36,9 +36,9 @@ Whether the collapsed sidebar is temporarily expanded due to hover.
 readonly maximized: boolean;
 ```
 
-Defined in: [layout/ui-state.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L10)
+Defined in: [layout/ui-state.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L10)
 
-Content maximized.
+内容最大化。
 
 ---
 
@@ -48,9 +48,9 @@ Content maximized.
 readonly navigating: boolean;
 ```
 
-Defined in: [layout/ui-state.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L16)
+Defined in: [layout/ui-state.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L16)
 
-Route navigation in progress (drives the top progress bar and the loading overlay).
+路由导航进行中（驱动顶部进度条与加载遮罩）。
 
 ---
 
@@ -60,9 +60,9 @@ Route navigation in progress (drives the top progress bar and the loading overla
 readonly preferencesOpen: boolean;
 ```
 
-Defined in: [layout/ui-state.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L12)
+Defined in: [layout/ui-state.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L12)
 
-Whether the preferences drawer is open.
+偏好抽屉是否打开。
 
 ---
 
@@ -72,6 +72,6 @@ Whether the preferences drawer is open.
 readonly refreshKey: number;
 ```
 
-Defined in: [layout/ui-state.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/ui-state.ts#L14)
+Defined in: [layout/ui-state.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L14)
 
-The page refresh counter: used as the content area's key, a change rebuilds the current page.
+页面刷新计数：作为内容区的 key，变化即重建当前页面。

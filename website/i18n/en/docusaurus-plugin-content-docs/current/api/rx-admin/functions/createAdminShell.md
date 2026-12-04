@@ -4,9 +4,9 @@
 function createAdminShell<TIcon>(options): AdminShell<TIcon>;
 ```
 
-Defined in: [shell/create.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/create.ts#L50)
+Defined in: [shell/create.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/create.ts#L50)
 
-Creates the admin shell runtime.
+创建后台外壳运行时。
 
 ## Type Parameters
 
@@ -16,17 +16,17 @@ Creates the admin shell runtime.
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description        |
-| --------- | ------------------------------------------------------------------------ | ------------------ |
-| `options` | [`AdminShellOptions`](../interfaces/AdminShellOptions.md)&lt;`TIcon`&gt; | The shell options. |
+| Parameter | Type                                                                                | Description |
+| --------- | ----------------------------------------------------------------------------------- | ----------- |
+| `options` | [`AdminShellOptions`](/api/rx-admin/interfaces/AdminShellOptions.md)&lt;`TIcon`&gt; | 外壳选项。  |
 
 ## Returns
 
-[`AdminShell`](../interfaces/AdminShell.md)&lt;`TIcon`&gt;
+[`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`TIcon`&gt;
 
-The shell runtime.
+外壳运行时。
 
 ## Remarks
 
-The shell is independent of the routing library and UI framework: the application calls `syncRoute` after route changes and drives the router from the `navigate` callback.
-After creation, call `attach()` to bind the browser (recommended before the first render to avoid a theme flash).
+外壳与路由库、UI 框架无关：应用在路由变化后调用 `syncRoute`，在 `navigate` 回调里调用路由器。
+创建后调用 `attach()` 绑定浏览器（建议在首次渲染之前，避免主题闪烁）。

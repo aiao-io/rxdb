@@ -1,19 +1,19 @@
 # BranchMaterializationSource
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
 
-Remote snapshot source: the only seam between the working tree materialization pipeline and business data.
+远端快照来源：工作树物化流水线与业务数据之间的唯一接缝。
 
 ## Remarks
 
-The members correspond to the questions the pipeline cannot answer from the working tree: **up to where to pull** (the intent comes from the remote cursor), **what the content is**
-(the paging protocol is the sync layer's business), **whether the local configuration changed after freezing**, **how one page becomes a projection** (the working tree
-does not know business entities), and **where the sync watermark lands after materialization**. Everything else — page ordering, fingerprint re-verification, continuation judgment,
-the writes and switch inside the barrier — lives in the working tree, out of the source's reach.
+成员对应流水线上工作树答不出来的问题：**拉到哪为止**（意图从远端游标来）、**内容是什么**
+（分页协议是同步层的事）、**冻结之后本地配置变没变**、**一页怎么变成投影**（业务实体
+工作树不认识）、**物化之后同步水位落在哪**。除此之外的一切——页序、指纹复核、续用判定、
+屏障里的写入与切换——都在工作树里，来源方碰不到。
 
-Registered by the official sync plugin at assembly time through [RxDB.branchMaterializationSource](../classes/RxDB.md#branchmaterializationsource), **at most one** per connection:
-two sources mean the same branch can be materialized once by each of two snapshots that do not know each other, and the second would see the scene
-already produced by the first.
+由官方同步插件在装配时经 [RxDB.branchMaterializationSource](/api/rx/classes/RxDB.md#branchmaterializationsource) 登记，一条连接**至多一个**：
+两个来源意味着同一条分支可以被两份互不相识的快照各物化一次，而第二次看到的现场
+已经是第一次的结果。
 
 ## Methods
 
@@ -23,25 +23,25 @@ already produced by the first.
 freezeIntent(targetBranchId): Promise<BranchMaterializationIntent>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
 
-Freezes the intent of this materialization.
+冻结这次物化的意图。
 
 #### Parameters
 
-| Parameter        | Type     | Description                                |
-| ---------------- | -------- | ------------------------------------------ |
-| `targetBranchId` | `string` | The id of the target branch to materialize |
+| Parameter        | Type     | Description         |
+| ---------------- | -------- | ------------------- |
+| `targetBranchId` | `string` | 要物化的目标分支 id |
 
 #### Returns
 
-`Promise`&lt;[`BranchMaterializationIntent`](BranchMaterializationIntent.md)&gt;
+`Promise`&lt;[`BranchMaterializationIntent`](/api/rx/interfaces/BranchMaterializationIntent.md)&gt;
 
-See [BranchMaterializationIntent](BranchMaterializationIntent.md)
+见 [BranchMaterializationIntent](/api/rx/interfaces/BranchMaterializationIntent.md)
 
 #### Remarks
 
-Runs **outside any transaction**: it must ask the remote, and network I/O holding a write transaction would lock the whole database until timeout.
+跑在**任何事务之外**：它要问远端，而网络 I/O 握着写事务不放会把整个库锁到超时。
 
 ---
 
@@ -51,29 +51,29 @@ Runs **outside any transaction**: it must ask the remote, and network I/O holdin
 pages(request): AsyncIterable<BranchMaterializationPagePayload>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
 
-Hands out this snapshot page by page.
+按页交出这份快照。
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                                                                 |
-| --------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `request` | [`BranchMaterializationPageRequest`](BranchMaterializationPageRequest.md) | See [BranchMaterializationPageRequest](BranchMaterializationPageRequest.md) |
+| Parameter | Type                                                                                         | Description                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `request` | [`BranchMaterializationPageRequest`](/api/rx/interfaces/BranchMaterializationPageRequest.md) | 见 [BranchMaterializationPageRequest](/api/rx/interfaces/BranchMaterializationPageRequest.md) |
 
 #### Returns
 
-`AsyncIterable`&lt;[`BranchMaterializationPagePayload`](BranchMaterializationPagePayload.md)&gt;
+`AsyncIterable`&lt;[`BranchMaterializationPagePayload`](/api/rx/interfaces/BranchMaterializationPagePayload.md)&gt;
 
-The async sequence starting from the `fromPageIndex` page; stops when done giving
+从 `fromPageIndex` 那一页起的异步序列；给完即止
 
 #### Remarks
 
-Made an `AsyncIterable` rather than one array at a time: the whole snapshot may be hundreds of thousands of rows, and holding it all in memory
-would cancel out FR-044's page-by-page persistence. Each page is one request behind the scenes, hence the async sequence.
+做成 `AsyncIterable` 而不是一次给一个数组：整份快照可能是几十万行，一次性驻留内存
+与 FR-044 的分页落库互相抵消。每一页背后是一次请求，所以是异步序列。
 
-**Each page is persisted by the working tree in its own transaction**, so when the sequence throws on page N, the first N pages are already in the database
-— the next switch continues pulling from page N.
+**每一页由工作树各自开一笔事务落库**，所以序列在第 N 页上抛出时，前 N 页已经在库里了
+——下一次切换会接着第 N 页拉。
 
 ---
 
@@ -83,26 +83,26 @@ would cancel out FR-044's page-by-page persistence. Each page is one request beh
 projectPage(context): Promise<SwitchVersionActions<EntityType>>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
 
-Projects one snapshot page into local write operations.
+把一页快照投影成本地写操作。
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description                                                                             |
-| --------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `context` | [`BranchMaterializationProjectionContext`](BranchMaterializationProjectionContext.md) | See [BranchMaterializationProjectionContext](BranchMaterializationProjectionContext.md) |
+| Parameter | Type                                                                                                     | Description                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `context` | [`BranchMaterializationProjectionContext`](/api/rx/interfaces/BranchMaterializationProjectionContext.md) | 见 [BranchMaterializationProjectionContext](/api/rx/interfaces/BranchMaterializationProjectionContext.md) |
 
 #### Returns
 
-`Promise`&lt;[`SwitchVersionActions`](SwitchVersionActions.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt;&gt;
+`Promise`&lt;[`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;&gt;
 
-The inserts/updates/deletes of this page to land on the entity tables
+这一页要落到实体表上的增删改
 
 #### Remarks
 
-Runs **inside the barrier transaction**, called page by page in page order; computes only, never writes — writes are persisted uniformly by the working tree through its trusted call sites,
-so the source never needs another ticket for a trusted entry just for the writes inside the barrier.
+跑在**屏障那笔事务**里，按页序逐页调；只算不写——写入由工作树经受信调用点统一落库，
+来源方不必为屏障里的写另开一张受信入口的票。
 
 ---
 
@@ -112,26 +112,26 @@ so the source never needs another ticket for a trusted entry just for the writes
 resolveIntentDrift(context): Promise<string | undefined>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
 
-Judges whether the local sync configuration has drifted since the freeze.
+判定冻结之后本地的同步配置是否已经漂移。
 
 #### Parameters
 
-| Parameter | Type                                                                            | Description                                                                       |
-| --------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `context` | [`BranchMaterializationBarrierContext`](BranchMaterializationBarrierContext.md) | See [BranchMaterializationBarrierContext](BranchMaterializationBarrierContext.md) |
+| Parameter | Type                                                                                               | Description                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `context` | [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rx/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns
 
 `Promise`&lt;`string` \| `undefined`&gt;
 
-A readable reason when drifted; `undefined` when not drifted
+漂移时返回可读原因；没漂移时返回 `undefined`
 
 #### Remarks
 
-Called once before continuing an old staging and once at the barrier re-verification, both read-only against local state and **never asking the remote**:
-the barrier holds a write transaction. A drifted staging cannot be projected — it was pulled under a different scope or filter conditions.
+续用旧 staging 之前与屏障复核时各调一次，都只能读本地、**不得问远端**：
+屏障里握着写事务。漂移的 staging 不能投影——它是按另一份 scope 或过滤条件拉下来的。
 
 ---
 
@@ -141,15 +141,15 @@ the barrier holds a write transaction. A drifted staging cannot be projected —
 settle(context): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
 
-Settles the source's own state inside the barrier (for example the sync watermark of the target branch).
+在屏障里结算来源方自己的状态（例如目标分支的同步水位）。
 
 #### Parameters
 
-| Parameter | Type                                                                            | Description                                                                       |
-| --------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `context` | [`BranchMaterializationBarrierContext`](BranchMaterializationBarrierContext.md) | See [BranchMaterializationBarrierContext](BranchMaterializationBarrierContext.md) |
+| Parameter | Type                                                                                               | Description                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `context` | [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rx/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns
 
@@ -157,5 +157,5 @@ Settles the source's own state inside the barrier (for example the sync watermar
 
 #### Remarks
 
-Same transaction as the projection: if the watermark lands before the data, the next pull skips the segment of changes that never landed;
-if the data lands before the watermark, the next pull re-pulls the whole snapshot.
+与投影同一笔事务：水位先于数据落库，下一次拉取会跳过从未落地的那段变更；
+数据先于水位落库，下一次拉取会把整份快照再拉一遍。

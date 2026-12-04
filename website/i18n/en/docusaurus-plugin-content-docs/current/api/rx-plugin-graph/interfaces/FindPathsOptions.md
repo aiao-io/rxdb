@@ -4,17 +4,17 @@ sidebar_label: 'FindPathsOptions⟨T, U, V⟩'
 
 # FindPathsOptions`<T, U, V>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L237)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L237)
 
-Graph path query options (basic)
+图路径查询选项（基础）
 
 ## Type Parameters
 
-| Type Parameter                                                                                          | Default type                                                |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md)         | [`EntityType`](../../rx/type-aliases/EntityType.md)         |
-| <a id="type-parameter-u"></a> `U`                                                                       | [`GraphWhere`](../type-aliases/GraphWhere.md)&lt;`T`&gt;    |
-| <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](../type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](../type-aliases/EdgeFilterOptions.md) |
+| Type Parameter                                                                                                            | Default type                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)                            | [`EntityType`](/api/rx/type-aliases/EntityType.md)                            |
+| <a id="type-parameter-u"></a> `U`                                                                                         | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;    |
+| <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) |
 
 ## Properties
 
@@ -24,13 +24,13 @@ Graph path query options (basic)
 direction?: "in" | "out" | "both";
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L259)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L259)
 
-Query direction
+查询方向
 
-- 'in': in-edge paths
-- 'out': out-edge paths
-- 'both': paths in both directions (default)
+- 'in': 入边路径
+- 'out': 出边路径
+- 'both': 双向路径（默认）
 
 #### Default
 
@@ -46,18 +46,18 @@ Query direction
 edgeWhere?: V;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:291](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L291)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:291](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L291)
 
-Edge constraint conditions
-Applied to all edges along the path
+边约束条件
+应用于路径上的所有边
 
 #### Example
 
 ```typescript
-// Only travel on highways
+// 只走高速公路
 edgeWhere: `{ properties: { roadType: 'highway' } }`;
 
-// Avoid congested segments (requires weight enabled)
+// 避免拥堵路段（需要启用 weight）
 edgeWhere: `{ weight: { max: 10 } }`;
 ```
 
@@ -69,9 +69,9 @@ edgeWhere: `{ weight: { max: 10 } }`;
 fromId: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L245)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L245)
 
-Source node ID
+源节点 ID
 
 ---
 
@@ -81,9 +81,9 @@ Source node ID
 limit?: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:298](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L298)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:298](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L298)
 
-Maximum number of paths returned.
+最多返回的路径数。
 
 #### Default
 
@@ -103,9 +103,9 @@ Maximum number of paths returned.
 maxDepth?: number;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L270)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L270)
 
-Maximum search depth (to prevent over-searching)
+最大搜索深度（防止过度搜索）
 
 #### Default
 
@@ -119,8 +119,8 @@ Maximum search depth (to prevent over-searching)
 
 #### Remarks
 
-Path search complexity grows exponentially with depth
-Adjust this value based on the actual density of the graph
+路径搜索的复杂度随深度指数增长
+建议根据实际图的密度调整此值
 
 ---
 
@@ -130,9 +130,9 @@ Adjust this value based on the actual density of the graph
 toId: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L250)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:250](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L250)
 
-Target node ID
+目标节点 ID
 
 ---
 
@@ -142,7 +142,7 @@ Target node ID
 where?: U;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L276)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:276](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L276)
 
-Node constraint conditions
-Applied to all intermediate nodes along the path
+节点约束条件
+应用于路径上的所有中间节点

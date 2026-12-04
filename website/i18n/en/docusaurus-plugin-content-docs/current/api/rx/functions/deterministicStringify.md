@@ -4,11 +4,11 @@
 function deterministicStringify(val): string;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:277](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L277)
+Defined in: [rx/src/rx-utils.ts:277](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L277)
 
-Deterministic JSON.stringify
+确定性的 JSON.stringify
 
-By sorting the keys of objects, ensures that objects with the same content but different key orders generate the same cache key.
+通过对 object 的键进行排序，确保相同内容但具有不同键顺序的对象能够生成相同的缓存 Key。
 
 ## Parameters
 
@@ -22,10 +22,17 @@ By sorting the keys of objects, ensures that objects with the same content but d
 
 ## Remarks
 
-The output is used directly as query cache keys (`QueryManager.createTask`) and data fingerprints (`QueryCacheEngine.#computeDataFingerprint`), so **two semantically different inputs must never map to the same string** — that would be handing query A's results to query B.
+输出直接用作查询缓存 key（`QueryManager.createTask`）和数据指纹
+（`QueryCacheEngine.#computeDataFingerprint`），因此**两个语义不同的输入绝不能
+映射到同一字符串** —— 那等于把 A 查询的结果发给 B 查询。
 
-All values for which `JSON.stringify` returns `undefined` (top-level undefined, array-element undefined, functions, symbols) must be explicitly encoded; otherwise they get concatenated as bare `undefined` or swallowed into an empty string by `Array.join` (`[undefined]` and `[]` once got the same key for this reason). "Unique encoding" is chosen over "rejecting": the fingerprint path runs over user entity instances, arrow functions as class fields are own properties, and throwing would break live queries.
+所有 `JSON.stringify` 会返回 `undefined` 的值（顶层 undefined、数组元素 undefined、
+函数、symbol）都必须显式编码，否则会被拼成裸 `undefined` 或被 `Array.join` 吞成空串
+（`[undefined]` 与 `[]` 因此曾得到同一个 key）。这里选择「唯一编码」而非「拒绝」：
+指纹路径跑在用户实体实例上，类字段形式的箭头函数是自有属性，抛错会打断线上查询。
 
-Functions are encoded by source and symbols by description, both on a best-effort basis — two closures with the same source still share a key, but they cannot be distinguished as query conditions anyway.
+函数按源码、symbol 按 description 编码，都是尽力而为 —— 同源码的两个闭包仍然同 key，
+但它们本来也无法作为查询条件区分。
 
-Keys whose value is `undefined` inside objects are still skipped (`{a: undefined}` ≡ `{}`), consistent with JSON semantics — which is exactly why `{limit: undefined}` should equal `{}`.
+对象里值为 `undefined` 的键仍然被跳过（`{a: undefined}` ≡ `{}`），这与 JSON 语义
+一致，也正是 `{limit: undefined}` 该等于 `{}` 的原因。

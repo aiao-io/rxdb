@@ -4,20 +4,20 @@
 function getCSSVariableValue(name, fallback, style?): string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-theme.ts#L66)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L66)
 
-Reads a single CSS variable value, falling back to the default when empty
+读取单个 CSS 变量值，为空时回退到默认值
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description                                                               |
-| ---------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `name`     | `string`                                                                 | CSS variable name                                                         |
-| `fallback` | `string`                                                                 | Fallback value when the variable is missing or empty                      |
-| `style?`   | `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; \| `undefined` | Style source, defaults to the computed style of the document root element |
+| Parameter  | Type                                                                     | Description                        |
+| ---------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| `name`     | `string`                                                                 | CSS 变量名                         |
+| `fallback` | `string`                                                                 | 变量缺失或为空时的回退值           |
+| `style?`   | `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; \| `undefined` | 样式来源，默认取文档根元素计算样式 |
 
 ## Returns
 
 `string`
 
-The variable value (with leading/trailing whitespace removed); returns the fallback when invalid or empty
+变量值（已去除首尾空白）；无效或为空时返回 fallback

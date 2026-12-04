@@ -4,24 +4,24 @@
 function getRxDBChangeKey<T>(change): string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.utils.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.utils.ts#L9)
+Defined in: [rx/src/sync-contract/VersionManager.utils.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.utils.ts#L9)
 
-Constructs the unique key of a business entity (used for the deletes/updates/inserts Maps).
+构造业务实体的唯一键（用于 deletes/updates/inserts Map）
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](../interfaces/IRxDBChange.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md) |
 
 ## Parameters
 
-| Parameter | Type | Description             |
-| --------- | ---- | ----------------------- |
-| `change`  | `T`  | The RxDBChange instance |
+| Parameter | Type | Description     |
+| --------- | ---- | --------------- |
+| `change`  | `T`  | RxDBChange 实例 |
 
 ## Returns
 
 `string`
 
-Format: "namespace:entity:entityId"
+格式: "namespace:entity:entityId"

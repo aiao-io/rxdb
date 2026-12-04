@@ -1,14 +1,14 @@
 # RxDBQueryCacheRowContractError
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L22)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L22)
 
-Raised when QueryCache lands a fetch and a remote row does not satisfy the local table's column contract.
+QueryCache 拉取落地时，远端行不满足本地表列契约。
 
 ## Remarks
 
-A separate type instead of reusing [RxDBAdapterSqliteError](RxDBAdapterSqliteError.md), so that callers can handle
-**"the remote gave wrong data"** separately from this adapter's other failures (connection, SQL, encryption) —
-the fix for the former lies in the backend or the protocol implementation, and no number of retries will change it.
+单独立一个类型而不是复用 [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md)，是为了让调用方能把
+**「远端给的数据不对」** 与本适配器其余的失败（连接、SQL、加密）分开处理 ——
+前者的修法在后端或协议实现里，重试多少次都不会变。
 
 ## Example
 
@@ -22,7 +22,7 @@ try {
 
 ## Extends
 
-- [`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md)
+- [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md)
 
 ## Constructors
 
@@ -32,7 +32,7 @@ try {
 new RxDBQueryCacheRowContractError(message): RxDBQueryCacheRowContractError;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L23)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L23)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts:23]
 
 #### Overrides
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`constructor`](RxDBAdapterSqliteError.md#constructor)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`constructor`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#constructor)
 
 ## Properties
 
@@ -56,11 +56,11 @@ Defined in: [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts:23]
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`cause`](RxDBAdapterSqliteError.md#cause)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`cause`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#cause)
 
 ---
 
@@ -70,11 +70,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: "adapter_disconnected";
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L312)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L312)
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`code`](RxDBAdapterSqliteError.md#code)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`code`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#code)
 
 ---
 
@@ -84,11 +84,11 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:312](https
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`message`](RxDBAdapterSqliteError.md#message)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`message`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#message)
 
 ---
 
@@ -98,11 +98,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`name`](RxDBAdapterSqliteError.md#name)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`name`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#name)
 
 ---
 
@@ -112,11 +112,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`stack`](RxDBAdapterSqliteError.md#stack)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`stack`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#stack)
 
 ---
 
@@ -126,7 +126,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -140,7 +140,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`stackTraceLimit`](RxDBAdapterSqliteError.md#stacktracelimit)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`stackTraceLimit`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#stacktracelimit)
 
 ## Methods
 
@@ -150,7 +150,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -209,7 +209,7 @@ a();
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`captureStackTrace`](RxDBAdapterSqliteError.md#capturestacktrace)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`captureStackTrace`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#capturestacktrace)
 
 ---
 
@@ -219,7 +219,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -238,4 +238,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBAdapterSqliteError`](RxDBAdapterSqliteError.md).[`prepareStackTrace`](RxDBAdapterSqliteError.md#preparestacktrace)
+[`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`prepareStackTrace`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#preparestacktrace)

@@ -4,16 +4,16 @@
 function assertEntityOperationAllowed(EntityType, operation): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L139)
+Defined in: [rx/src/entity/entity-permissions.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L245)
 
-Judgment for a single public write entrance.
+单条公开写入口的判定
 
 ## Parameters
 
-| Parameter    | Type                                                    | Description                    |
-| ------------ | ------------------------------------------------------- | ------------------------------ |
-| `EntityType` | [`EntityType`](../type-aliases/EntityType.md)           | The entity class being written |
-| `operation`  | [`EntityOperation`](../type-aliases/EntityOperation.md) | The write operation            |
+| Parameter    | Type                                                         | Description  |
+| ------------ | ------------------------------------------------------------ | ------------ |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)           | 被写的实体类 |
+| `operation`  | [`EntityOperation`](/api/rx/type-aliases/EntityOperation.md) | 写操作       |
 
 ## Returns
 
@@ -21,4 +21,4 @@ Judgment for a single public write entrance.
 
 ## Throws
 
-[PermissionDeniedError](../classes/PermissionDeniedError.md) The operation allows only system writes; the list contains exactly one item.
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 该操作只许系统写，清单恰一项

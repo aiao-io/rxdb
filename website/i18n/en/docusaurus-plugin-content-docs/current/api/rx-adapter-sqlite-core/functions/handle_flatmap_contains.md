@@ -4,18 +4,18 @@
 function handle_flatmap_contains(entityMetadata, originalField, rule, tableAlias?): string | null;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:487](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L487)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:487](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L487)
 
-Handles contains/notContains queries on keyValue fields.
+处理 keyValue 字段的 contains/notContains 查询
 
 ## Parameters
 
-| Parameter        | Type                                                        | Default value      | Description                                                                                                                       |
-| ---------------- | ----------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `entityMetadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | `undefined`        | -                                                                                                                                 |
-| `originalField`  | `string`                                                    | `undefined`        | -                                                                                                                                 |
-| `rule`           | `QueryRuleValue`                                            | `undefined`        | -                                                                                                                                 |
-| `tableAlias?`    | `string`                                                    | `MAIN_TABLE_ALIAS` | Alias of the table containing the column: in an EXISTS subquery this is the subquery root table, not the top-level main table `_` |
+| Parameter        | Type                                                       | Default value      | Description                                                   |
+| ---------------- | ---------------------------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `undefined`        | -                                                             |
+| `originalField`  | `string`                                                   | `undefined`        | -                                                             |
+| `rule`           | `QueryRuleValue`                                           | `undefined`        | -                                                             |
+| `tableAlias?`    | `string`                                                   | `MAIN_TABLE_ALIAS` | 列所在表的别名：EXISTS 子查询里是子查询根表，不是顶层主表 `_` |
 
 ## Returns
 
@@ -23,6 +23,11 @@ Handles contains/notContains queries on keyValue fields.
 
 ## Remarks
 
-**Known limitation**: the current implementation assumes dots are used only as nested path separators. If a key inside the keyValue object itself contains a dot, this method will not work correctly. See the documentation of `_try_process_top_level_flatmap` in query_sql.ts for details.
+**已知限制**：当前实现假定点号仅用于嵌套路径分隔。
+如果 keyValue 对象内部的键本身包含点号，此方法将无法正确工作。
+详见 query_sql.ts 中 `_try_process_top_level_flatmap` 的文档说明。
 
-Returning `null` means "this rule is not handled by this function" (handed back to the generic substring path), which is different from "matches the empty set" — the latter must return an always-true/always-false constant. It once returned `''` when all entries were empty: `build_substring_rule` only treats `null` as "not mine", so the empty string was carried through verbatim and then dropped by `.filter(Boolean)` in `buildRuleGroup`, turning a `contains` filter that should have narrowed the results into the whole table.
+返回 `null` 表示「这条规则不归本函数管」（交回通用子串路径），与「匹配空集」是两回事 ——
+后者必须返回恒真/恒假常量。曾经在条目全为空时返回 `''`：`build_substring_rule` 只把 `null`
+当作「不归我管」，于是空串被原样带出，再被 `buildRuleGroup` 的 `.filter(Boolean)` 删掉，
+一条本该收窄结果的 `contains` 过滤器换到了整张表。

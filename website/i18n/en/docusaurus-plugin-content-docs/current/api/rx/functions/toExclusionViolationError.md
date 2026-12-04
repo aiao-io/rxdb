@@ -4,19 +4,19 @@
 function toExclusionViolationError(cause, metadata): unknown;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-violation.ts:286](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-violation.ts#L286)
+Defined in: [rx/src/system/exclusion-violation.ts:286](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-violation.ts#L286)
 
-Normalizes the raw error of an exclusion-range violation into [RxDBExclusionViolationError](../classes/RxDBExclusionViolationError.md).
+把区间排他违约的原始错误归一成 [RxDBExclusionViolationError](/api/rx/classes/RxDBExclusionViolationError.md)。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                                                                 |
-| ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `cause`    | `unknown`                                             | The raw error thrown by the adapter; returned unchanged when it is not an exclusion-range violation declared by this entity |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | Metadata of the entity being written                                                                                        |
+| Parameter  | Type                                                       | Description                                                  |
+| ---------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `cause`    | `unknown`                                                  | 适配器抛出的原始错误；不是本实体声明的区间排他违约时原样返回 |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 写入实体的元数据                                             |
 
 ## Returns
 
 `unknown`
 
-The normalized error, or the original error
+归一后的错误，或原错误

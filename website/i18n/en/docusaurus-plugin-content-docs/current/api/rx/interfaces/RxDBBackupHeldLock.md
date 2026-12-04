@@ -1,8 +1,8 @@
 # RxDBBackupHeldLock
 
-Defined in: [packages/rx/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-lock.ts#L2)
+Defined in: [rx/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L2)
 
-An acquired Web Lock.
+已获得的 Web Lock。
 
 ## Methods
 
@@ -12,9 +12,9 @@ An acquired Web Lock.
 release(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-lock.ts#L10)
+Defined in: [rx/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L10)
 
-Releases the lock; idempotent.
+释放锁，幂等。
 
 #### Returns
 
@@ -22,6 +22,5 @@ Releases the lock; idempotent.
 
 #### Remarks
 
-The returned promise resolves only after the lock manager has actually released the lock: releasing synchronously
-merely settles the callback's promise, while the lock itself is returned one beat later — an immediately following
-`tryAcquire` would misjudge the lock it just released as still being held by someone else.
+返回的 promise 在锁管理器真正放掉锁之后才 resolve：同步放行只是让回调的 promise settle，
+锁本身要晚一拍才归还，紧接着的 `tryAcquire` 会把自己刚放掉的锁误判成被别人占着。

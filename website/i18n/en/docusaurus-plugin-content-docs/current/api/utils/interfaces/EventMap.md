@@ -1,8 +1,8 @@
 # EventMap
 
-Defined in: [packages/utils/src/tools/event.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/tools/event.ts#L2)
+Defined in: [utils/src/tools/event.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L2)
 
-The default mapping from event names to event data.
+事件名称到事件数据的默认映射。
 
 ## Indexable
 

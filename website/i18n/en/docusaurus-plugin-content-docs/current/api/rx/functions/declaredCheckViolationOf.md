@@ -4,19 +4,19 @@
 function declaredCheckViolationOf(cause, metadata): string | undefined;
 ```
 
-Defined in: [packages/rx/src/system/check-violation.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/check-violation.ts#L64)
+Defined in: [rx/src/system/check-violation.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/check-violation.ts#L64)
 
-Judges whether the raw error is a CHECK violation declared in the metadata (used to decide whether the message should carry the conflicting value).
+判定原始错误是否为元数据声明的 CHECK 违约（用于消息里带不带冲突值的分支）。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                          |
-| ---------- | ----------------------------------------------------- | ------------------------------------ |
-| `cause`    | `unknown`                                             | The raw error thrown by the adapter  |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | Metadata of the entity being written |
+| Parameter  | Type                                                       | Description          |
+| ---------- | ---------------------------------------------------------- | -------------------- |
+| `cause`    | `unknown`                                                  | 适配器抛出的原始错误 |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 写入实体的元数据     |
 
 ## Returns
 
 `string` \| `undefined`
 
-Returns the constraint name when a declared CHECK can be traced back.
+能反查到声明的 CHECK 时返回约束名

@@ -1,10 +1,10 @@
 # AlipayRandomWorker
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L45)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L45)
 
-The Worker returned by `my.createWorker('workers/index.js', { useExperimentalWorker: true })`; messages are plain objects.
+`my.createWorker('workers/index.js', { useExperimentalWorker: true })` 返回的 Worker；消息是普通对象。
 
-The Worker script uses the package's `@aiao/rx-adapter-miniprogram/alipay-random-worker.js`.
+Worker 脚本用包里的 `@aiao/rx-adapter-miniprogram/alipay-random-worker.js`。
 
 ## Methods
 
@@ -14,7 +14,7 @@ The Worker script uses the package's `@aiao/rx-adapter-miniprogram/alipay-random
 onMessage(listener): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L47)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L47)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:47](https:/
 postMessage(message): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L46)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L46)
 
 #### Parameters
 

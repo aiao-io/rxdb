@@ -4,27 +4,31 @@
 function searchOptionsEqual(left, right): boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/options-equality.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/options-equality.ts#L53)
+Defined in: [rx-plugin-search/src/core/options-equality.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/options-equality.ts#L53)
 
-Determines whether two [SearchOptions](../interfaces/SearchOptions.md) are equivalent **in the sense of rebuilding a `SearchHandle`**.
+判断两份 [SearchOptions](/api/rx-plugin-search/interfaces/SearchOptions.md) 在**重建 `SearchHandle` 的意义上**是否等价。
 
 ## Parameters
 
-| Parameter | Type                                                             | Description                                                   |
-| --------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| `left`    | [`SearchOptions`](../interfaces/SearchOptions.md) \| `undefined` | The options in effect last time; `undefined` means not passed |
-| `right`   | [`SearchOptions`](../interfaces/SearchOptions.md) \| `undefined` | The options passed this time; `undefined` means not passed    |
+| Parameter | Type                                                                                | Description                            |
+| --------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
+| `left`    | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 上一次生效的选项；`undefined` 表示未传 |
+| `right`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 本次传入的选项；`undefined` 表示未传   |
 
 ## Returns
 
 `boolean`
 
-`true` when the two are equivalent (no rebuild needed)
+两者等价（无需重建）时为 `true`
 
 ## Remarks
 
-`collections` is compared item-by-item in an **order-sensitive** way: it determines the FTS aggregation scope and the input to result ordering, so a different order counts as a different scope — no normalization to set semantics.
+`collections` 按**顺序敏感**的逐项比较：它决定 FTS 聚合范围与结果排序输入，
+顺序不同即视为不同范围，不做集合语义的归一化。
 
-**`initialQuery` is deliberately excluded from the comparison.**
-The binding layer's contract is "keep the user's current query on rebuild"; `initialQuery` only serves as a seed at first creation, and every later rebuild overwrites it with the current query — it has no effect on the rebuild result. If it took part in the comparison, a caller passing `initialQuery: query` to seed a new handle would **trigger a rebuild on every keystroke**, breaking debounce and pagination entirely.
-See SRCHR-001 / SRCHV-004 / SRA-008.
+**`initialQuery` 被刻意排除在判断之外。**
+绑定层的契约是「重建时保留用户当前 query」，`initialQuery` 只在首次创建时作为种子，
+之后每次重建都以当前 query 覆盖它 —— 它对重建结果没有任何影响。
+若让它参与判断，调用方为播种新 handle 而传 `initialQuery: query` 时
+会**每次击键都触发一次重建**，防抖与分页全部失效。
+见 SRCHR-001 / SRCHV-004 / SRA-008。

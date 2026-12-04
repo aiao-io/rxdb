@@ -13,16 +13,16 @@ type RxDBReplayErrorCode =
   | 'not_installed';
 ```
 
-Defined in: [packages/rx-plugin-replay/src/errors.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/errors.ts#L14)
+Defined in: [rx-plugin-replay/src/errors.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/errors.ts#L14)
 
-Discriminable reason of [RxDBReplayError](../classes/RxDBReplayError.md).
+[RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md) 的可判别原因。
 
-- `no_dom`: the current environment has no `document` (Node, Worker), so there is nothing to record from.
-- `already_recording`: a session is already recording; `start()` does not stack a second one.
-- `store_limit`: the total stored amount has reached `limits.storeBytes`, so starting a new session is refused; free space with `deleteSession()`.
-- `recording_db_unavailable`: the recording database factory threw, or the database it returned cannot connect; `cause` is the original error, and the next call invokes the factory again.
-- `session_not_found`: the given session id does not exist in the recording database.
-- `session_recording`: the session to delete is still recording; call `stop()` first.
-- `working_tree_unavailable`: `@aiao/rx-plugin-working-tree` is not installed, so there is no way to restore to a commit.
-- `invalid_marker`: the event's tag is one of this plugin's markers, but the payload shape is wrong (data modified externally).
-- `not_installed`: the plugin is not installed, or the connection epoch that installed it has been released.
+- `no_dom`：当前环境没有 `document`（Node、Worker），无从录制。
+- `already_recording`：已有一个会话在录制，`start()` 不叠加第二个。
+- `store_limit`：已落库总量达到 `limits.storeBytes`，拒绝开始新会话；用 `deleteSession()` 释放空间。
+- `recording_db_unavailable`：录制库工厂抛错，或它返回的库连不上；`cause` 是原错误，下一次调用会重新调用工厂。
+- `session_not_found`：给出的会话 id 在录制库里不存在。
+- `session_recording`：要删除的会话正在录制，先 `stop()`。
+- `working_tree_unavailable`：没有安装 `@aiao/rx-plugin-working-tree`，无从恢复到 commit。
+- `invalid_marker`：事件的 tag 是本插件的标记，但 payload 形状不对（数据被外部改过）。
+- `not_installed`：插件没安装，或安装它的连接纪元已经释放。

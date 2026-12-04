@@ -4,6 +4,6 @@
 const DEVTOOLS_SNAPSHOT_TIMEOUT_MS: 15000;
 ```
 
-Defined in: [v2/constants.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L105)
+Defined in: [v2/constants.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L105)
 
-End-to-end time limit of a snapshot, in milliseconds; covers lock waiting, materialization, epoch retries, and resource registration.
+snapshot 端到端时限，单位毫秒；覆盖等锁、物化、epoch 重试与资源登记。

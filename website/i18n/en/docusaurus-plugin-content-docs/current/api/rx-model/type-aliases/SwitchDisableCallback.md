@@ -4,18 +4,18 @@
 type SwitchDisableCallback = (args) => boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:569](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L569)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:569](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L569)
 
-Switch disabled state predicate callback
+switch 禁用状态判断回调
 
 ## Parameters
 
-| Parameter | Type                       | Description                                                      |
-| --------- | -------------------------- | ---------------------------------------------------------------- |
-| `args`    | `StylePropertyFunctionArg` | VTable callback argument (used to obtain the current row record) |
+| Parameter | Type                       | Description                           |
+| --------- | -------------------------- | ------------------------------------- |
+| `args`    | `StylePropertyFunctionArg` | VTable 回调参数（用于获取当前行记录） |
 
 ## Returns
 
 `boolean`
 
-true means the switch is disabled
+true 表示禁用 switch

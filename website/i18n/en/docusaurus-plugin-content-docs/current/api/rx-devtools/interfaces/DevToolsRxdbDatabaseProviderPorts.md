@@ -1,8 +1,8 @@
 # DevToolsRxdbDatabaseProviderPorts
 
-Defined in: [rxdb/database-provider.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L58)
+Defined in: [rx/database-provider.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L58)
 
-The construction ports of the `database` provider.
+`database` provider 的构造端口。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction ports of the `database` provider.
 readonly canClearI18nMissing?: boolean;
 ```
 
-Defined in: [rxdb/database-provider.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L92)
+Defined in: [rx/database-provider.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L92)
 
-The current session indeed allows clearing the diagnostics.
+当前session确实允许清空诊断。
 
 ---
 
@@ -24,9 +24,9 @@ The current session indeed allows clearing the diagnostics.
 getEntityMetadata: GetEntityMetadataFn;
 ```
 
-Defined in: [rxdb/database-provider.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L77)
+Defined in: [rx/database-provider.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L77)
 
-The entity metadata reading function; exceptions pass through with upstream semantics (not masking equals leaking plaintext).
+实体元数据读取函数；异常按上游语义透传（不遮罩等于明文泄漏）。
 
 ---
 
@@ -36,9 +36,9 @@ The entity metadata reading function; exceptions pass through with upstream sema
 readonly i18n?: DevToolsI18nPort;
 ```
 
-Defined in: [rxdb/database-provider.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L90)
+Defined in: [rx/database-provider.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L90)
 
-The i18n runtime explicitly provided by the application.
+应用显式提供的国际化运行时。
 
 ---
 
@@ -48,9 +48,9 @@ The i18n runtime explicitly provided by the application.
 readonly runtime: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [rxdb/database-provider.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L80)
+Defined in: [rx/database-provider.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L80)
 
-Used only for descriptor display.
+仅用于 descriptor 显示。
 
 ## Methods
 
@@ -60,16 +60,16 @@ Used only for descriptor display.
 emitEvent(eventType, data): void;
 ```
 
-Defined in: [rxdb/database-provider.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L88)
+Defined in: [rx/database-provider.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L88)
 
-Pushes an already-masked, already-serialized RxDB event to the peer.
+把一条已遮罩、已序列化的 RxDB 事件推给对端。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                       |
-| ----------- | --------- | ------------------------------------------------- |
-| `eventType` | `string`  | A key of `RxDBEventMap`.                          |
-| `data`      | `unknown` | The event payload; the caller no longer holds it. |
+| Parameter   | Type      | Description                  |
+| ----------- | --------- | ---------------------------- |
+| `eventType` | `string`  | `RxDBEventMap` 的键。        |
+| `data`      | `unknown` | 事件载荷；调用方不再持有它。 |
 
 #### Returns
 
@@ -83,16 +83,23 @@ Pushes an already-masked, already-serialized RxDB event to the peer.
 getRxDB(): DevToolsRxDB | undefined;
 ```
 
-Defined in: [rxdb/database-provider.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L74)
+Defined in: [rx/database-provider.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L74)
 
-Gets the current RxDB instance.
+取当前 RxDB 实例。
 
 #### Returns
 
-[`DevToolsRxDB`](../type-aliases/DevToolsRxDB.md) \| `undefined`
+[`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md) \| `undefined`
 
 #### Remarks
 
-Returning `undefined` means not initialized yet: all operations answer `provider_unavailable` (retryable), rather than an empty result — an empty result would make the panel display "not connected yet" as "this database is empty".
+返回 `undefined` 表示尚未 init：所有操作回 `provider_unavailable`（可重试），
+而不是回一份空结果——空结果会让面板把「还没连上」显示成「这个库是空的」。
 
-The instance can be swapped at runtime (including back to `undefined`), and the entity index and event subscriptions are rebuilt accordingly. Swapping has no notification: the provider re-reads it at every operation entry and every event forwarding boundary, and upon detecting a swap it invalidates the entity index and removes all listeners on the old instance; when events were enabled (an `events` call happened and no `dispose()` followed), the subscription is rebuilt on the current instance immediately. Events emitted by the old instance after the swap are never forwarded. Between the swap and the next operation (or the next event of the old instance), no one is subscribed to the new instance's events — a host that needs to pick them up immediately should call any operation once after swapping. The same instance must be returned as-is by identity: wrapping it in a new object each time would be treated as constantly swapping instances.
+实例可以在运行期被换掉（含变回 `undefined`），实体索引与事件订阅都会跟着重建。
+换实例没有通知：provider 在每次操作入口与每条事件的转发边界重新读取它，发现换了就作废
+实体索引、摘掉旧实例上的全部监听；开启过事件（调用过 `events` 且其后没有 `dispose()`）时
+立即在当前实例上重建订阅。旧实例在切换之后发出的事件一律不转发。
+从换掉到下一次操作（或旧实例的下一条事件）之前，新实例上的事件还没有人订阅——
+要立刻接上的宿主在换实例后调用一次任意操作即可。
+同一个实例必须按身份原样返回：每次都包一层新对象会被当成一直在换实例。

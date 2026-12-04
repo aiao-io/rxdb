@@ -4,16 +4,16 @@
 function writePendingSwitch(storage, dbName): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L32)
+Defined in: [rx-plugin-board/src/board-storage.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L32)
 
-Restore complete → writes the pending switch record and reloads the whole page.
+恢复完成 → 写待切换记录并整页重载。
 
 ## Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `storage` | [`BoardStorage`](../interfaces/BoardStorage.md) |
-| `dbName`  | `string`                                        |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
+| `dbName`  | `string`                                                          |
 
 ## Returns
 

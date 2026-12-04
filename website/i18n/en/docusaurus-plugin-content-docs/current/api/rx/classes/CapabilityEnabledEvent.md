@@ -1,13 +1,13 @@
 # CapabilityEnabledEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:656](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L656)
+Defined in: [rx/src/rx-events.ts:661](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L661)
 
-Capability enabled event (FR-037).
+能力启用事件（FR-037）。
 
 ## Remarks
 
-Broadcast through the gateway by the connection of the enabler; other same-origin connections wire up the capability themselves after receiving it.
-The sender does **not** receive this event of its own: it already wired itself synchronously inside `enable()`.
+由启用方所在的连接经网关广播，同源的其他连接收到后自行接通该能力。
+发起方**不会**收到自己的这条事件：它在 `enable()` 里已经同步接通过了。
 
 ## Constructors
 
@@ -17,13 +17,13 @@ The sender does **not** receive this event of its own: it already wired itself s
 new CapabilityEnabledEvent(capability): CapabilityEnabledEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:659](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L659)
+Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L664)
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                                |
-| ------------ | -------- | -------------------------------------------------------------------------- |
-| `capability` | `string` | The capability name, the same value as `RxDBSystemContribution.capability` |
+| Parameter    | Type     | Description                                         |
+| ------------ | -------- | --------------------------------------------------- |
+| `capability` | `string` | 能力名，与 `RxDBSystemContribution.capability` 同值 |
 
 #### Returns
 
@@ -37,9 +37,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:659](https://github.com/aiao-io/rxdb
 readonly capability: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:661](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L661)
+Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L666)
 
-The capability name, the same value as `RxDBSystemContribution.capability`
+能力名，与 `RxDBSystemContribution.capability` 同值
 
 ---
 
@@ -49,4 +49,4 @@ The capability name, the same value as `RxDBSystemContribution.capability`
 readonly type: "CAPABILITY_ENABLED" = CAPABILITY_ENABLED_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:657](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L657)
+Defined in: [rx/src/rx-events.ts:662](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L662)

@@ -1,8 +1,8 @@
 # DevToolsEventPayload
 
-Defined in: [v2/wire.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L148)
+Defined in: [v2/wire.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L148)
 
-`EVENT` payload.
+`EVENT` 载荷。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [v2/wire.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly data: unknown;
 ```
 
-Defined in: [v2/wire.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L150)
+Defined in: [v2/wire.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L150)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [v2/wire.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly eventType: string;
 ```
 
-Defined in: [v2/wire.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L149)
+Defined in: [v2/wire.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L149)

@@ -1,12 +1,13 @@
 # WorkingTreeDiffTransaction
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L106)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L106)
 
-A group of units at transaction granularity.
+事务粒度下的一组单元。
 
 ## Remarks
 
-Units with a `null` `transactionId` **each form their own group**, not merged into one "no transaction" bucket: merging into one bucket claims two unrelated `save()` calls belong to the same atomic operation, and what the user sees in the UI is "undo this group".
+`transactionId` 为 `null` 的单元**各自成组**，不并进同一个「无事务」桶：并成一桶等于
+宣称两次互不相干的 `save()` 属于同一个原子操作，而用户在界面上看到的是「撤销这一组」。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Units with a `null` `transactionId` **each form their own group**, not merged in
 readonly entries: readonly WorkingTreeDiffEntry[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L111)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L111)
 
-The units in the group, in the order they were read
+组内单元，保持读出的顺序
 
 ---
 
@@ -28,6 +29,6 @@ The units in the group, in the order they were read
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L108)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L108)
 
-This group's transaction id; `null` means this group holds only one independent write
+这一组的事务 id；`null` 表示这一组只有一次独立的写

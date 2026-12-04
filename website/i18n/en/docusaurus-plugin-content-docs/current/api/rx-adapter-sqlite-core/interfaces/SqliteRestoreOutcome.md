@@ -1,8 +1,8 @@
 # SqliteRestoreOutcome
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L61)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L61)
 
-The result of [restoreSqliteDatabase](../functions/restoreSqliteDatabase.md).
+[restoreSqliteDatabase](/api/rx-adapter-sqlite-core/functions/restoreSqliteDatabase.md) 的结果。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The result of [restoreSqliteDatabase](../functions/restoreSqliteDatabase.md).
 readonly client?: SqliteClientLike;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L64)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L64)
 
-The connection restored for an in-memory target (change event collection already resumed), taken over by the adapter; empty for persistent targets.
+内存目标恢复出来的连接（变更事件已恢复采集），由 adapter 接管；持久化目标为空。
 
 ---
 
@@ -24,4 +24,4 @@ The connection restored for an in-memory target (change event collection already
 readonly result: RxDBRestoreResult;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L62)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L62)

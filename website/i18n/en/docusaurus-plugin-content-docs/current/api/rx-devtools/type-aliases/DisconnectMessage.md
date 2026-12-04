@@ -4,6 +4,6 @@
 type DisconnectMessage = PageDisconnectMessage | DevToolsDisconnectMessage;
 ```
 
-Defined in: [types.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L152)
+Defined in: [types.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L152)
 
-Communication-disconnect message initiated by the page or DevTools.
+页面或 DevTools 发起的通信断开消息。

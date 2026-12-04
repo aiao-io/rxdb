@@ -1,8 +1,8 @@
 # WorktreeOpenOptions
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L77)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L73)
 
-Options for [WorktreeManager.open](../classes/WorktreeManager.md#open).
+[WorktreeManager.open](/api/rx-plugin-working-tree/classes/WorktreeManager.md#open) 的选项。
 
 ## Properties
 
@@ -12,11 +12,11 @@ Options for [WorktreeManager.open](../classes/WorktreeManager.md#open).
 readonly owner?: WorktreeOwner;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L85)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L81)
 
-The ownership, defaulting to `session`.
+归属，缺省 `session`。
 
 #### Remarks
 
-`session`: once the opening tab (or Node process) ends, any `prune()` can reclaim it.
-`persistent`: stays in the registry after a refresh; re-open it with [WorktreeManager.attach](../classes/WorktreeManager.md#attach); `close()` explicitly when done with it.
+`session`：打开它的标签页（或 Node 进程）一结束，任何一处的 `prune()` 都能回收它。
+`persistent`：刷新之后仍在登记里，用 [WorktreeManager.attach](/api/rx-plugin-working-tree/classes/WorktreeManager.md#attach) 再打开；不用了显式 `close()`。

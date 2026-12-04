@@ -1,8 +1,8 @@
 # EnumItem
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:4
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L4)
 
-Enum option configuration
+枚举选项配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Enum option configuration
 color?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:14
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L14)
 
-Icon stroke color (optional, used together with icon)
+图标描边颜色（可选，配合 icon 使用）
 
 ---
 
@@ -24,9 +24,9 @@ Icon stroke color (optional, used together with icon)
 disabled?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:16
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L16)
 
-Whether it is disabled (only affects display and selection, not the validity of the enum value)
+是否禁用（只影响展示与选择，不改变枚举合法性）
 
 ---
 
@@ -36,9 +36,9 @@ Whether it is disabled (only affects display and selection, not the validity of 
 icon?: IconData;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:12
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L12)
 
-Lucide icon data (optional, used together with color)
+Lucide 图标数据（可选，配合 color 使用）
 
 ---
 
@@ -48,9 +48,9 @@ Lucide icon data (optional, used together with color)
 text?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:8
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L8)
 
-Display text (defaults to value)
+显示文本（默认等于 value）
 
 ---
 
@@ -60,9 +60,9 @@ Display text (defaults to value)
 textKey?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:10
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L10)
 
-Key in the built-in option catalog.
+内置选项的目录键。
 
 ---
 
@@ -72,6 +72,6 @@ Key in the built-in option catalog.
 value: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:6
+Defined in: [rx-model/dist/entity-table/editors/enum-editor.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/enum-editor.d.ts#L6)
 
-Stored value
+存储值

@@ -4,21 +4,21 @@
 function actionsColumn(title, deleteLabel, canDelete, viewLabel?): ColumnDefine;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:192
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L192)
 
-Action column: optionally contains view and delete buttons
+操作列：可选包含查看（view）和删除按钮
 
 ## Parameters
 
-| Parameter     | Type                                                                | Description                                                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                                                            | The column title                                                                                                                                                            |
-| `deleteLabel` | `string`                                                            | The delete button copy                                                                                                                                                      |
-| `canDelete`   | [`RecordDeletePredicate`](../type-aliases/RecordDeletePredicate.md) | Decides per row whether to show the delete button; independent of whether the row is read-only (rows of entities with `update: 'system'` are read-only but still deletable) |
-| `viewLabel?`  | `string`                                                            | The view button copy (optional; when omitted only the delete button is shown, so non-deletable rows have no icon)                                                           |
+| Parameter     | Type                                                                                 | Description                                                                       |
+| ------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `title`       | `string`                                                                             | 列标题                                                                            |
+| `deleteLabel` | `string`                                                                             | 删除按钮文案                                                                      |
+| `canDelete`   | [`RecordDeletePredicate`](/api/rx-model-react/type-aliases/RecordDeletePredicate.md) | 逐行判定是否出删除按钮；与行是否只读无关（`update: 'system'` 的实体行只读仍可删） |
+| `viewLabel?`  | `string`                                                                             | 查看按钮文案（可选，不传则只显示删除按钮，不可删的行因此无图标）                  |
 
 ## Returns
 
 `ColumnDefine`
 
-The action column definition (carries no entity data, has a column-level read-only flag, and is not written by paste / clear)
+操作列定义（不承载实体数据，带列级只读标记，粘贴 / 清空不写入）

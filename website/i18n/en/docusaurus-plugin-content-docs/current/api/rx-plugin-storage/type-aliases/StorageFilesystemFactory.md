@@ -4,17 +4,17 @@
 type StorageFilesystemFactory = (rootDir, context) => StorageFilesystem;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L172)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L172)
 
-The factory that creates a backend instance for a storage root directory.
+按存储根目录创建后端实例的工厂。
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description                                                       |
-| --------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `rootDir` | `string`                                                                | The already-normalized storage root relative path (e.g. `files`). |
-| `context` | [`StorageFilesystemContext`](../interfaces/StorageFilesystemContext.md) | Host information, for the backend to run pre-enable validation.   |
+| Parameter | Type                                                                                        | Description                                  |
+| --------- | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `rootDir` | `string`                                                                                    | 已规范化的存储根目录相对路径（如 `files`）。 |
+| `context` | [`StorageFilesystemContext`](/api/rx-plugin-storage/interfaces/StorageFilesystemContext.md) | 宿主信息，供后端做启用前校验。               |
 
 ## Returns
 
-[`StorageFilesystem`](../interfaces/StorageFilesystem.md)
+[`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md)

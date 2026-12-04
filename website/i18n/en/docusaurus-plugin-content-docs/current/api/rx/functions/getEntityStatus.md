@@ -4,34 +4,40 @@
 function getEntityStatus<T>(target): EntityStatus<T>;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L99)
+Defined in: [rx/src/rx-utils.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L99)
 
-Gets the status of an entity.
+获取实体状态。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type     | Description         |
-| --------- | -------- | ------------------- |
-| `target`  | `object` | The entity instance |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `target`  | `object` | 实体实例    |
 
 ## Returns
 
-[`EntityStatus`](../interfaces/EntityStatus.md)&lt;`T`&gt;
+[`EntityStatus`](/api/rx/interfaces/EntityStatus.md)&lt;`T`&gt;
 
-The entity status object.
+实体状态对象
 
 ## Throws
 
-RxDBError When `target` is not a mounted entity instance.
+RxDBError 当 `target` 不是已挂载的实体实例时
 
 ## Remarks
 
-The old implementation was `target && target[STATUS]`: on falsy `target` it returned **`target` itself** (`null` / `undefined` / `0` / `''`), yet was declared as `EntityStatus<T>`. Only [isRxDBEntity](isRxDBEntity.md) needs "probe" semantics, and it now reads the slot directly itself, so this function can fail fast honestly.
+旧实现是 `target && target[STATUS]`：`target` 为假值时返回的是 **`target` 自己**
+（`null` / `undefined` / `0` / `''`），却声明成 `EntityStatus<T>`。
+需要「探测」语义的只有 [isRxDBEntity](/api/rx/functions/isRxDBEntity.md)，它现在自己直接读槽位，
+所以这里可以老老实实 fail-fast。
 
-The parameter is written as `object` rather than the instance type: `T` cannot be inferred from the parameter at all (the instance type is a conditional type — a non-inferable position), and the old `InstanceType<T>` only looked precise — it was always `any`, neither constraining the input nor keeping the return value at each callsite from spreading into `any`. What actually determines `T` has always been the explicit type argument or the default constraint; `object` says that plainly.
+形参写 `object` 而不是实例类型：`T` 从形参根本推不出来（实例类型是条件类型，
+属于不可推断位），从前的 `InstanceType<T>` 只是看着精确——它恒等于 `any`，
+既没约束住入参、又让每个调用点的返回值继续摊开成 `any`。真正决定 `T` 的一直是
+显式类型实参或默认约束，`object` 把这件事说清楚。

@@ -4,9 +4,9 @@
 function isRule<T>(item): item is QueryBuilderRule<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:183
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L183)
 
-Type guard: determines whether it is a rule
+类型守卫：判断是否为规则
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Type guard: determines whether it is a rule
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                    | Description                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `item`    | \| [`QueryBuilderRule`](../type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](../interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | The rule or rule group to test |
+| Parameter | Type                                                                                                                                                                                          | Description          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `item`    | \| [`QueryBuilderRule`](/api/rx-model-angular/type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model-angular/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | 待判断的规则或规则组 |
 
 ## Returns
 
 `item is QueryBuilderRule<T>`
 
-Returns true if it is a rule, false otherwise
+若为规则则返回 true，否则返回 false

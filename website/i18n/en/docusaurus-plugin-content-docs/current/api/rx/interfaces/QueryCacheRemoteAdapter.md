@@ -1,8 +1,8 @@
 # QueryCacheRemoteAdapter
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L33)
+Defined in: [rx/src/repository/query-cache.interface.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L33)
 
-QueryCache adapter interface (remote).
+QueryCache 适配器接口（远程）
 
 ## Methods
 
@@ -12,9 +12,9 @@ QueryCache adapter interface (remote).
 create ? <T>(entityName, data) : Observable<T>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L39)
+Defined in: [rx/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L39)
 
-Creates an entity (optional — needed by write operations).
+创建实体（可选 - 写操作需要）
 
 #### Type Parameters
 
@@ -41,9 +41,9 @@ Creates an entity (optional — needed by write operations).
 delete?(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L43)
+Defined in: [rx/src/repository/query-cache.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L43)
 
-Deletes entities (optional — needed by write operations).
+删除实体（可选 - 写操作需要）
 
 #### Parameters
 
@@ -64,9 +64,9 @@ Deletes entities (optional — needed by write operations).
 fetchMetadata<TEntity>(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L35)
+Defined in: [rx/src/repository/query-cache.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L35)
 
-Gets the metadata of entities satisfying the query conditions.
+获取满足查询条件的实体元数据
 
 #### Type Parameters
 
@@ -76,14 +76,14 @@ Gets the metadata of entities satisfying the query conditions.
 
 #### Parameters
 
-| Parameter    | Type                                                         |
-| ------------ | ------------------------------------------------------------ |
-| `entityName` | `string`                                                     |
-| `query`      | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`TEntity`&gt; |
+| Parameter    | Type                                                              |
+| ------------ | ----------------------------------------------------------------- |
+| `entityName` | `string`                                                          |
+| `query`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`TEntity`&gt; |
 
 #### Returns
 
-`Observable`&lt;[`QueryCacheEntityMetadata`](QueryCacheEntityMetadata.md)[]&gt;
+`Observable`&lt;[`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[]&gt;
 
 ---
 
@@ -93,9 +93,9 @@ Gets the metadata of entities satisfying the query conditions.
 findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L37)
+Defined in: [rx/src/repository/query-cache.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L37)
 
-Gets complete data by ID in bulk.
+按 ID 批量获取完整数据
 
 #### Type Parameters
 
@@ -122,9 +122,9 @@ Gets complete data by ID in bulk.
 update ? <T>(entityName, id, data) : Observable<T>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L41)
+Defined in: [rx/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L41)
 
-Updates an entity (optional — needed by write operations).
+更新实体（可选 - 写操作需要）
 
 #### Type Parameters
 

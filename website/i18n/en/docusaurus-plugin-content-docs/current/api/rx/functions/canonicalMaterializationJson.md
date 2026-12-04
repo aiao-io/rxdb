@@ -4,26 +4,28 @@
 function canonicalMaterializationJson(value): string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L192)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L192)
 
 **`Internal`**
 
-Folds a JSON value into a **key-order-independent** string — the canonical form shared by both ends of the materialization protocol.
+把一个 JSON 值折成**键序无关**的字符串——物化协议两端共用的规范形。
 
 ## Parameters
 
-| Parameter | Type      | Description                |
-| --------- | --------- | -------------------------- |
-| `value`   | `unknown` | Any JSON-expressible value |
+| Parameter | Type      | Description          |
+| --------- | --------- | -------------------- |
+| `value`   | `unknown` | 任意 JSON 可表达的值 |
 
 ## Returns
 
 `string`
 
-The same content always yields the same string
+同一份内容恒得同一个字符串
 
 ## Remarks
 
-Plain `JSON.stringify` does not work: `{a:1,b:2}` and `{b:2,a:1}` are the same content, yet they serialize into two different strings, so a resume or drift decision would give two different answers depending on the literal order in which the object was written.
+直接 `JSON.stringify` 不行：`{a:1,b:2}` 与 `{b:2,a:1}` 是同一份内容，序列化出来却是两个
+字符串，于是同一次续用或漂移判定会随对象字面量的书写顺序给出两种答案。
 
-Kept in core rather than duplicated per side: the page fingerprint computed by the source side must match the one recomputed at the barrier byte-for-byte, and intents must be compared by the same measure on both ends — two separate normalizers would silently diverge the day either side is changed.
+放在核心而不是各写一份：来源方算的分页指纹要与屏障复算的逐字相同，意图也要在两端按同一
+口径比对——两份规范化器在任何一侧改版那天就会静默失配。

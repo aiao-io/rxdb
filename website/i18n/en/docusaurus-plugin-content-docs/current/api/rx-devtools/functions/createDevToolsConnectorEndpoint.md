@@ -4,18 +4,18 @@
 function createDevToolsConnectorEndpoint(ports): DevToolsConnectorEndpoint;
 ```
 
-Defined in: [v2/endpoint.ts:840](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L840)
+Defined in: [v2/endpoint.ts:840](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L840)
 
-Creates the connector-side v2 endpoint.
+创建 connector 侧 v2 端点。
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description                                                                            |
-| --------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `ports`   | [`DevToolsConnectorEndpointPorts`](../interfaces/DevToolsConnectorEndpointPorts.md) | Send/receive, the clock, the local authorization configuration and the provider seams. |
+| Parameter | Type                                                                                              | Description                                |
+| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `ports`   | [`DevToolsConnectorEndpointPorts`](/api/rx-devtools/interfaces/DevToolsConnectorEndpointPorts.md) | 收发、时钟、本地授权配置与 provider 接缝。 |
 
 ## Returns
 
-[`DevToolsConnectorEndpoint`](../interfaces/DevToolsConnectorEndpoint.md)
+[`DevToolsConnectorEndpoint`](/api/rx-devtools/interfaces/DevToolsConnectorEndpoint.md)
 
-A [DevToolsConnectorEndpoint](../interfaces/DevToolsConnectorEndpoint.md).
+一个 [DevToolsConnectorEndpoint](/api/rx-devtools/interfaces/DevToolsConnectorEndpoint.md)。

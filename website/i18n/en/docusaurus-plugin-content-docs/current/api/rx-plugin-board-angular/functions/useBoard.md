@@ -4,17 +4,17 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [packages/rx-plugin-board-angular/src/use-board.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-angular/src/use-board.ts#L175)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L175)
 
-Board domain bridge: data signals + action set. Must be called in an injection context (it calls `inject(DestroyRef)` internally).
+看板领域桥：数据 signal + 动作集合。必须在注入上下文中调用（内部 `inject(DestroyRef)`）。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                               |
-| ---------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                    | Connected board RxDB instance (entities include the five entities of the board namespace) |
-| `options?` | [`UseBoardOptions`](../interfaces/UseBoardOptions.md) | Local record storage (localStorage by default)                                            |
+| Parameter  | Type                                                                            | Description                                           |
+| ---------- | ------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-angular/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                     |
 
 ## Returns
 
-[`UseBoardReturn`](../interfaces/UseBoardReturn.md)
+[`UseBoardReturn`](/api/rx-plugin-board-angular/interfaces/UseBoardReturn.md)

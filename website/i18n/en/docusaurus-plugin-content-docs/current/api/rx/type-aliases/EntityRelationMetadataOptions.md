@@ -8,10 +8,10 @@ type EntityRelationMetadataOptions =
   | EntityRelationManyToManyMetadataOptions;
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:457](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L457)
+Defined in: [rx/src/entity/relation-types.interface.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L457)
 
-Union type of entity relation metadata
-Contains all possible relation types (one-to-one, one-to-many, many-to-one, many-to-many)
+实体关系元数据联合类型
+包含所有可能的关系类型（一对一、一对多、多对一、多对多）
 
-When defining entities, these relation types can be used to configure the associations between entities
-The system handles foreign keys, queries, and association operations automatically based on the relation type
+在定义实体时，可以使用这些关系类型来配置实体之间的关联
+系统会根据关系类型自动处理外键、查询和关联操作

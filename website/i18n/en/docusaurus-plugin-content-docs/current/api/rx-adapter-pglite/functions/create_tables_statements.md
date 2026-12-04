@@ -4,40 +4,41 @@
 function create_tables_statements<T>(adapter, tableSet, EntityTypes, entities?): Promise<string[]>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/create\_tables\_sql.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L76)
+Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L76)
 
-Generates the list of creation statements for multiple tables
+生成多张表的创建语句列表
 
-Sorted by **phase**, rather than creating tables and triggers interleaved in input order:
+按**阶段**排序，而不是按传入顺序边建表边建 trigger：
 
-1. `CREATE SCHEMA` (all non-public namespaces)
-2. All `CREATE TABLE` and `ADD COLUMN`
-3. All indexes and `ADD CONSTRAINT` (foreign keys, range exclusion: must wait until all tables and relation columns exist)
-4. All triggers (only for entities with log !== false)
-5. Initial data INSERT (optional)
+1. `CREATE SCHEMA`（所有非 public namespace）
+2. 全部 `CREATE TABLE` 与 `ADD COLUMN`
+3. 全部索引与 `ADD CONSTRAINT`（外键、区间排他：必须等所有表与关系列建完）
+4. 全部触发器（仅对 log !== false 的实体）
+5. 初始数据 INSERT（可选）
 
-With interleaved generation, foreign keys would point at tables not yet created and triggers would reference a change table not yet created, failing one after another with `schema … does not exist` / `relation … does not exist` on a clean database (PGL-014).
+交错生成时，外键会指向还没建的表、trigger 会引用还没建的 change 表，
+干净库上依次报 `schema … does not exist` / `relation … does not exist`（PGL-014）。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter     | Type                                                       | Description                             |
-| ------------- | ---------------------------------------------------------- | --------------------------------------- |
-| `adapter`     | [`RxDBAdapterPGlite`](../classes/RxDBAdapterPGlite.md)     | PGlite adapter instance                 |
-| `tableSet`    | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | -                                       |
-| `EntityTypes` | `T`[]                                                      | Array of entity types                   |
-| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                | Optional array of initial data entities |
+| Parameter     | Type                                                                       | Description            |
+| ------------- | -------------------------------------------------------------------------- | ---------------------- |
+| `adapter`     | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例      |
+| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                      |
+| `EntityTypes` | `T`[]                                                                      | 实体类型数组           |
+| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                | 可选的初始数据实体数组 |
 
 ## Returns
 
 `Promise`&lt;`string`[]&gt;
 
-Array of SQL statements, each executable individually
+逐条可执行的 SQL 语句数组
 
 ## Example
 

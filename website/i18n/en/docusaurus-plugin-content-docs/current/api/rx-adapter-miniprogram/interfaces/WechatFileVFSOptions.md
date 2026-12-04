@@ -1,8 +1,8 @@
 # WechatFileVFSOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L95)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L95)
 
-WeChat file VFS config.
+微信文件 VFS 配置。
 
 ## Properties
 
@@ -12,9 +12,9 @@ WeChat file VFS config.
 databaseName: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L101)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L101)
 
-The name used to clean up the database file.
+用于清理数据库文件的名称。
 
 ---
 
@@ -24,9 +24,9 @@ The name used to clean up the database file.
 fileSystem?: MiniProgramFileSystemManager;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L105)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L105)
 
-A file system injected for tests or by the host.
+测试或宿主注入的文件系统。
 
 ---
 
@@ -36,9 +36,9 @@ A file system injected for tests or by the host.
 name?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L103)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L103)
 
-The VFS name.
+VFS 名称。
 
 ---
 
@@ -48,9 +48,9 @@ The VFS name.
 root?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L99)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L99)
 
-The database file directory.
+数据库文件目录。
 
 ---
 
@@ -60,6 +60,6 @@ The database file directory.
 wechat: MiniProgramWechatApi;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L97)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L97)
 
-The WeChat mini program global `wx`.
+微信小程序全局 `wx`。

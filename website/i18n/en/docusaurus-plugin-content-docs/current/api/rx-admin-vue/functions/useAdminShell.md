@@ -4,16 +4,16 @@
 function useAdminShell(): AdminShell<Component>;
 ```
 
-Defined in: [context.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/context.ts#L12)
+Defined in: [context.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.ts#L12)
 
-Reads the nearest shell.
+读取最近的外壳。
 
 ## Returns
 
-[`AdminShell`](../../rx-admin/interfaces/AdminShell.md)&lt;`Component`&gt;
+[`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`Component`&gt;
 
-The shell.
+外壳。
 
 ## Throws
 
-Throws when `AdminShellProvider` is missing.
+缺少 `AdminShellProvider` 时抛错。

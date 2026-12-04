@@ -4,26 +4,26 @@
 function createConnectorNegotiation(ports): DevToolsConnectorNegotiation;
 ```
 
-Defined in: [v2/negotiation-connector.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/negotiation-connector.ts#L254)
+Defined in: [v2/negotiation-connector.ts:254](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L254)
 
-Creates the connector-side negotiation state machine.
+创建 connector 侧协商机。
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description                                                                                     |
-| --------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `ports`   | [`DevToolsConnectorNegotiationPorts`](../interfaces/DevToolsConnectorNegotiationPorts.md) | Send/receive callbacks, the clock, local trusted configuration, and the eager legacy handshake. |
+| Parameter | Type                                                                                                    | Description                                        |
+| --------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `ports`   | [`DevToolsConnectorNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | 收发回调、时钟、本地可信配置与 eager legacy 握手。 |
 
 ## Returns
 
-[`DevToolsConnectorNegotiation`](../interfaces/DevToolsConnectorNegotiation.md)
+[`DevToolsConnectorNegotiation`](/api/rx-devtools/interfaces/DevToolsConnectorNegotiation.md)
 
-A platform-independent negotiation state machine.
+平台无关的协商机。
 
 ## Remarks
 
-One instance serves exactly one transport connection: the session identity is minted with the instance, and reconnecting requires creating a new one.
+一个实例只服务一次 transport connection：session 身份随实例铸造，重连必须重新创建。
 
 ## Throws
 
-TypeError when `supportedVersions` is not a legal version list.
+TypeError 当 `supportedVersions` 不是合法版本表时。

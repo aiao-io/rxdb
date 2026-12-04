@@ -1,16 +1,17 @@
 # BoardLabel
 
-Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:9
+Defined in: [rx-plugin-board/dist/entities/board-label.entity.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/board-label.entity.d.ts#L9)
 
-`BoardLabel` — board-level label definition: a name unique within the board plus a color; tasks reference labels many-to-many (US-536).
+`BoardLabel` —— 板级标签定义：板内唯一的名字 + 颜色，任务以多对多引用（US-536）。
 
 ## Remarks
 
-The unique constraint `(boardId, name)` compares exactly and preserves case (`normalized` is false); duplicate names within the same board and same names across different boards both get deterministic storage-layer semantics: the former is rejected, the latter allowed.
+唯一约束 `(boardId, name)` 精确比较、保留大小写（`normalized` 为假），
+同板重名与异板同名都在存储层给出确定语义：前者拒绝、后者允许。
 
 ## Extends
 
-- [`EntityBase`](../../rx/classes/EntityBase.md)
+- [`EntityBase`](/api/rx/classes/EntityBase.md)
 
 ## Properties
 
@@ -20,7 +21,7 @@ The unique constraint `(boardId, name)` compares exactly and preserves case (`no
 boardId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:10
+Defined in: [rx-plugin-board/dist/entities/board-label.entity.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/board-label.entity.d.ts#L10)
 
 ---
 
@@ -30,7 +31,7 @@ Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:10
 color: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:12
+Defined in: [rx-plugin-board/dist/entities/board-label.entity.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/board-label.entity.d.ts#L12)
 
 ---
 
@@ -40,14 +41,14 @@ Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:12
 readonly createdAt: Date;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:36
+Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L36)
 
-Creation time.
-Automatically set to the current time when the entity is created.
+创建时间
+实体创建时自动设置为当前时间
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`createdAt`](../../rx/classes/EntityBase.md#createdat)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`createdAt`](/api/rx/classes/EntityBase.md#createdat)
 
 ---
 
@@ -57,14 +58,14 @@ Automatically set to the current time when the entity is created.
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:46
+Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L46)
 
-Creator ID.
-Records the ID of the user who created this entity.
+创建者ID
+记录创建此实体的用户ID
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`createdBy`](../../rx/classes/EntityBase.md#createdby)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`createdBy`](/api/rx/classes/EntityBase.md#createdby)
 
 ---
 
@@ -74,14 +75,14 @@ Records the ID of the user who created this entity.
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:31
+Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L31)
 
-Unique entity identifier.
-An automatically generated UUID used as the primary key.
+实体唯一标识符
+自动生成的UUID，作为主键
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`id`](../../rx/classes/EntityBase.md#id)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`id`](/api/rx/classes/EntityBase.md#id)
 
 ---
 
@@ -91,7 +92,7 @@ An automatically generated UUID used as the primary key.
 name: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:11
+Defined in: [rx-plugin-board/dist/entities/board-label.entity.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/board-label.entity.d.ts#L11)
 
 ---
 
@@ -101,9 +102,9 @@ Defined in: packages/rx-plugin-board/dist/entities/board-label.entity.d.ts:11
 remove: () => Promise<BoardLabel>;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:97
+Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L97)
 
-Deletes the entity.
+删除
 
 #### Returns
 
@@ -111,7 +112,7 @@ Deletes the entity.
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`remove`](../../rx/classes/EntityBase.md#remove)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`remove`](/api/rx/classes/EntityBase.md#remove)
 
 ---
 
@@ -121,9 +122,9 @@ Deletes the entity.
 reset: () => void;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:101
+Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L101)
 
-Resets the data.
+重置数据
 
 #### Returns
 
@@ -131,7 +132,7 @@ Resets the data.
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`reset`](../../rx/classes/EntityBase.md#reset)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`reset`](/api/rx/classes/EntityBase.md#reset)
 
 ---
 
@@ -141,9 +142,9 @@ Resets the data.
 save: () => Promise<BoardLabel>;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:110
+Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L110)
 
-Saves the entity.
+保存实体。
 
 #### Returns
 
@@ -151,11 +152,13 @@ Saves the entity.
 
 #### Remarks
 
-This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rx/interfaces/TransactionExecutor.md#getrepository) instead. See [RxDBAdapterLocalBase.transaction](../../rx/classes/RxDBAdapterLocalBase.md#transaction) for complete positive and negative examples.
+本入口不持有事务执行器，会重新进入适配器队列。
+事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
+完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`save`](../../rx/classes/EntityBase.md#save)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`save`](/api/rx/classes/EntityBase.md#save)
 
 ---
 
@@ -165,14 +168,14 @@ This entry point does not hold a transaction executor and re-enters the adapter 
 readonly updatedAt: Date;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:41
+Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L41)
 
-Update time.
-Automatically set to the current time when the entity is created or updated.
+更新时间
+实体创建或更新时自动设置为当前时间
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedAt`](../../rx/classes/EntityBase.md#updatedat)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedAt`](/api/rx/classes/EntityBase.md#updatedat)
 
 ---
 
@@ -182,11 +185,11 @@ Automatically set to the current time when the entity is created or updated.
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rx/dist/entity/entity-base.d.ts:51
+Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L51)
 
-Updater ID.
-Records the ID of the user who last updated this entity.
+更新者ID
+记录最后更新此实体的用户ID
 
 #### Inherited from
 
-[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedBy`](../../rx/classes/EntityBase.md#updatedby)
+[`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedBy`](/api/rx/classes/EntityBase.md#updatedby)

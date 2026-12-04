@@ -1,9 +1,9 @@
 # OperatorRegistry
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:23
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L23)
 
-Operator registry service
-Manages available operators and their metadata
+操作符注册表服务
+管理可用操作符及其元数据
 
 ## Constructors
 
@@ -13,13 +13,13 @@ Manages available operators and their metadata
 new OperatorRegistry(options?): OperatorRegistry;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:30
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L30)
 
 #### Parameters
 
-| Parameter  | Type                                                                  | Description                                |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------ |
-| `options?` | [`OperatorRegistryOptions`](../interfaces/OperatorRegistryOptions.md) | The set of operators to register initially |
+| Parameter  | Type                                                                                   | Description          |
+| ---------- | -------------------------------------------------------------------------------------- | -------------------- |
+| `options?` | [`OperatorRegistryOptions`](/api/rx-model-react/interfaces/OperatorRegistryOptions.md) | 初始注册的操作符集合 |
 
 #### Returns
 
@@ -35,9 +35,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 get size(): number;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:28
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L28)
 
-Gets the number of operators
+获取操作符数量
 
 ##### Returns
 
@@ -51,9 +51,9 @@ Gets the number of operators
 clear(): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:119
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L119)
 
-Clears all operators
+清空所有操作符
 
 #### Returns
 
@@ -67,21 +67,21 @@ Clears all operators
 get(key): OperatorDefinition | undefined;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:66
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L66)
 
-Gets an operator definition
+获取操作符定义
 
 #### Parameters
 
-| Parameter | Type                                              | Description  |
-| --------- | ------------------------------------------------- | ------------ |
-| `key`     | [`OperatorName`](../type-aliases/OperatorName.md) | Operator key |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `key`     | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
 
-[`OperatorDefinition`](../interfaces/OperatorDefinition.md) \| `undefined`
+[`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md) \| `undefined`
 
-The operator definition or undefined
+操作符定义或 undefined
 
 ---
 
@@ -91,15 +91,15 @@ The operator definition or undefined
 getAll(): OperatorDefinition[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:72
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L72)
 
-Gets all operators
+获取所有操作符
 
 #### Returns
 
-[`OperatorDefinition`](../interfaces/OperatorDefinition.md)[]
+[`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md)[]
 
-Array of all operator definitions
+所有操作符定义数组
 
 ---
 
@@ -109,21 +109,21 @@ Array of all operator definitions
 getForField(field): OperatorDefinition[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:92
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L92)
 
-Gets the applicable operators for field metadata
+根据字段元数据获取适用的操作符
 
 #### Parameters
 
-| Parameter | Type                                              | Description    |
-| --------- | ------------------------------------------------- | -------------- |
-| `field`   | [`FieldMetadata`](../interfaces/FieldMetadata.md) | Field metadata |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `field`   | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) | 字段元数据  |
 
 #### Returns
 
-[`OperatorDefinition`](../interfaces/OperatorDefinition.md)[]
+[`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md)[]
 
-Array of applicable operators
+适用的操作符数组
 
 ---
 
@@ -133,21 +133,21 @@ Array of applicable operators
 getForType(fieldType): OperatorDefinition[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:85
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L85)
 
-Gets the applicable operators for a field type
+根据字段类型获取适用的操作符
 
 #### Parameters
 
-| Parameter   | Type                                              | Description |
-| ----------- | ------------------------------------------------- | ----------- |
-| `fieldType` | [`PropertyType`](../type-aliases/PropertyType.md) | Field type  |
+| Parameter   | Type                                                               | Description |
+| ----------- | ------------------------------------------------------------------ | ----------- |
+| `fieldType` | [`PropertyType`](/api/rx-model-react/type-aliases/PropertyType.md) | 字段类型    |
 
 #### Returns
 
-[`OperatorDefinition`](../interfaces/OperatorDefinition.md)[]
+[`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md)[]
 
-Array of applicable operators
+适用的操作符数组
 
 #### Example
 
@@ -164,21 +164,21 @@ const stringOperators = registry.getForType('string');
 getValueType(operatorKey): "none" | "range" | "array" | "subquery" | "single" | undefined;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:115
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L115)
 
-Gets the value type of an operator
+获取操作符的值类型
 
 #### Parameters
 
-| Parameter     | Type                                              | Description  |
-| ------------- | ------------------------------------------------- | ------------ |
-| `operatorKey` | [`OperatorName`](../type-aliases/OperatorName.md) | Operator key |
+| Parameter     | Type                                                               | Description |
+| ------------- | ------------------------------------------------------------------ | ----------- |
+| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
 
 `"none"` \| `"range"` \| `"array"` \| `"subquery"` \| `"single"` \| `undefined`
 
-Value type
+值类型
 
 ---
 
@@ -188,22 +188,22 @@ Value type
 isOperatorSupportedForField(operatorKey, field): boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:108
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L108)
 
-Checks whether the operator supports the given field
+检查操作符是否支持指定字段
 
 #### Parameters
 
-| Parameter     | Type                                              | Description    |
-| ------------- | ------------------------------------------------- | -------------- |
-| `operatorKey` | [`OperatorName`](../type-aliases/OperatorName.md) | Operator key   |
-| `field`       | [`FieldMetadata`](../interfaces/FieldMetadata.md) | Field metadata |
+| Parameter     | Type                                                               | Description |
+| ------------- | ------------------------------------------------------------------ | ----------- |
+| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
+| `field`       | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) | 字段元数据  |
 
 #### Returns
 
 `boolean`
 
-Whether it is supported
+是否支持
 
 ---
 
@@ -213,22 +213,22 @@ Whether it is supported
 isOperatorSupportedForType(operatorKey, fieldType): boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:100
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L100)
 
-Checks whether the operator supports the given type
+检查操作符是否支持指定类型
 
 #### Parameters
 
-| Parameter     | Type                                              | Description  |
-| ------------- | ------------------------------------------------- | ------------ |
-| `operatorKey` | [`OperatorName`](../type-aliases/OperatorName.md) | Operator key |
-| `fieldType`   | [`PropertyType`](../type-aliases/PropertyType.md) | Field type   |
+| Parameter     | Type                                                               | Description |
+| ------------- | ------------------------------------------------------------------ | ----------- |
+| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
+| `fieldType`   | [`PropertyType`](/api/rx-model-react/type-aliases/PropertyType.md) | 字段类型    |
 
 #### Returns
 
 `boolean`
 
-Whether it is supported
+是否支持
 
 ---
 
@@ -238,15 +238,15 @@ Whether it is supported
 register(operator): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:46
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L46)
 
-Registers a new operator
+注册新操作符
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description         |
-| ---------- | ----------------------------------------------------------- | ------------------- |
-| `operator` | [`OperatorDefinition`](../interfaces/OperatorDefinition.md) | Operator definition |
+| Parameter  | Type                                                                         | Description |
+| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| `operator` | [`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md) | 操作符定义  |
 
 #### Returns
 
@@ -257,7 +257,7 @@ Registers a new operator
 ```typescript
 registry.register({
   key: 'contains',
-  label: 'Contains',
+  label: '包含',
   applicableTypes: ['string'],
   valueType: 'single'
 });
@@ -271,15 +271,15 @@ registry.register({
 registerMany(operators): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:52
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L52)
 
-Registers operators in bulk
+批量注册操作符
 
 #### Parameters
 
-| Parameter   | Type                                                          | Description                   |
-| ----------- | ------------------------------------------------------------- | ----------------------------- |
-| `operators` | [`OperatorDefinition`](../interfaces/OperatorDefinition.md)[] | Array of operator definitions |
+| Parameter   | Type                                                                           | Description    |
+| ----------- | ------------------------------------------------------------------------------ | -------------- |
+| `operators` | [`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md)[] | 操作符定义数组 |
 
 #### Returns
 
@@ -293,9 +293,9 @@ Registers operators in bulk
 reset(): void;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:123
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L123)
 
-Resets to the default operators
+重置为默认操作符
 
 #### Returns
 
@@ -309,18 +309,18 @@ Resets to the default operators
 unregister(key): boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:59
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L59)
 
-Removes an operator
+移除操作符
 
 #### Parameters
 
-| Parameter | Type                                              | Description  |
-| --------- | ------------------------------------------------- | ------------ |
-| `key`     | [`OperatorName`](../type-aliases/OperatorName.md) | Operator key |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `key`     | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
 
 `boolean`
 
-Whether it was removed successfully
+是否成功移除

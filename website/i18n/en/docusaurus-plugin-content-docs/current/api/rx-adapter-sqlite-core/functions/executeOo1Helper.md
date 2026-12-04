@@ -4,30 +4,30 @@
 function executeOo1Helper(clientName, db, sql, bindings?): SqliteSuccessResult;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/execute\_oo1\_helper.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/execute_oo1_helper.ts#L84)
+Defined in: [rx-adapter-sqlite-core/src/execute\_oo1\_helper.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute_oo1_helper.ts#L84)
 
-SQL execution helper that works with any `oo1.DB`-style runtime.
+适用于任何 `oo1.DB` 风格运行时的 SQL 执行助手。
 
-`oo1` = the upstream official SQLite WASM's Object Oriented API v1 (`sqlite3.oo1.DB`),
-unrelated to wa-sqlite's C-style execution path.
+`oo1` = 上游官方 SQLite WASM 的 Object Oriented API v1（`sqlite3.oo1.DB`），
+与 wa-sqlite 的 C 风格执行路径无关。
 
-- When the runtime exposes `prepare()`, it uses the prepared statement fast path for single-statement
-  SELECT / EXPLAIN / ... RETURNING ....
-- Other cases fall back to `db.exec()`.
+- 当运行时暴露 `prepare()` 时，对单语句 SELECT / EXPLAIN / ... RETURNING ...
+  使用 prepared statement 快速路径。
+- 其他情况回退到 `db.exec()`。
 
-Both `@sqlite.org/sqlite-wasm` and `@sqliteai/sqlite-wasm` expose the synchronous
-`oo1.DB.exec()`, which handles multi-statement SQL internally, so we collect
-`resultRows` and `columnNames` directly from it.
+`@sqlite.org/sqlite-wasm` 与 `@sqliteai/sqlite-wasm` 都暴露同步的
+`oo1.DB.exec()`，它在内部处理多语句 SQL，因此我们直接从它收集
+`resultRows` 和 `columnNames`。
 
 ## Parameters
 
-| Parameter    | Type                                                                |
-| ------------ | ------------------------------------------------------------------- |
-| `clientName` | `string`                                                            |
-| `db`         | [`Oo1Database`](../interfaces/Oo1Database.md)                       |
-| `sql`        | `string`                                                            |
-| `bindings?`  | [`SQLiteCompatibleType`](../type-aliases/SQLiteCompatibleType.md)[] |
+| Parameter    | Type                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `clientName` | `string`                                                                                     |
+| `db`         | [`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md)                       |
+| `sql`        | `string`                                                                                     |
+| `bindings?`  | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 ## Returns
 
-[`SqliteSuccessResult`](../interfaces/SqliteSuccessResult.md)
+[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)

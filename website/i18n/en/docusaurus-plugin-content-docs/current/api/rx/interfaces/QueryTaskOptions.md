@@ -4,16 +4,16 @@ sidebar_label: 'QueryTaskOptions⟨T, RT⟩'
 
 # QueryTaskOptions`<T, RT>`
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L38)
+Defined in: [rx/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L38)
 
-Query task options interface.
+查询任务选项接口
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
-| <a id="type-parameter-rt"></a> `RT`                                                       |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-rt"></a> `RT`                                                            |
 
 ## Properties
 
@@ -23,9 +23,9 @@ Query task options interface.
 autoCache?: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L76)
+Defined in: [rx/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L76)
 
-Whether to automatically cache the query results as an entity array.
+是否把查询结果按实体数组自动缓存
 
 ---
 
@@ -35,9 +35,9 @@ Whether to automatically cache the query results as an entity array.
 cacheKey: string;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L42)
+Defined in: [rx/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L42)
 
-Cache key.
+缓存键
 
 ---
 
@@ -47,9 +47,9 @@ Cache key.
 depEntityTypeMap: Map<EntityType, number>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L66)
+Defined in: [rx/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L66)
 
-Map of the depended-on entity types.
+依赖的实体类型映射
 
 ---
 
@@ -59,9 +59,9 @@ Map of the depended-on entity types.
 entityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L56)
+Defined in: [rx/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L56)
 
-Entity type.
+实体类型
 
 ---
 
@@ -71,9 +71,9 @@ Entity type.
 getFingerprint: (result) => Fingerprint[];
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L104)
+Defined in: [rx/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L104)
 
-Result fingerprint computation method.
+结果指纹计算方法
 
 #### Parameters
 
@@ -83,7 +83,7 @@ Result fingerprint computation method.
 
 #### Returns
 
-[`Fingerprint`](../type-aliases/Fingerprint.md)[]
+[`Fingerprint`](/api/rx/type-aliases/Fingerprint.md)[]
 
 ---
 
@@ -93,16 +93,16 @@ Result fingerprint computation method.
 onClean: (cacheKey, task) => void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L90)
+Defined in: [rx/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L90)
 
-Cleanup function.
+清理函数
 
 #### Parameters
 
-| Parameter  | Type                                                    |
-| ---------- | ------------------------------------------------------- |
-| `cacheKey` | `string`                                                |
-| `task`     | [`QueryTask`](../classes/QueryTask.md)&lt;`T`, `RT`&gt; |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
+| `cacheKey` | `string`                                                     |
+| `task`     | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
 
@@ -110,9 +110,8 @@ Cleanup function.
 
 #### Remarks
 
-The second argument is the task being cleaned up: under the same `cacheKey` there may already be a new task
-taking its place (see `onError`), so compare identity before deleting by key — the old task's cleanup must not
-take down the new task.
+第二参是被清理的任务本身：同一 `cacheKey` 下可能已经有了接替它的新任务（见 `onError`），
+按键删除之前先比对身份，旧任务的清理不能摘掉新任务。
 
 ---
 
@@ -122,16 +121,16 @@ take down the new task.
 onError?: (cacheKey, task) => void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L99)
+Defined in: [rx/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L99)
 
-Called when one round of querying fails, **before** the error is delivered to the observers.
+一轮查询失败、错误送达观察者**之前**调用。
 
 #### Parameters
 
-| Parameter  | Type                                                    |
-| ---------- | ------------------------------------------------------- |
-| `cacheKey` | `string`                                                |
-| `task`     | [`QueryTask`](../classes/QueryTask.md)&lt;`T`, `RT`&gt; |
+| Parameter  | Type                                                         |
+| ---------- | ------------------------------------------------------------ |
+| `cacheKey` | `string`                                                     |
+| `task`     | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
 
@@ -139,9 +138,8 @@ Called when one round of querying fails, **before** the error is delivered to th
 
 #### Remarks
 
-The error terminates all observers of this generation; ones that re-subscribe synchronously during dispatch
-(such as `retry()`) belong to the next generation, and the host uses this to make them resolve to a new task
-that re-executes the query, rather than reattaching to this old task that is dispatching the failure.
+错误会终结这一代的全部观察者；分发途中同步重订阅的（如 `retry()`）属于下一代，
+宿主据此让它们解析到一个会重新执行查询的新任务，而不是挂回这个正在分发失败的旧任务。
 
 ---
 
@@ -151,9 +149,9 @@ that re-executes the query, rather than reattaching to this old task that is dis
 options: QueryOptions<T>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L46)
+Defined in: [rx/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L46)
 
-Query options.
+查询选项
 
 ---
 
@@ -163,9 +161,9 @@ Query options.
 relationEntityTypes?: Iterable<EntityType, any, any>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L71)
+Defined in: [rx/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L71)
 
-Entity types the query additionally depends on.
+查询额外依赖的实体类型
 
 ---
 
@@ -175,9 +173,9 @@ Entity types the query additionally depends on.
 runner: () => Observable<RT>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L51)
+Defined in: [rx/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L51)
 
-Query execution function.
+查询执行函数
 
 #### Returns
 
@@ -191,9 +189,9 @@ Query execution function.
 rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L61)
+Defined in: [rx/src/repository/QueryTask.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L61)
 
-RxDB instance.
+RxDB 实例
 
 ---
 
@@ -203,15 +201,15 @@ RxDB instance.
 serialize: data => InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L81)
+Defined in: [rx/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L81)
 
-Serialization function.
+序列化函数
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `data`    | [`RxDBEntityLocalEventData`](../type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `data`    | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
 
 #### Returns
 

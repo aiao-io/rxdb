@@ -4,6 +4,6 @@
 const DEVTOOLS_REQUEST_TIMEOUT_MS: 15000;
 ```
 
-Defined in: [v2/constants.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L60)
+Defined in: [v2/constants.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L60)
 
-End-to-end time limit for non-streaming requests, in milliseconds; starts when the request passes the guard.
+非流式 request 的端到端时限，单位毫秒；从通过 guard 起算。

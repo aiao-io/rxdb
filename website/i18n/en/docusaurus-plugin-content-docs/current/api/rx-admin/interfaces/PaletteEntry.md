@@ -1,8 +1,8 @@
 # PaletteEntry
 
-Defined in: [palette/controller.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L42)
+Defined in: [palette/controller.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L42)
 
-One result.
+一条结果。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One result.
 readonly index: number;
 ```
 
-Defined in: [palette/controller.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L50)
+Defined in: [palette/controller.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L50)
 
-The index among all results, used by keyboard navigation.
+在全部结果中的下标，键盘导航使用。
 
 ---
 
@@ -24,9 +24,9 @@ The index among all results, used by keyboard navigation.
 readonly item: PaletteItem;
 ```
 
-Defined in: [palette/controller.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L44)
+Defined in: [palette/controller.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L44)
 
-The executable entry.
+可执行项。
 
 ---
 
@@ -36,9 +36,9 @@ The executable entry.
 readonly segments: TextSegment[];
 ```
 
-Defined in: [palette/controller.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L48)
+Defined in: [palette/controller.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L48)
 
-The primary text split into segments by match.
+主文本按命中切分的片段。
 
 ---
 
@@ -48,6 +48,6 @@ The primary text split into segments by match.
 readonly sourceId: string;
 ```
 
-Defined in: [palette/controller.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L46)
+Defined in: [palette/controller.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L46)
 
-The source identifier.
+来源标识。

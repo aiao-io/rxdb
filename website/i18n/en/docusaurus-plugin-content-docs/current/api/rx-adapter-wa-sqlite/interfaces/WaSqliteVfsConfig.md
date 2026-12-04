@@ -1,8 +1,8 @@
 # WaSqliteVfsConfig
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L24)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L24)
 
-Read-only capabilities and loading configuration of a wa-sqlite VFS.
+wa-sqlite VFS 的只读能力与加载配置。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Read-only capabilities and loading configuration of a wa-sqlite VFS.
 readonly async: boolean;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L34)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L34)
 
-Whether the asyncify wasm build is supported.
+是否支持 asyncify wasm 构建。
 
 ---
 
@@ -24,9 +24,9 @@ Whether the asyncify wasm build is supported.
 readonly jsContext: boolean;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L40)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L40)
 
-Whether ordinary JavaScript contexts such as Window are supported.
+是否支持 Window 等普通 JavaScript 上下文。
 
 ---
 
@@ -36,9 +36,9 @@ Whether ordinary JavaScript contexts such as Window are supported.
 readonly multipleConnections: boolean;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L42)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L42)
 
-Whether multiple connections can share the same storage.
+是否支持多个连接共享同一存储。
 
 ---
 
@@ -48,9 +48,9 @@ Whether multiple connections can share the same storage.
 readonly name: SupportVFS;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L26)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L26)
 
-Preset name of the VFS.
+VFS 预设名称。
 
 ---
 
@@ -60,9 +60,9 @@ Preset name of the VFS.
 readonly sharedWorker: boolean;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L38)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L38)
 
-Whether SharedWorker is supported.
+是否支持 SharedWorker。
 
 ---
 
@@ -72,9 +72,9 @@ Whether SharedWorker is supported.
 readonly sync: boolean;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L32)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L32)
 
-Whether the sync wasm build is supported.
+是否支持同步 wasm 构建。
 
 ---
 
@@ -84,13 +84,13 @@ Whether the sync wasm build is supported.
 readonly vfsModule: () => Promise<WaSqliteVfsFactory>;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L28)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L28)
 
-Loads the upstream VFS factory.
+加载上游 VFS 工厂。
 
 #### Returns
 
-`Promise`&lt;[`WaSqliteVfsFactory`](WaSqliteVfsFactory.md)&gt;
+`Promise`&lt;[`WaSqliteVfsFactory`](/api/rx-adapter-wa-sqlite/interfaces/WaSqliteVfsFactory.md)&gt;
 
 ---
 
@@ -103,9 +103,9 @@ readonly vfsOptions?: Readonly<{
 }>;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L30)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L30)
 
-Fixed options passed to the VFS factory.
+传给 VFS 工厂的固定选项。
 
 ---
 
@@ -115,6 +115,6 @@ Fixed options passed to the VFS factory.
 readonly worker: boolean;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L36)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L36)
 
-Whether dedicated Worker is supported.
+是否支持 dedicated Worker。

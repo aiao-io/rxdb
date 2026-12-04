@@ -1,9 +1,9 @@
 # EntityIndexMetadataOptions
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:513](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L513)
+Defined in: [rx/src/entity/property-types.interface.ts:513](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L513)
 
-Entity index metadata interface.
-Defines the configuration of an entity index.
+实体索引元数据接口
+定义实体索引的配置
 
 ## Extends
 
@@ -17,11 +17,10 @@ Defines the configuration of an entity index.
 check?: PropertyCheckRule;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L95)
+Defined in: [rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L95)
 
-Property-level CHECK constraint (syntactic sugar): a [PropertyCheckRule](../type-aliases/PropertyCheckRule.md)
-with `field` omitted, compiled into an entity-level CHECK named after the property; like entity-level `checks`,
-it participates in inheritance overriding by `name`.
+属性级 CHECK 约束（语法糖）：一条省略 `field` 的 [PropertyCheckRule](/api/rx/type-aliases/PropertyCheckRule.md)，
+编译成以属性名为 `name` 的实体级 CHECK，与实体级 `checks` 同按 `name` 参与继承覆盖。
 
 #### Example
 
@@ -41,10 +40,10 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L37)
+Defined in: [rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L37)
 
-The column name in the database.
-When omitted, it is the same as `name`.
+数据库中的列名称
+没有填写就是 name 一样
 
 #### Inherited from
 
@@ -58,14 +57,14 @@ When omitted, it is the same as `name`.
 displayName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L43)
+Defined in: [rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L43)
 
-Display name.
+显示名称
 
 #### Example
 
 ```ts
-('User', 'Order item');
+('用户', '订单项');
 ```
 
 #### Inherited from
@@ -80,13 +79,13 @@ Display name.
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L84)
+Defined in: [rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L84)
 
-Whether this is an encrypted column (transparent field-level encryption).
+是否为加密列（透明字段级加密）
 
-Encrypted by `@aiao/rx-adapter-encrypted` with AES-GCM-256 before writing, and transparently decrypted
-after reading. An encrypted column cannot also be:
-a primary key / foreign key / unique / sortable / index / computed property / FTS column.
+由 `@aiao/rx-adapter-encrypted` 在写入前用 AES-GCM-256 加密、
+读取后透明解密。加密列不能同时是：
+主键 / 外键 / 唯一 / 可排序 / 索引 / 计算属性 / FTS 列。
 
 #### Default
 
@@ -106,10 +105,10 @@ false;
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L31)
+Defined in: [rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L31)
 
-Name.
-An English word not starting with a capital letter; may only contain English words and underscores.
+名字
+非大写开头的英文单词，只能包含英文单词和下划线
 
 #### Inherited from
 
@@ -123,28 +122,25 @@ An English word not starting with a capital letter; may only contain English wor
 normalized?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:542](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L542)
+Defined in: [rx/src/entity/property-types.interface.ts:542](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L542)
 
-Normalized unique index: **every column** of the index participates in comparison as
-`lower(COALESCE(CAST(column AS TEXT), ''))`.
+归一化唯一索引：索引的**每一列**都以 `lower(COALESCE(CAST(列 AS TEXT), ''))` 参与比较。
 
 #### Remarks
 
-Only meaningful with `unique: true`; appearing alone throws while building metadata (no silent downgrade).
+只对 `unique: true` 有意义，单独出现会在建元数据时抛错（不做静默降级）。
 
-Solves two things:
+解决两件事：
 
-1. **NULL disables an entire unique index.** Per the SQL standard, every NULL is unequal to every other,
-   so an ordinary UNIQUE on `(parentId, name, extension)` stops **no row at all** for "root nodes"
-   (`parentId IS NULL`) and "folders" (`extension IS NULL`). After `COALESCE(…, '')` folds NULL into
-   a real value, the tuples become comparable again.
-2. **Case variants bypass duplicate-name validation.** Same-level duplicate detection in tree UIs is
-   generally `a.toLowerCase() === b.toLowerCase()`; if the database is case-sensitive, a duplicate the
-   UI blocks can be written straight through the repository under a different casing. `lower()` makes
-   both sides use the same measure.
+1. **NULL 让唯一索引整条失效。** SQL 规定每个 NULL 互不相等，
+   因此 `(parentId, name, extension)` 上的普通 UNIQUE 对「根节点」（`parentId IS NULL`）
+   和「文件夹」（`extension IS NULL`）**一行都拦不住**。`COALESCE(…, '')` 把 NULL
+   折成一个真实值后，元组才重新可比。
+2. **大小写变体绕过重名校验。** 树形 UI 的同级重名判定普遍是
+   `a.toLowerCase() === b.toLowerCase()`；数据库若区分大小写，UI 拦下的重名
+   换个大小写就能从 repository 直写进去。`lower()` 让两侧同口径。
 
-The index is still a **multi-column tuple**, not a concatenated string — `('a', 'bc')` and `('ab', 'c')`
-do not conflict.
+索引仍是**多列元组**，不是拼接成一个字符串 —— `('a', 'bc')` 与 `('ab', 'c')` 不冲突。
 
 #### Example
 
@@ -164,9 +160,9 @@ indexes: [`{ name: 'parent_fullname', properties: ['parentId', 'name', 'extensio
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L64)
+Defined in: [rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L64)
 
-Whether NULL is allowed.
+是否可以为 NULL
 
 #### Default
 
@@ -186,7 +182,7 @@ false;
 properties?: string[];
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:514](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L514)
+Defined in: [rx/src/entity/property-types.interface.ts:514](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L514)
 
 ---
 
@@ -196,11 +192,11 @@ Defined in: [packages/rx/src/entity/property-types.interface.ts:514](https://git
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L58)
+Defined in: [rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L58)
 
-Whether it is read-only.
-If true, this column is written only once at creation; its value is not updated when the row is updated.
-If false, its value is updated when the row is updated.
+是否为只读
+如果为 true 那么这个数据只有创建的时候写一次，在更新数据时，这个列的值不会被更新
+如果为 false 那么在更新数据时这个列的值会被更新
 
 #### Default
 
@@ -220,12 +216,12 @@ false;
 required?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L73)
+Defined in: [rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L73)
 
-Whether it is required.
-Used for frontend validation.
-If true, a value must be provided for this column when creating data.
-Empty strings and empty arrays are not allowed; the number 0 is allowed.
+是否为必填
+用于前端验证
+如果为 true 那么在创建数据时这个列必须提供值
+空字符串，空数组都不允许，数字 0 允许
 
 #### Default
 
@@ -245,10 +241,10 @@ false;
 unique?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L50)
+Defined in: [rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L50)
 
-Whether it is unique.
-If true, duplicate values are not allowed.
+是否唯一
+如果为 true 那么这个数据得值不允许重复
 
 #### Default
 
@@ -268,20 +264,17 @@ false;
 where?: CheckRuleGroup;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:566](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L566)
+Defined in: [rx/src/entity/property-types.interface.ts:566](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L566)
 
-Conditional uniqueness: a unique constraint that applies only to rows satisfying the predicate
-(a partial unique index, US-030 phase B).
+条件唯一：只对满足谓词的行生效的唯一约束（部分唯一索引，US-030 阶段 B）。
 
 #### Remarks
 
-Shares the same single-row rule group and the same literal compilation path as entity-level `checks`
-(operator whitelist and `ref` — see [CheckRuleGroup](CheckRuleGroup.md)); only meaningful with
-`unique: true`, and errors at metadata time if it appears alone. The index name is generated
-deterministically from `uq_` + table name + `name` + the hash of the normalized definition (`name` is
-limited to `[a-z][a-z0-9_]*`); if it is missing or extra on an existing table, `init()` throws
-`RxDBConstraintDriftError` without auto-creating it. Violations are reported the same way as ordinary
-unique conflicts (PG `23505` / SQLite `UNIQUE constraint failed`).
+与实体级 `checks` 同一份单行规则组、同一条字面量编译路径（操作符白名单与 `ref` 见
+[CheckRuleGroup](/api/rx/interfaces/CheckRuleGroup.md)）；只对 `unique: true` 有意义，单独出现在元数据期报错。
+索引名由 `uq_` + 表名 + `name` + 规范化定义哈希确定性生成（`name` 限 `[a-z][a-z0-9_]*`），
+已有表上缺失或多余时 `init()` 抛 `RxDBConstraintDriftError`，不自动补建。
+违约与普通唯一冲突同一口径（PG `23505` / SQLite `UNIQUE constraint failed`）。
 
 #### Example
 

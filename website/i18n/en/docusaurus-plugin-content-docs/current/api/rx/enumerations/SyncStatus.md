@@ -1,15 +1,15 @@
 # SyncStatus
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L73)
+Defined in: [rx/src/repository/repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L73)
 
-Sync status enumeration
+同步状态枚举
 
-- `Synced`: the watermark is aligned or there are no local unpushed changes;
-- `Syncing`: a `pull()` / `push()` call is in progress;
-- `Never`: no sync has ever been initiated since the last initialization.
+- `Synced`：水位线已对齐或本地无未推送变更；
+- `Syncing`：正在执行 `pull()` / `push()` 调用；
+- `Never`：自上次初始化以来从未发起过同步。
 
-Computed by getRepositorySyncStatus,
-for the UI to show "whether the data is up to date".
+由 getRepositorySyncStatus 计算，
+供 UI 展示"数据是不是最新"。
 
 ## Enumeration Members
 
@@ -19,9 +19,9 @@ for the UI to show "whether the data is up to date".
 Never: 'Never';
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L87)
+Defined in: [rx/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L87)
 
-Never synced
+从未同步
 
 ---
 
@@ -31,9 +31,9 @@ Never synced
 Synced: 'Synced';
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L77)
+Defined in: [rx/src/repository/repository.interface.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L77)
 
-Synced
+已同步
 
 ---
 
@@ -43,6 +43,6 @@ Synced
 Syncing: 'Syncing';
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L82)
+Defined in: [rx/src/repository/repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L82)
 
-Syncing
+同步中

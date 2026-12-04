@@ -1,8 +1,8 @@
 # MiniProgramFileVFS
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L123)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L123)
 
-Mini program synchronous file VFS handle.
+小程序同步文件 VFS 句柄。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Mini program synchronous file VFS handle.
 readonly lastError: Error | null;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L126)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L126)
 
 ---
 
@@ -22,12 +22,12 @@ Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:126](https:/
 readonly reserveHeld: boolean;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L133)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L133)
 
-Whether the rollback headroom is held. Only the chunked layout holds it; the single-file layout is always false.
+是否占着回滚余量。只有分块布局会占；单文件布局恒为 false。
 
-2×`chunkBytes` is reserved before creating the main journal, and yielded to rollback when the quota is hit. Failing to reserve (quota already full) does not block opening,
-but rollback after hitting the quota may then have no room, and callers decide from this whether to free up space first.
+新建主 journal 前占 2×`chunkBytes`，撞配额时让出给回滚。占不到（配额已满）不阻止打开，
+但这时撞配额后的回滚可能没空间，调用方据此决定要不要先腾空间。
 
 ---
 
@@ -37,7 +37,7 @@ but rollback after hitting the quota may then have no room, and callers decide f
 readonly root: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L125)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L125)
 
 ---
 
@@ -47,7 +47,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:125](https:/
 readonly vfs: SQLiteVFS;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L124)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L124)
 
 ## Methods
 
@@ -57,7 +57,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:124](https:/
 clear(): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L134)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L134)
 
 #### Returns
 

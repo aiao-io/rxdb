@@ -1,18 +1,16 @@
 # EnumProperty
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L256)
+Defined in: [rx/src/entity/property-types.interface.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L256)
 
-Property with a controlled set of values.
+受控取值集合属性
 
 ## Remarks
 
-The storage form is just a string — no difference from [StringProperty](StringProperty.md) in the database.
-What `enum` narrows is the **type and metadata**, not a database-level constraint. So rows already persisted
-do not become unreadable because a value was later removed from `enum`; cleaning up historical values is a
-migration's job.
+存储形态就是字符串，和 [StringProperty](/api/rx/interfaces/StringProperty.md) 在库里没有区别——`enum` 收窄的是
+**类型与元数据**，不是数据库层的约束。因此已经落盘的行不会因为后来从 `enum` 里删掉一个值
+而变得读不出来；清理历史值是迁移的事。
 
-`enum` is declared as `readonly string[]`; pass it with `as const` so the entity field is inferred as a literal
-union instead of `string`.
+`enum` 声明为 `readonly string[]`，用 `as const` 传入才能让实体字段推断成字面量联合而非 `string`。
 
 ## Extends
 
@@ -27,11 +25,10 @@ union instead of `string`.
 check?: PropertyCheckRule;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L95)
+Defined in: [rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L95)
 
-Property-level CHECK constraint (syntactic sugar): a [PropertyCheckRule](../type-aliases/PropertyCheckRule.md)
-with `field` omitted, compiled into an entity-level CHECK named after the property; like entity-level `checks`,
-it participates in inheritance overriding by `name`.
+属性级 CHECK 约束（语法糖）：一条省略 `field` 的 [PropertyCheckRule](/api/rx/type-aliases/PropertyCheckRule.md)，
+编译成以属性名为 `name` 的实体级 CHECK，与实体级 `checks` 同按 `name` 参与继承覆盖。
 
 #### Example
 
@@ -51,10 +48,10 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L37)
+Defined in: [rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L37)
 
-The column name in the database.
-When omitted, it is the same as `name`.
+数据库中的列名称
+没有填写就是 name 一样
 
 #### Inherited from
 
@@ -68,9 +65,9 @@ When omitted, it is the same as `name`.
 default?: string | (() => string);
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L270)
+Defined in: [rx/src/entity/property-types.interface.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L270)
 
-Default value.
+默认值
 
 ---
 
@@ -80,14 +77,14 @@ Default value.
 displayName?: string;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L43)
+Defined in: [rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L43)
 
-Display name.
+显示名称
 
 #### Example
 
 ```ts
-('User', 'Order item');
+('用户', '订单项');
 ```
 
 #### Inherited from
@@ -102,13 +99,13 @@ Display name.
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L84)
+Defined in: [rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L84)
 
-Whether this is an encrypted column (transparent field-level encryption).
+是否为加密列（透明字段级加密）
 
-Encrypted by `@aiao/rx-adapter-encrypted` with AES-GCM-256 before writing, and transparently decrypted
-after reading. An encrypted column cannot also be:
-a primary key / foreign key / unique / sortable / index / computed property / FTS column.
+由 `@aiao/rx-adapter-encrypted` 在写入前用 AES-GCM-256 加密、
+读取后透明解密。加密列不能同时是：
+主键 / 外键 / 唯一 / 可排序 / 索引 / 计算属性 / FTS 列。
 
 #### Default
 
@@ -128,10 +125,10 @@ false;
 enum: readonly string[];
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L266)
+Defined in: [rx/src/entity/property-types.interface.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L266)
 
-Enum option list.
-Defines all enum values allowed for this field.
+枚举选项列表
+定义该字段允许的所有枚举值
 
 #### Example
 
@@ -147,9 +144,9 @@ Defines all enum values allowed for this field.
 format?: SingleSelectFormat;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L281)
+Defined in: [rx/src/entity/property-types.interface.ts:281](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L281)
 
-Field semantic annotation. An enum property can only declare single-select.
+字段语义标注。枚举属性只能声明单选
 
 #### Default
 
@@ -167,10 +164,10 @@ Field semantic annotation. An enum property can only declare single-select.
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L31)
+Defined in: [rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L31)
 
-Name.
-An English word not starting with a capital letter; may only contain English words and underscores.
+名字
+非大写开头的英文单词，只能包含英文单词和下划线
 
 #### Inherited from
 
@@ -184,9 +181,9 @@ An English word not starting with a capital letter; may only contain English wor
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L64)
+Defined in: [rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L64)
 
-Whether NULL is allowed.
+是否可以为 NULL
 
 #### Default
 
@@ -206,9 +203,9 @@ false;
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L285)
+Defined in: [rx/src/entity/property-types.interface.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L285)
 
-Display metadata of enum values; keys must be a subset of `enum`.
+枚举值的展示元数据，键必须是 `enum` 的子集
 
 ---
 
@@ -218,11 +215,11 @@ Display metadata of enum values; keys must be a subset of `enum`.
 readonly?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L58)
+Defined in: [rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L58)
 
-Whether it is read-only.
-If true, this column is written only once at creation; its value is not updated when the row is updated.
-If false, its value is updated when the row is updated.
+是否为只读
+如果为 true 那么这个数据只有创建的时候写一次，在更新数据时，这个列的值不会被更新
+如果为 false 那么在更新数据时这个列的值会被更新
 
 #### Default
 
@@ -242,12 +239,12 @@ false;
 required?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L73)
+Defined in: [rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L73)
 
-Whether it is required.
-Used for frontend validation.
-If true, a value must be provided for this column when creating data.
-Empty strings and empty arrays are not allowed; the number 0 is allowed.
+是否为必填
+用于前端验证
+如果为 true 那么在创建数据时这个列必须提供值
+空字符串，空数组都不允许，数字 0 允许
 
 #### Default
 
@@ -267,9 +264,9 @@ false;
 searchable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L276)
+Defined in: [rx/src/entity/property-types.interface.ts:276](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L276)
 
-Whether to include it in global search (indexed by the raw string).
+是否纳入全局搜索（按原始字符串索引）
 
 #### Default
 
@@ -289,9 +286,9 @@ false;
 sortable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L107)
+Defined in: [rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L107)
 
-Whether it is sortable.
+是否可排序
 
 #### Default
 
@@ -311,9 +308,9 @@ false;
 type: "enum" | enum;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L260)
+Defined in: [rx/src/entity/property-types.interface.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L260)
 
-Property type.
+属性类型
 
 ---
 
@@ -323,10 +320,10 @@ Property type.
 unique?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L50)
+Defined in: [rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L50)
 
-Whether it is unique.
-If true, duplicate values are not allowed.
+是否唯一
+如果为 true 那么这个数据得值不允许重复
 
 #### Default
 

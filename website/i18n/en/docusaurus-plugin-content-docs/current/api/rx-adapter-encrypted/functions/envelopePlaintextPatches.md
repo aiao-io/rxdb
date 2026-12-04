@@ -4,16 +4,16 @@
 function envelopePlaintextPatches(args): Promise<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L23)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L23)
 
-Walks the top-level keys of a plaintext patch; for keys present in `entity.encryptedPropertyMap`,
-replaces the value with the envelope string produced by `keyring.encrypt`. Unencrypted keys are copied directly.
+遍历明文补丁的顶层键；对于 `entity.encryptedPropertyMap` 中存在的键，
+将值替换为 `keyring.encrypt` 生成的信封字符串。未加密的键直接复制。
 
 ## Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `args`    | [`PatchWalkArgs`](../interfaces/PatchWalkArgs.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `args`    | [`PatchWalkArgs`](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
 
 ## Returns
 

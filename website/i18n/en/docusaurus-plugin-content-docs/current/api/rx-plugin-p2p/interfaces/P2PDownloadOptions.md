@@ -1,8 +1,8 @@
 # P2PDownloadOptions
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L23)
+Defined in: [rx-plugin-p2p/src/fallback.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L23)
 
-Inputs for P2P routing. The server is only invoked when no peer is available or P2P failed retryably.
+P2P 选路的输入。服务器只在没有可用 peer 或 P2P 可重试地失败时被调用。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Inputs for P2P routing. The server is only invoked when no peer is available or 
 readonly completedChunks?: Iterable<number, any, any>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L39)
+Defined in: [rx-plugin-p2p/src/fallback.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L39)
 
-Chunks completed in a previous attempt; requires `readChunk` to be provided.
+上次已完成的块；要求提供 `readChunk`。
 
 ---
 
@@ -24,9 +24,9 @@ Chunks completed in a previous attempt; requires `readChunk` to be provided.
 readonly concurrency?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L43)
+Defined in: [rx-plugin-p2p/src/fallback.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L43)
 
-Number of chunk requests in flight at once, 1-8.
+同时在途的块请求数，1～8。
 
 ---
 
@@ -36,9 +36,9 @@ Number of chunk requests in flight at once, 1-8.
 readonly fallback?: P2PServerFallback;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L29)
+Defined in: [rx-plugin-p2p/src/fallback.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L29)
 
-Server fallback downloader; when not configured, P2P failures are errors directly.
+服务器回退下载器；不配置时 P2P 失败直接报错。
 
 ---
 
@@ -48,9 +48,9 @@ Server fallback downloader; when not configured, P2P failures are errors directl
 readonly manifest: P2PFileManifest;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L25)
+Defined in: [rx-plugin-p2p/src/fallback.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L25)
 
-The manifest the requester trusts.
+请求方信任的清单。
 
 ---
 
@@ -60,9 +60,9 @@ The manifest the requester trusts.
 readonly onProgress?: (progress) => void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L45)
+Defined in: [rx-plugin-p2p/src/fallback.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L45)
 
-Local progress events; `route` indicates whether P2P or the server is currently used.
+本地进度事件，`route` 标明当前走 P2P 还是服务器。
 
 #### Parameters
 
@@ -87,9 +87,9 @@ Local progress events; `route` indicates whether P2P or the server is currently 
 readonly readChunk?: (index) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L37)
+Defined in: [rx-plugin-p2p/src/fallback.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L37)
 
-Reads back an on-disk chunk: skips verified chunks when resuming or falling back, and re-verifies the on-disk result.
+读回已落盘的块：续传、回退时跳过已校验的块，并复核落盘结果。
 
 #### Parameters
 
@@ -109,9 +109,9 @@ Reads back an on-disk chunk: skips verified chunks when resuming or falling back
 readonly requestTimeoutMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L41)
+Defined in: [rx-plugin-p2p/src/fallback.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L41)
 
-Timeout of a single chunk request (milliseconds).
+单次块请求超时（毫秒）。
 
 ---
 
@@ -121,9 +121,9 @@ Timeout of a single chunk request (milliseconds).
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L33)
+Defined in: [rx-plugin-p2p/src/fallback.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L33)
 
-Cancels the whole download.
+取消整个下载。
 
 ---
 
@@ -133,9 +133,9 @@ Cancels the whole download.
 readonly sources: readonly P2PChunkSource[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L27)
+Defined in: [rx-plugin-p2p/src/fallback.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L27)
 
-Authenticated holding peers; when empty, the server is used directly.
+已认证的持有 peer；为空时直接走服务器。
 
 ---
 
@@ -145,9 +145,9 @@ Authenticated holding peers; when empty, the server is used directly.
 readonly token?: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L31)
+Defined in: [rx-plugin-p2p/src/fallback.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L31)
 
-The auth credential used for the server download.
+服务器下载使用的认证凭据。
 
 ---
 
@@ -157,9 +157,9 @@ The auth credential used for the server download.
 readonly writeChunk: (index, bytes) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L35)
+Defined in: [rx-plugin-p2p/src/fallback.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L35)
 
-Writes a verified chunk to disk.
+落盘一个已校验的块。
 
 #### Parameters
 

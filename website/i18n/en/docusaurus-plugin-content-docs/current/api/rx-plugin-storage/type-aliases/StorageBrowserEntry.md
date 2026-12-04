@@ -4,6 +4,6 @@
 type StorageBrowserEntry = StorageDirectoryEntry | StorageFileEntry;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L160)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L160)
 
-The directory or file entries returned by [RxdbFileStorage.listEntries](../classes/RxdbFileStorage.md#listentries).
+[RxdbFileStorage.listEntries](/api/rx-plugin-storage/classes/RxdbFileStorage.md#listentries) 返回的目录或文件条目。

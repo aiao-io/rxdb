@@ -1,23 +1,23 @@
 # RxDBMissingPluginError
 
-Defined in: [packages/rx/src/RxDBError.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L158)
+Defined in: [rx/src/RxDBError.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L164)
 
-A strategy was declared, but the plugin that provides it is not installed.
+声明了某个策略、却没装提供它的插件。
 
 ## Remarks
 
-US-025 phase B moved the QueryCache read engine into `@aiao/rx-plugin-querycache`, but
-the `SyncType.QueryCache` value stays in the core (the strategy axis is closed, and `Repository`'s branching relies on judging by it).
-The gap is therefore structural: the configuration can be written even when the implementation is absent.
+US-025 阶段 B 把 QueryCache 读引擎搬进 `@aiao/rx-plugin-querycache`，但
+`SyncType.QueryCache` 这个取值留在核心（策略轴闭合，`Repository` 的分支要靠它判定）。
+缺口因此是结构性的：配置写得出来，实现可能不在。
 
-After phase D the same entity has **two** such gaps: the read engine in the querycache plugin, and the outbox in
-`@aiao/rx-plugin-sync`. Each site throws its own, distinguished by [RxDBMissingPluginError.subject](#subject) —
-someone who installed one but not the other must read which half is still missing, rather than a
-"the engine is not installed" that is already false for them.
+阶段 D 之后同一个实体有**两个**这样的缺口：读引擎在 querycache 插件，出站队列在
+`@aiao/rx-plugin-sync`。两处各抛各的，靠 [RxDBMissingPluginError.subject](#subject) 区分 ——
+装了一个没装另一个的人，读到的必须是还缺哪一半，而不是一句对他已经不成立的
+「引擎没装」。
 
-Thrown inside `connect()` rather than waiting for the first `find()`: configuration errors should sound at startup. It also **does not degrade to a local read**
-— after degradation callers would see "the remote has no data", the same rationale as [RxDBQueryCacheCapabilityError](RxDBQueryCacheCapabilityError.md)
-refusing to degrade.
+抛在 `connect()` 里而不是等到第一次 `find()`：配置错误要在启动时响。也**不降级为本地读**
+—— 降级之后调用方看到的是「远端没有数据」，与 [RxDBQueryCacheCapabilityError](/api/rx/classes/RxDBQueryCacheCapabilityError.md)
+拒绝降级是同一条理由。
 
 ## Example
 
@@ -30,7 +30,7 @@ await rxdb.connect('sqlite');
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -46,17 +46,17 @@ new RxDBMissingPluginError(
 ): RxDBMissingPluginError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L159)
+Defined in: [rx/src/RxDBError.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L167)
 
 #### Parameters
 
-| Parameter      | Type     | Default value | Description                                                                  |
-| -------------- | -------- | ------------- | ---------------------------------------------------------------------------- |
-| `entity`       | `string` | `undefined`   | The name of the entity that triggered this error (the `name` in metadata)    |
-| `capability`   | `string` | `undefined`   | The capability this entity declares and needs plugin support for             |
-| `packageName`  | `string` | `undefined`   | The package name to install                                                  |
-| `registration` | `string` | `undefined`   | The registration spelling after installation                                 |
-| `subject?`     | `string` | `'engine'`    | What the missing half is called, embedded into `no ${subject} is installed`. |
+| Parameter      | Type     | Default value | Description                                           |
+| -------------- | -------- | ------------- | ----------------------------------------------------- |
+| `entity`       | `string` | `undefined`   | 触发这条错误的实体名（元数据里的 `name`）             |
+| `capability`   | `string` | `undefined`   | 该实体声明的、需要插件支撑的能力                      |
+| `packageName`  | `string` | `undefined`   | 要安装的包名                                          |
+| `registration` | `string` | `undefined`   | 装上之后的注册写法                                    |
+| `subject?`     | `string` | `'engine'`    | 缺的那一半叫什么，嵌进 `no ${subject} is installed`。 |
 
 #### Returns
 
@@ -64,7 +64,7 @@ Defined in: [packages/rx/src/RxDBError.ts:159](https://github.com/aiao-io/rxdb/b
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -74,9 +74,9 @@ Defined in: [packages/rx/src/RxDBError.ts:159](https://github.com/aiao-io/rxdb/b
 readonly capability: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L163)
+Defined in: [rx/src/RxDBError.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L171)
 
-The capability this entity declares and needs plugin support for
+该实体声明的、需要插件支撑的能力
 
 ---
 
@@ -86,11 +86,21 @@ The capability this entity declares and needs plugin support for
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### code \{#code\}
+
+```ts
+readonly code: "RX_PLUGIN_MISSING";
+```
+
+Defined in: [rx/src/RxDBError.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L165)
 
 ---
 
@@ -100,9 +110,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L161)
+Defined in: [rx/src/RxDBError.ts:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L169)
 
-The name of the entity that triggered this error (the `name` in metadata)
+触发这条错误的实体名（元数据里的 `name`）
 
 ---
 
@@ -112,11 +122,11 @@ The name of the entity that triggered this error (the `name` in metadata)
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -126,11 +136,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -140,9 +150,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly packageName: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L165)
+Defined in: [rx/src/RxDBError.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L173)
 
-The package name to install
+要安装的包名
 
 ---
 
@@ -152,9 +162,9 @@ The package name to install
 readonly registration: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L167)
+Defined in: [rx/src/RxDBError.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L175)
 
-The registration spelling after installation
+装上之后的注册写法
 
 ---
 
@@ -164,11 +174,11 @@ The registration spelling after installation
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -178,9 +188,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string = 'engine';
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L173)
+Defined in: [rx/src/RxDBError.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L181)
 
-What the missing half is called, embedded into `no ${subject} is installed`.
+缺的那一半叫什么，嵌进 `no ${subject} is installed`。
 
 #### Default Value
 
@@ -194,7 +204,7 @@ What the missing half is called, embedded into `no ${subject} is installed`.
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -208,7 +218,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -218,7 +228,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -277,7 +287,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -287,7 +297,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -306,4 +316,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

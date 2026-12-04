@@ -4,18 +4,18 @@
 function manualOrderGroupFields(metadata): readonly string[];
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L60)
+Defined in: [rx/src/sortable/sortable.utils.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L60)
 
-The grouping fields of a manually ordered entity.
+手动排序实体的分组字段
 
 ## Parameters
 
-| Parameter  | Type                                                                                 | Description         |
-| ---------- | ------------------------------------------------------------------------------------ | ------------------- |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](../type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | The entity metadata |
+| Parameter  | Type                                                                                      | Description |
+| ---------- | ----------------------------------------------------------------------------------------- | ----------- |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据  |
 
 ## Returns
 
 readonly `string`[]
 
-The grouping fields in declaration order; an empty array when `manualOrder: true` (a single sequence for the whole table) or when it is not enabled
+按声明顺序的分组字段；`manualOrder: true`（整表一条序列）或未启用时为空数组

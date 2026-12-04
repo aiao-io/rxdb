@@ -4,10 +4,10 @@
 function useAdminStore<T>(store): Readonly<Ref<T>>;
 ```
 
-Defined in: [context.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/context.ts#L24)
+Defined in: [context.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.ts#L24)
 
-Subscribes to a shell store and returns a read-only ref that updates with it; auto-unsubscribes when the component unmounts (scope released).
-The value is held in a `shallowRef`: snapshots in the store are immutable and need not — and should not — be deeply proxied by Vue (menu icons are component objects).
+订阅一个外壳存储，返回随之更新的只读 ref；组件卸载（作用域释放）时自动退订。
+值用 `shallowRef` 承载：存储里的快照是不可变的，不需要也不应该被 Vue 深层代理（菜单图标是组件对象）。
 
 ## Type Parameters
 
@@ -17,12 +17,12 @@ The value is held in a `shallowRef`: snapshots in the store are immutable and ne
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                              |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `store`   | [`ReadableStore`](../../rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | Any readable store exposed by the shell. |
+| Parameter | Type                                                                    | Description              |
+| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| `store`   | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns
 
 `Readonly`&lt;`Ref`&lt;`T`&gt;&gt;
 
-A read-only ref of the current value.
+当前值的只读 ref。

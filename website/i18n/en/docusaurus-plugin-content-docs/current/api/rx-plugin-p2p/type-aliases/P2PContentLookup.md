@@ -4,9 +4,9 @@
 type P2PContentLookup = (contentHash) => P2PLocalContent | undefined | Promise<P2PLocalContent | undefined>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L25)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L25)
 
-Looks up the local file held for a content hash; returns undefined when absent.
+按内容哈希查本端持有的文件；没有时返回 undefined。
 
 ## Parameters
 
@@ -16,6 +16,6 @@ Looks up the local file held for a content hash; returns undefined when absent.
 
 ## Returns
 
-\| [`P2PLocalContent`](../interfaces/P2PLocalContent.md)
+\| [`P2PLocalContent`](/api/rx-plugin-p2p/interfaces/P2PLocalContent.md)
 \| `undefined`
-\| `Promise`&lt;[`P2PLocalContent`](../interfaces/P2PLocalContent.md) \| `undefined`&gt;
+\| `Promise`&lt;[`P2PLocalContent`](/api/rx-plugin-p2p/interfaces/P2PLocalContent.md) \| `undefined`&gt;

@@ -4,18 +4,22 @@
 function buildFieldContainsSql(opts): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L148)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L148)
 
-Single-field contains fallback SQL.
+单字段 contains fallback SQL。
 
-When the collection's FTS5 full-word / prefix-word hits are **all zero**, this degrades to an `instr(lower(...), lower(?))` infix match on the source table, covering the case where `including` is hit by a query for `ncluding`.
+当该 collection 的 FTS5 完整词 / 前缀词**全部零命中**时，退化到源表上的
+`instr(lower(...), lower(?))` 中缀匹配，覆盖 `including` 被 `ncluding` 查询命中的场景。
 
-Semantic boundary (deliberate, not a defect): this is a "lenient fallback on a global miss" and **does not promise complete infix recall** — as long as any field of the same collection has an FTS hit, contains is not executed (records that could only be hit by infix will not appear). If it always ran, every field of every query would pay an unindexed `instr` full-table scan, which is unacceptable on large tables. The fallback's sort weight is deliberately inferior to FTS results (rank base 1000000 + prefix_penalty 2).
+语义边界（刻意如此，非缺陷）：这是"全局 miss 时的宽松兜底"，**不承诺中缀召回完整性**——
+只要同 collection 任一字段有 FTS 命中，contains 就不执行（仅可中缀命中的记录不会出现）。
+若始终执行，则每次查询每个字段都要做一次无索引的 `instr` 全表扫描，大表上不可接受。
+fallback 排序权重整体劣后于 FTS 结果（rank 基数 1000000 + prefix_penalty 2）。
 
-Parameter order (named-positional `?N`):
+参数顺序（named-positional `?N`）：
 
-- `?1` = `field` (the hit column name literal)
-- `?2 .. ?(tokenCount + 1)` = tokens (each shared by rank/where)
+- `?1` = `field`（命中列名字面量）
+- `?2 .. ?(tokenCount + 1)` = tokens（每个被 rank/where 共享引用）
 - `?(tokenCount + 2)` = snippetLength
 - `?(tokenCount + 3)` = limit
 - `?(tokenCount + 4)` = offset

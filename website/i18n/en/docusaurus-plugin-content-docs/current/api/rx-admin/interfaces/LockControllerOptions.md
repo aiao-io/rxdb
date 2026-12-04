@@ -1,8 +1,8 @@
 # LockControllerOptions
 
-Defined in: [widgets/lock.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L45)
+Defined in: [widgets/lock.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L45)
 
-The construction options of [LockController](../classes/LockController.md).
+[LockController](/api/rx-admin/classes/LockController.md) 的构造选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction options of [LockController](../classes/LockController.md).
 readonly createSalt?: () => string;
 ```
 
-Defined in: [widgets/lock.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L55)
+Defined in: [widgets/lock.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L55)
 
-Generates the salt, using `crypto.getRandomValues` by default.
+生成盐，缺省使用 `crypto.getRandomValues`。
 
 #### Returns
 
@@ -28,9 +28,9 @@ Generates the salt, using `crypto.getRandomValues` by default.
 readonly hasher?: PasswordHasher;
 ```
 
-Defined in: [widgets/lock.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L53)
+Defined in: [widgets/lock.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L53)
 
-The hasher, defaulting to [webCryptoHasher](../variables/webCryptoHasher.md).
+哈希器，缺省 [webCryptoHasher](/api/rx-admin/variables/webCryptoHasher.md)。
 
 ---
 
@@ -40,9 +40,9 @@ The hasher, defaulting to [webCryptoHasher](../variables/webCryptoHasher.md).
 readonly host?: object;
 ```
 
-Defined in: [widgets/lock.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L57)
+Defined in: [widgets/lock.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L57)
 
-The host event source, used for cross-tab sync of the lock state.
+宿主事件源，用于跨标签同步锁定状态。
 
 #### addEventListener()
 
@@ -86,9 +86,9 @@ removeEventListener(type, listener): void;
 readonly passwordKey?: string;
 ```
 
-Defined in: [widgets/lock.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L51)
+Defined in: [widgets/lock.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L51)
 
-The storage key of the password, defaulting to [LOCK\_PASSWORD\_KEY](../variables/LOCK_PASSWORD_KEY.md).
+密码的存储键，缺省 [LOCK\_PASSWORD\_KEY](/api/rx-admin/variables/LOCK_PASSWORD_KEY.md)。
 
 ---
 
@@ -98,9 +98,9 @@ The storage key of the password, defaulting to [LOCK\_PASSWORD\_KEY](../variable
 readonly stateKey?: string;
 ```
 
-Defined in: [widgets/lock.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L49)
+Defined in: [widgets/lock.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L49)
 
-The storage key of the lock state, defaulting to [LOCK\_STATE\_KEY](../variables/LOCK_STATE_KEY.md).
+锁定状态的存储键，缺省 [LOCK\_STATE\_KEY](/api/rx-admin/variables/LOCK_STATE_KEY.md)。
 
 ---
 
@@ -110,6 +110,6 @@ The storage key of the lock state, defaulting to [LOCK\_STATE\_KEY](../variables
 readonly storage: StorageLike;
 ```
 
-Defined in: [widgets/lock.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L47)
+Defined in: [widgets/lock.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L47)
 
-The persistence medium; localStorage is recommended so multiple tabs lock at the same time.
+持久化介质，建议用 localStorage 使多个标签页同时锁定。

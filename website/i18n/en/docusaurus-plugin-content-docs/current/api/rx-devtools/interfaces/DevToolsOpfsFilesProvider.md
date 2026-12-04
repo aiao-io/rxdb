@@ -1,12 +1,12 @@
 # DevToolsOpfsFilesProvider
 
-Defined in: [browser/opfs-files-provider.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L76)
+Defined in: [browser/opfs-files-provider.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L76)
 
-The OPFS `files` provider; additionally exposes a sink factory bound to the transferId.
+OPFS `files` provider；额外暴露与 transferId 绑定的 sink 工厂。
 
 ## Extends
 
-- [`DevToolsProvider`](DevToolsProvider.md)
+- [`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ The OPFS `files` provider; additionally exposes a sink factory bound to the tran
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
-This provider's declaration; the second layer of the authorization matrix reads it directly.
+本 provider 的声明；授权矩阵的第二层直接读它。
 
 #### Inherited from
 
-[`DevToolsProvider`](DevToolsProvider.md).[`descriptor`](DevToolsProvider.md#descriptor)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md).[`descriptor`](/api/rx-devtools/interfaces/DevToolsProvider.md#descriptor)
 
 ## Methods
 
@@ -32,25 +32,25 @@ This provider's declaration; the second layer of the authorization matrix reads 
 createChunkSink(transferId): DevToolsChunkSink;
 ```
 
-Defined in: [browser/opfs-files-provider.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L84)
+Defined in: [browser/opfs-files-provider.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L84)
 
-Gets the disk receiver of a registered upload.
+取一次已登记上传的落盘接收器。
 
 #### Parameters
 
-| Parameter    | Type     | Description                                       |
-| ------------ | -------- | ------------------------------------------------- |
-| `transferId` | `string` | The transfer ID declared in the `upload` request. |
+| Parameter    | Type     | Description                    |
+| ------------ | -------- | ------------------------------ |
+| `transferId` | `string` | `upload` 请求里声明的传输 ID。 |
 
 #### Returns
 
-[`DevToolsChunkSink`](DevToolsChunkSink.md)
+[`DevToolsChunkSink`](/api/rx-devtools/interfaces/DevToolsChunkSink.md)
 
-The sink of that transfer.
+该次传输的 sink。
 
 #### Throws
 
-Throws when no upload has been registered for that ID — an ownerless sink would write a wiring mistake into a real file.
+该 ID 没有登记过的上传时抛出——无主 sink 会把一处接线错误写成一个真实文件。
 
 ---
 
@@ -60,27 +60,28 @@ Throws when no upload has been registered for that ID — an ownerless sink woul
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
-Executes an operation.
+执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                                                                                                                                       |
-| ----------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `operation` | `string`  | The authorized operation name.                                                                                                                                                                                    |
-| `params`    | `unknown` | Parameters that have passed the wire layer's generic validation but have not been interpreted per operation; the implementation is responsible for domain-level validation (e.g. path validity → `invalid_path`). |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsProviderResult`](../type-aliases/DevToolsProviderResult.md)&gt;
+`Promise`&lt;[`DevToolsProviderResult`](/api/rx-devtools/type-aliases/DevToolsProviderResult.md)&gt;
 
-A successful result or an already-mapped error.
+成功结果或已映射的错误。
 
 #### Remarks
 
-The caller guarantees that `operation` has passed the three-layer authorization, so the implementation does **not** judge permissions again — two judgments would drift sooner or later, and the drift manifests as one of them quietly loosening.
+调用方保证 `operation` 已经通过三层授权，因此实现**不再**做权限判断——
+两处判断迟早会漂移，而漂移的表现是某一处悄悄放宽。
 
 #### Inherited from
 
-[`DevToolsProvider`](DevToolsProvider.md).[`invoke`](DevToolsProvider.md#invoke)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md).[`invoke`](/api/rx-devtools/interfaces/DevToolsProvider.md#invoke)

@@ -18,9 +18,9 @@ type DevToolsSnapshotLockResult<TValue> =
     };
 ```
 
-Defined in: [native/native-snapshot-source.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L43)
+Defined in: [native/native-snapshot-source.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L43)
 
-Result of a single task run inside the lock.
+一次锁内任务的结果。
 
 ## Type Parameters
 

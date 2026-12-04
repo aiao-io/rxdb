@@ -4,23 +4,23 @@ sidebar_label: 'QueryTask⟨T, RT⟩'
 
 # QueryTask`<T, RT>`
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L116)
+Defined in: [rx/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L116)
 
-Query task implementation
+查询任务实现
 
-Encapsulates the creation and lifecycle management of query tasks
+封装查询任务的创建和生命周期管理
 
-- Manages the refresh and destroy signals of a task
-- Handles observer subscription and unsubscription
-- Maintains entity type dependencies
-- Provides the first-run and cleanup mechanisms of a task
+- 管理任务的刷新和销毁信号
+- 处理观察者的订阅和取消订阅
+- 维护实体类型依赖关系
+- 提供任务的首次运行和清理机制
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type |
-| ----------------------------------------------------------------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | -            |
-| <a id="type-parameter-rt"></a> `RT`                                                       | `unknown`    |
+| Type Parameter                                                                                 | Default type |
+| ---------------------------------------------------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -            |
+| <a id="type-parameter-rt"></a> `RT`                                                            | `unknown`    |
 
 ## Constructors
 
@@ -30,13 +30,13 @@ Encapsulates the creation and lifecycle management of query tasks
 new QueryTask<T, RT>(opt): QueryTask<T, RT>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L260)
+Defined in: [rx/src/repository/QueryTask.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L260)
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| `opt`     | [`QueryTaskOptions`](../interfaces/QueryTaskOptions.md)&lt;`T`, `RT`&gt; |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `opt`     | [`QueryTaskOptions`](/api/rx/interfaces/QueryTaskOptions.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
 
@@ -50,9 +50,9 @@ Defined in: [packages/rx/src/repository/QueryTask.ts:260](https://github.com/aia
 readonly autoCache: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L186)
+Defined in: [rx/src/repository/QueryTask.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L186)
 
-Whether to automatically cache query results as an entity or an entity array
+是否把查询结果按实体或实体数组自动缓存
 
 ---
 
@@ -62,7 +62,7 @@ Whether to automatically cache query results as an entity or an entity array
 readonly cacheKey: string;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L180)
+Defined in: [rx/src/repository/QueryTask.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L180)
 
 ---
 
@@ -72,10 +72,10 @@ Defined in: [packages/rx/src/repository/QueryTask.ts:180](https://github.com/aia
 readonly destroy$: Observable<void>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L198)
+Defined in: [rx/src/repository/QueryTask.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L198)
 
-Query destroy stream
-Fired when the query task is destroyed
+查询销毁流
+当查询任务被销毁时触发
 
 ---
 
@@ -85,7 +85,7 @@ Fired when the query task is destroyed
 readonly entityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L181)
+Defined in: [rx/src/repository/QueryTask.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L181)
 
 ---
 
@@ -95,9 +95,9 @@ Defined in: [packages/rx/src/repository/QueryTask.ts:181](https://github.com/aia
 getFingerprint: (result) => Fingerprint[];
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L252)
+Defined in: [rx/src/repository/QueryTask.ts:252](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L252)
 
-Result fingerprint computation method
+结果指纹计算方法
 
 #### Parameters
 
@@ -107,7 +107,7 @@ Result fingerprint computation method
 
 #### Returns
 
-[`Fingerprint`](../type-aliases/Fingerprint.md)[]
+[`Fingerprint`](/api/rx/type-aliases/Fingerprint.md)[]
 
 ---
 
@@ -117,10 +117,10 @@ Result fingerprint computation method
 observerCount: number = 0;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L237)
+Defined in: [rx/src/repository/QueryTask.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L237)
 
-Observer count
-Records how many subscribers are currently listening to this query result
+观察者数量
+记录当前有多少个订阅者正在监听此查询结果
 
 ---
 
@@ -130,10 +130,10 @@ Records how many subscribers are currently listening to this query result
 readonly observers: Set<Observer<RT>>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L167)
+Defined in: [rx/src/repository/QueryTask.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L167)
 
-Observer set
-Stores all observers subscribed to this query result
+观察者集合
+存储所有订阅此查询结果的观察者
 
 ---
 
@@ -150,9 +150,9 @@ readonly options:
   | CountOptions<T, RuleGroup<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L231)
+Defined in: [rx/src/repository/QueryTask.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L231)
 
-Query options
+查询选项
 
 ---
 
@@ -162,10 +162,10 @@ Query options
 readonly refresh$: Observable<number>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L192)
+Defined in: [rx/src/repository/QueryTask.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L192)
 
-Refresh trigger stream
-Emits the refresh count on each refresh, used to trigger the query to re-execute
+刷新触发流
+每次刷新时发送刷新次数，用于触发查询重新执行
 
 ---
 
@@ -175,10 +175,10 @@ Emits the refresh count on each refresh, used to trigger the query to re-execute
 refreshCount: number = 0;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L242)
+Defined in: [rx/src/repository/QueryTask.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L242)
 
-Refresh count
-Records the total number of times the query has been refreshed and executed
+刷新次数
+记录查询被刷新执行的总次数
 
 ---
 
@@ -188,10 +188,10 @@ Records the total number of times the query has been refreshed and executed
 readonly relationEntityTypes: Set<EntityType>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L204)
+Defined in: [rx/src/repository/QueryTask.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L204)
 
-Related entity type set
-Stores all related entity types involved in the query
+关联实体类型集合
+存储查询中涉及到的所有关联实体类型
 
 ---
 
@@ -201,10 +201,10 @@ Stores all related entity types involved in the query
 result?: RT;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L247)
+Defined in: [rx/src/repository/QueryTask.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L247)
 
-Query result
-The cached latest query result data
+查询结果
+缓存的最新查询结果数据
 
 ---
 
@@ -214,10 +214,10 @@ The cached latest query result data
 result$: Observable<RT>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L258)
+Defined in: [rx/src/repository/QueryTask.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L258)
 
-Query result stream
-The reactive stream that sends query results via Observable
+查询结果流
+通过 Observable 发送查询结果的响应式流
 
 ---
 
@@ -227,9 +227,9 @@ The reactive stream that sends query results via Observable
 readonly resultEntityIds: Set<EntityStaticType<T, "idType">>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L209)
+Defined in: [rx/src/repository/QueryTask.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L209)
 
-The entity ID set of the query
+查询的实体 ID 集合
 
 ---
 
@@ -239,10 +239,10 @@ The entity ID set of the query
 readonly resultEntitySet: Set<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:215](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L215)
+Defined in: [rx/src/repository/QueryTask.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L215)
 
-The entity set of the query
-Stores all entity instances contained in the query results
+查询的实体集合
+存储查询结果中包含的所有实体实例
 
 ---
 
@@ -252,7 +252,7 @@ Stores all entity instances contained in the query results
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L182)
+Defined in: [rx/src/repository/QueryTask.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L182)
 
 ---
 
@@ -262,15 +262,15 @@ Defined in: [packages/rx/src/repository/QueryTask.ts:182](https://github.com/aia
 readonly serialize: (data) => InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L179)
+Defined in: [rx/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L179)
 
-Restores the payload of a local entity event into an entity instance
+把一条本地实体事件的载荷还原成实体实例
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `data`    | [`RxDBEntityLocalEventData`](../type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `data`    | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -278,10 +278,10 @@ Restores the payload of a local entity event into an entity instance
 
 #### Remarks
 
-It is public because plugins with their own merge pipelines use it: `@aiao/rx-plugin-tree`'s `merge_create` calls it directly
-to turn matched event data into entities (`query/merge_create.ts`). The cost of each plugin writing its own is not duplication,
-but **two sets of restore semantics** — this function goes through `createEntityRef`, respects the entity cache, and the same id is still the same object;
-a hand-rolled instance from `Object.assign` bypasses the cache, so the same row becomes two objects in different queries.
+公开是因为自带合并管线的插件要用：`@aiao/rx-plugin-tree` 的 `merge_create` 直接调它
+把命中的事件数据转成实体（`query/merge_create.ts`）。各插件自己写一份的代价不是重复，
+是**两套还原语义**——本函数走的是 `createEntityRef`，认实体缓存，同一 id 还是同一个对象；
+手搓一份 `Object.assign` 出来的实例绕过缓存，于是同一行在不同查询里成了两个对象。
 
 ---
 
@@ -298,16 +298,16 @@ readonly type:
   | "count";
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L226)
+Defined in: [rx/src/repository/QueryTask.ts:226](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L226)
 
-Query type
+查询类型
 
 #### Remarks
 
-Taken from [QueryOptions](../type-aliases/QueryOptions.md) instead of a separate copied literal union. The old literal contained
-plugin task types like `findDescendants` / `findNeighbors` — the core therefore "knew" queries
-it does not implement, and plugins adding a new task had to come back and change the core. After switching to indexed access,
-plugins extend the union via `RepositoryQueryExtensions` module augmentation, and this widens automatically.
+从 [QueryOptions](/api/rx/type-aliases/QueryOptions.md) 取，而不是另抄一份字面量联合。原先那份字面量里躺着
+`findDescendants` / `findNeighbors` 这类插件任务类型——核心因此「认识」自己
+并不实现的查询，插件新增一种任务还得回来改核心。改成索引取值后，
+插件经 `RepositoryQueryExtensions` 的模块扩展并支，这里自动跟着变宽。
 
 ## Methods
 
@@ -317,9 +317,9 @@ plugins extend the union via `RepositoryQueryExtensions` module augmentation, an
 clean(): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L288)
+Defined in: [rx/src/repository/QueryTask.ts:288](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L288)
 
-Cleans up the task resources
+清理任务资源
 
 #### Returns
 
@@ -327,10 +327,10 @@ Cleans up the task resources
 
 #### Remarks
 
-Complete the observers before tearing down the pipeline: on the normal unsubscription path `observers` is already empty when it gets here, but
-`QueryManager.destroy()` cleans up tasks that still have subscribers — without `complete()`
-those subscribers neither receive new data nor ever end, and operators that wait for the termination signal like
-`toArray()` / `lastValueFrom()` hang forever.
+先完成观察者再拆管道：正常退订路径走到这里时 `observers` 已经空了，但
+`QueryManager.destroy()` 会在仍有订阅者时清理任务 —— 不 `complete()` 的话
+这些订阅者既收不到新数据也永远不会结束，`toArray()` / `lastValueFrom()` 之类
+等终止信号的算子会永久挂起。
 
 ---
 
@@ -340,9 +340,9 @@ those subscribers neither receive new data nor ever end, and operators that wait
 error(err): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L387)
+Defined in: [rx/src/repository/QueryTask.ts:387](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L387)
 
-Sends an error to all observers
+发送错误给所有观察者
 
 #### Parameters
 
@@ -356,8 +356,8 @@ Sends an error to all observers
 
 #### Remarks
 
-First let the host stop reusing this task via `onError`, then distribute by snapshot: observers that re-subscribe synchronously
-inside the error callback belong to the next generation and do not receive this round's error.
+先经 `onError` 让宿主停止复用本任务，再按快照分发：错误回调里同步重订阅的观察者
+属于下一代，不收这一轮的错误。
 
 ---
 
@@ -367,16 +367,16 @@ inside the error callback belong to the next generation and do not receive this 
 next(result, autoCache?): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L375)
+Defined in: [rx/src/repository/QueryTask.ts:375](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L375)
 
-Sends the result to all observers
+发送结果给所有观察者
 
 #### Parameters
 
-| Parameter    | Type      | Default value | Description                                        |
-| ------------ | --------- | ------------- | -------------------------------------------------- |
-| `result`     | `RT`      | `undefined`   | Query result                                       |
-| `autoCache?` | `boolean` | `true`        | Whether to automatically cache the result entities |
+| Parameter    | Type      | Default value | Description          |
+| ------------ | --------- | ------------- | -------------------- |
+| `result`     | `RT`      | `undefined`   | 查询结果             |
+| `autoCache?` | `boolean` | `true`        | 是否自动缓存结果实体 |
 
 #### Returns
 
@@ -390,9 +390,9 @@ Sends the result to all observers
 refresh(): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L395)
+Defined in: [rx/src/repository/QueryTask.ts:395](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L395)
 
-Manually refreshes the query
+手动刷新查询
 
 #### Returns
 
@@ -406,9 +406,9 @@ Manually refreshes the query
 run(): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryTask.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L318)
+Defined in: [rx/src/repository/QueryTask.ts:318](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryTask.ts#L318)
 
-Runs the query task for the first time
+首次运行查询任务
 
 #### Returns
 

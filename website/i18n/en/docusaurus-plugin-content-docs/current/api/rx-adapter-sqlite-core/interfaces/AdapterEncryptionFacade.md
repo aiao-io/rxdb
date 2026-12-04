@@ -1,8 +1,10 @@
 # AdapterEncryptionFacade
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L107)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L107)
 
-Developer facade exposed on `adapter.encryption`, internally forwarding to the `Keyring`. If no entity in the database declares encrypted columns, all methods throw `EncryptedConfigurationError(code: 'no_encrypted_columns')`.
+暴露在 `adapter.encryption` 上的开发者门面，内部转发给 `Keyring`。
+如果数据库中没有实体声明加密列，所有方法都会抛
+`EncryptedConfigurationError(code: 'no_encrypted_columns')`。
 
 ## Properties
 
@@ -12,7 +14,7 @@ Developer facade exposed on `adapter.encryption`, internally forwarding to the `
 readonly isLocked: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L111)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L111)
 
 ---
 
@@ -22,7 +24,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:111](https
 readonly lockChange$: Observable<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L112)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L112)
 
 ## Methods
 
@@ -32,7 +34,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:112](https
 isInitialized(): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L110)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L110)
 
 #### Returns
 
@@ -46,7 +48,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:110](https
 lock(): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L109)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L109)
 
 #### Returns
 
@@ -60,13 +62,13 @@ Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:109](https
 unlock(opts): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L108)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L108)
 
 #### Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `opts`    | [`UnlockOptions`](../../rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 

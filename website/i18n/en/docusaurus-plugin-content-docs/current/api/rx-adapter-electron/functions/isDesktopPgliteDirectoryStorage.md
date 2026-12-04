@@ -4,18 +4,18 @@
 function isDesktopPgliteDirectoryStorage(value): value is DesktopPgliteDirectoryStorage;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:62
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L62)
 
-Checks whether a storage configuration has the PGlite data directory shape.
+判断存储配置是否为 PGlite data directory 形状。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                          |
-| --------- | --------- | -------------------------------------------------------------------- |
-| `value`   | `unknown` | Arbitrary value, usually from unvalidated configuration or IPC input |
+| Parameter | Type      | Description                             |
+| --------- | --------- | --------------------------------------- |
+| `value`   | `unknown` | 任意值，通常来自未校验的配置或 IPC 入参 |
 
 ## Returns
 
 `value is DesktopPgliteDirectoryStorage`
 
-`true` when the value is PGlite data directory storage
+是 PGlite data directory 存储时为 `true`

@@ -1,8 +1,8 @@
 # ResolvedMessage
 
-Defined in: [catalog.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L30)
+Defined in: [catalog.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L30)
 
-Lookup result; value is undefined on a miss.
+查找结果；未命中时 value 为 undefined。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Lookup result; value is undefined on a miss.
 readonly locale?: string;
 ```
 
-Defined in: [catalog.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L34)
+Defined in: [catalog.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L34)
 
-The locale that matched.
+命中的语言。
 
 ---
 
@@ -24,9 +24,9 @@ The locale that matched.
 readonly source?: MessageSource;
 ```
 
-Defined in: [catalog.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L36)
+Defined in: [catalog.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L36)
 
-The source that matched.
+命中的来源。
 
 ---
 
@@ -36,6 +36,6 @@ The source that matched.
 readonly value: string | undefined;
 ```
 
-Defined in: [catalog.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L32)
+Defined in: [catalog.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L32)
 
-The source message that matched.
+命中的源文案。

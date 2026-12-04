@@ -1,8 +1,8 @@
 # FullscreenDocument
 
-Defined in: [widgets/fullscreen.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L4)
+Defined in: [widgets/fullscreen.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L4)
 
-The document capabilities needed for fullscreen, which `document` naturally satisfies.
+全屏所需的文档能力，`document` 天然满足。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The document capabilities needed for fullscreen, which `document` naturally sati
 readonly documentElement: object;
 ```
 
-Defined in: [widgets/fullscreen.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L10)
+Defined in: [widgets/fullscreen.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L10)
 
-The root element.
+根元素。
 
 #### requestFullscreen()
 
@@ -34,9 +34,9 @@ requestFullscreen(): Promise<void>;
 readonly fullscreenElement: unknown;
 ```
 
-Defined in: [widgets/fullscreen.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L6)
+Defined in: [widgets/fullscreen.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L6)
 
-The element currently in fullscreen.
+当前全屏的元素。
 
 ---
 
@@ -46,9 +46,9 @@ The element currently in fullscreen.
 readonly fullscreenEnabled: boolean;
 ```
 
-Defined in: [widgets/fullscreen.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L8)
+Defined in: [widgets/fullscreen.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L8)
 
-Whether the environment allows entering fullscreen (false when an iframe lacks the `allow="fullscreen"` permission).
+环境是否允许进入全屏（iframe 缺 `allow="fullscreen"` 权限时为 false）。
 
 ## Methods
 
@@ -58,9 +58,9 @@ Whether the environment allows entering fullscreen (false when an iframe lacks t
 addEventListener(type, listener): void;
 ```
 
-Defined in: [widgets/fullscreen.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L14)
+Defined in: [widgets/fullscreen.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L14)
 
-Listens for fullscreen changes.
+监听全屏变化。
 
 #### Parameters
 
@@ -81,9 +81,9 @@ Listens for fullscreen changes.
 exitFullscreen(): Promise<void>;
 ```
 
-Defined in: [widgets/fullscreen.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L12)
+Defined in: [widgets/fullscreen.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L12)
 
-Exits fullscreen.
+退出全屏。
 
 #### Returns
 
@@ -97,9 +97,9 @@ Exits fullscreen.
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [widgets/fullscreen.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/fullscreen.ts#L16)
+Defined in: [widgets/fullscreen.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L16)
 
-Removes the listener.
+移除监听。
 
 #### Parameters
 

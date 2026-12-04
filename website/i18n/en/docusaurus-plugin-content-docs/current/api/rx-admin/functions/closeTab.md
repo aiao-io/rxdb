@@ -4,19 +4,19 @@
 function closeTab(state, key): TabsResult;
 ```
 
-Defined in: [tabs/tabs-ops.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L126)
+Defined in: [tabs/tabs-ops.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L126)
 
-Closes a tab; pinned tabs cannot be closed. When closing the current tab, the most recently visited tab is chosen as the next one; with no history, the right neighbor is taken, then the left neighbor.
+关闭页签；固定页签不可关闭。关闭当前页签时挑选最近访问的页签作为下一个，没有历史则取右邻再取左邻。
 
 ## Parameters
 
-| Parameter | Type                                      | Description        |
-| --------- | ----------------------------------------- | ------------------ |
-| `state`   | [`TabsState`](../interfaces/TabsState.md) | The current state. |
-| `key`     | `string`                                  | The tab key.       |
+| Parameter | Type                                                 | Description |
+| --------- | ---------------------------------------------------- | ----------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。  |
+| `key`     | `string`                                             | 页签键。    |
 
 ## Returns
 
-[`TabsResult`](../interfaces/TabsResult.md)
+[`TabsResult`](/api/rx-admin/interfaces/TabsResult.md)
 
-The new state and a possible navigation URL.
+新状态与可能的跳转地址。

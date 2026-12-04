@@ -4,27 +4,27 @@
 function get_branch_max_change(changeRepository, branchId): Promise<RxDBChange | undefined>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:389](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/switch-branch-actions.ts#L389)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L382)
 
 **`Internal`**
 
-Reads a branch's current tip: the largest-id change among its own un-reverted changes.
+读一条分支当前的 tip：它自己那些未被回滚的变更里 id 最大的那条。
 
 ## Parameters
 
-| Parameter          | Type                 | Description            |
-| ------------------ | -------------------- | ---------------------- |
-| `changeRepository` | `BranchChangeReader` | See BranchChangeReader |
-| `branchId`         | `string`             | The branch id          |
+| Parameter          | Type                 | Description           |
+| ------------------ | -------------------- | --------------------- |
+| `changeRepository` | `BranchChangeReader` | 见 BranchChangeReader |
+| `branchId`         | `string`             | 分支 id               |
 
 ## Returns
 
-`Promise`&lt;[`RxDBChange`](../../rx/classes/RxDBChange.md) \| `undefined`&gt;
+`Promise`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md) \| `undefined`&gt;
 
-The tip change row; `undefined` when the branch has no own changes at all (the caller falls back to the fork point)
+tip 变更行；该分支一条自有变更都没有时为 `undefined`（调用方据此退回分叉点）
 
 ## Remarks
 
-Exported for reuse by `enable-migration.ts`: the answer to "where does a branch currently sit" must be globally unique
-(research.md R11). A second synonymous query written for the migration phase would eventually diverge from the switch path over "do rollback markers count"
-or "which column is the sort key", surfacing as the migration allowing a branch that `switchBranch` cannot traverse.
+导出是给 `enable-migration.ts` 复用的：「一条分支现在停在哪」这一问必须全局只有一个
+答案（research.md R11）。迁移期另写一条同义查询，迟早会在「回滚标记算不算」
+或「排序列是哪一个」上与切换路径分叉，表现为迁移放行了一条 `switchBranch` 走不通的分支。

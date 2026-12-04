@@ -1,9 +1,9 @@
 # OperatorDefinition
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L9)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L9)
 
-An operator definition.
-Contains the operator's metadata and constraints.
+操作符定义
+包含操作符的元数据和约束
 
 ## Properties
 
@@ -13,9 +13,9 @@ Contains the operator's metadata and constraints.
 applicableTypes: PropertyType[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L36)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L36)
 
-The applicable field types
+适用的字段类型
 
 ---
 
@@ -25,9 +25,9 @@ The applicable field types
 key: OperatorName;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L13)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L13)
 
-The operator key (using RxDB's OperatorName)
+操作符键值（使用 RxDB 的 OperatorName）
 
 ---
 
@@ -37,9 +37,9 @@ The operator key (using RxDB's OperatorName)
 label: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L18)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L18)
 
-The display label (supports internationalization)
+显示标签（支持国际化）
 
 ---
 
@@ -49,9 +49,9 @@ The display label (supports internationalization)
 labelKey?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L21)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L21)
 
-Key in the built-in label catalog; a custom label keeps priority.
+内置标签目录键；自定义 label 保持优先。
 
 ---
 
@@ -61,12 +61,12 @@ Key in the built-in label catalog; a custom label keeps priority.
 valueType: 'array' | 'single' | 'range' | 'none' | 'subquery';
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L31)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L31)
 
-The value type
+值类型
 
-- single: a single value (e.g. "=")
-- array: an array of values (e.g. "in")
-- range: a range value [min, max] (e.g. "between")
-- none: no value needed (e.g. "null")
-- subquery: a subquery condition (e.g. "exists" - an optional nested rule group)
+- single: 单个值 (例如 "=")
+- array: 值数组 (例如 "in")
+- range: 范围值 [min, max] (例如 "between")
+- none: 无需值 (例如 "null")
+- subquery: 子查询条件 (例如 "exists" - 可选的嵌套规则组)

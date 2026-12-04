@@ -4,6 +4,6 @@
 type MessageSource = 'bundle' | 'remote' | 'db';
 ```
 
-Defined in: [catalog.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L15)
+Defined in: [catalog.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L15)
 
-Message source, prioritized by the storage layer it lives in.
+文案来源，按所在存储层决定优先级。

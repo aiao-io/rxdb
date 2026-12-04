@@ -1,8 +1,8 @@
 # ReplayerOptions
 
-Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L11)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L11)
 
-Input of the replayer (`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1).
+回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Input of the replayer (`git show 2e820521:specs/005-us-909-session-replay/contra
 readonly initialTime?: number;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L17)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L17)
 
-Moment to land on once ready: ms relative to the session start, default 0.
+就绪后落在的时刻：相对会话起点的 ms，默认 0。
 
 ---
 
@@ -24,15 +24,15 @@ Moment to land on once ready: ms relative to the session start, default 0.
 readonly onCommitRestore?: (event) => void;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L21)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L21)
 
-Result after clicking a commit marker to restore.
+点 commit 标记恢复之后的结果。
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `event`   | [`ReplayerCommitRestoreEvent`](ReplayerCommitRestoreEvent.md) |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `event`   | [`ReplayerCommitRestoreEvent`](/api/rx-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) |
 
 #### Returns
 
@@ -46,9 +46,9 @@ Result after clicking a commit marker to restore.
 readonly onTimeChange?: (timeMs) => void;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L19)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L19)
 
-Time changes (seeks, frame-by-frame during playback, finished playback).
+时刻变化（跳转、播放中逐帧、播完）。
 
 #### Parameters
 
@@ -68,9 +68,9 @@ Time changes (seeks, frame-by-frame during playback, finished playback).
 readonly replay: ReplayManager;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L13)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L13)
 
-Source for reading events, reading markers, and restoring to a commit; usually `rxdb.replay`.
+读事件、读标记、恢复到 commit 的来源，通常是 `rxdb.replay`。
 
 ---
 
@@ -80,6 +80,6 @@ Source for reading events, reading markers, and restoring to a commit; usually `
 readonly sessionId: string;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L15)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L15)
 
-The session to replay.
+要回放的会话。

@@ -4,34 +4,33 @@
 function replayWorkingTree(head, entries): ColdReplaySnapshot;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L198)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L198)
 
-Replays the net state from `HEAD projection + all working tree units`
+用 `HEAD 投影 + 全部工作树单元` 重放出净状态
 
 ## Parameters
 
-| Parameter | Type                                                          | Description                                                 |
-| --------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
-| `head`    | [`ColdReplaySnapshot`](../type-aliases/ColdReplaySnapshot.md) | HEAD's business data projection                             |
-| `entries` | readonly `WorkingTreeEntry`[]                                 | All uncommitted units on that branch, **order-independent** |
+| Parameter | Type                                                                                   | Description                          |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------------ |
+| `head`    | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | HEAD 的业务数据投影                  |
+| `entries` | readonly `WorkingTreeEntry`[]                                                          | 该分支上全部未提交单元，**顺序无关** |
 
 ## Returns
 
-[`ColdReplaySnapshot`](../type-aliases/ColdReplaySnapshot.md)
+[`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md)
 
-The replayed net state
+重放出的净状态
 
 ## Throws
 
-[WorkingTreeReplayCorruptionError](../classes/WorkingTreeReplayCorruptionError.md) when a unit violates a folding invariant
+[WorkingTreeReplayCorruptionError](/api/rx-plugin-working-tree/classes/WorkingTreeReplayCorruptionError.md) 单元违反折叠不变量
 
 ## Remarks
 
-An `insert`'s net state comes **only** from its patch, with no fields from HEAD mixed in; an `update` lays
-its patch field by field over the HEAD row, keeping unmentioned fields as-is; a `delete` makes the row
-disappear, not leaving a row of empty values.
+`insert` 的净状态**只**来自 patch，不掺 HEAD 的任何字段；`update` 把 patch 逐字段盖在 HEAD 行上，
+未提及的字段原样保留；`delete` 让这一行消失，不是留一行空值。
 
-Inputs are not mutated: neither the HEAD snapshot nor the `fields` objects inside it are modified in place.
+不改入参：HEAD 快照与其中的 `fields` 对象都不会被就地修改。
 
 ## Example
 

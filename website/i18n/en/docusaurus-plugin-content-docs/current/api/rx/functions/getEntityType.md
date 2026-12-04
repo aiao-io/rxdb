@@ -4,29 +4,29 @@
 function getEntityType(metadata): EntityType;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L75)
+Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L75)
 
-Retrieves the entity class from entity metadata.
+从实体元数据取回实体类。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                                     |
-| ---------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | The entity metadata (obtained via [getEntityMetadata](getEntityMetadata.md) or `SchemaManager`) |
+| Parameter  | Type                                                       | Description                                                                                          |
+| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据（由 [getEntityMetadata](/api/rx/functions/getEntityMetadata.md) 或 `SchemaManager` 取得） |
 
 ## Returns
 
-[`EntityType`](../type-aliases/EntityType.md)
+[`EntityType`](/api/rx/type-aliases/EntityType.md)
 
-The entity type
+实体类型
 
 ## Throws
 
-RxDBError when the metadata has no back-reference to an entity class
+RxDBError 当元数据上没有实体类反向引用时
 
 ## Remarks
 
-**The input was narrowed from `T | InstanceType<T> | EntityMetadata` to just `EntityMetadata`.**
-The `ENTITY_TYPE` slot is written exactly once in the whole repository, by `entity-manager.ts`, onto the **metadata object** —
-never onto classes or instances. That means the `T | InstanceType<T>` branches of the old signature
-would only ever get `undefined` no matter what was passed (suppressed by `!`). After the narrowing, misuse is blocked at compile time.
+**入参从 `T | InstanceType<T> | EntityMetadata` 收窄成只剩 `EntityMetadata`。**
+`ENTITY_TYPE` 这个槽位全仓只在 `entity-manager.ts` 往**元数据对象**上写过一次，
+类和实例上从来没有 —— 也就是说旧签名里 `T | InstanceType<T>` 那两支
+传什么都只会拿到 `undefined`（被 `!` 压住）。收窄之后误用在编译期就被挡下。

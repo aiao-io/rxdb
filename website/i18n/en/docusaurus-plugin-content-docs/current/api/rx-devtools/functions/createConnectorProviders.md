@@ -4,22 +4,24 @@
 function createConnectorProviders(ports?): ConnectorProviderRegistry;
 ```
 
-Defined in: [connector-providers.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-providers.ts#L173)
+Defined in: [connector-providers.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L173)
 
-Assembles the provider seams according to what this page actually supports.
+按本页实际具备的能力装配 provider 接缝。
 
 ## Parameters
 
-| Parameter | Type                                                                | Description                                   |
-| --------- | ------------------------------------------------------------------- | --------------------------------------------- |
-| `ports?`  | [`ConnectorProviderPorts`](../interfaces/ConnectorProviderPorts.md) | The host entry points available on this page. |
+| Parameter | Type                                                                              | Description          |
+| --------- | --------------------------------------------------------------------------------- | -------------------- |
+| `ports?`  | [`ConnectorProviderPorts`](/api/rx-devtools/interfaces/ConnectorProviderPorts.md) | 本页可用的宿主入口。 |
 
 ## Returns
 
-[`ConnectorProviderRegistry`](../interfaces/ConnectorProviderRegistry.md)
+[`ConnectorProviderRegistry`](/api/rx-devtools/interfaces/ConnectorProviderRegistry.md)
 
-A registry that can be handed directly to the v2 endpoint, plus a subscription reclaim entry point.
+可直接交给 v2 端点的 registry，外加一个订阅回收入口。
 
 ## Remarks
 
-`provider()` and `createChunkSink()` **throw** for unassembled domains instead of returning a "supports nothing" stand-in: a stand-in would turn a wiring mistake into a normal-looking protocol response, while this needs it to blow up immediately. Unassembled domains are already rejected at the authorization layer by the descriptor set, so the throw is structurally unreachable.
+`provider()` 与 `createChunkSink()` 对未装配的领域**抛错**而不是返回一个「什么都不支持」
+的替身：替身会把一处接线错误变成一条看起来正常的协议应答，而这里需要它立刻炸出来。
+未装配的领域在授权层就已经被 descriptor 集拦下，抛错在结构上不可达。

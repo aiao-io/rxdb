@@ -1,8 +1,8 @@
 # RxDBBackupManifest
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L36)
+Defined in: [rx/src/backup/backup.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L36)
 
-Archive metadata. Written at the very front of the archive; on restore, compatibility is validated before anything is written to the target.
+归档元数据。写在归档最前面，恢复时在写入目标之前完成兼容性校验。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Archive metadata. Written at the very front of the archive; on restore, compatib
 readonly adapter: object;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L42)
+Defined in: [rx/src/backup/backup.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L42)
 
 #### engine
 
@@ -20,7 +20,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:42](https://github.com/a
 readonly engine: string;
 ```
 
-Database engine, e.g. `postgres`.
+数据库引擎，例如 `postgres`。
 
 #### engineCompatibility
 
@@ -28,7 +28,7 @@ Database engine, e.g. `postgres`.
 readonly engineCompatibility: string;
 ```
 
-Engine data-format compatibility key; on restore it must equal the target verbatim.
+引擎数据格式兼容键；恢复时必须与目标逐字相等。
 
 #### engineVersion
 
@@ -36,7 +36,7 @@ Engine data-format compatibility key; on restore it must equal the target verbat
 readonly engineVersion: string;
 ```
 
-Full engine version, recorded for reference only.
+引擎完整版本，仅作记录。
 
 #### extensions
 
@@ -44,7 +44,7 @@ Full engine version, recorded for reference only.
 readonly extensions: readonly string[];
 ```
 
-Extensions loaded by the source database; the target must provide all of them.
+源库加载的扩展；目标必须全部提供。
 
 #### name
 
@@ -52,7 +52,7 @@ Extensions loaded by the source database; the target must provide all of them.
 readonly name: string;
 ```
 
-Adapter identifier, e.g. `pglite`.
+adapter 标识，例如 `pglite`。
 
 #### storage
 
@@ -60,7 +60,7 @@ Adapter identifier, e.g. `pglite`.
 readonly storage: string;
 ```
 
-Source storage backend, e.g. `memory` / `idb`, recorded for reference only.
+源存储后端，例如 `memory` / `idb`，仅作记录。
 
 ---
 
@@ -70,13 +70,14 @@ Source storage backend, e.g. `memory` / `idb`, recorded for reference only.
 readonly constraintFingerprint?: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L71)
+Defined in: [rx/src/backup/backup.interface.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L71)
 
-Entity-level storage constraint fingerprint (the result of [getRxDBBackupConstraintFingerprint](../functions/getRxDBBackupConstraintFingerprint.md)).
+实体级存储约束指纹（[getRxDBBackupConstraintFingerprint](/api/rx/functions/getRxDBBackupConstraintFingerprint.md) 的结果）。
 
 #### Remarks
 
-Archives written by 0.0.28 or earlier do not have this field: on restore only the remaining fields are compared (the upper bound of what such archives can verify), and a configuration that differs only in constraints is only caught later by the constraint-drift check in `connect()`. Older versions ignore this field when reading an archive that has it; the format version is unchanged.
+0.0.28 及更早写的归档没有这一项：恢复时只比其余各项（这类归档能核对的上限），只差约束的配置要等
+`connect()` 的约束漂移检查才发现。旧版本读到带这一项的归档会忽略它，格式版本不变。
 
 ---
 
@@ -86,9 +87,9 @@ Archives written by 0.0.28 or earlier do not have this field: on restore only th
 readonly createdAt: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L40)
+Defined in: [rx/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L40)
 
-Time the snapshot was captured (ISO 8601).
+快照捕获时间（ISO 8601）。
 
 ---
 
@@ -102,19 +103,19 @@ readonly encryption:
   | null;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L73)
+Defined in: [rx/src/backup/backup.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L73)
 
-Encryption auth domain; `null` when there are no encrypted columns.
+加密认证域；无加密列时为 `null`。
 
 ---
 
 ### format \{#format\}
 
 ```ts
-readonly format: "rxdb-backup";
+readonly format: "rx-backup";
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L37)
+Defined in: [rx/src/backup/backup.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L37)
 
 ---
 
@@ -124,7 +125,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:37](https://github.com/a
 readonly formatVersion: 1;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L38)
+Defined in: [rx/src/backup/backup.interface.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L38)
 
 ---
 
@@ -134,7 +135,7 @@ Defined in: [packages/rx/src/backup/backup.interface.ts:38](https://github.com/a
 readonly rxdb: object;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L56)
+Defined in: [rx/src/backup/backup.interface.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L56)
 
 #### changeCodecVersion
 
@@ -154,7 +155,7 @@ readonly systemSchemaVersion: number;
 readonly version: string;
 ```
 
-Source RxDB version, recorded for reference only; data compatibility is determined by the two version numbers below.
+源 RxDB 版本，仅作记录；数据兼容性由下面两个版本号决定。
 
 ---
 
@@ -164,9 +165,9 @@ Source RxDB version, recorded for reference only; data compatibility is determin
 readonly schemaFingerprint: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L63)
+Defined in: [rx/src/backup/backup.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L63)
 
-The result of [computeRxDBSchemaFingerprint](../functions/computeRxDBSchemaFingerprint.md).
+[computeRxDBSchemaFingerprint](/api/rx/functions/computeRxDBSchemaFingerprint.md) 的结果。
 
 ---
 
@@ -176,4 +177,4 @@ The result of [computeRxDBSchemaFingerprint](../functions/computeRxDBSchemaFinge
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L41)
+Defined in: [rx/src/backup/backup.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L41)

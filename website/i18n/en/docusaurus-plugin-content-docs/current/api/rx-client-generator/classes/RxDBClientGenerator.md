@@ -1,8 +1,8 @@
 # RxDBClientGenerator
 
-Defined in: [core/RxDBClientGenerator.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L224)
+Defined in: [core/RxDBClientGenerator.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L224)
 
-RxDB Client generator
+RxDB Client 生成器
 
 ## Constructors
 
@@ -12,13 +12,13 @@ RxDB Client generator
 new RxDBClientGenerator(options?): RxDBClientGenerator;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L246)
+Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L246)
 
 #### Parameters
 
-| Parameter  | Type                                                                        |
-| ---------- | --------------------------------------------------------------------------- |
-| `options?` | [`RxDBClientGeneratorOptions`](../interfaces/RxDBClientGeneratorOptions.md) |
+| Parameter  | Type                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| `options?` | [`RxDBClientGeneratorOptions`](/api/rx-client-generator/interfaces/RxDBClientGeneratorOptions.md) |
 
 #### Returns
 
@@ -32,7 +32,7 @@ Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/bl
 config: Required<RxDBClientGeneratorOptions>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L241)
+Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L241)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/bl
 entityMetadataOptionsMap: Map<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L233)
+Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L233)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/bl
 metadataMap: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L238)
+Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L238)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/bl
 metadataOptionsSet: Set<EntityMetadataOptions>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L236)
+Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L236)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/bl
 metadataSet: Set<Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L237)
+Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L237)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/bl
 project: Project;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L239)
+Defined in: [core/RxDBClientGenerator.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L239)
 
 ## Methods
 
@@ -96,19 +96,19 @@ addEntity(
 ): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L276)
+Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L276)
 
-Adds an entity configuration or an entity class with metadata.
+添加实体配置或带元数据的实体类。
 
-Entity names must be unique within this generator instance; duplicate entities or inputs that cannot produce a valid binding identifier throw immediately.
+实体名在本次生成器实例中必须唯一；重复实体或无法生成合法绑定标识符的输入会立即抛错。
 
 #### Parameters
 
-| Parameter        | Type                                                                                                                              | Default value | Description                                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `value`          | \| [`EntityMetadataOptions`](../../rx/interfaces/EntityMetadataOptions.md) \| [`EntityType`](../../rx/type-aliases/EntityType.md) | `undefined`   | Entity metadata configuration, or an entity class decorated with `@Entity`                                              |
-| `options?`       | [`EntityMetadataOptions`](../../rx/interfaces/EntityMetadataOptions.md)[]                                                         | `undefined`   | Inherited abstract metadata configuration; when omitted, resolved automatically from the first parent type in `extends` |
-| `sourceGetters?` | readonly [`EntitySourceGetter`](../interfaces/EntitySourceGetter.md)[]                                                            | `[]`          | Getter definitions to append to the generated entity                                                                    |
+| Parameter        | Type                                                                                                                            | Default value | Description                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
+| `value`          | \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) \| [`EntityType`](/api/rx/type-aliases/EntityType.md) | `undefined`   | 实体元数据配置或由 `@Entity` 装饰的实体类                       |
+| `options?`       | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[]                                                        | `undefined`   | 继承的抽象元数据配置；省略时按 `extends` 的第一个父类型自动查找 |
+| `sourceGetters?` | readonly [`EntitySourceGetter`](/api/rx-client-generator/interfaces/EntitySourceGetter.md)[]                                    | `[]`          | 需要追加到生成实体上的 getter 定义                              |
 
 #### Returns
 
@@ -116,7 +116,7 @@ Entity names must be unique within this generator instance; duplicate entities o
 
 #### Throws
 
-Thrown when the entity name, properties, relations, or getters conflict with generated members
+实体名、属性、关系或 getter 与生成成员冲突时抛出
 
 ---
 
@@ -126,12 +126,12 @@ Thrown when the entity name, properties, relations, or getters conflict with gen
 exec(): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L403)
+Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L403)
 
-Runs the generator and creates the generated files in memory.
+执行生成器并在内存中创建生成文件。
 
-After the call completes, read the file text via [getSourceFiles](#getsourcefiles); this class never writes to the user's disk directly.
-A failed run on the same instance does not replace the previous successful `project`.
+调用完成后通过 [getSourceFiles](#getsourcefiles) 读取文件文本；本类不会直接写入用户磁盘。
+同一实例执行失败时不会替换上一次成功的 `project`。
 
 #### Returns
 
@@ -139,7 +139,7 @@ A failed run on the same instance does not replace the previous successful `proj
 
 #### Throws
 
-Thrown when metadata or generated symbol validation fails
+元数据或生成符号校验失败时抛出
 
 ---
 
@@ -149,10 +149,10 @@ Thrown when metadata or generated symbol validation fails
 generateEntityJsFile(): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L431)
+Defined in: [core/RxDBClientGenerator.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L431)
 
-Generates the entity js file
-Exposed for use in tests
+生成实体的 js 文件
+公开此方法以便测试使用
 
 #### Returns
 
@@ -168,23 +168,23 @@ getMetadata(mappedEntity, mappedNamespace?):
   | undefined;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L336)
+Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L336)
 
-Looks up registered metadata by entity name and namespace.
+按实体名称和 namespace 查找已登记的元数据。
 
 #### Parameters
 
-| Parameter          | Type     | Description                                                                            |
-| ------------------ | -------- | -------------------------------------------------------------------------------------- |
-| `mappedEntity`     | `string` | Bound entity name                                                                      |
-| `mappedNamespace?` | `string` | namespace; when omitted, [NAMESPACE\_PUBLIC](../variables/NAMESPACE_PUBLIC.md) is used |
+| Parameter          | Type     | Description                                                                                       |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------- |
+| `mappedEntity`     | `string` | 实体绑定名称                                                                                      |
+| `mappedNamespace?` | `string` | namespace；省略时使用 [NAMESPACE\_PUBLIC](/api/rx-client-generator/variables/NAMESPACE_PUBLIC.md) |
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
 \| `undefined`
 
-The matching metadata; `undefined` when it does not exist
+对应元数据；不存在时返回 `undefined`
 
 ---
 
@@ -196,22 +196,22 @@ getRepositoryGenerator(name):
   | undefined;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L391)
+Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L391)
 
-Gets a Repository generator
+获取 Repository 生成器
 
 #### Parameters
 
 | Parameter | Type     | Description     |
 | --------- | -------- | --------------- |
-| `name`    | `string` | Repository name |
+| `name`    | `string` | Repository 名称 |
 
 #### Returns
 
-\| [`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md)
+\| [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)
 \| `undefined`
 
-The matching generator, or undefined if it does not exist
+对应的生成器，如果不存在则返回 undefined
 
 ---
 
@@ -221,19 +221,19 @@ The matching generator, or undefined if it does not exist
 getSourceFiles(): SourceFile[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L423)
+Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L423)
 
-Gets the files created by the most recent successful generator run.
+获取最近一次成功执行生成器创建的文件。
 
 #### Returns
 
-[`SourceFile`](../interfaces/SourceFile.md)[]
+[`SourceFile`](/api/rx-client-generator/interfaces/SourceFile.md)[]
 
-The set of generated files, including the `index` barrel and entity implementation/declaration files
+生成文件集合，包含 `index` barrel 和实体实现/声明文件
 
 #### Throws
 
-Thrown when [exec](#exec) has not been called yet
+尚未调用 [exec](#exec) 时抛出
 
 ---
 
@@ -243,21 +243,21 @@ Thrown when [exec](#exec) has not been called yet
 getSourceGetters(metadata): readonly EntitySourceGetter[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L314)
+Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L314)
 
-Reads the getter definitions attached to an entity.
+读取实体附加的 getter 定义。
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description                |
-| ---------- | ----------------------------------------------------------- | -------------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Registered entity metadata |
+| Parameter  | Type                                                       | Description        |
+| ---------- | ---------------------------------------------------------- | ------------------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 已登记的实体元数据 |
 
 #### Returns
 
-readonly [`EntitySourceGetter`](../interfaces/EntitySourceGetter.md)[]
+readonly [`EntitySourceGetter`](/api/rx-client-generator/interfaces/EntitySourceGetter.md)[]
 
-A snapshot of the registered getters; an empty array when no getters are attached
+登记过的 getter 快照；没有附加 getter 时返回空数组
 
 ---
 
@@ -267,16 +267,16 @@ A snapshot of the registered getters; an empty array when no getters are attache
 registerAbstractMetadata(abstractEntityName, metadataOptions): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L346)
+Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L346)
 
-Registers abstract metadata that later entities can inherit.
+登记可被后续实体继承的抽象元数据。
 
 #### Parameters
 
-| Parameter            | Type                                                                      | Description                                                            |
-| -------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `abstractEntityName` | `string`                                                                  | Bound name of the abstract entity                                      |
-| `metadataOptions`    | [`EntityMetadataOptions`](../../rx/interfaces/EntityMetadataOptions.md)[] | Metadata options of the abstract entity, applied in parent-class order |
+| Parameter            | Type                                                                     | Description                          |
+| -------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `abstractEntityName` | `string`                                                                 | 抽象实体绑定名称                     |
+| `metadataOptions`    | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | 抽象实体的元数据选项，按父类顺序应用 |
 
 #### Returns
 
@@ -290,24 +290,25 @@ Registers abstract metadata that later entities can inherit.
 registerRepositoryGenerator(generator): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L374)
+Defined in: [core/RxDBClientGenerator.ts:374](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L374)
 
-Registers a Repository generator
-Used to extend support for custom Repository types
+注册 Repository 生成器
+用于扩展支持自定义 Repository 类型
 
-The generator's declared [IRepositoryGenerator.abstractEntityMetadata](../interfaces/IRepositoryGenerator.md#abstractentitymetadata) is registered as abstract metadata at the same time,
-so callers do not have to repeat [registerAbstractMetadata](#registerabstractmetadata) by hand.
+生成器声明的 [IRepositoryGenerator.abstractEntityMetadata](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#abstractentitymetadata) 会一并登记为抽象元数据，
+调用方不必再手写一遍 [registerAbstractMetadata](#registerabstractmetadata)。
 
-Duplicate names are always rejected, never silently replaced. The check must live here, not only in the CLI loading path
-(`registerRepositoryGenerators` in `cli/repository-generators.ts`): programmatic callers that
-`new RxDBClientGenerator()` and register manually (for example `generator.page.ts` in `apps/dev-rx-angular`) never reach the CLI layer, and a plugin with the same name as an already-registered generator (say another
-`Repository`) would silently replace it, swapping the method set of entities using that name without any error.
+重名一律拒绝，不会静默顶替。检查必须放在这里，不能只放在 CLI 装载路径
+（`cli/repository-generators.ts` 的 `registerRepositoryGenerators`）：直接
+`new RxDBClientGenerator()` 后手动注册的编程调用方（例如 `apps/dev-rx-angular` 的
+generator.page.ts）走不到 CLI 那一层，一个与已注册生成器同名的插件（比如也叫
+`Repository`）会静默顶掉它，用到这个名字的实体随之换掉方法集且不报错。
 
 #### Parameters
 
-| Parameter   | Type                                                            | Description                   |
-| ----------- | --------------------------------------------------------------- | ----------------------------- |
-| `generator` | [`IRepositoryGenerator`](../interfaces/IRepositoryGenerator.md) | Repository generator instance |
+| Parameter   | Type                                                                                  | Description           |
+| ----------- | ------------------------------------------------------------------------------------- | --------------------- |
+| `generator` | [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md) | Repository 生成器实例 |
 
 #### Returns
 
@@ -315,7 +316,7 @@ Duplicate names are always rejected, never silently replaced. The check must liv
 
 #### Throws
 
-Thrown when a generator with the same name already exists
+已存在同名生成器时抛出
 
 #### Example
 
@@ -332,19 +333,19 @@ generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 setMetadata(metadata): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L325)
+Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L325)
 
-Registers metadata by `(namespace, name)`
+按 `(namespace, name)` 登记 metadata
 
-Keys are always constructed by get\_cache\_key. Previously the write side concatenated by hand while the read side used
-`get_cache_key`, and the two sides did not even agree on the namespace fallback (on the write side `undefined` would
-become the literal `"undefined_Name"`) — no caller should concatenate keys itself anymore (RCG-001).
+键一律由 get\_cache\_key 构造。此前写入侧是手写拼接、读取侧走
+`get_cache_key`，两边连 namespace 的兜底都不一致（写入侧 `undefined` 会
+变成字面量 `"undefined_Name"`）—— 任何调用方都不应再自行拼接（RCG-001）。
 
 #### Parameters
 
-| Parameter  | Type                                                        |
-| ---------- | ----------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 #### Returns
 

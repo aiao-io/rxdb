@@ -1,18 +1,30 @@
 # WorkingTreeResource
 
-Defined in: [use-working-tree.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L56)
+Defined in: [use-working-tree.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L56)
 
-Return value of [useWorkingTree](../functions/useWorkingTree.md).
+[useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) 的返回值。
 
 ## Remarks
 
-The fourteen state fields correspond one-to-one with the core `WorkingTreeAsyncStates`, each wrapped in its own `ComputedRef`: members can be destructured safely, and when a template only reads `statusState`, a phase change from one `diff()` call does not make it re-evaluate. The fourteen method signatures are exactly the same as the same-named methods on the plugin package's `WorkingTreeManager` (the `switchBranch` one is on `VersionManager`) — parameters and return values use the types from `@aiao/rx-plugin-working-tree`; this package **does not redefine them** (tri-framework-api.md §1).
+十四个状态字段与核心的 `WorkingTreeAsyncStates` 一一对应，只是每一项各自装进
+`ComputedRef`：成员可以安全解构，模板只读了 `statusState` 时，一次 `diff()` 的相位变化
+不会让它重新求值。十四个方法的签名与插件包 `WorkingTreeManager`（`switchBranch` 那一个是
+`VersionManager`）上的同名方法完全一致 —— 入参与返回值用的都是
+`@aiao/rx-plugin-working-tree` 那一份类型，本包**不重定义**（tri-framework-api.md §1）。
 
-Equivalent implementations across the three frameworks: Angular `useWorkingTree()` (`Signal`), React `useWorkingTree()` (render snapshot); field names, method names and semantics are exactly the same, only the container form differs. The entry point binds the database injected at `setup()` time: when the source of `provideRxDB()` changes databases, this still points at the old database — to follow the switch, add `:key` to the components that use it so they rebuild with the database (the React version resets itself when the Provider switches databases).
+三端等价实现：Angular `useWorkingTree()`（`Signal`）、React `useWorkingTree()`
+（渲染快照），字段名、方法名与语义完全一致，只是容器形态不同。入口绑定 `setup()` 时注入的库：
+`provideRxDB()` 的源换了库，这里仍指着旧库——要跟着换，给用它的组件加 `:key` 随库重建
+（React 版在 Provider 换库时自己回到初态）。
 
-The four rejection reasons of `restore()` come back via the **return value** rather than exceptions, so `restoreState` also has **no empty**: "rejected" and "nothing restored" are both results, not "no result". The emptiness of `restoreSessionState` has exactly one meaning — the current branch has no unfinished restore session; a `conflicted` session is still **not** empty, it still holds the unique index and still blocks the next restore.
+`restore()` 的四个被拒成因走**返回值**而不是异常，`restoreState` 因此也**没有 empty**：
+「被拒」与「一条都没恢复」都是结果，不是「没有结果」。`restoreSessionState` 的空则只有一个
+含义 —— 当前分支没有未结束的恢复会话；`conflicted` 的会话照样**不是**空，它仍占着唯一索引、
+仍拦着下一次恢复。
 
-`WorkingTreeSwitchBranchOptions` of `switchBranch(branchId, options?)` is wired in by T123: without the second argument it is byte-for-byte identical to today (unconditional switch), and `{ requireClean: true }` **throws** `WorkingTreeDirtyError` when the working tree is not clean — rejection is not a return value, because at that moment the branch was never switched.
+`switchBranch(branchId, options?)` 的 `WorkingTreeSwitchBranchOptions` 由 T123 接进来：
+不传第二参时与今天逐字节一致（无条件切换），`{ requireClean: true }` 在工作树非空时**抛**
+`WorkingTreeDirtyError` —— 被拒不是返回值，因为那一刻分支根本没切。
 
 ## Properties
 
@@ -22,9 +34,9 @@ The four rejection reasons of `restore()` come back via the **return value** rat
 readonly checkBranchFromCommit: (commitId) => Promise<WorkingTreeBranchFromCommitCheck>;
 ```
 
-Defined in: [use-working-tree.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L114)
+Defined in: [use-working-tree.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L114)
 
-Checks whether a reachable commit can be used to create a branch; the three rejection reasons come back via the return value, not exceptions.
+判一个可达提交能不能拿来建分支；三种被拒成因走返回值，不是异常。
 
 #### Parameters
 
@@ -34,7 +46,7 @@ Checks whether a reachable commit can be used to create a branch; the three reje
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](../../rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
+`Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
 ---
 
@@ -44,9 +56,9 @@ Checks whether a reachable commit can be used to create a branch; the three reje
 readonly checkBranchFromCommitState: ComputedRef<WorkingTreeCommandState<WorkingTreeBranchFromCommitCheck>>;
 ```
 
-Defined in: [use-working-tree.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L82)
+Defined in: [use-working-tree.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L82)
 
-Phase of the last `checkBranchFromCommit()`; **no empty** — being able to create and the three rejection reasons are all results.
+上一次 `checkBranchFromCommit()` 的相位；**没有 empty** —— 能建与三种被拒成因都是结果
 
 ---
 
@@ -56,20 +68,20 @@ Phase of the last `checkBranchFromCommit()`; **no empty** — being able to crea
 readonly commit: (message, options) => Promise<CommitResult>;
 ```
 
-Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L101)
+Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L101)
 
-Commits **all** uncommitted units in the working tree; CAS failure comes back via the return value, not an exception.
+提交工作树里的**全部**未提交单元；CAS 落败走返回值，不是异常。
 
 #### Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `message` | `string`                                                                    |
-| `options` | [`CommitOptions`](../../rx-plugin-working-tree/interfaces/CommitOptions.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `message` | `string`                                                                   |
+| `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`CommitResult`](../../rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
+`Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
 ---
 
@@ -79,9 +91,9 @@ Commits **all** uncommitted units in the working tree; CAS failure comes back vi
 readonly commitChanges: (commitId) => Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [use-working-tree.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L99)
+Defined in: [use-working-tree.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L99)
 
-Reads all change units of one commit.
+读一个 commit 的全部变更单元。
 
 #### Parameters
 
@@ -91,7 +103,7 @@ Reads all change units of one commit.
 
 #### Returns
 
-`Promise`&lt;[`CommitChangeSetPage`](../../rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
+`Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
 ---
 
@@ -101,9 +113,9 @@ Reads all change units of one commit.
 readonly commitChangesState: ComputedRef<WorkingTreeQueryState<CommitChangeSetPage>>;
 ```
 
-Defined in: [use-working-tree.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L70)
+Defined in: [use-working-tree.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L70)
 
-Phase of a single commit's change set; zero change units (a baseline node) is `empty`.
+单个 commit 变更集的相位；零变更单元（基线节点）是 `empty`
 
 ---
 
@@ -113,9 +125,9 @@ Phase of a single commit's change set; zero change units (a baseline node) is `e
 readonly commitState: ComputedRef<WorkingTreeCommandState<CommitResult>>;
 ```
 
-Defined in: [use-working-tree.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L72)
+Defined in: [use-working-tree.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L72)
 
-Phase of the last `commit()`; **no empty** — zero uncommitted changes is an `empty_commit` error.
+上一次 `commit()` 的相位；**没有 empty** —— 零未提交变更是 `empty_commit` 错误
 
 ---
 
@@ -125,9 +137,9 @@ Phase of the last `commit()`; **no empty** — zero uncommitted changes is an `e
 readonly createBranchFromCommit: (branchId, commitId) => Promise<WorkingTreeCreateBranchFromCommitResult>;
 ```
 
-Defined in: [use-working-tree.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L116)
+Defined in: [use-working-tree.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L116)
 
-Creates a branch from a reachable commit, without switching or re-reading status; the three rejection reasons come back via the return value, not exceptions.
+从一个可达提交建分支，不切换、不重读 status；三种被拒成因走返回值，不是异常。
 
 #### Parameters
 
@@ -138,7 +150,7 @@ Creates a branch from a reachable commit, without switching or re-reading status
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](../../rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
+`Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
 ---
 
@@ -148,9 +160,9 @@ Creates a branch from a reachable commit, without switching or re-reading status
 readonly createBranchFromCommitState: ComputedRef<WorkingTreeCommandState<WorkingTreeCreateBranchFromCommitResult>>;
 ```
 
-Defined in: [use-working-tree.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L84)
+Defined in: [use-working-tree.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L84)
 
-Phase of the last `createBranchFromCommit()`; **no empty** — a successful creation and the three rejection reasons are all results.
+上一次 `createBranchFromCommit()` 的相位；**没有 empty** —— 建好了与三种被拒成因都是结果
 
 ---
 
@@ -160,19 +172,19 @@ Phase of the last `createBranchFromCommit()`; **no empty** — a successful crea
 readonly diff: (options?) => Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [use-working-tree.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L95)
+Defined in: [use-working-tree.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L95)
 
-Reads the current branch's uncommitted changes relative to HEAD.
+读当前分支相对 HEAD 的未提交改动。
 
 #### Parameters
 
-| Parameter  | Type                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------- |
-| `options?` | [`WorkingTreeDiffOptions`](../../rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
+| Parameter  | Type                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeDiff`](../../rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
+`Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
 ---
 
@@ -182,9 +194,9 @@ Reads the current branch's uncommitted changes relative to HEAD.
 readonly diffState: ComputedRef<WorkingTreeQueryState<WorkingTreeDiff>>;
 ```
 
-Defined in: [use-working-tree.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L66)
+Defined in: [use-working-tree.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L66)
 
-Phase of the uncommitted changes; zero entries is `empty`.
+未提交改动的相位；零条目是 `empty`
 
 ---
 
@@ -194,19 +206,19 @@ Phase of the uncommitted changes; zero entries is `empty`.
 readonly discard: (options) => Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [use-working-tree.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L103)
+Defined in: [use-working-tree.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L103)
 
-Resets the whole working tree back to HEAD; automatically re-reads status once after success.
+把工作树整体退回 HEAD；成功后自动重读一次 status。
 
 #### Parameters
 
-| Parameter | Type                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------- |
-| `options` | [`WorkingTreeCredentials`](../../rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeDiscardResult`](../../rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
+`Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
 ---
 
@@ -216,9 +228,9 @@ Resets the whole working tree back to HEAD; automatically re-reads status once a
 readonly discardState: ComputedRef<WorkingTreeCommandState<WorkingTreeDiscardResult>>;
 ```
 
-Defined in: [use-working-tree.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L74)
+Defined in: [use-working-tree.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L74)
 
-Phase of the last `discard()`; **no empty** — `discardedCount: 0` is a successful no-op.
+上一次 `discard()` 的相位；**没有 empty** —— `discardedCount: 0` 是成功的 no-op
 
 ---
 
@@ -228,13 +240,13 @@ Phase of the last `discard()`; **no empty** — `discardedCount: 0` is a success
 readonly enable: () => Promise<CommitCapabilityInfo>;
 ```
 
-Defined in: [use-working-tree.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L89)
+Defined in: [use-working-tree.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L89)
 
-Enables the commit capability; automatically re-reads status once after success.
+启用提交能力；成功后自动重读一次 status。
 
 #### Returns
 
-`Promise`&lt;[`CommitCapabilityInfo`](../../rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
+`Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
 ---
 
@@ -244,13 +256,13 @@ Enables the commit capability; automatically re-reads status once after success.
 readonly enableIfEmpty: () => Promise<WorkingTreeEnableIfEmptyResult>;
 ```
 
-Defined in: [use-working-tree.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L91)
+Defined in: [use-working-tree.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L91)
 
-Enables automatically when the database is empty and skips when it has content; re-reads status once after any of the three outcomes.
+库为空时自动启用、有内容时跳过；三种结局后都自动重读一次 status。
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](../../rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
+`Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
 ---
 
@@ -260,9 +272,9 @@ Enables automatically when the database is empty and skips when it has content; 
 readonly enableIfEmptyState: ComputedRef<WorkingTreeCommandState<WorkingTreeEnableIfEmptyResult>>;
 ```
 
-Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L62)
+Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L62)
 
-Phase of the last `enableIfEmpty()`; **no empty** — `not_empty` is a result, not "no content".
+上一次 `enableIfEmpty()` 的相位；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
 ---
 
@@ -272,9 +284,9 @@ Phase of the last `enableIfEmpty()`; **no empty** — `not_empty` is a result, n
 readonly enableState: ComputedRef<WorkingTreeCommandState<CommitCapabilityInfo>>;
 ```
 
-Defined in: [use-working-tree.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L60)
+Defined in: [use-working-tree.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L60)
 
-Phase of the last `enable()`.
+上一次 `enable()` 的相位
 
 ---
 
@@ -284,9 +296,9 @@ Phase of the last `enable()`.
 readonly isEnabled: () => Promise<boolean>;
 ```
 
-Defined in: [use-working-tree.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L87)
+Defined in: [use-working-tree.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L87)
 
-Reads whether this database has the commit capability enabled.
+读取这个库启没启用提交能力。
 
 #### Returns
 
@@ -300,9 +312,9 @@ Reads whether this database has the commit capability enabled.
 readonly isEnabledState: ComputedRef<WorkingTreeCommandState<boolean>>;
 ```
 
-Defined in: [use-working-tree.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L58)
+Defined in: [use-working-tree.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L58)
 
-Whether this database has the commit capability enabled; a `boolean` has no empty form, so there is **no empty phase**.
+这个库启没启用提交能力；`boolean` 没有空形态，因此**没有 empty 相位**
 
 ---
 
@@ -312,19 +324,19 @@ Whether this database has the commit capability enabled; a `boolean` has no empt
 readonly listCommits: (options?) => Promise<CommitLogPage>;
 ```
 
-Defined in: [use-working-tree.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L97)
+Defined in: [use-working-tree.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L97)
 
-Reads the reachable commit history of the current branch.
+读当前分支的可达提交历史。
 
 #### Parameters
 
-| Parameter  | Type                                                                              |
-| ---------- | --------------------------------------------------------------------------------- |
-| `options?` | [`CommitLogOptions`](../../rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`CommitLogPage`](../../rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
+`Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
 ---
 
@@ -334,9 +346,9 @@ Reads the reachable commit history of the current branch.
 readonly listCommitsState: ComputedRef<WorkingTreeQueryState<CommitLogPage>>;
 ```
 
-Defined in: [use-working-tree.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L68)
+Defined in: [use-working-tree.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L68)
 
-Phase of the commit history; an empty history is `empty`.
+提交历史的相位；空历史是 `empty`
 
 ---
 
@@ -346,20 +358,20 @@ Phase of the commit history; an empty history is `empty`.
 readonly restore: (target, options) => Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [use-working-tree.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L105)
+Defined in: [use-working-tree.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L105)
 
-Writes the content of a reachable historical commit back into the working tree; rejection comes back via the return value, not an exception. Status is re-read on both success and failure.
+把一个可达历史 commit 的内容写回工作树；被拒走返回值，不是异常。成功与否都重读 status。
 
 #### Parameters
 
-| Parameter | Type                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------- |
-| `target`  | [`WorkingTreeRestoreTarget`](../../rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
-| `options` | [`WorkingTreeCredentials`](../../rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeRestoreResult`](../../rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
+`Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
 ---
 
@@ -371,14 +383,14 @@ readonly restoreSession: () => Promise<
   | null>;
 ```
 
-Defined in: [use-working-tree.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L110)
+Defined in: [use-working-tree.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L110)
 
-Reads the current branch's unfinished restore session; `null` when there is none.
+读当前分支那个未结束的恢复会话；没有就是 `null`。
 
 #### Returns
 
 `Promise`&lt;
-\| [`WorkingTreeRestoreSessionInfo`](../../rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
 \| `null`&gt;
 
 ---
@@ -391,9 +403,9 @@ readonly restoreSessionState: ComputedRef<WorkingTreeQueryState<
   | null>>;
 ```
 
-Defined in: [use-working-tree.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L78)
+Defined in: [use-working-tree.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L78)
 
-Phase of the unfinished restore session; no session is `empty`, **carrying** that `null`.
+未结束恢复会话的相位；没有会话是 `empty`，**带着**那个 `null`
 
 ---
 
@@ -403,9 +415,9 @@ Phase of the unfinished restore session; no session is `empty`, **carrying** tha
 readonly restoreState: ComputedRef<WorkingTreeCommandState<WorkingTreeRestoreResult>>;
 ```
 
-Defined in: [use-working-tree.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L76)
+Defined in: [use-working-tree.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L76)
 
-Phase of the last `restore()`; **no empty** — the four rejection reasons and `restoredCount: 0` are all results.
+上一次 `restore()` 的相位；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
 ---
 
@@ -415,13 +427,13 @@ Phase of the last `restore()`; **no empty** — the four rejection reasons and `
 readonly status: () => Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [use-working-tree.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L93)
+Defined in: [use-working-tree.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L93)
 
-Reads the working tree summary of the current branch.
+读当前分支的工作树摘要。
 
 #### Returns
 
-`Promise`&lt;[`WorkingTreeStatus`](../../rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
+`Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
 ---
 
@@ -431,9 +443,9 @@ Reads the working tree summary of the current branch.
 readonly statusState: ComputedRef<WorkingTreeQueryState<WorkingTreeStatus>>;
 ```
 
-Defined in: [use-working-tree.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L64)
+Defined in: [use-working-tree.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L64)
 
-Phase of the working tree summary; a clean working tree is `empty`, **carrying** that status.
+工作树摘要的相位；干净工作树是 `empty`，**带着**那份 status
 
 ---
 
@@ -443,16 +455,16 @@ Phase of the working tree summary; a clean working tree is `empty`, **carrying**
 readonly switchBranch: (branchId, options?) => Promise<void>;
 ```
 
-Defined in: [use-working-tree.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L112)
+Defined in: [use-working-tree.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L112)
 
-Switches to another branch; throws `WorkingTreeDirtyError` when rejected by `requireClean`. Automatically re-reads status once after success.
+切到另一条分支；被 `requireClean` 拒掉时抛 `WorkingTreeDirtyError`。成功后自动重读一次 status。
 
 #### Parameters
 
-| Parameter  | Type                                                                                      |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                                  |
-| `options?` | [`RxDBBranchSwitchPreconditions`](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
+| Parameter  | Type                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                                 |
+| `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns
 
@@ -466,6 +478,6 @@ Switches to another branch; throws `WorkingTreeDirtyError` when rejected by `req
 readonly switchBranchState: ComputedRef<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [use-working-tree.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L80)
+Defined in: [use-working-tree.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L80)
 
-Phase of the last `switchBranch()`; **no empty** — switching to the current branch is a successful no-op.
+上一次 `switchBranch()` 的相位；**没有 empty** —— 切到当前分支是成功的 no-op

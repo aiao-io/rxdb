@@ -1,8 +1,8 @@
 # ModelI18n
 
-Defined in: [packages/rx-model/src/i18n.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L6)
+Defined in: [rx-model/src/i18n.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L6)
 
-Translation runtime consumed by the components.
+组件消费的翻译运行时。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Translation runtime consumed by the components.
 readonly changes$?: Observable<unknown>;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L12)
+Defined in: [rx-model/src/i18n.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L12)
 
-Catalog and language change notifications.
+目录和语言变化通知。
 
 ## Methods
 
@@ -24,9 +24,9 @@ Catalog and language change notifications.
 formatDate?(value, options?): string;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L14)
+Defined in: [rx-model/src/i18n.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L14)
 
-Format a date using the current language.
+使用当前语言格式化日期。
 
 #### Parameters
 
@@ -47,9 +47,9 @@ Format a date using the current language.
 formatNumber?(value, options?): string;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L16)
+Defined in: [rx-model/src/i18n.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L16)
 
-Format a number using the current language.
+使用当前语言格式化数字。
 
 #### Parameters
 
@@ -70,9 +70,9 @@ Format a number using the current language.
 resolve?(key, namespace?): object;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L10)
+Defined in: [rx-model/src/i18n.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L10)
 
-Check whether a message exists in the catalog without recording missing-entry diagnostics.
+检查目录中是否存在文案，不记录缺失诊断。
 
 #### Parameters
 
@@ -103,9 +103,9 @@ t(
 ): string;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L8)
+Defined in: [rx-model/src/i18n.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L8)
 
-Resolve a message in the namespace.
+解析命名空间中的消息。
 
 #### Parameters
 

@@ -18,13 +18,13 @@ type SqliteBackupStorage =
     };
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L25)
 
-The storage backend corresponding to the adapter's current configuration, determining whether backup / restore is possible and which restore path is taken.
+adapter 当前配置对应的存储后端，决定能否备份 / 恢复以及恢复走哪条路径。
 
-- `memory`: the database only lives in the current adapter instance; the restored connection is taken over by it directly
-- `persistent`: the database lives in browser persistent storage; restore is protected by the Web Lock and the in-database marker table, after which connecting normally is enough
-- `unsupported`: a combination not delivered yet; both backup and restore report `unsupported_combination`
+- `memory`：库只活在当前 adapter 实例里，恢复出来的连接由它直接接管
+- `persistent`：库落在浏览器持久化存储里，恢复由 Web Lock 与库内标记表保护，之后正常连接即可
+- `unsupported`：尚未交付的组合，备份与恢复都报 `unsupported_combination`
 
 ## Union Members
 
@@ -49,7 +49,7 @@ readonly kind: "memory";
 readonly label: string;
 ```
 
-`adapter.storage` written into the manifest, e.g. `memory`.
+写进 manifest 的 `adapter.storage`，例如 `memory`。
 
 ---
 
@@ -75,7 +75,7 @@ readonly kind: "persistent";
 readonly label: string;
 ```
 
-`adapter.storage` written into the manifest, e.g. `idb` / `opfs`.
+写进 manifest 的 `adapter.storage`，例如 `idb` / `opfs`。
 
 #### storageKey
 
@@ -83,7 +83,7 @@ readonly label: string;
 readonly storageKey: string;
 ```
 
-Unique key of the same persistent database; the lock name is based on it.
+同一份持久化库的唯一键，锁名以它为准。
 
 ---
 
@@ -103,7 +103,7 @@ Unique key of the same persistent database; the lock name is based on it.
 readonly actual: string;
 ```
 
-The actual value of that option.
+该选项的实际值。
 
 #### field
 
@@ -111,7 +111,7 @@ The actual value of that option.
 readonly field: string;
 ```
 
-Name of the option causing the lack of support, written into the error's `details.field`.
+导致不支持的选项名，写进错误的 `details.field`。
 
 #### kind
 

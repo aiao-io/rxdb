@@ -4,19 +4,19 @@
 function formatDateValue(v, i18n?): string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:86
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L86)
 
-Formats a date value as a local string
+格式化日期值为本地字符串
 
 ## Parameters
 
-| Parameter | Type                                      | Description                                                                                 |
-| --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `v`       | `unknown`                                 | The date value to format                                                                    |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md) | The explicitly configured formatting runtime; the original date format is kept when omitted |
+| Parameter | Type                                                       | Description                                  |
+| --------- | ---------------------------------------------------------- | -------------------------------------------- |
+| `v`       | `unknown`                                                  | 待格式化的日期值                             |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md) | 显式配置的格式化运行时；省略时保留原日期格式 |
 
 ## Returns
 
 `string`
 
-The localized date string including hours, minutes, and seconds
+包含时分秒的本地化日期字符串

@@ -4,18 +4,18 @@
 function isManualOrderEntity(metadata): boolean;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.utils.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L51)
+Defined in: [rx/src/sortable/sortable.utils.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L51)
 
-Whether the entity has manual ordering enabled.
+实体是否启用了手动排序
 
 ## Parameters
 
-| Parameter  | Type                                                                                 | Description         |
-| ---------- | ------------------------------------------------------------------------------------ | ------------------- |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](../type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | The entity metadata |
+| Parameter  | Type                                                                                      | Description |
+| ---------- | ----------------------------------------------------------------------------------------- | ----------- |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据  |
 
 ## Returns
 
 `boolean`
 
-`true` when `manualOrder: true` or `manualOrder: { groupBy }` is declared
+声明了 `manualOrder: true` 或 `manualOrder: { groupBy }` 时为 `true`

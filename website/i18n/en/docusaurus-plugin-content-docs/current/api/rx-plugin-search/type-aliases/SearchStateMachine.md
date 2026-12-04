@@ -4,6 +4,6 @@
 type SearchStateMachine = ReturnType<typeof createSearchState>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-state.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-state.ts#L175)
+Defined in: [rx-plugin-search/src/core/search-state.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L175)
 
-The return type of `createSearchState`; can be referenced structurally in `SearchHandle` implementations.
+`createSearchState` 的返回值类型；可在 `SearchHandle` 实现中按结构引用。

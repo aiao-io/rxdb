@@ -1,14 +1,13 @@
 # LockController
 
-Defined in: [widgets/lock.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L72)
+Defined in: [widgets/lock.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L72)
 
-Lock screen: covers the UI and unlocks with a password.
+锁屏：遮住界面，密码解锁。
 
 ## Remarks
 
-This is "anti-shoulder-surfing", not a security boundary: both the password hash and the lock
-state live in local storage, and the data itself is not encrypted.
-The lock state persists and syncs across tabs, so refreshing the page or opening a new tab cannot bypass it.
+这是「防偷看」而不是安全边界：密码哈希与锁定状态都在本机存储里，数据本身并未加密。
+锁定状态持久化并跨标签同步，刷新页面或新开标签不能绕过。
 
 ## Constructors
 
@@ -18,15 +17,15 @@ The lock state persists and syncs across tabs, so refreshing the page or opening
 new LockController(options): LockController;
 ```
 
-Defined in: [widgets/lock.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L87)
+Defined in: [widgets/lock.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L87)
 
-Creates the controller and reads the saved lock state.
+创建控制器并读取已保存的锁定状态。
 
 #### Parameters
 
-| Parameter | Type                                                              | Description                |
-| --------- | ----------------------------------------------------------------- | -------------------------- |
-| `options` | [`LockControllerOptions`](../interfaces/LockControllerOptions.md) | Storage, hasher, and host. |
+| Parameter | Type                                                                         | Description          |
+| --------- | ---------------------------------------------------------------------------- | -------------------- |
+| `options` | [`LockControllerOptions`](/api/rx-admin/interfaces/LockControllerOptions.md) | 存储、哈希器与宿主。 |
 
 #### Returns
 
@@ -42,13 +41,13 @@ Creates the controller and reads the saved lock state.
 get locked(): ReadableStore<boolean>;
 ```
 
-Defined in: [widgets/lock.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L79)
+Defined in: [widgets/lock.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L79)
 
-Whether the screen is locked.
+是否处于锁定状态。
 
 ##### Returns
 
-[`ReadableStore`](../interfaces/ReadableStore.md)&lt;`boolean`&gt;
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`boolean`&gt;
 
 ## Methods
 
@@ -58,9 +57,9 @@ Whether the screen is locked.
 destroy(): void;
 ```
 
-Defined in: [widgets/lock.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L146)
+Defined in: [widgets/lock.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L146)
 
-Stops cross-tab listening.
+停止跨标签监听。
 
 #### Returns
 
@@ -74,9 +73,9 @@ Stops cross-tab listening.
 hasPassword(): boolean;
 ```
 
-Defined in: [widgets/lock.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L96)
+Defined in: [widgets/lock.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L96)
 
-Whether a lock screen password is set; when unset, the lock screen requires setting one first.
+是否已设置锁屏密码；未设置时锁屏界面要求先设置。
 
 #### Returns
 
@@ -90,9 +89,9 @@ Whether a lock screen password is set; when unset, the lock screen requires sett
 lock(): void;
 ```
 
-Defined in: [widgets/lock.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L101)
+Defined in: [widgets/lock.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L101)
 
-Locks the UI.
+锁定界面。
 
 #### Returns
 
@@ -106,9 +105,9 @@ Locks the UI.
 resetPassword(): void;
 ```
 
-Defined in: [widgets/lock.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L140)
+Defined in: [widgets/lock.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L140)
 
-Forgot password: clears the password and unlocks. Data is unaffected.
+忘记密码：清除密码并解锁。数据不受影响。
 
 #### Returns
 
@@ -122,15 +121,15 @@ Forgot password: clears the password and unlocks. Data is unaffected.
 setPassword(password): Promise<void>;
 ```
 
-Defined in: [widgets/lock.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L111)
+Defined in: [widgets/lock.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L111)
 
-Sets (or changes) the lock screen password and unlocks.
+设置（或更换）锁屏密码并解锁。
 
 #### Parameters
 
-| Parameter  | Type     | Description             |
-| ---------- | -------- | ----------------------- |
-| `password` | `string` | The plaintext password. |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `password` | `string` | 明文密码。  |
 
 #### Returns
 
@@ -138,7 +137,7 @@ Sets (or changes) the lock screen password and unlocks.
 
 #### Throws
 
-Throws when the password is empty, or when the environment lacks Web Crypto.
+密码为空，或环境缺少 Web Crypto 时抛错。
 
 ---
 
@@ -148,9 +147,9 @@ Throws when the password is empty, or when the environment lacks Web Crypto.
 unlock(): void;
 ```
 
-Defined in: [widgets/lock.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L134)
+Defined in: [widgets/lock.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L134)
 
-Unlocks directly (no verification).
+直接解锁（不校验）。
 
 #### Returns
 
@@ -164,18 +163,18 @@ Unlocks directly (no verification).
 unlockWith(password): Promise<boolean>;
 ```
 
-Defined in: [widgets/lock.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L124)
+Defined in: [widgets/lock.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L124)
 
-Verifies the password and unlocks.
+校验密码并解锁。
 
 #### Parameters
 
-| Parameter  | Type     | Description             |
-| ---------- | -------- | ----------------------- |
-| `password` | `string` | The plaintext password. |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `password` | `string` | 明文密码。  |
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when correct and now unlocked; `false` when no password is set or the password is wrong.
+正确并已解锁为 `true`；未设置密码或错误为 `false`。

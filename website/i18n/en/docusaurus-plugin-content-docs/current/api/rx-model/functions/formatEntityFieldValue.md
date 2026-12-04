@@ -4,25 +4,25 @@
 function formatEntityFieldValue(type, value, format?): string;
 ```
 
-Defined in: [packages/rx-model/src/entity-value.utils.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-value.utils.ts#L247)
+Defined in: [rx-model/src/entity-value.utils.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L247)
 
-Formats a field value into a display string
+将字段值格式化为展示用字符串
 
 ## Parameters
 
-| Parameter | Type                                                  | Description                          |
-| --------- | ----------------------------------------------------- | ------------------------------------ |
-| `type`    | `string`                                              | Field type                           |
-| `value`   | `unknown`                                             | Field value                          |
-| `format?` | [`FieldFormat`](../../rx/type-aliases/FieldFormat.md) | Field semantic annotation (optional) |
+| Parameter | Type                                                 | Description          |
+| --------- | ---------------------------------------------------- | -------------------- |
+| `type`    | `string`                                             | 字段类型             |
+| `value`   | `unknown`                                            | 字段值               |
+| `format?` | [`FieldFormat`](/api/rx/type-aliases/FieldFormat.md) | 字段语义标注（可选） |
 
 ## Returns
 
 `string`
 
-The formatted string
+格式化后的字符串
 
 ## Remarks
 
-Dates are displayed in the local format, arrays are joined with a comma plus a space, and JSON-like values are serialized as JSON strings.
-`format` only affects the display form: currency/percentage/rating/duration/date display modes
+日期按本地格式展示，数组以逗号加空格连接，JSON 类值序列化为 JSON 字符串。
+`format` 只影响展示形态：货币/百分比/评分/时长/日期显示模式

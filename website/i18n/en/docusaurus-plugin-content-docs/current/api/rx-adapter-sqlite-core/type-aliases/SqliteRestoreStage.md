@@ -4,13 +4,13 @@
 type SqliteRestoreStage = 'marker-written' | 'rows-written' | 'verified' | 'persisted';
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L59)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L59)
 
-Stages a restore progresses through, each fired once in order.
+恢复进行到的阶段，按顺序各触发一次。
 
-- `marker-written`: the "restore in progress" marker table has been committed, writing to the target begins next
-- `rows-written`: schema and all rows have been written, row count matches the archive summary
-- `verified`: the system table watermark and database structure have been checked against the manifest / archive
-- `persisted`: the transaction has been committed
+- `marker-written`：「恢复进行中」标记表已提交，下面开始写目标
+- `rows-written`：结构与全部行已写入，行数与归档摘要一致
+- `verified`：系统表水位与库结构已与 manifest / 归档核对一致
+- `persisted`：事务已提交
 
-In-memory targets need no marker and no separate disk write; only `rows-written` and `verified` fire.
+内存目标没有标记也不需要单独落盘，只触发 `rows-written` 与 `verified`。

@@ -18,6 +18,7 @@ type MetadataValidationRule =
   | 'unsupportedRepositorySyncType'
   | 'missingQueryCacheAdapter'
   | 'invalidPermissions'
+  | 'invalidAccess'
   | 'invalidManualOrder'
   | 'invalidCheck'
   | 'invalidIndexWhere'
@@ -25,12 +26,12 @@ type MetadataValidationRule =
   | 'reservedName';
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L41)
+Defined in: [rx/src/entity/metadata-validate.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L42)
 
-Metadata validation rules at registration time.
+注册期元数据校验规则。
 
 ## Remarks
 
-21 items in total, produced by [validateEntityMetadata](../functions/validateEntityMetadata.md).
-`missingRelationPrimary` / `unsupportedRelationValueType` belong to [RelationResolutionRule](RelationResolutionRule.md),
-produced by the field description DTO generation phase, not in this union.
+全集 22 项，由 [validateEntityMetadata](/api/rx/functions/validateEntityMetadata.md) 产出。
+`missingRelationPrimary` / `unsupportedRelationValueType` 属于 [RelationResolutionRule](/api/rx/type-aliases/RelationResolutionRule.md)，
+由字段描述 DTO 的生成阶段产出，不在本联合内。

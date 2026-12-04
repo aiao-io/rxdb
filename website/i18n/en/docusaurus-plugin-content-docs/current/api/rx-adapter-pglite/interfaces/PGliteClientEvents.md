@@ -1,9 +1,10 @@
 # PGliteClientEvents
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L219)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L219)
 
-PGlite client event map:
-each [PGliteChangeType](../enumerations/PGliteChangeType.md) maps to a [PGliteChangeEvent](PGliteChangeEvent.md), used for strongly typed inference of `addEventListener` on [PGliteClient](../classes/PGliteClient.md) (based on [EventDispatcher](../../utils/classes/EventDispatcher.md)).
+PGlite 客户端事件映射：
+每个 [PGliteChangeType](/api/rx-adapter-pglite/enumerations/PGliteChangeType.md) 对应一个 [PGliteChangeEvent](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md)，
+用于 [PGliteClient](/api/rx-adapter-pglite/classes/PGliteClient.md)（基于 [EventDispatcher](/api/utils/classes/EventDispatcher.md)）的 `addEventListener` 强类型推断。
 
 ## Properties
 
@@ -13,7 +14,7 @@ each [PGliteChangeType](../enumerations/PGliteChangeType.md) maps to a [PGliteCh
 DELETE: PGliteChangeEvent;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L222)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L222)
 
 ---
 
@@ -23,7 +24,7 @@ Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:222](https://github.
 INSERT: PGliteChangeEvent;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L220)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L220)
 
 ---
 
@@ -33,4 +34,4 @@ Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:220](https://github.
 UPDATE: PGliteChangeEvent;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L221)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L221)

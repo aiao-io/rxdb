@@ -1,36 +1,36 @@
 # RxDBMixedVersionedCacheTransactionError
 
-Defined in: [packages/rx/src/RxDBError.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L202)
+Defined in: [rx/src/RxDBError.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L210)
 
-A single bulk mutation mixes QueryCache entities with versioned (Full / Filter) entities.
+一次批量修改混入了 QueryCache 实体与版本化（Full / Filter）实体。
 
 ## Remarks
 
-The write semantics of the two are irreconcilable: versioned entities write locally and enter the changelog, QueryCache entities write to the remote first and then land in a disposable cache.
-Executing them in one batch only yields "half entered the change history, half did not", so it is rejected at the entrance and the caller splits the batch.
+两者的写语义不可调和：版本化实体写本地并进 changelog，QueryCache 实体先写远端再落可丢弃缓存。
+同批执行只会得到「一半进了变更历史、一半没有」，因此在入口拒绝，由调用方分批。
 
-`code` rather than `name` is this class's discriminant: the string is specified by `US-306 FR-046`, reused across stories,
-and must not be renamed. It is also an entry in `@aiao/rx-plugin-working-tree`'s `CommitErrorCode` table — but
-**this class predates that table**, and this class belongs to the core: the core depending on a plugin for a single string means making
-"not installing the plugin" impossible. So the literal is written here, not taken from the table.
+`code` 而非 `name` 是本类的判别位：该字符串由 `US-306 FR-046` 指定，跨故事复用，
+不得改名。它也是 `@aiao/rx-plugin-working-tree` 那张 `CommitErrorCode` 码表里的一条——
+但**本类先于那张表存在**，而且本类属于核心：核心为了一个字符串反向依赖插件，等于把
+「不装插件」这件事变成不可能。所以这里写字面量，不从码表取。
 
-The two sides cannot drift: that code table is a const object, not an `enum` (its
+两边不会漂：那张码表是 const 对象不是 `enum`（它的
 
 ## Fileoverview
 
-self-description exists precisely to accommodate the bare literal this class
-has long used), so the members' static types are ordinary string literals and the two sides are value-compatible; the code table side also
-has a test pinning the key-value pairs byte-for-byte identical.
+自陈，正是为了迁就本类
+早就在用的裸字面量），成员的静态类型就是普通字符串字面量，于是两侧逐值兼容；且码表那侧
+有一条钉死键值逐字相同的测试。
 
-New errors in the other packages still discriminate primarily by class name; do not copy this class.
+其余各包的新错误仍按「类名主判别」，不要照抄本类。
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Extended by
 
-- [`MixedVersionedCacheTransactionError`](../../rx-plugin-working-tree/classes/MixedVersionedCacheTransactionError.md)
+- [`MixedVersionedCacheTransactionError`](/api/rx-plugin-working-tree/classes/MixedVersionedCacheTransactionError.md)
 
 ## Constructors
 
@@ -40,14 +40,14 @@ New errors in the other packages still discriminate primarily by class name; do 
 new RxDBMixedVersionedCacheTransactionError(cacheEntities, versionedEntities): RxDBMixedVersionedCacheTransactionError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L206)
+Defined in: [rx/src/RxDBError.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L214)
 
 #### Parameters
 
-| Parameter           | Type                | Description                                                      |
-| ------------------- | ------------------- | ---------------------------------------------------------------- |
-| `cacheEntities`     | readonly `string`[] | The names of entities going through QueryCache in this batch     |
-| `versionedEntities` | readonly `string`[] | The names of entities going through versioned sync in this batch |
+| Parameter           | Type                | Description                  |
+| ------------------- | ------------------- | ---------------------------- |
+| `cacheEntities`     | readonly `string`[] | 本批中走 QueryCache 的实体名 |
+| `versionedEntities` | readonly `string`[] | 本批中走版本化同步的实体名   |
 
 #### Returns
 
@@ -55,7 +55,7 @@ Defined in: [packages/rx/src/RxDBError.ts:206](https://github.com/aiao-io/rxdb/b
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -65,9 +65,9 @@ Defined in: [packages/rx/src/RxDBError.ts:206](https://github.com/aiao-io/rxdb/b
 readonly cacheEntities: readonly string[];
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L208)
+Defined in: [rx/src/RxDBError.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L216)
 
-The names of entities going through QueryCache in this batch
+本批中走 QueryCache 的实体名
 
 ---
 
@@ -77,11 +77,11 @@ The names of entities going through QueryCache in this batch
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -91,9 +91,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "mixed_versioned_cache_transaction" = 'mixed_versioned_cache_transaction';
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L204)
+Defined in: [rx/src/RxDBError.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L212)
 
-The stable error code specified by US-306 FR-046; see this class for why a literal is written instead of taking from the code table
+US-306 FR-046 指定的稳定错误码；写字面量而非取自码表的理由见本类
 
 #### Remarks
 
@@ -105,11 +105,11 @@ The stable error code specified by US-306 FR-046; see this class for why a liter
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -119,11 +119,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -133,11 +133,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -147,9 +147,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly versionedEntities: readonly string[];
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L210)
+Defined in: [rx/src/RxDBError.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L218)
 
-The names of entities going through versioned sync in this batch
+本批中走版本化同步的实体名
 
 ---
 
@@ -159,7 +159,7 @@ The names of entities going through versioned sync in this batch
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -173,7 +173,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -183,7 +183,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -242,7 +242,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -252,7 +252,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -271,4 +271,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

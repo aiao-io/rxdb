@@ -1,8 +1,8 @@
 # FormFieldValidationError
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L92)
+Defined in: [rx-model/src/entity-form/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L92)
 
-Form field validation error
+表单字段校验错误
 
 ## Properties
 
@@ -12,9 +12,9 @@ Form field validation error
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L94)
+Defined in: [rx-model/src/entity-form/interfaces.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L94)
 
-Name of the field that failed
+出错字段名
 
 ---
 
@@ -24,9 +24,9 @@ Name of the field that failed
 message: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L96)
+Defined in: [rx-model/src/entity-form/interfaces.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L96)
 
-Error message
+错误提示信息
 
 ---
 
@@ -36,9 +36,9 @@ Error message
 reason?: object;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L98)
+Defined in: [rx-model/src/entity-form/interfaces.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L98)
 
-Deterministic validation source used to regenerate the message in the current language.
+用于按当前语言重新生成文案的确定性校验来源。
 
 #### kind
 
@@ -46,7 +46,7 @@ Deterministic validation source used to regenerate the message in the current la
 kind: 'validation' | 'parse';
 ```
 
-Distinguishes field constraint validation from input parsing failures.
+区分字段约束校验与输入解析失败。
 
 #### value
 
@@ -54,4 +54,4 @@ Distinguishes field constraint validation from input parsing failures.
 value: unknown;
 ```
 
-The raw field value at the time the error was produced.
+产生该错误时的原始字段值。

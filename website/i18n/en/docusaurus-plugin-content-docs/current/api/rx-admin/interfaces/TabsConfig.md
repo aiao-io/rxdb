@@ -1,8 +1,8 @@
 # TabsConfig
 
-Defined in: [tabs/tabs-store.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L28)
+Defined in: [tabs/tabs-store.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L28)
 
-The tab bar configuration that follows the preferences.
+页签栏随偏好变化的配置。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The tab bar configuration that follows the preferences.
 readonly maxCount: number;
 ```
 
-Defined in: [tabs/tabs-store.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L32)
+Defined in: [tabs/tabs-store.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L32)
 
-The tab limit; 0 means unlimited.
+页签上限，0 不限。
 
 ---
 
@@ -24,9 +24,9 @@ The tab limit; 0 means unlimited.
 readonly persist: TabbarPersist;
 ```
 
-Defined in: [tabs/tabs-store.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L30)
+Defined in: [tabs/tabs-store.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L30)
 
-The persistence location.
+持久化位置。
 
 ---
 
@@ -36,6 +36,6 @@ The persistence location.
 readonly visitHistory: boolean;
 ```
 
-Defined in: [tabs/tabs-store.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L34)
+Defined in: [tabs/tabs-store.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L34)
 
-Whether to record visit history.
+是否记录访问历史。

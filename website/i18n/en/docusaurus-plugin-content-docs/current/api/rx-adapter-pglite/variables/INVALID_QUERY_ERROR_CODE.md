@@ -4,12 +4,15 @@
 const INVALID_QUERY_ERROR_CODE: 'INVALID_QUERY';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L128)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L128)
 
-Error code for query compilation failures: when `where` / `orderBy` cannot be translated into SQL.
+查询编译失败的错误码：`where` / `orderBy` 无法被翻译成 SQL。
 
 ## Remarks
 
-The cause lies **only in the query supplied by the caller** — unknown fields, illegal operators, wrong value shapes, illegal ordering directions, etc. Upper layers (such as a server that fronts the adapter behind HTTP) use this to classify such cases as 4xx, while every other [RxdbAdapterPGliteError](../classes/RxdbAdapterPGliteError.md) is treated as a server-side failure: without this code, internal failures (`Unsupported repository type`, `DURABILITY_LOST`, etc.) would be misclassified wholesale as client errors.
+成因**只在调用方给的查询本身**——未知字段、非法算子、值形状不对、非法排序方向等。
+上层（如把适配器架在 HTTP 后面的服务端）据此把这一类判成 4xx，其余
+[RxdbAdapterPGliteError](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md) 一律按服务端故障处理：没有这个码，内部失败
+（`Unsupported repository type`、`DURABILITY_LOST` 等）会被整类误判成客户端错误。
 
-Does not cover query value conversion failures for bigint / binary — that path throws `TypeError`, not this class of error.
+不覆盖 bigint / binary 的查询值转换——那条路抛的是 `TypeError`，不是本类。

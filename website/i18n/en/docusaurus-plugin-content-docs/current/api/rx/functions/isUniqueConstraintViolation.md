@@ -4,28 +4,28 @@
 function isUniqueConstraintViolation(cause): boolean;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L223)
+Defined in: [rx/src/system/migration.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L222)
 
-Determines whether an error is a unique / primary key constraint conflict.
+判定错误是否为唯一/主键约束冲突。
 
 ## Parameters
 
-| Parameter | Type      | Description                         |
-| --------- | --------- | ----------------------------------- |
-| `cause`   | `unknown` | The raw error thrown by the adapter |
+| Parameter | Type      | Description          |
+| --------- | --------- | -------------------- |
+| `cause`   | `unknown` | 适配器抛出的原始错误 |
 
 ## Returns
 
 `boolean`
 
-`true` when it is a unique / primary key constraint conflict
+是唯一/主键约束冲突时返回 `true`
 
 ## Remarks
 
-Each adapter's error object has a different shape; the only things in common are two: PostgreSQL's SQLSTATE `23505`,
-and the native text always present in the messages of the SQLite bindings (wa-sqlite / sqlite-wasm / sqliteai / node).
-Only these two are matched; other errors are rethrown unchanged — the same definition as `sqlite-core-keyring-storage.ts` (SQLC-029).
+各适配器的错误对象结构不一，能共用的只有两样：PostgreSQL 的 SQLSTATE `23505`，
+以及 SQLite 各绑定（wa-sqlite / sqlite-wasm / sqliteai / node）消息里必带的原生文本。
+只匹配这两类，其余错误原样上抛 —— 与 `sqlite-core-keyring-storage.ts` 同一口径（SQLC-029）。
 
-**Do not** use it to judge whether a write failure at an arbitrary location **is** a concurrency conflict: it only says "this is a unique constraint violation",
-not "which table and which index conflicted". The caller must sandwich it around that one INSERT it sent itself,
-otherwise an unrelated unique constraint error in user code would be misread (see [RxDBMigrationClaimConflictError](../classes/RxDBMigrationClaimConflictError.md)).
+**不要**拿它去判断任意位置的写失败**是不是**并发冲突：它只说「这是唯一约束冲突」，
+说不了「冲突的是哪张表哪个索引」。调用方必须把它夹在那一条自己发出的 INSERT 上，
+否则用户代码里一条无关的唯一约束错误会被误读（见 [RxDBMigrationClaimConflictError](/api/rx/classes/RxDBMigrationClaimConflictError.md)）。

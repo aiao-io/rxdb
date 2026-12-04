@@ -1,20 +1,20 @@
 # RxDBAdapters
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1164)
+Defined in: [rx/src/rx-adapter.ts:1243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1243)
 
-Type registry of registered adapters.
+已注册适配器的类型注册表
 
 ## Remarks
 
-This interface is **intentionally empty**: each adapter package merges its own name and implementation class in
-via `declare module '@aiao/rx'` (the `rxdb-adapter-sqlite` / `-sqlite-wasm` / `-wa-sqlite` / `-pglite` /
-`-sqliteai` five packages all do this).
+这个接口**有意为空**：每个适配器包用 `declare module '@aiao/rx'` 把自己的名字
+与实现类合并进来（`rx-adapter-sqlite` / `-sqlite-wasm` / `-wa-sqlite` /
+`-pglite` / `-sqliteai` 五个包都这么做）。
 
-It used to carry the `[name: string]: IRxDBAdapter` index signature, which made `keyof RxDBAdapters` always
-`string` and `RxDBAdapters[K]` always `IRxDBAdapter` — so those five `declare module` merges **none took
-effect**, and `getAdapter('sqlite')` could only ever get the base interface. The index signature has been
-removed; the "name may be any string" concern is now carried by [RxDBAdapterName](../type-aliases/RxDBAdapterName.md)
-and `getAdapter`'s loose overload.
+此前这里带着 `[name: string]: IRxDBAdapter` 索引签名，
+于是 `keyof RxDBAdapters` 恒为 `string`、`RxDBAdapters[K]` 恒为 `IRxDBAdapter` ——
+那五处 `declare module` **一个都没生效**，`getAdapter('sqlite')` 永远只能拿到基接口。
+索引签名已删除；「名字可以是任意字符串」这件事改由
+[RxDBAdapterName](/api/rx/type-aliases/RxDBAdapterName.md) 和 `getAdapter` 的宽松重载承担。
 
 ## Example
 

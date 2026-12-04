@@ -1,12 +1,14 @@
 # WorkingTreeRestoreEntityRef
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L70)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L70)
 
-A row's three-part identity: namespace, entity name, entity primary key.
+一行的三段身份：命名空间、实体名、实体主键。
 
 ## Remarks
 
-Named rather than written as an anonymous object in place: it is the element type of [WorkingTreeRestoreTarget.entities](WorkingTreeRestoreTarget.md#entities), and callers constructing that array must be able to name it — a type only reachable by indexing `WorkingTreeRestoreTarget['entities']` has no docs and cannot be imported alone in the IDE.
+具名而不是就地写个匿名对象：它是 [WorkingTreeRestoreTarget.entities](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md#entities) 的元素类型，
+而调用方要构造这个数组就得能叫出它的名字——只能靠 `WorkingTreeRestoreTarget['entities']`
+索引出来的类型，在 IDE 里既没有文档也没法单独 import。
 
 ## Properties
 
@@ -16,9 +18,9 @@ Named rather than written as an anonymous object in place: it is the element typ
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L75)
 
-The target entity name
+目标实体名
 
 ---
 
@@ -28,9 +30,9 @@ The target entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L78)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L78)
 
-The target row's primary key value
+目标行的主键值
 
 ---
 
@@ -40,6 +42,6 @@ The target row's primary key value
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L72)
 
-The namespace the target entity lives in
+目标实体所在的命名空间

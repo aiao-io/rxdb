@@ -4,19 +4,19 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L71)
+Defined in: [rx-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L71)
 
-Reads the current database's sync state.
+读取当前数据库的同步状态。
 
 ## Returns
 
-[`SyncStateResource`](../interfaces/SyncStateResource.md)
+[`SyncStateResource`](/api/rx-angular/interfaces/SyncStateResource.md)
 
-See [SyncStateResource](../interfaces/SyncStateResource.md)
+见 [SyncStateResource](/api/rx-angular/interfaces/SyncStateResource.md)
 
 ## Throws
 
-Throws when there is no `provideRxDB`, the database is not ready yet, or creation failed (same semantics as `useRxDB`)
+没有 `provideRxDB`、数据库尚未就绪，或创建失败时抛错（与 `useRxDB` 同语义）
 
 ## Example
 
@@ -24,7 +24,7 @@ Throws when there is no `provideRxDB`, the database is not ready yet, or creatio
 @Component({
   template: `
     @if (!sync.online()) {
-      <span>Offline · {{ sync.pendingCount() }} pending pushes</span>
+      <span>离线 · 待推 {{ sync.pendingCount() }} 条</span>
     }
   `
 })
@@ -35,8 +35,11 @@ export class SyncBanner {
 
 ## Remarks
 
-**Must be called in an Angular injection context** — it gets the database via `useRxDB()`, and the subscription hangs on the current `DestroyRef`, unsubscribing automatically when the injector is destroyed.
+**必须在 Angular 注入上下文中调用** —— 它经 `useRxDB()` 取库，订阅也挂在当前
+`DestroyRef` 上，注入器销毁时自动退订。
 
-When the database cannot be obtained it **throws instead of** returning an "all fine" default: that would disguise "the panel is not connected" as "nothing pending to push" — exactly the case where it most needs to speak up.
+数据库取不到时**抛错而不是**返回一份「一切正常」的默认值：那会把「面板没接上」
+伪装成「没有待推变更」，恰好是最需要出声的时候不出声。
 
-The upstream is a stream backed by a `BehaviorSubject`, so the first read already gets the current value, making `initialValue` effectively unobservable — it still comes from the same snapshot, without introducing a second initial-value convention.
+上游是 `BehaviorSubject` 支撑的流，首次读取即拿到当前值，因此 `initialValue`
+实际上观察不到 —— 它仍取自同一份快照，不引入第二个初值口径。

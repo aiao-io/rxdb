@@ -4,15 +4,15 @@
 type HttpChangeFeedNotificationHook = (report) => void;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L430)
+Defined in: [rx-adapter-http/src/http.interface.ts:430](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L430)
 
-Diagnostic callback: invoked when a parseable change notification is received (whether or not suppressed).
+诊断回调：收到一条读得懂的变更通知时被调用（无论是否被抑制）。
 
 ## Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `report`  | [`HttpChangeFeedNotificationReport`](../interfaces/HttpChangeFeedNotificationReport.md) |
+| Parameter | Type                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `report`  | [`HttpChangeFeedNotificationReport`](/api/rx-adapter-http/interfaces/HttpChangeFeedNotificationReport.md) |
 
 ## Returns
 
@@ -20,4 +20,5 @@ Diagnostic callback: invoked when a parseable change notification is received (w
 
 ## Remarks
 
-**Called synchronously, return value ignored, thrown errors discarded**, on the same basis as [HttpChangeFeedUnavailableHook](HttpChangeFeedUnavailableHook.md): a failing diagnostic port must never take down invalidation reporting.
+**同步调用、返回值忽略、抛错被丢弃**，与 [HttpChangeFeedUnavailableHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md) 同一条口径：
+诊断口失败绝不能带塌失效上报。

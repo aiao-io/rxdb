@@ -4,28 +4,28 @@
 function useGraphNeighbors<T>(EntityType, options): RxDBResource<GraphQueryResult<NeighborResult<T, EdgeInfo>>>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L259)
+Defined in: [rx-angular/src/hooks.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L259)
 
-Finds adjacent entities in a graph structure
+查找图结构中的邻接实体
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                      | Description                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                                       | Entity class                                              |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | Graph query parameters (entityId, direction, level, etc.) |
+| Parameter    | Type                                                                                                                                                                  | Description                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `EntityType` | `T`                                                                                                                                                                   | 实体类                               |
+| `options`    | [`UseOptions`](/api/rx-angular/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | 图查询参数（entityId、方向、层级等） |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](../interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](../../rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
+[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-angular/type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](/api/rx-angular/interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
 
-Resource signal containing the neighbor entities
+返回包含邻居实体的资源 signal
 
 ## Example
 

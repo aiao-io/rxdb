@@ -1,8 +1,17 @@
 # PermissionViolation
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L77)
+Defined in: [rx/src/entity/entity-permissions.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L124)
 
-One permission violation: which write operation of which entity was rejected by the public write entry points.
+一条权限违规：哪个实体的哪个写操作被公开写入口拒绝
+
+## Remarks
+
+`'system'` 的违规恰是这三个字段（US-027）。规则形式的违规（US-029）是它的扩展
+[PermissionRuleViolation](/api/rx/interfaces/PermissionRuleViolation.md)，多带行 id、作用域、所需权限与原因，用 [isPermissionRuleViolation](/api/rx/functions/isPermissionRuleViolation.md) 区分。
+
+## Extended by
+
+- [`PermissionRuleViolation`](/api/rx/interfaces/PermissionRuleViolation.md)
 
 ## Properties
 
@@ -12,9 +21,9 @@ One permission violation: which write operation of which entity was rejected by 
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L81)
+Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L128)
 
-Entity name (the `name` in the metadata).
+实体名（元数据里的 `name`）
 
 ---
 
@@ -24,9 +33,9 @@ Entity name (the `name` in the metadata).
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L79)
+Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L126)
 
-The namespace the entity lives in.
+实体所在命名空间
 
 ---
 
@@ -36,6 +45,6 @@ The namespace the entity lives in.
 readonly operation: EntityOperation;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L83)
+Defined in: [rx/src/entity/entity-permissions.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L130)
 
-The rejected write operation.
+被拒绝的写操作

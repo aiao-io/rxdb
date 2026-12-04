@@ -1,14 +1,14 @@
-# rxdb-plugin-search-react
+# rx-plugin-search-react
 
-The React integration layer for [`@aiao/rx-plugin-search`](../rx-plugin-search/README.md). Provides the `useSearch()` hook, which adapts the search plugin's `SearchHandle` into a React state consumption interface.
+[`@aiao/rx-plugin-search`](/api/rx-plugin-search/README.md) 的 React 集成层。提供 `useSearch()` hook，将搜索插件的 `SearchHandle` 适配为 React 状态消费接口。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-plugin-search-react react rxjs
 ```
 
-## Usage
+## 用法
 
 ```tsx
 import type { RxDB } from '@aiao/rx';
@@ -47,32 +47,32 @@ export function SearchPage({ database }: { readonly database: RxDB }) {
 }
 ```
 
-`startSearch()` must complete before rendering `SearchPage`. The plugin declares `inject: ['adapter:local']`, so the host installs it only after the local
-adapter is ready; therefore FTS is already installed by the time `await connect()` returns. `database.searchPlugin.ready`
-is an explicit confirmation of "is it installed" — it resolves on success, rejects with the original error on failure, and rejects with `destroyed` after the epoch is released (disconnect / rollback).
-It is one per connection epoch, so it must be read again after reconnecting; it cannot be treated as an always-successful probe.
+`startSearch()` 必须在渲染 `SearchPage` 前完成。插件声明 `inject: ['adapter:local']`，宿主在本地
+适配器就绪后才安装它，因此 `await connect()` 返回时 FTS 已经装好；`database.searchPlugin.ready`
+是「装上没有」的显式确认——安装成功 resolve，失败 reject 原始错误，纪元被释放（断连 / 回滚）后
+reject `destroyed`。它一个连接纪元一格，重连之后要重新读一次，不能当成永远成功的探针。
 
-`useSearch` returns `UseSearchReturn`. The hook owns the `SearchHandle` and automatically
-calls `destroy()` when the component unmounts or is rebuilt; callers should not destroy the underlying handle again.
+`useSearch` 返回 `UseSearchReturn`。hook 持有 `SearchHandle` 的所有权，组件卸载或重建时自动
+`destroy()`；调用方不要再次销毁底层 handle。
 
-### Rebuild contract (consistent across all three frameworks)
+### 重建契约（三端一致）
 
-When `source` changes, or any of `options`'s `collections` / `debounce` / `pageSize` / `snippetLength`
-changes, the old `SearchHandle` is destroyed and a new handle is seeded with the **user's current query**:
+`source` 变化、或 `options` 的 `collections` / `debounce` / `pageSize` / `snippetLength`
+任一变化时，旧 `SearchHandle` 被销毁、新 handle 以**用户当前 query** 播种：
 
-- `initialQuery` only acts as a seed **at first creation** and does not participate in the rebuild criteria afterwards,
-  so passing `initialQuery: query` does not rebuild the handle on every keystroke;
-- `options` are compared semantically (rather than by reference), so a new object literal produced by each render does not trigger a rebuild;
-- after a rebuild, `loadMore` / `clear` / `retry` are always routed to the latest handle, and late emissions from the old handle no longer write to the output.
+- `initialQuery` **只在首次创建时**作种子，此后不再参与重建判据，
+  因此传 `initialQuery: query` 不会导致每次击键重建 handle；
+- `options` 按语义（而非引用）比较，每次渲染新建的字面量不触发重建；
+- 重建后 `loadMore` / `clear` / `retry` 一律路由到最新 handle，旧 handle 的晚到 emission 不再写入输出。
 
-The criteria are shared across all three frameworks via core's `searchOptionsEqual`, so rebuild timing never differs by framework.
+判据由 core 的 `searchOptionsEqual` 三端共用，重建时机不会因框架而异。
 
-Symmetric functionality across the three frameworks: Angular uses `useSearch` ([`@aiao/rx-plugin-search-angular`](../rx-plugin-search-angular/README.md)), Vue uses `useSearch` ([`@aiao/rx-plugin-search-vue`](../rx-plugin-search-vue/README.md)).
+三框架同功能对称：Angular 用 `useSearch`（[`@aiao/rx-plugin-search-angular`](/api/rx-plugin-search-angular/README.md)），Vue 用 `useSearch`（[`@aiao/rx-plugin-search-vue`](/api/rx-plugin-search-vue/README.md)）。
 
-## Documentation
+## 文档
 
-- Repository home: [https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
-- See the project documentation site for framework integration and search guides
+- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 框架集成与搜索指南见项目文档站
 
 ## License
 
@@ -80,28 +80,28 @@ Symmetric functionality across the three frameworks: Angular uses `useSearch` ([
 
 ## Classes
 
-| Class                                                   | Description                                                                                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [SearchExecutionError](classes/SearchExecutionError.md) | Runtime execution error (SQL failure / storage unavailable); recoverable via [SearchHandle.retry](interfaces/SearchHandle.md#retry). |
+| Class                                                                               | Description                                                                                                                               |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [SearchExecutionError](/api/rx-plugin-search-react/classes/SearchExecutionError.md) | 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rx-plugin-search-react/interfaces/SearchHandle.md#retry) 恢复。 |
 
 ## Interfaces
 
-| Interface                                          | Description                                                                                                                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [SearchHandle](interfaces/SearchHandle.md)         | The reactive handle returned by `collection.search()` / `rxDB.search()`.                                                                                          |
-| [SearchOptions](interfaces/SearchOptions.md)       | Adjustable parameters for a single search request; can override the [SearchPluginOptions](../rx-plugin-search/interfaces/SearchPluginOptions.md) global defaults. |
-| [SearchResult](interfaces/SearchResult.md)         | A single search hit.                                                                                                                                              |
-| [SearchSourceLike](interfaces/SearchSourceLike.md) | The minimal data source shape exposing a `search()` method (`RxDB` / `RxCollection`).                                                                             |
-| [UseSearchReturn](interfaces/UseSearchReturn.md)   | Return value of [useSearch](functions/useSearch.md).                                                                                                              |
+| Interface                                                                      | Description                                                                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| [SearchHandle](/api/rx-plugin-search-react/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchOptions](/api/rx-plugin-search-react/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
+| [SearchResult](/api/rx-plugin-search-react/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
+| [SearchSourceLike](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [UseSearchReturn](/api/rx-plugin-search-react/interfaces/UseSearchReturn.md)   | [useSearch](/api/rx-plugin-search-react/functions/useSearch.md) 返回值。                                                 |
 
 ## Type Aliases
 
-| Type Alias                                 | Description                                          |
-| ------------------------------------------ | ---------------------------------------------------- |
-| [SearchState](type-aliases/SearchState.md) | The five states of the `SearchHandle` state machine. |
+| Type Alias                                                             | Description                 |
+| ---------------------------------------------------------------------- | --------------------------- |
+| [SearchState](/api/rx-plugin-search-react/type-aliases/SearchState.md) | `SearchHandle` 状态机五态。 |
 
 ## Functions
 
-| Function                            | Description                                                        |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| [useSearch](functions/useSearch.md) | Adapts the reactive outputs of a `SearchHandle` into a React hook. |
+| Function                                                        | Description                                       |
+| --------------------------------------------------------------- | ------------------------------------------------- |
+| [useSearch](/api/rx-plugin-search-react/functions/useSearch.md) | 将 `SearchHandle` 的响应式输出适配为 React hook。 |

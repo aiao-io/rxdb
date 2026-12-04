@@ -4,15 +4,15 @@
 function buildLocaleChain(preferences): string[];
 ```
 
-Defined in: [locale.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L33)
+Defined in: [locale.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L46)
 
-Each node tries the exact match first and then the parent language, finally deduplicated in order of first appearance.
+每个节点先精确匹配再查父语言，最后按首次出现顺序去重。
 
 ## Parameters
 
-| Parameter     | Type                                                      |
-| ------------- | --------------------------------------------------------- |
-| `preferences` | [`LocalePreferences`](../interfaces/LocalePreferences.md) |
+| Parameter     | Type                                                                |
+| ------------- | ------------------------------------------------------------------- |
+| `preferences` | [`LocalePreferences`](/api/rx-i18n/interfaces/LocalePreferences.md) |
 
 ## Returns
 

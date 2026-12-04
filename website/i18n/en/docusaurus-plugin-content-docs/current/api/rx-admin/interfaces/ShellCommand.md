@@ -1,8 +1,8 @@
 # ShellCommand
 
-Defined in: [shell/types.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L67)
+Defined in: [shell/types.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L67)
 
-A command registered in the command palette.
+注册到命令面板的命令。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A command registered in the command palette.
 readonly id: string;
 ```
 
-Defined in: [shell/types.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L69)
+Defined in: [shell/types.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L69)
 
-The unique identifier.
+唯一标识。
 
 ---
 
@@ -24,9 +24,9 @@ The unique identifier.
 readonly keywords?: readonly string[];
 ```
 
-Defined in: [shell/types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L73)
+Defined in: [shell/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L73)
 
-Extra search terms.
+额外检索词。
 
 ---
 
@@ -36,9 +36,9 @@ Extra search terms.
 readonly label: string;
 ```
 
-Defined in: [shell/types.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L71)
+Defined in: [shell/types.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L71)
 
-The display text.
+显示文本。
 
 ---
 
@@ -48,9 +48,9 @@ The display text.
 readonly run: () => void | Promise<void>;
 ```
 
-Defined in: [shell/types.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L75)
+Defined in: [shell/types.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L75)
 
-Executes.
+执行。
 
 #### Returns
 

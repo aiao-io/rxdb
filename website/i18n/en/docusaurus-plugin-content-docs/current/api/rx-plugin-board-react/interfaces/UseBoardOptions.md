@@ -1,8 +1,8 @@
 # UseBoardOptions
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/use-board.ts#L67)
+Defined in: [rx-plugin-board-react/src/use-board.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/use-board.ts#L67)
 
-Optional parameters of [useBoard](../functions/useBoard.md).
+[useBoard](/api/rx-plugin-board-react/functions/useBoard.md) 的可选参数。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Optional parameters of [useBoard](../functions/useBoard.md).
 readonly search?: object;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/use-board.ts#L71)
+Defined in: [rx-plugin-board-react/src/use-board.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/use-board.ts#L71)
 
-In-board search (US-539 phase B): injects the upstream full-text source (a search plugin instance). Without it there is no search capability.
+板内搜索（US-539 阶段 B）：注入上游全文源（搜索插件实例）。不传则无搜索能力。
 
 #### upstream
 
@@ -30,9 +30,9 @@ readonly upstream: BoardSearchUpstream;
 readonly searchUnavailableReason?: BoardSearchUnavailableReason;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/use-board.ts#L73)
+Defined in: [rx-plugin-board-react/src/use-board.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/use-board.ts#L73)
 
-Host-provided reason when search is unavailable.
+搜索不可用时由宿主说明原因。
 
 ---
 
@@ -42,6 +42,6 @@ Host-provided reason when search is unavailable.
 readonly storage?: UseBoardStorage;
 ```
 
-Defined in: [packages/rx-plugin-board-react/src/use-board.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-react/src/use-board.ts#L69)
+Defined in: [rx-plugin-board-react/src/use-board.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/use-board.ts#L69)
 
-Local storage (defaults to localStorage; tests inject an in-memory table).
+本地记录存储（默认 localStorage；测试注入内存表）。

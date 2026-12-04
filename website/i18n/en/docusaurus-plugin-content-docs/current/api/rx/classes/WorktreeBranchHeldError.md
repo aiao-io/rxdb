@@ -1,25 +1,25 @@
 # WorktreeBranchHeldError
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L218)
+Defined in: [rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L218)
 
-The branch is already held by a writable checkout; the main checkout cannot hold it again.
+分支已被可写检出位持有，主检出位不能再持有它。
 
 ## Remarks
 
-"A branch is held by at most one checkout" (US-314 design point 2, corresponding to git's `already used by worktree`).
-`RxDBBranch.activeKey` therefore has three kinds of values: `NULL` means nobody holds it, [ACTIVE\_BRANCH\_KEY](../variables/ACTIVE_BRANCH_KEY.md) means the main checkout holds it,
-and everything else is some writable checkout's hold key. The shape of hold keys is up to the checkout-opening side; here only "not one of the first two" is recognized.
+「一条分支至多被一个检出位持有」（US-314 设计指点 2，对应 git 的 `already used by worktree`）。
+`RxDBBranch.activeKey` 因此有三种值：`NULL` 是没人持有，[ACTIVE\_BRANCH\_KEY](/api/rx/variables/ACTIVE_BRANCH_KEY.md) 是主检出位持有，
+其余都是某个可写检出位的持有键。持有键的形状归打开检出位的那一方定，这里只认「不是前两种」。
 
-A unique index cannot cover this: when the main checkout lights up a branch it writes the sentinel, which just **overwrites** the hold key — the index contains only
-one sentinel all along and never collides. So every write that lets the main checkout hold a branch (switching branches, lighting up `main` when there is no active branch,
-backfilling the sentinel in system migrations) must first go through [WorktreeBranchHeldError.throwIfHeld](#throwifheld). Paths that only re-mount triggers and do not touch the branch table
-(writes with triggers off, switching without a target branch, US-314 B1.3) take no branch and are not in this list.
+唯一索引兜不住这一条：主检出位点亮一条分支时写的是哨兵，正好把持有键**覆盖**掉，索引里自始至终
+只有一个哨兵，撞不上。所以每一处让主检出位持有某条分支的写（切分支、零 active 时点亮 `main`、
+系统迁移回填哨兵）都要先过 [WorktreeBranchHeldError.throwIfHeld](#throwifheld)。只重挂触发器、不碰分支表的路径
+（关触发器的写、省略目标分支的切换，US-314 B1.3）不拿下任何分支，不在此列。
 
-It only rejects — no grabbing and no swapping: grabbing would leave that checkout believing the branch is still its own; lighting up another branch would be switching branches on the user's behalf.
+只拒，不抢也不换：抢了，那个检出位还以为分支是自己的；换一条分支点亮，是替用户切分支。
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -29,14 +29,14 @@ It only rejects — no grabbing and no swapping: grabbing would leave that check
 new WorktreeBranchHeldError(branchId, holderKey): WorktreeBranchHeldError;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L222)
+Defined in: [rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L222)
 
 #### Parameters
 
-| Parameter   | Type     | Description                                        |
-| ----------- | -------- | -------------------------------------------------- |
-| `branchId`  | `string` | The id of the held branch                          |
-| `holderKey` | `string` | The hold key written by the checkout that holds it |
+| Parameter   | Type     | Description                    |
+| ----------- | -------- | ------------------------------ |
+| `branchId`  | `string` | 被持有的分支 id                |
+| `holderKey` | `string` | 持有它的那个检出位写下的持有键 |
 
 #### Returns
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx/src/system/active-branch-guard.ts:222](https://github.c
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -54,9 +54,9 @@ Defined in: [packages/rx/src/system/active-branch-guard.ts:222](https://github.c
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L224)
+Defined in: [rx/src/system/active-branch-guard.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L224)
 
-The id of the held branch
+被持有的分支 id
 
 ---
 
@@ -66,11 +66,11 @@ The id of the held branch
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -80,9 +80,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "worktree_branch_held" = 'worktree_branch_held';
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L220)
+Defined in: [rx/src/system/active-branch-guard.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L220)
 
-Stable error code, always `'worktree_branch_held'`; see [AmbiguousActiveBranchError.code](AmbiguousActiveBranchError.md#code) for the rationale of the literal
+稳定错误码，恒为 `'worktree_branch_held'`；字面量的理由见 [AmbiguousActiveBranchError.code](/api/rx/classes/AmbiguousActiveBranchError.md#code)
 
 ---
 
@@ -92,9 +92,9 @@ Stable error code, always `'worktree_branch_held'`; see [AmbiguousActiveBranchEr
 readonly holderKey: string;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L226)
+Defined in: [rx/src/system/active-branch-guard.ts:226](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L226)
 
-The hold key written by the checkout that holds it
+持有它的那个检出位写下的持有键
 
 ---
 
@@ -104,11 +104,11 @@ The hold key written by the checkout that holds it
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -118,11 +118,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -132,11 +132,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -146,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -160,7 +160,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -170,7 +170,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -229,7 +229,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -243,35 +243,33 @@ static heldBy(
 ): WorktreeBranchHeldError | null;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L250)
+Defined in: [rx/src/system/active-branch-guard.ts:250](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L250)
 
-Judges whether `branchId` is in someone else's hands: returns `null` when nobody holds it or the holder is `ownKey` itself, otherwise returns the error to throw.
+判 `branchId` 是不是在别人手里：没人持有、或持有的就是 `ownKey` 自己时返回 `null`，否则返回要抛的错。
 
 #### Parameters
 
-| Parameter   | Type                              | Default value       | Description                                                                                                                                                                    |
-| ----------- | --------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `branchId`  | `string`                          | `undefined`         | The branch to hold (or to delete)                                                                                                                                              |
-| `activeKey` | `string` \| `null` \| `undefined` | `undefined`         | This branch's current `activeKey`; both `null` and `undefined` (the row does not exist, or the entity has no value for this column) mean nobody holds it                       |
-| `ownKey?`   | `string`                          | `ACTIVE_BRANCH_KEY` | The caller's own hold key, defaulting to the main checkout's [ACTIVE\_BRANCH\_KEY](../variables/ACTIVE_BRANCH_KEY.md); a writable checkout passes its own table set's hold key |
+| Parameter   | Type                              | Default value       | Description                                                                                                                        |
+| ----------- | --------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `branchId`  | `string`                          | `undefined`         | 要持有（或要删）的分支                                                                                                             |
+| `activeKey` | `string` \| `null` \| `undefined` | `undefined`         | 这条分支此刻的 `activeKey`；`null` 与 `undefined`（行不存在、或实体上没有这一列的值）都是没人持有                                  |
+| `ownKey?`   | `string`                          | `ACTIVE_BRANCH_KEY` | 调用方自己的持有键，缺省是主检出位的 [ACTIVE\_BRANCH\_KEY](/api/rx/variables/ACTIVE_BRANCH_KEY.md)；可写检出位传自己那套表的持有键 |
 
 #### Returns
 
 `WorktreeBranchHeldError` \| `null`
 
-The error when held by someone else, otherwise `null`
+被别人持有时的错误，否则 `null`
 
 #### Remarks
 
-"Which values count as occupied" can only have one copy: the core's two places lighting up `main`, both adapters' branch switching and system migrations,
-branch deletion and opening writable checkouts all judge through it. If each wrote its own comparison, some side treating a hold key as free would produce
-no error — it would just silently overwrite it.
+「哪些值算被占」只能有一份：核心的两处点亮 `main`、两个适配器的切分支与系统迁移、删分支、打开可写检出位都经它判。
+各写一份比较的话，某一端把持有键当成空闲不会有任何报错，只会把它悄悄覆盖掉。
 
-Returns instead of throwing in place: the branch-deletion check must **return** the rejection inside the transaction and throw outside it
-(throwing inside the transaction would get the error type replaced by the adapter's wrapping layer).
+返回而不是就地抛：删分支的校验要在事务里**返回**拒绝、到事务外再抛（抛在事务里会被适配器的包装层换掉错误类型）。
 
-Mounted on the error class instead of exporting a separate function: new core exports must pass the SC-014 prefix gate (`Worktree*`),
-a lowercase-leading function name cannot satisfy the case-sensitive prefix check, and the check and the error it throws are the same thing anyway.
+挂在错误类上而不是另导出一个函数：核心新增导出要过 SC-014 的前缀门禁（`Worktree*`），
+小写开头的函数名满足不了大小写敏感的前缀判定，而判定与它抛的错本来就是一回事。
 
 ---
 
@@ -281,7 +279,7 @@ a lowercase-leading function name cannot satisfy the case-sensitive prefix check
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -300,7 +298,7 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
 
 ---
 
@@ -314,17 +312,17 @@ static throwIfHeld(
 ): void;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L267)
+Defined in: [rx/src/system/active-branch-guard.ts:267](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L267)
 
-The check before holding `branchId`: throws when it is in someone else's hands; see [WorktreeBranchHeldError.heldBy](#heldby) for the judgment.
+持有 `branchId` 之前的检查：它在别人手里就抛，判定见 [WorktreeBranchHeldError.heldBy](#heldby)。
 
 #### Parameters
 
-| Parameter   | Type                              | Description                                                                                                           |
-| ----------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `branchId`  | `string`                          | The branch to hold                                                                                                    |
-| `activeKey` | `string` \| `null` \| `undefined` | This branch's current `activeKey`                                                                                     |
-| `ownKey?`   | `string`                          | The caller's own hold key, defaulting to the main checkout's [ACTIVE\_BRANCH\_KEY](../variables/ACTIVE_BRANCH_KEY.md) |
+| Parameter   | Type                              | Description                                                                                        |
+| ----------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `branchId`  | `string`                          | 要持有的分支                                                                                       |
+| `activeKey` | `string` \| `null` \| `undefined` | 这条分支此刻的 `activeKey`                                                                         |
+| `ownKey?`   | `string`                          | 调用方自己的持有键，缺省是主检出位的 [ACTIVE\_BRANCH\_KEY](/api/rx/variables/ACTIVE_BRANCH_KEY.md) |
 
 #### Returns
 
@@ -332,4 +330,4 @@ The check before holding `branchId`: throws when it is in someone else's hands; 
 
 #### Throws
 
-WorktreeBranchHeldError when the branch is held by someone else
+WorktreeBranchHeldError 分支被别人持有时

@@ -1,16 +1,14 @@
 # DesktopHostMuteRequest
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:140
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L140)
 
-Pauses / resumes change-event collection for a session (protocol v2).
+暂停 / 恢复会话的变更事件采集（协议 v2）。
 
 ## Remarks
 
-Mutes while restoring a whole database: the system-table rows restore writes are not new changes
-and must not be dispatched as events. Muting must happen on the host side: if the renderer only
-dropped them, the host would still accumulate rowIds for every row and move the whole batch across
-IPC, with cost growing linearly in database size — over US-217 AC#9's memory budget. While muted,
-the host neither batches nor dispatches; same meaning as the wasm client's method of the same name.
+恢复整库时静音：恢复写进去的系统表行不是新变更，不能被当成事件派发。静音必须落在 host 侧：
+只在 renderer 丢弃的话，host 仍要为每一行攒 rowId、把整批搬过 IPC，这部分开销随库的大小线性增长，
+越不过 US-217 AC#9 的内存预算。静音期间 host 不入批也不派发，与 wasm 客户端的同名方法同义。
 
 ## Properties
 
@@ -20,7 +18,7 @@ the host neither batches nor dispatches; same meaning as the wasm client's metho
 readonly kind: "mute";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:141
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L141)
 
 ---
 
@@ -30,7 +28,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly muted: boolean;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:143
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L143)
 
 ---
 
@@ -40,4 +38,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly sessionId: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:142
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L142)

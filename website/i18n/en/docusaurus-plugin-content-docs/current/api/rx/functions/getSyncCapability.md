@@ -4,21 +4,21 @@
 function getSyncCapability(syncType): RepositorySyncCapability;
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L190)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L190)
 
-Reads the capabilities of a given sync type.
+读取某个同步类型的能力
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description   |
-| ---------- | ------------------------------------------------------------- | ------------- |
-| `syncType` | [`RepositorySyncType`](../type-aliases/RepositorySyncType.md) | The sync type |
+| Parameter  | Type                                                               | Description |
+| ---------- | ------------------------------------------------------------------ | ----------- |
+| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型    |
 
 ## Returns
 
-[`RepositorySyncCapability`](../interfaces/RepositorySyncCapability.md)
+[`RepositorySyncCapability`](/api/rx/interfaces/RepositorySyncCapability.md)
 
-The capabilities of this type in both pull and push directions.
+该类型在 pull / push 两个方向上的能力
 
 ## Example
 

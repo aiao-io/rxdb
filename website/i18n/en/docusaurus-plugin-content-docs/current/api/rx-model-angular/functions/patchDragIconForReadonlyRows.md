@@ -4,19 +4,19 @@
 function patchDragIconForReadonlyRows(table): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:13
+Defined in: [rx-model/dist/entity-table/vtable/table-operations.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-operations.d.ts#L13)
 
-HACK: VTable does not provide an API to disable drag on specific rows, so this monkey-patches internal properties.
+HACK: VTable 不提供禁用特定行拖拽的 API，通过 monkey-patch 内部属性实现
 
-Readonly rows and new rows get no drag handle; after `setRowDragEnabled(table, false)` no rows get one.
+只读行、新增行不给手柄；`setRowDragEnabled(table, false)` 之后所有行都不给。
 
-TODO(vtable-upstream): track the VTable upstream API; once a per-row dragOrder configuration is available this hack can be removed.
+TODO(vtable-upstream): 跟踪 VTable 上游 API，一旦提供 per-row dragOrder 配置即可移除此 hack
 
 ## Parameters
 
-| Parameter | Type           | Description               |
-| --------- | -------------- | ------------------------- |
-| `table`   | `ListTableAll` | The target table instance |
+| Parameter | Type           | Description  |
+| --------- | -------------- | ------------ |
+| `table`   | `ListTableAll` | 目标表格实例 |
 
 ## Returns
 
@@ -24,4 +24,4 @@ TODO(vtable-upstream): track the VTable upstream API; once a per-row dragOrder c
 
 ## See
 
-https://github.com/AgoraIO/vtable/issues — search "drag order per row"
+https://github.com/AgoraIO/vtable/issues — 搜索 "drag order per row"

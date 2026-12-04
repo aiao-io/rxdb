@@ -4,10 +4,11 @@
 const RX_BACKUP_CHUNK_SIZE: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup-archive.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L13)
+Defined in: [rx/src/backup/backup-archive.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L13)
 
-Maximum payload of a single data frame (64 KiB).
+单个数据帧的最大载荷（64 KiB）。
 
 ## Remarks
 
-The writer slices input of any size into frames no larger than this, and the reader rejects larger frames — this is the source of the memory bound on both ends: no matter how large the database is, the codec layer holds at most one frame plus one chunk of the input stream at a time.
+写入方把任意大小的输入切成不超过它的帧，读取方拒绝更大的帧——这是两端内存上界的来源：
+无论数据库多大，编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。

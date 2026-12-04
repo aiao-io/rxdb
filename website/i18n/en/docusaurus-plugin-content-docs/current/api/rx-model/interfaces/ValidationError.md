@@ -1,8 +1,8 @@
 # ValidationError
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L72)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L72)
 
-Validation error item
+验证错误项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Validation error item
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L76)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L76)
 
-Field name
+字段名
 
 ---
 
@@ -24,9 +24,9 @@ Field name
 message: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L86)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L86)
 
-Error message
+错误消息
 
 ---
 
@@ -36,6 +36,6 @@ Error message
 rule: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L81)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L81)
 
-Rule name
+规则名

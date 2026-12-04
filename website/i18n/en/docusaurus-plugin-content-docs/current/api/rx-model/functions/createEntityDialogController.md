@@ -4,9 +4,9 @@
 function createEntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [packages/rx-model/src/entity-dialog/headless.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L101)
+Defined in: [rx-model/src/entity-dialog/headless.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-dialog/headless.ts#L101)
 
-Creates a lifecycle controller that is independent of any specific dialog implementation.
+创建独立于具体弹窗实现的生命周期控制器。
 
 ## Type Parameters
 
@@ -17,10 +17,10 @@ Creates a lifecycle controller that is independent of any specific dialog implem
 
 ## Parameters
 
-| Parameter  | Type                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| `options?` | [`EntityDialogControllerOptions`](../interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
+| Parameter  | Type                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `options?` | [`EntityDialogControllerOptions`](/api/rx-model/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 ## Returns
 
-[`EntityDialogController`](../classes/EntityDialogController.md)&lt;`TResult`, `TData`&gt;
+[`EntityDialogController`](/api/rx-model/classes/EntityDialogController.md)&lt;`TResult`, `TData`&gt;

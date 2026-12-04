@@ -4,22 +4,23 @@
 function getTableSetSchemaSuffix(tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table-name-resolver.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table-name-resolver.ts#L80)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L80)
 
-The schema name suffix of a shadow table set: `$<suffix>`. Schemas in the catalog whose names end with it all belong to this table set.
+一套影子表集的 schema 名后缀：`$<后缀>`。目录里名字以它结尾的 schema 都属于这套表。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description      |
-| ---------- | ---------------------------------------------------------- | ---------------- |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | Shadow table set |
+| Parameter  | Type                                                      | Description |
+| ---------- | --------------------------------------------------------- | ----------- |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 影子表集    |
 
 ## Returns
 
 `string`
 
-The schema name suffix
+schema 名后缀
 
 ## Remarks
 
-Dropping a table set finds schemas via the catalog (US-314 B1.5), covering ones that were created halfway and members already removed from the config. The leading `$` ensures one suffix cannot match another suffix that merely ends with it. Comparison is by suffix, not `LIKE`: the underscore in `wt_` is a wildcard in `LIKE`.
+删表集按目录找 schema（US-314 B1.5），覆盖建到一半的、成员已从配置里移除的。前面紧跟的 `$` 让一个后缀不会匹配到
+另一个以它结尾的后缀。按后缀比对而不是 `LIKE`：`wt_` 里的下划线在 `LIKE` 里是通配符。

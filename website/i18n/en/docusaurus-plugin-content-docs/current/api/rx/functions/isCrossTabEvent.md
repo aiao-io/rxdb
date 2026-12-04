@@ -4,29 +4,29 @@
 function isCrossTabEvent(event): boolean;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:730](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L730)
+Defined in: [rx/src/rx-events.ts:735](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L735)
 
-Determines whether an event comes from another tab.
+判定事件是否来自其他 tab。
 
 ## Parameters
 
-| Parameter | Type                                        | Description        |
-| --------- | ------------------------------------------- | ------------------ |
-| `event`   | [`RxDBEvent`](../type-aliases/RxDBEvent.md) | The event to judge |
+| Parameter | Type                                             | Description  |
+| --------- | ------------------------------------------------ | ------------ |
+| `event`   | [`RxDBEvent`](/api/rx/type-aliases/RxDBEvent.md) | 待判定的事件 |
 
 ## Returns
 
 `boolean`
 
-`true` when the event carries entities marked with `origin: 'cross-tab'`
+事件携带 `origin: 'cross-tab'` 标记的实体时为 `true`
 
 ## Remarks
 
-The marker is written onto the entity by the gateway's `#markEventAsCrossTab` and travels with the event object through the host's transaction queue —
-while `#processingRemoteEvent` inside the gateway is only a flag for the instant of dispatch. Remote events received during a transaction wait
-until COMMIT to replay listeners, by which time the flag has long been reset — **the marker on the event itself is the only clue to the source**.
+标记由网关的 `#markEventAsCrossTab` 写在实体上，会随事件对象一起穿过宿主的事务队列 ——
+而网关内的 `#processingRemoteEvent` 只是派发那一瞬间的标志。事务期间收到的远端事件要等
+COMMIT 才重放监听器，那一刻标志早已复位，**事件自身的标记是识别来源的唯一线索**。
 
-Two consumers:
+两个消费方：
 
-- The gateway: cross-tab events are not re-broadcast, preventing echo loops;
-- [RxDB](../classes/RxDB.md)'s transaction rollback: only local events are dropped; changes already committed by other tabs are dispatched as usual.
+- 网关：跨 tab 事件不再二次广播，防回声成环；
+- [RxDB](/api/rx/classes/RxDB.md) 的事务回滚：只丢弃本地事件，他 tab 已提交的变更照常派发。

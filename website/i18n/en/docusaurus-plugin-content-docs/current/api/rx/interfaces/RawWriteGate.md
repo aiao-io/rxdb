@@ -1,38 +1,39 @@
 # RawWriteGate()
 
-Defined in: [packages/rx/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L26)
+Defined in: [rx/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/raw-write-gate.ts#L26)
 
-The judgment entry point for a single raw write; provided by the capture runtime
+一次 raw 写的判定入口；由捕获运行时提供
 
 ## Remarks
 
-Declared as an interface with a generic call signature rather than a `type Gate = <T>(…) => …` alias: the two are equivalent, but with the interface form, errors on the implementation side point at the specific member instead of the whole function type.
+写成带泛型调用签名的接口而不是 `type Gate = <T>(…) => …` 的别名：两者等价，但接口形态在
+实现方那侧的报错会指向具体成员而不是整条函数类型。
 
 ```ts
 RawWriteGate<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [packages/rx/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L34)
+Defined in: [rx/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/raw-write-gate.ts#L34)
 
 ## Type Parameters
 
-| Type Parameter                    | Description                                                                  |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` | Return type of the statement executor; passed through unchanged when allowed |
+| Type Parameter                    | Description                          |
+| --------------------------------- | ------------------------------------ |
+| <a id="type-parameter-t"></a> `T` | 语句执行体的返回类型；放行时原样透传 |
 
 ## Parameters
 
-| Parameter | Type                              | Description                            |
-| --------- | --------------------------------- | -------------------------------------- |
-| `sql`     | `string`                          | The raw statement text to be judged    |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt; | The executor body, **not yet invoked** |
+| Parameter | Type                              | Description            |
+| --------- | --------------------------------- | ---------------------- |
+| `sql`     | `string`                          | 待判定的语句原文       |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt; | **还没被调用的**执行体 |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-The return value of `execute()` itself
+`execute()` 的返回值本身
 
 ## Throws
 
-Thrown when the judgment falls on rejection; in that case `execute` is never called
+判定落在拒绝上时抛出；此时 `execute` 一次都不会被调用

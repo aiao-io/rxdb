@@ -4,31 +4,31 @@
 function remove_trigger_sql(entityMetadata, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L25)
+Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L25)
 
-Generates the SQL that drops a single entity's triggers
+生成删除单个实体触发器的 SQL
 
-Generates the SQL statements that drop the trigger and the trigger function for the given entity
+为指定实体生成删除触发器和触发器函数的 SQL 语句
 
 ## Parameters
 
-| Parameter        | Type                                                        | Description     |
-| ---------------- | ----------------------------------------------------------- | --------------- |
-| `entityMetadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `tableSet`       | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | -               |
+| Parameter        | Type                                                       | Description |
+| ---------------- | ---------------------------------------------------------- | ----------- |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | -           |
 
 ## Returns
 
 `string`
 
-SQL statements that drop the trigger (containing DROP TRIGGER and DROP FUNCTION)
+删除触发器的 SQL 语句(包含 DROP TRIGGER 和 DROP FUNCTION)
 
 ## Example
 
 ```typescript
 const metadata = getEntityMetadata(Todo);
 const sql = remove_trigger_sql(metadata);
-// Returns:
+// 返回:
 // DROP TRIGGER IF EXISTS "todos_change_trigger" ON "public"."todos"
 // ---STATEMENT_SEPARATOR---
 // DROP FUNCTION IF EXISTS "public"."todos_change_trigger_fn"() CASCADE

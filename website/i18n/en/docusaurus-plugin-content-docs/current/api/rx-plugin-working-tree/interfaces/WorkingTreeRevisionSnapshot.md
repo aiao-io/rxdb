@@ -1,12 +1,13 @@
 # WorkingTreeRevisionSnapshot
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L96)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L96)
 
-The current values of the three positions the command read inside its own write transaction.
+命令在自己的写事务里读到的三个位的当前值。
 
 ## Remarks
 
-Deliberately shaped differently from [WorkingTreeCredentials](WorkingTreeCredentials.md): if the two shared a shape, the caller could pass the same object as both expected and actual into [findCommitConflict](../functions/findCommitConflict.md), which is exactly the pattern point 2 exists to rule out.
+与 [WorkingTreeCredentials](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) 刻意长成不同的形状：两者同形的话，调用方可以把同一个
+对象同时当期望值与实际值传进 [findCommitConflict](/api/rx-plugin-working-tree/functions/findCommitConflict.md)，而那正是第 2 条要排除的写法。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Deliberately shaped differently from [WorkingTreeCredentials](WorkingTreeCredent
 readonly headRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L101)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L101)
 
-The current value of `CommitBranchRef.headRevision`
+`CommitBranchRef.headRevision` 的当前值
 
 ---
 
@@ -28,9 +29,9 @@ The current value of `CommitBranchRef.headRevision`
 readonly token: ActiveBranchToken;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L98)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L98)
 
-The active branch token read inside the transaction
+事务里读到的 active 分支令牌
 
 ---
 
@@ -40,6 +41,6 @@ The active branch token read inside the transaction
 readonly workingTreeRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L104)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L104)
 
-The current value of `WorkingTreeState.workingTreeRevision`
+`WorkingTreeState.workingTreeRevision` 的当前值

@@ -1,8 +1,8 @@
 # PGliteQueryable
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L26)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L26)
 
-The minimal interface that can execute read-only queries: both the PGlite instance and [IPGliteClient](IPGliteClient.md) satisfy it.
+能执行只读查询的最小接口：PGlite 实例与 [IPGliteClient](/api/rx-adapter-pglite/interfaces/IPGliteClient.md) 都满足。
 
 ## Methods
 
@@ -12,7 +12,7 @@ The minimal interface that can execute read-only queries: both the PGlite instan
 query<T>(query, params?): Promise<Results<T>>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L27)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L27)
 
 #### Type Parameters
 

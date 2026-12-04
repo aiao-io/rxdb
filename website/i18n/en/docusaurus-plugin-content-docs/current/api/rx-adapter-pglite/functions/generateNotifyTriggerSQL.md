@@ -4,20 +4,21 @@
 function generateNotifyTriggerSQL(tableName): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/notify\_function\_sql.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L73)
+Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L73)
 
-Creates a NOTIFY trigger for the specified table
+为指定表创建 NOTIFY 触发器
 
-The trigger fires after INSERT, UPDATE, DELETE. The AFTER trigger ensures the change has been committed.
+触发器会在 INSERT, UPDATE, DELETE 后触发
+AFTER 触发器确保变更已提交
 
 ## Parameters
 
-| Parameter   | Type     | Description                                  |
-| ----------- | -------- | -------------------------------------------- |
-| `tableName` | `string` | Table name (for example "public$RxDBChange") |
+| Parameter   | Type     | Description                      |
+| ----------- | -------- | -------------------------------- |
+| `tableName` | `string` | 表名（例如 "public$RxDBChange"） |
 
 ## Returns
 
 `string`
 
-SQL statement that creates the trigger (including a table existence check)
+SQL 语句，创建触发器（包含表存在性检查）

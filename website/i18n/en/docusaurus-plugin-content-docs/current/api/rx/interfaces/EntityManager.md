@@ -1,19 +1,19 @@
 # EntityManager
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L88)
+Defined in: [rx/src/entity/entity-manager.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L89)
 
-Entity manager.
+实体管理器
 
-Responsible for managing the whole lifecycle of entities, including:
+负责管理实体的整个生命周期，包括：
 
-1. Entity creation, update, and deletion
-2. Entity cache management
-3. Entity relation handling
-4. Entity repository access
-5. Entity proxies and change tracking
+1. 实体的创建、更新和删除
+2. 实体缓存管理
+3. 实体关系处理
+4. 实体仓库访问
+5. 实体代理和变更跟踪
 
-The entity manager is the bridge connecting entities, repositories, and the database;
-it keeps entity states consistent and handles the relations between entities.
+实体管理器是连接实体、仓库和数据库的桥梁，
+它确保实体状态的一致性，并处理实体间的关系。
 
 ## Properties
 
@@ -23,9 +23,9 @@ it keeps entity states consistent and handles the relations between entities.
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L125)
+Defined in: [rx/src/entity/entity-manager.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L126)
 
-The RxDB instance, providing database access and event dispatch.
+RxDB实例，提供数据库访问和事件分发
 
 ## Methods
 
@@ -35,22 +35,22 @@ The RxDB instance, providing database access and event dispatch.
 addEntityCache<T>(entity): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L387)
+Defined in: [rx/src/entity/entity-manager.ts:389](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L389)
 
-Adds an entity to the cache.
-Adds the entity instance to the cache map of the corresponding type.
+添加实体到缓存
+将实体实例添加到对应类型的缓存映射中
 
 #### Type Parameters
 
-| Type Parameter                                                                            | Description |
-| ----------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type                      | Description                  |
-| --------- | ------------------------- | ---------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity instance to cache |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要缓存的实体实例 |
 
 #### Returns
 
@@ -58,12 +58,10 @@ Adds the entity instance to the cache map of the corresponding type.
 
 #### Remarks
 
-Entities whose primary key has no value yet are **not cached**: the identity cache is indexed by id, and at
-this moment it has no identity to index. It used to write them in anyway, so all id-less entities shared the
-single `undefined` slot, and `getEntityRef(T, undefined)` would return a random one of them — sparse hydration
-then updated based on that, changing a different record. When the primary key is assigned later,
-[reindexEntityCache](#reindexentitycache) registers it (triggered by the Proxy set interception), so nothing
-is missed.
+主键还没有值的实体**不入缓存**：身份缓存是按 id 索引的，此刻它没有身份可索引。
+从前照写不误，结果所有 id 缺失的实体共用 `undefined` 这一个槽，
+`getEntityRef(T, undefined)` 会返回其中随机一个 —— 稀疏水合据此更新，改的是另一条记录。
+主键随后被赋值时由 [reindexEntityCache](#reindexentitycache) 补登记（Proxy set 拦截触发），不会漏。
 
 ---
 
@@ -73,9 +71,9 @@ is missed.
 cleanAllCache(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L261)
+Defined in: [rx/src/entity/entity-manager.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L263)
 
-Clears all caches.
+清理所有缓存
 
 #### Returns
 
@@ -83,9 +81,8 @@ Clears all caches.
 
 #### Remarks
 
-Destroys repositories one by one in isolation: one repository's `destroy()` throwing must neither let the
-remaining repositories go undestroyed nor let the cache clearing itself be skipped. The first exception is
-kept and thrown uniformly after the clearing finishes, so the caller still sees the original error.
+逐个仓储隔离销毁：某个仓储 `destroy()` 抛错不能让后续仓储漏销毁，也不能让
+缓存清空本身被跳过。保留首个异常，清空收尾后统一抛出，调用方仍能看到原始错误。
 
 ---
 
@@ -95,32 +92,32 @@ kept and thrown uniformly after the clearing finishes, so the caller still sees 
 create<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:581](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L581)
+Defined in: [rx/src/entity/entity-manager.ts:592](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L592)
 
-Creates an entity.
-Creates a new entity in the database and dispatches the related events.
+创建实体
+在数据库中创建新实体，并分发相关事件
 
 #### Type Parameters
 
-| Type Parameter                                                                              | Description |
-| ------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type                      | Description                   |
-| --------- | ------------------------- | ----------------------------- |
-| `data`    | `InstanceType`&lt;`T`&gt; | The entity instance to create |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity instance after creation.
+创建后的实体实例
 
 #### Throws
 
-Throws if creation fails.
+如果创建失败，抛出错误
 
 ---
 
@@ -134,31 +131,31 @@ createEntityRef<T>(
 ): EntityInstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L324)
+Defined in: [rx/src/entity/entity-manager.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L326)
 
-Creates an entity reference.
-Creates or obtains an entity instance from the provided data, and sets its state.
-If the entity already exists in the cache, returns the cached instance.
+创建实体引用
+根据提供的数据创建或获取实体实例，并设置其状态
+如果实体已存在于缓存中，则返回缓存的实例
 
 #### Type Parameters
 
-| Type Parameter                                                                              | Description |
-| ------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                 | Description                         |
-| ------------ | -------------------------------------------------------------------- | ----------------------------------- |
-| `EntityType` | `T`                                                                  | Entity type                         |
-| `data`       | [`EntityUpdateData`](../type-aliases/EntityUpdateData.md)&lt;`T`&gt; | Entity data; must include the id    |
-| `status?`    | `EntityStatusOptions`&lt;`T`&gt;                                     | Optional entity state configuration |
+| Parameter    | Type                                                                      | Description          |
+| ------------ | ------------------------------------------------------------------------- | -------------------- |
+| `EntityType` | `T`                                                                       | 实体类型             |
+| `data`       | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 实体数据，必须包含id |
+| `status?`    | `EntityStatusOptions`&lt;`T`&gt;                                          | 可选的实体状态配置   |
 
 #### Returns
 
-[`EntityInstanceType`](../type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+[`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 
-The created or obtained entity instance.
+创建或获取的实体实例
 
 ---
 
@@ -168,9 +165,9 @@ The created or obtained entity instance.
 destroy(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L288)
+Defined in: [rx/src/entity/entity-manager.ts:290](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L290)
 
-Destroys the manager and unbinds the entity classes.
+销毁管理器并解除实体类绑定
 
 #### Returns
 
@@ -178,14 +175,12 @@ Destroys the manager and unbinds the entity classes.
 
 #### Remarks
 
-Unbinding is placed in a finally block: even if [EntityManager.cleanAllCache](#cleanallcache) throws because
-some repository failed to destroy, the entity classes must still be unbound from this manager, otherwise the
-next database reusing the same entity class gets wrongly blocked by "registered with multiple RxDB instances".
-The original error is rethrown as-is after unbinding completes.
+解绑放在 finally：即便 [EntityManager.cleanAllCache](#cleanallcache) 因某个仓储销毁失败而抛错，
+实体类也必须解除与本管理器的绑定，否则下一个复用同一实体类的数据库会被
+「registered with multiple RxDB instances」误挡。原始错误在解绑完成后原样重新抛出。
 
-The unbind targets are the entity classes actually bound at `init()`, not the current `config.entities`:
-entities a plugin removes when its scope is released must be unbound too, otherwise the entity class stays
-permanently bound to a torn-down instance.
+解绑对象是 `init()` 时实际绑定的实体类，而不是此刻的 `config.entities`：
+插件在作用域释放时摘掉的实体同样要解绑，否则实体类会永久绑在已拆掉的实例上。
 
 ---
 
@@ -197,30 +192,30 @@ getEntityRef<T>(EntityType, id):
   | undefined;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L354)
+Defined in: [rx/src/entity/entity-manager.ts:356](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L356)
 
-Gets an entity reference.
-Gets the entity instance with the given ID from the cache.
+获取实体引用
+从缓存中获取指定ID的实体实例
 
 #### Type Parameters
 
-| Type Parameter                                                                              | Description |
-| ------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                             | Description |
-| ------------ | -------------------------------------------------------------------------------- | ----------- |
-| `EntityType` | `T`                                                                              | Entity type |
-| `id`         | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity ID   |
+| Parameter    | Type                                                                                  | Description |
+| ------------ | ------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                   | 实体类型    |
+| `id`         | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID      |
 
 #### Returns
 
-\| [`EntityInstanceType`](../type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 \| `undefined`
 
-The entity instance, or undefined if it does not exist.
+实体实例，如果不存在则返回 undefined
 
 ---
 
@@ -230,29 +225,29 @@ The entity instance, or undefined if it does not exist.
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:678](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L678)
+Defined in: [rx/src/entity/entity-manager.ts:695](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L695)
 
-Gets the entity repository.
-Gets the repository instance of the given entity type.
+获取实体仓库
+获取指定实体类型的仓库实例
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                | Description |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md)                                                   | Entity type |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`Repository`](../classes/Repository.md)&lt;`T`, [`IRepository`](IRepository.md)&lt;`T`&gt;&gt; | -           |
+| Type Parameter                                                                                                                                                        | Description |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)                                                                      | 实体类型    |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`Repository`](/api/rx/classes/Repository.md)&lt;`T`, [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;&gt; | -           |
 
 #### Parameters
 
 | Parameter    | Type | Description |
 | ------------ | ---- | ----------- |
-| `EntityType` | `T`  | Entity type |
+| `EntityType` | `T`  | 实体类型    |
 
 #### Returns
 
 `RT`
 
-The entity repository instance.
+实体仓库实例
 
 ---
 
@@ -262,29 +257,29 @@ The entity repository instance.
 hasEntityRef<T>(EntityType, id): boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L370)
+Defined in: [rx/src/entity/entity-manager.ts:372](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L372)
 
-Checks whether an entity is in the cache.
-Determines whether the entity with the given ID has been initialized in the cache.
+检查实体是否在缓存中
+判断指定ID的实体是否已在缓存中初始化
 
 #### Type Parameters
 
-| Type Parameter                                                                              | Description |
-| ------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                                             | Description |
-| ------------ | -------------------------------------------------------------------------------- | ----------- |
-| `EntityType` | `T`                                                                              | Entity type |
-| `id`         | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity ID   |
+| Parameter    | Type                                                                                  | Description |
+| ------------ | ------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                   | 实体类型    |
+| `id`         | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID      |
 
 #### Returns
 
 `boolean`
 
-Returns true if the entity exists in the cache.
+如果实体在缓存中存在则返回 true
 
 ---
 
@@ -294,7 +289,7 @@ Returns true if the entity exists in the cache.
 init(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L129)
+Defined in: [rx/src/entity/entity-manager.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L130)
 
 #### Returns
 
@@ -308,17 +303,17 @@ Defined in: [packages/rx/src/entity/entity-manager.ts:129](https://github.com/ai
 instantiate<T>(EntityType, initData?): InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:306](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L306)
+Defined in: [rx/src/entity/entity-manager.ts:308](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L308)
 
-Constructs an entity in the current database context.
-When multiple databases share one Entity class, a direct `new Entity()` cannot tell which database is the
-target; use this method to preserve the entity constructor's defaults and custom initialization logic.
+在当前数据库上下文中构造实体。
+多个数据库共用一个 Entity class 时，直接 `new Entity()` 无法判断目标数据库，
+应使用该方法保留实体构造函数的默认值和自定义初始化逻辑。
 
 #### Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -339,21 +334,21 @@ target; use this method to preserve the entity constructor's defaults and custom
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:508](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L508)
+Defined in: [rx/src/entity/entity-manager.ts:511](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L511)
 
-Batch-mutates entities (create/update/delete).
+批量修改实体（创建/更新/删除）
 
 #### Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-7"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-7"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                 | Description            |
-| --------- | ---------------------------------------------------- | ---------------------- |
-| `options` | [`RxDBMutationsMap`](RxDBMutationsMap.md)&lt;`T`&gt; | Batch mutation options |
+| Parameter | Type                                                                    | Description  |
+| --------- | ----------------------------------------------------------------------- | ------------ |
+| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量修改选项 |
 
 #### Returns
 
@@ -361,19 +356,20 @@ Batch-mutates entities (create/update/delete).
 
 #### Throws
 
-[RxDBReadOnlyError](../classes/RxDBReadOnlyError.md) read-only instance; nothing is written.
+[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例；一条都不写
 
 #### Throws
 
-[PermissionDeniedError](../classes/PermissionDeniedError.md) the batch contains system-only operations; the list names every violation, and nothing is written.
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 批内有只许系统写的操作；或批内有规则形式的写、某一行的作用域上没有所需权限
+（US-029，前像与判定在写入的同一个事务里）；清单列出全部违规，一条都不写
 
 #### Throws
 
-[SortOrderError](../classes/SortOrderError.md) an invalid manual-ordering key, or key-less creation / group-field change on a remote-only / QueryCache primary; nothing is written.
+[SortOrderError](/api/rx/classes/SortOrderError.md) 手动排序键不合法，或缺键创建 / 改分组字段落在 remote-only / QueryCache 主端；一条都不写
 
 #### Throws
 
-[WorktreeTableSetMismatchError](../classes/WorktreeTableSetMismatchError.md) the batch contains entities not created/read on the table set this instance is currently attached to; nothing is written.
+[WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 批内有实体不是在本实例此刻挂的那套表上建出、读出的；一条都不写
 
 ---
 
@@ -387,25 +383,25 @@ notifyExternalUpdate<T>(
 ): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:641](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L641)
+Defined in: [rx/src/entity/entity-manager.ts:658](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L658)
 
-Notifies an external update.
-After the database is modified directly in ways that bypass the ORM (such as `rawQuery`),
-call this method to trigger the standard event flow (QueryCache update + cross-tab broadcast).
+通知外部更新
+当通过 rawQuery 等方式绕过 ORM 直接修改数据库后，
+调用此方法触发标准事件流（QueryCache 更新 + 跨 tab 广播）
 
 #### Type Parameters
 
-| Type Parameter                                                                              |
-| ------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter    | Type                                                                             | Description                                                                                                                    |
-| ------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `EntityType` | `T`                                                                              | Entity type                                                                                                                    |
-| `id`         | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity ID                                                                                                                      |
-| `patch`      | `Readonly`&lt;`Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;&gt;                     | The changed fields; the cross-tab broadcast only carries the plain fields among them (see the "cross-tab contract" in remarks) |
+| Parameter    | Type                                                                                  | Description                                                               |
+| ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `EntityType` | `T`                                                                                   | 实体类型                                                                  |
+| `id`         | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID                                                                   |
+| `patch`      | `Readonly`&lt;`Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;&gt;                          | 变更的字段；跨 tab 广播只带其中的普通字段（见 remarks 的「跨 tab 契约」） |
 
 #### Returns
 
@@ -413,36 +409,36 @@ call this method to trigger the standard event flow (QueryCache update + cross-t
 
 #### Throws
 
-[RxDBReadOnlyError](../classes/RxDBReadOnlyError.md) read-only instance (thrown synchronously; not a single event is dispatched).
+[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（同步抛出，一个事件都不派发）
 
 #### Throws
 
-On a database with the commit capability enabled, when the target is a versioned business entity, the capture hook throws a write-rejection error; in that case not a single event is dispatched.
+已启用提交能力的库上、目标是版本化业务实体时，由捕获钩子抛出写拒绝错误；
+此时一条事件都不会派发
 
 #### Remarks
 
-Row 11 of the write-entry semantics matrix: that external modification goes through none of the capture mount
-points — the business table changes while the working tree gains no unit. Letting it dispatch as usual makes
-the downstream QueryCache modify the in-memory entity according to the patch, so the working tree, the business
-table, and memory each tell a different story.
+写入口语义矩阵行 11：库外的那次改动不经任何捕获挂载点，业务表变了而工作树不会多出单元。
+让它照常派发，下游 QueryCache 会照着 patch 改内存实体，于是工作树、业务表、内存三方各说各话。
 
-**The core never does the classification itself; the whole decision is handed to the hook's
-`WorkingTreeCaptureHook.gateExternalNotify()`.** Previously the core had to ask itself "what kind of table is
-this" and then feed the result into the gate, meaning the core side kept half a sentence of capture semantics;
-once capture rules follow the plugin, that half sentence became a second source of truth. What is handed over
-now is only the entity identity and the not-yet-invoked dispatch body.
+**核心一次都不做归类，整段判定转交钩子的
+`WorkingTreeCaptureHook.gateExternalNotify()`。** 从前这里要自己问一次「这张表算哪类」
+再把结果送进门禁，等于核心侧留着半句捕获语义；捕获规则随插件走之后，那半句就成了第二份真相。
+现在交出去的只有实体身份与还没被调用的派发体。
 
-The hook is obtained via [RxDB.workingTreeCaptureHook](../classes/RxDB.md#workingtreecapturehook) rather than
-`localAdapterSync`: the latter throws in the two cases of "no local adapter configured" and "not connected
-yet", while this method can today be called on both kinds of database (it only dispatches events). Adding an
-"unconnected" exception out of nowhere would violate FR-046's zero behavior difference.
+取钩子走 [RxDB.workingTreeCaptureHook](/api/rx/classes/RxDB.md#workingtreecapturehook) 而不是 `localAdapterSync`：后者在「没配本地
+适配器」与「还没连上」两种情形下抛错，而本方法今天在这两种库上都能调（它只派发事件）。
+给它们凭空加一个「未连接」异常，就违反了 FR-046 的零行为差异。
 
-**Cross-tab contract.** This event is also broadcast to other tabs via `RxDBTabsGateway`. Before broadcasting,
-`patch` is copied into a snapshot containing only plain fields (subscribers inside this tab still receive the
-original `patch`):
+**跨 tab 契约。** 这条事件也会经 `RxDBTabsGateway` 广播给别的 tab。广播前 `patch` 被拷成
+只含普通字段的快照（本 tab 里的订阅者收到的仍是原 `patch`）：
 
-- Relation properties whose value is an entity instance (or an array holding entity instances) **do not travel cross-tab with the event** — an entity instance is a Proxy that cannot be structurally cloned, and on the other tab it would only be a plain object masquerading as an entity. For relation changes, please **also provide the foreign key column** (e.g. `authorId`); the other side reconstructs the relation from the foreign key column. When `patch` holds only the relation object and no foreign key column, what is broadcast is `{}`, the other side does not see this change, and there is no error of any kind;
-- Only top-level keys are filtered: entity instances nested inside json values are not supported, and `postMessage` will throw `DataCloneError` because they cannot be structurally cloned.
+- 值是实体实例（或装着实体实例的数组）的关系属性**不随事件跨 tab** —— 实体实例是 Proxy，
+  结构化克隆不了，到了另一个 tab 也只会是个冒充实体的普通对象。关系变化请**同时给出外键列**
+  （如 `authorId`），对端靠外键列还原关系；`patch` 里只有关系对象、没有外键列时，
+  广播出去的是 `{}`，对端看不到这次变化，也不会有任何报错；
+- 只过滤顶层键：嵌在 json 值里的实体实例不支持，`postMessage` 会因结构化克隆不了而抛
+  `DataCloneError`。
 
 ---
 
@@ -452,22 +448,22 @@ original `patch`):
 reindexEntityCache<T>(entity, previousId): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:409](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L409)
+Defined in: [rx/src/entity/entity-manager.ts:411](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L411)
 
-Rebuilds the identity cache index after the primary key is written.
+主键写入后重建身份缓存索引
 
 #### Type Parameters
 
-| Type Parameter                                                                              | Description |
-| ------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-9"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-9"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter    | Type                                                             | Description                                                                                                                             |
-| ------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`     | `InstanceType`&lt;`T`&gt;                                        | The entity instance whose primary key already holds the new value (must be the proxy instance — the same reference stored in the cache) |
-| `previousId` | [`RxDBEntityId`](../type-aliases/RxDBEntityId.md) \| `undefined` | The primary key value before the write; `undefined` for the first assignment after construction                                         |
+| Parameter    | Type                                                                  | Description                                                        |
+| ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `entity`     | `InstanceType`&lt;`T`&gt;                                             | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
+| `previousId` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) \| `undefined` | 写入前的主键值；构造后首次赋值时为 `undefined`                     |
 
 #### Returns
 
@@ -475,13 +471,15 @@ Rebuilds the identity cache index after the primary key is written.
 
 #### Remarks
 
-Called by the `set` interception of `createEntityProxy`, covering two cases:
+由 `createEntityProxy` 的 `set` 拦截调用，覆盖两种情形：
 
-- **Identity only after construction** (a primary key without a default value, such as `RxDBBranch.id`): the old slot does not exist, so only the new slot needs registering. Without this step, the instance in the caller's hands could never enter the identity cache, and a later hydrate would create another instance to update — two objects each holding their own state (RXD-070).
-- **Primary key rename**: the old slot must be cleared, otherwise the entity looked up by the old id has an `id` that is already the new value, breaking the identity cache's invariant `cache.get(id).id === id` on the spot.
+- **构造后才有身份**（主键无默认值，如 `RxDBBranch.id`）：此时旧槽不存在，只需登记新槽。
+  不补这一步，调用方手上的实例永远进不了身份缓存，后续 hydrate 会另造一个实例去更新，
+  两个对象各持一份状态（RXD-070）。
+- **主键改名**：旧槽必须清掉，否则按旧 id 查出来的实体 `id` 已经是新值，
+  身份缓存「`cache.get(id).id === id`」的不变式当场破掉。
 
-The old slot is deleted only when it actually holds **this one** instance: other references with the same id
-must not be affected by this rename.
+旧槽只在确实存着**这一个**实例时才删：同 id 的其他引用不该被本次改名波及。
 
 ---
 
@@ -491,32 +489,32 @@ must not be affected by this rename.
 remove<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L549)
+Defined in: [rx/src/entity/entity-manager.ts:554](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L554)
 
-Deletes an entity.
-Deletes the entity from the database and dispatches the related events.
+删除实体
+从数据库中删除实体，并分发相关事件
 
 #### Type Parameters
 
-| Type Parameter                                                                               | Description |
-| -------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type                      | Description                   |
-| --------- | ------------------------- | ----------------------------- |
-| `data`    | `InstanceType`&lt;`T`&gt; | The entity instance to delete |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity instance after deletion.
+删除后的实体实例
 
 #### Throws
 
-Throws if deletion fails.
+如果删除失败，抛出错误
 
 ---
 
@@ -526,22 +524,22 @@ Throws if deletion fails.
 removeEntityCache<T>(entity): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L424)
+Defined in: [rx/src/entity/entity-manager.ts:426](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L426)
 
-Removes an entity from the cache.
-Removes the entity instance from the cache map.
+从缓存中删除实体
+将实体实例从缓存映射中移除
 
 #### Type Parameters
 
-| Type Parameter                                                                               | Description |
-| -------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-11"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-11"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type                      | Description                   |
-| --------- | ------------------------- | ----------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity instance to remove |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要移除的实体实例 |
 
 #### Returns
 
@@ -555,15 +553,15 @@ Removes the entity instance from the cache map.
 removeMany<T>(entities): Promise<any[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:492](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L492)
+Defined in: [rx/src/entity/entity-manager.ts:494](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L494)
 
-Batch deletion.
+批量删除
 
 #### Type Parameters
 
-| Type Parameter                                                                               |
-| -------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-12"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-12"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -583,15 +581,15 @@ Batch deletion.
 reset<T>(data): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:565](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L565)
+Defined in: [rx/src/entity/entity-manager.ts:576](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L576)
 
-Resets an entity.
+重置实体
 
 #### Type Parameters
 
-| Type Parameter                                                                               |
-| -------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-13"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-13"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -605,12 +603,11 @@ Resets an entity.
 
 #### Remarks
 
-This used to be `async` here, while `EntityBase.reset` and the three system entities all declare
-`reset: () => void` — the declaration did not match the runtime (it actually returned `Promise<void>`).
-This method only rolls `status` back to `origin` and **touches no I/O**,
-so the right fix is to make the implementation synchronous to match the declaration, rather than changing the
-4 declarations to `Promise<void>`: the latter would give every existing `entity.reset()` call site an
-unhandled Promise out of nowhere.
+这里此前是 `async`，而 `EntityBase.reset` 及三处系统实体都声明
+`reset: () => void` —— 声明与运行时对不上（实际返回 `Promise<void>`）。
+这个方法只把 `status` 回滚到 `origin`，**不碰任何 I/O**，
+所以正解是让实现变同步去迎合声明，而不是把 4 处声明改成 `Promise<void>`：
+后者会让所有既有的 `entity.reset()` 调用点凭空多出一个未处理的 Promise。
 
 ---
 
@@ -620,10 +617,9 @@ unhandled Promise out of nowhere.
 resetForWorktreeTableSet(): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L246)
+Defined in: [rx/src/entity/entity-manager.ts:248](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L248)
 
-After this instance switches the table set it is attached to (US-314 B1.4): clears the entity identity cache
-so all live queries rerun; repositories and subscriptions are kept as-is.
+本实例换挂表集之后（US-314 B1.4）：清掉实体身份缓存，让全部活查询重跑；仓储与订阅原样保留。
 
 #### Returns
 
@@ -631,12 +627,9 @@ so all live queries rerun; repositories and subscriptions are kept as-is.
 
 #### Remarks
 
-The same id is two different sets of data in the two table sets: without clearing the identity cache, rows
-read after the switch would be merged into the instance from before the switch. Does not go through
-[EntityManager.cleanAllCache](#cleanallcache): that would destroy the repositories, completing the live
-queries' observers so subscribers would never receive results again. Repositories without `refreshAllQueries`
-(custom repositories not extending the core `Repository`) have no live queries handed to the QueryManager and
-are skipped.
+同一个 id 在两套表里是两份数据：不清身份缓存，换挂之后读出来的行会被并进换挂之前那份实例。
+不走 [EntityManager.cleanAllCache](#cleanallcache)：那会销毁仓储，活查询的观察者随之 complete，订阅方再也收不到结果。
+没有 `refreshAllQueries` 的仓储（不继承核心 `Repository` 的自定义仓储）没有交给 QueryManager 的活查询，跳过。
 
 ---
 
@@ -646,17 +639,17 @@ are skipped.
 save<T>(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L437)
+Defined in: [rx/src/entity/entity-manager.ts:439](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L439)
 
-Saves an entity.
-Decides based on the entity's state whether to create a new entity or update an existing one.
-If related entities need saving, a transaction is used for the batch save.
+保存实体
+根据实体状态决定是创建新实体还是更新现有实体
+如果有关联实体需要保存，会使用事务进行批量保存
 
 #### Type Parameters
 
-| Type Parameter                                                                               | Description |
-| -------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-14"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-14"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
@@ -668,7 +661,7 @@ If related entities need saving, a transaction is used for the batch save.
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity instance after saving.
+保存后的实体实例
 
 ---
 
@@ -678,15 +671,15 @@ The entity instance after saving.
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L472)
+Defined in: [rx/src/entity/entity-manager.ts:474](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L474)
 
-Batch save.
+批量保存
 
 #### Type Parameters
 
-| Type Parameter                                                                               |
-| -------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-15"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-15"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -706,29 +699,29 @@ Batch save.
 update<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-manager.ts:596](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L596)
+Defined in: [rx/src/entity/entity-manager.ts:613](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L613)
 
-Updates an entity.
-Updates the entity in the database — only the modified properties — and dispatches the related events.
+更新实体
+在数据库中更新实体，只更新已修改的属性，并分发相关事件
 
 #### Type Parameters
 
-| Type Parameter                                                                               | Description |
-| -------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t-16"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-16"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type                      | Description                   |
-| --------- | ------------------------- | ----------------------------- |
-| `data`    | `InstanceType`&lt;`T`&gt; | The entity instance to update |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; | 要更新的实体实例 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity instance after updating.
+更新后的实体实例
 
 #### Throws
 
-Throws if updating fails.
+如果更新失败，抛出错误

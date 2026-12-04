@@ -4,6 +4,6 @@
 const REPLAY_ENTITIES: readonly EntityType[];
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L96)
+Defined in: [rx-plugin-replay/src/entities.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L96)
 
-All entities the recording database needs; this is the set the `createRecordingDb` factory receives, to pass as-is to `new RxDB({ entities })`.
+录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new RxDB({ entities })`。

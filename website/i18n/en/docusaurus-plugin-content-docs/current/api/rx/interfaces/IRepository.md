@@ -4,31 +4,32 @@ sidebar_label: 'IRepository⟨T⟩'
 
 # IRepository`<T>`
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L16)
+Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L16)
 
-Data repository management interface
+数据仓库管理接口
 
-One IRepository corresponds to all CRUD + query capabilities of **one** entity.
-Adapters (`rxdb-adapter-sqlite` / `-pglite` / `-supabase` / `-sqliteai`)
-provide implementations of this interface through [AdapterRepositoryConstructor](../type-aliases/AdapterRepositoryConstructor.md),
-and `Repository` ([Repository](../classes/Repository.md)) layers "sync + transactions + cache" on top.
+一个 IRepository 对应**一个**实体的所有 CRUD + 查询能力。
+适配器（`rx-adapter-sqlite` / `-pglite` / `-supabase` / `-sqliteai`）
+通过 [AdapterRepositoryConstructor](/api/rx/type-aliases/AdapterRepositoryConstructor.md) 提供本接口的实现，
+`Repository`（[Repository](/api/rx/classes/Repository.md)）则把"同步 + 事务 + 缓存"叠加上去。
 
 ## Remarks
 
-**No merging**: writes are per-entity; callers needing transactions go through [TransactionExecutor](TransactionExecutor.md);
-**No subscriptions**: this interface only promises pull-style results in the form of `Promise`s, with live notifications carried separately by [QueryManager](QueryManager.md)'s `Observable` — letting the two APIs do their own jobs and letting callers pick as needed.
+**不做合并**：写入是逐实体的，调用方需要事务时走 [TransactionExecutor](/api/rx/interfaces/TransactionExecutor.md)；
+**不做订阅**：本接口只承诺 `Promise` 形式的拉取结果，实时通知由 [QueryManager](/api/rx/interfaces/QueryManager.md)
+的 `Observable` 单独承担 —— 让两套 API 各司其职，调用方按需挑选。
 
 ## Extended by
 
-- [`QueryCachePrimary`](QueryCachePrimary.md)
-- [`IGraphRepository`](../../rx-plugin-graph/interfaces/IGraphRepository.md)
-- [`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md)
+- [`QueryCachePrimary`](/api/rx/interfaces/QueryCachePrimary.md)
+- [`IGraphRepository`](/api/rx-plugin-graph/interfaces/IGraphRepository.md)
+- [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md)
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Methods
 
@@ -38,21 +39,21 @@ and `Repository` ([Repository](../classes/Repository.md)) layers "sync + transac
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L35)
+Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L35)
 
-Counts entities
+查询实体数量
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description                                         |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `options` | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | Query options (see [CountOptions](CountOptions.md)) |
+| Parameter | Type                                                                                        | Description                                                         |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
 
 `Promise`&lt;`number`&gt;
 
-Number of rows satisfying the conditions
+满足条件的行数
 
 ---
 
@@ -62,21 +63,21 @@ Number of rows satisfying the conditions
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L43)
+Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L43)
 
-Create an entity
+创建实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                        |
-| --------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity instance (usually created by [EntityManager.instantiate](EntityManager.md#instantiate)) |
+| Parameter | Type                      | Description                                                                                          |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after persistence; **not** the same reference as the argument (implementations may swap in a new instance)
+持久化完成后的实体；与入参**不是**同一引用（实现可换新实例）
 
 ---
 
@@ -86,25 +87,26 @@ The entity after persistence; **not** the same reference as the argument (implem
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L27)
+Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L27)
 
-Finds multiple entities
+查询多个实体
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description                                       |
-| --------- | ------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `options` | [`EntityStaticType`](../type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | Query options (see [FindOptions](FindOptions.md)) |
+| Parameter | Type                                                                                       | Description                                                       |
+| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rx/interfaces/FindOptions.md)） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-Array of entities satisfying the conditions; returns an empty array on no match (**does not** throw)
+满足条件的实体数组；无匹配返回空数组（**不**抛错）
 
 #### Remarks
 
-Returns entity instances (with the state machine), not bare data — callers' subsequent `save()` / `remove()` operations reuse the same state object, avoiding "losing context the moment a query comes back".
+返回的是实体实例（带状态机），不是裸数据 —— 调用方后续 `save()` / `remove()`
+等操作会沿用同一个状态对象，避免"查询回来就丢上下文"。
 
 ---
 
@@ -114,21 +116,21 @@ Returns entity instances (with the state machine), not bare data — callers' su
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L60)
+Defined in: [rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L60)
 
-Delete an entity
+删除实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                            |
-| --------- | ------------------------- | -------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity to delete (located by `id`) |
+| Parameter | Type                      | Description                  |
+| --------- | ------------------------- | ---------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after deletion (fields cleared, `local` set to `false`)
+删除完成后的实体（字段清空、`local` 置为 `false`）
 
 ---
 
@@ -138,19 +140,19 @@ The entity after deletion (fields cleared, `local` set to `false`)
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L52)
+Defined in: [rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L52)
 
-Update an entity
+更新实体
 
 #### Parameters
 
-| Parameter | Type                                       | Description                                                |
-| --------- | ------------------------------------------ | ---------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | The entity to update (provides `id` and the latest fields) |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | Field-level patch; fields not listed are untouched         |
+| Parameter | Type                                       | Description                          |
+| --------- | ------------------------------------------ | ------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity after persistence
+持久化完成后的实体

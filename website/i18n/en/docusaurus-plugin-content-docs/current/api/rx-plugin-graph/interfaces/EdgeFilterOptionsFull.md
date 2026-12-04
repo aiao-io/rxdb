@@ -4,20 +4,20 @@ sidebar_label: 'EdgeFilterOptionsFull⟨EdgeProperties⟩'
 
 # EdgeFilterOptionsFull`<EdgeProperties>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L66)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L66)
 
-Edge filter conditions (weight + properties)
+边过滤条件（权重 + 属性）
 
 ## Extends
 
-- [`EdgeFilterOptionsWithWeight`](EdgeFilterOptionsWithWeight.md)
-- [`EdgeFilterOptionsWithProperties`](EdgeFilterOptionsWithProperties.md)&lt;`EdgeProperties`&gt;
+- [`EdgeFilterOptionsWithWeight`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithWeight.md)
+- [`EdgeFilterOptionsWithProperties`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithProperties.md)&lt;`EdgeProperties`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                              | Default type                                                                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------- |
-| <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](../type-aliases/GraphEdgePropertiesRecord.md) |
+| Type Parameter                                              | Default type                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties
 
@@ -27,9 +27,9 @@ Edge filter conditions (weight + properties)
 properties?: EdgeProperties;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L60)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L60)
 
-Edge property filter (simple key-value matching)
+边属性过滤（简单键值匹配）
 
 #### Example
 
@@ -39,11 +39,11 @@ Edge property filter (simple key-value matching)
 
 #### Remarks
 
-Only equality matching is supported; no range/fuzzy queries
+仅支持相等匹配，不支持范围/模糊查询
 
 #### Inherited from
 
-[`EdgeFilterOptionsWithProperties`](EdgeFilterOptionsWithProperties.md).[`properties`](EdgeFilterOptionsWithProperties.md#properties)
+[`EdgeFilterOptionsWithProperties`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithProperties.md).[`properties`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithProperties.md#properties)
 
 ---
 
@@ -53,9 +53,9 @@ Only equality matching is supported; no range/fuzzy queries
 weight?: object;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L46)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L46)
 
-Weight range filter
+权重范围过滤
 
 #### max?
 
@@ -77,4 +77,4 @@ min?: number;
 
 #### Inherited from
 
-[`EdgeFilterOptionsWithWeight`](EdgeFilterOptionsWithWeight.md).[`weight`](EdgeFilterOptionsWithWeight.md#weight)
+[`EdgeFilterOptionsWithWeight`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithWeight.md).[`weight`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithWeight.md#weight)

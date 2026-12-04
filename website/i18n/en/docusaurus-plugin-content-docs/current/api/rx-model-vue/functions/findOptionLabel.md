@@ -4,20 +4,20 @@
 function findOptionLabel(options, selected, placeholder): string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/popover-position.d.ts:32
+Defined in: [rx-model/dist/query-builder/utils/popover-position.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/popover-position.d.ts#L32)
 
-Finds the label of the matching item in the popover option list.
+在弹出层选项列表中查找匹配项的 label。
 
 ## Parameters
 
-| Parameter     | Type                | Description                                                          |
-| ------------- | ------------------- | -------------------------------------------------------------------- |
-| `options`     | readonly `object`[] | Option list (value is the selected value, label is the display text) |
-| `selected`    | `string`            | The currently selected value                                         |
-| `placeholder` | `string`            | Placeholder text returned when no match is found                     |
+| Parameter     | Type                | Description                                  |
+| ------------- | ------------------- | -------------------------------------------- |
+| `options`     | readonly `object`[] | 选项列表（value 为选中值、label 为显示文本） |
+| `selected`    | `string`            | 当前选中的 value                             |
+| `placeholder` | `string`            | 未找到匹配项时返回的占位文本                 |
 
 ## Returns
 
 `string`
 
-The matching item's label; returns placeholder when not found
+匹配项的 label；未找到时返回 placeholder

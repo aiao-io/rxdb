@@ -4,33 +4,30 @@
 type RxDBBranchSwitchPreconditions = object;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L120)
+Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L120)
 
-Preconditions a caller can state when switching branches
+切分支时调用方能提出的前置条件
 
 ## Remarks
 
-**The shape of the fields lives in the core; the meaning of the fields lives in the capability plugin.** The core
-does not read a single field and passes them through unchanged to
-[RxDBSystemContribution.prepareBranchSwitch](../interfaces/RxDBSystemContribution.md#preparebranchswitch) — the criterion for
-`requireClean` is `WorkingTreeState.entryCount` and the criterion for `expectedActivationRevision` is the activation
-row of the working tree; both tables are contributed by `@aiao/rx-plugin-working-tree`, and the core does not know
-them. This is the same division of labor as [RxDBSystemContribution.version](../interfaces/RxDBSystemContribution.md#version):
-the core transports, the plugin interprets.
+**字段的形状在核心，字段的含义在能力插件。** 核心一个字段都不读，原样转交
+[RxDBSystemContribution.prepareBranchSwitch](/api/rx/interfaces/RxDBSystemContribution.md#preparebranchswitch)——`requireClean` 的判据是
+`WorkingTreeState.entryCount`、`expectedActivationRevision` 的判据是工作树的激活行，
+两张表都由 `@aiao/rx-plugin-working-tree` 贡献，核心不认识它们。这与
+[RxDBSystemContribution.version](/api/rx/interfaces/RxDBSystemContribution.md#version) 是同一个分工：核心搬运，插件解释。
 
-Then why not let the plugin declare the type itself? Because `switchBranch()` is a method on the **core surface**, and
-its parameters must have a shape at the declaration site — turned into a bag of `Record<string, unknown>`, users would
-get neither completion nor spelling checks, and these two fields are exactly the kind that "never error when
-misspelled, just silently take no effect". The reverse direction (core depending on plugin types) is a dependency
-cycle: nx's graph plugin maps static imports directly onto dependency edges.
+那为什么不让插件自己声明类型？因为 `switchBranch()` 是**核心表面**的方法，它的入参得在
+方法声明处就有形状——换成一袋 `Record<string, unknown>` 的话，用户那边既没有补全也没有
+拼写检查，而这两个字段恰恰是「写错了也不报错、只是静默不生效」的那一类。反方向（核心
+依赖插件的类型）是条依赖环：nx 的图插件把静态 import 直接映射成依赖边。
 
-Written as a type alias rather than an `interface`: the capability-plugin side needs to re-export it as its own domain
-type (`WorkingTreeSwitchBranchOptions`), and that name carries a type-level assertion of "exactly these two fields and
-no others" — the alias gives both sides **a single declaration**, so that assertion also guards this place.
+写成类型别名而不是 `interface`：能力插件那侧要拿它当自己的领域类型再导出一次
+（`WorkingTreeSwitchBranchOptions`），而那个名字上挂着一条「不多不少就这两个字段」的
+类型层断言——别名让两边**只有一处声明**，于是那条断言同时看住了这里。
 
 ## Properties
 
-| Property                                                                       | Modifier   | Type      | Description                                                                                    | Defined in                                                                                                                                                            |
-| ------------------------------------------------------------------------------ | ---------- | --------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number`  | When provided, the switch is rejected if the activation generation does not match it           | [packages/rx/src/rxdb-plugin-system.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L125) |
-| <a id="property-requireclean"></a> `requireClean?`                             | `readonly` | `boolean` | Default matches the current behavior: switch unconditionally, byte-for-byte identical to today | [packages/rx/src/rxdb-plugin-system.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L122) |
+| Property                                                                       | Modifier   | Type      | Description                                  | Defined in                              |
+| ------------------------------------------------------------------------------ | ---------- | --------- | -------------------------------------------- | --------------------------------------- |
+| <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number`  | 提供时，激活代际与它对不上就拒绝切换         | packages/rx/src/rx-plugin-system.ts:125 |
+| <a id="property-requireclean"></a> `requireClean?`                             | `readonly` | `boolean` | 缺省即当前行为：无条件切换，与今天逐字节一致 | packages/rx/src/rx-plugin-system.ts:122 |

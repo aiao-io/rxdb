@@ -4,15 +4,15 @@
 function removeOpfsFiles(names): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L59)
+Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L59)
 
-Deletes a set of files under the OPFS root directory; skips ones that do not exist.
+删 OPFS 根目录下的一组文件；不存在的跳过。
 
 ## Parameters
 
-| Parameter | Type                | Description                                               |
-| --------- | ------------------- | --------------------------------------------------------- |
-| `names`   | readonly `string`[] | File names (the database file and its journal side files) |
+| Parameter | Type                | Description                      |
+| --------- | ------------------- | -------------------------------- |
+| `names`   | readonly `string`[] | 文件名（库文件与它的日志旁文件） |
 
 ## Returns
 
@@ -20,8 +20,9 @@ Deletes a set of files under the OPFS root directory; skips ones that do not exi
 
 ## Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) When retries are exhausted and the files are still held; the original error is attached to `cause`
+[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 重试用尽仍被占用；原错误挂在 `cause` 上
 
 ## Remarks
 
-After disconnecting, synchronously accessed handles are not released until the VFS closes the file or the Worker that holds it exits; in between, `removeEntry` reports `NoModificationAllowedError` (some Chromium versions report `InvalidModificationError`), so retry with backoff.
+断开之后同步访问句柄要等 VFS 关文件、或持有它的 Worker 退出才放开，这中间 `removeEntry` 报
+`NoModificationAllowedError`（Chromium 在部分版本报 `InvalidModificationError`），按退避重试。

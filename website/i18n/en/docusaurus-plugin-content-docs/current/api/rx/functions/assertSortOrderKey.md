@@ -4,16 +4,16 @@
 function assertSortOrderKey(entity, key): asserts key is string;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.utils.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L177)
+Defined in: [rx/src/sortable/sortable.utils.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L177)
 
-Asserts that a user-written sort key is valid.
+断言用户写入的排序键合法
 
 ## Parameters
 
-| Parameter | Type      | Description                                |
-| --------- | --------- | ------------------------------------------ |
-| `entity`  | `string`  | The entity name, used in the error message |
-| `key`     | `unknown` | The key to validate                        |
+| Parameter | Type      | Description      |
+| --------- | --------- | ---------------- |
+| `entity`  | `string`  | 实体名，用于报错 |
+| `key`     | `unknown` | 待校验的键       |
 
 ## Returns
 
@@ -21,4 +21,4 @@ Asserts that a user-written sort key is valid.
 
 ## Throws
 
-[SortOrderError](../classes/SortOrderError.md) with `reason` `'invalidKey'`: empty string, non-string, invalid format or not in the default alphabet
+[SortOrderError](/api/rx/classes/SortOrderError.md) `reason` 为 `'invalidKey'`：空串、非字符串、格式不合法或不属于默认字母表

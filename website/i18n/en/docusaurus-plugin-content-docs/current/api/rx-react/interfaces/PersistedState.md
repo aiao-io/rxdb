@@ -4,15 +4,15 @@ sidebar_label: 'PersistedState⟨T⟩'
 
 # PersistedState`<T>`
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L35)
+Defined in: [rx-react/src/use-persisted-state.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-persisted-state.ts#L35)
 
-The persisted state for a given `namespace + name`.
+某个 `namespace + name` 的持久化状态。
 
 ## Type Parameters
 
-| Type Parameter                    | Description      |
-| --------------------------------- | ---------------- |
-| <a id="type-parameter-t"></a> `T` | State value type |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Properties
 
@@ -22,13 +22,14 @@ The persisted state for a given `namespace + name`.
 readonly persistError: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L58)
+Defined in: [rx-react/src/use-persisted-state.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-persisted-state.ts#L58)
 
-The most recent persistence failure; cleared automatically after a successful write to disk.
+最近一次持久化失败；写盘成功后自动清空。
 
 #### Remarks
 
-Quota exceeded, circular references, `BigInt`, etc. all make the disk write fail while the in-memory value still updates — this field is the only way callers can tell that the data did not reach disk.
+配额超限、循环引用、`BigInt` 等都会让写盘失败而内存值照常更新 ——
+只有这个字段能让调用方知道数据没落盘。
 
 ---
 
@@ -38,9 +39,9 @@ Quota exceeded, circular references, `BigInt`, etc. all make the disk write fail
 readonly setValue: (next) => void;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L50)
+Defined in: [rx-react/src/use-persisted-state.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-persisted-state.ts#L50)
 
-Writes the value and persists it to disk, then notifies all holders of the same key.
+写入并同步落盘，然后通知同 key 的所有持有者。
 
 #### Parameters
 
@@ -54,7 +55,8 @@ Writes the value and persists it to disk, then notifies all holders of the same 
 
 #### Remarks
 
-Function identity is stable across renders, so it can be used directly in dependency arrays. A failed disk write **does not throw**: the in-memory value updates as usual and the failure is exposed via [PersistedState.persistError](#persisterror).
+函数 identity 跨渲染稳定，可以直接进依赖数组。
+写盘失败**不会抛错**：内存值照常更新，失败经 [PersistedState.persistError](#persisterror) 暴露。
 
 ---
 
@@ -64,10 +66,10 @@ Function identity is stable across renders, so it can be used directly in depend
 readonly value: T;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L42)
+Defined in: [rx-react/src/use-persisted-state.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-persisted-state.ts#L42)
 
-Render snapshot of the current value.
+当前值的渲染快照。
 
 #### Remarks
 
-Has **snapshot** semantics: mutating object fields in place neither triggers a re-render nor reaches disk; the whole value must be written via [PersistedState.setValue](#setvalue).
+是**快照**语义：对象原地改字段不会触发重渲染，也不会落盘，必须整体 [PersistedState.setValue](#setvalue)。

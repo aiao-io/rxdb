@@ -2,6 +2,7 @@
 
 本节汇总跨版本、跨框架、跨适配器与跨插件的迁移操作。按你的场景选择：
 
+- [包改名迁移](/migration/package-rename.md)：`@aiao/rxdb-*` → `@aiao/rx-*`，API 名与持久化格式不变
 - [v0 → 1.0 升级](/migration/v1.md)：破坏性变更清单与升级步骤
 - [框架绑定迁移](/migration/frameworks.md)：Angular / React / Vue 之间或版本升级
 - [适配器切换与数据迁移](/migration/adapters.md)：更换存储后端

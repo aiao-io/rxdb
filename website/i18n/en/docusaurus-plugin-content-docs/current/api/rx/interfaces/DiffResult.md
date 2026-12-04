@@ -1,8 +1,8 @@
 # DiffResult
 
-Defined in: [packages/rx/src/repository/diff-metadata.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L31)
+Defined in: [rx/src/repository/diff-metadata.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L31)
 
-Diff result, containing the classified entity IDs
+Diff 结果，包含分类后的实体 ID
 
 ## Properties
 
@@ -12,9 +12,9 @@ Diff result, containing the classified entity IDs
 freshIds: string[];
 ```
 
-Defined in: [packages/rx/src/repository/diff-metadata.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L37)
+Defined in: [rx/src/repository/diff-metadata.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L37)
 
-Both exist and local is the latest — pull skipped
+两者都存在且本地是最新——跳过拉取
 
 ---
 
@@ -24,9 +24,9 @@ Both exist and local is the latest — pull skipped
 missingIds: string[];
 ```
 
-Defined in: [packages/rx/src/repository/diff-metadata.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L33)
+Defined in: [rx/src/repository/diff-metadata.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L33)
 
-Exists on the remote but not locally — needs pulling
+存在于远程但本地不存在——需要拉取
 
 ---
 
@@ -36,9 +36,9 @@ Exists on the remote but not locally — needs pulling
 orphanIds: string[];
 ```
 
-Defined in: [packages/rx/src/repository/diff-metadata.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L39)
+Defined in: [rx/src/repository/diff-metadata.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L39)
 
-Exists locally but not in the remote result set — possibly already deleted or outside the filter range
+存在于本地但不在远程结果集中——可能已被删除或不在过滤范围内
 
 ---
 
@@ -48,6 +48,6 @@ Exists locally but not in the remote result set — possibly already deleted or 
 staleIds: string[];
 ```
 
-Defined in: [packages/rx/src/repository/diff-metadata.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L35)
+Defined in: [rx/src/repository/diff-metadata.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L35)
 
-Both exist but local is outdated — needs updating
+两者都存在但本地已过期——需要更新

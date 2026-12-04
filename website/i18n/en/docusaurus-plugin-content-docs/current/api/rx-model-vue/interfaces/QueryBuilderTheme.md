@@ -1,14 +1,14 @@
 # QueryBuilderTheme
 
-Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L11)
+Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L11)
 
-QueryBuilder theme interface (aligned with `QueryBuilderTheme` on the Angular side).
+QueryBuilder 主题接口（对齐 Angular 侧的 `QueryBuilderTheme`）。
 
-Defines the component type of each UI slot, allowing them to be replaced with implementations from a different UI library.
-Theme components must follow these conventions:
+定义各 UI 插槽的组件类型，允许替换为不同的 UI 库实现。
+主题组件需遵循以下约定：
 
-- accept standard props (field, operator, value, etc.);
-- support both emit events and an optional `xxxFn` callback prop (for injection into dynamic components).
+- 接受标准 props（字段、操作符、值等）；
+- 同时支持 emit 事件和可选的 `xxxFn` 回调 prop（供动态组件注入使用）。
 
 ## Properties
 
@@ -18,9 +18,9 @@ Theme components must follow these conventions:
 fieldSelector: Component;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L13)
+Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L13)
 
-Field selector component
+字段选择器组件
 
 ---
 
@@ -30,9 +30,9 @@ Field selector component
 operatorSelector: Component;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L15)
+Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L15)
 
-Operator selector component
+操作符选择器组件
 
 ---
 
@@ -42,6 +42,6 @@ Operator selector component
 valueInput: Component;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L17)
+Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L17)
 
-Value input component
+值输入组件

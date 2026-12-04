@@ -4,17 +4,17 @@ sidebar_label: 'FindByCursorOptions⟨T, U, W⟩'
 
 # FindByCursorOptions`<T, U, W>`
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L116)
+Defined in: [rx/src/repository/query-options.interface.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L116)
 
-FindByCursor query options.
+FindByCursor 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                                                 |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md)                                |
-| <a id="type-parameter-u"></a> `U`                                                         | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` _extends_ `string`                                      | `string`                                                                     |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
 
 ## Properties
 
@@ -24,9 +24,9 @@ FindByCursor query options.
 after?: InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L144)
+Defined in: [rx/src/repository/query-options.interface.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L144)
 
-Fetches the entities after this entity.
+获取这个实体之后的实体
 
 ---
 
@@ -36,9 +36,9 @@ Fetches the entities after this entity.
 before?: InstanceType<T>;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L139)
+Defined in: [rx/src/repository/query-options.interface.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L139)
 
-Fetches the entities before this entity.
+获取这个实体之前的实体
 
 ---
 
@@ -48,33 +48,28 @@ Fetches the entities before this entity.
 limit?: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L169)
+Defined in: [rx/src/repository/query-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L169)
 
-How many rows to fetch.
+获取数据量
 
 #### Remarks
 
-Only constrains the **first** result (≤ limit). Afterwards this page is a live query, and its size and boundary
-rows change with changes — depending on which merge path is taken:
+只约束**首次**结果（≤ limit）。之后这一页是活查询，条数和边界行会随变更变化，看走哪条合并路径：
 
-- **JS incremental merge for CREATE** (the normal path): not one existing row is trimmed. When the page is
-  full, a new row landing in the window grows the page past limit with the boundary rows unchanged, while a
-  new row falling outside the boundary rows belongs to an adjacent page and is trimmed as usual; when the page
-  is not full, new rows first fill up to limit, and the boundary row may move outward.
-- **Re-querying SQL** (UPDATE hitting a row inside the page, making a row newly satisfy the where or changing
-  the ordering key; CREATE / DELETE hitting a relation where; a CREATE event older than the entity cache): the
-  whole page is re-trimmed to limit — rows that only grew in incrementally are trimmed along, and rows that
-  left are replaced by the ones after; the boundary row may move inward or outward.
-- **JS filtering for DELETE** (the normal path): the deleted row is simply filtered out without refilling, so
-  the page may be shorter than limit — "count \< limit" does not imply "there is no more data".
+- **CREATE 的 JS 增量合并**（常规路径）：原有的行一条不裁。页已满时，落进窗口的新行让页涨过
+  limit、边界行不动，落在边界行之外的新行属于相邻页、照常裁掉；页未满时新行先补到 limit，
+  边界行可能外移。
+- **回 SQL 重查**（UPDATE 命中页内行、让某行新满足 where 或改了排序键；CREATE / DELETE 命中关系
+  where；CREATE 事件比实体缓存陈旧）：整页按 limit 重裁，只靠增量涨出来的行随之裁掉、离开的行
+  由后面的补上，边界行内移外移都有可能。
+- **DELETE 的 JS 过滤**（常规路径）：被删的行直接滤掉、不补位，页可以短于 limit——
+  「条数 \< limit」推不出「后面没有数据」。
 
-Adjacent pages are not affected: each page is anchored to the `after` / `before` row (every SQL re-query cuts
-the window by the persisted ordering key of this row at that moment; if the anchor row's ordering key changes,
-the window follows it), so whether this page grows or shrinks, the next page's starting point does not move.
-Conversely, consumers of chained pagination must reopen the adjacent page with the new boundary row when this
-page's **boundary row** (the page tail for the `after` chain, the page head for the `before` chain) changes to
-a different row, otherwise rows between the old and new boundaries are missed or duplicated. The
-`useInfiniteScroll` / `InfiniteScrollingList` of all three frameworks re-anchor this way.
+相邻页不受牵连：每页锚定在 `after` / `before` 这一行上（每次回 SQL 都按这一行此刻已持久化的
+排序键切窗口，锚点行被改了排序键也跟着它走），本页涨也好缩也好，下一页的起点都不动。
+反过来，链式分页的消费者必须在本页**边界行**（`after` 链是页尾、`before`
+链是页首）换成另一行时，用新的边界行重开相邻页，否则新旧边界之间的行会漏掉或重复。
+三端的 `useInfiniteScroll` / `InfiniteScrollingList` 都按此重锚。
 
 #### Default
 
@@ -90,18 +85,17 @@ a different row, otherwise rows between the old and new boundaries are missed or
 orderBy: (OrderBy < W) > [];
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L134)
+Defined in: [rx/src/repository/query-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L134)
 
-Ordering conditions.
-Cursor queries must include ordering by a unique value — for example: id as the last ordering parameter —
-otherwise the cursor cannot be located.
+排序条件
+指针查询的时候必须包含唯一值的排序例如: id 作为最后一个排序参数，不然无法定位指针
 
 #### Example
 
 ```ts
 orderBy: [
   { field: 'createdAt', sort: 'DESC' },
-  { field: 'id', sort: 'ASC' } // must include ordering by a unique value
+  { field: 'id', sort: 'ASC' } // 必须包含唯一值排序
 ];
 ```
 
@@ -113,4 +107,4 @@ orderBy: [
 where: U;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L121)
+Defined in: [rx/src/repository/query-options.interface.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L121)

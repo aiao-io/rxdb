@@ -4,31 +4,31 @@
 function parseCapabilityWatermark(name): RxDBCapabilityClaim | undefined;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L90)
+Defined in: [rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L90)
 
-Reads a capability claim back out of a migration row name.
+从迁移行名里读回能力认领
 
 ## Parameters
 
-| Parameter | Type     | Description                        |
-| --------- | -------- | ---------------------------------- |
-| `name`    | `string` | One row of `rxdb_migration."name"` |
+| Parameter | Type     | Description                    |
+| --------- | -------- | ------------------------------ |
+| `name`    | `string` | `rxdb_migration."name"` 的一行 |
 
 ## Returns
 
-\| [`RxDBCapabilityClaim`](../interfaces/RxDBCapabilityClaim.md)
+\| [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md)
 \| `undefined`
 
-`undefined` when there is no capability prefix
+不带能力前缀时为 `undefined`
 
 ## Throws
 
-[MalformedRxDBCapabilityWatermarkError](../classes/MalformedRxDBCapabilityWatermarkError.md) when the prefix is present but the three segments cannot be read
+[MalformedRxDBCapabilityWatermarkError](/api/rx/classes/MalformedRxDBCapabilityWatermarkError.md) 带前缀但三段读不出来时
 
 ## Remarks
 
-Only the first two `:` are split; the third segment is kept whole — package specifiers legitimately contain `:` (`https://host:8443/x`,
-`npm:@scope/name` are both valid), and over-splitting would make it impossible to report the name that could rescue the library.
+只切前两个 `:`，第三段整体保留——包说明符里合法地含 `:`（`https://host:8443/x`、
+`npm:@scope/name` 都是），切碎了就报不出那个能把库救回来的名字。
 
-When the prefix is present but unreadable, **throw rather than return `undefined`**: the latter would downgrade "a new format written by a newer version" into
-"unrecognized, skip" — and skipping is the only failure mode this guard exists to prevent.
+带前缀却读不懂时**抛错而不是返回 `undefined`**：后者会把「新版本写的新格式」降级成
+「不认识，跳过」，而跳过正是这道守卫存在的唯一失败形态。

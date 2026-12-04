@@ -4,35 +4,33 @@ sidebar_label: 'SupabaseTreeRepository⟨T⟩'
 
 # SupabaseTreeRepository`<T>`
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L36)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L36)
 
-Supabase Tree Repository
-Provides query operations on tree structures
+Supabase Tree Repository（Supabase 树形仓库）
+提供树形结构的查询操作
 
 ## Remarks
 
-**Does not use** recursive CTEs and depends on no database functions like
-`get_descendants` / `get_ancestors` — the implementation sends a `select` per
-level (one `in('parentId', ...)` per level) and expands step by step. So
-traversing a subtree of depth N takes N round trips; mind the latency on deep
-trees. Ancestor chains are likewise queried bottom-up hop by hop.
+**不使用**递归 CTE，也不依赖 `get_descendants` / `get_ancestors` 之类的数据库函数 ——
+实现是按层发 `select`（每层一次 `in('parentId', ...)`）逐级展开。
+因此遍历深度 N 的子树需要 N 次往返，深树上要留意延迟；
+祖先链同理是自底向上逐跳查询。
 
-The comment previously written here said "uses PostgreSQL's recursive CTE",
-which did not match the implementation (SUPA-023).
+此处此前的注释写的是「使用 PostgreSQL 的递归 CTE」，与实现不符（SUPA-023）。
 
 ## Extends
 
-- [`SupabaseRepository`](SupabaseRepository.md)&lt;`T`&gt;
+- [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Implements
 
-- [`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt;
+- [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt;
 
 ## Constructors
 
@@ -42,14 +40,14 @@ which did not match the implementation (SUPA-023).
 new SupabaseTreeRepository<T>(adapter, EntityType): SupabaseTreeRepository<T>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L37)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L37)
 
 #### Parameters
 
-| Parameter    | Type                                            |
-| ------------ | ----------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSupabase`](RxDBAdapterSupabase.md) |
-| `EntityType` | `T`                                             |
+| Parameter    | Type                                                                             |
+| ------------ | -------------------------------------------------------------------------------- |
+| `adapter`    | [`RxDBAdapterSupabase`](/api/rx-adapter-supabase/classes/RxDBAdapterSupabase.md) |
+| `EntityType` | `T`                                                                              |
 
 #### Returns
 
@@ -57,7 +55,7 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](http
 
 #### Overrides
 
-[`SupabaseRepository`](SupabaseRepository.md).[`constructor`](SupabaseRepository.md#constructor)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`constructor`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#constructor)
 
 ## Properties
 
@@ -67,11 +65,11 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](http
 protected readonly adapter: RxDBAdapterSupabase;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L103)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L103)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`adapter`](SupabaseRepository.md#adapter)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`adapter`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#adapter)
 
 ---
 
@@ -81,11 +79,11 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:103](https:/
 readonly EntityType: T;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L20)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`EntityType`](SupabaseRepository.md#entitytype)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`EntityType`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#entitytype)
 
 ---
 
@@ -95,11 +93,11 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 protected readonly metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L100)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L100)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`metadata`](SupabaseRepository.md#metadata)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`metadata`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#metadata)
 
 ---
 
@@ -109,11 +107,11 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:100](https:/
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L19)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`rxdb`](SupabaseRepository.md#rxdb)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`rxdb`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#rxdb)
 
 ---
 
@@ -123,22 +121,19 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:29
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L29)
 
-The list of "static method names" declared by subclasses, used to inject
-methods like `User.findOne(...)` onto the entity class (mounted at
-[EntityManager.init](../../rx/interfaces/EntityManager.md#init)).
+子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
+注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
 
 #### Remarks
 
-Uses class-field `static` instead of assigning in the constructor — field
-initialization merges **bottom-up** along the `extends` chain, so a
-`_STATIC_METHODS` defined by a subclass is not lost; runtime reflection reads
-the current class's field.
+用类字段 `static` 而非构造器里赋值 —— 字段初始化在 `extends` 链上是**自底向上**
+合并的，所以子类定义的 `_STATIC_METHODS` 不会丢；运行时反射取的是当前类的字段。
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`_STATIC_METHODS`](SupabaseRepository.md#_static_methods)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`_STATIC_METHODS`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#_static_methods)
 
 ## Accessors
 
@@ -150,15 +145,14 @@ the current class's field.
 get static staticMethods(): string[];
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L37)
 
-All static method names declared by the current class (including every layer of the inheritance chain)
+当前类（含继承链上各层）声明的全部静态方法名
 
 ##### Remarks
 
-Does **not** accumulate along the prototype chain: each subclass writes its own
-copy of `_STATIC_METHODS`, avoiding the runtime reflecting names like `get` /
-`findOne` of an ancestor that a descendant then accidentally overrides once more.
+**没有**沿原型链累加：每个子类自己写一份 `_STATIC_METHODS`，避免运行时
+反射出祖先的 `get` / `findOne` 这类名字后，再被后代意外覆盖一次。
 
 ##### Returns
 
@@ -166,7 +160,7 @@ copy of `_STATIC_METHODS`, avoiding the runtime reflecting names like `get` /
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`staticMethods`](SupabaseRepository.md#staticmethods)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`staticMethods`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#staticmethods)
 
 ## Methods
 
@@ -176,26 +170,26 @@ copy of `_STATIC_METHODS`, avoiding the runtime reflecting names like `get` /
 buildSelectFields(where, fields?): string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L301)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L301)
 
-Builds the SELECT fields including the embeds needed by relation conditions.
+构建包含关系条件所需嵌入的 SELECT 字段。
 
 #### Parameters
 
-| Parameter | Type                                 | Default value | Description                               |
-| --------- | ------------------------------------ | ------------- | ----------------------------------------- |
-| `where`   | `RepositoryRuleGroup` \| `undefined` | `undefined`   | The query conditions                      |
-| `fields?` | `string`                             | `'*'`         | The columns to return for the root entity |
+| Parameter | Type                                 | Default value | Description        |
+| --------- | ------------------------------------ | ------------- | ------------------ |
+| `where`   | `RepositoryRuleGroup` \| `undefined` | `undefined`   | 查询条件           |
+| `fields?` | `string`                             | `'*'`         | 根实体需要返回的列 |
 
 #### Returns
 
 `string`
 
-The PostgREST SELECT expression with relation embeds
+含关系嵌入的 PostgREST SELECT 表达式
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`buildSelectFields`](SupabaseRepository.md#buildselectfields)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`buildSelectFields`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#buildselectfields)
 
 ---
 
@@ -205,7 +199,7 @@ The PostgREST SELECT expression with relation embeds
 protected column_name(field): string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L313)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L313)
 
 #### Parameters
 
@@ -219,7 +213,7 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:313](https:/
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`column_name`](SupabaseRepository.md#column_name)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`column_name`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#column_name)
 
 ---
 
@@ -229,45 +223,44 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:313](https:/
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L196)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L196)
 
-Counts the entities matching the conditions.
+统计满足条件的实体数量。
 
-Uses PostgREST's `count=exact` + `head=true`, returning only the count without
-downloading rows. groupBy is not supported yet.
+使用 PostgREST 的 `count=exact` + `head=true`，仅返回计数不下载行数据。
+暂不支持 groupBy。
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                            |
-| --------- | -------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | The query conditions (where / groupBy) |
+| Parameter | Type                                                                                        | Description                 |
+| --------- | ------------------------------------------------------------------------------------------- | --------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询条件（where / groupBy） |
 
 #### Returns
 
 `Promise`&lt;`number`&gt;
 
-The total number of entities (0 when nothing matches)
+实体总数（无匹配时返回 0）
 
 #### Throws
 
-When groupBy is passed (not implemented yet)
+传入 groupBy（暂未实现）
 
 #### Throws
 
-`NetworkOfflineError` when the remote cannot be reached (judge offline with the
-core's `isNetworkError`, don't catch as `SupabaseDataError`)
+`NetworkOfflineError` 连不上远端（判离线用 core 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获）
 
 #### Throws
 
-On remote refusal (RLS / constraints / syntax etc.)
+远端拒绝（RLS / 约束 / 语法等）
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`count`](../../rx-plugin-tree/interfaces/ITreeRepository.md#count)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`count`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#count)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`count`](SupabaseRepository.md#count)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`count`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#count)
 
 ---
 
@@ -277,15 +270,15 @@ On remote refusal (RLS / constraints / syntax etc.)
 countAncestors(options): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L81)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L81)
 
-Queries the number of ancestor nodes
+查询祖先节点数量
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -293,12 +286,12 @@ Queries the number of ancestor nodes
 
 #### Remarks
 
-- With entityId given: **excludes the current node**, counting only ancestors
-- Without entityId: counts all root nodes
+- 指定 entityId 时：**不包含当前节点**，只统计祖先数量
+- 不指定 entityId 时：统计所有根节点的数量
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`countAncestors`](../../rx-plugin-tree/interfaces/ITreeRepository.md#countancestors)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`countAncestors`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#countancestors)
 
 ---
 
@@ -308,15 +301,15 @@ Queries the number of ancestor nodes
 countDescendants(options): Promise<number>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L59)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L59)
 
-Queries the number of descendant nodes
+查询子孙节点数量
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -324,12 +317,12 @@ Queries the number of descendant nodes
 
 #### Remarks
 
-- With entityId given: **excludes the current node**, counting only descendants
-- Without entityId: counts all root nodes and their descendants in total
+- 指定 entityId 时：**不包含当前节点**，只统计后代数量
+- 不指定 entityId 时：统计所有根节点及其后代的总数
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`countDescendants`](../../rx-plugin-tree/interfaces/ITreeRepository.md#countdescendants)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`countDescendants`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#countdescendants)
 
 ---
 
@@ -339,40 +332,39 @@ Queries the number of descendant nodes
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L221)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L221)
 
-Creates an entity and lands it in the database.
+创建实体并落库。
 
-If rxdb.context.userId exists, the createdBy / updatedBy audit fields are injected automatically.
+若 rxdb.context.userId 存在，会自动注入 createdBy / updatedBy 审计字段。
 
 #### Parameters
 
-| Parameter | Type                      | Description                                            |
-| --------- | ------------------------- | ------------------------------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The entity to create (must contain the primary key id) |
+| Parameter | Type                      | Description                     |
+| --------- | ------------------------- | ------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待创建的实体（必须包含主键 id） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The created entity (including database-backfilled fields like createdAt, restored to a typed instance via `transform_row_to_entity`)
+创建后的实体（含数据库回填字段如 createdAt，已通过 `transform_row_to_entity` 还原为类型实例）
 
 #### Throws
 
-`NetworkOfflineError` when the remote cannot be reached (judge offline with the
-core's `isNetworkError`, don't catch as `SupabaseDataError`)
+`NetworkOfflineError` 连不上远端（判离线用 core 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获）
 
 #### Throws
 
-On remote refusal to insert (primary key conflict / RLS / constraints etc.)
+远端拒绝插入（主键冲突 / RLS / 约束等）
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`create`](../../rx-plugin-tree/interfaces/ITreeRepository.md#create)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`create`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#create)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`create`](SupabaseRepository.md#create)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`create`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#create)
 
 ---
 
@@ -382,32 +374,31 @@ On remote refusal to insert (primary key conflict / RLS / constraints etc.)
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L50)
 
-Creates (or reuses) an entity reference
+创建（或复用）一个实体引用
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                               |
-| --------- | -------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `data`    | [`EntityUpdateData`](../../rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | Initial field values; `id` is auto-generated when omitted |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
-[`EntityInstanceType`](../../rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+[`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 
-The entity instance already attached to the [EntityManager](../../rx/interfaces/EntityManager.md) cache
+已挂到 [EntityManager](/api/rx/interfaces/EntityManager.md) 缓存里的实体实例
 
 #### Remarks
 
-Regardless of whether the input `id` already exists in the cache, the instance
-in the cache is **preferred** (overwrite-style refresh); going through
-`rxdb.entityManager.createEntityRef` reuses the same reference semantics and
-avoids different call stacks getting two out-of-sync clones.
+不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
+走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+不同调用栈里拿到的是两个状态不同步的克隆。
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`createEntityRef`](SupabaseRepository.md#createentityref)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`createEntityRef`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#createentityref)
 
 ---
 
@@ -417,43 +408,40 @@ avoids different call stacks getting two out-of-sync clones.
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L121)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L121)
 
-Queries multiple entities.
+查询多个实体。
 
-Automatically paginates at 1000 rows per request until the limit is met or the
-data is exhausted, avoiding a single request exceeding PostgREST's default
-cap. When where contains cross-table conditions, a `!inner` relation SELECT is
-appended to make the association filter effective.
+自动按 1000 行分页拉取直到 limit 满足或数据耗尽，避免单次请求超过 PostgREST 的默认上限。
+当 where 含跨表条件时会附加 `!inner` 关系 SELECT，确保关联过滤生效。
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                             |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | The query conditions (where / orderBy / limit / offset) |
+| Parameter | Type                                                                                       | Description                                  |
+| --------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件（where / orderBy / limit / offset） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-The entities matching the conditions (restored to typed instances via transform_row_to_entity)
+满足条件的实体数组（已通过 transform_row_to_entity 还原为类型实例）
 
 #### Throws
 
-`NetworkOfflineError` when the remote cannot be reached (judge offline with the
-core's `isNetworkError`, don't catch as `SupabaseDataError`)
+`NetworkOfflineError` 连不上远端（判离线用 core 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获）
 
 #### Throws
 
-On remote refusal (RLS / constraints / syntax etc.)
+远端拒绝（RLS / 约束 / 语法等）
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`find`](../../rx-plugin-tree/interfaces/ITreeRepository.md#find)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`find`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#find)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`find`](SupabaseRepository.md#find)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`find`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#find)
 
 ---
 
@@ -463,15 +451,15 @@ On remote refusal (RLS / constraints / syntax etc.)
 findAncestors(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L70)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L70)
 
-Queries ancestor nodes
+查询祖先节点
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -479,12 +467,12 @@ Queries ancestor nodes
 
 #### Remarks
 
-- With entityId given: includes the current node + its ancestor nodes
-- Without entityId: returns all root nodes (the start is all roots; there are no ancestors above)
+- 指定 entityId 时：包含当前节点 + 祖先节点
+- 不指定 entityId 时：返回所有根节点（起点就是全部根，往上没有祖先）
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`findAncestors`](../../rx-plugin-tree/interfaces/ITreeRepository.md#findancestors)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`findAncestors`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#findancestors)
 
 ---
 
@@ -494,15 +482,15 @@ Queries ancestor nodes
 findDescendants(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L48)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L48)
 
-Queries descendant nodes
+查询子孙节点
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -510,12 +498,12 @@ Queries descendant nodes
 
 #### Remarks
 
-- With entityId given: includes the current node + its descendant nodes
-- Without entityId: returns all root nodes and their descendants
+- 指定 entityId 时：包含当前节点 + 子孙节点
+- 不指定 entityId 时：返回所有根节点及其子孙
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`findDescendants`](../../rx-plugin-tree/interfaces/ITreeRepository.md#finddescendants)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`findDescendants`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#finddescendants)
 
 ---
 
@@ -527,26 +515,26 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L57)
 
-Looks up an entity in the current process's entity cache by ID
+按 ID 在当前进程的实体缓存中查找实体
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description            |
-| --------- | -------------------------------------------------------------------------------------- | ---------------------- |
-| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | The entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-\| [`EntityInstanceType`](../../rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 \| `undefined`
 
-Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger a database query)
+缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`getEntityRef`](SupabaseRepository.md#getentityref)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`getEntityRef`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#getentityref)
 
 ---
 
@@ -556,31 +544,30 @@ Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger
 hasEntityRef(id): boolean;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L68)
 
-Determines whether the current process's entity cache has a given ID
+判定当前进程的实体缓存里是否有指定 ID
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description            |
-| --------- | -------------------------------------------------------------------------------------- | ---------------------- |
-| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | The entity primary key |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
 `boolean`
 
-Returns `true` on a cache hit, otherwise `false`
+缓存命中返回 `true`，否则 `false`
 
 #### Remarks
 
-Equivalent to `getEntityRef(id) !== undefined`; provided separately so hot
-paths like "batch warm-up" and "diff sync" save the cost of one reference
-creation / status read.
+等价于 `getEntityRef(id) !== undefined`，单独提供是为了让"批量预热"和
+"差异同步"等热点路径省掉一次引用创建 / 取状态的开销。
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`hasEntityRef`](SupabaseRepository.md#hasentityref)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`hasEntityRef`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#hasentityref)
 
 ---
 
@@ -590,7 +577,7 @@ creation / status read.
 protected primary_key_column(): string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L309)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L309)
 
 #### Returns
 
@@ -598,7 +585,7 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:309](https:/
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`primary_key_column`](SupabaseRepository.md#primary_key_column)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`primary_key_column`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#primary_key_column)
 
 ---
 
@@ -608,41 +595,39 @@ Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:309](https:/
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L280)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L280)
 
-Hard-deletes an entity by id (no soft delete / tombstone).
+按 id 硬删除实体（无软删 / tombstone）。
 
-Returns the original entity reference for convenient chaining; use find/update
-if server-backfilled fields are needed.
+返回原始 entity 引用方便链式处理；如需服务端回填字段请改用 find/update。
 
 #### Parameters
 
-| Parameter | Type                      | Description                                               |
-| --------- | ------------------------- | --------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The target entity (only the id is used to locate the row) |
+| Parameter | Type                      | Description                    |
+| --------- | ------------------------- | ------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体（仅取 id 用于定位行） |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The entity passed in (returned unchanged after successful deletion)
+传入的 entity（删除成功后原样返回）
 
 #### Throws
 
-`NetworkOfflineError` when the remote cannot be reached (judge offline with the
-core's `isNetworkError`, don't catch as `SupabaseDataError`)
+`NetworkOfflineError` 连不上远端（判离线用 core 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获）
 
 #### Throws
 
-On RLS refusal, or when the deleted row does not match the target id
+RLS 拒绝，或删除的行与目标 id 不符
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`remove`](../../rx-plugin-tree/interfaces/ITreeRepository.md#remove)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`remove`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#remove)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`remove`](SupabaseRepository.md#remove)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`remove`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#remove)
 
 ---
 
@@ -652,45 +637,43 @@ On RLS refusal, or when the deleted row does not match the target id
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L256)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L256)
 
-Partially updates an entity by id.
+按 id 部分更新实体。
 
-If rxdb.context.userId exists, the updatedBy audit field is injected automatically.
-Server-side triggers/defaults are backfilled into the return result.
+若 rxdb.context.userId 存在，会自动注入 updatedBy 审计字段。
+服务端的触发器/默认值会回填到返回结果。
 
-The user patch is first filtered of readonly fields by `normalizeUpdateEntity`,
-and the system audit fields are then injected separately.
+用户 patch 先由 `normalizeUpdateEntity` 过滤 readonly 字段，系统审计字段随后单独注入。
 
 #### Parameters
 
-| Parameter | Type                                       | Description                                               |
-| --------- | ------------------------------------------ | --------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | The target entity (only the id is used to locate the row) |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | The incremental fields (without id)                       |
+| Parameter | Type                                       | Description                    |
+| --------- | ------------------------------------------ | ------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 目标实体（仅取 id 用于定位行） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 增量字段（不含 id）            |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-The updated entity (restored to a typed instance via `transform_row_to_entity`)
+更新后的实体（已通过 `transform_row_to_entity` 还原为类型实例）
 
 #### Throws
 
-`NetworkOfflineError` when the remote cannot be reached (judge offline with the
-core's `isNetworkError`, don't catch as `SupabaseDataError`)
+`NetworkOfflineError` 连不上远端（判离线用 core 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获）
 
 #### Throws
 
-On row not existing / RLS refusal
+行不存在 / RLS 拒绝
 
 #### Implementation of
 
-[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`update`](../../rx-plugin-tree/interfaces/ITreeRepository.md#update)
+[`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`update`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#update)
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`update`](SupabaseRepository.md#update)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`update`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#update)
 
 ---
 
@@ -700,16 +683,16 @@ On row not existing / RLS refusal
 updateEntity(entity, update): void;
 ```
 
-Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L80)
 
-Overwrites entity fields with `update`
+用 `update` 覆盖实体字段
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                       |
-| --------- | ------------------------- | --------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | The target entity                                                                 |
-| `update`  | `InstanceType`&lt;`T`&gt; | The fields to write; the primary key `id` is assigned too (for hydrate scenarios) |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 
@@ -717,12 +700,10 @@ Overwrites entity fields with `update`
 
 #### Remarks
 
-Goes through [EntityStatus.applyExternal](../../rx/interfaces/EntityStatus.md#applyexternal),
-guaranteeing dirty tracking and patch generation take the same path, and that
-entities with unsaved edits are avoided field-by-field rather than overwritten
-whole-row — a live-query batch backfill can hit entities the user has already
-modified, and an unconditional `replace` would silently eat those edits.
+走 [EntityStatus.applyExternal](/api/rx/interfaces/EntityStatus.md#applyexternal)，保证 dirty tracking 与 patch 生成走的是同一条路径，
+且实体有未保存编辑时逐字段避让而不是整行覆盖 —— 活查询整批回填会命中已被用户改过的实体，
+无条件 `replace` 会静默吃掉那些编辑。
 
 #### Inherited from
 
-[`SupabaseRepository`](SupabaseRepository.md).[`updateEntity`](SupabaseRepository.md#updateentity)
+[`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`updateEntity`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#updateentity)

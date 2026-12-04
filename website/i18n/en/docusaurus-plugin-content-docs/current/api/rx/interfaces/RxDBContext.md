@@ -1,15 +1,15 @@
 # RxDBContext
 
-Defined in: [packages/rx/src/rxdb.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L55)
+Defined in: [rx/src/rx.interface.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L56)
 
-RxDB environment context.
+RxDB 环境上下文
 
-Used to share "global environment variables" within the RxDB singleton; the fields are all **optional** —
-sync code skips unfilled fields as `undefined` (a typical scenario: no `userId` when not logged in).
+用于把"全局环境变量"在 RxDB 单例内共享；字段都是**可选**的——
+没填的字段同步代码会以 `undefined` 跳过（典型场景：未登录状态下没有 `userId`）。
 
 ## Extended by
 
-- [`IMutationContext`](IMutationContext.md)
+- [`IMutationContext`](/api/rx/interfaces/IMutationContext.md)
 
 ## Properties
 
@@ -19,16 +19,16 @@ sync code skips unfilled fields as `undefined` (a typical scenario: no `userId` 
 clientId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L73)
+Defined in: [rx/src/rx.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L74)
 
-Unique client ID.
+客户端唯一 ID
 
 #### Remarks
 
-**Business code is strongly advised not to write this manually**: when `clientId` is omitted, `RxDB.init()`
-auto-generates a UUID and pins it as part of the singleton lifecycle. If a manually assigned string collides
-with another tab's, the "own-message filtering" in pull/push breaks, causing this tab to mistake the changes
-it just pushed for someone else's and pull them back.
+**强烈不建议业务方手动写入**：`RxDB.init()` 在 `clientId` 缺省时
+自动生成 UUID 并固化为单例生命周期的一部分。手动赋值的字符串若与他
+tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自己刚推送
+的变更误判成他人变更再拉回来。
 
 ---
 
@@ -38,10 +38,9 @@ it just pushed for someone else's and pull them back.
 userId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L62)
+Defined in: [rx/src/rx.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L63)
 
-The currently logged-in user ID.
+当前登录用户 ID
 
-The adapter uses it to fill the `createdBy` / `updatedBy` audit fields when writing entity rows
-(only written if the entity declares these two columns). Sync does not do row-level filtering by it;
-to sync only a subset of rows, use `SyncType.Filter`'s `remote.filter()`.
+适配器写实体行时用它填 `createdBy` / `updatedBy` 审计字段（实体声明了这两列才写）。
+同步不按它做行级过滤；只同步一部分行要用 `SyncType.Filter` 的 `remote.filter()`。

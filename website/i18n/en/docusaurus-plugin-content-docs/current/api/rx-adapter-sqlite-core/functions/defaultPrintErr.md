@@ -4,9 +4,9 @@
 function defaultPrintErr(msg): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L45)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L45)
 
-Default `printErr` implementation: filters out known noise, then forwards to `console.error`.
+默认 `printErr` 实现：过滤掉已知噪音后转发到 `console.error`。
 
 ## Parameters
 

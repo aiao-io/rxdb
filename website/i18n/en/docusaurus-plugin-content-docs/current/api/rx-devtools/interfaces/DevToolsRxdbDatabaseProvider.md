@@ -1,12 +1,12 @@
 # DevToolsRxdbDatabaseProvider
 
-Defined in: [rxdb/database-provider.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L96)
+Defined in: [rx/database-provider.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L96)
 
-The `database` provider; additionally exposes the subscription reclaim entry point.
+`database` provider；额外暴露订阅回收入口。
 
 ## Extends
 
-- [`DevToolsProvider`](DevToolsProvider.md)
+- [`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ The `database` provider; additionally exposes the subscription reclaim entry poi
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
-This provider's declaration; the second layer of the authorization matrix reads it directly.
+本 provider 的声明；授权矩阵的第二层直接读它。
 
 #### Inherited from
 
-[`DevToolsProvider`](DevToolsProvider.md).[`descriptor`](DevToolsProvider.md#descriptor)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md).[`descriptor`](/api/rx-devtools/interfaces/DevToolsProvider.md#descriptor)
 
 ## Methods
 
@@ -32,9 +32,9 @@ This provider's declaration; the second layer of the authorization matrix reads 
 dispose(): void;
 ```
 
-Defined in: [rxdb/database-provider.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L106)
+Defined in: [rx/database-provider.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L106)
 
-Removes all RxDB event listeners and closes event forwarding (to receive events again afterwards, `events` must be called again).
+摘掉全部 RxDB 事件监听，并关闭事件转发（之后要再收事件须重新调用 `events`）。
 
 #### Returns
 
@@ -42,7 +42,10 @@ Removes all RxDB event listeners and closes event forwarding (to receive events 
 
 #### Remarks
 
-Idempotent. Both session end and the connector's `disconnect()` call it; without reclaiming, the instance cannot be garbage-collected because the listeners still exist. Swapping instances at runtime does not require calling it: the listeners on the old instance are already removed at rebinding time; see [DevToolsRxdbDatabaseProviderPorts.getRxDB](DevToolsRxdbDatabaseProviderPorts.md#getrxdb).
+幂等。session 结束与连接器 `disconnect()` 都会调用它；
+不回收的话，实例会因为监听器还在而无法回收。
+运行期换实例不必调用它：旧实例上的监听在换绑时就已摘掉，见
+[DevToolsRxdbDatabaseProviderPorts.getRxDB](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProviderPorts.md#getrxdb)。
 
 ---
 
@@ -52,27 +55,28 @@ Idempotent. Both session end and the connector's `disconnect()` call it; without
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
-Executes an operation.
+执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                                                                                                                                       |
-| ----------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `operation` | `string`  | The authorized operation name.                                                                                                                                                                                    |
-| `params`    | `unknown` | Parameters that have passed the wire layer's generic validation but have not been interpreted per operation; the implementation is responsible for domain-level validation (e.g. path validity → `invalid_path`). |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsProviderResult`](../type-aliases/DevToolsProviderResult.md)&gt;
+`Promise`&lt;[`DevToolsProviderResult`](/api/rx-devtools/type-aliases/DevToolsProviderResult.md)&gt;
 
-A successful result or an already-mapped error.
+成功结果或已映射的错误。
 
 #### Remarks
 
-The caller guarantees that `operation` has passed the three-layer authorization, so the implementation does **not** judge permissions again — two judgments would drift sooner or later, and the drift manifests as one of them quietly loosening.
+调用方保证 `operation` 已经通过三层授权，因此实现**不再**做权限判断——
+两处判断迟早会漂移，而漂移的表现是某一处悄悄放宽。
 
 #### Inherited from
 
-[`DevToolsProvider`](DevToolsProvider.md).[`invoke`](DevToolsProvider.md#invoke)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md).[`invoke`](/api/rx-devtools/interfaces/DevToolsProvider.md#invoke)

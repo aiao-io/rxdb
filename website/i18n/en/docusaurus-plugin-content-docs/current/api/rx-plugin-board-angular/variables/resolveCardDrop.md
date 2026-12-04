@@ -4,27 +4,27 @@
 const resolveCardDrop: (columns, movedId, x, y) => CardDropTarget | null;
 ```
 
-Defined in: packages/rx-plugin-board/dist/drop-resolution.d.ts:46
+Defined in: [rx-plugin-board/dist/drop-resolution.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/drop-resolution.d.ts#L46)
 
-Pointer coordinates → column head / between two neighbors / column tail / empty column; an in-place drop returns `null` (the caller does not start a reorder).
+指针坐标 → 列首 / 两邻之间 / 列尾 / 空列；原位落点返回 `null`（调用方不发起重排）。
 
 ## Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `columns` | readonly [`CardDropColumnView`](../../rx-plugin-board/interfaces/CardDropColumnView.md)[] |
-| `movedId` | [`UUID`](../../rx/type-aliases/UUID.md)                                                   |
-| `x`       | `number`                                                                                  |
-| `y`       | `number`                                                                                  |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `columns` | readonly [`CardDropColumnView`](/api/rx-plugin-board/interfaces/CardDropColumnView.md)[] |
+| `movedId` | [`UUID`](/api/rx/type-aliases/UUID.md)                                                   |
+| `x`       | `number`                                                                                 |
+| `y`       | `number`                                                                                 |
 
 ## Returns
 
-[`CardDropTarget`](../type-aliases/CardDropTarget.md) \| `null`
+[`CardDropTarget`](/api/rx-plugin-board-angular/type-aliases/CardDropTarget.md) \| `null`
 
 ## Remarks
 
-Cards are split into top and bottom halves to determine before / after; the empty area at the column head lands before the first card, and the empty area at the column tail (from the bottom edge of the last card to the bottom edge of the column body)
-lands after the last card; gaps between cards are assigned to before/after by the distance of y to the edges of the two neighboring cards;
-an entire empty column is a "column tail", landing on `{ kind: 'end' }`. `null` is returned when the pointer is not inside any column container.
-Neighbors always come from the **complete** task sequence — taking only visible rows would sandwich hidden siblings between two neighbors,
-and `reorder()` rejects with `staleTarget` when re-checking adjacency (the same boundary as US-027).
+卡片按上下两半判定 before / after；列首空区落在首卡之前，列尾空区（末卡下沿到列体下沿）
+落在末卡之后，卡片之间的间隙按 y 距上下两张卡边沿的远近归到 before/after；
+空列整区都是「列尾」，落到 `{ kind: 'end' }`。指针不在任何列容器内返回 `null`。
+邻居一律取自**完整**任务序列——只拿可见行会把被隐藏的兄弟夹在两个邻居之间，
+`reorder()` 复核相邻时以 `staleTarget` 拒绝（US-027 同款边界）。

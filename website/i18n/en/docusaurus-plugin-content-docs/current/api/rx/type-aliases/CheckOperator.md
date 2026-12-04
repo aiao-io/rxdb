@@ -4,12 +4,11 @@
 type CheckOperator = (typeof CHECK_OPERATORS)[number];
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L57)
+Defined in: [rx/src/entity/check-constraint.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L57)
 
-Operators allowed in single-row CHECK rules.
+CHECK 单行规则允许的操作符。
 
 ## Remarks
 
-Deliberately not reusing the query `OperatorName`: that union contains `contains` / `startsWith` / `exists` and
-others whose semantics are inconsistent with single-row CHECK or which require a subquery; the type layer must block
-them.
+有意不复用查询的 `OperatorName`：那个联合含 `contains` / `startsWith` / `exists` 等
+单行 CHECK 语义不一致或需要子查询的操作符，类型层就要挡住。

@@ -4,9 +4,9 @@
 function flattenMenu<T>(nodes): MenuNode<T>[];
 ```
 
-Defined in: [layout/menu.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L77)
+Defined in: [layout/menu.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L77)
 
-Expands into a list of nodes with routes (pre-order).
+展开成带路由的节点列表（先序）。
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Expands into a list of nodes with routes (pre-order).
 
 ## Parameters
 
-| Parameter | Type                                                          | Description    |
-| --------- | ------------------------------------------------------------- | -------------- |
-| `nodes`   | readonly [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[] | The menu tree. |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
 
 ## Returns
 
-[`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt;[]
+[`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[]
 
-Nodes that have a `route`.
+有 `route` 的节点。

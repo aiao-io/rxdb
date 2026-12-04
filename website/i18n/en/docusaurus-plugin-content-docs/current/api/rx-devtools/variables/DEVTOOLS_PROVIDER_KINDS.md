@@ -4,9 +4,9 @@
 const DEVTOOLS_PROVIDER_KINDS: object;
 ```
 
-Defined in: [provider/descriptor.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L32)
+Defined in: [provider/descriptor.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L32)
 
-Semantic kinds allowed for each domain.
+每个领域允许的语义 kind。
 
 ## Type Declaration
 

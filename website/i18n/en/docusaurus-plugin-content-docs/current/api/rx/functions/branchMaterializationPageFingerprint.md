@@ -4,30 +4,30 @@
 function branchMaterializationPageFingerprint(payload): string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L230)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:230](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L230)
 
-Computes the fingerprint of one page of snapshot payload — **this is the public definition of the page fingerprint** (FR-044).
+算一页快照 payload 的指纹——**这是分页指纹的公开口径**（FR-044）。
 
 ## Parameters
 
-| Parameter | Type                                | Description                                    |
-| --------- | ----------------------------------- | ---------------------------------------------- |
-| `payload` | `Record`&lt;`string`, `unknown`&gt; | The payload that is stored as-is for this page |
+| Parameter | Type                                | Description                |
+| --------- | ----------------------------------- | -------------------------- |
+| `payload` | `Record`&lt;`string`, `unknown`&gt; | 该页原样落库的那份 payload |
 
 ## Returns
 
 `string`
 
-Hexadecimal SHA-256
+十六进制 SHA-256
 
 ## Remarks
 
-The source side computes it once when handing over the page, and before the barrier projection the stored payload is recomputed and compared; if the definition only existed on one side,
-the other side could only arrive at it by trial and error — and the trialed one would silently mismatch on the day this function changes.
+来源方交页时算一次，屏障投影之前拿存下来的 payload 复算一次再比；口径只存在于某一侧的话，
+另一侧只能靠试出来，试出来的那一份会在本函数改版那天静默失配。
 
-Only the payload is consumed; the page number, attempt id or target branch are not mixed in: mixing them in would make the same page content "change content" due to page-number offset when reusing an old
-attempt, and whether the page number is offset is answered separately by the barrier's density check.
-Folding two things into one value means the reported cause would forever be just one.
+只吃 payload，不掺页号、attempt id 或目标分支：掺进去之后，同一页内容在续用一份旧
+attempt 时会因为页号错位而"变了内容"，而页号是否错位由屏障的密集性检查单独回答。
+两件事合进一个值，报出来的成因就永远只有一个。
 
 ## Example
 

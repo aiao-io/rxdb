@@ -1,10 +1,10 @@
 # RepositorySyncBeginEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:568](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L568)
+Defined in: [rx/src/rx-events.ts:573](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L573)
 
-Repository sync begin event
+Repository 同步开始事件
 
-Fired when pullRepository(), pushRepository() or syncRepository() begins executing
+当开始执行 pullRepository(), pushRepository() 或 syncRepository() 时触发
 
 ## Constructors
 
@@ -19,16 +19,16 @@ new RepositorySyncBeginEvent(
 ): RepositorySyncBeginEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:571](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L571)
+Defined in: [rx/src/rx-events.ts:576](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L576)
 
 #### Parameters
 
-| Parameter        | Type                                                                    | Description                           |
-| ---------------- | ----------------------------------------------------------------------- | ------------------------------------- |
-| `direction`      | [`RepositorySyncDirection`](../type-aliases/RepositorySyncDirection.md) | Sync direction                        |
-| `namespace`      | `string`                                                                | Namespace                             |
-| `entity`         | `string`                                                                | Entity name                           |
-| `includeRelated` | `boolean`                                                               | Whether related entities are included |
+| Parameter        | Type                                                                         | Description      |
+| ---------------- | ---------------------------------------------------------------------------- | ---------------- |
+| `direction`      | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向         |
+| `namespace`      | `string`                                                                     | 命名空间         |
+| `entity`         | `string`                                                                     | 实体名称         |
+| `includeRelated` | `boolean`                                                                    | 是否包含关联实体 |
 
 #### Returns
 
@@ -42,9 +42,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:571](https://github.com/aiao-io/rxdb
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:573](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L573)
+Defined in: [rx/src/rx-events.ts:578](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L578)
 
-Sync direction
+同步方向
 
 ---
 
@@ -54,9 +54,9 @@ Sync direction
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:577](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L577)
+Defined in: [rx/src/rx-events.ts:582](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L582)
 
-Entity name
+实体名称
 
 ---
 
@@ -66,9 +66,9 @@ Entity name
 readonly includeRelated: boolean;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:579](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L579)
+Defined in: [rx/src/rx-events.ts:584](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L584)
 
-Whether related entities are included
+是否包含关联实体
 
 ---
 
@@ -78,9 +78,9 @@ Whether related entities are included
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:575](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L575)
+Defined in: [rx/src/rx-events.ts:580](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L580)
 
-Namespace
+命名空间
 
 ---
 
@@ -90,4 +90,4 @@ Namespace
 readonly type: "REPOSITORY_SYNC_BEGIN" = REPOSITORY_SYNC_BEGIN_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:569](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L569)
+Defined in: [rx/src/rx-events.ts:574](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L574)

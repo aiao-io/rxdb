@@ -1,8 +1,8 @@
 # DevToolsErrorOptions
 
-Defined in: [v2/errors.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L94)
+Defined in: [v2/errors.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L94)
 
-The options when creating an error envelope.
+创建错误 envelope 时的可选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The options when creating an error envelope.
 readonly message?: string;
 ```
 
-Defined in: [v2/errors.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L98)
+Defined in: [v2/errors.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L98)
 
-Static text; must not be concatenated from platform exceptions.
+静态文案，不得由平台异常拼接而来。
 
 ---
 
@@ -24,6 +24,6 @@ Static text; must not be concatenated from platform exceptions.
 readonly retryable?: boolean;
 ```
 
-Defined in: [v2/errors.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L96)
+Defined in: [v2/errors.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L96)
 
-Defaults to `false`.
+默认 `false`。

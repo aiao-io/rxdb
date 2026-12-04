@@ -4,21 +4,21 @@
 function downloadP2PFile(options): Promise<P2PTransferResult>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/fallback.ts#L203)
+Defined in: [rx-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L203)
 
-Tries peers first; falls back to the server explicitly when no peer is available or P2P failed retryably.
+先尝试 peer；没有 peer 或 P2P 可重试地失败时显式走服务器回退。
 
 ## Parameters
 
-| Parameter | Type                                                        |
-| --------- | ----------------------------------------------------------- |
-| `options` | [`P2PDownloadOptions`](../interfaces/P2PDownloadOptions.md) |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `options` | [`P2PDownloadOptions`](/api/rx-plugin-p2p/interfaces/P2PDownloadOptions.md) |
 
 ## Returns
 
-`Promise`&lt;[`P2PTransferResult`](../interfaces/P2PTransferResult.md)&gt;
+`Promise`&lt;[`P2PTransferResult`](/api/rx-plugin-p2p/interfaces/P2PTransferResult.md)&gt;
 
 ## Remarks
 
-Storage failures and self-contradictory manifests (non-retryable [P2PTransferError](../classes/P2PTransferError.md)), cancellations and other errors are rethrown as-is:
-retrying from the server cannot recover them.
+存储故障与清单自相矛盾（不可重试的 [P2PTransferError](/api/rx-plugin-p2p/classes/P2PTransferError.md)）、取消以及其它错误原样抛出：
+换服务器重下救不回来。

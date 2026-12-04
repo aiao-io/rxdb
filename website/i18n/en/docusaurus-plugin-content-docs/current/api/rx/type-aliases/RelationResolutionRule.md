@@ -4,11 +4,11 @@
 type RelationResolutionRule = 'missingRelationPrimary' | 'multipleRelationPrimaries' | 'unsupportedRelationValueType';
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L71)
+Defined in: [rx/src/entity/metadata-validate.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L73)
 
-Rules for resolving relation targets.
+关系目标解析规则。
 
 ## Remarks
 
-Deliberately not merged with [MetadataValidationRule](MetadataValidationRule.md): the two differ in producer, timing,
-and error type. This union is produced by the entry point that generates the field-descriptor DTOs.
+与 [MetadataValidationRule](/api/rx/type-aliases/MetadataValidationRule.md) 故意不合并：两者的产出方、产出时机和错误类型都不同。
+本联合由字段描述 DTO 的生成入口产出。

@@ -4,13 +4,13 @@
 function generateId(): string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/id.d.ts:10
+Defined in: [rx-model/dist/query-builder/utils/id.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/id.d.ts#L10)
 
-Generates a unique ID
-Used to identify QueryBuilder rules and rule groups
+生成唯一 ID
+用于 QueryBuilder 规则和规则组的标识
 
 ## Returns
 
 `string`
 
-A unique ID string (uuid v7)
+唯一 ID 字符串（uuid v7）

@@ -15,6 +15,6 @@ type SqliteLoadOptions = Pick<
 >;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L57)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L57)
 
-Runtime options accepted by `sqliteLoad`, excluding worker and repository configuration.
+`sqliteLoad` 接受的运行时选项，不包含 worker 与 repository 配置。

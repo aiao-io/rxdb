@@ -4,9 +4,9 @@
 function builtinCommands<T>(shell): ShellCommand[];
 ```
 
-Defined in: [shell/builtins.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/builtins.ts#L34)
+Defined in: [shell/builtins.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L34)
 
-The shell's built-in command palette commands.
+外壳内置的命令面板命令。
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ The shell's built-in command palette commands.
 
 ## Parameters
 
-| Parameter | Type                                                   | Description |
-| --------- | ------------------------------------------------------ | ----------- |
-| `shell`   | [`AdminShell`](../interfaces/AdminShell.md)&lt;`T`&gt; | The shell.  |
+| Parameter | Type                                                              | Description |
+| --------- | ----------------------------------------------------------------- | ----------- |
+| `shell`   | [`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`T`&gt; | 外壳。      |
 
 ## Returns
 
-[`ShellCommand`](../interfaces/ShellCommand.md)[]
+[`ShellCommand`](/api/rx-admin/interfaces/ShellCommand.md)[]
 
-The list of commands (labels translated into the current language).
+命令列表（文案按当前语言翻译）。

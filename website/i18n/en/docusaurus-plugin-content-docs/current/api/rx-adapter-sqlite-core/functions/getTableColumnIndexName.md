@@ -4,20 +4,20 @@
 function getTableColumnIndexName(metadata, property, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table-name-resolver.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L138)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L138)
 
-Index name of a column (or relation column): `idx_<physical table name>_<property name>`, tied to the physical table name, so each table set naturally never collides.
+列（或关系列）索引名：`idx_<物理表名>_<属性名>`，跟着物理表名走，所以各套天然不撞。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                          | Description                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)                                                                                                   | Entity metadata               |
-| `property` | \| [`EntityPropertyMetadata`](../../rx/type-aliases/EntityPropertyMetadata.md) \| [`EntityRelationMetadata`](../../rx/type-aliases/EntityRelationMetadata.md) | Property or relation metadata |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)                                                                                                    | Table set                     |
+| Parameter  | Type                                                                                                                                                        | Description      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                                                  | 实体元数据       |
+| `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) | 属性或关系元数据 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                                                                                                   | 表集             |
 
 ## Returns
 
 `string`
 
-The index name
+索引名

@@ -4,44 +4,52 @@
 function commitWorkingTree(executor, context, message, options): Promise<CommitResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:275](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L275)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:275](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L275)
 
-Commits all uncommitted units in the current branch's working tree (FR-041).
+提交当前分支工作树里的全部未提交单元（FR-041）。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                                                                          |
-| ---------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's write-transaction executor; this function does **not open its own transaction**         |
-| `context`  | `CommitWriteContext`                                                | See CommitWriteContext: the entity manager for creating commit rows and the at-rest judgment context |
-| `message`  | `string`                                                            | The user message; trimmed before persisting, an empty message is rejected by `writeCommit()`         |
-| `options`  | [`CommitOptions`](../interfaces/CommitOptions.md)                   | See [CommitOptions](../interfaces/CommitOptions.md); all three capture positions are required        |
+| Parameter  | Type                                                                       | Description                                                                                     |
+| ---------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)         | 调用方那个写事务的执行器；本函数**不自己开事务**                                                |
+| `context`  | `CommitWriteContext`                                                       | 见 CommitWriteContext：造 commit 行的实体管理器与 at-rest 判定上下文                            |
+| `message`  | `string`                                                                   | 用户消息；落库前 trim，空消息由 `writeCommit()` 拒绝                                            |
+| `options`  | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) | 见 [CommitOptions](/api/rx-plugin-working-tree/interfaces/CommitOptions.md)；三个捕获位全部必填 |
 
 ## Returns
 
-`Promise`&lt;[`CommitResult`](../type-aliases/CommitResult.md)&gt;
+`Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
-See [CommitResult](../type-aliases/CommitResult.md)
-
-## Throws
-
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+见 [CommitResult](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)
 
 ## Throws
 
-[CommitValidationError](../classes/CommitValidationError.md) when the message is empty, or the working tree is clean (`empty_commit`)
+CommitGraphCorruptedError 当前分支的提交图已损坏时（FR-051）
 
 ## Throws
 
-NoActiveBranchError when there are zero active branches
+[CommitValidationError](/api/rx-plugin-working-tree/classes/CommitValidationError.md) 消息为空、或工作树是干净的（`empty_commit`）
+
+## Throws
+
+NoActiveBranchError 零 active 分支时
 
 ## Remarks
 
-The step order is fully justified:
+步骤顺序全是有理由的：
 
-1. **Read the active branch token first**, and attach everything after it to that branch. Re-reading the active branch mid-transaction and attributing this commit to it is a forbidden shape: it can never fail, at the price of changes the user sees on branch A being written into branch B's history.
-2. **The corruption guard precedes CAS.** The other way around, a commit on an already-corrupted chain whose credentials happen to match would land directly, hanging the new node off a history that fails its own validation (FR-051).
-3. **All three comparisons precede any write**; any mismatch returns [CommitConflict](../interfaces/CommitConflict.md) — except the **original-request retry** case (RV-041): when HEAD / working tree revision mismatch but `operationId` corresponds to a persisted commit whose `message` / `author` both match, return that commit directly and go no further. `activation_revision` is not covered by this exception — a wrong branch cannot be "retried", so it falls through to the conflict as-is.
-4. **Write commit → clear entries → single-row status UPDATE**, all inside the caller's single transaction.
+1. **先读 active 分支令牌**，此后一切都打在它身上。在事务中途再查一次 active 分支
+   并把这笔提交归过去，是明令禁止的形态：那样永远不会失败，代价是用户在 A 分支上
+   看到的变更被写进 B 分支的历史。
+2. **损坏守卫先于 CAS**。反过来的话，一条已损坏的链上、凭据又恰好对得上的提交会直接
+   落库，把新节点挂到一段自己都校验不过的历史后面（FR-051）。
+3. **三次比较全部先于任何写入**，任一不匹配即返回 [CommitConflict](/api/rx-plugin-working-tree/interfaces/CommitConflict.md)——除了
+   **原请求重试**这一种（RV-041）：HEAD / 工作树 revision 不匹配、但 `operationId` 对应
+   一条已落库且 `message` / `author` 都对得上的 commit 时，直接回那条 commit，不再往下走。
+   `activation_revision` 不在这条例外里——分支都认错了就没有「重试」可言，原样落回冲突。
+4. **写 commit → 清条目 → 单条状态 UPDATE**，全在调用方那一个事务里。
 
-On a clean branch, **throw `empty_commit`** rather than returning an `ok: true` empty commit: an empty commit leaves a zero-content node in history, after which every "nothing to commit" grows another, and `log()` has no basis to hide them.
+干净分支上**抛 `empty_commit`** 而不是返回一个 `ok: true` 的空提交：空 commit 会在
+历史里留下一个内容为零的节点，此后每次「没什么可提交」都长出一个，而 `log()` 没有
+任何依据把它们藏起来。

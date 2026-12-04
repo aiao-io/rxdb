@@ -4,7 +4,6 @@
 type ExclusionRangeKind = 'timestamp' | 'integer' | 'bigint';
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L77)
+Defined in: [rx/src/entity/exclusion-constraint.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L77)
 
-The value domain of the range dimension: decides the range type on the PG side (`tstzrange` / `int8range`) and the JS
-shape of the endpoint values.
+区间维的值域：决定 PG 侧的范围类型（`tstzrange` / `int8range`）与端点值的 JS 形态。

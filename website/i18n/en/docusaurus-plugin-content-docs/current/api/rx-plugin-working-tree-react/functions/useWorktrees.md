@@ -4,23 +4,23 @@
 function useWorktrees(): WorktreesResource;
 ```
 
-Defined in: [use-worktrees.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-react/src/use-worktrees.ts#L101)
+Defined in: [use-worktrees.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L101)
 
-Reads and writes the current database's checkouts: read-only and writable checkouts.
+读写当前数据库的检出位：只读检出位与可写检出位。
 
 ## Returns
 
-[`WorktreesResource`](../type-aliases/WorktreesResource.md)
+[`WorktreesResource`](/api/rx-plugin-working-tree-react/type-aliases/WorktreesResource.md)
 
-See [WorktreesResource](../type-aliases/WorktreesResource.md)
+见 [WorktreesResource](/api/rx-plugin-working-tree-react/type-aliases/WorktreesResource.md)
 
 ## Throws
 
-Throws when there is no Provider in the component tree, the database doesn't have the working tree plugin installed, or the mount stream fails to hand over the current table set at subscription time
+组件树中没有 Provider、库没装工作树插件、或挂载流没在订阅当下交出当前那一套时抛错
 
 ## Remarks
 
-Creating the entry itself sends no IO at all: all ten slots start as `idle`, and the database is only read when a method is called; `mounted` reads an in-memory stream.
+创建入口本身一次 IO 都不发：十格初值全是 `idle`，只有调了方法才读库；`mounted` 读的是内存里的流。
 
 ## Example
 

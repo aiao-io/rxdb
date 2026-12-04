@@ -4,24 +4,25 @@
 function validateEntityFieldValue(field, value, i18n?): FieldValidationError | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-value.utils.d.ts:58
+Defined in: [rx-model/dist/entity-value.utils.d.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-value.utils.d.ts#L58)
 
-Validates whether a single field value satisfies the field configuration constraints
+校验单个字段值是否满足字段配置约束
 
 ## Parameters
 
-| Parameter | Type                                                      | Description                 |
-| --------- | --------------------------------------------------------- | --------------------------- |
-| `field`   | [`EntityFieldConfig`](../interfaces/EntityFieldConfig.md) | Field configuration         |
-| `value`   | `unknown`                                                 | The field value to validate |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md)                 | -                           |
+| Parameter | Type                                                                       | Description    |
+| --------- | -------------------------------------------------------------------------- | -------------- |
+| `field`   | [`EntityFieldConfig`](/api/rx-model-react/interfaces/EntityFieldConfig.md) | 字段配置       |
+| `value`   | `unknown`                                                                  | 待校验的字段值 |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md)                 | -              |
 
 ## Returns
 
-[`FieldValidationError`](../interfaces/FieldValidationError.md) \| `null`
+[`FieldValidationError`](/api/rx-model-react/interfaces/FieldValidationError.md) \| `null`
 
-The validation error; returns null when validation passes
+校验错误；校验通过时返回 null
 
 ## Remarks
 
-Validates required, UUID format, number / integer / bigint / binary, date, enum range, JSON format, and format semantics (url / email / phone / color / range)
+校验必填、UUID 格式、数字 / 整数 / bigint / binary、日期、枚举范围、JSON 格式
+与 format 语义（url / email / phone / color / range）

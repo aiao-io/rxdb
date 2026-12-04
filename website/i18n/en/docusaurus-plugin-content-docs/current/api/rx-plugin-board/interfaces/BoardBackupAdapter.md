@@ -1,8 +1,8 @@
 # BoardBackupAdapter
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L62)
+Defined in: [rx-plugin-board/src/board-shell.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L63)
 
-Local adapter that supports backup / restore (subset of the public US-217 methods; all sqlite-family adapters have them).
+支持备份 / 恢复的本地适配器（US-217 公开方法的子集；sqlite 系适配器都有）。
 
 ## Methods
 
@@ -12,9 +12,9 @@ Local adapter that supports backup / restore (subset of the public US-217 method
 backup(sink): Promise<unknown>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L64)
+Defined in: [rx-plugin-board/src/board-shell.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L65)
 
-Generates a complete archive into `sink`; returns only after the archive is fully written and the output end is closed.
+生成完整归档写进 `sink`；归档完整写出、输出端关闭后才返回。
 
 #### Parameters
 
@@ -34,9 +34,9 @@ Generates a complete archive into `sink`; returns only after the archive is full
 cleanupIncompleteRestore(): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L68)
+Defined in: [rx-plugin-board/src/board-shell.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L69)
 
-Cleans up an unfinished restore; `true` when residue was actually cleaned.
+清理没做完的恢复；确实清理了残留时为 `true`。
 
 #### Returns
 
@@ -50,9 +50,9 @@ Cleans up an unfinished restore; `true` when residue was actually cleaned.
 dropStorage(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L70)
+Defined in: [rx-plugin-board/src/board-shell.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L71)
 
-Deletes this database's persistent storage (when not connected).
+删除本库的持久存储（未连接时）。
 
 #### Returns
 
@@ -66,9 +66,9 @@ Deletes this database's persistent storage (when not connected).
 restore(source): Promise<unknown>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L66)
+Defined in: [rx-plugin-board/src/board-shell.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L67)
 
-Restores into an unconnected empty target (must be before `rxdb.connect()`).
+恢复进未连接的空目标（必须在 `rxdb.connect()` 之前）。
 
 #### Parameters
 

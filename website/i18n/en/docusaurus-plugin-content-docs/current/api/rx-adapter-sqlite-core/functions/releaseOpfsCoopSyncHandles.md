@@ -4,16 +4,16 @@
 function releaseOpfsCoopSyncHandles(vfs): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L143)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L143)
 
-Releases the sync access handles and temporary directory left behind by `OPFSCoopSyncVFS`: the handles of database files (including ones opened later), the handles in the temporary directory,
-and then releases the temporary directory's lock (US-221).
+交出 `OPFSCoopSyncVFS` 留下的同步访问句柄与临时目录：库文件的句柄（包括此后才开出来的）、临时目录里的句柄，
+再放开临时目录的锁（US-221）。
 
 ## Parameters
 
-| Parameter | Type     | Description                                                                                                              |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `vfs`     | `object` | An `OPFSCoopSyncVFS` instance no longer in use (wa-sqlite and `@subframe7536/sqlite-wasm` share the same implementation) |
+| Parameter | Type     | Description                                                                                |
+| --------- | -------- | ------------------------------------------------------------------------------------------ |
+| `vfs`     | `object` | 不再使用的 `OPFSCoopSyncVFS` 实例（wa-sqlite 与 `@subframe7536/sqlite-wasm` 是同一份实现） |
 
 ## Returns
 
@@ -21,16 +21,16 @@ and then releases the temporary directory's lock (US-221).
 
 ## Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when the instance lacks upstream's `persistentFiles` / `unboundAccessHandles` / `releaser` (the upstream implementation changed)
+[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 实例上缺上游的 `persistentFiles` / `unboundAccessHandles` / `releaser`（上游实现变了）
 
 ## Remarks
 
-Upstream `#requestAccessHandle()` opens the database file and the `-journal` / `-wal` handles in parallel with `Promise.all`: when the database file fails first, the other two are still opening,
-and once opened they hang on `persistentFiles` with nobody closing them; upstream also has no `close()` implemented. Reopening in the same context then collides with its own leftover handles, which are only released on garbage collection —
-impossible to wait for within [openOpfsWithRetry](openOpfsWithRetry.md)'s backoff window. This closes the already-open ones and makes handles assigned later close the moment they are assigned,
-so it may only be used on an instance that is no longer in use. The database file's own registration has already been swapped out by the VFS when the open failed: in a refresh race, the previous page's three handles are all released together,
-so there is no situation where a side file is held while the database file could be opened.
+上游 `#requestAccessHandle()` 用 `Promise.all` 并行开库文件与 `-journal` / `-wal` 的句柄：库文件先失败时另外两个还在开，
+开出来后挂在 `persistentFiles` 上没人关，上游也没有实现 `close()`。同一上下文里重开就撞上自己留下的句柄，要等垃圾回收
+才放开，[openOpfsWithRetry](/api/rx-adapter-sqlite-core/functions/openOpfsWithRetry.md) 的退避窗口里等不到。这里关掉已开的，并让之后才赋上的句柄一赋值就关，
+所以只能用在不再使用的实例上。库文件自己的登记在打开失败时已被 VFS 换掉：刷新竞态里上一个页面的三个句柄一起放，
+不会出现旁文件被占、库文件却开出来的局面。
 
-Temporary directory: each instance opens a `.ahp-*` directory when building the VFS and pre-opens several temporary file handles; the directory is guarded by a same-name Web Lock, and upstream only releases the lock
-when the instance is garbage collected. The next retry's fresh VFS wants to delete it, and the criterion is only the lock: close the handles in the directory first, then release the lock, and the directory delete succeeds;
-releasing the lock without closing the handles makes the directory delete fail, and doing neither means waiting for garbage collection.
+临时目录：每个实例建 VFS 时开一个 `.ahp-*` 目录、预先开好几个临时文件的句柄，目录由同名 Web Lock 护着，上游只在
+实例被垃圾回收时放锁。下一次重试新建的 VFS 要删掉它，判据只看锁：先关目录里的句柄、再放锁，删目录才成功；
+只放锁不关句柄删目录必失败，两样都不做就得等垃圾回收。

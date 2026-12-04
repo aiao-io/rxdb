@@ -4,14 +4,14 @@
 function get_or_create_relation_alias(context, relationKey): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L47)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L47)
 
 ## Parameters
 
-| Parameter     | Type                                          |
-| ------------- | --------------------------------------------- |
-| `context`     | [`JoinContext`](../interfaces/JoinContext.md) |
-| `relationKey` | `string`                                      |
+| Parameter     | Type                                                                   |
+| ------------- | ---------------------------------------------------------------------- |
+| `context`     | [`JoinContext`](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md) |
+| `relationKey` | `string`                                                               |
 
 ## Returns
 

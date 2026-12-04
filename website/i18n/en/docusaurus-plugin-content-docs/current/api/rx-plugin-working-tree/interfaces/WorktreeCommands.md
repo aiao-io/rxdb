@@ -1,8 +1,8 @@
 # WorktreeCommands
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L74)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L74)
 
-The checkout commands exposed by the three binding entry points; signatures match the same-named methods on [WorktreeManager](../classes/WorktreeManager.md).
+三端入口对外暴露的检出位命令；签名与 [WorktreeManager](/api/rx-plugin-working-tree/classes/WorktreeManager.md) 上的同名方法一致。
 
 ## Properties
 
@@ -12,20 +12,20 @@ The checkout commands exposed by the three binding entry points; signatures matc
 readonly add: (branchId, options?) => Promise<Worktree>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L84)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L84)
 
-Opens a writable checkout: registers, holds the branch, creates tables, seeds; after creation it is not mounted, this context claims it
+开一个可写检出位：登记、持有分支、建表、播种；建好不挂，本上下文认领它
 
 #### Parameters
 
-| Parameter  | Type                                          |
-| ---------- | --------------------------------------------- |
-| `branchId` | `string`                                      |
-| `options?` | [`WorktreeAddOptions`](WorktreeAddOptions.md) |
+| Parameter  | Type                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `branchId` | `string`                                                                             |
+| `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](../classes/Worktree.md)&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
 ---
 
@@ -35,9 +35,9 @@ Opens a writable checkout: registers, holds the branch, creates tables, seeds; a
 readonly attach: (id) => Promise<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L80)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L80)
 
-Re-opens a persistently owned checkout
+再打开一个持久归属的检出位
 
 #### Parameters
 
@@ -47,7 +47,7 @@ Re-opens a persistently owned checkout
 
 #### Returns
 
-`Promise`&lt;[`WorktreeView`](WorktreeView.md)&gt;
+`Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
 ---
 
@@ -57,13 +57,13 @@ Re-opens a persistently owned checkout
 readonly list: () => Promise<readonly Worktree[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L76)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L76)
 
-The registered checkouts; re-read as a side effect after successful open, re-open, close, release and prune
+登记着的检出位；成功打开、再打开、关闭、放开、回收之后都会顺带重读
 
 #### Returns
 
-`Promise`&lt;readonly [`Worktree`](../classes/Worktree.md)[]&gt;
+`Promise`&lt;readonly [`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
 ---
 
@@ -73,9 +73,9 @@ The registered checkouts; re-read as a side effect after successful open, re-ope
 readonly mount: (id) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L86)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L86)
 
-Makes the main instance mount a writable checkout; rebuilds it in the mounting transaction when the fingerprint disagrees
+让主实例挂上一个可写检出位；指纹不符时在挂载的那笔事务里重建
 
 #### Parameters
 
@@ -95,9 +95,9 @@ Makes the main instance mount a writable checkout; rebuilds it in the mounting t
 readonly mountMain: () => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L88)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L88)
 
-Makes the main instance mount back onto the main checkout
+让主实例挂回主检出位
 
 #### Returns
 
@@ -111,20 +111,20 @@ Makes the main instance mount back onto the main checkout
 readonly open: (target, options?) => Promise<WorktreeView>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L78)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L78)
 
-Opens a read-only checkout; the registry is likewise re-read after the returned view's `close()` / `release()` / `refresh()`
+打开一个只读检出位；交回的视图的 `close()` / `release()` / `refresh()` 之后同样重读登记表
 
 #### Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `target`   | [`WorktreeTarget`](../type-aliases/WorktreeTarget.md) |
-| `options?` | [`WorktreeOpenOptions`](WorktreeOpenOptions.md)       |
+| Parameter  | Type                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
+| `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`WorktreeView`](WorktreeView.md)&gt;
+`Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
 ---
 
@@ -134,9 +134,9 @@ Opens a read-only checkout; the registry is likewise re-read after the returned 
 readonly prune: () => Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L82)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L82)
 
-Reclaims checkouts nobody is using (including orphan table sets with no registry row)
+回收没人在用的检出位（含没有登记行的孤儿表集）
 
 #### Returns
 
@@ -150,9 +150,9 @@ Reclaims checkouts nobody is using (including orphan table sets with no registry
 readonly release: (id) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L90)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L90)
 
-Gives up a claim on a writable checkout
+交出对一个可写检出位的认领
 
 #### Parameters
 
@@ -172,9 +172,9 @@ Gives up a claim on a writable checkout
 readonly remove: (id) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L92)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L92)
 
-Deletes a writable checkout; uncommitted changes remain on the branch it holds
+删掉一个可写检出位；未提交的改动留在它持有的分支上
 
 #### Parameters
 
@@ -194,9 +194,9 @@ Deletes a writable checkout; uncommitted changes remain on the branch it holds
 readonly rename: (id, name) => Promise<Worktree>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L94)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L94)
 
-Renames a writable checkout
+给一个可写检出位改名
 
 #### Parameters
 
@@ -207,4 +207,4 @@ Renames a writable checkout
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](../classes/Worktree.md)&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;

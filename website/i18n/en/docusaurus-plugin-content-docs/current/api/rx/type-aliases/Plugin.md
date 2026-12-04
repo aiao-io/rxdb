@@ -8,9 +8,9 @@ sidebar_label: 'Plugin⟨Options⟩'
 type Plugin<Options> = (rxDB, options?) => IRxDBPlugin;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L201)
+Defined in: [rx/src/rx-plugin.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L201)
 
-RxDB plugin
+RxDB 插件
 
 ## Type Parameters
 
@@ -20,11 +20,11 @@ RxDB plugin
 
 ## Parameters
 
-| Parameter  | Type                         |
-| ---------- | ---------------------------- |
-| `rxDB`     | [`RxDB`](../classes/RxDB.md) |
-| `options?` | `Options`                    |
+| Parameter  | Type                              |
+| ---------- | --------------------------------- |
+| `rxDB`     | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `options?` | `Options`                         |
 
 ## Returns
 
-[`IRxDBPlugin`](../interfaces/IRxDBPlugin.md)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)

@@ -1,9 +1,8 @@
 # CompiledConditionalUniqueIndex
 
-Defined in: [packages/rx/src/entity/conditional-unique-index.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/conditional-unique-index.ts#L28)
+Defined in: [rx/src/entity/conditional-unique-index.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L28)
 
-A compiled conditional unique index: name, columns, and where predicate — shared by the index-creation DDL and
-the drift comparison of both backends.
+编译后的条件唯一索引：名字、列与 where 谓词，两后端建索引 DDL 与漂移比对共用。
 
 ## Properties
 
@@ -13,9 +12,9 @@ the drift comparison of both backends.
 columns: readonly string[];
 ```
 
-Defined in: [packages/rx/src/entity/conditional-unique-index.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/conditional-unique-index.ts#L32)
+Defined in: [rx/src/entity/conditional-unique-index.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L32)
 
-The physical column names of the index columns (in declaration order).
+索引列的物理列名（按声明序）。
 
 ---
 
@@ -25,9 +24,9 @@ The physical column names of the index columns (in declaration order).
 name: string;
 ```
 
-Defined in: [packages/rx/src/entity/conditional-unique-index.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/conditional-unique-index.ts#L30)
+Defined in: [rx/src/entity/conditional-unique-index.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L30)
 
-The deterministic index name (starting with `uq_`, containing the definition hash).
+确定性索引名（`uq_` 起头，含定义哈希）。
 
 ---
 
@@ -37,10 +36,9 @@ The deterministic index name (starting with `uq_`, containing the definition has
 normalized: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/conditional-unique-index.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/conditional-unique-index.ts#L34)
+Defined in: [rx/src/entity/conditional-unique-index.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L34)
 
-Whether the columns participate in comparison by the `normalized` measure
-(`lower(COALESCE(CAST(column AS TEXT), ''))`).
+列是否按 `normalized` 口径参与比较（`lower(COALESCE(CAST(列 AS TEXT), ''))`）。
 
 ---
 
@@ -50,6 +48,6 @@ Whether the columns participate in comparison by the `normalized` measure
 where: string;
 ```
 
-Defined in: [packages/rx/src/entity/conditional-unique-index.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/conditional-unique-index.ts#L36)
+Defined in: [rx/src/entity/conditional-unique-index.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L36)
 
-The where predicate assembled from literals only (can be embedded directly into `WHERE ...`).
+只拼字面量的 where 谓词（可直接嵌入 `WHERE ...`）。

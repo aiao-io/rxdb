@@ -1,12 +1,12 @@
 # CheckRule
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L83)
+Defined in: [rx/src/entity/check-constraint.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L83)
 
-A CHECK single-row rule: a field compared with a literal, or a field-to-field (`ref`) comparison, or a null check.
+CHECK 单行规则：字段与字面量比较，或字段对字段（`ref`）比较，或空值判定。
 
-- `value` appears only on comparison / membership / range operators, compiled into a literal according to the field column type;
-- `ref` points to another column of the same entity, only paired with comparison operators, mutually exclusive with `value`;
-- `null` / `notNull` take neither.
+- `value` 只在比较 / 成员 / 区间操作符上出现，按字段列类型编译成字面量；
+- `ref` 指向同实体的另一列，只配比较操作符，与 `value` 互斥；
+- `null` / `notNull` 两者都不带。
 
 ## Properties
 
@@ -16,9 +16,9 @@ A CHECK single-row rule: a field compared with a literal, or a field-to-field (`
 field: string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L85)
+Defined in: [rx/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L85)
 
-The field taking part in the comparison (property name; relation paths are not supported).
+参与比较的字段（属性名，不支持关系路径）。
 
 ---
 
@@ -40,9 +40,9 @@ operator:
   | "notNull";
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L87)
+Defined in: [rx/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L87)
 
-The operator, restricted to [CHECK\_OPERATORS](../variables/CHECK_OPERATORS.md).
+操作符，限 [CHECK\_OPERATORS](/api/rx/variables/CHECK_OPERATORS.md)。
 
 ---
 
@@ -52,9 +52,9 @@ The operator, restricted to [CHECK\_OPERATORS](../variables/CHECK_OPERATORS.md).
 ref?: string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L91)
+Defined in: [rx/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L91)
 
-The target field of a field-to-field comparison (another column of the same entity).
+对字段比较的目标字段（同实体另一列）。
 
 ---
 
@@ -64,6 +64,6 @@ The target field of a field-to-field comparison (another column of the same enti
 value?: unknown;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L89)
+Defined in: [rx/src/entity/check-constraint.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L89)
 
-The literal used in the comparison; `in` / `notIn` take an array, `between` / `notBetween` take a pair.
+比较用的字面量；`in` / `notIn` 收数组，`between` / `notBetween` 收二元组。

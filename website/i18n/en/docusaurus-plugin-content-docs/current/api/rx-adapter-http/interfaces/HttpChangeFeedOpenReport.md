@@ -1,18 +1,21 @@
 # HttpChangeFeedOpenReport
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L376)
+Defined in: [rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L376)
 
 **`Experimental`**
 
-The fact at the moment the change-notification channel **connects**.
+变更通知通道**接通**那一刻的事实。
 
 ## Remarks
 
-Pairs with [HttpChangeFeedUnavailableReport](HttpChangeFeedUnavailableReport.md): one reports "the channel is gone", the other "the channel is up". Without this half, judging connection liveness outside the package leaves only the enable intent (`RxDBAdapterHttp.changeFeedEnabled`, which stays `true` even with the cable pulled) and failure reports — and failure reports have no follow-up after a successful reconnect, so treating "a failure was reported" as "currently disconnected" would keep showing disconnected even after recovery.
+与 [HttpChangeFeedUnavailableReport](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md) 配成一对：一个报「通道没了」，一个报「通道通了」。
+少了这一半，包外判断连接死活只剩启用意图（`RxDBAdapterHttp.changeFeedEnabled`，网线断了
+它照样是 `true`）与故障上报——而故障上报在重连成功之后没有任何后续，拿「报过故障」当
+「此刻断着」，恢复之后也会一直显示断开。
 
-The only field is the URL: "connected" is itself the entire fact, and `EventSource`'s `open` event carries nothing else.
+字段只有 URL：「连上了」本身就是全部事实，`EventSource` 的 `open` 事件不带任何别的信息。
 
-Like [HttpAdapterOptions.changeFeed](HttpAdapterOptions.md#changefeed), outside the 1.0 compatibility promise.
+随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
 
 ## Properties
 
@@ -22,8 +25,8 @@ Like [HttpAdapterOptions.changeFeed](HttpAdapterOptions.md#changefeed), outside 
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L378)
+Defined in: [rx-adapter-http/src/http.interface.ts:378](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L378)
 
 **`Experimental`**
 
-Absolute URL of the notification endpoint
+通知端点的绝对 URL

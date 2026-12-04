@@ -4,28 +4,28 @@ sidebar_label: 'QueryManager⟨T⟩'
 
 # QueryManager`<T>`
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L171)
+Defined in: [rx/src/repository/QueryManager.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L171)
 
-Query cache manager
+查询缓存管理器
 
-Used to manage the caching and execution of query tasks
+用于管理查询任务的缓存和执行
 
-- Needs to record the dependency relations of observed tables according to query conditions
-- Centrally decides when to compute in JS and when to re-execute SQL, reducing adapter development difficulty
-- In the future, configure rules in the Repository to pull/push with the remote
+- 需要根据查询条件记录观察表的依赖关系
+- 统一计算何时 js 计算，何时重新执行 sql，减少适配器的开发难度
+- 未来配置 Repository 里的规则，与远程进行 pull/push
 
-Core features:
+核心功能：
 
-1. Query result caching: same query conditions reuse cached results
-2. Subscription management: manages subscriptions and unsubscriptions of multiple observers
-3. Automatic cleanup: caches are automatically cleaned up when no observers remain
-4. Reactive refresh: supports manual and automatic refresh of query results
+1. 查询结果缓存：相同查询条件复用缓存结果
+2. 订阅管理：管理多个观察者的订阅和取消订阅
+3. 自动清理：当没有观察者时自动清理缓存
+4. 响应式刷新：支持手动刷新和自动刷新查询结果
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -35,9 +35,9 @@ Core features:
 protected readonly EntityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L204)
+Defined in: [rx/src/repository/QueryManager.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L204)
 
-The entity type, used to identify the currently managed entity
+实体类型，用于标识当前管理的实体
 
 ---
 
@@ -47,9 +47,9 @@ The entity type, used to identify the currently managed entity
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L203)
+Defined in: [rx/src/repository/QueryManager.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L203)
 
-The RxDB instance, used to access the database and event system
+RxDB 实例，用于访问数据库和事件系统
 
 ## Methods
 
@@ -59,15 +59,15 @@ The RxDB instance, used to access the database and event system
 createTask<RT>(taskOptions): QueryTask<T, RT>;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L236)
+Defined in: [rx/src/repository/QueryManager.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L236)
 
-Creates a query task
+创建查询任务
 
-This method creates or reuses a cached query task according to the query options
+此方法根据查询选项创建或复用缓存的查询任务
 
-- Uses the hash value of the query type and options as the cache key
-- Returns the cached task directly if an identical query already exists in the cache
-- Each query task manages multiple observers and cleans itself up automatically when the last observer unsubscribes
+- 使用查询类型和选项的 hash 值作为缓存 key
+- 如果缓存中已存在相同的查询，直接返回缓存的任务
+- 每个查询任务管理多个观察者，当最后一个观察者取消订阅时自动清理任务
 
 #### Type Parameters
 
@@ -77,15 +77,15 @@ This method creates or reuses a cached query task according to the query options
 
 #### Parameters
 
-| Parameter     | Type                                 | Description        |
-| ------------- | ------------------------------------ | ------------------ |
-| `taskOptions` | `CreateTaskOptions`&lt;`T`, `RT`&gt; | Query task options |
+| Parameter     | Type                                 | Description  |
+| ------------- | ------------------------------------ | ------------ |
+| `taskOptions` | `CreateTaskOptions`&lt;`T`, `RT`&gt; | 查询任务选项 |
 
 #### Returns
 
-[`QueryTask`](../classes/QueryTask.md)&lt;`T`, `RT`&gt;
+[`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt;
 
-The query task object, containing result$ for subscribing to query results
+查询任务对象，包含 result$ 用于订阅查询结果
 
 ---
 
@@ -95,7 +95,7 @@ The query task object, containing result$ for subscribing to query results
 destroy(): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L211)
+Defined in: [rx/src/repository/QueryManager.ts:211](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L211)
 
 #### Returns
 
@@ -109,29 +109,29 @@ Defined in: [packages/rx/src/repository/QueryManager.ts:211](https://github.com/
 hasDependency(entityType): boolean;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L258)
+Defined in: [rx/src/repository/QueryManager.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L258)
 
-Whether this manager currently has a query depending on this entity type (US-023).
+本管理器当前是否有查询依赖该实体类型（US-023）。
 
 #### Parameters
 
-| Parameter    | Type                                          | Description             |
-| ------------ | --------------------------------------------- | ----------------------- |
-| `entityType` | [`EntityType`](../type-aliases/EntityType.md) | The entity type to test |
+| Parameter    | Type                                               | Description      |
+| ------------ | -------------------------------------------------- | ---------------- |
+| `entityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 待判定的实体类型 |
 
 #### Returns
 
 `boolean`
 
-`true` when the key exists in the dependency count table
+依赖计数表里存在该键时为 `true`
 
 #### Remarks
 
-The dependency set is derived from each task's `where` (see `entity_type_dependencies`), so "A's query
-references B" shows up here as A's manager holding a count for B. This repository's own entity type is counted once
-at construction and is always `true`.
+依赖集由每个任务的 `where` 推导（见 `entity_type_dependencies`），因此「A 的查询
+引用了 B」在这里表现为 A 的管理器持有 B 的计数。本仓储自身的实体类型在构造期就
+计过一次，永远为 `true`。
 
-Internal interface: used by `Repository` to decide whether an invalidation report should propagate; not part of the public API.
+内部接口：给 `Repository` 判断一次失效上报要不要往下走，不属于公开 API。
 
 ---
 
@@ -141,9 +141,9 @@ Internal interface: used by `Repository` to decide whether an invalidation repor
 refreshAllTasks(): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:292](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L292)
+Defined in: [rx/src/repository/QueryManager.ts:292](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L292)
 
-Re-runs all query tasks (US-314 B1.4).
+重跑全部查询任务（US-314 B1.4）。
 
 #### Returns
 
@@ -151,8 +151,8 @@ Re-runs all query tasks (US-314 B1.4).
 
 #### Remarks
 
-This instance mounted a different set of business tables, so every result may have changed; there is no "re-run only the relevant ones".
-Internal interface: called by `Repository.refreshAllQueries`; not part of the public API.
+本实例换挂了一套业务表，所有结果都可能换了一份，没有「只重跑相关的」可言。
+内部接口：给 `Repository.refreshAllQueries` 调用，不属于公开 API。
 
 ---
 
@@ -162,15 +162,15 @@ Internal interface: called by `Repository.refreshAllQueries`; not part of the pu
 refreshDependentTasks(entityTypes): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:274](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L274)
+Defined in: [rx/src/repository/QueryManager.ts:274](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L274)
 
-Re-runs the query tasks that depend on one of the given entity types (US-023).
+重跑依赖了给定实体类型之一的查询任务（US-023）。
 
 #### Parameters
 
-| Parameter     | Type                                                               | Description                                  |
-| ------------- | ------------------------------------------------------------------ | -------------------------------------------- |
-| `entityTypes` | `ReadonlySet`&lt;[`EntityType`](../type-aliases/EntityType.md)&gt; | The set of entity types reported invalidated |
+| Parameter     | Type                                                                    | Description              |
+| ------------- | ----------------------------------------------------------------------- | ------------------------ |
+| `entityTypes` | `ReadonlySet`&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; | 被上报失效的实体类型集合 |
 
 #### Returns
 
@@ -178,11 +178,11 @@ Re-runs the query tasks that depend on one of the given entity types (US-023).
 
 #### Remarks
 
-Matches at **task granularity** rather than re-running the whole table in one sweep: `QueryTask.relationEntityTypes` is the task's
-own dependency set (necessarily containing its own entity type since construction), and only tasks intersecting with the input are re-run. Among queries
-with different `where`s on the same repository, only those that really reference the reported entities go back to the remote.
+按**任务粒度**匹配而不是一刀切全表重跑：`QueryTask.relationEntityTypes` 是该任务
+自己的依赖集（构造期必含自身实体类型），与入参有交集才重跑。同一个仓储上
+`where` 各不相同的查询，只有真的引用了被上报实体的那些才回远端。
 
-Internal interface: called by `Repository`'s invalidation listener; not part of the public API.
+内部接口：给 `Repository` 的失效监听器调用，不属于公开 API。
 
 ---
 
@@ -192,7 +192,7 @@ Internal interface: called by `Repository`'s invalidation listener; not part of 
 registerMergeCreateFn(taskType, fn): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L296)
+Defined in: [rx/src/repository/QueryManager.ts:296](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L296)
 
 #### Parameters
 
@@ -213,7 +213,7 @@ Defined in: [packages/rx/src/repository/QueryManager.ts:296](https://github.com/
 registerMergeRemoveFn(taskType, fn): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L304)
+Defined in: [rx/src/repository/QueryManager.ts:304](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L304)
 
 #### Parameters
 
@@ -234,7 +234,7 @@ Defined in: [packages/rx/src/repository/QueryManager.ts:304](https://github.com/
 registerMergeUpdateFn(taskType, fn): void;
 ```
 
-Defined in: [packages/rx/src/repository/QueryManager.ts:300](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L300)
+Defined in: [rx/src/repository/QueryManager.ts:300](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.ts#L300)
 
 #### Parameters
 

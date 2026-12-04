@@ -1,8 +1,8 @@
 # PendingWrite
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L57)
+Defined in: [rx-model/src/entity-table/interfaces.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L57)
 
-Pending operation for clipboard/bulk writes
+剪贴板/批量写入的待提交操作
 
 ## Properties
 
@@ -12,9 +12,9 @@ Pending operation for clipboard/bulk writes
 col: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L59)
+Defined in: [rx-model/src/entity-table/interfaces.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L59)
 
-Target column index
+目标列索引
 
 ---
 
@@ -24,9 +24,9 @@ Target column index
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L65)
+Defined in: [rx-model/src/entity-table/interfaces.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L65)
 
-Target column field name
+目标列字段名
 
 ---
 
@@ -36,9 +36,9 @@ Target column field name
 record: EntityTableRecord;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L67)
+Defined in: [rx-model/src/entity-table/interfaces.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L67)
 
-Snapshot of the target row record (at write time)
+目标行记录快照（写入时刻）
 
 ---
 
@@ -48,9 +48,9 @@ Snapshot of the target row record (at write time)
 row: number;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L61)
+Defined in: [rx-model/src/entity-table/interfaces.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L61)
 
-Target row index
+目标行索引
 
 ---
 
@@ -60,6 +60,6 @@ Target row index
 value: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L63)
+Defined in: [rx-model/src/entity-table/interfaces.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L63)
 
-Value to be written
+待写入的值

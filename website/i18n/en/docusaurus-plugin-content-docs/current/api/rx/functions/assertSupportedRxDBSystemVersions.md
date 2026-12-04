@@ -4,15 +4,15 @@
 function assertSupportedRxDBSystemVersions(state): void;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L311)
+Defined in: [rx/src/system/migration.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L310)
 
-Asserts that the library's version is not higher than what this process supports; otherwise refuses to open.
+断言库的版本不高于本进程支持的版本，否则拒绝打开。
 
 ## Parameters
 
-| Parameter | Type                                                                | Description                                                             |
-| --------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `state`   | [`RxDBSystemVersionState`](../interfaces/RxDBSystemVersionState.md) | The result of [getRxDBSystemVersionState](getRxDBSystemVersionState.md) |
+| Parameter | Type                                                                     | Description                                                                        |
+| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `state`   | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
 
 ## Returns
 
@@ -20,10 +20,10 @@ Asserts that the library's version is not higher than what this process supports
 
 ## Throws
 
-[UnsupportedRxDBSystemVersionError](../classes/UnsupportedRxDBSystemVersionError.md) when any number is higher than this process's constant
+[UnsupportedRxDBSystemVersionError](/api/rx/classes/UnsupportedRxDBSystemVersionError.md) 任一号高于本进程常量时
 
 ## Remarks
 
-Only blocks "the library is newer than the client". Outdated ones (including `0` for a brand-new library) always pass here — that is the normal path
-handled by [isCurrentRxDBSystemVersion](isCurrentRxDBSystemVersion.md), where the adapter runs the catch-up migration;
-blocking it here would make every library that needs an upgrade fail to open.
+只拦「库比客户端新」。落后（含全新库的 `0`）在这里一律放行——那是
+[isCurrentRxDBSystemVersion](/api/rx/functions/isCurrentRxDBSystemVersion.md) 接手、由适配器补迁移的正常路径，
+在这里拦住会让所有需要升级的库都打不开。

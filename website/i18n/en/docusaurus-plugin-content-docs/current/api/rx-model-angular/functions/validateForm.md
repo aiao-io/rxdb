@@ -4,24 +4,24 @@
 function validateForm(fields, data, i18n?): FormValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:18
+Defined in: [rx-model/dist/entity-form/form-validation.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-validation.d.ts#L18)
 
-Validates the entire form data
+校验整份表单数据
 
 ## Parameters
 
-| Parameter | Type                                                    | Description              |
-| --------- | ------------------------------------------------------- | ------------------------ |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field configuration |
-| `data`    | [`EntityFormData`](../interfaces/EntityFormData.md)     | Form data                |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md)               | -                        |
+| Parameter | Type                                                                       | Description  |
+| --------- | -------------------------------------------------------------------------- | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| `data`    | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md)     | 表单数据     |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)               | -            |
 
 ## Returns
 
-[`FormValidationResult`](../interfaces/FormValidationResult.md)
+[`FormValidationResult`](/api/rx-model-angular/interfaces/FormValidationResult.md)
 
-The validation result (whether it passed and the list of errors)
+校验结果（是否通过及错误列表）
 
 ## Remarks
 
-Readonly and hidden fields do not participate in validation
+只读与隐藏字段不参与校验

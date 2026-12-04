@@ -4,37 +4,35 @@
 function readWorkingTreeStatus(executor): Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L222)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L222)
 
-Reads the current branch's working tree summary (FR-004).
+读当前分支的工作树摘要（FR-004）。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                                                               |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's transaction; this function does not open its own transaction |
+| Parameter  | Type                                                               | Description                                |
+| ---------- | ------------------------------------------------------------------ | ------------------------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器；本函数不自己开事务 |
 
 ## Returns
 
-`Promise`&lt;[`WorkingTreeStatus`](../interfaces/WorkingTreeStatus.md)&gt;
+`Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
-See [WorkingTreeStatus](../interfaces/WorkingTreeStatus.md)
-
-## Throws
-
-NoActiveBranchError when there is not a single active branch row
+见 [WorkingTreeStatus](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)
 
 ## Throws
 
-AmbiguousActiveBranchError when there are multiple active branch rows
+NoActiveBranchError 一行 active 分支都没有时
 
 ## Throws
 
-RxDBError when the ref row or the working tree state row is missing
+AmbiguousActiveBranchError 有多行 active 分支时
+
+## Throws
+
+RxDBError ref 行或工作树状态行缺失时
 
 ## Remarks
 
-The `entryCount` self-consistency is **not validated here**: that would require scanning the entry table, and
-the entire point of the summary is not to scan. The invariant is left to
-[assertWorkingTreeEntryCountIntact](assertWorkingTreeEntryCountIntact.md), called by the conformance suites
-and the write path.
+**不在这里校验 `entryCount` 的自洽**：那要扫一遍条目表，而摘要的全部意义是不扫。
+不变量交给 [assertWorkingTreeEntryCountIntact](/api/rx-plugin-working-tree/functions/assertWorkingTreeEntryCountIntact.md)，由 conformance 套件与写路径调用。

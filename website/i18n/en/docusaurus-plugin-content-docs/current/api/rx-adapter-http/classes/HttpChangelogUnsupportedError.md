@@ -1,16 +1,17 @@
 # HttpChangelogUnsupportedError
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L62)
+Defined in: [rx-adapter-http/src/errors.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L62)
 
-v1 does not support changelog / branch sync (US-212 AC#10, #26).
+v1 不支持 changelog / 分支同步（US-212 AC#10、#26）。
 
 ## Remarks
 
-Returning an empty array or `0` **counts as failure**: Full/Filter would read it as "no remote changes" and overwrite local knowledge. An unsupported throw is the only honest behavior.
+返回空数组或 `0` **算失败**：Full/Filter 会把它读成「远端无变更」并覆盖本地认知。
+unsupported throw 是唯一诚实行为。
 
 ## Extends
 
-- [`HttpAdapterError`](HttpAdapterError.md)
+- [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md)
 
 ## Constructors
 
@@ -20,7 +21,7 @@ Returning an empty array or `0` **counts as failure**: Full/Filter would read it
 new HttpChangelogUnsupportedError(operation): HttpChangelogUnsupportedError;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L63)
+Defined in: [rx-adapter-http/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L63)
 
 #### Parameters
 
@@ -34,7 +35,7 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:63](https://github.com/aiao-
 
 #### Overrides
 
-[`HttpAdapterError`](HttpAdapterError.md).[`constructor`](HttpAdapterError.md#constructor)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`constructor`](/api/rx-adapter-http/classes/HttpAdapterError.md#constructor)
 
 ## Properties
 
@@ -44,11 +45,11 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:63](https://github.com/aiao-
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`cause`](HttpAdapterError.md#cause)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`cause`](/api/rx-adapter-http/classes/HttpAdapterError.md#cause)
 
 ---
 
@@ -58,11 +59,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L29)
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`code`](HttpAdapterError.md#code)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`code`](/api/rx-adapter-http/classes/HttpAdapterError.md#code)
 
 ---
 
@@ -72,11 +73,11 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`message`](HttpAdapterError.md#message)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`message`](/api/rx-adapter-http/classes/HttpAdapterError.md#message)
 
 ---
 
@@ -86,11 +87,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`name`](HttpAdapterError.md#name)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`name`](/api/rx-adapter-http/classes/HttpAdapterError.md#name)
 
 ---
 
@@ -100,7 +101,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly operation: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/errors.ts#L63)
+Defined in: [rx-adapter-http/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/errors.ts#L63)
 
 ---
 
@@ -110,11 +111,11 @@ Defined in: [packages/rx-adapter-http/src/errors.ts:63](https://github.com/aiao-
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`stack`](HttpAdapterError.md#stack)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`stack`](/api/rx-adapter-http/classes/HttpAdapterError.md#stack)
 
 ---
 
@@ -124,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -138,7 +139,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`stackTraceLimit`](HttpAdapterError.md#stacktracelimit)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`stackTraceLimit`](/api/rx-adapter-http/classes/HttpAdapterError.md#stacktracelimit)
 
 ## Methods
 
@@ -148,7 +149,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -207,7 +208,7 @@ a();
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`captureStackTrace`](HttpAdapterError.md#capturestacktrace)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`captureStackTrace`](/api/rx-adapter-http/classes/HttpAdapterError.md#capturestacktrace)
 
 ---
 
@@ -217,7 +218,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -236,4 +237,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`HttpAdapterError`](HttpAdapterError.md).[`prepareStackTrace`](HttpAdapterError.md#preparestacktrace)
+[`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`prepareStackTrace`](/api/rx-adapter-http/classes/HttpAdapterError.md#preparestacktrace)

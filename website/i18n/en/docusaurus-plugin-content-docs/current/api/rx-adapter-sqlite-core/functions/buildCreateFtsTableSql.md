@@ -4,25 +4,25 @@
 function buildCreateFtsTableSql(table, fields): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts#L18)
+Defined in: [rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts#L18)
 
-Generates the FTS5 external content virtual table DDL for a single collection.
+生成单个 collection 的 FTS5 外部内容虚拟表 DDL。
 
-Table name convention: `_fts_<table>`; the tokenizer is fixed to `unicode61 remove_diacritics 2`.
-Uses SQLite's implicit `rowid` as the external content association key (`content_rowid` defaults to `rowid`):
-the business primary key may be either `INTEGER PRIMARY KEY` (a rowid alias) or `TEXT/UUID`; either way
-SQLite maintains a stable implicit `rowid`, so triggers and queries consistently associate via `rowid`.
-Business primary key values are restored at query time via `JOIN sourceTable src ON src.rowid = fts.rowid`.
+表名约定：`_fts_<table>`；tokenizer 固定为 `unicode61 remove_diacritics 2`。
+使用 SQLite 隐式 `rowid` 作为 external content 关联键（`content_rowid` 默认即 `rowid`）：
+业务主键既可能是 `INTEGER PRIMARY KEY`（rowid 别名）也可能是 `TEXT/UUID`，无论哪种
+类型 SQLite 都会维护稳定的隐式 `rowid`，trigger 与查询一致使用 `rowid` 关联即可。
+业务主键值通过 `JOIN sourceTable src ON src.rowid = fts.rowid` 在查询阶段还原。
 
 ## Parameters
 
-| Parameter | Type                                               | Description                                                                                    |
-| --------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `table`   | `string`                                           | Business table name (without the `_fts_` prefix)                                               |
-| `fields`  | readonly [`FtsField`](../interfaces/FtsField.md)[] | Fields participating in the FTS5 index (order preserved, as the FTS5 column declaration order) |
+| Parameter | Type                                                                        | Description                                            |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `table`   | `string`                                                                    | 业务表名（不带 `_fts_` 前缀）                          |
+| `fields`  | readonly [`FtsField`](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)[] | 参与 FTS5 索引的字段（顺序保留，作为 FTS5 列声明顺序） |
 
 ## Returns
 
 `string`
 
-A single `CREATE VIRTUAL TABLE IF NOT EXISTS` SQL statement
+单条 `CREATE VIRTUAL TABLE IF NOT EXISTS` SQL 语句

@@ -1,35 +1,36 @@
 # RxDBPluginHistory
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/plugin.ts#L37)
+Defined in: [rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L37)
 
-History / undo-redo / branch plugin.
+历史 / 撤销重做 / 分支插件。
 
 ## Remarks
 
-**Declares no `inject`**: `VersionManager.init()` only attaches event listeners and subscriptions and issues no adapter reads or writes.
-Declaring `adapter:local` would push installation behind the bootstrap chain, while `HistoryManager`'s branch stream must already be subscribed before the first
-`rxdb_change` event arrives — installed late, that batch of changes misses history. This is also the pre-plugin ordering:
-the core `new VersionManager()`'d in the constructor and called `init()` in `init()`, both before `schemaManager.init()`.
+**不声明 `inject`**：`VersionManager.init()` 只挂事件监听与订阅，一条适配器读写都不发。
+声明 `adapter:local` 会把安装推到引导链之后，而 `HistoryManager` 的分支流必须在第一条
+`rxdb_change` 事件到达之前就已经订阅上——装晚了，那一批变更不进历史。这也正是搬进插件
+之前的时序：核心在构造器里 `new VersionManager()`、在 `init()` 里调 `init()`，
+两者都早于 `schemaManager.init()`。
 
-Both host mutations are registered on the `scope` and released in reverse order by the host on disconnect:
+两处宿主改动都登记在 `scope` 上，断开连接时由宿主逆序释放：
 
-1. the `rxdb.versionManager` instance slot — on release it is taken down together with `destroy()`, not leaving the next
-   epoch a manager pointing at a dismantled event bus. The slot is acquired first and therefore released last, so `destroy()`
-   runs within the window where the slot is still readable;
-2. the pushable-count subscription on [RxDB.syncState](../../rx/classes/RxDB.md#syncstate) — the hub lives as long as the instance, but the count only means something during a
-   connection, so it goes through `bindPushableCount()` to get an unbind function instead of being passed in when the hub is constructed.
+1. `rxdb.versionManager` 这个实例槽位 —— 释放时连同 `destroy()` 一起撤掉，不给下一个
+   纪元留一个指向已拆事件总线的管理器。槽位排在最先获取，因而最后撤，`destroy()`
+   才跑得在槽位仍可读的窗口里；
+2. [RxDB.syncState](/api/rx/classes/RxDB.md#syncstate) 上的可推送计数订阅 —— 枢纽活得和实例一样长，计数却只在连接
+   期间有意义，因此走 `bindPushableCount()` 拿一个解绑函数，而不是在构造枢纽时传进去。
 
-The "recompute pullable count" trampoline on the same hub is **not here**: `refreshPullableCount()` went to
-`@aiao/rx-plugin-sync` with US-025 phase D, and catching `requestPullableRefresh()` is therefore that plugin's job too.
-Installing only history without sync sends that request into the void — which is exactly the truth of "no sync, no pullable count".
+同一枢纽上的「重算待拉数」跳板**不在这里**：`refreshPullableCount()` 随 US-025 阶段 D
+去了 `@aiao/rx-plugin-sync`，接住 `requestPullableRefresh()` 于是也是那个插件的活。
+只装历史不装同步时那个请求发进空里，正是「没有同步就没有待拉数」的实情。
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -39,13 +40,13 @@ Installing only history without sync sends that request into the void — which 
 new RxDBPluginHistory(rxdb): RxDBPluginHistory;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
+Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L184)
 
 #### Parameters
 
-| Parameter | Type                               |
-| --------- | ---------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -53,7 +54,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -63,22 +64,22 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/plugin.ts#L38)
+Defined in: [rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L38)
 
-Declares that this plugin has migrated to scoped teardown.
+声明本插件已迁移到作用域拆卸。
 
 #### Remarks
 
-With the value `'scoped'`, the host stops once it has released the plugin scope and **no longer** calls [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy).
-Dual-version plugins (that must install into both old and new hosts) write both: an old host does not know this field and only calls
-`destroy()`; a new host knows it and only runs the scope, so neither side cleans up twice.
+取值为 `'scoped'` 时宿主释放完插件作用域就收手，**不再**调用 [IRxDBPlugin.destroy](/api/rx/interfaces/IRxDBPlugin.md#destroy)。
+双版本插件（既要能装进旧宿主又要能装进新宿主）两样都写：旧宿主不认识本字段、只会走
+`destroy()`；新宿主认识，于是只走作用域，两边都不会清理两次。
 
-The reason for an explicit marker instead of checking whether `install.length` has a parameter: transpiled output, `Function.prototype.bind`
-and minifiers all rewrite the parameter count, so treating it as a contract would misjudge.
+之所以要显式标记而不是去看 `install.length` 有没有形参：转译产物、`Function.prototype.bind`
+与压缩器都会改写形参个数，把它当契约会误判。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -88,13 +89,13 @@ and minifiers all rewrite the parameter count, so treating it as a contract woul
 name: Uncapitalize<string> = 'history';
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/plugin.ts#L39)
+Defined in: [rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L39)
 
-Plugin name, used for logs and host-side error attribution
+插件名，用于日志与宿主侧的错误归因
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -104,11 +105,11 @@ Plugin name, used for logs and host-side error attribution
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -118,15 +119,15 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/plugin.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/plugin.ts#L41)
+Defined in: [rx-plugin-history/src/plugin.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L41)
 
-Installs the plugin.
+安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                                                                                             |
-| --------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md) | The plugin activation scope of this connection epoch; one `acquire()` wraps only one possibly-throwing acquisition step |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -134,11 +135,11 @@ Installs the plugin.
 
 #### Remarks
 
-Throwing (including a rejected `Promise`) counts as an install failure: the host first releases **the parts already registered on `scope`**
-in reverse order, then propagates the original error to `connect()`. Cleanup errors during the rollback are only logged and never mask the install error.
+抛错（含 `Promise` reject）视为安装失败：宿主会先把**已经登记进 `scope` 的部分**
+逆序释放掉，再把原错误传播给 `connect()`。回滚期间的清理错误只记日志，不会盖掉安装错误。
 
-Implementations that omit the parameter do not break the contract — `install()` and `install(scope)` both satisfy this interface.
+实现方不写形参不破坏契约——`install()` 与 `install(scope)` 同样满足本接口。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)

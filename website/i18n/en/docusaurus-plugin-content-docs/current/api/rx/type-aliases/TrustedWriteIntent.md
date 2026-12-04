@@ -4,6 +4,6 @@
 type TrustedWriteIntent = (typeof TrustedWriteIntent)[keyof typeof TrustedWriteIntent];
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L60)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L60)
 
-The value union of [TrustedWriteIntent](../variables/TrustedWriteIntent.md)
+[TrustedWriteIntent](/api/rx/variables/TrustedWriteIntent.md) 的值联合

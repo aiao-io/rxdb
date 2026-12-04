@@ -8,15 +8,15 @@ sidebar_label: 'QueryBuilderRule⟨T⟩'
 type QueryBuilderRule<T> = UIRule & object;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
 
-Query rule (reuses the RxDB Rule type + UI metadata)
+查询规则（复用 RxDB Rule 类型 + UI 元数据）
 
 ## Type Parameters
 
 | Type Parameter                    | Default type                        | Description |
 | --------------------------------- | ----------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | Entity type |
+| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型    |
 
 ## Type Declaration
 
@@ -26,7 +26,7 @@ Query rule (reuses the RxDB Rule type + UI metadata)
 field: string | keyof T & string;
 ```
 
-Field name (type-safe entity field key or string)
+字段名（类型安全的实体字段键或字符串）
 
 ### id
 
@@ -34,8 +34,8 @@ Field name (type-safe entity field key or string)
 id: string;
 ```
 
-Unique identifier of the rule
-Used for React key, Angular trackBy, Vue :key
+规则唯一标识符
+用于 React key, Angular trackBy, Vue :key
 
 ### operator
 
@@ -43,13 +43,13 @@ Used for React key, Angular trackBy, Vue :key
 operator: OperatorName | string;
 ```
 
-Operator (RxDB OperatorName or a custom string)
+操作符（RxDB OperatorName 或自定义字符串）
 
 ## Template
 
 **K**
 
-Field key type (auto-inferred)
+字段键类型（自动推断）
 
 ## Example
 
@@ -62,8 +62,8 @@ interface User {
 
 const rule: QueryBuilderRule<User> = {
   id: 'rule-1',
-  field: 'name', // ✅ type-safe: can only be 'name' | 'age' | 'active'
+  field: 'name', // ✅ 类型安全：只能是 'name' | 'age' | 'active'
   operator: 'contains',
-  value: 'John' // ✅ type inferred as string
+  value: 'John' // ✅ 类型推断为 string
 };
 ```

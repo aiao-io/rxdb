@@ -1,8 +1,8 @@
 # UpdateHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L192)
+Defined in: [rx-adapter-http/src/http.interface.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L192)
 
-Protocol mapping for `update`.
+`update` 的协议 mapping。
 
 ## Methods
 
@@ -12,16 +12,16 @@ Protocol mapping for `update`.
 parse(body, ctx): unknown;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L195)
+Defined in: [rx-adapter-http/src/http.interface.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L195)
 
-Parses the full entity after the write; the receipt contract is the same as [CreateHandler.parse](CreateHandler.md#parse)
+解析写入后的完整实体，回执契约同 [CreateHandler.parse](/api/rx-adapter-http/interfaces/CreateHandler.md#parse)
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `body`    | `unknown`                           |
-| `ctx`     | [`UpdateContext`](UpdateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `body`    | `unknown`                                                           |
+| `ctx`     | [`UpdateContext`](/api/rx-adapter-http/interfaces/UpdateContext.md) |
 
 #### Returns
 
@@ -35,14 +35,14 @@ Parses the full entity after the write; the receipt contract is the same as [Cre
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L193)
+Defined in: [rx-adapter-http/src/http.interface.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L193)
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `ctx`     | [`UpdateContext`](UpdateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `ctx`     | [`UpdateContext`](/api/rx-adapter-http/interfaces/UpdateContext.md) |
 
 #### Returns
 
-[`HttpRequestSpec`](HttpRequestSpec.md)
+[`HttpRequestSpec`](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)

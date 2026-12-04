@@ -4,19 +4,19 @@
 function normalizeUpdateEntity(metadata, entity): EntityData;
 ```
 
-Defined in: [packages/rx/src/entity/entity.utils.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L302)
+Defined in: [rx/src/entity/entity.utils.ts:302](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L302)
 
-Normalizes update data and filters out readonly fields.
+规范化更新数据并过滤 readonly 字段。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                           |
-| ---------- | ----------------------------------------------------- | ------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | The entity metadata                   |
-| `entity`   | [`EntityData`](../type-aliases/EntityData.md)         | The update data submitted by the user |
+| Parameter  | Type                                                       | Description        |
+| ---------- | ---------------------------------------------------------- | ------------------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据         |
+| `entity`   | [`EntityData`](/api/rx/type-aliases/EntityData.md)         | 用户提交的更新数据 |
 
 ## Returns
 
-[`EntityData`](../type-aliases/EntityData.md)
+[`EntityData`](/api/rx/type-aliases/EntityData.md)
 
-The writable fields keyed by database column names.
+以数据库列名为键的可写字段

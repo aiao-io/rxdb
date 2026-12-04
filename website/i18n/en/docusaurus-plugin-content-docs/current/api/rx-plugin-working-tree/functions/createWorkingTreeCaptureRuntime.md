@@ -4,33 +4,42 @@
 function createWorkingTreeCaptureRuntime(adapter, entityManager, entities, databaseSync): WorkingTreeCaptureRuntime;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:666](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L666)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:666](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L666)
 
-Builds the capture runtime from one database's entity registrations
+按一个库的实体登记造出捕获运行时
 
 ## Parameters
 
-| Parameter       | Type                                                                                                                          | Description                                                                                                                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `adapter`       | `PhysicalTableNameSource`                                                                                                     | -                                                                                                                                                                                                      |
-| `entityManager` | [`EntityManager`](../../rx/interfaces/EntityManager.md)                                                                       | Used to instantiate working tree units during capture                                                                                                                                                  |
-| `entities`      | readonly [`EntityType`](../../rx/type-aliases/EntityType.md)[]                                                                | All business entities registered in this database (`rxdb.config.entities`)                                                                                                                             |
-| `databaseSync`  | \| [`SyncOptions`](../../rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../../rx/interfaces/EntitySyncResolver.md) | The instance resolver `rxdb.entitySync` (including instance overrides); when the database-level `rxdb.config.sync` is passed, resolution follows "entity first, otherwise inherit database-level" only |
+| Parameter       | Type                                                                                                                        | Description                                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `adapter`       | `PhysicalTableNameSource`                                                                                                   | -                                                                                                          |
+| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md)                                                                      | 捕获时用来实例化工作树单元                                                                                 |
+| `entities`      | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]                                                               | 这个库注册的全部业务实体（`rxdb.config.entities`）                                                         |
+| `databaseSync`  | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传库级 `rxdb.config.sync` 时只按「实体优先、否则继承库级」解析 |
 
 ## Returns
 
-[`WorkingTreeCaptureRuntime`](../classes/WorkingTreeCaptureRuntime.md)
+[`WorkingTreeCaptureRuntime`](/api/rx-plugin-working-tree/classes/WorkingTreeCaptureRuntime.md)
 
-A runtime that can be handed directly to `adapter.setWorkingTreeCaptureHook()`
+可直接交给 `adapter.setWorkingTreeCaptureHook()` 的运行时
 
 ## Throws
 
-RxDBError when an entity cannot resolve an effective sync configuration
+RxDBError 某个实体解析不出生效的同步配置时
 
 ## Remarks
 
-The sync strategy goes through [getEntitySync](../../rx/functions/getEntitySync.md) rather than reading `metadata.sync` directly: the "entity first, otherwise inherit database-level" rule already has one implementation, and reimplementing it here opens a second entry point for `QueryCache`'s judgment — while in the versioned domain, the only branch on `syncType` is precisely "is it QueryCache". Once the two diverge, the symptom is rows of some cache table being captured as user edits, and tracing it means walking the whole capture chain.
+同步策略走 [getEntitySync](/api/rx/functions/getEntitySync.md) 而不是直接读 `metadata.sync`：「实体优先、否则继承库级」
+这条规则已经有一份实现，在这里重写一遍就等于给 `QueryCache` 的判定开了第二个入口——
+而版本化域里唯一按 `syncType` 分叉的判断正是「是不是 QueryCache」。两处一旦分叉，
+症状是某张缓存表的行开始被捕获成用户编辑，追起来要穿过整条捕获链。
 
-When a sync configuration cannot be resolved, throw rather than treat it as `Full`: `RxDBConfig.sync` is required, so this branch is unreachable in normal construction; reaching it means the configuration shape is no longer what this code assumes, and continuing as "not QueryCache" would silently bring a cache table into versioning.
+解析不出同步配置时抛而不是当作 `Full`：`RxDBConfig.sync` 是必填的，所以这个分支在正常构造
+下走不到；真走到了说明配置形状已经不是这里以为的样子，此时按「不是 QueryCache」继续，
+只会把一张缓存表静默地纳入版本化。
 
-**System tables are removed before the domain is built.** The incoming `rxdb.config.entities` has already been augmented with system tables by `SchemaManager.init()`; accepting them all would put tables like `rxdb_branch` / `rxdb_change` into `versionedTables`, shifting the entire judgment domain of the four-step raw-write gate — the database's own bookkeeping SQL would be rejected as business writes bypassing capture. Cleaning them out adds another layer: names the domain recognizes are necessarily business entities, which is exactly how [WorkingTreeCaptureRuntime.targetClassOf](../classes/WorkingTreeCaptureRuntime.md#targetclassof) asks the domain first and the system-table list second.
+**系统表先摘出去再建域。** 传进来的 `rxdb.config.entities` 已经被 `SchemaManager.init()`
+补过系统表，照单全收会让 `rxdb_branch` / `rxdb_change` 这些表落进 `versionedTables`，
+于是 raw 写四步门禁的判定域整个错位——库自己的簿记 SQL 会被当成绕过捕获的业务写而拦下。
+摘干净之后还多一层作用：域认得的名字必定是业务实体，[WorkingTreeCaptureRuntime.targetClassOf](/api/rx-plugin-working-tree/classes/WorkingTreeCaptureRuntime.md#targetclassof)
+正是靠这一点先问域再问系统表清单。

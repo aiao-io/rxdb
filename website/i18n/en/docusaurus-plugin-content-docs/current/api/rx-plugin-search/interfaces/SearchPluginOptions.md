@@ -1,8 +1,8 @@
 # SearchPluginOptions
 
-Defined in: [packages/rx-plugin-search/src/types.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L29)
+Defined in: [rx-plugin-search/src/types.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L29)
 
-Initialization options of `rxDBPluginSearch(options)`.
+`rxDBPluginSearch(options)` 的初始化选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Initialization options of `rxDBPluginSearch(options)`.
 debounce?: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L31)
+Defined in: [rx-plugin-search/src/types.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L31)
 
-Global default debounce (ms); default 300, overridden by [SearchOptions.debounce](SearchOptions.md#debounce)
+全局默认防抖（ms）；默认 300，被 [SearchOptions.debounce](/api/rx-plugin-search/interfaces/SearchOptions.md#debounce) 覆盖
 
 ---
 
@@ -24,9 +24,9 @@ Global default debounce (ms); default 300, overridden by [SearchOptions.debounce
 excludedCollections?: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L37)
+Defined in: [rx-plugin-search/src/types.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L37)
 
-Collection names globally excluded once the plugin is enabled (do not participate in indexing/querying even if fields are marked searchable)
+启用插件后全局排除的 collection 名称（即使字段标记 searchable 也不参与索引/查询）
 
 ---
 
@@ -36,9 +36,9 @@ Collection names globally excluded once the plugin is enabled (do not participat
 pageSize?: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L33)
+Defined in: [rx-plugin-search/src/types.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L33)
 
-Global default page size; default 50, overridden by [SearchOptions.pageSize](SearchOptions.md#pagesize)
+全局默认页大小；默认 50，被 [SearchOptions.pageSize](/api/rx-plugin-search/interfaces/SearchOptions.md#pagesize) 覆盖
 
 ---
 
@@ -48,6 +48,6 @@ Global default page size; default 50, overridden by [SearchOptions.pageSize](Sea
 snippetLength?: number;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L35)
+Defined in: [rx-plugin-search/src/types.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L35)
 
-Global default snippet length; default 120, overridden by [SearchOptions.snippetLength](SearchOptions.md#snippetlength)
+全局默认 snippet 长度；默认 120，被 [SearchOptions.snippetLength](/api/rx-plugin-search/interfaces/SearchOptions.md#snippetlength) 覆盖

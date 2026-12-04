@@ -1,16 +1,17 @@
 # CommitPatchCodecContext
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L94)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L94)
 
-The context the commit side needs for patch codec and at-rest validation.
+commit 侧 patch 编解码与 at-rest 校验所需的上下文。
 
 ## Remarks
 
-Adds only [CommitPatchCodecContext.isEncryptedAtRest](#isencryptedatrest) on top of [WorkingTreePatchCodecContext](WorkingTreePatchCodecContext.md); the two metadata resolvers' division of labor is unchanged, see the notes there.
+在 [WorkingTreePatchCodecContext](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) 上只加一项
+[CommitPatchCodecContext.isEncryptedAtRest](#isencryptedatrest)；两个元数据解析器的分工不变，见那边的说明。
 
 ## Extends
 
-- [`WorkingTreePatchCodecContext`](WorkingTreePatchCodecContext.md)
+- [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md)
 
 ## Properties
 
@@ -20,14 +21,14 @@ Adds only [CommitPatchCodecContext.isEncryptedAtRest](#isencryptedatrest) on top
 readonly isEncryptedAtRest?: CommitEncryptedAtRestRecognizer;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L102)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L102)
 
-The at-rest shape recognizer; **absence is not permission**.
+at-rest 形态判定器；**缺省不等于放行**。
 
 #### Remarks
 
-It may only be omitted when "this batch of patches has no encrypted column values to judge". Once there is a value to judge and it is absent,
-[assertCommitUnitsEncryptedAtRest](../functions/assertCommitUnitsEncryptedAtRest.md) throws [CommitEncryptedAtRestError](../classes/CommitEncryptedAtRestError.md).
+只有「这一批 patch 里压根没有加密列的值要判」时才可以不给。一旦有值要判而它缺席，
+[assertCommitUnitsEncryptedAtRest](/api/rx-plugin-working-tree/functions/assertCommitUnitsEncryptedAtRest.md) 抛 [CommitEncryptedAtRestError](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)。
 
 ---
 
@@ -37,13 +38,13 @@ It may only be omitted when "this batch of patches has no encrypted column value
 readonly resolveEntityMetadata?: RxDBChangeEntityMetadataResolver;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
 
-Reverse-resolves the peer entity's metadata for foreign-key columns; when absent, foreign-key columns are handled as this entity's declared type
+外键列反查对端实体元数据；缺省时外键列按本实体已声明的类型处理
 
 #### Inherited from
 
-[`WorkingTreePatchCodecContext`](WorkingTreePatchCodecContext.md).[`resolveEntityMetadata`](WorkingTreePatchCodecContext.md#resolveentitymetadata)
+[`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md).[`resolveEntityMetadata`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md#resolveentitymetadata)
 
 ---
 
@@ -55,9 +56,9 @@ readonly resolveTargetMetadata: (entity, namespace) =>
   | undefined;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
 
-Resolves the patch's owning entity's metadata by `(entity, namespace)`
+按 `(entity, namespace)` 解析 patch 所属实体的元数据
 
 #### Parameters
 
@@ -68,9 +69,9 @@ Resolves the patch's owning entity's metadata by `(entity, namespace)`
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
 \| `undefined`
 
 #### Inherited from
 
-[`WorkingTreePatchCodecContext`](WorkingTreePatchCodecContext.md).[`resolveTargetMetadata`](WorkingTreePatchCodecContext.md#resolvetargetmetadata)
+[`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md).[`resolveTargetMetadata`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md#resolvetargetmetadata)

@@ -4,9 +4,9 @@ sidebar_label: 'UseEntityDialogResult⟨TResult, TData⟩'
 
 # UseEntityDialogResult`<TResult, TData>`
 
-Defined in: [packages/rx-model-vue/src/headless.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L148)
+Defined in: [rx-model-vue/src/headless.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L148)
 
-The controller and reactive snapshot of UseEntityDialogResult.
+UseEntityDialogResult 的控制器与响应式快照。
 
 ## Type Parameters
 
@@ -23,7 +23,7 @@ The controller and reactive snapshot of UseEntityDialogResult.
 readonly controller: EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L149)
+Defined in: [rx-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L149)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [packages/rx-model-vue/src/headless.ts:149](https://github.com/aiao-
 readonly snapshot: ShallowRef<EntityDialogSnapshot<TResult, TData>>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L150)
+Defined in: [rx-model-vue/src/headless.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L150)

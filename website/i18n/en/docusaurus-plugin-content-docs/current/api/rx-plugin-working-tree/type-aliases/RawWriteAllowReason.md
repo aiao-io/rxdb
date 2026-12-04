@@ -4,6 +4,6 @@
 type RawWriteAllowReason = 'capability_disabled' | 'not_a_write' | 'untracked_only' | 'out_of_domain';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L62)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L62)
 
-The reasons for allowing; each corresponds to one of the four steps.
+放行的理由；每一条对应四步里的一步。

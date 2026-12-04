@@ -1,15 +1,15 @@
-# rxdb-client-generator
+# rx-client-generator
 
-The RxDB client code generator, generating JavaScript entity entry points and TypeScript declarations from entity definitions.
+RxDB 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。
 
-## Features
+## 功能
 
-- Generates client code as a single file or split per entity
-- Generates RxDB, Repository, relation and query rule types
-- Provides a CLI and a Vite plugin
-- Uses a manifest to clean up only the stale outputs owned by the generator, without deleting other files in the output directory
+- 生成单文件或按实体拆分的客户端代码
+- 生成 RxDB、Repository、关系和查询规则类型
+- 提供 CLI 与 Vite 插件
+- 使用 manifest 只清理由生成器拥有的陈旧输出，不删除输出目录中的其他文件
 
-## Installation
+## 安装
 
 ```bash
 pnpm add -D @aiao/rx-client-generator
@@ -18,10 +18,10 @@ pnpm add -D @aiao/rx-client-generator
 ## CLI
 
 ```bash
-rxdb-client-generator ./rxdb.config.ts
+rx-client-generator ./rx.config.ts
 ```
 
-The config file is executed by `jiti` and can export one config or an array of configs:
+配置文件由 `jiti` 执行，可以导出一个配置或配置数组：
 
 ```typescript
 export default {
@@ -32,15 +32,17 @@ export default {
 };
 ```
 
-Paths are resolved relative to the config file. Multiple distinct output directories can be generated in parallel; the same physical `outDir` (including normalized paths and symlink aliases; symlinks resolve via the nearest existing parent when the directory does not exist yet) must not appear in multiple configs — the CLI reports an error at config load time and the Vite plugin at creation time. To aggregate generation, merge the `entities` patterns and keep a single output config.
+路径相对于配置文件解析。多个不同的输出目录可以并行生成；同一个物理 `outDir`（包括规范化路径和软链别名，目录尚未创建时按最近存在的父目录解析软链）不能出现在多个配置中，CLI 加载配置与 Vite 插件创建时即报错。需要聚合生成时，请合并 `entities` patterns，只保留一项输出配置。
 
-Fail-closed by default: when `entities` is empty, any glob matches nothing, or no file contains entities, the old outputs are kept and an error is reported. An empty client genuinely needed requires explicitly setting `allowEmpty: true`.
+默认采用 fail-closed：`entities` 为空、任一 glob 零匹配或所有文件都没有实体时，保留旧产物并报错。
+确实需要空客户端时必须显式设置 `allowEmpty: true`。
 
-The analyzer loads all entity files into a shared TypeScript Project at once; cross-file, multi-level inheritance does not depend on glob order. A parent class with entity decorators that cannot be resolved reports an error directly — no client missing the parent's fields is generated.
+分析器一次把全部实体文件加载进共享 TypeScript Project；跨文件、多层继承不依赖 glob 顺序。
+带实体装饰器的父类无法解析时会直接报错，不生成缺少父字段的客户端。
 
-## Vite plugin
+## Vite 插件
 
-Single config:
+单配置：
 
 ```typescript
 import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
@@ -55,7 +57,7 @@ export default {
 };
 ```
 
-Multiple configs:
+多配置：
 
 ```typescript
 rxdbClientGeneratorVitePlugin([
@@ -70,72 +72,76 @@ rxdbClientGeneratorVitePlugin([
 ]);
 ```
 
-Production builds generate at `buildStart`, and the outputs participate in the module resolution of the current bundle. Before the dev server starts, generation runs first, followed by watching entity files for additions, changes and deletions; rebuilds run serially through a single-flight queue, trigger a full reload on success, and show the Vite error overlay on failure.
+生产构建在 `buildStart` 生成，产物会参与当前 bundle 的模块解析。开发服务器启动前先生成，
+随后监听实体文件的增删改；重建按单飞队列串行执行，成功后触发 full reload，失败显示 Vite error overlay。
 
-## Custom Repository generators
+## 自定义 Repository 生成器
 
-`GeneratorContext.file` is a purely in-memory `SourceFile`. Use `getText()` to read the generated text; committing to disk is the responsibility of the CLI/Vite builder, and `save()` / `saveSync()` throw explicitly. Of the public structures usable for declaration files, scopes, optional members and rest parameters are rendered; fields that do not apply to ambient declarations — initializers, definite assignment, async/body and decorators — fail fast instead of being silently dropped.
+`GeneratorContext.file` 是纯内存 `SourceFile`。使用 `getText()` 读取生成文本；磁盘提交由 CLI/Vite
+构建器负责，`save()` 与 `saveSync()` 会明确抛错。公开结构中可用于声明文件的 scope、可选成员和
+rest 参数会被渲染；initializer、definite assignment、async/body 与 decorator 等不适用于 ambient
+declaration 的字段会 fail-fast，不会静默丢弃。
 
-## Entity metadata safety boundary
+## 实体元数据安全边界
 
-Entity scanning does not execute decorator arguments. The arguments of `@Entity`, `@TreeEntity` and `@GraphEntity` must be inline objects that are statically evaluable, allowing only:
+实体扫描不会执行装饰器参数。`@Entity`、`@TreeEntity`、`@GraphEntity` 的参数必须是可静态求值的内联对象，只允许：
 
-- Objects, arrays
-- Strings, numbers, booleans, `null`
-- `PropertyType.*`, `RelationKind.*`, `OnDeleteAction.*`
-- Parentheses, `as`, `satisfies` used only for type narrowing
+- 对象、数组
+- 字符串、数字、布尔值、`null`
+- `PropertyType.*`、`RelationKind.*`、`OnDeleteAction.*`
+- 仅用于类型收窄的括号、`as`、`satisfies`
 
-Local variables, function calls, arrow functions, object spread, computed property names and other dynamic expressions report an error directly; the error includes the file path, line and column. The config file is still executed by `jiti` per the existing contract.
+局部变量、函数调用、箭头函数、对象展开、计算属性名和其他动态表达式会直接报错；错误包含文件路径、行和列。配置文件仍按现有合同由 `jiti` 执行。
 
-## Output ownership
+## 输出所有权
 
-Each `outDir` gets a `.rxdb-client-generator-manifest.json`. Later generations only delete files that existed in the old manifest but are no longer generated this time; hand-written files and other tools' outputs are never cleaned up. A corrupted or out-of-bounds manifest reports an error directly instead of being silently ignored.
+每个 `outDir` 会写入 `.rx-client-generator-manifest.json`。后续生成只删除旧 manifest 中存在、但本次不再生成的文件；手写文件和其他工具输出不会被清理。损坏或越界的 manifest 会直接报错，不会静默忽略。
 
 ## Fileoverview
 
 RxDB Client Generator
-The RxDB client code generator, generating type definitions and entity class code from entity metadata
+RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类代码
 
-Main features:
+主要功能：
 
-- Generates .d.ts type definition files from EntityMetadata
-- Generates the .js files of entity classes (using decorators)
-- Supports both split-file (splitFiles) and single-file generation modes
-- Loads extended Repository generators provided by plugin packages through `repositoryGenerators`
+- 从 EntityMetadata 生成 .d.ts 类型定义文件
+- 生成实体类的 .js 文件（使用装饰器）
+- 支持分文件（splitFiles）和单文件两种生成模式
+- 通过 `repositoryGenerators` 装载插件包提供的扩展 Repository 生成器
 
 ## Classes
 
-| Class                                                               | Description                                                                                                                                       |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [RepositoryGeneratorBase](classes/RepositoryGeneratorBase.md)       | Base Repository generator (abstract base class). Provides common utility methods; subclasses generate their own Repository properties and methods |
-| [RepositoryMethodsGenerator](classes/RepositoryMethodsGenerator.md) | Repository generator. Generates common CRUD properties and methods for all entities: get, find, findOne, save, remove, etc.                       |
-| [RxDBClientGenerator](classes/RxDBClientGenerator.md)               | RxDB Client generator                                                                                                                             |
+| Class                                                                                        | Description                                                                                     |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [RepositoryGeneratorBase](/api/rx-client-generator/classes/RepositoryGeneratorBase.md)       | 基础 Repository 生成器（抽象基类） 提供通用工具方法，子类继承后生成各自的 Repository 属性和方法 |
+| [RepositoryMethodsGenerator](/api/rx-client-generator/classes/RepositoryMethodsGenerator.md) | Repository 生成器 为所有 Entity 生成通用的 CRUD 属性和方法：get, find, findOne, save, remove 等 |
+| [RxDBClientGenerator](/api/rx-client-generator/classes/RxDBClientGenerator.md)               | RxDB Client 生成器                                                                              |
 
 ## Interfaces
 
-| Interface                                                                    | Description                                                                                        |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [EntitySourceGetter](interfaces/EntitySourceGetter.md)                       | Read-only getter carried from the entity source into the generation runtime and declaration files. |
-| [GeneratorContext](interfaces/GeneratorContext.md)                           | Generator context. Contains all context information needed for generating properties and methods   |
-| [IRepositoryGenerator](interfaces/IRepositoryGenerator.md)                   | Repository generator interface                                                                     |
-| [RepositoryGeneratorSymbols](interfaces/RepositoryGeneratorSymbols.md)       | Output symbols self-reported by the generator                                                      |
-| [RepositoryGeneratorTypeSymbol](interfaces/RepositoryGeneratorTypeSymbol.md) | One top-level type name self-reported by the generator.                                            |
-| [RuleTypeData](interfaces/RuleTypeData.md)                                   | Type description of a single query rule.                                                           |
-| [RxDBClientGeneratorOptions](interfaces/RxDBClientGeneratorOptions.md)       | Code shape and query type configuration of the RxDB client generator.                              |
-| [SourceFile](interfaces/SourceFile.md)                                       | The lightweight source file interface used by the generator.                                       |
+| Interface                                                                                             | Description                                             |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [EntitySourceGetter](/api/rx-client-generator/interfaces/EntitySourceGetter.md)                       | 从实体源码保留到生成运行时与声明文件的只读 getter。     |
+| [GeneratorContext](/api/rx-client-generator/interfaces/GeneratorContext.md)                           | Generator 上下文 包含生成属性和方法所需的所有上下文信息 |
+| [IRepositoryGenerator](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)                   | Repository 生成器接口                                   |
+| [RepositoryGeneratorSymbols](/api/rx-client-generator/interfaces/RepositoryGeneratorSymbols.md)       | 生成器自报的产物符号                                    |
+| [RepositoryGeneratorTypeSymbol](/api/rx-client-generator/interfaces/RepositoryGeneratorTypeSymbol.md) | 生成器自报的一个顶层类型名。                            |
+| [RuleTypeData](/api/rx-client-generator/interfaces/RuleTypeData.md)                                   | 单条查询规则的类型描述。                                |
+| [RxDBClientGeneratorOptions](/api/rx-client-generator/interfaces/RxDBClientGeneratorOptions.md)       | RxDB 客户端生成器的代码形态与查询类型配置。             |
+| [SourceFile](/api/rx-client-generator/interfaces/SourceFile.md)                                       | 生成器使用的轻量源文件接口。                            |
 
 ## Variables
 
-| Variable                                                                             | Description                                                                                      |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [NAMESPACE\_PUBLIC](variables/NAMESPACE_PUBLIC.md)                                   | The default namespace used by generated code. Entities without a namespace fall into this space. |
-| [REPOSITORY\_TYPE\_GRAPH\_REPOSITORY](variables/REPOSITORY_TYPE_GRAPH_REPOSITORY.md) | Registration name of the graph Repository generator, for plugin extensions.                      |
-| [REPOSITORY\_TYPE\_REPOSITORY](variables/REPOSITORY_TYPE_REPOSITORY.md)              | Registration name of the built-in plain Repository generator.                                    |
-| [REPOSITORY\_TYPE\_TREE\_REPOSITORY](variables/REPOSITORY_TYPE_TREE_REPOSITORY.md)   | Registration name of the tree Repository generator, for plugin extensions.                       |
+| Variable                                                                                                      | Description                                                       |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [NAMESPACE\_PUBLIC](/api/rx-client-generator/variables/NAMESPACE_PUBLIC.md)                                   | 生成代码使用的默认 namespace。未提供 namespace 的实体归入此空间。 |
+| [REPOSITORY\_TYPE\_GRAPH\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_GRAPH_REPOSITORY.md) | 图 Repository 生成器的注册名称，供插件扩展使用。                  |
+| [REPOSITORY\_TYPE\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_REPOSITORY.md)              | 内置普通 Repository 生成器的注册名称。                            |
+| [REPOSITORY\_TYPE\_TREE\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_TREE_REPOSITORY.md)   | 树 Repository 生成器的注册名称，供插件扩展使用。                  |
 
 ## Functions
 
-| Function                                                | Description                                                                                           |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [buildRules](functions/buildRules.md)                   | Renders rule data into rule type literals, registering the required named imports along the way.      |
-| [generateEntityRules](functions/generateEntityRules.md) | Recursively collects all query rules of an entity (including foreign keys and relation counterparts). |
+| Function                                                                         | Description                                                |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [buildRules](/api/rx-client-generator/functions/buildRules.md)                   | 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。 |
+| [generateEntityRules](/api/rx-client-generator/functions/generateEntityRules.md) | 递归收集一个实体（含外键与关系对端）的全部查询规则。       |

@@ -1,14 +1,14 @@
 # BoardSearchSource
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L79)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L79)
 
-Board-level search source: conforms to [SearchSourceLike](../../rx-plugin-search/interfaces/SearchSourceLike.md); all three framework bindings consume the same implementation.
-The upstream full-text source is injected by the host (plugin instance); when it is not installed or the adapter does not support it,
-the host disables the entry (US-538 AC#5); this class performs no capability pre-check before `search()`.
+板级搜索源：符合 [SearchSourceLike](/api/rx-plugin-search/interfaces/SearchSourceLike.md)，三端绑定消费同一实现。
+上游全文源由宿主注入（插件实例），未安装或 adapter 不支持由宿主在入口禁用
+（US-538 AC#5），本类在 `search()` 前不做能力预检。
 
 ## Implements
 
-- [`SearchSourceLike`](../../rx-plugin-search/interfaces/SearchSourceLike.md)
+- [`SearchSourceLike`](/api/rx-plugin-search/interfaces/SearchSourceLike.md)
 
 ## Constructors
 
@@ -23,16 +23,16 @@ new BoardSearchSource(
 ): BoardSearchSource;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L80)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L80)
 
 #### Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                      |
-| `ctx`      | () => [`BoardHostContext`](../interfaces/BoardHostContext.md)           |
-| `upstream` | [`BoardSearchUpstream`](../interfaces/BoardSearchUpstream.md)           |
-| `options?` | [`BoardSearchSourceOptions`](../interfaces/BoardSearchSourceOptions.md) |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                         |
+| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md)           |
+| `upstream` | [`BoardSearchUpstream`](/api/rx-plugin-board/interfaces/BoardSearchUpstream.md)           |
+| `options?` | [`BoardSearchSourceOptions`](/api/rx-plugin-board/interfaces/BoardSearchSourceOptions.md) |
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:80](http
 search(query): SearchHandle;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L87)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L87)
 
 #### Parameters
 
@@ -56,8 +56,8 @@ Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:87](http
 
 #### Returns
 
-[`SearchHandle`](../interfaces/SearchHandle.md)
+[`SearchHandle`](/api/rx-plugin-board/interfaces/SearchHandle.md)
 
 #### Implementation of
 
-[`SearchSourceLike`](../../rx-plugin-search/interfaces/SearchSourceLike.md).[`search`](../../rx-plugin-search/interfaces/SearchSourceLike.md#search)
+[`SearchSourceLike`](/api/rx-plugin-search/interfaces/SearchSourceLike.md).[`search`](/api/rx-plugin-search/interfaces/SearchSourceLike.md#search)

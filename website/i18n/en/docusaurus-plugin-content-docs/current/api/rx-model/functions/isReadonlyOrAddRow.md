@@ -4,18 +4,18 @@
 function isReadonlyOrAddRow(record): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L588)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:588](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L588)
 
-Checks whether the record is a read-only row or a new-row template.
+检查记录是否为只读行或新增模板行
 
 ## Parameters
 
-| Parameter | Type      | Description             |
-| --------- | --------- | ----------------------- |
-| `record`  | `unknown` | The row record to check |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `record`  | `unknown` | 待检查的行记录 |
 
 ## Returns
 
 `boolean`
 
-Whether it is a read-only row or a new-row template
+是否为只读行或新增模板行

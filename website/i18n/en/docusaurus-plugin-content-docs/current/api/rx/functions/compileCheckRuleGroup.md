@@ -4,30 +4,30 @@
 function compileCheckRuleGroup(metadata, group, subject): string;
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L418)
+Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L418)
 
-Compiles a single-row rule group into a parenthesized SQL expression (literals only).
+把单行规则组编译成带括号的 SQL 表达式（只拼字面量）。
 
 ## Parameters
 
-| Parameter  | Type                                                  | Description                                                                                                         |
-| ---------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | The entity metadata produced by `transitionMetadata()`                                                              |
-| `group`    | [`CheckRuleGroup`](../interfaces/CheckRuleGroup.md)   | The single-row rule group                                                                                           |
-| `subject`  | `string`                                              | The subject of the error message, such as `CHECK qty_xor_formula`, `the where of conditional unique index released` |
+| Parameter  | Type                                                       | Description                                                                  |
+| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据                                      |
+| `group`    | [`CheckRuleGroup`](/api/rx/interfaces/CheckRuleGroup.md)   | 单行规则组                                                                   |
+| `subject`  | `string`                                                   | 错误消息的主语，如 `CHECK qty_xor_formula`、`条件唯一索引 released 的 where` |
 
 ## Returns
 
 `string`
 
-The normalized expression: column names double-quote delimited, literals compiled per column type, one statement for both backends
+规范化表达式：列名双引号定界、字面量按列类型编译，两后端同一条语句
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) for operators outside the whitelist, relation paths, JSON / key-value / binary / encrypted columns,
-literals out of the value domain, malformed rule groups, etc.; the message names the subject and the reason (AC#9 / AC#15)
+[RxDBError](/api/rx/classes/RxDBError.md) 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
+超值域字面量、畸形规则组等，消息点名主语与原因（AC#9 / AC#15）
 
 ## Remarks
 
-CHECK and the `where` of conditional unique indexes share this function: both are deterministic single-row predicates,
-and the partial indexes of both PG and SQLite accept every comparison in the whitelist.
+CHECK 与条件唯一索引的 `where` 共用本函数：两者都是只看单行的确定性谓词，
+PG 与 SQLite 的部分索引都接受白名单里的全部比较。

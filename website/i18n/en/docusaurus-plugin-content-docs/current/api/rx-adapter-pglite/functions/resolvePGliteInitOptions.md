@@ -4,27 +4,27 @@
 function resolvePGliteInitOptions(dbName, options, serverExtensions?): ResolvedPGliteClientOptions;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/PGliteClient.ts#L69)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L69)
 
-Normalizes [PGliteClientOptions](../interfaces/PGliteClientOptions.md) into a shape the PGlite constructor can consume directly.
+把 [PGliteClientOptions](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) 规范化为 PGlite 构造函数能直接消费的形状。
 
-- When `store: 'memory'`, no `dataDir` is set and `relaxedDurability` is enabled by default
-- Otherwise `dataDir` defaults to `idb://<dbName>`
-- The `live` extension is injected unconditionally (a liveQuery dependency)
-- Server extensions owned by the adapter are injected based on entity metadata (currently only `btree_gist`, required by range exclusion)
+- `store: 'memory'` 时不设 `dataDir`，并默认开启 `relaxedDurability`
+- 其他情况 `dataDir` 默认为 `idb://<dbName>`
+- 强制注入 `live` extension（liveQuery 依赖）
+- 按实体元数据注入适配器负责的服务端扩展（目前只有区间排他要的 `btree_gist`）
 
-Publicly exported so unit tests and advanced users can precompute the config; normal usage never needs to call it directly.
+公开导出供单测与高级用户预计算配置，正常使用无需直接调用。
 
 ## Parameters
 
-| Parameter           | Type                                                                                      | Default value                 | Description                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `dbName`            | `string`                                                                                  | `undefined`                   | Database name (used as the IndexedDB key)                                                       |
-| `options`           | [`PGliteClientOptions`](../interfaces/PGliteClientOptions.md)                             | `undefined`                   | Raw user options                                                                                |
-| `serverExtensions?` | [`PGliteServerExtensionRequirements`](../interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | Server extensions the adapter loads based on entity metadata; see `pglite-server-extensions.ts` |
+| Parameter           | Type                                                                                                          | Default value                 | Description                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
+| `dbName`            | `string`                                                                                                      | `undefined`                   | 数据库名（用作 IndexedDB key）                                       |
+| `options`           | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md)                             | `undefined`                   | 原始用户选项                                                         |
+| `serverExtensions?` | [`PGliteServerExtensionRequirements`](/api/rx-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | 适配器按实体元数据装载的服务端扩展，见 `pglite-server-extensions.ts` |
 
 ## Returns
 
 `ResolvedPGliteClientOptions`
 
-The normalized PGlite options
+规范化后的 PGlite 选项

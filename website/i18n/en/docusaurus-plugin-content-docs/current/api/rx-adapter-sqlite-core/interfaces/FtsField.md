@@ -1,8 +1,8 @@
 # FtsField
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/types.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L6)
+Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L6)
 
-FTS5 field descriptor.
+FTS5 字段描述符
 
 ## Properties
 
@@ -12,12 +12,12 @@ FTS5 field descriptor.
 readonly isArray: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/types.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L14)
+Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L14)
 
-Whether it is a `StringArrayProperty`:
+是否为 `StringArrayProperty`：
 
-- `true` → the source table stores JSON array text; the trigger expands it with a `json_each + group_concat` subquery
-- `false` → an ordinary `TEXT` column; the trigger reads `NEW.<field>` / `OLD.<field>` directly
+- `true` → 原表存为 JSON 数组文本，trigger 用 `json_each + group_concat` 子查询展开
+- `false` → 普通 `TEXT` 列，trigger 直接读 `NEW.<field>` / `OLD.<field>`
 
 ---
 
@@ -27,6 +27,6 @@ Whether it is a `StringArrayProperty`:
 readonly name: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/types.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L8)
+Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L8)
 
-Field column name (also used as the FTS5 column name)
+字段列名（同时作为 FTS5 列名）

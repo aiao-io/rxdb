@@ -4,11 +4,11 @@
 type EdgeFilterOptions = object;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L36)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L36)
 
-Base interface for edge filter conditions (no weight, no properties)
+边过滤条件基础接口(无权重、无属性)
 
 ## Remarks
 
-The current version does not support complex queries yet; only simple key-value matching
-For complex queries, use SQL directly against the edge table (\{EntityName\}_edges)
+当前版本暂不支持复杂查询,仅支持简单的键值匹配
+复杂查询请直接使用 SQL 查询边表(\{EntityName\}_edges)

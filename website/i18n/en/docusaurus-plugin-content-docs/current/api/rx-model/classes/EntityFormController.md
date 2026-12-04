@@ -1,12 +1,12 @@
 # EntityFormController
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L113)
+Defined in: [rx-model/src/entity-form/headless.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L113)
 
-Shared state and actions of the form.
+表单的共享状态和动作。
 
 ## Remarks
 
-The instance can be used in any framework and in Node environments; after calling `dispose` the consumer is no longer notified.
+实例可在任意框架和 Node 环境中使用；调用 `dispose` 后不会再通知消费方。
 
 ## Constructors
 
@@ -16,13 +16,13 @@ The instance can be used in any framework and in Node environments; after callin
 new EntityFormController(options): EntityFormController;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L132)
+Defined in: [rx-model/src/entity-form/headless.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L132)
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `options` | [`EntityFormControllerOptions`](../interfaces/EntityFormControllerOptions.md) |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `options` | [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md) |
 
 #### Returns
 
@@ -38,13 +38,13 @@ Defined in: [packages/rx-model/src/entity-form/headless.ts:132](https://github.c
 get snapshot(): EntityFormSnapshot;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L128)
+Defined in: [rx-model/src/entity-form/headless.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L128)
 
-The current immutable snapshot; every read returns a new data object.
+当前不可变快照；每次读取都会返回新的数据对象。
 
 ##### Returns
 
-[`EntityFormSnapshot`](../interfaces/EntityFormSnapshot.md)
+[`EntityFormSnapshot`](/api/rx-model/interfaces/EntityFormSnapshot.md)
 
 ## Methods
 
@@ -54,13 +54,13 @@ The current immutable snapshot; every read returns a new data object.
 cancel(): EntityFormData;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L288)
+Defined in: [rx-model/src/entity-form/headless.ts:288](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L288)
 
-Restores the most recent setData / setEntity input and emits a cancel event.
+恢复到最近一次 setData / setEntity 的输入并发出取消事件。
 
 #### Returns
 
-[`EntityFormData`](../interfaces/EntityFormData.md)
+[`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md)
 
 ---
 
@@ -70,9 +70,9 @@ Restores the most recent setData / setEntity input and emits a cancel event.
 discardInput(fieldName): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L266)
+Defined in: [rx-model/src/entity-form/headless.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L266)
 
-Discards the field's input that has not passed parsing, keeping the most recent valid value.
+丢弃字段尚未通过解析的输入，保留最近一次合法值。
 
 #### Parameters
 
@@ -86,8 +86,8 @@ Discards the field's input that has not passed parsing, keeping the most recent 
 
 #### Remarks
 
-Called by controls when they echo the most recent valid value back after a parse failure (e.g. a controlled input bound to `snapshot.data`);
-controls that keep the original input must not call this — the parse error keeps blocking submission until the input is corrected.
+控件在解析失败后回显最近合法值时调用（如受控输入绑定 `snapshot.data`）；
+保留原始输入的控件不要调用，解析错误会一直阻止提交，直到输入被修正。
 
 ---
 
@@ -97,9 +97,9 @@ controls that keep the original input must not call this — the parse error kee
 dispose(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L299)
+Defined in: [rx-model/src/entity-form/headless.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L299)
 
-Unsubscribes and blocks subsequent action notifications.
+解除订阅并阻止后续动作通知。
 
 #### Returns
 
@@ -115,9 +115,9 @@ getFieldState(fieldName):
   | undefined;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L150)
+Defined in: [rx-model/src/entity-form/headless.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L150)
 
-Reads the rendering state of a single field.
+读取单个字段的渲染状态。
 
 #### Parameters
 
@@ -127,7 +127,7 @@ Reads the rendering state of a single field.
 
 #### Returns
 
-\| [`EntityFormFieldSnapshot`](../interfaces/EntityFormFieldSnapshot.md)
+\| [`EntityFormFieldSnapshot`](/api/rx-model/interfaces/EntityFormFieldSnapshot.md)
 \| `undefined`
 
 ---
@@ -138,15 +138,15 @@ Reads the rendering state of a single field.
 setData(data): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L162)
+Defined in: [rx-model/src/entity-form/headless.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L162)
 
-Replaces the host data, clearing the old input and errors.
+替换宿主数据，并清除旧的输入与错误。
 
 #### Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `data`    | [`EntityFormData`](../interfaces/EntityFormData.md) |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
+| `data`    | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md) |
 
 #### Returns
 
@@ -160,9 +160,9 @@ Replaces the host data, clearing the old input and errors.
 setEntity(entity): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L173)
+Defined in: [rx-model/src/entity-form/headless.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L173)
 
-Converts the entity into form data and replaces the host data.
+将实体转换为表单数据后替换宿主数据。
 
 #### Parameters
 
@@ -190,9 +190,9 @@ setField(fieldName, rawValue):
 };
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:215](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L215)
+Defined in: [rx-model/src/entity-form/headless.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L215)
 
-Parses and writes a field.
+解析并写入字段。
 
 #### Parameters
 
@@ -204,16 +204,16 @@ Parses and writes a field.
 #### Returns
 
 \| \{
-`event`: [`FormFieldChangeEvent`](../interfaces/FormFieldChangeEvent.md);
+`event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
 `ok`: `true`;
 \}
 \| \{
 `ok`: `false`;
-`result`: [`FormValidationResult`](../interfaces/FormValidationResult.md);
+`result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
 \}
 
-On success returns the normalized value, on failure keeps the most recent valid value; the failure `result`, like the `validationErrors` published along with it, contains only the parse errors of this input.
-For full errors read `snapshot.errors`.
+成功时返回规范化值，失败时保留最近一次合法值；失败的 `result` 与随之发布的 `validationErrors` 一样只含本次输入的解析错误，
+全量错误读 `snapshot.errors`。
 
 ---
 
@@ -223,15 +223,15 @@ For full errors read `snapshot.errors`.
 setFields(fields): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L178)
+Defined in: [rx-model/src/entity-form/headless.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L178)
 
-Updates the field metadata and clears errors that cannot be mapped to the new fields.
+更新字段元数据并清理无法映射到新字段的错误。
 
 #### Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
-| `fields`  | readonly [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `fields`  | readonly [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] |
 
 #### Returns
 
@@ -245,15 +245,15 @@ Updates the field metadata and clears errors that cannot be mapped to the new fi
 setMode(mode): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L201)
+Defined in: [rx-model/src/entity-form/headless.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L201)
 
-Switches the mode; view mode blocks all field writes and submission.
+切换模式；view 模式会阻止所有字段写入和提交。
 
 #### Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `mode`    | [`FormMode`](../type-aliases/FormMode.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `mode`    | [`FormMode`](/api/rx-model/type-aliases/FormMode.md) |
 
 #### Returns
 
@@ -267,15 +267,15 @@ Switches the mode; view mode blocks all field writes and submission.
 setRelatedEntityProvider(provider): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L192)
+Defined in: [rx-model/src/entity-form/headless.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L192)
 
-Updates the relation candidate provider and refreshes the read-only display values.
+更新关系候选提供者并刷新只读展示值。
 
 #### Parameters
 
-| Parameter  | Type                                                                                |
-| ---------- | ----------------------------------------------------------------------------------- |
-| `provider` | \| [`RelatedEntityProvider`](../interfaces/RelatedEntityProvider.md) \| `undefined` |
+| Parameter  | Type                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `provider` | \| [`RelatedEntityProvider`](/api/rx-model/interfaces/RelatedEntityProvider.md) \| `undefined` |
 
 #### Returns
 
@@ -289,13 +289,13 @@ Updates the relation candidate provider and refreshes the read-only display valu
 submit(): EntityFormSubmitResult;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L273)
+Defined in: [rx-model/src/entity-form/headless.ts:273](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L273)
 
-Validates and returns the data plus the change set relative to the initial entity; uncorrected parse errors also make submission fail.
+校验并返回数据及相对初始实体的变更集；尚未修正的解析错误同样使提交失败。
 
 #### Returns
 
-[`EntityFormSubmitResult`](../type-aliases/EntityFormSubmitResult.md)
+[`EntityFormSubmitResult`](/api/rx-model/type-aliases/EntityFormSubmitResult.md)
 
 ---
 
@@ -305,9 +305,9 @@ Validates and returns the data plus the change set relative to the initial entit
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L155)
+Defined in: [rx-model/src/entity-form/headless.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L155)
 
-Subscribes to state and action events, returning a cleanup function that is safe to call repeatedly.
+订阅状态和动作事件，返回可安全重复调用的清理函数。
 
 #### Parameters
 
@@ -327,15 +327,15 @@ Subscribes to state and action events, returning a cleanup function that is safe
 validate(): FormValidationResult;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L256)
+Defined in: [rx-model/src/entity-form/headless.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L256)
 
-Validates the current data without submission side effects.
+校验当前数据，不产生提交副作用。
 
 #### Returns
 
-[`FormValidationResult`](../interfaces/FormValidationResult.md)
+[`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md)
 
 #### Remarks
 
-Uncorrected parse errors are included: they are only cleared when the same field receives a valid value, `discardInput`, a cancel, or a host reset.
-Re-validating the most recent valid value cannot prove the input has been corrected.
+尚未修正的解析错误一并计入：它们只在同字段输入合法值、`discardInput`、取消或宿主重置时清除，
+重新校验最近合法值不能证明输入已修正。

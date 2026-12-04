@@ -17,6 +17,6 @@ type DevToolsOpfsEntry =
     };
 ```
 
-Defined in: [browser/opfs-files-provider.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/browser/opfs-files-provider.ts#L36)
+Defined in: [browser/opfs-files-provider.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/browser/opfs-files-provider.ts#L36)
 
-A single directory entry; `entries` appears only on directories.
+一条目录项；`entries` 只在目录上出现。

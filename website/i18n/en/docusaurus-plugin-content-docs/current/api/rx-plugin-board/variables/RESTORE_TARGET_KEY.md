@@ -4,6 +4,6 @@
 const RESTORE_TARGET_KEY: 'rxdb-board-restore-target' = 'rxdb-board-restore-target';
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L23)
+Defined in: [rx-plugin-board/src/board-storage.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L23)
 
-Record key (localStorage) for this restore's target database name: reopening after an interruption cleans only this one storage; when cleanup fails it stays for the next retry.
+本次恢复目标库名记录键（localStorage）：中断后重开只清理这一份存储，清理失败时留着供下次重试。

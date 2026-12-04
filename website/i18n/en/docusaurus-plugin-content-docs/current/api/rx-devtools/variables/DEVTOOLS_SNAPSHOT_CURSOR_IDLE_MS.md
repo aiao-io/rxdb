@@ -4,6 +4,6 @@
 const DEVTOOLS_SNAPSHOT_CURSOR_IDLE_MS: 60000;
 ```
 
-Defined in: [v2/constants.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L108)
+Defined in: [v2/constants.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L108)
 
-Inactivity release time limit of a snapshot cursor, in milliseconds.
+snapshot cursor 的无活动释放时限，单位毫秒。

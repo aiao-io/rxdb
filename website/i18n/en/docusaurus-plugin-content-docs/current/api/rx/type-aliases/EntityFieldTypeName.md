@@ -4,13 +4,12 @@
 type EntityFieldTypeName = `${PropertyType}` | 'oneToOne' | 'manyToOne' | 'computed';
 ```
 
-Defined in: [packages/rx/src/entity/entity-value.utils.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L41)
+Defined in: [rx/src/entity/entity-value.utils.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L41)
 
-The string-literal view of [EntityFieldType](EntityFieldType.md).
+[EntityFieldType](/api/rx/type-aliases/EntityFieldType.md) 的字符串字面量视图。
 
 ## Remarks
 
-`PropertyType` is a string enum, so using [EntityFieldType](EntityFieldType.md) directly as a parameter type rejects
-literals like `'date'` and forces every caller to import the enum — an unnecessary breaking change for a public
-utility. The template-literal type extracts the enum's string-value set, accepting both enum members and equivalent
-literals while still rejecting any string outside the enum.
+`PropertyType` 是字符串枚举，直接用 [EntityFieldType](/api/rx/type-aliases/EntityFieldType.md) 做参数类型会拒绝 `'date'` 这类
+字面量，逼所有调用方 import 枚举——对公开工具是无谓的破坏性变更。模板字面量类型取出枚举的
+字符串值集合，既接受枚举成员也接受等价字面量，同时仍然拒绝枚举外的任意字符串。

@@ -14,9 +14,9 @@ type P2PSignalingMessage =
     };
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L15)
+Defined in: [rx-plugin-p2p/src/discovery.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L15)
 
-A message relayed through the server's dedicated signaling route.
+经服务器专用信令路由转发的消息。
 
 ## Union Members
 
@@ -36,7 +36,7 @@ A message relayed through the server's dedicated signaling route.
 readonly connectionId: string;
 ```
 
-The identifier of this connection.
+本次连接的标识。
 
 #### payload
 
@@ -44,7 +44,7 @@ The identifier of this connection.
 readonly payload: unknown;
 ```
 
-WebRTC negotiation payload, relayed as-is.
+WebRTC 协商负载，原样转发。
 
 #### type
 
@@ -52,7 +52,7 @@ WebRTC negotiation payload, relayed as-is.
 readonly type: "offer" | "answer" | "ice";
 ```
 
-SDP offer / answer or an ICE candidate.
+SDP offer / answer 或 ICE candidate。
 
 ---
 
@@ -72,7 +72,7 @@ SDP offer / answer or an ICE candidate.
 readonly connectionId: string;
 ```
 
-The identifier of the rejected connection.
+被拒绝的连接标识。
 
 #### reason
 
@@ -80,9 +80,9 @@ The identifier of the rejected connection.
 readonly reason: "unauthorized" | "expired";
 ```
 
-Generic rejection reason, leaking no manifest details.
+通用拒绝原因，不泄露清单细节。
 
-The connection only recognizes identity; whether the peer holds some content is answered per request after the session is established (the files protocol's `not_holder`).
+连接只认身份；对端是否持有某内容在会话建立后逐请求回答（files 协议的 `not_holder`）。
 
 #### type
 
@@ -90,4 +90,4 @@ The connection only recognizes identity; whether the peer holds some content is 
 readonly type: "reject";
 ```
 
-Refuses to establish the connection.
+拒绝建立连接。

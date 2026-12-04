@@ -1,16 +1,16 @@
 # DevToolsFilesProviderWithSource
 
-Defined in: [native/native-files-provider.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L116)
+Defined in: [native/native-files-provider.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L116)
 
-A `files` provider that has both an outbound byte source and an inbound write-to-disk port.
+同时具备出站字节源与入站落盘口的 `files` provider。
 
 ## Extends
 
-- [`DevToolsProvider`](DevToolsProvider.md)
+- [`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
 ## Extended by
 
-- [`DevToolsNativeFilesProvider`](DevToolsNativeFilesProvider.md)
+- [`DevToolsNativeFilesProvider`](/api/rx-devtools/interfaces/DevToolsNativeFilesProvider.md)
 
 ## Properties
 
@@ -20,13 +20,13 @@ A `files` provider that has both an outbound byte source and an inbound write-to
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
-This provider's descriptor; the second layer of the authorization matrix reads it directly.
+本 provider 的声明；授权矩阵的第二层直接读它。
 
 #### Inherited from
 
-[`DevToolsProvider`](DevToolsProvider.md).[`descriptor`](DevToolsProvider.md#descriptor)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md).[`descriptor`](/api/rx-devtools/interfaces/DevToolsProvider.md#descriptor)
 
 ## Methods
 
@@ -36,26 +36,25 @@ This provider's descriptor; the second layer of the authorization matrix reads i
 createChunkSink(transferId): DevToolsChunkSink;
 ```
 
-Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L124)
+Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L124)
 
-Fetches the disk sink of a registered upload.
+取一次已登记上传的落盘接收器。
 
 #### Parameters
 
-| Parameter    | Type     | Description                                       |
-| ------------ | -------- | ------------------------------------------------- |
-| `transferId` | `string` | The transfer ID declared in the `upload` request. |
+| Parameter    | Type     | Description                    |
+| ------------ | -------- | ------------------------------ |
+| `transferId` | `string` | `upload` 请求里声明的传输 ID。 |
 
 #### Returns
 
-[`DevToolsChunkSink`](DevToolsChunkSink.md)
+[`DevToolsChunkSink`](/api/rx-devtools/interfaces/DevToolsChunkSink.md)
 
-The sink of that transfer.
+该次传输的 sink。
 
 #### Throws
 
-Thrown when no upload is registered under that ID — an ownerless sink would turn a wiring
-error into a real file.
+该 ID 没有登记过上传时抛出——无主 sink 会把一处接线错误写成一个真实文件。
 
 ---
 
@@ -65,21 +64,21 @@ error into a real file.
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L132)
+Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L132)
 
-Fetches the byte source of a registered download.
+取一次已登记下载的字节源。
 
 #### Parameters
 
-| Parameter   | Type     | Description                       |
-| ----------- | -------- | --------------------------------- |
-| `requestId` | `string` | The ID of the `download` request. |
+| Parameter   | Type     | Description            |
+| ----------- | -------- | ---------------------- |
+| `requestId` | `string` | `download` 请求的 ID。 |
 
 #### Returns
 
-[`DevToolsChunkSource`](DevToolsChunkSource.md) \| `undefined`
+[`DevToolsChunkSource`](/api/rx-devtools/interfaces/DevToolsChunkSource.md) \| `undefined`
 
-The byte source of that download; `undefined` when no download is registered under that ID.
+该次下载的字节源；该 ID 没有登记过下载时为 `undefined`。
 
 ---
 
@@ -89,29 +88,28 @@ The byte source of that download; `undefined` when no download is registered und
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
-Executes an operation.
+执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                                                                                                                                   |
-| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `operation` | `string`  | The authorized operation name.                                                                                                                                                                                |
-| `params`    | `unknown` | Parameters that have passed the generic wire-layer validation but are not yet interpreted per operation; the implementation is responsible for domain-level validation (e.g. path validity → `invalid_path`). |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsProviderResult`](../type-aliases/DevToolsProviderResult.md)&gt;
+`Promise`&lt;[`DevToolsProviderResult`](/api/rx-devtools/type-aliases/DevToolsProviderResult.md)&gt;
 
-A successful result or a mapped error.
+成功结果或已映射的错误。
 
 #### Remarks
 
-The caller guarantees that `operation` has passed the three layers of authorization, so the
-implementation must **not** judge permissions again — two separate checks would drift sooner
-or later, and drift shows up as one of them silently relaxing.
+调用方保证 `operation` 已经通过三层授权，因此实现**不再**做权限判断——
+两处判断迟早会漂移，而漂移的表现是某一处悄悄放宽。
 
 #### Inherited from
 
-[`DevToolsProvider`](DevToolsProvider.md).[`invoke`](DevToolsProvider.md#invoke)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md).[`invoke`](/api/rx-devtools/interfaces/DevToolsProvider.md#invoke)

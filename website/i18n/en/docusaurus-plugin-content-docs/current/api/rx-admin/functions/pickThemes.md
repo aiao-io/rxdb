@@ -4,22 +4,22 @@
 function pickThemes(names): ThemeOption[];
 ```
 
-Defined in: [theme/themes.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L63)
+Defined in: [theme/themes.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L63)
 
-Picks themes from the shell catalog by name; daisyUI themes must be enabled by the application styles.
+从外壳目录里按名字挑选主题；daisyUI 主题需由应用样式启用。
 
 ## Parameters
 
-| Parameter | Type                | Description                                  |
-| --------- | ------------------- | -------------------------------------------- |
-| `names`   | readonly `string`[] | Theme names; the order is the display order. |
+| Parameter | Type                | Description              |
+| --------- | ------------------- | ------------------------ |
+| `names`   | readonly `string`[] | 主题名，顺序即展示顺序。 |
 
 ## Returns
 
-[`ThemeOption`](../interfaces/ThemeOption.md)[]
+[`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[]
 
-The theme options.
+主题选项。
 
 ## Throws
 
-Throws when a name is not in the catalog.
+名字不在目录中时抛错。

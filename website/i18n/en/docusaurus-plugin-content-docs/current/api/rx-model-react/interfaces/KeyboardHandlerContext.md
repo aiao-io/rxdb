@@ -1,8 +1,8 @@
 # KeyboardHandlerContext
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:3
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L3)
 
-Keyboard handler context — callbacks provided by the component
+键盘处理上下文 — 由组件提供回调
 
 ## Methods
 
@@ -17,9 +17,9 @@ getColDef(col):
   | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:14
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L14)
 
-Gets the column definition by column index (returns the column definition object as-is: boolean toggles also need to read the column-level read-only flag on it)
+按列索引获取列定义（原样返回列定义对象：布尔切换还要读其上的列级只读标记）
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Gets the column definition by column index (returns the column definition object
 cellType?: string;
 ```
 
-Cell type
+单元格类型
 
 ###### field?
 
@@ -52,7 +52,7 @@ Cell type
 field?: string;
 ```
 
-Field name
+字段名
 
 ---
 
@@ -71,9 +71,9 @@ getSelectedCell():
   | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:7
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L7)
 
-Gets the coordinates of the currently selected cell
+获取当前选中单元格坐标
 
 #### Returns
 
@@ -92,7 +92,7 @@ Gets the coordinates of the currently selected cell
 col: number;
 ```
 
-Column index
+列索引
 
 ###### row
 
@@ -100,7 +100,7 @@ Column index
 row: number;
 ```
 
-Row index
+行索引
 
 ---
 
@@ -114,9 +114,9 @@ Row index
 getTable(): ListTableAll | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:5
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L5)
 
-Gets the current table instance
+获取当前表格实例
 
 #### Returns
 
@@ -134,9 +134,9 @@ onCellChange(
 ): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:27
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L27)
 
-Cell value change callback
+单元格值变更回调
 
 #### Parameters
 
@@ -158,9 +158,9 @@ Cell value change callback
 onCopy(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:21
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L21)
 
-Copy callback
+复制回调
 
 #### Returns
 
@@ -174,9 +174,9 @@ Copy callback
 onDelete(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:25
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L25)
 
-Delete callback
+删除回调
 
 #### Returns
 
@@ -190,9 +190,9 @@ Delete callback
 onPaste(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:23
+Defined in: [rx-model/dist/entity-table/vtable/table-keyboard.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts#L23)
 
-Paste callback
+粘贴回调
 
 #### Returns
 

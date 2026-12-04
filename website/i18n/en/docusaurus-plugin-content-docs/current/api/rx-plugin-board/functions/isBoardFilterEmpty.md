@@ -4,15 +4,15 @@
 function isBoardFilterEmpty(filter): boolean;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L198)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L198)
 
-Whether the filter has no conditions.
+筛选是否没有任何条件。
 
 ## Parameters
 
-| Parameter | Type                                          |
-| --------- | --------------------------------------------- |
-| `filter`  | [`BoardFilter`](../interfaces/BoardFilter.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `filter`  | [`BoardFilter`](/api/rx-plugin-board/interfaces/BoardFilter.md) |
 
 ## Returns
 

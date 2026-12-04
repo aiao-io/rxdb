@@ -4,24 +4,24 @@
 function commitRowMove(move, hooks): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L142)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L142)
 
-Coordinates persisting a single row drag-drop
+协调一次行拖放的落库
 
 ## Parameters
 
-| Parameter | Type                                                        | Description                              |
-| --------- | ----------------------------------------------------------- | ---------------------------------------- |
-| `move`    | [`RowMoveEvent`](../interfaces/RowMoveEvent.md)             | The drag-drop result read from the table |
-| `hooks`   | [`RowMoveCommitHooks`](../interfaces/RowMoveCommitHooks.md) | UI hooks                                 |
+| Parameter | Type                                                                   | Description        |
+| --------- | ---------------------------------------------------------------------- | ------------------ |
+| `move`    | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md)             | 表格读出的拖放结果 |
+| `hooks`   | [`RowMoveCommitHooks`](/api/rx-model/interfaces/RowMoveCommitHooks.md) | 界面钩子           |
 
 ## Returns
 
 `Promise`&lt;`boolean`&gt;
 
-`true` when persisted successfully; `false` when dragging is not allowed or persisting failed, in which case the table has already restored its original order
+落库成功为 `true`；不允许拖拽或落库失败为 `false`，此时表格已恢复原顺序
 
 ## Remarks
 
-When not allowed, zero writes happen and the table is restored directly (drag-drop events triggered programmatically are also rejected). On success the table is not changed;
-it is refreshed by the result the live query re-reads from the database. On failure it is explicitly restored, and the next drag-drop works as usual.
+不允许时零写入，直接恢复表格（程序触发的拖放事件同样被拒）。成功后不改表格，
+由活查询按数据库重查的结果刷新；失败时显式恢复，下一次拖拽照常可用。

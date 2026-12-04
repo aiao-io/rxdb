@@ -8,9 +8,9 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T) | Ref<T> | ComputedRef<T>;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L23)
+Defined in: [rx-vue/src/hooks.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L23)
 
-Input forms of query options: a constant, a getter, a `Ref` or a `ComputedRef`.
+查询选项的入参形态：可以是常量、getter、`Ref` 或 `ComputedRef`。
 
 ## Type Parameters
 
@@ -20,8 +20,12 @@ Input forms of query options: a constant, a getter, a `Ref` or a `ComputedRef`.
 
 ## Remarks
 
-RVU-011: previously a module-private alias that got inlined into a long union type in the `.d.ts`, so callers could not write named wrapper function signatures.
+RVU-011：此前是模块内的私有别名，在 `.d.ts` 里被内联成一长串联合类型，
+调用方写不出具名的包装函数签名。
 
-All three reactive forms are compared **by content**, not by reference: mutating fields of a `reactive` object in place and swapping a `ref` for a structurally equivalent new object are both correctly recognized (the former re-queries, the latter does not). The cost is that options must be serializable — functions, `Symbol`s, and class instances (except cursor entities) cause a `TypeError`. See [useRepositoryQuery](../functions/useRepositoryQuery.md) for details.
+三种响应式形态一律**按内容**比较，不是按引用：`reactive` 对象原地改字段、
+`ref` 换成结构等价的新对象，都会被正确识别（前者重查，后者不重查）。
+代价是选项必须可序列化——含函数、`Symbol`、类实例（游标实体除外）时抛 `TypeError`。
+详见 [useRepositoryQuery](/api/rx-vue/functions/useRepositoryQuery.md)。
 
-The Angular side's type of the same name is only `T | (() => T)` (a signal is itself a getter); the React side matches Angular.
+Angular 侧同名类型只有 `T | (() => T)`（signal 本身就是 getter），React 侧同 Angular。

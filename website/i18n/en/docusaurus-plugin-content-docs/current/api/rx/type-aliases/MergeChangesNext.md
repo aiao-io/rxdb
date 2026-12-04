@@ -4,18 +4,18 @@
 type MergeChangesNext = (host, actions, localChanges?, disableTriggers?) => Promise<number | void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L102)
+Defined in: [rx/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L102)
 
-The unintercepted `mergeChanges` with a rebindable host
+可重新绑定宿主的未拦截 `mergeChanges`
 
 ## Parameters
 
-| Parameter          | Type                                                             |
-| ------------------ | ---------------------------------------------------------------- |
-| `host`             | [`WorkingTreeWriteHost`](../interfaces/WorkingTreeWriteHost.md)  |
-| `actions`          | [`SwitchVersionActions`](../interfaces/SwitchVersionActions.md)  |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                        |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 ## Returns
 
@@ -23,7 +23,6 @@ The unintercepted `mergeChanges` with a rebindable host
 
 ## Remarks
 
-The only place mount point 2 needs it: capture and the business write must land in the **same transaction**, so the
-runtime first asks the host for an executor, then sends the business write to that executor's facade. The `host`
-parameter is the object that should act as `this` this time; without it only the real adapter bound at install time
-could be used, and that path inevitably deadlocks inside a transaction.
+挂载点 2 唯一需要它的地方：捕获要和业务写落在**同一个事务**里，于是运行时先问宿主要一个
+executor，再把业务写发到那个 executor 的门面上。`host` 形参就是这次要当 `this` 的对象，
+少了它就只能用安装时绑定的真实适配器，而那条路径在事务内必然自锁。

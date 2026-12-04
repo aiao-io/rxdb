@@ -4,13 +4,13 @@
 type AbstractEntityType = abstract new (...args) => object;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L157)
+Defined in: [rx/src/entity/entity.interface.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L157)
 
-Abstract entity type
+抽象实体类型
 
-Only classes decorated with `@Entity({ abstract: true })`. It does **not** trigger the subclassing of the
-[Entity](../functions/Entity.md) decorator (there is no runtime `new`), so it commonly appears on base classes meant only
-for inheritance, such as `EntityBase` / `TreeAdjacencyListEntityBase`.
+只能被 `@Entity({ abstract: true })` 装饰的类。它**不会**触发
+[Entity](/api/rx/functions/Entity.md) 装饰器的子类化（运行时没有 `new`），所以常见于
+`EntityBase` / `TreeAdjacencyListEntityBase` 这类只供继承的基类。
 
 ## Parameters
 

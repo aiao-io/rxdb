@@ -1,12 +1,12 @@
 # PushInFlightSession
 
-Defined in: [packages/rx-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/push-inflight.ts#L14)
+Defined in: [rx-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L14)
 
-The claim handle held during one push call.
+一次 push 调用期间持有的认领句柄。
 
-One `pushRepository` may push multiple repositories at once (cascading), so `claim` may be called multiple times,
-while [release](#release) clears all of this round's claims in one go — whoever opens also closes, and no early return
-along any path can leak one.
+一次 `pushRepository` 可能同时推多个仓库（级联），因此 `claim` 可以调多次，
+而 [release](#release) 一次把这一轮的全部认领撤干净 —— 谁开的谁关，中途从哪条路径
+提前返回都不会漏。
 
 ## Methods
 
@@ -16,16 +16,16 @@ along any path can leak one.
 claim(repositoryKey, maxChangeId): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/push-inflight.ts#L25)
+Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L25)
 
-Declares that this round is sending a repository's changes with id ≤ `maxChangeId` to the remote.
+声明本轮正在把某仓库 id ≤ `maxChangeId` 的变更送往远端。
 
 #### Parameters
 
-| Parameter       | Type     | Description                              |
-| --------------- | -------- | ---------------------------------------- |
-| `repositoryKey` | `string` | `namespace:entity`                       |
-| `maxChangeId`   | `number` | The largest change id sent in this round |
+| Parameter       | Type     | Description              |
+| --------------- | -------- | ------------------------ |
+| `repositoryKey` | `string` | `namespace:entity`       |
+| `maxChangeId`   | `number` | 本轮送出的最大 change id |
 
 #### Returns
 
@@ -33,8 +33,8 @@ Declares that this round is sending a repository's changes with id ≤ `maxChang
 
 #### Remarks
 
-Repeated claims on the same repository take the **larger** value: the cascading path pushes the same plan in phases, and a later phase must not
-shrink the range a previous phase already covered.
+同一仓库重复认领取**较大**者：级联路径分相位推同一份计划，后一相位不该把
+前一相位已经罩住的区间缩回去。
 
 ---
 
@@ -44,9 +44,9 @@ shrink the range a previous phase already covered.
 release(): void;
 ```
 
-Defined in: [packages/rx-plugin-history/src/push-inflight.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/push-inflight.ts#L28)
+Defined in: [rx-plugin-history/src/push-inflight.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L28)
 
-Revokes all of this session's claims. Repeated calls are no-ops.
+撤销本 session 的全部认领。重复调用是空操作。
 
 #### Returns
 

@@ -4,6 +4,6 @@
 const GRAPH_MAX_RESULT_LIMIT: 10000;
 ```
 
-Defined in: [rxdb-plugin-graph/src/constants.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/constants.ts#L40)
+Defined in: [rx-plugin-graph/src/constants.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/constants.ts#L40)
 
-Hard ceiling on the result count a caller may request from graph queries.
+图查询允许调用方请求的结果数硬上限。

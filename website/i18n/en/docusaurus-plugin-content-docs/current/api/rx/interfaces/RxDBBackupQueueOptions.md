@@ -1,8 +1,8 @@
 # RxDBBackupQueueOptions
 
-Defined in: [packages/rx/src/backup/backup-queue.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-queue.ts#L5)
+Defined in: [rx/src/backup/backup-queue.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L5)
 
-The options of [runRxDBBackupWhenQueued](../functions/runRxDBBackupWhenQueued.md).
+[runRxDBBackupWhenQueued](/api/rx/functions/runRxDBBackupWhenQueued.md) 的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The options of [runRxDBBackupWhenQueued](../functions/runRxDBBackupWhenQueued.md
 readonly label: string;
 ```
 
-Defined in: [packages/rx/src/backup/backup-queue.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-queue.ts#L11)
+Defined in: [rx/src/backup/backup-queue.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L11)
 
-The operation name in error messages, such as `PGlite backup`.
+错误信息里的操作名，例如 `PGlite backup`。
 
 ---
 
@@ -24,9 +24,9 @@ The operation name in error messages, such as `PGlite backup`.
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [packages/rx/src/backup/backup-queue.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-queue.ts#L7)
+Defined in: [rx/src/backup/backup-queue.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L7)
 
-Cancellation signal: only takes effect while queued.
+取消信号：只在排队期间生效。
 
 ---
 
@@ -36,6 +36,6 @@ Cancellation signal: only takes effect while queued.
 readonly timeoutMs: number;
 ```
 
-Defined in: [packages/rx/src/backup/backup-queue.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-queue.ts#L9)
+Defined in: [rx/src/backup/backup-queue.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L9)
 
-Queue time limit (milliseconds); `lock_timeout` is reported when exceeded.
+排队时限（毫秒），超时报 `lock_timeout`。

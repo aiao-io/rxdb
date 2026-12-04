@@ -1,8 +1,8 @@
 # Rankable
 
-Defined in: [palette/fuzzy.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L111)
+Defined in: [palette/fuzzy.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L111)
 
-A candidate participating in ranking.
+参与排序的候选。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A candidate participating in ranking.
 readonly keywords?: readonly string[];
 ```
 
-Defined in: [palette/fuzzy.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L117)
+Defined in: [palette/fuzzy.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L117)
 
-Extra keywords (routes, aliases).
+额外关键词（路由、别名）。
 
 ---
 
@@ -24,9 +24,9 @@ Extra keywords (routes, aliases).
 readonly label: string;
 ```
 
-Defined in: [palette/fuzzy.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L113)
+Defined in: [palette/fuzzy.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L113)
 
-The primary text, highlighted when matched.
+主文本，命中时参与高亮。
 
 ---
 
@@ -36,6 +36,6 @@ The primary text, highlighted when matched.
 readonly sublabel?: string;
 ```
 
-Defined in: [palette/fuzzy.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L115)
+Defined in: [palette/fuzzy.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L115)
 
-The secondary text (the owning group, etc.).
+次要文本（所属分组等）。

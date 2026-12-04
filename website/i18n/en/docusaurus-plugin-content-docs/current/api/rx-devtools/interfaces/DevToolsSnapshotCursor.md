@@ -1,8 +1,8 @@
 # DevToolsSnapshotCursor
 
-Defined in: [provider/snapshot.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L48)
+Defined in: [provider/snapshot.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L48)
 
-Pagination cursor; it carries the last two of the three binding conditions (session, snapshot, page boundary).
+分页游标；三个绑定条件（session、snapshot、页边界）里的后两个由它承载。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Pagination cursor; it carries the last two of the three binding conditions (sess
 readonly offset: number;
 ```
 
-Defined in: [provider/snapshot.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L52)
+Defined in: [provider/snapshot.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L52)
 
-Starting index of the page; must fall on a materialized page boundary.
+页起始下标；必须落在已物化的页边界上。
 
 ---
 
@@ -24,6 +24,6 @@ Starting index of the page; must fall on a materialized page boundary.
 readonly snapshotId: string;
 ```
 
-Defined in: [provider/snapshot.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L50)
+Defined in: [provider/snapshot.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L50)
 
-The identity of the target snapshot.
+目标快照的身份。

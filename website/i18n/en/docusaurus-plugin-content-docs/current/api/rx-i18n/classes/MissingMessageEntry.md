@@ -1,8 +1,8 @@
 # MissingMessageEntry
 
-Defined in: [entities.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L117)
+Defined in: [entities.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L117)
 
-Local diagnostic row for missing keys.
+缺失 key 的本地诊断行。
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new MissingMessageEntry(): MissingMessageEntry;
 id: string;
 ```
 
-Defined in: [entities.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L119)
+Defined in: [entities.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L119)
 
-Encoding of locale, namespace and key.
+语言、命名空间、key 的编码。
 
 ---
 
@@ -36,9 +36,9 @@ Encoding of locale, namespace and key.
 key: string;
 ```
 
-Defined in: [entities.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L125)
+Defined in: [entities.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L125)
 
-The missing key.
+缺失键。
 
 ---
 
@@ -48,9 +48,9 @@ The missing key.
 locale: string;
 ```
 
-Defined in: [entities.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L121)
+Defined in: [entities.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L121)
 
-Locale at the time of the miss.
+缺失时语言。
 
 ---
 
@@ -60,9 +60,9 @@ Locale at the time of the miss.
 namespace: string;
 ```
 
-Defined in: [entities.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L123)
+Defined in: [entities.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L123)
 
-Namespace.
+命名空间。
 
 ---
 
@@ -72,6 +72,6 @@ Namespace.
 updatedAt: Date;
 ```
 
-Defined in: [entities.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L127)
+Defined in: [entities.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L127)
 
-Time of first observation.
+首次观察时间。

@@ -4,21 +4,21 @@
 function getInputType(fieldType, operator, enumOptions?, operatorRegistry?): string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:14
+Defined in: [rx-model/dist/query-builder/utils/value-input.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/value-input.d.ts#L14)
 
-Determines the input control type for a query condition value based on the field type and the operator.
+根据字段类型和运算符确定查询条件值的输入控件类型。
 
 ## Parameters
 
-| Parameter           | Type                                                 | Description                                                     |
-| ------------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| `fieldType`         | `string`                                             | The field type (e.g. 'string', 'number', 'date', 'enum', etc.)  |
-| `operator`          | `string`                                             | The operator key (e.g. 'between', 'in', 'null', etc.)           |
-| `enumOptions?`      | `unknown`[]                                          | The field's enum option list                                    |
-| `operatorRegistry?` | [`OperatorRegistry`](../classes/OperatorRegistry.md) | The operator registry (defaults to the global default registry) |
+| Parameter           | Type                                                                    | Description                                          |
+| ------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| `fieldType`         | `string`                                                                | 字段类型（如 'string'、'number'、'date'、'enum' 等） |
+| `operator`          | `string`                                                                | 运算符 key（如 'between'、'in'、'null' 等）          |
+| `enumOptions?`      | `unknown`[]                                                             | 字段的枚举选项列表                                   |
+| `operatorRegistry?` | [`OperatorRegistry`](/api/rx-model-angular/classes/OperatorRegistry.md) | 运算符注册表（默认使用全局默认注册表）               |
 
 ## Returns
 
 `string`
 
-The input control type identifier (e.g. 'string', 'number', 'boolean', 'date', 'range', 'array', 'enum', 'enum-array', 'subquery', 'uuid', 'none')
+输入控件类型标识（如 'string'、'number'、'boolean'、'date'、'range'、'array'、'enum'、'enum-array'、'subquery'、'uuid'、'none'）

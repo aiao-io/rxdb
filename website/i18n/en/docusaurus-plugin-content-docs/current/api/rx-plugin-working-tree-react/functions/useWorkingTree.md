@@ -4,19 +4,20 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-react/src/use-working-tree.ts#L101)
+Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L101)
 
-Reads and writes the current database's working tree.
+读写当前数据库的工作树。
 
 ## Returns
 
-[`WorkingTreeResource`](../type-aliases/WorkingTreeResource.md)
+[`WorkingTreeResource`](/api/rx-plugin-working-tree-react/type-aliases/WorkingTreeResource.md)
 
-See [WorkingTreeResource](../type-aliases/WorkingTreeResource.md)
+见 [WorkingTreeResource](/api/rx-plugin-working-tree-react/type-aliases/WorkingTreeResource.md)
 
 ## Throws
 
-Throws one different message each when there is no Provider in the component tree, the Provider has no `db`, or the async source is not ready yet; when async source creation fails, throws the creation error as-is (same semantics as `useRxDB`)
+组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
+不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useRxDB` 同语义）
 
 ## Example
 
@@ -25,19 +26,25 @@ const tree = useWorkingTree();
 
 useEffect(() => void tree.status().catch(() => undefined), [tree.status]);
 
-if (tree.statusState.phase === 'empty') return <span>No uncommitted changes</span>;
+if (tree.statusState.phase === 'empty') return <span>没有未提交的改动</span>;
 if (tree.statusState.phase === 'success') {
-  return <span>{tree.statusState.value.entryCount} uncommitted</span>;
+  return <span>{tree.statusState.value.entryCount} 条未提交</span>;
 }
 return null;
 ```
 
 ## Remarks
 
-**Creating the entry itself sends no IO at all**: all fourteen slots start as `idle`; the database is only read when a method is actually called. Querying on mount would make every component that only wants `commit()` waste a query round at mount time — and under React that becomes two rounds in `StrictMode`.
+**创建入口本身一次 IO 都不发**：十四格初值全是 `idle`，只有真的调了方法才会去读库。
+挂上就查会让每个只想拿到 `commit()` 的组件在挂载时白发一轮查询 —— 而 React 下这还会
+在 `StrictMode` 里变成两轮。
 
-**No change stream**: state only updates after commands issued through this entry. Changes written from other tabs, or writes that go directly through `entity.save()`, don't trigger a re-render — call `status()` again for the latest value. This faithfully reflects that core still has no working tree change stream; it's not a step saved here.
+**没有变更流**：状态只在经本入口发出的命令之后更新。别的标签页写进来的改动、直接走
+`entity.save()` 的写入，都不会触发重渲染 —— 需要最新值就再调一次 `status()`。这是核心
+侧至今没有工作树变更流的如实反映，不是这里省了一步。
 
-State uses `useState` rather than `useSyncExternalStore`: the state source lives inside React (this hook's own commands produce it), it is not an external store, and there is no tearing to speak of.
+状态用 `useState` 而不是 `useSyncExternalStore`：状态源就在 React 里（本 hook 自己的
+命令产生它），不是外部 store，没有撕裂可言。
 
-When the database is unavailable, it **throws instead of** returning a default "everything is clean": that would disguise "the entry is not connected" as "no uncommitted changes" — staying silent exactly when it should speak up.
+数据库取不到时**抛错而不是**返回一份「一切干净」的默认值：那会把「入口没接上」
+伪装成「没有未提交变更」，恰好是最需要出声的时候不出声。

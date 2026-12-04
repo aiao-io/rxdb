@@ -4,27 +4,28 @@
 function describeEntityFields(metadata, resolve): EntityFieldsDescriptor;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L556)
+Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L556)
 
-Generates the complete field descriptor of an entity.
+生成一个实体的完整字段描述。
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                                                             |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                 | Entity metadata that has completed `transitionMetadata()`                                               |
-| `resolve`  | [`EntityMetadataResolver`](../type-aliases/EntityMetadataResolver.md) | Relation target resolver; returns `undefined` throws immediately, no guessing the primary key type (D7) |
+| Parameter  | Type                                                                       | Description                                                     |
+| ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                 | 已完成 `transitionMetadata()` 的实体元数据                      |
+| `resolve`  | [`EntityMetadataResolver`](/api/rx/type-aliases/EntityMetadataResolver.md) | 关系目标解析器；返回 `undefined` 直接抛错，不猜测主键类型（D7） |
 
 ## Returns
 
-[`EntityFieldsDescriptor`](../interfaces/EntityFieldsDescriptor.md)
+[`EntityFieldsDescriptor`](/api/rx/interfaces/EntityFieldsDescriptor.md)
 
-A strictly JSON-safe field descriptor; the `fields` order is always `propertyMap` → `computedPropertyMap` → `relationMap`, keeping Map insertion order within each group (INV-6).
-
-## Throws
-
-[EntityRelationResolutionError](../classes/EntityRelationResolutionError.md) The relation target lacks a primary key or its primary key type is unsupported.
+严格 JSON-safe 的字段描述；`fields` 顺序恒为
+`propertyMap` → `computedPropertyMap` → `relationMap`，各组内保持 Map 插入顺序（INV-6）
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) The relation target is not registered.
+[EntityRelationResolutionError](/api/rx/classes/EntityRelationResolutionError.md) 关系目标缺主键或主键类型不受支持
+
+## Throws
+
+[RxDBError](/api/rx/classes/RxDBError.md) 关系目标未注册

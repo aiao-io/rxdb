@@ -4,6 +4,6 @@
 const CHECK_NAME_PREFIX: 'ck_' = 'ck_';
 ```
 
-Defined in: [packages/rx/src/entity/check-constraint.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L139)
+Defined in: [rx/src/entity/check-constraint.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L139)
 
-Prefix of deterministic constraint names.
+确定性约束名的前缀。

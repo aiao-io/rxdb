@@ -4,16 +4,16 @@
 function assertValidSystemContribution(contribution, pluginName): void;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L439)
+Defined in: [rx/src/rx-plugin-system.ts:439](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L439)
 
-Validates the shape of a contribution.
+校验贡献的形状
 
 ## Parameters
 
-| Parameter      | Type                                                                | Description                                    |
-| -------------- | ------------------------------------------------------------------- | ---------------------------------------------- |
-| `contribution` | [`RxDBSystemContribution`](../interfaces/RxDBSystemContribution.md) | The contribution to be registered              |
-| `pluginName`   | `string`                                                            | The plugin name used for attribution in errors |
+| Parameter      | Type                                                                     | Description            |
+| -------------- | ------------------------------------------------------------------------ | ---------------------- |
+| `contribution` | [`RxDBSystemContribution`](/api/rx/interfaces/RxDBSystemContribution.md) | 待注册的贡献           |
+| `pluginName`   | `string`                                                                 | 报错里用来归因的插件名 |
 
 ## Returns
 
@@ -21,10 +21,10 @@ Validates the shape of a contribution.
 
 ## Throws
 
-Error when the capability name is empty or contains `:`, or the version is not a positive integer, or the package specifier is empty
+Error 能力名为空或含 `:`，或版本不是正整数，或包说明符为空
 
 ## Remarks
 
-None of these three can be blocked by the type system: `Uncapitalize<string>` allows both the empty string and `:`, and `number` allows `1.5`
-and `NaN`. And all of them only surface when the **watermark row is read back** — usually on another machine, in another process,
-far away from the line of code that went wrong. Breaking at registration time makes the error point back to the place that should be fixed.
+这三条都不是类型能挡住的：`Uncapitalize<string>` 允许空串也允许含 `:`，`number` 允许 `1.5`
+和 `NaN`。而它们全都只在**水位行被读回来**的时候才暴露——那通常是在另一台机器、另一个进程里，
+离出错的那行代码已经很远了。在注册这一刻破，报错才指得回该改的地方。

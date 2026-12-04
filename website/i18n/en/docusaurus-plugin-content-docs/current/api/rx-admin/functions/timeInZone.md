@@ -4,19 +4,19 @@
 function timeInZone(zone, date): string;
 ```
 
-Defined in: [widgets/timezone.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L105)
+Defined in: [widgets/timezone.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L105)
 
-The local time of the instant in the given time zone.
+给定时区下该时刻的本地时间。
 
 ## Parameters
 
-| Parameter | Type     | Description    |
-| --------- | -------- | -------------- |
-| `zone`    | `string` | The IANA name. |
-| `date`    | `Date`   | The instant.   |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `zone`    | `string` | IANA 名。   |
+| `date`    | `Date`   | 时刻。      |
 
 ## Returns
 
 `string`
 
-24-hour `HH:mm`.
+24 小时制 `HH:mm`。

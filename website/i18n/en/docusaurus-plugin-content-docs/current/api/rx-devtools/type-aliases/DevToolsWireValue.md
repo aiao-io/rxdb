@@ -4,6 +4,6 @@
 type DevToolsWireValue = DevToolsBigIntValue | DevToolsBinaryValue | DevToolsInvalidDateValue;
 ```
 
-Defined in: [serializer.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/serializer.ts#L31)
+Defined in: [serializer.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L31)
 
-Versioned non-JSON values supported by the DevTools wire protocol.
+DevTools wire protocol 支持的带版本非 JSON 值。

@@ -4,15 +4,15 @@
 function isCommitLogPageEmpty(page): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:287](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L287)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L287)
 
-The empty form of `listCommits()`: this branch has no history yet.
+`listCommits()` 的空：这个分支还没有历史。
 
 ## Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `page`    | [`CommitLogPage`](../interfaces/CommitLogPage.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `page`    | [`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md) |
 
 ## Returns
 

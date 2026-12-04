@@ -4,19 +4,19 @@
 function extractEntityFields(metadata): EntityFieldConfig[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L125)
+Defined in: [rx/src/entity/entity-field.utils.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L125)
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns
 
-[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+[`EntityFieldConfig`](/api/rx/interfaces/EntityFieldConfig.md)[]
 
 ## Deprecated
 
-Use [describeEntityFields](describeEntityFields.md) instead. This function cannot see `1:m` / `m:n` relations,
-and does not output `encrypted` / `format` / `sortable` / `searchable`.
+用 [describeEntityFields](/api/rx/functions/describeEntityFields.md) 取代。本函数看不见 `1:m` / `m:n` 关系，
+也不输出 `encrypted` / `format` / `sortable` / `searchable`。

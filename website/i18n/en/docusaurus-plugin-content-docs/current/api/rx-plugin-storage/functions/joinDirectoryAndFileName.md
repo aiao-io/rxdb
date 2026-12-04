@@ -4,9 +4,9 @@
 function joinDirectoryAndFileName(directoryPath, fileName): string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/paths.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/paths.ts#L121)
+Defined in: [rx-plugin-storage/src/paths.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L121)
 
-Joins a storage directory and a file name, returning the OPFS-relative path.
+连接 storage 目录和文件名，返回 OPFS 相对路径。
 
 ## Parameters
 
@@ -21,5 +21,4 @@ Joins a storage directory and a file name, returning the OPFS-relative path.
 
 ## Throws
 
-[StorageInvalidPathError](../classes/StorageInvalidPathError.md) is thrown when
-the directory or file name is illegal.
+[StorageInvalidPathError](/api/rx-plugin-storage/classes/StorageInvalidPathError.md) 目录或文件名非法时抛出。

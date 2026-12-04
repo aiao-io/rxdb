@@ -1,8 +1,8 @@
 # DevToolsConnectorEndpoint
 
-Defined in: [v2/endpoint.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L109)
+Defined in: [v2/endpoint.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L109)
 
-The connector-side v2 endpoint.
+connector 侧 v2 端点。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The connector-side v2 endpoint.
 readonly inflightDownloads: number;
 ```
 
-Defined in: [v2/endpoint.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L119)
+Defined in: [v2/endpoint.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L119)
 
-The number of in-flight outbound (download) transfers.
+在途出站（下载）transfer 数。
 
 ---
 
@@ -24,9 +24,9 @@ The number of in-flight outbound (download) transfers.
 readonly inflightRequests: number;
 ```
 
-Defined in: [v2/endpoint.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L115)
+Defined in: [v2/endpoint.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L115)
 
-The number of in-flight requests.
+在途 request 数。
 
 ---
 
@@ -36,9 +36,9 @@ The number of in-flight requests.
 readonly inflightTransfers: number;
 ```
 
-Defined in: [v2/endpoint.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L117)
+Defined in: [v2/endpoint.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L117)
 
-The number of in-flight inbound transfers.
+在途入站 transfer 数。
 
 ---
 
@@ -48,9 +48,9 @@ The number of in-flight inbound transfers.
 readonly sessionId: string;
 ```
 
-Defined in: [v2/endpoint.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L111)
+Defined in: [v2/endpoint.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L111)
 
-The session identity minted by this endpoint; fixed at construction and unchanged whether or not the handshake succeeds.
+本端点铸造的 session 身份；构造即固定，握手成功与否都不变。
 
 ---
 
@@ -60,9 +60,9 @@ The session identity minted by this endpoint; fixed at construction and unchange
 readonly sessionOpen: boolean;
 ```
 
-Defined in: [v2/endpoint.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L113)
+Defined in: [v2/endpoint.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L113)
 
-Whether a v2 session has been established and is still held.
+是否已建立并仍持有 v2 session。
 
 ## Methods
 
@@ -72,9 +72,9 @@ Whether a v2 session has been established and is still held.
 dispose(): void;
 ```
 
-Defined in: [v2/endpoint.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L139)
+Defined in: [v2/endpoint.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L139)
 
-Releases all timers, transfers and subscriptions.
+释放全部计时器、传输与订阅。
 
 #### Returns
 
@@ -88,16 +88,16 @@ Releases all timers, transfers and subscriptions.
 emitEvent(eventType, data): void;
 ```
 
-Defined in: [v2/endpoint.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L137)
+Defined in: [v2/endpoint.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L137)
 
-Sends an event pushed up by a provider to the panel.
+把 provider 推上来的一条事件发给面板。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                        |
-| ----------- | --------- | -------------------------------------------------------------------------------------------------- |
-| `eventType` | `string`  | The event type; its semantics are defined by the provider, and the endpoint does not interpret it. |
-| `data`      | `unknown` | The event payload; the endpoint does not process it — masking is the provider's responsibility.    |
+| Parameter   | Type      | Description                                    |
+| ----------- | --------- | ---------------------------------------------- |
+| `eventType` | `string`  | 事件类型；语义由 provider 定义，端点不解释。   |
+| `data`      | `unknown` | 事件载荷；端点不加工，遮罩是 provider 的职责。 |
 
 #### Returns
 
@@ -105,9 +105,11 @@ Sends an event pushed up by a provider to the panel.
 
 #### Remarks
 
-Events are **pushed**, not the return value of an `invoke`: `database.events` only establishes the subscription, and every event after that is framed here. Having the provider accumulate them for panel polling would lose both ordering and backpressure at once.
+事件是**推**的，不是 `invoke` 的返回值：`database.events` 只负责建立订阅，此后每条
+事件都经这里成帧。让 provider 攒起来等面板轮询，会同时丢掉时序与背压两件事。
 
-When the sending conditions are not met, it is silently dropped without an error — events have no `requestId` and the peer has nothing waiting, so replying with an error would only fabricate a downstream frame on the `none` tier.
+不满足发送条件时静默丢弃，且不报错——事件没有 `requestId`，对端没有任何在等的东西，
+回一条错误只会在 `none` 档上凭空造出一条下行帧。
 
 ---
 
@@ -117,9 +119,9 @@ When the sending conditions are not met, it is silently dropped without an error
 receive(frame): void;
 ```
 
-Defined in: [v2/endpoint.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L123)
+Defined in: [v2/endpoint.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L123)
 
-Processes one frame of inbound data; values that are not of this protocol are ignored outright.
+处理一帧入站数据；非本协议的值一律忽略。
 
 #### Parameters
 
@@ -139,9 +141,9 @@ Processes one frame of inbound data; values that are not of this protocol are ig
 start(): void;
 ```
 
-Defined in: [v2/endpoint.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/endpoint.ts#L121)
+Defined in: [v2/endpoint.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L121)
 
-Sends the eager v1 handshake and starts negotiation.
+发出 eager v1 握手，开始协商。
 
 #### Returns
 

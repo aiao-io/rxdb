@@ -4,14 +4,14 @@
 const webCryptoHasher: PasswordHasher;
 ```
 
-Defined in: [widgets/lock.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/lock.ts#L24)
+Defined in: [widgets/lock.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L24)
 
-PBKDF2-SHA256 hashing backed by Web Crypto.
+基于 Web Crypto 的 PBKDF2-SHA256 哈希。
 
 ## Returns
 
-The hasher.
+哈希器。
 
 ## Throws
 
-Throws when the environment lacks `crypto.subtle` (non-HTTPS and not localhost) at call time; never degrades to a weak hash.
+调用时环境没有 `crypto.subtle`（非 HTTPS 且非 localhost）则抛错，不做弱哈希退让。

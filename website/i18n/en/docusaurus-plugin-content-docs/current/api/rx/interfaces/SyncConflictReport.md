@@ -1,12 +1,12 @@
 # SyncConflictReport
 
-Defined in: [packages/rx/src/sync-state.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L21)
+Defined in: [rx/src/sync-state.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L21)
 
-The result of one conflict decision, for reporting where the conflict occurred.
+一次冲突判定的结果，冲突发生处上报用
 
 ## Extended by
 
-- [`SyncConflict`](SyncConflict.md)
+- [`SyncConflict`](/api/rx/interfaces/SyncConflict.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ The result of one conflict decision, for reporting where the conflict occurred.
 entity: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L25)
+Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L25)
 
-Entity name.
+实体名
 
 ---
 
@@ -28,9 +28,9 @@ Entity name.
 entityId: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L27)
+Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L27)
 
-The primary key of the entity involved in the decision.
+判定涉及的实体主键
 
 ---
 
@@ -40,9 +40,9 @@ The primary key of the entity involved in the decision.
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L23)
+Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L23)
 
-Entity namespace.
+实体命名空间
 
 ---
 
@@ -52,6 +52,6 @@ Entity namespace.
 winner: 'local' | 'remote';
 ```
 
-Defined in: [packages/rx/src/sync-state.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L29)
+Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L29)
 
-Who won: `remote` means local changes made while offline were discarded.
+谁赢了：`remote` 意味着离线期间的本地改动被丢弃

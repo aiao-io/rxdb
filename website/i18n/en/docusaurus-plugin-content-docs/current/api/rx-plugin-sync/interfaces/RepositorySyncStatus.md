@@ -1,8 +1,8 @@
 # RepositorySyncStatus
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L32)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L34)
 
-Repository sync status
+仓库同步状态
 
 ## Properties
 
@@ -12,9 +12,9 @@ Repository sync status
 branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L41)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L43)
 
-Branch ID
+分支 ID
 
 ---
 
@@ -24,9 +24,9 @@ Branch ID
 enabled: boolean;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L51)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L53)
 
-Whether sync is enabled
+是否启用同步
 
 ---
 
@@ -36,9 +36,9 @@ Whether sync is enabled
 lastPulledAt: Date | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L66)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L68)
 
-The last pull timestamp
+最后一次拉取时间戳
 
 ---
 
@@ -48,9 +48,9 @@ The last pull timestamp
 lastPullRemoteChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L71)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L73)
 
-The remote changeId of the last pull
+最后一次拉取到的远端 changeId
 
 ---
 
@@ -60,9 +60,9 @@ The remote changeId of the last pull
 lastPushedAt: Date | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L61)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L63)
 
-The last push timestamp
+最后一次推送时间戳
 
 ---
 
@@ -72,9 +72,9 @@ The last push timestamp
 lastPushedChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L56)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L58)
 
-The changeId of the last push
+最后一次推送的 changeId
 
 ---
 
@@ -84,9 +84,9 @@ The changeId of the last push
 pullableCount: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L81)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L83)
 
-The number of changes available to pull
+可供拉取的变更数量
 
 ---
 
@@ -96,9 +96,9 @@ The number of changes available to pull
 pushableCount: number;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L76)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L78)
 
-The number of changes awaiting push
+待推送的记录数：一个事务一条，不在事务里的变更各一条（与操作历史同口径）
 
 ---
 
@@ -108,9 +108,9 @@ The number of changes awaiting push
 repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L36)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L38)
 
-The repository identifier
+仓库标识
 
 ---
 
@@ -120,6 +120,6 @@ The repository identifier
 syncType: SyncTypeValue;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-repository-sync-status.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L46)
+Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-repository-sync-status.ts#L48)
 
-The sync type
+同步类型

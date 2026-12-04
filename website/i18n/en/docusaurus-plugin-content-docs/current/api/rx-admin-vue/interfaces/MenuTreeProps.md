@@ -1,8 +1,8 @@
 # MenuTreeProps
 
-Defined in: [types.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L40)
+Defined in: [types.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L40)
 
-Props of [MenuTree](../variables/AdminShellProvider.md); extra content on the right of menu items goes through the `extra` slot.
+[MenuTree](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；菜单项右侧附加内容走 `extra` 插槽。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [MenuTree](../variables/AdminShellProvider.md); extra content on the ri
 readonly nodes: readonly MenuNode<Component>[];
 ```
 
-Defined in: [types.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L42)
+Defined in: [types.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L42)
 
-Menu tree.
+菜单树。
 
 ---
 
@@ -24,6 +24,6 @@ Menu tree.
 readonly rail: boolean;
 ```
 
-Defined in: [types.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L44)
+Defined in: [types.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L44)
 
-Collapsed to an icon rail (renders only leaf icons).
+折叠为图标轨（只渲染叶子的图标）。

@@ -1,8 +1,8 @@
 # P2PPrincipal
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L4)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L4)
 
-A user and device verified by the auth host.
+认证宿主验证过的用户与设备。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A user and device verified by the auth host.
 readonly deviceId: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L8)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L8)
 
-The device identifier the auth host registered for this user; different devices of the same user hold and revoke independently.
+认证宿主为该用户登记的设备标识；同一用户的不同设备各自持有、各自撤回。
 
 ---
 
@@ -24,6 +24,6 @@ The device identifier the auth host registered for this user; different devices 
 readonly principal: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L6)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L6)
 
-The authenticated principal (user) identifier.
+认证主体（用户）标识。

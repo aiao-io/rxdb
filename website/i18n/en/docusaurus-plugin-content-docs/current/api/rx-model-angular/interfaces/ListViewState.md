@@ -1,8 +1,8 @@
 # ListViewState
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:7
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L7)
 
-Field configuration, query ordering and single-field grouping of the entity list.
+实体列表的字段配置、查询排序与单字段分组。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Field configuration, query ordering and single-field grouping of the entity list
 fieldOrder: string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:9
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L9)
 
-The field order specified by the user; the remaining fields are appended in model declaration order.
+用户指定的字段顺序，其余字段按模型声明顺序追加。
 
 ---
 
@@ -24,9 +24,9 @@ The field order specified by the user; the remaining fields are appended in mode
 groupBy: string | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:15
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L15)
 
-The grouping field; null means flat display.
+分组字段，空值表示平铺展示。
 
 ---
 
@@ -36,9 +36,9 @@ The grouping field; null means flat display.
 hiddenFields: string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:11
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L11)
 
-Hidden data fields; the action column and selection column are always kept.
+隐藏的数据字段，操作列与选择列始终保留。
 
 ---
 
@@ -48,6 +48,6 @@ Hidden data fields; the action column and selection column are always kept.
 sorts: (OrderBy < string) > [];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:13
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L13)
 
-The query ordering rules in priority order.
+按优先级排列的查询排序规则。

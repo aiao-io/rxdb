@@ -4,20 +4,22 @@
 const useRxDBOptional: UseRxDBOptional<RxDB> = defaultProvider.useRxDBOptional;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L384)
+Defined in: [rx-react/src/rx-react.tsx:384](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L384)
 
-Reads the explicitly passed RxDB, or the nearest [RxDBProvider](RxDBProvider.md), returning `undefined` when unavailable.
+读取显式传入的 RxDB，或最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)，取不到时返回 `undefined`。
 
 ## Param
 
 **db**
 
-Optional explicit database; reads the nearest Provider when omitted.
+可选的显式数据库；省略时读取最近的 Provider。
 
 ## Returns
 
-The ready instance; `undefined` when there is no Provider or the database is not ready yet
+已就绪的实例；没有 Provider 或数据库尚未就绪时为 `undefined`
 
 ## Remarks
 
-The only difference from [useRxDB](useRxDB.md) is "what to do when absent": this one does not throw, and is used for rendering loading states under an async source. "No Provider" and "a Provider exists but is not ready" are both `undefined` here; pair with [useHasRxDBProvider](useHasRxDBProvider.md) to tell them apart.
+与 [useRxDB](/api/rx-react/variables/useRxDB.md) 的区别只有「没有时怎么办」：这个不抛错，用于异步 source 下渲染 loading 态。
+「没有 Provider」与「有 Provider 但尚未就绪」在这里都是 `undefined`，要区分时配合
+[useHasRxDBProvider](/api/rx-react/variables/useHasRxDBProvider.md)。

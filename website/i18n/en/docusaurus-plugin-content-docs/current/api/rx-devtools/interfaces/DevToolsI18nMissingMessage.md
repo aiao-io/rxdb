@@ -1,8 +1,8 @@
 # DevToolsI18nMissingMessage
 
-Defined in: [i18n-port.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L24)
+Defined in: [i18n-port.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L24)
 
-The wire shape of a missing-message diagnostic.
+缺失文案诊断的 wire 形状。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The wire shape of a missing-message diagnostic.
 readonly id: string;
 ```
 
-Defined in: [i18n-port.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L26)
+Defined in: [i18n-port.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L26)
 
-The diagnostic row identity.
+诊断行身份。
 
 ---
 
@@ -24,9 +24,9 @@ The diagnostic row identity.
 readonly key: string;
 ```
 
-Defined in: [i18n-port.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L32)
+Defined in: [i18n-port.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L32)
 
-The missing key.
+缺失 key。
 
 ---
 
@@ -36,9 +36,9 @@ The missing key.
 readonly locale: string;
 ```
 
-Defined in: [i18n-port.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L28)
+Defined in: [i18n-port.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L28)
 
-The language at the time of the miss.
+缺失时的语言。
 
 ---
 
@@ -48,9 +48,9 @@ The language at the time of the miss.
 readonly namespace: string;
 ```
 
-Defined in: [i18n-port.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L30)
+Defined in: [i18n-port.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L30)
 
-The catalog namespace.
+目录命名空间。
 
 ---
 
@@ -60,6 +60,6 @@ The catalog namespace.
 readonly updatedAt: string;
 ```
 
-Defined in: [i18n-port.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/i18n-port.ts#L34)
+Defined in: [i18n-port.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n-port.ts#L34)
 
-The ISO time of first observation.
+首次观察的 ISO 时间。

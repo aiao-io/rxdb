@@ -4,29 +4,27 @@
 function countQueryCacheOutbox(rxdb): Promise<number>;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L417)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L423)
 
-Counts the change rows of all QueryCache repositories on the current branch not yet pushed back to the remote.
+数一遍所有 QueryCache 仓库在当前分支上还没推回远端的变更行。
 
 ## Parameters
 
-| Parameter | Type                               | Description       |
-| --------- | ---------------------------------- | ----------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) | The RxDB instance |
+| Parameter | Type                              | Description |
+| --------- | --------------------------------- | ----------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例   |
 
 ## Returns
 
 `Promise`&lt;`number`&gt;
 
-The number of change rows awaiting replay; 0 when there are no such repositories
+待重放的变更行数；没有这类仓库时为 0
 
 ## Remarks
 
-The criteria are the same as [flushQueryCacheOutbox](flushQueryCacheOutbox.md)'s
-row-selection conditions (same branch, unpushed, unrolled-back, after the
-waterline), just counting in one pass by merging all `offlineWrite && !push`
-repositories into one OR group, avoiding a per-repository round trip.
+口径与 [flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) 的取行条件一致（同分支、未推送、未回滚、
+水位线之后），只是一次把所有 `offlineWrite && !push` 的仓库并成一个 OR 组来数，
+不必逐仓库往返。
 
-Does **not overlap** with `HistoryManager.pushableCount$`: that side takes
-repositories by `capability.push`, and this side takes its complement, so
-SyncStateHub can safely add the two numbers directly.
+与 `HistoryManager.pushableCount$` **不重叠**：那一侧按 `capability.push` 取仓库，
+这一侧取它的补集，因此 SyncStateHub 把两个数直接相加是安全的。

@@ -4,6 +4,6 @@
 const GRAPH_MAX_DEPTH: 100;
 ```
 
-Defined in: [rxdb-plugin-graph/src/constants.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/constants.ts#L34)
+Defined in: [rx-plugin-graph/src/constants.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/constants.ts#L34)
 
-Maximum depth limit for path queries
+路径查询最大深度限制

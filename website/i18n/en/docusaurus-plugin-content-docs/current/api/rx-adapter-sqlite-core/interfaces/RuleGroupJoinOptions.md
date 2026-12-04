@@ -1,12 +1,12 @@
 # RuleGroupJoinOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:343](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L343)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:343](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L343)
 
-JOIN planning options.
+JOIN 规划选项
 
 ## Remarks
 
-The defaults correspond to the main query; EXISTS subqueries and the recursive member of a recursive CTE rewrite the planning context through these three fields (SQLC-010).
+缺省值对应主查询；EXISTS 子查询与递归 CTE 的递归成员通过这三个字段改写规划上下文（SQLC-010）。
 
 ## Properties
 
@@ -16,9 +16,9 @@ The defaults correspond to the main query; EXISTS subqueries and the recursive m
 baseAlias?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:347](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L347)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:347](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L347)
 
-Query root table alias; defaults to the main table alias `_`
+查询根表别名，缺省为主表别名 `_`
 
 ---
 
@@ -28,13 +28,14 @@ Query root table alias; defaults to the main table alias `_`
 fieldAliasMap?: ReadonlyMap<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:365](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L365)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:365](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L365)
 
-Preset field alias mapping.
+预置字段别名映射
 
 #### Remarks
 
-Matching fields use the given SQL directly, skipping relation resolution. Subqueries use it to bind bare fields and foreign-key names to the subquery root table; tree recursive members use it to preserve the existing convention that `children.<field>` ≡ "the recursive member's own column".
+命中的字段直接使用给定 SQL，跳过关系解析。子查询用它把裸字段与外键名绑定到子查询根表；
+树递归成员用它保住 `children.<字段>` ≡「递归成员自身列」这条既有约定。
 
 ---
 
@@ -44,10 +45,11 @@ Matching fields use the given SQL directly, skipping relation resolution. Subque
 reservedAliases?: readonly string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L356)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:356](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L356)
 
-Table aliases already taken and not reusable as relation aliases.
+已被占用、不能被关系别名复用的表别名
 
 #### Remarks
 
-In subqueries `child` / `junction`, and in recursive CTEs `children` / `c` / `__children`, are fixed aliases; if a relation name collides with one of them, `_generate_unique_alias` would generate a same-named alias that shadows the original table.
+子查询里 `child` / `junction`、递归 CTE 里 `children` / `c` / `__children` 都是固定别名，
+一旦关系名与之同名，`_generate_unique_alias` 会生成同名别名把原表遮住。

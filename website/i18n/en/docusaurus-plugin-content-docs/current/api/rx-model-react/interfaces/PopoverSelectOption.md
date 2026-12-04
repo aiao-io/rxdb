@@ -1,8 +1,8 @@
 # PopoverSelectOption
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L17)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L17)
 
-Option of [PopoverSelect](../functions/PopoverSelect.md).
+[PopoverSelect](/api/rx-model-react/functions/PopoverSelect.md) 的选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Option of [PopoverSelect](../functions/PopoverSelect.md).
 label: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L21)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L21)
 
-Display text.
+显示文本。
 
 ---
 
@@ -24,6 +24,6 @@ Display text.
 value: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L19)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L19)
 
-Option value.
+选项值。

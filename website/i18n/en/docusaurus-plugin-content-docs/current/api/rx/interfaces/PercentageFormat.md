@@ -1,8 +1,8 @@
 # PercentageFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L95)
+Defined in: [rx/src/entity/cascade-options.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L95)
 
-Percentage. `scale` determines the intrinsic value domain: `0..1` means `[0, 1]`, `0..100` means `[0, 100]`.
+百分比。`scale` 决定固有值域：`0..1` 为 `[0, 1]`，`0..100` 为 `[0, 100]`。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Percentage. `scale` determines the intrinsic value domain: `0..1` means `[0, 1]`
 kind: 'percentage';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L96)
+Defined in: [rx/src/entity/cascade-options.interface.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L96)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:96](https://git
 max?: number;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L99)
+Defined in: [rx/src/entity/cascade-options.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L99)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:99](https://git
 min?: number;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L98)
+Defined in: [rx/src/entity/cascade-options.interface.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L98)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:98](https://git
 scale: '0..1' | '0..100';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L97)
+Defined in: [rx/src/entity/cascade-options.interface.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L97)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:97](https://git
 step?: number;
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L100)
+Defined in: [rx/src/entity/cascade-options.interface.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L100)

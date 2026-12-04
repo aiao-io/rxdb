@@ -1,8 +1,8 @@
 # SerializedEvent
 
-Defined in: [types.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L127)
+Defined in: [types.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L127)
 
-A serialized RxDB event.
+序列化后的 RxDB 事件。
 
 ## Properties
 
@@ -12,7 +12,7 @@ A serialized RxDB event.
 data: Record<string, unknown>;
 ```
 
-Defined in: [types.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L132)
+Defined in: [types.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L132)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [types.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 eventType: string;
 ```
 
-Defined in: [types.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L129)
+Defined in: [types.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L129)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [types.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 id: string;
 ```
 
-Defined in: [types.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L128)
+Defined in: [types.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L128)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [types.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 sequence: number;
 ```
 
-Defined in: [types.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L131)
+Defined in: [types.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L131)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [types.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 timestamp: number;
 ```
 
-Defined in: [types.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L130)
+Defined in: [types.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L130)

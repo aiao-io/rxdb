@@ -4,6 +4,6 @@
 const SUBFRAME_WASM_SUBPATH: '@subframe7536/sqlite-wasm/wasm' = '@subframe7536/sqlite-wasm/wasm';
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/subframe-glue.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/subframe-glue.ts#L10)
+Defined in: [rx-adapter-miniprogram/src/subframe-glue.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/subframe-glue.ts#L10)
 
-The public subpath under which `@subframe7536/sqlite-wasm` exposes the wasm binary, for bundlers to copy into the code package.
+`@subframe7536/sqlite-wasm` 暴露 wasm 二进制的公共子路径，供打包器复制进代码包。

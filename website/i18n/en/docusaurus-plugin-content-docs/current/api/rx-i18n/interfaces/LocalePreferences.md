@@ -1,8 +1,8 @@
 # LocalePreferences
 
-Defined in: [locale.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L2)
+Defined in: [locale.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L2)
 
-The single data contract of the locale fallback chain, shared by UI and data translation.
+locale 回退链的唯一数据契约，供 UI 与数据翻译共用。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The single data contract of the locale fallback chain, shared by UI and data tra
 defaultLocale: string;
 ```
 
-Defined in: [locale.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L10)
+Defined in: [locale.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L10)
 
-Caller default locale: the UI application default locale, or the default content locale of data entities.
+调用方默认语言：UI 应用默认语言或数据实体默认内容语言。
 
 ---
 
@@ -24,9 +24,9 @@ Caller default locale: the UI application default locale, or the default content
 deviceLocale: string;
 ```
 
-Defined in: [locale.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L8)
+Defined in: [locale.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L8)
 
-Host locale.
+宿主语言。
 
 ---
 
@@ -36,9 +36,9 @@ Host locale.
 devicePreferredLocale?: string | null;
 ```
 
-Defined in: [locale.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L6)
+Defined in: [locale.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L6)
 
-Locale explicitly chosen by the user on the current device.
+当前设备上用户显式选择的语言。
 
 ---
 
@@ -48,6 +48,6 @@ Locale explicitly chosen by the user on the current device.
 locale?: string;
 ```
 
-Defined in: [locale.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L4)
+Defined in: [locale.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L4)
 
-Explicitly requested locale.
+显式请求语言。

@@ -1,8 +1,8 @@
 # NewBranchRowInput
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L15)
+Defined in: [rx-plugin-history/src/create-branch.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L15)
 
-Input of [write\_new\_branch](../functions/write_new_branch.md): a new branch's position in the tree, plus an optional named commit.
+[write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md) 的入参：一条新分支在树上的位置，以及可选的点名提交。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Input of [write\_new\_branch](../functions/write_new_branch.md): a new branch's 
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L17)
+Defined in: [rx-plugin-history/src/create-branch.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L17)
 
-The new branch's id; the caller has already confirmed it is usable and absent locally
+新分支的 id；调用方已经确认它可用、本地不存在
 
 ---
 
@@ -24,9 +24,9 @@ The new branch's id; the caller has already confirmed it is usable and absent lo
 readonly fromChangeId: number | null;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L21)
+Defined in: [rx-plugin-history/src/create-branch.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L21)
 
-The fork point: a change id on the parent branch; `null` stops at the parent branch's own fork point
+分叉点：父分支上的一条变更 id；`null` 是停在父分支自己的分叉点上
 
 ---
 
@@ -36,9 +36,9 @@ The fork point: a change id on the parent branch; `null` stops at the parent bra
 readonly fromCommitId?: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L23)
+Defined in: [rx-plugin-history/src/create-branch.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L23)
 
-The named source commit, passed to the contributors as-is (see `RxDBBranchCreationContext.fromCommitId`)
+点名的源提交，原样交给贡献方（见 `RxDBBranchCreationContext.fromCommitId`）
 
 ---
 
@@ -48,6 +48,6 @@ The named source commit, passed to the contributors as-is (see `RxDBBranchCreati
 readonly parentId: string;
 ```
 
-Defined in: [packages/rx-plugin-history/src/create-branch.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/create-branch.ts#L19)
+Defined in: [rx-plugin-history/src/create-branch.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L19)
 
-The parent branch id; the caller has already confirmed it exists in this transaction
+父分支 id；调用方已经确认它在本事务里存在

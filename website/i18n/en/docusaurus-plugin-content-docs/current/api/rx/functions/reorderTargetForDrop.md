@@ -4,42 +4,42 @@
 function reorderTargetForDrop<Id>(groupIds, movedId, targetId, position): ReorderBetween<Id> | null;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.utils.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L146)
+Defined in: [rx/src/sortable/sortable.utils.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L146)
 
-Converts "drop above / below the target row" into the neighbor target for `Repository.reorder()`.
+把「放到目标行的上方 / 下方」换算成 `Repository.reorder()` 的邻居目标
 
 ## Type Parameters
 
-| Type Parameter                      | Description                 |
-| ----------------------------------- | --------------------------- |
-| <a id="type-parameter-id"></a> `Id` | The entity primary key type |
+| Type Parameter                      | Description  |
+| ----------------------------------- | ------------ |
+| <a id="type-parameter-id"></a> `Id` | 实体主键类型 |
 
 ## Parameters
 
-| Parameter  | Type                    | Description                                                                                                                                                                                           |
-| ---------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `groupIds` | readonly `Id`[]         | The **complete** sequence of the group the target row belongs to (matching the manual order in the database, ids unique, including rows that are filtered out or outside the render window in the UI) |
-| `movedId`  | `Id`                    | The id of the dragged row; not present in `groupIds` when dropped across groups                                                                                                                       |
-| `targetId` | `Id`                    | The id of the target row the drop lands on                                                                                                                                                            |
-| `position` | `"before"` \| `"after"` | Whether to place it above (`before`) or below (`after`) the target row                                                                                                                                |
+| Parameter  | Type                    | Description                                                                                       |
+| ---------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `groupIds` | readonly `Id`[]         | 目标行所在组的**完整**序列（与库里的手动顺序一致、id 无重复，含界面上被过滤或不在渲染窗口内的行） |
+| `movedId`  | `Id`                    | 被拖动行的 id；跨组放置时不在 `groupIds` 里                                                       |
+| `targetId` | `Id`                    | 落点所在的目标行 id                                                                               |
+| `position` | `"before"` \| `"after"` | 放在目标行的上方（`before`）还是下方（`after`）                                                   |
 
 ## Returns
 
-[`ReorderBetween`](../interfaces/ReorderBetween.md)&lt;`Id`&gt; \| `null`
+[`ReorderBetween`](/api/rx/interfaces/ReorderBetween.md)&lt;`Id`&gt; \| `null`
 
-The neighbors around the drop point, with `targetId` on at least one side; returns `null` when the dragged row is already at that position, in which case the caller should not initiate a reorder
+落点前后的邻居，至少一侧是 `targetId`；被拖行已在该位置时返回 `null`，调用方不应发起重排
 
 ## Throws
 
-RangeError when `movedId` equals `targetId`, or when `targetId` is not in `groupIds`
+RangeError `movedId` 与 `targetId` 相同，或 `targetId` 不在 `groupIds` 里
 
 ## Remarks
 
-Division of labor with [reorderTargetForMove](reorderTargetForMove.md): that one answers "row at position `from` dragged to position `to` within the same sequence",
-suited for flat lists; this one answers "drop next to a row", where the dragged row may come from another group — cross-parent drops in tree pages can only be expressed this way.
+与 [reorderTargetForMove](/api/rx/functions/reorderTargetForMove.md) 的分工：那一个回答「同一序列里第 from 行拖到第 to 行」，
+适合平铺列表；这一个回答「放到某一行旁边」，被拖行可以来自别的组，树页面的跨父放置只能这样表达。
 
-Neighbors are always taken from the `groupIds` sequence with the dragged row removed. Taking only the rows visible in the UI would sandwich hidden siblings between the two neighbors,
-and `reorder()` rejects them with `staleTarget` when re-checking adjacency.
+邻居一律取自 `groupIds` 去掉被拖行之后的序列。只拿界面上可见的行会把被隐藏的兄弟夹在两个邻居之间，
+`reorder()` 复核相邻时以 `staleTarget` 拒绝。
 
 ## Example
 

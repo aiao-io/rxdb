@@ -4,19 +4,19 @@
 function get_table_name_by_entity_type(EntityType, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table-name-resolver.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L101)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L101)
 
-The physical table name of an entity in the given table set.
+实体在给定表集里的物理表名。
 
 ## Parameters
 
-| Parameter    | Type                                                       | Description |
-| ------------ | ---------------------------------------------------------- | ----------- |
-| `EntityType` | [`EntityType`](../../rx/type-aliases/EntityType.md)        | Entity type |
-| `tableSet`   | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | Table set   |
+| Parameter    | Type                                                      | Description |
+| ------------ | --------------------------------------------------------- | ----------- |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)        | 实体类型    |
+| `tableSet`   | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 表集        |
 
 ## Returns
 
 `string`
 
-The unquoted physical table name
+未加引号的物理表名

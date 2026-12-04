@@ -4,19 +4,19 @@
 function resolveMessage(messages, locales, namespace, key): ResolvedMessage;
 ```
 
-Defined in: [catalog.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L55)
+Defined in: [catalog.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L55)
 
-Looks up a message along the locale chain; layer priority within one locale is decided by the caller's merged rows.
+按语言链查找消息；同语言的层优先级由调用者合并后的行决定。
 
 ## Parameters
 
-| Parameter   | Type                                                           |
-| ----------- | -------------------------------------------------------------- |
-| `messages`  | readonly [`CatalogMessage`](../interfaces/CatalogMessage.md)[] |
-| `locales`   | readonly `string`[]                                            |
-| `namespace` | `string`                                                       |
-| `key`       | `string`                                                       |
+| Parameter   | Type                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| `messages`  | readonly [`CatalogMessage`](/api/rx-i18n/interfaces/CatalogMessage.md)[] |
+| `locales`   | readonly `string`[]                                                      |
+| `namespace` | `string`                                                                 |
+| `key`       | `string`                                                                 |
 
 ## Returns
 
-[`ResolvedMessage`](../interfaces/ResolvedMessage.md)
+[`ResolvedMessage`](/api/rx-i18n/interfaces/ResolvedMessage.md)

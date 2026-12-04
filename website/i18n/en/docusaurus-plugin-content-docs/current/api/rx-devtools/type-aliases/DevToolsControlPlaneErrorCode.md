@@ -4,6 +4,6 @@
 type DevToolsControlPlaneErrorCode = (typeof DEVTOOLS_CONTROL_PLANE_ERROR_CODES)[number];
 ```
 
-Defined in: [v2/errors.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/errors.ts#L37)
+Defined in: [v2/errors.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L37)
 
-Control-plane error codes.
+控制面错误码。

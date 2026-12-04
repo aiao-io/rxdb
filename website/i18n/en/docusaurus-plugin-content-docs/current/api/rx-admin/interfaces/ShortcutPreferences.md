@@ -1,12 +1,12 @@
 # ShortcutPreferences
 
-Defined in: [shortcuts/registry.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L14)
+Defined in: [shortcuts/registry.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L14)
 
-The minimal contract the shortcut registry reads from and writes to preferences, which `PreferencesStore` naturally satisfies.
+快捷键注册中心读写偏好的最小契约，`PreferencesStore` 天然满足。
 
 ## Extends
 
-- [`ReadableStore`](ReadableStore.md)&lt;[`AdminPreferences`](AdminPreferences.md)&gt;
+- [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
 
 ## Properties
 
@@ -16,13 +16,13 @@ The minimal contract the shortcut registry reads from and writes to preferences,
 readonly changes$: Observable<AdminPreferences>;
 ```
 
-Defined in: [store.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L14)
+Defined in: [store.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L14)
 
-An observable that replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更的可观察对象。
 
 #### Inherited from
 
-[`ReadableStore`](ReadableStore.md).[`changes$`](ReadableStore.md#changes)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
 ---
 
@@ -32,13 +32,13 @@ An observable that replays the current value and pushes subsequent changes.
 readonly value: AdminPreferences;
 ```
 
-Defined in: [store.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L12)
+Defined in: [store.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L12)
 
-The synchronous snapshot of the current value.
+当前值的同步快照。
 
 #### Inherited from
 
-[`ReadableStore`](ReadableStore.md).[`value`](ReadableStore.md#value)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`value`](/api/rx-admin/interfaces/ReadableStore.md#value)
 
 ## Methods
 
@@ -48,9 +48,9 @@ The synchronous snapshot of the current value.
 setPath(path, value): void;
 ```
 
-Defined in: [shortcuts/registry.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L16)
+Defined in: [shortcuts/registry.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L16)
 
-Writes a preference by dotted path.
+按点分路径写入偏好。
 
 #### Parameters
 
@@ -71,22 +71,22 @@ Writes a preference by dotted path.
 subscribe(listener): () => void;
 ```
 
-Defined in: [store.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L20)
+Defined in: [store.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L20)
 
-Subscribes to subsequent changes without replaying the current value.
+订阅后续变更，不回放当前值。
 
 #### Parameters
 
-| Parameter  | Type                | Description          |
-| ---------- | ------------------- | -------------------- |
-| `listener` | (`value`) => `void` | The change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-The unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Inherited from
 
-[`ReadableStore`](ReadableStore.md).[`subscribe`](ReadableStore.md#subscribe)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)

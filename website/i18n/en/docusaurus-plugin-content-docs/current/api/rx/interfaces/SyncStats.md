@@ -1,8 +1,8 @@
 # SyncStats
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L142)
+Defined in: [rx/src/repository/query-cache.interface.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L142)
 
-Sync statistics
+同步统计信息
 
 ## Properties
 
@@ -12,9 +12,9 @@ Sync statistics
 durationMs: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L164)
+Defined in: [rx/src/repository/query-cache.interface.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L164)
 
-Elapsed time (milliseconds)
+耗时（毫秒）
 
 ---
 
@@ -24,9 +24,9 @@ Elapsed time (milliseconds)
 freshCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L150)
+Defined in: [rx/src/repository/query-cache.interface.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L150)
 
-Number of fresh items (no sync needed)
+新鲜数量（无需同步）
 
 ---
 
@@ -36,13 +36,14 @@ Number of fresh items (no sync needed)
 heldCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L160)
+Defined in: [rx/src/repository/query-cache.interface.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L160)
 
-Number of rows skipped this round because they are still held in the outbound queue.
+因为还压在出站队列里而被本轮跳过的行数。
 
 #### Remarks
 
-Does not overlap with `missingCount` / `staleCount` / `orphanCount`: those three report actions that **actually ran**, while skipped rows are counted only here. If it never returns to zero, the outbound queue is stuck — that is the problem to look at.
+与 `missingCount` / `staleCount` / `orphanCount` 不重叠：那三个报的是**真的执行了**的
+动作数，被跳过的行只算进这里。持续不归零说明出站队列推不动 —— 那才是要看的问题。
 
 ---
 
@@ -52,9 +53,9 @@ Does not overlap with `missingCount` / `staleCount` / `orphanCount`: those three
 missingCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L146)
+Defined in: [rx/src/repository/query-cache.interface.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L146)
 
-Number of missing items (need to be pulled)
+缺失数量（需要拉取）
 
 ---
 
@@ -64,9 +65,9 @@ Number of missing items (need to be pulled)
 orphanCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L152)
+Defined in: [rx/src/repository/query-cache.interface.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L152)
 
-Number of orphans (present locally, absent remotely), excluding those held by the outbound queue and not deleted this round
+孤儿数量（本地有远程无），已扣掉被出站队列占着、本轮没删的那些
 
 ---
 
@@ -76,9 +77,9 @@ Number of orphans (present locally, absent remotely), excluding those held by th
 pulledCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L162)
+Defined in: [rx/src/repository/query-cache.interface.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L162)
 
-Number of items actually pulled
+实际拉取数量
 
 ---
 
@@ -88,9 +89,9 @@ Number of items actually pulled
 remoteCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L144)
+Defined in: [rx/src/repository/query-cache.interface.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L144)
 
-Number of remote metadata items
+远程元数据数量
 
 ---
 
@@ -100,6 +101,6 @@ Number of remote metadata items
 staleCount: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L148)
+Defined in: [rx/src/repository/query-cache.interface.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L148)
 
-Number of stale items (need to be updated)
+过时数量（需要更新）

@@ -4,20 +4,20 @@
 function refreshFormValidationResult(result, fields, i18n?): FormValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:26
+Defined in: [rx-model/dist/entity-form/form-validation.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-validation.d.ts#L26)
 
-Replays the already-displayed validation errors with the current field labels and language, preserving the original input when parsing failed.
+按当前字段标签和语言重放已显示的校验错误，保留解析失败时的原输入。
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                    |
-| --------- | --------------------------------------------------------------- | ---------------------------------------------- |
-| `result`  | [`FormValidationResult`](../interfaces/FormValidationResult.md) | The most recently displayed validation result. |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[]         | The currently displayed fields.                |
-| `i18n?`   | [`ModelI18n`](../interfaces/ModelI18n.md)                       | The current component runtime.                 |
+| Parameter | Type                                                                             | Description                |
+| --------- | -------------------------------------------------------------------------------- | -------------------------- |
+| `result`  | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) | 最近一次已显示的校验结果。 |
+| `fields`  | [`FormFieldConfig`](/api/rx-model-react/interfaces/FormFieldConfig.md)[]         | 当前显示字段。             |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md)                       | 当前组件运行时。           |
 
 ## Returns
 
-[`FormValidationResult`](../interfaces/FormValidationResult.md)
+[`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md)
 
-The result with refreshed copy; unknown external errors keep their original text.
+文案已刷新的结果；未知的外部错误保持原文。

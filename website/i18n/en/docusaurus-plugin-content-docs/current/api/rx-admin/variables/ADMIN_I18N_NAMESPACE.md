@@ -1,9 +1,9 @@
 # ADMIN_I18N_NAMESPACE
 
 ```ts
-const ADMIN_I18N_NAMESPACE: 'rxdb-admin' = 'rxdb-admin';
+const ADMIN_I18N_NAMESPACE: 'rx-admin' = 'rx-admin';
 ```
 
-Defined in: [i18n/index.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/i18n/index.ts#L8)
+Defined in: [i18n/index.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n/index.ts#L8)
 
-Namespace of the shell message catalogs.
+外壳文案目录的命名空间。

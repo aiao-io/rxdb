@@ -4,6 +4,6 @@
 const GRAPH_MAX_PATH_EXPANSIONS: 100000;
 ```
 
-Defined in: [rxdb-plugin-graph/src/constants.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/constants.ts#L43)
+Defined in: [rx-plugin-graph/src/constants.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/constants.ts#L43)
 
-Maximum number of rows a single path query may add to the recursive CTE.
+单次路径查询允许加入递归 CTE 的最大行数。

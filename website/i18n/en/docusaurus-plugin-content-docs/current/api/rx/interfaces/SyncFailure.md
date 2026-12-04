@@ -1,8 +1,8 @@
 # SyncFailure
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L38)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L38)
 
-The sync failure record of a single repository
+单个仓库的同步失败记录
 
 ## Properties
 
@@ -12,9 +12,9 @@ The sync failure record of a single repository
 error: Error;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L47)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L47)
 
-The root cause of the failure (nested `RxDBPartialSyncError`s already unwrapped)
+失败的根因（嵌套的 `RxDBPartialSyncError` 已解包）
 
 ---
 
@@ -24,6 +24,6 @@ The root cause of the failure (nested `RxDBPartialSyncError`s already unwrapped)
 repository?: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L42)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L42)
 
-The identifier of the failed repository (always present in repository-level aggregation scenarios)
+失败的仓库标识（仓库级聚合场景下始终存在）

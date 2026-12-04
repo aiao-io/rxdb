@@ -4,6 +4,6 @@
 const DEFAULT_OPERATORS: OperatorDefinition[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:39
+Defined in: [rx-model/dist/query-builder/models/operator.interface.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/operator.interface.d.ts#L39)
 
-Default operator definition list
+默认操作符定义列表

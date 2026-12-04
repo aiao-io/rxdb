@@ -1,18 +1,17 @@
 # TabsStore
 
-Defined in: [tabs/tabs-store.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L80)
+Defined in: [tabs/tabs-store.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L80)
 
-Tab state: open / close / pin / reorder / visit history, persisted to session or device per preferences.
+页签状态：打开 / 关闭 / 固定 / 排序 / 访问历史，并按偏好持久化到会话或本机。
 
 ## Remarks
 
-Router-agnostic: the shell calls [TabsStore.open](#open) after every route change,
-and when the current tab is closed this class returns the address to navigate to,
-leaving the actual navigation to the shell's router.
+路由器无关：外壳在每次路由变化后调用 [TabsStore.open](#open)，
+关闭当前页签时本类返回应跳转的地址，由外壳调用路由器完成跳转。
 
 ## Implements
 
-- [`ReadableStore`](../interfaces/ReadableStore.md)&lt;[`TabsState`](../interfaces/TabsState.md)&gt;
+- [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;[`TabsState`](/api/rx-admin/interfaces/TabsState.md)&gt;
 
 ## Constructors
 
@@ -22,15 +21,15 @@ leaving the actual navigation to the shell's router.
 new TabsStore(options): TabsStore;
 ```
 
-Defined in: [tabs/tabs-store.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L102)
+Defined in: [tabs/tabs-store.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L102)
 
-Creates the tab state and restores it from the persistence medium.
+创建页签状态并从持久化介质恢复。
 
 #### Parameters
 
-| Parameter | Type                                                    | Description                |
-| --------- | ------------------------------------------------------- | -------------------------- |
-| `options` | [`TabsStoreOptions`](../interfaces/TabsStoreOptions.md) | Configuration and storage. |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `options` | [`TabsStoreOptions`](/api/rx-admin/interfaces/TabsStoreOptions.md) | 配置与存储。 |
 
 #### Returns
 
@@ -46,19 +45,19 @@ Creates the tab state and restores it from the persistence medium.
 get changes$(): Observable<TabsState>;
 ```
 
-Defined in: [tabs/tabs-store.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L94)
+Defined in: [tabs/tabs-store.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L94)
 
-Replays the current state and pushes subsequent changes.
+回放当前状态并推送后续变更。
 
 ##### Returns
 
-`Observable`&lt;[`TabsState`](../interfaces/TabsState.md)&gt;
+`Observable`&lt;[`TabsState`](/api/rx-admin/interfaces/TabsState.md)&gt;
 
-An observable that replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更的可观察对象。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`changes$`](../interfaces/ReadableStore.md#changes)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
 ---
 
@@ -70,19 +69,19 @@ An observable that replays the current value and pushes subsequent changes.
 get value(): TabsState;
 ```
 
-Defined in: [tabs/tabs-store.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L89)
+Defined in: [tabs/tabs-store.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L89)
 
-Synchronous snapshot of the current state.
+当前状态的同步快照。
 
 ##### Returns
 
-[`TabsState`](../interfaces/TabsState.md)
+[`TabsState`](/api/rx-admin/interfaces/TabsState.md)
 
-Synchronous snapshot of the current value.
+当前值的同步快照。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`value`](../interfaces/ReadableStore.md#value)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`value`](/api/rx-admin/interfaces/ReadableStore.md#value)
 
 ## Methods
 
@@ -92,21 +91,21 @@ Synchronous snapshot of the current value.
 close(key): CloseOutcome;
 ```
 
-Defined in: [tabs/tabs-store.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L141)
+Defined in: [tabs/tabs-store.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L141)
 
-Closes a tab.
+关闭页签。
 
 #### Parameters
 
-| Parameter | Type     | Description  |
-| --------- | -------- | ------------ |
-| `key`     | `string` | The tab key. |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 页签键。    |
 
 #### Returns
 
-[`CloseOutcome`](../type-aliases/CloseOutcome.md)
+[`CloseOutcome`](/api/rx-admin/type-aliases/CloseOutcome.md)
 
-The address to navigate to; see [CloseOutcome](../type-aliases/CloseOutcome.md).
+应跳转的地址，见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
 ---
 
@@ -116,15 +115,15 @@ The address to navigate to; see [CloseOutcome](../type-aliases/CloseOutcome.md).
 closeAll(): CloseOutcome;
 ```
 
-Defined in: [tabs/tabs-store.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L176)
+Defined in: [tabs/tabs-store.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L176)
 
-Closes all unpinned tabs.
+关闭全部非固定页签。
 
 #### Returns
 
-[`CloseOutcome`](../type-aliases/CloseOutcome.md)
+[`CloseOutcome`](/api/rx-admin/type-aliases/CloseOutcome.md)
 
-See [CloseOutcome](../type-aliases/CloseOutcome.md).
+见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
 ---
 
@@ -134,21 +133,21 @@ See [CloseOutcome](../type-aliases/CloseOutcome.md).
 closeLeft(key): CloseOutcome;
 ```
 
-Defined in: [tabs/tabs-store.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L159)
+Defined in: [tabs/tabs-store.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L159)
 
-Closes the tabs to the left.
+关闭左侧页签。
 
 #### Parameters
 
-| Parameter | Type     | Description            |
-| --------- | -------- | ---------------------- |
-| `key`     | `string` | The reference tab key. |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `key`     | `string` | 基准页签键。 |
 
 #### Returns
 
-[`CloseOutcome`](../type-aliases/CloseOutcome.md)
+[`CloseOutcome`](/api/rx-admin/type-aliases/CloseOutcome.md)
 
-See [CloseOutcome](../type-aliases/CloseOutcome.md).
+见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
 ---
 
@@ -158,21 +157,21 @@ See [CloseOutcome](../type-aliases/CloseOutcome.md).
 closeOthers(key): CloseOutcome;
 ```
 
-Defined in: [tabs/tabs-store.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L150)
+Defined in: [tabs/tabs-store.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L150)
 
-Closes the remaining tabs.
+关闭其余页签。
 
 #### Parameters
 
-| Parameter | Type     | Description          |
-| --------- | -------- | -------------------- |
-| `key`     | `string` | The tab key to keep. |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `key`     | `string` | 保留的页签键。 |
 
 #### Returns
 
-[`CloseOutcome`](../type-aliases/CloseOutcome.md)
+[`CloseOutcome`](/api/rx-admin/type-aliases/CloseOutcome.md)
 
-See [CloseOutcome](../type-aliases/CloseOutcome.md).
+见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
 ---
 
@@ -182,21 +181,21 @@ See [CloseOutcome](../type-aliases/CloseOutcome.md).
 closeRight(key): CloseOutcome;
 ```
 
-Defined in: [tabs/tabs-store.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L168)
+Defined in: [tabs/tabs-store.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L168)
 
-Closes the tabs to the right.
+关闭右侧页签。
 
 #### Parameters
 
-| Parameter | Type     | Description            |
-| --------- | -------- | ---------------------- |
-| `key`     | `string` | The reference tab key. |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `key`     | `string` | 基准页签键。 |
 
 #### Returns
 
-[`CloseOutcome`](../type-aliases/CloseOutcome.md)
+[`CloseOutcome`](/api/rx-admin/type-aliases/CloseOutcome.md)
 
-See [CloseOutcome](../type-aliases/CloseOutcome.md).
+见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
 ---
 
@@ -206,9 +205,9 @@ See [CloseOutcome](../type-aliases/CloseOutcome.md).
 deactivate(): void;
 ```
 
-Defined in: [tabs/tabs-store.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L132)
+Defined in: [tabs/tabs-store.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L132)
 
-When the current route belongs to no tab, clears the active state while keeping existing tabs and visit history.
+当前路由不属于任何页签时，清除活动状态并保留已有页签与访问历史。
 
 #### Returns
 
@@ -222,9 +221,9 @@ When the current route belongs to no tab, clears the active state while keeping 
 destroy(): void;
 ```
 
-Defined in: [tabs/tabs-store.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L206)
+Defined in: [tabs/tabs-store.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L206)
 
-Stops following preference changes.
+停止跟随偏好变化。
 
 #### Returns
 
@@ -238,16 +237,16 @@ Stops following preference changes.
 open(url, title): void;
 ```
 
-Defined in: [tabs/tabs-store.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L125)
+Defined in: [tabs/tabs-store.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L125)
 
-Opens or activates a tab (called after route changes).
+打开或激活页签（路由变化后调用）。
 
 #### Parameters
 
-| Parameter | Type     | Description          |
-| --------- | -------- | -------------------- |
-| `url`     | `string` | The current address. |
-| `title`   | `string` | The title.           |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `url`     | `string` | 当前地址。  |
+| `title`   | `string` | 标题。      |
 
 #### Returns
 
@@ -261,16 +260,16 @@ Opens or activates a tab (called after route changes).
 reorder(key, toIndex): void;
 ```
 
-Defined in: [tabs/tabs-store.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L193)
+Defined in: [tabs/tabs-store.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L193)
 
-Moves a tab.
+移动页签。
 
 #### Parameters
 
-| Parameter | Type     | Description       |
-| --------- | -------- | ----------------- |
-| `key`     | `string` | The tab key.      |
-| `toIndex` | `number` | The target index. |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 页签键。    |
+| `toIndex` | `number` | 目标下标。  |
 
 #### Returns
 
@@ -284,15 +283,15 @@ Moves a tab.
 retitle(resolve): void;
 ```
 
-Defined in: [tabs/tabs-store.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L201)
+Defined in: [tabs/tabs-store.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L201)
 
-Re-resolves titles (after language switches or menu updates).
+重新解析标题（语言切换、菜单更新后）。
 
 #### Parameters
 
-| Parameter | Type                               | Description                                                       |
-| --------- | ---------------------------------- | ----------------------------------------------------------------- |
-| `resolve` | (`url`) => `string` \| `undefined` | Returns a title from the address; `undefined` keeps it unchanged. |
+| Parameter | Type                               | Description                            |
+| --------- | ---------------------------------- | -------------------------------------- |
+| `resolve` | (`url`) => `string` \| `undefined` | 由地址返回标题，`undefined` 保持原样。 |
 
 #### Returns
 
@@ -306,25 +305,25 @@ Re-resolves titles (after language switches or menu updates).
 subscribe(listener): () => void;
 ```
 
-Defined in: [tabs/tabs-store.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L116)
+Defined in: [tabs/tabs-store.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L116)
 
-Subscribes to subsequent changes.
+订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description      |
-| ---------- | ------------------- | ---------------- |
-| `listener` | (`value`) => `void` | Change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-An unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`subscribe`](../interfaces/ReadableStore.md#subscribe)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
 ---
 
@@ -334,15 +333,15 @@ An unsubscribe function.
 togglePin(key): void;
 ```
 
-Defined in: [tabs/tabs-store.ts:184](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L184)
+Defined in: [tabs/tabs-store.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L184)
 
-Toggles pinned state.
+切换固定状态。
 
 #### Parameters
 
-| Parameter | Type     | Description  |
-| --------- | -------- | ------------ |
-| `key`     | `string` | The tab key. |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 页签键。    |
 
 #### Returns
 

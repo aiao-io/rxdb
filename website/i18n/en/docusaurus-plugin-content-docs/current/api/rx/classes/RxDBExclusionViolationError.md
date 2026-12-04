@@ -1,18 +1,18 @@
 # RxDBExclusionViolationError
 
-Defined in: [packages/rx/src/RxDBError.ts:383](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L383)
+Defined in: [rx/src/RxDBError.ts:399](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L399)
 
-A write together with existing rows violated a range exclusion constraint declared by entity metadata (US-030 phase C).
+一次写入与已有行违反了实体元数据声明的区间排他约束（US-030 阶段 C）。
 
 ## Remarks
 
-Both backends are normalized to **the same error class**: PG recognizes SQLSTATE `23P01` (`EXCLUDE USING gist`),
-SQLite recognizes the exclusion trigger's `rxdb:exclusion_violation:<constraint name>:` message; writes via direct SQL
-do not get this class, only the native message.
+两个后端归一为**同一个错误类**：PG 识别 SQLSTATE `23P01`（`EXCLUDE USING gist`），
+SQLite 识别排他触发器的 `rxdb:exclusion_violation:<约束名>:` 消息；直连 SQL 的写入
+拿不到本类，只拿到原生消息。
 
-`ranges` gives the **both sides'** ranges dimension by dimension: the row of this write (`incoming`) and the existing conflicting row (`existing`), with endpoints taken from
-PG's `DETAIL` or the trigger message; `null` means that side is unbounded. When the backend does not report conflicting keys (PGlite's worker
-mode only returns the error message text), `ranges` is empty while the constraint name is still accurate.
+`ranges` 逐维给出**双方**区间：本次写入行（`incoming`）与已有冲突行（`existing`），端点取自
+PG 的 `DETAIL` 或触发器消息，`null` 即该侧无界。后端没有回报冲突键时（PGlite 的 worker
+模式只回传错误消息文本）`ranges` 为空，约束名仍然准确。
 
 ## Example
 
@@ -21,7 +21,7 @@ try {
   await rxdb.entityManager.save(occurrence);
 } catch (error) {
   if (error instanceof RxDBExclusionViolationError) {
-    console.error(`${error.entity} violates the exclusion constraint ${error.constraint}:`, error.ranges);
+    console.error(`${error.entity} 违反排他约束 ${error.constraint}:`, error.ranges);
   } else {
     throw error;
   }
@@ -30,7 +30,7 @@ try {
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -45,16 +45,16 @@ new RxDBExclusionViolationError(
 ): RxDBExclusionViolationError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L384)
+Defined in: [rx/src/RxDBError.ts:402](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L402)
 
 #### Parameters
 
-| Parameter    | Type                                                                           | Description                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`     | `string`                                                                       | Name of the entity that violated the constraint (the `name` in metadata)                                                                    |
-| `constraint` | `string`                                                                       | Constraint name (a deterministic name starting with `ex_`)                                                                                  |
-| `ranges`     | readonly [`ExclusionRangeConflict`](../interfaces/ExclusionRangeConflict.md)[] | The both sides' ranges dimension by dimension; empty when the backend does not report conflicting keys                                      |
-| `cause?`     | `unknown`                                                                      | The original violation error thrown by the adapter (the repository `cause` convention, see [RxDBPartialSyncError](RxDBPartialSyncError.md)) |
+| Parameter    | Type                                                                                | Description                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `entity`     | `string`                                                                            | 违反约束的实体名（元数据里的 `name`）                                                                             |
+| `constraint` | `string`                                                                            | 约束名（`ex_` 起头的确定性名）                                                                                    |
+| `ranges`     | readonly [`ExclusionRangeConflict`](/api/rx/interfaces/ExclusionRangeConflict.md)[] | 逐维的双方区间；后端没有回报冲突键时为空                                                                          |
+| `cause?`     | `unknown`                                                                           | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rx/classes/RxDBPartialSyncError.md)） |
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [packages/rx/src/RxDBError.ts:384](https://github.com/aiao-io/rxdb/b
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -72,13 +72,23 @@ Defined in: [packages/rx/src/RxDBError.ts:384](https://github.com/aiao-io/rxdb/b
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L392)
+Defined in: [rx/src/RxDBError.ts:410](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L410)
 
-The original violation error thrown by the adapter (the repository `cause` convention, see [RxDBPartialSyncError](RxDBPartialSyncError.md))
+适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rx/classes/RxDBPartialSyncError.md)）
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### code \{#code\}
+
+```ts
+readonly code: "RX_EXCLUSION_VIOLATION";
+```
+
+Defined in: [rx/src/RxDBError.ts:400](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L400)
 
 ---
 
@@ -88,9 +98,9 @@ The original violation error thrown by the adapter (the repository `cause` conve
 readonly constraint: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:388](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L388)
+Defined in: [rx/src/RxDBError.ts:406](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L406)
 
-Constraint name (a deterministic name starting with `ex_`)
+约束名（`ex_` 起头的确定性名）
 
 ---
 
@@ -100,9 +110,9 @@ Constraint name (a deterministic name starting with `ex_`)
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L386)
+Defined in: [rx/src/RxDBError.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L404)
 
-Name of the entity that violated the constraint (the `name` in metadata)
+违反约束的实体名（元数据里的 `name`）
 
 ---
 
@@ -112,11 +122,11 @@ Name of the entity that violated the constraint (the `name` in metadata)
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -126,11 +136,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -140,9 +150,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly ranges: readonly ExclusionRangeConflict[];
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L390)
+Defined in: [rx/src/RxDBError.ts:408](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L408)
 
-The both sides' ranges dimension by dimension; empty when the backend does not report conflicting keys
+逐维的双方区间；后端没有回报冲突键时为空
 
 ---
 
@@ -152,11 +162,11 @@ The both sides' ranges dimension by dimension; empty when the backend does not r
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -166,7 +176,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -180,7 +190,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -190,7 +200,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -249,7 +259,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -259,7 +269,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -278,4 +288,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

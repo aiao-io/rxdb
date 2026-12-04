@@ -1,8 +1,8 @@
 # BoardDetailService
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L52)
+Defined in: [rx-plugin-board/src/detail-service.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L52)
 
-Detail editing service: open snapshot, one-shot save and save-as-you-edit (see file header).
+详情编辑服务：打开快照、一次保存与即改即存（见文件头）。
 
 ## Constructors
 
@@ -12,14 +12,14 @@ Detail editing service: open snapshot, one-shot save and save-as-you-edit (see f
 new BoardDetailService(rxdb, ctx): BoardDetailService;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L53)
+Defined in: [rx-plugin-board/src/detail-service.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L53)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                            |
-| `ctx`     | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -33,9 +33,9 @@ Defined in: [packages/rx-plugin-board/src/detail-service.ts:53](https://github.c
 openSnapshot(taskId): Promise<TaskDraftSnapshot>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L59)
+Defined in: [rx-plugin-board/src/detail-service.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L59)
 
-Opens the detail view: reads the current state as a snapshot (holds no transaction).
+打开详情：读取当前状态作为快照（不持有事务）。
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Opens the detail view: reads the current state as a snapshot (holds no transacti
 
 #### Returns
 
-`Promise`&lt;[`TaskDraftSnapshot`](../interfaces/TaskDraftSnapshot.md)&gt;
+`Promise`&lt;[`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md)&gt;
 
 ---
 
@@ -59,21 +59,21 @@ saveTaskDraft(
 ): Promise<SaveTaskDraftResult>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L85)
+Defined in: [rx-plugin-board/src/detail-service.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L85)
 
-One save = one transaction: the field diff + the label relation diff are committed atomically; unchanged content means zero writes.
+一次保存 = 一次事务：字段差集 + 标签关联差集原子提交；未改变内容零写。
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
-| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `snapshot` | [`TaskDraftSnapshot`](../interfaces/TaskDraftSnapshot.md) |
-| `draft`    | [`TaskDraft`](../interfaces/TaskDraft.md)                 |
+| Parameter  | Type                                                                        |
+| ---------- | --------------------------------------------------------------------------- |
+| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| `snapshot` | [`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md) |
+| `draft`    | [`TaskDraft`](/api/rx-plugin-board/interfaces/TaskDraft.md)                 |
 
 #### Returns
 
-`Promise`&lt;[`SaveTaskDraftResult`](../type-aliases/SaveTaskDraftResult.md)&gt;
+`Promise`&lt;[`SaveTaskDraftResult`](/api/rx-plugin-board/type-aliases/SaveTaskDraftResult.md)&gt;
 
 ---
 
@@ -87,25 +87,24 @@ saveTaskFields(
 ): Promise<SaveTaskDraftResult>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L187)
+Defined in: [rx-plugin-board/src/detail-service.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L187)
 
-Save-as-you-edit (board v2 detail sidebar): commits only the fields in `patch`, one transaction per call (one undo reversal).
+即改即存（看板 v2 详情侧栏）：只提交 `patch` 里的字段，一次调用一个事务（一次 undo 反转）。
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `base`    | [`TaskDraftSnapshot`](../interfaces/TaskDraftSnapshot.md) |
-| `patch`   | [`TaskFieldPatch`](../type-aliases/TaskFieldPatch.md)     |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| `base`    | [`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md) |
+| `patch`   | [`TaskFieldPatch`](/api/rx-plugin-board/type-aliases/TaskFieldPatch.md)     |
 
 #### Returns
 
-`Promise`&lt;[`SaveTaskDraftResult`](../type-aliases/SaveTaskDraftResult.md)&gt;
+`Promise`&lt;[`SaveTaskDraftResult`](/api/rx-plugin-board/type-aliases/SaveTaskDraftResult.md)&gt;
 
 #### Remarks
 
-`base` is the snapshot taken when editing of the field began. The latest state is re-read before committing:
-if a field covered by `patch` has been changed through another entry, the write is rejected with zero writes
-(`task_stale` / `labels_changed`); fields not covered follow the latest state, and external changes to other fields
-do not count as conflicts. Validation, same-board label checks and in-transaction re-verification follow [saveTaskDraft](#savetaskdraft).
+`base` 是该字段开始编辑时的快照。提交前重读最新状态：`patch` 涉及的字段已被其它入口
+改过则拒绝零写（`task_stale` / `labels_changed`）；未涉及的字段以最新状态为准，
+其它字段的外部修改不算冲突。校验、标签同板与事务内复核沿用 [saveTaskDraft](#savetaskdraft)。

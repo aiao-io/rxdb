@@ -1,8 +1,8 @@
 # BatchChangeItem
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:34
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L34)
 
-Batch change item
+批量变更项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Batch change item
 changes: Record<string, unknown>;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:38
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L38)
 
-Mapping of field names to new values
+字段名到新值的映射
 
 ---
 
@@ -24,6 +24,6 @@ Mapping of field names to new values
 recordId: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:36
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L36)
 
-ID of the target record
+目标记录 ID

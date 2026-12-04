@@ -4,13 +4,12 @@
 type InterceptedBulkWrite = 'upsert_many' | 'delete_by_ids';
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L43)
+Defined in: [rx/src/capture/capture-interceptor.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L43)
 
-The bulk-write methods that get intercepted.
+被拦截的批量写方法。
 
 ## Remarks
 
-This set changes together with the core's write primitives, so it belongs to the core — the
-`BulkWriteOperation` of `@aiao/rx-plugin-working-tree` is an **alias** of this type, not a second parallel
-declaration. When a fourth bulk-write primitive is added, changing this one place turns the plugin-side lookup table
-keyed by operation red as well, thanks to the exhaustiveness check.
+这个集合随核心的写原语变，所以它归核心——`@aiao/rx-plugin-working-tree` 的
+`BulkWriteOperation` 是本类型的**别名**，不是平行的第二份声明。加第四个批量写原语时，
+改这里一处，插件侧按操作键的查找表会因穷尽性检查一并变红。

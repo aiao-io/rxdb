@@ -1,12 +1,14 @@
 # EntityTableHandle
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L84)
+Defined in: [rx-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L84)
 
-Command surface of the entity table: the same set of commands exposed by the `EntityTable` component in all three frameworks.
+实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。
 
 ## Remarks
 
-In React via `ref` (`forwardRef` + `useImperativeHandle`), in Vue via `defineExpose`, and in Angular it is the component instance itself (`EntityTableComponent implements EntityTableHandle`). Additional public members that each framework has on its own (Angular inputs/outputs, state Vue exposes to its internal parent component) are not part of the contract; callers and mocks written against this type work across all three frameworks.
+React 经 `ref`（`forwardRef` + `useImperativeHandle`）、Vue 经 `defineExpose`、Angular 即组件实例
+本身（`EntityTableComponent implements EntityTableHandle`）。三端各自另有的公开成员（Angular 的
+input / output、Vue 暴露给内部父组件的状态）不在契约内，按本类型写的调用方与 mock 三端通用。
 
 ## Properties
 
@@ -16,9 +18,9 @@ In React via `ref` (`forwardRef` + `useImperativeHandle`), in Vue via `defineExp
 readonly tableInstance: ListTableAll | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L86)
+Defined in: [rx-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L86)
 
-Current VTable table instance; `null` before initialization.
+当前 VTable 表格实例；未初始化时为 `null`。
 
 ## Methods
 
@@ -32,9 +34,9 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L88)
+Defined in: [rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L88)
 
-Roll back a cell value from the business layer (restore the original value on validation failure).
+从业务层回滚单元格值（校验失败时恢复原值）。
 
 #### Parameters
 
@@ -56,9 +58,9 @@ Roll back a cell value from the business layer (restore the original value on va
 redrawTheme(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L90)
+Defined in: [rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L90)
 
-Redraw the theme using the current dark mode and CSS variables.
+用当前暗色模式与 CSS 变量重绘主题。
 
 #### Returns
 
@@ -72,9 +74,9 @@ Redraw the theme using the current dark mode and CSS variables.
 restoreRecords(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L92)
+Defined in: [rx-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L92)
 
-Restore the rows to the order most recently handed to the table (called when a drag-and-drop is rejected or the commit fails).
+把行恢复成最近一次交给表格的顺序（拖放被拒或落库失败时调用）。
 
 #### Returns
 

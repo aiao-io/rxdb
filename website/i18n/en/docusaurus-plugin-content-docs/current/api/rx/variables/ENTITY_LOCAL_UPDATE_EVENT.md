@@ -4,6 +4,6 @@
 const ENTITY_LOCAL_UPDATE_EVENT: 'ENTITY_LOCAL_UPDATE';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L19)
+Defined in: [rx/src/rx-events.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L19)
 
-A local entity was successfully updated (`type: 'UPDATE'`); the payload carries both `patch` and `inversePatch`, containing only the changed fields.
+本地实体已成功更新（`type: 'UPDATE'`），载荷同时带 `patch` 与 `inversePatch`，只含变化的字段

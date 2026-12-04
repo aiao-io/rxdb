@@ -4,25 +4,25 @@
 function normalizeNeighborsOptions<T, U, V>(options, preserveZeroLevel?): FindNeighborsOptions<T, U, V>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/utils.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/utils.ts#L41)
+Defined in: [rx-plugin-graph/src/utils.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/utils.ts#L41)
 
-Normalizes neighbor query options
+规范化邻居查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                                  | Default type                                             |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | -                                                        |
-| <a id="type-parameter-u"></a> `U`                                                               | [`GraphWhere`](../type-aliases/GraphWhere.md)&lt;`T`&gt; |
-| <a id="type-parameter-v"></a> `V` _extends_ `object`                                            | `object`                                                 |
+| Type Parameter                                                                                 | Default type                                                               |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -                                                                          |
+| <a id="type-parameter-u"></a> `U`                                                              | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt; |
+| <a id="type-parameter-v"></a> `V` _extends_ `object`                                           | `object`                                                                   |
 
 ## Parameters
 
-| Parameter            | Type                                                                                 | Default value |
-| -------------------- | ------------------------------------------------------------------------------------ | ------------- |
-| `options`            | [`FindNeighborsOptions`](../interfaces/FindNeighborsOptions.md)&lt;`T`, `U`, `V`&gt; | `undefined`   |
-| `preserveZeroLevel?` | `boolean`                                                                            | `false`       |
+| Parameter            | Type                                                                                                   | Default value |
+| -------------------- | ------------------------------------------------------------------------------------------------------ | ------------- |
+| `options`            | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, `U`, `V`&gt; | `undefined`   |
+| `preserveZeroLevel?` | `boolean`                                                                                              | `false`       |
 
 ## Returns
 
-[`FindNeighborsOptions`](../interfaces/FindNeighborsOptions.md)&lt;`T`, `U`, `V`&gt;
+[`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, `U`, `V`&gt;

@@ -1,8 +1,8 @@
 # CellTooltipManager
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:14
+Defined in: [rx-model/dist/entity-table/vtable/table-tooltip.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts#L14)
 
-Cell error tooltip lifecycle management
+单元格错误 tooltip 生命周期管理
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:25
+Defined in: [rx-model/dist/entity-table/vtable/table-tooltip.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts#L25)
 
-Clears timers on destruction
+销毁时清理定时器
 
 #### Returns
 
@@ -40,9 +40,9 @@ Clears timers on destruction
 hide(setTooltip): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:23
+Defined in: [rx-model/dist/entity-table/vtable/table-tooltip.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts#L23)
 
-Hides the tooltip
+隐藏 tooltip
 
 #### Parameters
 
@@ -69,9 +69,9 @@ showError(
 ): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:17
+Defined in: [rx-model/dist/entity-table/vtable/table-tooltip.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts#L17)
 
-Shows the error tooltip after a delay
+延迟显示错误 tooltip
 
 #### Parameters
 

@@ -4,10 +4,10 @@
 type EntityBaseType = IEntityStaticType & (new (...args) => IEntity);
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L148)
+Defined in: [rx/src/entity/entity.interface.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L148)
 
-Entity base type
+实体基础类型
 
-Represents the common shape of "all entity classes inheriting from [EntityBase](../classes/EntityBase.md)"; mainly for
-factories inside rxdb-adapter that must construct an `IRepository` while not holding a concrete entity class. The vast
-majority of business code should use [EntityType](EntityType.md) directly.
+表示"继承自 [EntityBase](/api/rx/classes/EntityBase.md) 的所有实体类"的公共形状；
+主要给 rxdb-adapter 内部的工厂在拿不到具体实体类、又必须构造
+`IRepository` 时使用。绝大多数业务代码应直接用 [EntityType](/api/rx/type-aliases/EntityType.md)。

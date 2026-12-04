@@ -4,24 +4,25 @@
 function formDataToEntityChanges(original, formData, fields): Record<string, unknown>;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:19
+Defined in: [rx-model/dist/entity-form/form-data.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-data.d.ts#L19)
 
-Computes the set of changes of the form data relative to the original entity object
+计算表单数据相对原实体对象的变更集
 
 ## Parameters
 
-| Parameter  | Type                                                    | Description                |
-| ---------- | ------------------------------------------------------- | -------------------------- |
-| `original` | `Record`&lt;`string`, `unknown`&gt;                     | The original entity object |
-| `formData` | [`EntityFormData`](../interfaces/EntityFormData.md)     | Form data                  |
-| `fields`   | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field configuration   |
+| Parameter  | Type                                                                     | Description  |
+| ---------- | ------------------------------------------------------------------------ | ------------ |
+| `original` | `Record`&lt;`string`, `unknown`&gt;                                      | 原实体对象   |
+| `formData` | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md)     | 表单数据     |
+| `fields`   | [`FormFieldConfig`](/api/rx-model-react/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 
 `Record`&lt;`string`, `unknown`&gt;
 
-The changed fields and their parsed new values
+发生变化的字段及其解析后的新值
 
 ## Remarks
 
-Read-only fields are skipped; the form value and original value are both parsed by field type before comparison, and fields with identical values (referentially or structurally equal) are not included in the change set
+只读字段跳过；表单值与原值都按字段类型解析后比较，
+值相同（引用相等或结构化相等）的字段不进入变更集

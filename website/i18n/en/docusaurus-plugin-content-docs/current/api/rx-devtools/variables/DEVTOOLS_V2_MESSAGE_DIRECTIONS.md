@@ -4,9 +4,9 @@
 const DEVTOOLS_V2_MESSAGE_DIRECTIONS: object;
 ```
 
-Defined in: [v2/wire.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L82)
+Defined in: [v2/wire.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L82)
 
-Directions allowed for each message; `'both'` means bidirectional.
+每种消息允许的方向；`'both'` 表示双向。
 
 ## Type Declaration
 
@@ -102,6 +102,6 @@ readonly TRANSFER_START: "both" = 'both';
 
 ## Remarks
 
-Directions are fixed in the protocol rather than self-declared by the sender, so a relay can block reverse injection without parsing the payload:
-a `HANDSHAKE_ACK` with `direction: 'connector-to-panel'` can only be a forgery, because ownership of ACK
-belongs to the panel (AC#1).
+方向写死在协议里而不是由发送方自述，是为了让中继能在不解析 payload 的前提下挡掉反向注入：
+一条 `direction: 'connector-to-panel'` 的 `HANDSHAKE_ACK` 只可能来自伪造，因为 ACK 的所有权
+属于 panel（AC#1）。

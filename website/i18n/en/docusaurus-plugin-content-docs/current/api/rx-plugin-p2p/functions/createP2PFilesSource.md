@@ -4,17 +4,17 @@
 function createP2PFilesSource(session, id): P2PChunkSource;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/files-protocol.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/files-protocol.ts#L114)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L114)
 
-Adapts a session into the chunk source used by `transferP2PFile`.
+把会话适配成 `transferP2PFile` 用的块来源。
 
 ## Parameters
 
-| Parameter | Type                                                | Description                                                                                                          |
-| --------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `session` | [`P2PPeerSession`](../interfaces/P2PPeerSession.md) | -                                                                                                                    |
-| `id`      | `string`                                            | Identifier of the chunk source, used to isolate bad peers and report `sourcesUsed`, for example the peer's holder ID |
+| Parameter | Type                                                                | Description                                                             |
+| --------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `session` | [`P2PPeerSession`](/api/rx-plugin-p2p/interfaces/P2PPeerSession.md) | -                                                                       |
+| `id`      | `string`                                                            | 块来源的标识，用于隔离坏 peer 与汇报 `sourcesUsed`，例如对端的持有者 ID |
 
 ## Returns
 
-[`P2PChunkSource`](../interfaces/P2PChunkSource.md)
+[`P2PChunkSource`](/api/rx-plugin-p2p/interfaces/P2PChunkSource.md)

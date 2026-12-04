@@ -4,6 +4,6 @@
 const REPOSITORY_SYNC_COMPLETE_EVENT: 'REPOSITORY_SYNC_COMPLETE';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L174)
+Defined in: [rx/src/rx-events.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L178)
 
-A single repository's sync is complete; other repositories in the same round may still be in progress
+单个仓库同步完成；同一轮里其他仓库可能仍在进行

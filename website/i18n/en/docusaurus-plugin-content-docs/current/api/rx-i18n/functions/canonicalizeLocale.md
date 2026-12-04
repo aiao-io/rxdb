@@ -4,9 +4,9 @@
 function canonicalizeLocale(locale): string;
 ```
 
-Defined in: [locale.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/locale.ts#L14)
+Defined in: [locale.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L17)
 
-Canonicalizes a non-empty BCP 47 tag; throws RangeError on invalid tags.
+将非空 BCP 47 标签规范化；非法标签抛出 RangeError。
 
 ## Parameters
 

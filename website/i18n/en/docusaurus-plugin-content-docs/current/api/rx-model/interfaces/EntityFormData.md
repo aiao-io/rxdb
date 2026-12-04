@@ -1,8 +1,8 @@
 # EntityFormData
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L74)
+Defined in: [rx-model/src/entity-form/interfaces.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L74)
 
-Form data (mapping of field names to field values)
+表单数据（字段名到字段值的映射）
 
 ## Indexable
 
@@ -10,4 +10,4 @@ Form data (mapping of field names to field values)
 [field: string]: unknown
 ```
 
-Field values (field name → value)
+字段值（字段名 → 值）

@@ -1,9 +1,9 @@
 # RepositoryIdentifier
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L375)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:384](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L384)
 
-Repository identifier
-Uniquely identifies an entity type
+仓库标识符
+唯一标识一个实体类型
 
 ## Properties
 
@@ -13,9 +13,9 @@ Uniquely identifies an entity type
 entity: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L386)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:395](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L395)
 
-Entity name
+实体名称
 
 #### Example
 
@@ -31,9 +31,9 @@ Entity name
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L380)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:389](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L389)
 
-Entity namespace
+实体命名空间
 
 #### Example
 

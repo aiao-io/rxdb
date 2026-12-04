@@ -1,8 +1,8 @@
 # DesktopHostChangeEventMessage
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:195
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L195)
 
-Change events the host pushes to the renderer on its own initiative.
+host 主动推送给 renderer 的变更事件。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Change events the host pushes to the renderer on its own initiative.
 readonly event: SqliteChangeEvent;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:198
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L198)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly kind: "change";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:196
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L196)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly sessionId: string;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:197
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L197)

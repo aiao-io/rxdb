@@ -4,23 +4,23 @@
 function get_sql_with_params(sql, params?): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:602](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L602)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:602](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L602)
 
-Merges a SQL template and parameters into the complete SQL
+将 SQL 模板和参数合并为完整 SQL
 
 ## Parameters
 
-| Parameter | Type                 | Default value | Description         |
-| --------- | -------------------- | ------------- | ------------------- |
-| `sql`     | `string`             | `undefined`   | SQL template string |
-| `params?` | readonly `unknown`[] | `[]`          | Parameter array     |
+| Parameter | Type                 | Default value | Description    |
+| --------- | -------------------- | ------------- | -------------- |
+| `sql`     | `string`             | `undefined`   | SQL 模板字符串 |
+| `params?` | readonly `unknown`[] | `[]`          | 参数数组       |
 
 ## Returns
 
 `string`
 
-Complete SQL string
+完整的 SQL 字符串
 
 ## Throws
 
-TypeError when the parameters contain a number array (there is no inlineable literal form)
+TypeError 参数里有数字数组（没有可内联的字面量形式）

@@ -1,8 +1,8 @@
 # SearchBackend
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L54)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L54)
 
-A complete implementation of one full-text search backend.
+一种全文搜索后端的完整实现。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A complete implementation of one full-text search backend.
 readonly capabilities: SearchBackendCapabilities;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L58)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L58)
 
-Capabilities declared by the backend
+后端声明的能力
 
 ---
 
@@ -24,9 +24,9 @@ Capabilities declared by the backend
 readonly id: SearchBackendId;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L56)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L56)
 
-Backend identifier
+后端标识
 
 ## Methods
 
@@ -36,18 +36,19 @@ Backend identifier
 assertCapabilities(executor, adapter): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L90)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L90)
 
-Verifies the storage capabilities the backend needs against a **live connection**; throws when something is missing.
+对着**活连接**实测后端所需的存储能力，缺失即抛。
 
-This is the second of the two guard layers: the first (the registry) can only tell which engine family an adapter belongs to, not whether this specific build has FTS5 compiled in or has registered custom functions like `rxdb_fts_bigram`.
+这是两层守卫的第二层：第一层（注册表）只能判断 adapter 属于哪个引擎家族，
+判断不了这个具体构建有没有编进 FTS5、有没有注册 `rxdb_fts_bigram` 这类自定义函数。
 
 #### Parameters
 
-| Parameter  | Type                                          | Description                                       |
-| ---------- | --------------------------------------------- | ------------------------------------------------- |
-| `executor` | [`RuntimeSqlExecutor`](RuntimeSqlExecutor.md) | Bootstrap-phase SQL executor                      |
-| `adapter`  | `string`                                      | Current adapter name (only for error attribution) |
+| Parameter  | Type                                                                           | Description                       |
+| ---------- | ------------------------------------------------------------------------------ | --------------------------------- |
+| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 引导期 SQL 执行器                 |
+| `adapter`  | `string`                                                                       | 当前 adapter 名（仅用于错误归因） |
 
 #### Returns
 
@@ -55,7 +56,7 @@ This is the second of the two guard layers: the first (the registry) can only te
 
 #### Throws
 
-When capabilities are missing, with a distinguishable reason
+能力缺失时，带可判别的原因
 
 ---
 
@@ -69,27 +70,27 @@ bindPlan(
 ): Promise<FtsInstallPlan>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L116)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L116)
 
-Binds a plan to a set of business tables (US-314 B2.5): the physical location is replaced with that table set's via the adapter's table name resolver.
+把计划绑到一套业务表上（US-314 B2.5）：物理位置按适配器的表名解析器换成那套表的。
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description                                                                                    |
-| ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `plan`     | [`FtsInstallPlan`](FtsInstallPlan.md)                       | The install plan derived from entity metadata                                                  |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Metadata of the entity the plan belongs to                                                     |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | The table set to bind to; entities that are not members of it still land in the main table set |
+| Parameter  | Type                                                                   | Description                                  |
+| ---------- | ---------------------------------------------------------------------- | -------------------------------------------- |
+| `plan`     | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) | 由实体元数据推导出的安装计划                 |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)             | 计划所属实体的元数据                         |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)              | 要绑的那套表；不是它成员的实体照旧落在主表集 |
 
 #### Returns
 
-`Promise`&lt;[`FtsInstallPlan`](FtsInstallPlan.md)&gt;
+`Promise`&lt;[`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)&gt;
 
-The bound plan: FTS5 switches `sqlTableName`, pg-tsvector switches `schema`
+绑好的计划：FTS5 换 `sqlTableName`，pg-tsvector 换 `schema`
 
 #### Remarks
 
-Both installation and querying only recognize bound plans. Physical naming belongs to the adapter; the backend does not assemble it itself: one wrong assembly would make the full-text index on a shadow table get built on — and queried against — the main table.
+安装与查询都只认绑过的计划。物理命名归适配器所有，后端不自己拼：拼错一处，影子表上的全文索引就建到、查到主表上。
 
 ---
 
@@ -99,23 +100,24 @@ Both installation and querying only recognize bound plans. Physical naming belon
 compile(query): CompiledQuery | null;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L69)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L69)
 
-Compiles user input into the matching expression for this backend.
+把用户输入编译为该后端的匹配表达式。
 
-Must be usable at **construction time**: both `isSearchableQuery` and the result-pool cache key depend on it, and both can be called before `install()` completes.
+在**构造期**就必须可用：`isSearchableQuery` 与结果池缓存键都依赖它，
+二者都早于 `install()` 完成即可被调用。
 
 #### Parameters
 
 | Parameter | Type     | Description |
 | --------- | -------- | ----------- |
-| `query`   | `string` | Raw input   |
+| `query`   | `string` | 原始输入    |
 
 #### Returns
 
 `CompiledQuery` \| `null`
 
-Compilation result; returns `null` when empty after normalization (not treated as an error)
+编译结果；归一化后为空时返回 `null`（不视为错误）
 
 ---
 
@@ -125,19 +127,19 @@ Compilation result; returns `null` when empty after normalization (not treated a
 createEngine(executor): SearchEngine;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L135)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L135)
 
-Binds the query executor and produces a backend-independent [SearchEngine](SearchEngine.md).
+绑定查询执行器，产出与后端无关的 [SearchEngine](/api/rx-plugin-search/interfaces/SearchEngine.md)。
 
 #### Parameters
 
-| Parameter  | Type                                            | Description              |
-| ---------- | ----------------------------------------------- | ------------------------ |
-| `executor` | [`FtsExecutor`](../type-aliases/FtsExecutor.md) | Query-phase SQL executor |
+| Parameter  | Type                                                               | Description       |
+| ---------- | ------------------------------------------------------------------ | ----------------- |
+| `executor` | [`FtsExecutor`](/api/rx-plugin-search/type-aliases/FtsExecutor.md) | 查询期 SQL 执行器 |
 
 #### Returns
 
-[`SearchEngine`](SearchEngine.md)
+[`SearchEngine`](/api/rx-plugin-search/interfaces/SearchEngine.md)
 
 ---
 
@@ -151,21 +153,21 @@ install(
 ): Promise<InstallFtsResult>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L99)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L99)
 
-Installs the full-text index of a single entity; idempotent, and decidable after interruption (US-703 AC#4 / AC#7).
+安装单个实体的全文索引；幂等，且中断后可判定（US-703 AC#4 / AC#7）。
 
 #### Parameters
 
-| Parameter        | Type                                              | Description                                   |
-| ---------------- | ------------------------------------------------- | --------------------------------------------- |
-| `plan`           | [`FtsInstallPlan`](FtsInstallPlan.md)             | The install plan derived from entity metadata |
-| `executor`       | [`RuntimeSqlExecutor`](RuntimeSqlExecutor.md)     | Bootstrap-phase SQL executor                  |
-| `migrationStore` | [`MigrationRecordStore`](MigrationRecordStore.md) | Migration record read/write                   |
+| Parameter        | Type                                                                               | Description                  |
+| ---------------- | ---------------------------------------------------------------------------------- | ---------------------------- |
+| `plan`           | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)             | 由实体元数据推导出的安装计划 |
+| `executor`       | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md)     | 引导期 SQL 执行器            |
+| `migrationStore` | [`MigrationRecordStore`](/api/rx-plugin-search/interfaces/MigrationRecordStore.md) | 迁移记录读写                 |
 
 #### Returns
 
-`Promise`&lt;[`InstallFtsResult`](InstallFtsResult.md)&gt;
+`Promise`&lt;[`InstallFtsResult`](/api/rx-plugin-search/interfaces/InstallFtsResult.md)&gt;
 
 ---
 
@@ -175,24 +177,25 @@ Installs the full-text index of a single entity; idempotent, and decidable after
 installForTableSet(plan, executor): Promise<InstallFtsResult>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L128)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L128)
 
-Installs the full-text index on the shadow tables of a writable checkout and backfills it (US-314 B2.5); idempotent, writes no migration records.
+给一套可写检出位的影子表装全文索引并回填（US-314 B2.5）；幂等，不写迁移记录。
 
 #### Parameters
 
-| Parameter  | Type                                          | Description                                                                    |
-| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
-| `plan`     | [`FtsInstallPlan`](FtsInstallPlan.md)         | The plan already bound to that table set ([SearchBackend.bindPlan](#bindplan)) |
-| `executor` | [`RuntimeSqlExecutor`](RuntimeSqlExecutor.md) | The executor of the transaction that creates the table set or backfills it     |
+| Parameter  | Type                                                                           | Description                                                   |
+| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `plan`     | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)         | 已经绑到那套表上的计划（[SearchBackend.bindPlan](#bindplan)） |
+| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 建表集或补建那笔事务的执行器                                  |
 
 #### Returns
 
-`Promise`&lt;[`InstallFtsResult`](InstallFtsResult.md)&gt;
+`Promise`&lt;[`InstallFtsResult`](/api/rx-plugin-search/interfaces/InstallFtsResult.md)&gt;
 
 #### Remarks
 
-Migration records only cover the main table set: signature drift is already reported at the main table set's [SearchBackend.install](#install). Shadow tables are created with the checkout and deleted with the checkout; if the structure is complete they are skipped, if missing they are backfilled.
+迁移记录只记主表集：签名漂移在主表集那次 [SearchBackend.install](#install) 就报了。影子表随检出位建、随检出位删，
+结构齐全就跳过，缺了就补齐。
 
 ---
 
@@ -202,17 +205,17 @@ Migration records only cover the main table set: signature drift is already repo
 installMigrationPrefix(tableName): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L78)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L78)
 
-The install record prefix this backend uses in the `rxdb_migration` table.
+该后端在 `rxdb_migration` 表中使用的 install 记录前缀。
 
-The two backends each occupy their own namespace, so records with the same name are not misread by each other as "already installed".
+两套后端各占一个命名空间，避免同名记录被互相误读为「已安装」。
 
 #### Parameters
 
-| Parameter   | Type     | Description         |
-| ----------- | -------- | ------------------- |
-| `tableName` | `string` | Physical table name |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `tableName` | `string` | 物理表名    |
 
 #### Returns
 

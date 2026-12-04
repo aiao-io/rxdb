@@ -4,23 +4,23 @@
 function getRxDBBackupConstraintFingerprint(rxdb): string;
 ```
 
-Defined in: [packages/rx/src/backup/backup-target.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-target.ts#L44)
+Defined in: [rx/src/backup/backup-target.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L44)
 
-The entity-level storage constraint fingerprint (CHECK / conditional unique index / exclusion range), written into the manifest's `constraintFingerprint`.
+实体级存储约束指纹（CHECK / 条件唯一索引 / 区间排他），写进清单的 `constraintFingerprint`。
 
 ## Parameters
 
-| Parameter | Type                         | Description             |
-| --------- | ---------------------------- | ----------------------- |
-| `rxdb`    | [`RxDB`](../classes/RxDB.md) | An `init()`-ed instance |
+| Parameter | Type                              | Description        |
+| --------- | --------------------------------- | ------------------ |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns
 
 `string`
 
-64 hexadecimal characters of SHA-256
+64 位十六进制 SHA-256
 
 ## Remarks
 
-Like [getRxDBBackupSchemaFingerprint](getRxDBBackupSchemaFingerprint.md), takes the entity set after `init()`. The backup side writes it into the manifest and the restore side computes the expectation,
-with both sides sharing this one algorithm; two configurations that differ only in these constraints are invisible to the structural fingerprint, so this one rejects them before writing to the target.
+与 [getRxDBBackupSchemaFingerprint](/api/rx/functions/getRxDBBackupSchemaFingerprint.md) 同样取 `init()` 之后的实体集合。备份端写进清单、恢复端算出期望，
+两端共用这一份算法；结构指纹看不见只差这些约束的两份配置，靠它在写目标之前拒绝。

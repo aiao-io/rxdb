@@ -4,28 +4,28 @@
 function isIgnorableDetachedVersionEventError(error): boolean;
 ```
 
-Defined in: [packages/rx-plugin-history/src/detached-event-error.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/detached-event-error.ts#L30)
+Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/detached-event-error.ts#L30)
 
 **`Internal`**
 
-Decides whether an error of a detached event task is ignorable
+判断游离事件任务的错误是否可忽略
 
 ## Parameters
 
-| Parameter | Type      | Description                  |
-| --------- | --------- | ---------------------------- |
-| `error`   | `unknown` | The error thrown by the task |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `error`   | `unknown` | 任务抛出的错误 |
 
 ## Returns
 
 `boolean`
 
-Returns `true` when it is connection-teardown noise
+属于连接拆除噪音时返回 `true`
 
 ## Remarks
 
-Includes:
+包括：
 
-- errno 44 = ENODEV (Emscripten IDBFS connection closed)
+- errno 44 = ENODEV（Emscripten IDBFS 连接关闭）
 - name === 'AbortError'
-- adapter shutdown errors (a unified string-matching pattern)
+- adapter shutdown 错误（统一字符串匹配模式）

@@ -4,25 +4,25 @@
 function useCountNeighbors<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L297)
+Defined in: [rx-react/src/hooks.ts:297](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L297)
 
-Counts the neighbors of a graph entity.
+统计图实体的邻居数量。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                      | Description                                      |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                       | Graph entity type.                               |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | Neighbor query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                                | Description                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `EntityType` | `T`                                                                                                                                                                 | 图实体类型。                 |
+| `options`    | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | 邻居查询选项或幂等 factory。 |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;`number`&gt;
+[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`number`&gt;
 
-A count resource with `0` as the initial value.
+以 `0` 为初值的数量资源。

@@ -4,12 +4,12 @@
 type EntityInstance = object;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/types.d.ts:12
+Defined in: [rx-model/dist/entity-list/types.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/types.d.ts#L12)
 
-RxDB entity instance (used for CRUD operations).
+RxDB 实体实例（用于 CRUD 操作）。
 
-The three-framework component libraries (Angular / React / Vue) previously each inlined an identical copy; these now converge in the core package
-and are passed through uniformly: Angular / Vue via the package root `export *` chain, React via the explicit re-export of the entity-list module.
+三端组件库（Angular / React / Vue）此前各自内联了同形副本，现收敛到核心包
+统一透传：Angular / Vue 经包根 `export *` 链、React 经 entity-list 模块显式再导出。
 
 ## Indexable
 
@@ -31,7 +31,7 @@ and are passed through uniformly: Angular / Vue via the package root `export *` 
 remove(): Promise<void>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/types.d.ts:16
+Defined in: [rx-model/dist/entity-list/types.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/types.d.ts#L16)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: packages/rx-model/dist/entity-list/types.d.ts:16
 save(): Promise<void>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/types.d.ts:15
+Defined in: [rx-model/dist/entity-list/types.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/types.d.ts#L15)
 
 #### Returns
 

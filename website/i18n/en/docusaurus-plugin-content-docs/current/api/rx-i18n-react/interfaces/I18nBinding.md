@@ -1,12 +1,12 @@
 # I18nBinding
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L8)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L8)
 
-The React state-driven i18n binding.
+React 状态驱动的国际化绑定。
 
 ## Extends
 
-- `Pick`&lt;[`I18n`](../../rx-i18n/classes/I18n.md),
+- `Pick`&lt;[`I18n`](/api/rx-i18n/classes/I18n.md),
   \| `"t"`
   \| `"resolve"`
   \| `"setLocale"`
@@ -22,9 +22,9 @@ The React state-driven i18n binding.
 readonly availableLocales: string[];
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L15)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L15)
 
-The set of languages in the registered catalogs.
+已注册目录的语言集合。
 
 ---
 
@@ -34,22 +34,22 @@ The set of languages in the registered catalogs.
 formatDate: (value, options?) => string;
 ```
 
-Defined in: rxdb-i18n/dist/i18n.d.ts:124
+Defined in: [rx-i18n/dist/i18n.d.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n/dist/i18n.d.ts#L129)
 
-Formats a date in the current language.
+用当前语言格式化日期。
 
 #### Parameters
 
-| Parameter  | Type                    | Description                           |
-| ---------- | ----------------------- | ------------------------------------- |
-| `value`    | `Date`                  | The date to display.                  |
-| `options?` | `DateTimeFormatOptions` | Platform Intl.DateTimeFormat options. |
+| Parameter  | Type                    | Description                     |
+| ---------- | ----------------------- | ------------------------------- |
+| `value`    | `Date`                  | 要显示的日期。                  |
+| `options?` | `DateTimeFormatOptions` | 平台 Intl.DateTimeFormat 选项。 |
 
 #### Returns
 
 `string`
 
-The localized date.
+本地化日期。
 
 #### Inherited from
 
@@ -63,22 +63,22 @@ The localized date.
 formatNumber: (value, options?) => string;
 ```
 
-Defined in: rxdb-i18n/dist/i18n.d.ts:117
+Defined in: [rx-i18n/dist/i18n.d.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n/dist/i18n.d.ts#L122)
 
-Formats a number in the current language.
+用当前语言格式化数字。
 
 #### Parameters
 
-| Parameter  | Type                  | Description                         |
-| ---------- | --------------------- | ----------------------------------- |
-| `value`    | `number`              | The number to display.              |
-| `options?` | `NumberFormatOptions` | Platform Intl.NumberFormat options. |
+| Parameter  | Type                  | Description                   |
+| ---------- | --------------------- | ----------------------------- |
+| `value`    | `number`              | 要显示的数字。                |
+| `options?` | `NumberFormatOptions` | 平台 Intl.NumberFormat 选项。 |
 
 #### Returns
 
 `string`
 
-The localized number.
+本地化数字。
 
 #### Inherited from
 
@@ -92,23 +92,23 @@ The localized number.
 formatRelativeTime: (value, unit, options?) => string;
 ```
 
-Defined in: rxdb-i18n/dist/i18n.d.ts:132
+Defined in: [rx-i18n/dist/i18n.d.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n/dist/i18n.d.ts#L137)
 
-Formats a relative time in the current language.
+用当前语言格式化相对时间。
 
 #### Parameters
 
-| Parameter  | Type                        | Description                               |
-| ---------- | --------------------------- | ----------------------------------------- |
-| `value`    | `number`                    | The amount relative to the current time.  |
-| `unit`     | `RelativeTimeFormatUnit`    | The time unit.                            |
-| `options?` | `RelativeTimeFormatOptions` | Platform Intl.RelativeTimeFormat options. |
+| Parameter  | Type                        | Description                         |
+| ---------- | --------------------------- | ----------------------------------- |
+| `value`    | `number`                    | 相对于当前时间的数量。              |
+| `unit`     | `RelativeTimeFormatUnit`    | 时间单位。                          |
+| `options?` | `RelativeTimeFormatOptions` | 平台 Intl.RelativeTimeFormat 选项。 |
 
 #### Returns
 
 `string`
 
-The localized relative time.
+本地化相对时间。
 
 #### Inherited from
 
@@ -122,9 +122,9 @@ The localized relative time.
 readonly locale: string;
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L13)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L13)
 
-The currently active language.
+当前生效语言。
 
 ---
 
@@ -134,22 +134,22 @@ The currently active language.
 resolve: (key, namespace?) => ResolvedMessage;
 ```
 
-Defined in: rxdb-i18n/dist/i18n.d.ts:101
+Defined in: [rx-i18n/dist/i18n.d.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n/dist/i18n.d.ts#L106)
 
-Resolves the source copy and its origin along the shared fallback chain.
+根据共享回退链解析源文案与来源。
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                           |
-| ------------ | -------- | --------------------------------------------------------------------- |
-| `key`        | `string` | The message key.                                                      |
-| `namespace?` | `string` | The message namespace; the constructor options are used when omitted. |
+| Parameter    | Type     | Description                      |
+| ------------ | -------- | -------------------------------- |
+| `key`        | `string` | 消息 key。                       |
+| `namespace?` | `string` | 消息命名空间，缺省使用构造选项。 |
 
 #### Returns
 
-[`ResolvedMessage`](../../rx-i18n/interfaces/ResolvedMessage.md)
+[`ResolvedMessage`](/api/rx-i18n/interfaces/ResolvedMessage.md)
 
-The source copy of the first hit; value is undefined on a miss.
+首个命中的源文案；未命中时 value 为 undefined。
 
 #### Inherited from
 
@@ -163,21 +163,21 @@ The source copy of the first hit; value is undefined on a miss.
 setLocale: locale => Promise<void>;
 ```
 
-Defined in: rxdb-i18n/dist/i18n.d.ts:66
+Defined in: [rx-i18n/dist/i18n.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n/dist/i18n.d.ts#L71)
 
-Writes the user's language preference in a local transaction; updates the in-memory state immediately in library-less mode.
+将用户语言偏好写入一次本地事务；无库模式立即更新内存状态。
 
 #### Parameters
 
-| Parameter | Type     | Description                  |
-| --------- | -------- | ---------------------------- |
-| `locale`  | `string` | A valid BCP 47 language tag. |
+| Parameter | Type     | Description              |
+| --------- | -------- | ------------------------ |
+| `locale`  | `string` | 有效的 BCP 47 语言标签。 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-Completes when the current runtime has refreshed; other runtimes follow asynchronously via reactive queries.
+当前运行时刷新完成后完成，其他运行时经响应式查询异步跟随。
 
 #### Inherited from
 
@@ -191,27 +191,27 @@ Completes when the current runtime has refreshed; other runtimes follow asynchro
 t: (key, params?, namespace?) => string;
 ```
 
-Defined in: rxdb-i18n/dist/i18n.d.ts:110
+Defined in: [rx-i18n/dist/i18n.d.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n/dist/i18n.d.ts#L115)
 
-Formats an ICU message; returns the key and records a local diagnostic when the whole chain misses.
+格式化 ICU 消息，全链缺失时返回 key 并记录本地诊断。
 
 #### Parameters
 
-| Parameter    | Type                                | Description                                                           |
-| ------------ | ----------------------------------- | --------------------------------------------------------------------- |
-| `key`        | `string`                            | The message key.                                                      |
-| `params?`    | `Record`&lt;`string`, `unknown`&gt; | ICU interpolation, plural or select parameters.                       |
-| `namespace?` | `string`                            | The message namespace; the constructor options are used when omitted. |
+| Parameter    | Type                                | Description                      |
+| ------------ | ----------------------------------- | -------------------------------- |
+| `key`        | `string`                            | 消息 key。                       |
+| `params?`    | `Record`&lt;`string`, `unknown`&gt; | ICU 插值、复数或 select 参数。   |
+| `namespace?` | `string`                            | 消息命名空间，缺省使用构造选项。 |
 
 #### Returns
 
 `string`
 
-The plain-text formatting result.
+纯文本格式化结果。
 
 #### Throws
 
-Throws when ICU parameters are missing or the parameter value type is unsupported.
+ICU 参数缺失或不支持参数值类型时抛错。
 
 #### Inherited from
 

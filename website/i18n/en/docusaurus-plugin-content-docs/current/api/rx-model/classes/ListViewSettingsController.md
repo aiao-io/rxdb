@@ -1,8 +1,8 @@
 # ListViewSettingsController
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view-settings.ts#L14)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view-settings.ts#L14)
 
-Popover positioning, pointer drag, and keyboard reorder for the list settings shared by all three frameworks.
+三框架共用的列表配置弹层定位、指针拖拽与键盘重排。
 
 ## Constructors
 
@@ -12,14 +12,14 @@ Popover positioning, pointer drag, and keyboard reorder for the list settings sh
 new ListViewSettingsController(root, options): ListViewSettingsController;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view-settings.ts#L20)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view-settings.ts#L20)
 
 #### Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `root`    | `HTMLElement`                                                                             |
-| `options` | [`ListViewSettingsControllerOptions`](../interfaces/ListViewSettingsControllerOptions.md) |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `root`    | `HTMLElement`                                                                                        |
+| `options` | [`ListViewSettingsControllerOptions`](/api/rx-model/interfaces/ListViewSettingsControllerOptions.md) |
 
 #### Returns
 
@@ -33,9 +33,9 @@ Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:20](https:/
 dispose(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view-settings.ts#L44)
+Defined in: [rx-model/src/entity-list/list-view-settings.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view-settings.ts#L44)
 
-Releases the popover and drag listeners, cancelling any uncommitted drag.
+释放弹层与拖拽监听，取消尚未提交的拖拽。
 
 #### Returns
 

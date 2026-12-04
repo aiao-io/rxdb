@@ -4,32 +4,34 @@
 function validateEntityMetadata(
   metadata,
   databaseSync?,
-  isSyncTypeUnsupported?
+  isSyncTypeUnsupported?,
+  isPermissionRuleUnsupported?
 ): readonly EntityMetadataValidationError[];
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:776](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L776)
+Defined in: [rx/src/entity/metadata-validate.ts:932](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L932)
 
-Validates a single entity's metadata declaration; returns all violations sorted by `namespace/entity/field/rule`.
+校验单个实体的元数据声明，返回按 `namespace/entity/field/rule` 排序的全部违规。
 
 ## Parameters
 
-| Parameter                | Type                                                                                                              | Description                                                                                                                                                                                                                                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `metadata`               | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                                                             | The entity metadata produced by `transitionMetadata()`                                                                                                                                                                                                                                                       |
-| `databaseSync?`          | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) | The database-level `rxdb.config.sync`; it takes effect when the entity does not declare `sync`. You may also pass the instance resolver `rxdb.entitySync`, in which case validation runs against the effective configuration including instance overrides. Omit to look only at the entity's own declaration |
-| `isSyncTypeUnsupported?` | `SyncTypeRestrictionLookup`                                                                                       | The repository-level sync strategy restriction lookup, see SyncTypeRestrictionLookup. Omit when the core knows no repository restrictions                                                                                                                                                                    |
+| Parameter                      | Type                                                                                                                        | Description                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`                     | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | `transitionMetadata()` 产出的实体元数据                                                                                                                         |
+| `databaseSync?`                | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 数据库级 `rxdb.config.sync`；实体没写 `sync` 时由它生效。 也可以传实例的解析器 `rxdb.entitySync`，此时连同实例覆盖一起按生效配置校验。 省略即只看实体自己的声明 |
+| `isSyncTypeUnsupported?`       | `SyncTypeRestrictionLookup`                                                                                                 | 仓储级同步策略限制查询，见 SyncTypeRestrictionLookup。 省略即核心不认识任何仓储限制                                                                             |
+| `isPermissionRuleUnsupported?` | `PermissionRuleRestrictionLookup`                                                                                           | 仓储级规则形式限制查询，见 PermissionRuleRestrictionLookup。 省略即核心不认识任何仓储限制                                                                       |
 
 ## Returns
 
-readonly [`EntityMetadataValidationError`](../interfaces/EntityMetadataValidationError.md)[]
+readonly [`EntityMetadataValidationError`](/api/rx/interfaces/EntityMetadataValidationError.md)[]
 
-The sorted list of violations; an empty array when there are none
+排序后的违规列表；无违规时为空数组
 
 ## Remarks
 
-Pure function: does not throw, does not modify inputs, does not access global state. Malformed inputs (`format: null`, a non-array `enum`, etc.)
-are always converted into violation entries rather than runtime crashes. Cross-entity aggregation and throwing are the job of `EntityManager.init()`.
+纯函数：不抛异常、不修改入参、不访问全局状态。畸形输入（`format: null`、非数组 `enum` 等）
+一律转成违规条目而不是运行时崩溃。跨实体聚合与抛错由 `EntityManager.init()` 负责。
 
 ## Example
 

@@ -4,37 +4,37 @@
 function useGraphNeighbors<T>(EntityType, options): RxDBResource<GraphQueryResult<NeighborResult<T, EdgeInfo>>>;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:397](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L397)
+Defined in: [rx-vue/src/hooks.ts:397](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L397)
 
-Finds the neighbor entities in a graph structure
+查找图结构中的邻居实体
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                      | Description                                            |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                       | Entity class                                           |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | Graph query options (entityId, direction, level, etc.) |
+| Parameter    | Type                                                                                                                                                              | Description                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `EntityType` | `T`                                                                                                                                                               | 实体类                                      |
+| `options`    | [`UseOptions`](/api/rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findNeighborsOptions"`&gt;&gt; | 图查询选项（entityId、direction、level 等） |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](../interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](../../rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
+[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-vue/type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](/api/rx-vue/interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
 
-A reactive resource object containing the neighbor entities
+包含邻居实体的响应式资源对象
 
 ## Example
 
 ```typescript
-// Hold it as a whole: the resource is a reactive object; destructuring gives a one-time snapshot (see RxDBResource)
+// 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 RxDBResource）
 const friends = useGraphNeighbors(User, {
   entityId: 'user-1',
   direction: 'out',
   level: 1
 });
-// In templates use friends.value / friends.isLoading
+// 模板里用 friends.value / friends.isLoading
 ```

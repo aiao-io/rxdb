@@ -4,9 +4,9 @@
 function normalizeManualOrderBy<O>(metadata, options): O;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L77)
+Defined in: [rx/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L77)
 
-Adds the default ordering to queries against manually ordered entities.
+给手动排序实体的查询补上默认排序
 
 ## Type Parameters
 
@@ -16,21 +16,21 @@ Adds the default ordering to queries against manually ordered entities.
 
 ## Parameters
 
-| Parameter  | Type                                                                                 | Description                                 |
-| ---------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](../type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | The entity metadata                         |
-| `options`  | `O`                                                                                  | The caller's query options, never rewritten |
+| Parameter  | Type                                                                                      | Description                  |
+| ---------- | ----------------------------------------------------------------------------------------- | ---------------------------- |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据                   |
+| `options`  | `O`                                                                                       | 调用方的查询选项，不会被改写 |
 
 ## Returns
 
 `O`
 
-When no `orderBy` is given (or an empty array is given), a new object padded to `[grouping fields… asc, sortOrder asc, id asc]`;
-otherwise returned unchanged
+未给 `orderBy`（或给了空数组）时补成 `[分组字段… asc, sortOrder asc, id asc]` 的新对象；
+其余情况原样返回
 
 ## Remarks
 
-Ordering given explicitly by the caller is respected as-is — never appended to, never rewritten. An empty array is treated as "not given": it expresses "order does not matter",
-but a live query's incremental merge only re-sorts when `orderBy` is non-empty, so leaving it empty would keep a dragged list from reordering.
-Grouping fields come first, so rows of the same group stay contiguous; the NULL group sorts first in both SQL backends and in-memory comparison.
-The returned object must be handed to both the runner and `createTask` — the cache key and the merge options both need the normalized copy.
+调用方显式给出的排序原样尊重，不追加、不改写。空数组按「没给」处理：它表达的是「不关心顺序」，
+而活查询的增量合并只在 `orderBy` 非空时重排，留空会让拖拽后的列表不换位。
+分组字段排在前面，同组的行因此连续；NULL 组在两端 SQL 与内存比较里都排在最前。
+返回的对象要同时交给 runner 与 `createTask`——缓存键与合并选项都得是归一化后的那份。

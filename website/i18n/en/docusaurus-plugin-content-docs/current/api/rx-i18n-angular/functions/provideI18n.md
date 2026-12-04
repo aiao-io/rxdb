@@ -4,18 +4,18 @@
 function provideI18n(runtime): Provider;
 ```
 
-Defined in: [rxdb-i18n-angular/src/use-i18n.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-angular/src/use-i18n.ts#L24)
+Defined in: [rx-i18n-angular/src/use-i18n.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-angular/src/use-i18n.ts#L24)
 
-Provides the runtime in the current injector; destruction is the caller's responsibility.
+在当前注入器中提供运行时，销毁责任归调用方。
 
 ## Parameters
 
-| Parameter | Type                                                                                          | Description                                                       |
-| --------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `runtime` | \| [`I18n`](../../rx-i18n/classes/I18n.md) \| (() => [`I18n`](../../rx-i18n/classes/I18n.md)) | An already created runtime or a synchronous construction factory. |
+| Parameter | Type                                                                                        | Description                    |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------ |
+| `runtime` | \| [`I18n`](/api/rx-i18n/classes/I18n.md) \| (() => [`I18n`](/api/rx-i18n/classes/I18n.md)) | 已创建的运行时或同步构造工厂。 |
 
 ## Returns
 
 `Provider`
 
-The Angular provider.
+Angular provider。

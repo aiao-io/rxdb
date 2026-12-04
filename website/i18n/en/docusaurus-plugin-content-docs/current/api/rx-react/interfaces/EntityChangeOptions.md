@@ -1,16 +1,18 @@
 # EntityChangeOptions
 
-Defined in: [rxdb-react/src/use-entity-change.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L21)
+Defined in: [rx-react/src/use-entity-change.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L21)
 
-Time window configuration for [useEntityChange](../functions/useEntityChange.md).
+[useEntityChange](/api/rx-react/functions/useEntityChange.md) 的时间窗配置。
 
 ## Remarks
 
-Both fields are in **milliseconds**, defaulting to `0`; when both are set they apply **in series**, in the fixed order `debounceTime → auditTime`, not as either/or.
+两个字段单位均为**毫秒**，默认 `0`；同时设置时**串联**生效，
+顺序固定为 `debounceTime → auditTime`，不是二选一。
 
-Only **positive finite values** take effect: `0` (the default), negative values, `NaN` and `Infinity` all mean the corresponding operator is not attached. When both windows are disabled, patches pass through synchronously and the component can re-render within the same update batch.
+仅**正有限值**生效：`0`（默认）、负值、`NaN`、`Infinity` 一律表示不挂入对应
+operator。两个窗口都禁用时 patch 同步透传，组件能在同一批更新里完成重渲染。
 
-Changing a window value rebuilds the pipeline and re-subscribes.
+改变窗口值会重建管道并重新订阅。
 
 ## Properties
 
@@ -20,9 +22,9 @@ Changing a window value rebuilds the pipeline and re-subscribes.
 auditTime?: number;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L25)
+Defined in: [rx-react/src/use-entity-change.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L25)
 
-Sampling window in milliseconds: only the last patch within the window is let through, providing a stable refresh throttle for continuous input.
+采样窗口毫秒数：窗口内只放行最后一次 patch，为持续输入提供稳定的刷新节流。
 
 ---
 
@@ -32,6 +34,6 @@ Sampling window in milliseconds: only the last patch within the window is let th
 debounceTime?: number;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L23)
+Defined in: [rx-react/src/use-entity-change.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L23)
 
-Debounce window in milliseconds: patches are let through only after input has been quiet for this long; no re-render during continuous input.
+防抖窗口毫秒数：安静满该时长才放行，持续输入期间不重渲染。

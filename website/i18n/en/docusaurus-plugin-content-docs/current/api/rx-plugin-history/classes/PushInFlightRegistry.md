@@ -1,23 +1,23 @@
 # PushInFlightRegistry
 
-Defined in: [packages/rx-plugin-history/src/push-inflight.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/push-inflight.ts#L48)
+Defined in: [rx-plugin-history/src/push-inflight.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L48)
 
-In-process registry of "which changes are currently flying to the remote".
+「哪些变更此刻正在飞往远端」的进程内登记处。
 
 ## Remarks
 
-It exists because of a timing gap: undo's criterion is "not yet pushed", and the data source for that,
-`RxDBSync.lastPushedChangeId`, is only written when a push **commits**. The push's remote round trip happens outside the transaction,
-so in the window between "already sent" and "watermark not yet advanced", `undo()` would allow through a change that has actually already reached
-the remote.
+存在的理由是一个时序缺口：撤销的判据是「还没推上去」，而这件事的数据源
+`RxDBSync.lastPushedChangeId` 只在 push **提交**时才写。push 的远端往返在事务之外，
+于是「已经发出去了、水位线还没推进」这段窗口里，`undo()` 会放行一条其实已经到达
+远端的变更。
 
-Undo **produces no new change rows** (`undo-redo-apply.ts` only marks the original row with `revertChangeId`),
-and the outbound query filters `revertChangeId = null` — from then on the remote has the change and the local side does not, and no
-push will ever deliver that difference. This registry fills that window: in-flight counts as pushed.
+撤销**不产生新的变更行**（`undo-redo-apply.ts` 只给原行打 `revertChangeId` 标记），
+而出站查询过滤 `revertChangeId = null` —— 那条变更从此远端有、本地无，且没有任何
+一次 push 会把这个差异送出去。本登记处把那段窗口填上：在飞即视同已推。
 
-**Covers this process only.** When multiple tabs / Tauri processes share one local database, another process's push
-is invisible here. Cross-process would require a lease row in the database, and the push path currently has no
-cross-process mutual exclusion at all (two processes would each push the same batch of changes) — that is a different problem, not one to pretend to solve here.
+**只覆盖本进程。** 多 tab / Tauri 多进程共享同一份本地库时，另一个进程的 push
+在这里是看不见的。跨进程要的是数据库里的一条租约行，而 push 路径目前整体就没有
+跨进程互斥（两个进程会各自推同一批变更），那是另一个问题，不在这里假装解决。
 
 ## Constructors
 
@@ -39,15 +39,15 @@ new PushInFlightRegistry(): PushInFlightRegistry;
 session(): PushInFlightSession;
 ```
 
-Defined in: [packages/rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/push-inflight.ts#L58)
+Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L58)
 
-Starts a round of claims.
+开一轮认领。
 
 #### Returns
 
-[`PushInFlightSession`](../interfaces/PushInFlightSession.md)
+[`PushInFlightSession`](/api/rx-plugin-history/interfaces/PushInFlightSession.md)
 
-The claim handle of this round; the caller must call [PushInFlightSession.release](../interfaces/PushInFlightSession.md#release) in `finally`
+本轮的认领句柄；调用方必须在 `finally` 里 [PushInFlightSession.release](/api/rx-plugin-history/interfaces/PushInFlightSession.md#release)
 
 ---
 
@@ -57,12 +57,12 @@ The claim handle of this round; the caller must call [PushInFlightSession.releas
 snapshot(): ReadonlyMap<string, number>;
 ```
 
-Defined in: [packages/rx-plugin-history/src/push-inflight.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-history/src/push-inflight.ts#L80)
+Defined in: [rx-plugin-history/src/push-inflight.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L80)
 
-All currently in-flight claims, taking the maximum per repository.
+当前全部在飞认领，按仓库取最大值。
 
 #### Returns
 
 `ReadonlyMap`&lt;`string`, `number`&gt;
 
-`namespace:entity` -> the largest change id in flight; an empty Map when there are no claims
+`namespace:entity` -> 正在飞的最大 change id；没有任何认领时是空 Map

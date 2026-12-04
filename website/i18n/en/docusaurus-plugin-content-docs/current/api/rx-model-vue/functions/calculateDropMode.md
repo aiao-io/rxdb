@@ -4,9 +4,9 @@
 function calculateDropMode(clientY, rect, isGroup): QueryDropMode;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L83)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L83)
 
-Computes the drop mode from the position of clientY in the target rectangle (group mode includes an into range)
+按 clientY 在目标矩形中的位置计算放置模式（组模式含 into 区间）
 
 ## Parameters
 
@@ -18,4 +18,4 @@ Computes the drop mode from the position of clientY in the target rectangle (gro
 
 ## Returns
 
-[`QueryDropMode`](../type-aliases/QueryDropMode.md)
+[`QueryDropMode`](/api/rx-model-vue/type-aliases/QueryDropMode.md)

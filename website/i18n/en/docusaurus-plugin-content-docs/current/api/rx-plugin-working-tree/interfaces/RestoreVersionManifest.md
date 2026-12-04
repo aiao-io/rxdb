@@ -1,12 +1,13 @@
 # RestoreVersionManifest
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L99)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L99)
 
-The version manifest: the two values the user compares against "what do I have over here".
+版本 manifest：用户比对「我这边是多少」的那两个值。
 
 ## Remarks
 
-Both are taken from the **current process**, not read back from the data. When the versions mismatch, the value in the data is exactly the untrustworthy one; reporting it only makes the user cross-check two numbers of unknown provenance.
+两项都取自**当前进程**，不从数据里读回来。版本不匹配时，数据里那个值正是不可信的那一个；
+把它报出来只会让用户拿两个来源不明的数字互相印证。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Both are taken from the **current process**, not read back from the data. When t
 readonly codecVersion: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L101)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L101)
 
-The current client's change codec version; equals `RX_CHANGE_CODEC_VERSION`
+当前客户端的 change codec 版本；等于 `RX_CHANGE_CODEC_VERSION`
 
 ---
 
@@ -28,6 +29,6 @@ The current client's change codec version; equals `RX_CHANGE_CODEC_VERSION`
 readonly entityResolved: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L104)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L104)
 
-Can the ChangeSet's target entity be resolved on the current client
+该 ChangeSet 的目标实体在当前客户端解析得到吗

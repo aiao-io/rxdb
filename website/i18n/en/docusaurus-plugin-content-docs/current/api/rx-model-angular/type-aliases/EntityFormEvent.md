@@ -24,11 +24,11 @@ type EntityFormEvent =
     };
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:38
+Defined in: [rx-model/dist/entity-form/headless.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L38)
 
-Reason for a form state change.
+表单状态变化原因。
 
 ## Remarks
 
-`validationErrors` only describes the parse failures of this `setField` input, consistent with the default form's `validationErrors` output,
-and does not include existing errors of other fields; read the snapshot's `errors` for the full errors, and the `validationChanged` published by `validate()` is also the full result.
+`validationErrors` 只描述本次 `setField` 输入的解析失败，与默认表单的 `validationErrors` 输出一致，
+不含其他字段的既有错误；全量错误读快照 `errors`，`validate()` 发布的 `validationChanged` 也是全量结果。

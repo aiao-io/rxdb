@@ -1,6 +1,6 @@
 # SupabaseRlsCheckOptions
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L16)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L135)
 
 ## Properties
 
@@ -10,9 +10,9 @@ Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:16](https://
 failureMode?: "warn" | "throw";
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L21)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L140)
 
-On a failed check, only warn or directly block the connection
+检查失败时仅告警还是直接阻断连接
 
 ---
 
@@ -22,9 +22,9 @@ On a failed check, only warn or directly block the connection
 rpcName?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L18)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L137)
 
-The RPC name used by the self-check
+自检使用的 RPC 名称
 
 ---
 
@@ -34,6 +34,6 @@ The RPC name used by the self-check
 tables?: SupabaseRlsCheckTable[];
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/supabase.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/supabase.interface.ts#L24)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L143)
 
-The custom tables to check; derived from rxdb.entities by default
+自定义要检查的表；默认从 rxdb.entities 推导

@@ -4,51 +4,45 @@
 function buildVersionedDomain(entities): VersionedDomain;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:426](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L426)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:426](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L426)
 
-Computes the versioned domain from entity registrations
+从实体登记算出版本化域
 
 ## Parameters
 
-| Parameter  | Type                                                                                   | Description                                       |
-| ---------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `entities` | readonly [`VersionedDomainEntityInput`](../interfaces/VersionedDomainEntityInput.md)[] | All registered entities; **will not be modified** |
+| Parameter  | Type                                                                                                            | Description                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `entities` | readonly [`VersionedDomainEntityInput`](/api/rx-plugin-working-tree/interfaces/VersionedDomainEntityInput.md)[] | 全部已登记实体；**不会被修改** |
 
 ## Returns
 
-[`VersionedDomain`](../interfaces/VersionedDomain.md)
+[`VersionedDomain`](/api/rx-plugin-working-tree/interfaces/VersionedDomain.md)
 
-A domain view that is independent of input order and reproducibly constructs item-by-item equal results
+一份与输入顺序无关、可重复构造出逐项相等结果的域视图
 
 ## Throws
 
-RxDBError when a registration cannot report any physical table name
+RxDBError 某条登记报不出任何物理表名时
 
 ## Remarks
 
-A pure function: constructed twice from the same input, the two lists are item-by-item equal, and neither the
-passed array nor the objects inside it are mutated — downstream judgment receives a **view** of the domain,
-and the domain itself does not change after construction.
+纯函数：同一份输入构造两次，两份清单逐项相等，且传进来的数组与其中的对象都不被改动——
+下游判定拿到的是域的**视图**，域自己在构造之后也不再变。
 
-Table names are normalized to lowercase here, so "normalization" happens in only two places on the whole
-chain: domain construction (on registrations) and raw judgment (on statements). Leaving normalization to the
-six adapters individually means a single loose implementation anywhere punches a hole in the whole line.
+表名在这里统一归一化成小写，于是「归一化」这件事在整条链上只有两处：域构造（对登记）
+与 raw 判定（对语句）。交给六个适配器各自归一化的话，它们只需要有一份写松，整条防线就有洞。
 
-Each tracked table's addressable names are reported by the **adapter** (see
-[VersionedDomainEntityInput.physicalTableNames](../interfaces/VersionedDomainEntityInput.md#physicaltablenames)),
-usually two: the logical name and the SQLite family's physical name. The domain does not guess, and neither
-does the judgment — the judgment side has no namespace to compare against and can only guess by prefix;
-guessing wide hits FTS shadow tables by mistake, guessing narrow is that hole; and a guess on the domain side
-is a second set of rules that would not error when the original changes, only start computing wrong.
+每张 tracked 表的可寻址名字由**适配器**报（见 [VersionedDomainEntityInput.physicalTableNames](/api/rx-plugin-working-tree/interfaces/VersionedDomainEntityInput.md#physicaltablenames)），
+通常两个：逻辑名与 SQLite 家族的物理名。域不猜、判定也不猜——判定那一侧没有命名空间可比对，
+只能按前缀猜，猜宽了误伤 FTS 影子表，猜窄了就是那个洞；而域这边猜出来的是第二份规则，
+原件改了它不会报错，只会开始算错。
 
-When a registration cannot report any name, it **throws**, see normalizePhysicalTableNames.
+一条登记报不出任何名字时**抛**，见 normalizePhysicalTableNames。
 
-Registrations are indexed by **identity** (`namespace:entityName`), with a second bare-name index for call
-sites that only have an entity name (the contract at the `RxDBAdapter.upsertMany()` layer has no namespace).
-On a bare-name collision no entry is picked as the representative — any pick would have to rely on
-registration order, which is the written order of `config.entities`, and changing one unrelated line would
-change the answer. Collisions are left to the judgment side, which explicitly treats them as "counts only
-when all agree".
+登记按**身份**（`namespace:entityName`）索引，另建一份裸名索引供只有实体名的调用点用
+（`RxDBAdapter.upsertMany()` 这一层的契约里没有命名空间）。裸名撞车时不挑一条当代表——
+挑哪条都得靠登记顺序，而顺序是 `config.entities` 的书写顺序，改一行无关代码就会换答案。
+撞车交由判定那一侧显式按「全体一致才作数」处理。
 
 ## Example
 
@@ -78,9 +72,9 @@ const domain = buildVersionedDomain([
 
 domain.classifyEntity('Post'); // 'tracked'
 domain.classifyEntity('ProductCache'); // 'untracked'
-domain.classifyEntity('FileMeta'); // 'untracked' — change logging is off
-domain.classifyEntity('Post', 'shop'); // 'tracked' — no such registration, falls back to the default
-domain.hasEntity('Post', 'shop'); // false — this is where it differs from the line above
-domain.isUntrackedField('Post', 'title_norm'); // true — a registered derived column
-domain.isUntrackedField('Comment', 'title_norm'); // false — another table's same-named column is not exempt along with it
+domain.classifyEntity('FileMeta'); // 'untracked' —— 关闭了变更日志
+domain.classifyEntity('Post', 'shop'); // 'tracked' —— 没这条登记，按默认值
+domain.hasEntity('Post', 'shop'); // false —— 与上一行的区别就在这里
+domain.isUntrackedField('Post', 'title_norm'); // true —— 登记过的派生列
+domain.isUntrackedField('Comment', 'title_norm'); // false —— 别的表的同名列不跟着豁免
 ```

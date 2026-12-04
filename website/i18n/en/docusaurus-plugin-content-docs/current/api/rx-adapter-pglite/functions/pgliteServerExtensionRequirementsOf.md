@@ -4,20 +4,22 @@
 function pgliteServerExtensionRequirementsOf(entities): PGliteServerExtensionRequirements;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L38)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L38)
 
-The PGlite server extensions a set of entities requires the adapter to load (see `pglite-server-extensions.ts`): `btree_gist` is required whenever any entity declares range exclusion (`exclusions`).
+一组实体要求适配器装载的 PGlite 服务端扩展（见 `pglite-server-extensions.ts`）：
+有实体声明了区间排他（`exclusions`）即要 `btree_gist`。
 
 ## Parameters
 
-| Parameter  | Type                                                           | Description                                                          |
-| ---------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `entities` | readonly [`EntityType`](../../rx/type-aliases/EntityType.md)[] | Entities participating in database creation (`rxdb.config.entities`) |
+| Parameter  | Type                                                          | Description                              |
+| ---------- | ------------------------------------------------------------- | ---------------------------------------- |
+| `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 参与建库的实体（`rxdb.config.entities`） |
 
 ## Returns
 
-[`PGliteServerExtensionRequirements`](../interfaces/PGliteServerExtensionRequirements.md)
+[`PGliteServerExtensionRequirements`](/api/rx-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md)
 
 ## Remarks
 
-Under browser / Node the adapter loads them automatically based on this. On the desktop (Electron), PGlite is created by the host on the main process; the host uses the same decision to determine whether to install `@electric-sql/pglite/contrib/btree_gist` in `createRuntime`.
+浏览器 / Node 下适配器据此自动装载；桌面端（Electron）的 PGlite 由宿主在主进程创建，
+宿主用同一个判定决定要不要在 `createRuntime` 里装 `@electric-sql/pglite/contrib/btree_gist`。

@@ -4,29 +4,29 @@ sidebar_label: 'DevToolsMessage⟨T⟩'
 
 # DevToolsMessage`<T>`
 
-Defined in: [types.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L89)
+Defined in: [types.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L89)
 
-The base message structure.
+基础消息结构。
 
 ## Extended by
 
-- [`BranchesMessage`](BranchesMessage.md)
-- [`ClearMessage`](ClearMessage.md)
-- [`CreateBranchMessage`](CreateBranchMessage.md)
-- [`DbInfoMessage`](DbInfoMessage.md)
-- [`DbModelInfoMessage`](DbModelInfoMessage.md)
-- [`DeleteBranchMessage`](DeleteBranchMessage.md)
-- [`DisconnectRxdbMessage`](DisconnectRxdbMessage.md)
-- [`DisconnectRxdbResultMessage`](DisconnectRxdbResultMessage.md)
-- [`EntityDataMessage`](EntityDataMessage.md)
-- [`EventMessage`](EventMessage.md)
-- [`GetBranchesMessage`](GetBranchesMessage.md)
-- [`HandshakeAckMessage`](HandshakeAckMessage.md)
-- [`HandshakeMessage`](HandshakeMessage.md)
-- [`InspectDbMessage`](InspectDbMessage.md)
-- [`PingMessage`](PingMessage.md)
-- [`QueryEntityMessage`](QueryEntityMessage.md)
-- [`SwitchBranchMessage`](SwitchBranchMessage.md)
+- [`BranchesMessage`](/api/rx-devtools/interfaces/BranchesMessage.md)
+- [`ClearMessage`](/api/rx-devtools/interfaces/ClearMessage.md)
+- [`CreateBranchMessage`](/api/rx-devtools/interfaces/CreateBranchMessage.md)
+- [`DbInfoMessage`](/api/rx-devtools/interfaces/DbInfoMessage.md)
+- [`DbModelInfoMessage`](/api/rx-devtools/interfaces/DbModelInfoMessage.md)
+- [`DeleteBranchMessage`](/api/rx-devtools/interfaces/DeleteBranchMessage.md)
+- [`DisconnectRxdbMessage`](/api/rx-devtools/interfaces/DisconnectRxdbMessage.md)
+- [`DisconnectRxdbResultMessage`](/api/rx-devtools/interfaces/DisconnectRxdbResultMessage.md)
+- [`EntityDataMessage`](/api/rx-devtools/interfaces/EntityDataMessage.md)
+- [`EventMessage`](/api/rx-devtools/interfaces/EventMessage.md)
+- [`GetBranchesMessage`](/api/rx-devtools/interfaces/GetBranchesMessage.md)
+- [`HandshakeAckMessage`](/api/rx-devtools/interfaces/HandshakeAckMessage.md)
+- [`HandshakeMessage`](/api/rx-devtools/interfaces/HandshakeMessage.md)
+- [`InspectDbMessage`](/api/rx-devtools/interfaces/InspectDbMessage.md)
+- [`PingMessage`](/api/rx-devtools/interfaces/PingMessage.md)
+- [`QueryEntityMessage`](/api/rx-devtools/interfaces/QueryEntityMessage.md)
+- [`SwitchBranchMessage`](/api/rx-devtools/interfaces/SwitchBranchMessage.md)
 
 ## Type Parameters
 
@@ -42,7 +42,7 @@ The base message structure.
 direction: MessageDirection;
 ```
 
-Defined in: [types.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L91)
+Defined in: [types.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L91)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [types.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 payload: T;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 ---
 
@@ -102,4 +102,4 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 type: MessageType;
 ```
 
-Defined in: [types.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L92)
+Defined in: [types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L92)

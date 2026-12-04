@@ -1,16 +1,16 @@
 # WaSqliteMiniProgramOptions
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:227](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L227)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:227](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L227)
 
-Config of the WeChat mini program wa-sqlite adapter (the WeChat convenience shape).
+微信小程序版 wa-sqlite adapter 配置（微信便利形状）。
 
-Kept as an interface so downstream code can continue to `extends` / `implements` it. For the platform-agnostic injection see
-[WaSqliteMiniProgramHostOptions](WaSqliteMiniProgramHostOptions.md); the adapter and the client accept the union
-[WaSqliteMiniProgramAdapterOptions](../type-aliases/WaSqliteMiniProgramAdapterOptions.md) of the two.
+保持为 interface，下游可以继续 `extends` / `implements`。平台无关的注入方式见
+[WaSqliteMiniProgramHostOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramHostOptions.md)，adapter 与客户端接收二者的联合
+[WaSqliteMiniProgramAdapterOptions](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md)。
 
 ## Extends
 
-- [`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md)
+- [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md)
 
 ## Properties
 
@@ -20,13 +20,13 @@ Kept as an interface so downstream code can continue to `extends` / `implements`
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L215)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L215)
 
-The SQLite page cache, in KB.
+SQLite 页缓存，单位 KB。
 
 #### Inherited from
 
-[`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md).[`cacheSizeKb`](WaSqliteMiniProgramBaseOptions.md#cachesizekb)
+[`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`cacheSizeKb`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#cachesizekb)
 
 ---
 
@@ -36,13 +36,13 @@ The SQLite page cache, in KB.
 databaseRoot?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L213)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L213)
 
-The database file directory. Defaults to `${host.userDataPath}/rxdb-wa-sqlite` (`wx.env.USER_DATA_PATH` for WeChat).
+数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。
 
 #### Inherited from
 
-[`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md).[`databaseRoot`](WaSqliteMiniProgramBaseOptions.md#databaseroot)
+[`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`databaseRoot`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#databaseroot)
 
 ---
 
@@ -52,9 +52,9 @@ The database file directory. Defaults to `${host.userDataPath}/rxdb-wa-sqlite` (
 host?: undefined;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L234)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L234)
 
-Mutually exclusive with `wechat`.
+与 `wechat` 互斥。
 
 ---
 
@@ -64,13 +64,13 @@ Mutually exclusive with `wechat`.
 moduleFactory: WaSqliteModuleFactory;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L207)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L207)
 
-The synchronous wa-sqlite module factory, obtained from `loadSubframeModuleFactory()`.
+同步 wa-sqlite 模块工厂，取自 `loadSubframeModuleFactory()`。
 
 #### Inherited from
 
-[`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md).[`moduleFactory`](WaSqliteMiniProgramBaseOptions.md#modulefactory)
+[`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`moduleFactory`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#modulefactory)
 
 ---
 
@@ -80,13 +80,13 @@ The synchronous wa-sqlite module factory, obtained from `loadSubframeModuleFacto
 repositories?: Record<string, WaSqliteMiniProgramRepositoryConstructor<RepositoryBase<AnyEntityType>>>;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L217)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L217)
 
-Overrides the default repository implementations.
+覆盖默认仓库实现。
 
 #### Inherited from
 
-[`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md).[`repositories`](WaSqliteMiniProgramBaseOptions.md#repositories)
+[`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`repositories`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#repositories)
 
 ---
 
@@ -96,13 +96,13 @@ Overrides the default repository implementations.
 wasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L211)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L211)
 
-The in-package wasm path. Mini program WASM runtimes do not accept URLs or ArrayBuffers.
+代码包内 wasm 路径。小程序 WASM 运行时不接受 URL 或 ArrayBuffer。
 
 #### Inherited from
 
-[`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md).[`wasmPath`](WaSqliteMiniProgramBaseOptions.md#wasmpath)
+[`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`wasmPath`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#wasmpath)
 
 ---
 
@@ -112,13 +112,13 @@ The in-package wasm path. Mini program WASM runtimes do not accept URLs or Array
 wasmRuntime: MiniProgramWasmRuntime;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L209)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L209)
 
-The mini program WASM runtime: the global `WXWebAssembly` for WeChat, `TTWebAssembly` for Douyin.
+小程序 WASM 运行时，微信为全局 `WXWebAssembly`，抖音为 `TTWebAssembly`。
 
 #### Inherited from
 
-[`WaSqliteMiniProgramBaseOptions`](WaSqliteMiniProgramBaseOptions.md).[`wasmRuntime`](WaSqliteMiniProgramBaseOptions.md#wasmruntime)
+[`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`wasmRuntime`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#wasmruntime)
 
 ---
 
@@ -128,7 +128,7 @@ The mini program WASM runtime: the global `WXWebAssembly` for WeChat, `TTWebAsse
 wechat: MiniProgramWechatApi;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L232)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:232](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L232)
 
-The WeChat mini program global `wx`, a convenience shape for `host: createWechatMiniProgramHost(wx)`.
-Injected explicitly, so the platform global is not hidden inside the library.
+微信小程序全局 `wx`，是 `host: createWechatMiniProgramHost(wx)` 的便利形状。
+显式注入，避免把平台全局藏进库内部。

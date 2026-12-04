@@ -4,6 +4,6 @@
 const TRANSACTION_COMMIT: 'TRANSACTION_COMMIT';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L50)
+Defined in: [rx/src/rx-events.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L54)
 
-Transaction commit; the entity events inside this transaction were already emitted **before** it, so do not wait for it to refresh the UI.
+事务提交；本次事务内的实体事件在它**之前**已经发过，不要等它再刷 UI

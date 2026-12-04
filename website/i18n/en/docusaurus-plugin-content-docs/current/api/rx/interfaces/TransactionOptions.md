@@ -1,8 +1,8 @@
 # TransactionOptions
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L182)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L182)
 
-Options of `transaction()`.
+`transaction()` 的可选项。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Options of `transaction()`.
 readonly transactionLog?: boolean;
 ```
 
-Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L186)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L186)
 
-Whether to write a transaction log (the transactionId used by change history). Defaults to `true`.
+是否写事务日志（变更历史用的 transactionId）。默认 `true`。

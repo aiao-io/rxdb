@@ -4,18 +4,18 @@
 function createDevToolsNativeFilesProvider(ports): DevToolsNativeFilesProvider;
 ```
 
-Defined in: [native/native-files-provider.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L181)
+Defined in: [native/native-files-provider.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L181)
 
-Creates a `files` provider backed by the native filesystem.
+建一个原生文件后端的 `files` provider。
 
 ## Parameters
 
-| Parameter | Type                                                                                    | Description                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ports`   | [`DevToolsNativeFilesProviderPorts`](../interfaces/DevToolsNativeFilesProviderPorts.md) | Host file capabilities, the real transfer limit and (optionally) the diagnostic snapshot port. |
+| Parameter | Type                                                                                                  | Description                                          |
+| --------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `ports`   | [`DevToolsNativeFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsNativeFilesProviderPorts.md) | 宿主文件能力、真实传输上限与（可选的）诊断快照端口。 |
 
 ## Returns
 
-[`DevToolsNativeFilesProvider`](../interfaces/DevToolsNativeFilesProvider.md)
+[`DevToolsNativeFilesProvider`](/api/rx-devtools/interfaces/DevToolsNativeFilesProvider.md)
 
-A provider that can be installed directly into the `DevToolsProviderRegistry`.
+可直接装进 `DevToolsProviderRegistry` 的 provider。

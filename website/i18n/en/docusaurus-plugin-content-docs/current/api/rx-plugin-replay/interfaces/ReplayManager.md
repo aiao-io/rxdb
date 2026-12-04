@@ -1,12 +1,13 @@
 # ReplayManager
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L94)
+Defined in: [rx-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L94)
 
-Recording/replay entry point (`rxdb.replay`).
+录制回放入口（`rxdb.replay`）。
 
 ## Remarks
 
-Except `state$`, all members reject `RxDBReplayError('not_installed')` when the plugin is not installed (before `connect()`) or the scope has been released.
+除 `state$` 外，所有成员在插件未安装（`connect()` 之前）或作用域已释放时 reject
+`RxDBReplayError('not_installed')`。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Except `state$`, all members reject `RxDBReplayError('not_installed')` when the 
 readonly state$: Observable<ReplayState>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L96)
+Defined in: [rx-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L96)
 
-Recording state; new subscribers receive the current value immediately.
+录制状态；新订阅者立即收到当前值。
 
 ## Methods
 
@@ -28,9 +29,9 @@ Recording state; new subscribers receive the current value immediately.
 deleteSession(sessionId): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L131)
+Defined in: [rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L131)
 
-Deletes a session and all of its events (in the same transaction). This is the only way to free recording database space; the plugin never deletes automatically.
+删除一个会话及其全部事件（同一事务）。这是释放录制库空间的唯一途径，插件从不自动删除。
 
 #### Parameters
 
@@ -44,7 +45,7 @@ Deletes a session and all of its events (in the same transaction). This is the o
 
 #### Throws
 
-`RxDBReplayError`: `session_recording` (still recording), `session_not_found`
+`RxDBReplayError`：`session_recording`（正在录制）、`session_not_found`
 
 ---
 
@@ -54,9 +55,9 @@ Deletes a session and all of its events (in the same transaction). This is the o
 exportSession(sessionId): Promise<ReplaySessionExport>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L125)
+Defined in: [rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L125)
 
-Exports the whole session (can be `JSON.stringify`ed for archiving or sharing).
+导出整个会话（可 `JSON.stringify` 后存档或分享）。
 
 #### Parameters
 
@@ -66,7 +67,7 @@ Exports the whole session (can be `JSON.stringify`ed for archiving or sharing).
 
 #### Returns
 
-`Promise`&lt;[`ReplaySessionExport`](ReplaySessionExport.md)&gt;
+`Promise`&lt;[`ReplaySessionExport`](/api/rx-plugin-replay/interfaces/ReplaySessionExport.md)&gt;
 
 #### Throws
 
@@ -80,9 +81,9 @@ Exports the whole session (can be `JSON.stringify`ed for archiving or sharing).
 listCommitMarkers(sessionId): Promise<ReplayCommitMarker[]>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L119)
+Defined in: [rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L119)
 
-Commit markers in the session, in ascending `seq` order.
+会话里的 commit 标记，`seq` 升序。
 
 #### Parameters
 
@@ -92,7 +93,7 @@ Commit markers in the session, in ascending `seq` order.
 
 #### Returns
 
-`Promise`&lt;[`ReplayCommitMarker`](ReplayCommitMarker.md)[]&gt;
+`Promise`&lt;[`ReplayCommitMarker`](/api/rx-plugin-replay/interfaces/ReplayCommitMarker.md)[]&gt;
 
 #### Throws
 
@@ -106,13 +107,13 @@ Commit markers in the session, in ascending `seq` order.
 listSessions(): Promise<ReplaySessionInfo[]>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L107)
+Defined in: [rx-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L107)
 
-All sessions, in descending `startedAt` order.
+全部会话，`startedAt` 倒序。
 
 #### Returns
 
-`Promise`&lt;[`ReplaySessionInfo`](ReplaySessionInfo.md)[]&gt;
+`Promise`&lt;[`ReplaySessionInfo`](/api/rx-plugin-replay/interfaces/ReplaySessionInfo.md)[]&gt;
 
 ---
 
@@ -122,16 +123,16 @@ All sessions, in descending `startedAt` order.
 readEvents(sessionId, range?): Promise<eventWithTime[]>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L113)
+Defined in: [rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L113)
 
-Reads the events of a session in ascending `seq` order; when a range is given, only events whose `timestamp` falls inside it are read.
+读一个会话的事件，`seq` 升序；给了区间则只读 `timestamp` 落在区间内的。
 
 #### Parameters
 
-| Parameter   | Type                                      |
-| ----------- | ----------------------------------------- |
-| `sessionId` | `string`                                  |
-| `range?`    | [`ReplayEventRange`](ReplayEventRange.md) |
+| Parameter   | Type                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
+| `sessionId` | `string`                                                                   |
+| `range?`    | [`ReplayEventRange`](/api/rx-plugin-replay/interfaces/ReplayEventRange.md) |
 
 #### Returns
 
@@ -149,9 +150,9 @@ Reads the events of a session in ascending `seq` order; when a range is given, o
 restoreToCommit(commitId): Promise<ReplayRestoreResult>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L139)
+Defined in: [rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L139)
 
-Restores the working tree to a commit (fetches fresh credentials from the moment before the restore and calls `workingTree.restore()`).
+把工作树恢复到某个 commit（取恢复前那一刻的新鲜凭据调 `workingTree.restore()`）。
 
 #### Parameters
 
@@ -161,11 +162,11 @@ Restores the working tree to a commit (fetches fresh credentials from the moment
 
 #### Returns
 
-`Promise`&lt;[`ReplayRestoreResult`](../type-aliases/ReplayRestoreResult.md)&gt;
+`Promise`&lt;[`ReplayRestoreResult`](/api/rx-plugin-replay/type-aliases/ReplayRestoreResult.md)&gt;
 
 #### Throws
 
-`RxDBReplayError('working_tree_unavailable')`: the working tree plugin is not installed; other errors are passed through as-is
+`RxDBReplayError('working_tree_unavailable')`：没装工作树插件；其余错误原样透传
 
 ---
 
@@ -175,19 +176,19 @@ Restores the working tree to a commit (fetches fresh credentials from the moment
 start(): Promise<string>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L103)
+Defined in: [rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L103)
 
-Starts recording a new session.
+开始录制一个新会话。
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
-Id of the new session
+新会话 id
 
 #### Throws
 
-`RxDBReplayError`: `no_dom`, `already_recording`, `store_limit`, `recording_db_unavailable`
+`RxDBReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`
 
 ---
 
@@ -197,9 +198,9 @@ Id of the new session
 stop(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L105)
+Defined in: [rx-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L105)
 
-Stops recording and flushes remaining events; returns immediately when not recording. Throws the original error when the flush fails.
+停止录制并冲刷剩余事件；未在录制时直接返回。冲刷失败时抛原错误。
 
 #### Returns
 
@@ -213,10 +214,10 @@ Stops recording and flushes remaining events; returns immediately when not recor
 usage(): Promise<ReplayUsage>;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/types.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/types.ts#L133)
+Defined in: [rx-plugin-replay/src/types.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L133)
 
-Current usage of the recording database and the effective limits.
+录制库当前用量与生效的上限。
 
 #### Returns
 
-`Promise`&lt;[`ReplayUsage`](ReplayUsage.md)&gt;
+`Promise`&lt;[`ReplayUsage`](/api/rx-plugin-replay/interfaces/ReplayUsage.md)&gt;

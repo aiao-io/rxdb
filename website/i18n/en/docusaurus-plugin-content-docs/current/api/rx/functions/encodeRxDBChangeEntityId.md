@@ -4,22 +4,22 @@
 function encodeRxDBChangeEntityId(id): string;
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L350)
+Defined in: [rx/src/system/change-codec.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L350)
 
-Wraps an `RxDBEntityId` into a string carrying a version number. **All** ids get the envelope — string /
-number / bigint all carry the prefix, the version number and a type tag, and the tag distinguishes them at deserialization time.
+把 `RxDBEntityId` 包成带有版本号的字符串。**所有** id 一律包信封 —— string /
+number / bigint 都带前缀、版本号与类型 tag，靠 tag 在反序列化时区分。
 
-("Strings go through the raw channel" is the behavior of [getRxDBChangeEntityIdQueryValues](getRxDBChangeEntityIdQueryValues.md), not of this function.)
+（「字符串走原始通道」是 [getRxDBChangeEntityIdQueryValues](/api/rx/functions/getRxDBChangeEntityIdQueryValues.md) 的行为，不是这里的。）
 
-The [RX\_CHANGE\_ENTITY\_ID\_PREFIX](../variables/RX_CHANGE_ENTITY_ID_PREFIX.md) prefix is added to **prevent collisions**:
-`1` and `'1'` merge into the same JSON key in some NoSQL stores;
-with the prefix, both are encoded independently.
+加上前缀 [RX\_CHANGE\_ENTITY\_ID\_PREFIX](/api/rx/variables/RX_CHANGE_ENTITY_ID_PREFIX.md) 是为了**防止碰撞**：
+`1` 和 `'1'` 在某些 NoSQL 存储里会合并成同一个 JSON key，
+加上前缀后两个都会被独立编码。
 
 ## Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `id`      | [`RxDBEntityId`](../type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 ## Returns
 

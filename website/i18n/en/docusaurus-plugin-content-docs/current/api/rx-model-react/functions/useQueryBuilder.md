@@ -4,9 +4,9 @@
 function useQueryBuilder<T>(options?): UseQueryBuilderResult<T>;
 ```
 
-Defined in: [packages/rx-model-react/src/headless.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L48)
+Defined in: [rx-model-react/src/headless.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L48)
 
-React query builder binding; the controller is kept in component state and is garbage-collected together with the component on unmount.
+React 查询构建器绑定；控制器随组件 state 保留，卸载后随组件回收。
 
 ## Type Parameters
 
@@ -16,10 +16,10 @@ React query builder binding; the controller is kept in component state and is ga
 
 ## Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `options?` | [`QueryBuilderControllerOptions`](../interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`QueryBuilderControllerOptions`](/api/rx-model-react/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns
 
-[`UseQueryBuilderResult`](../interfaces/UseQueryBuilderResult.md)&lt;`T`&gt;
+[`UseQueryBuilderResult`](/api/rx-model-react/interfaces/UseQueryBuilderResult.md)&lt;`T`&gt;

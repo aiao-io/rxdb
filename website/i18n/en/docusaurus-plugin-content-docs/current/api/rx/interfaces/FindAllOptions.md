@@ -4,17 +4,17 @@ sidebar_label: 'FindAllOptions⟨T, U, W⟩'
 
 # FindAllOptions`<T, U, W>`
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L175)
+Defined in: [rx/src/repository/query-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L175)
 
-FindAll query options.
+FindAll 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                                                 |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md)                                |
-| <a id="type-parameter-u"></a> `U`                                                         | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` _extends_ `string`                                      | `string`                                                                     |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
 
 ## Properties
 
@@ -24,16 +24,16 @@ FindAll query options.
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L206)
+Defined in: [rx/src/repository/query-options.interface.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L206)
 
-Ordering conditions.
+排序条件
 
 #### Example
 
 ````ts
 orderBy: [
   \{ field: 'createdAt', sort: 'desc' \},
-  \{ field: 'id', sort: 'asc' \} // must include ordering by a unique value
+  \{ field: 'id', sort: 'asc' \} // 必须包含唯一值排序
 ]
 
 ***
@@ -44,11 +44,11 @@ orderBy: [
 where: U;
 ````
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L195)
+Defined in: [rx/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L195)
 
-Query conditions.
-Used to filter query results.
-Supports combined queries.
+查询条件
+用于过滤查询结果
+支持组合查询
 
 #### Example
 

@@ -1,13 +1,13 @@
 # RxDBRestoreOptions
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L146)
+Defined in: [rx/src/backup/backup.interface.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L146)
 
-Restore options.
+恢复选项。
 
 ## Extended by
 
-- [`PGliteRestoreOptions`](../../rx-adapter-pglite/interfaces/PGliteRestoreOptions.md)
-- [`SqliteRestoreOptions`](../../rx-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md)
+- [`PGliteRestoreOptions`](/api/rx-adapter-pglite/interfaces/PGliteRestoreOptions.md)
+- [`SqliteRestoreOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md)
 
 ## Properties
 
@@ -17,6 +17,6 @@ Restore options.
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [packages/rx/src/backup/backup.interface.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L148)
+Defined in: [rx/src/backup/backup.interface.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L148)
 
-Cancels before the successful-commit boundary.
+在成功提交边界之前取消。

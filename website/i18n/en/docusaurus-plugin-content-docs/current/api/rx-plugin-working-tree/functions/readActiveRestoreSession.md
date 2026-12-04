@@ -4,27 +4,32 @@
 function readActiveRestoreSession(executor, branchId): Promise<WorkingTreeRestoreSessionInfo | null>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L471)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L471)
 
-Reads the current branch's unfinished restore session; `null` when there is none.
+读当前分支那个未结束的恢复会话，没有就是 `null`。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                      |
-| ---------- | ------------------------------------------------------------------- | -------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The current transaction executor |
-| `branchId` | `string`                                                            | The target branch                |
+| Parameter  | Type                                                               | Description    |
+| ---------- | ------------------------------------------------------------------ | -------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
+| `branchId` | `string`                                                           | 目标分支       |
 
 ## Returns
 
 `Promise`&lt;
-\| [`WorkingTreeRestoreSessionInfo`](../interfaces/WorkingTreeRestoreSessionInfo.md)
+\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
 \| `null`&gt;
 
-See [WorkingTreeRestoreSessionInfo](../interfaces/WorkingTreeRestoreSessionInfo.md); `null` when there is no unfinished session
+见 [WorkingTreeRestoreSessionInfo](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)；无未结束会话时为 `null`
 
 ## Remarks
 
-The query itself goes through readActiveRestoreSessionRow, the **same** one as `readRestoreBits` in `status.ts`: the criterion is `activeKey IS NOT NULL` rather than `status = 'active'`. The two look equivalent; the difference is `conflicted` — that session's `activeKey` still occupies the index and still needs the user to resolve it, and filtering by status makes it silently vanish at this entry point while it remains at the unique index.
+查询本身走 readActiveRestoreSessionRow，与 `status.ts` 的 `readRestoreBits`
+**同一份**：判据是 `activeKey IS NOT NULL` 而不是 `status = 'active'`，两者看着等价，
+区别在 `conflicted`——那种会话的 `activeKey` 仍然占着索引、仍然要被用户处理掉，按状态筛
+会让它在这个入口上凭空消失，而唯一索引那边它还在。
 
-This function does only one extra thing: **narrows** the row to [WorkingTreeRestoreSessionInfo](../interfaces/WorkingTreeRestoreSessionInfo.md) before exposing it. Handing out the entity row directly lets callers mutate its `status` / `activeKey` — while terminal state transitions are only permitted through `restore-session-transitions.ts`, where SQL and the in-memory row change together.
+本函数只做一件额外的事：把行**收窄**成 [WorkingTreeRestoreSessionInfo](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md) 再出包。
+直接把实体行交出去的话，调用方就能改它的 `status` / `activeKey`——而终态转换只允许经由
+`restore-session-transitions.ts`，那里 SQL 与内存行是一起改的。

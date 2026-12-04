@@ -4,19 +4,19 @@ sidebar_label: 'QueryTableController⟨T⟩'
 
 # QueryTableController`<T>`
 
-Defined in: [packages/rx-model/src/entity-table/headless.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L22)
+Defined in: [rx-model/src/entity-table/headless.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/headless.ts#L22)
 
-Query, pagination, ordering, and selection state of QueryTable; rendering can be fully taken over by the consumer.
+QueryTable 的查询、分页、排序、选择状态；渲染可由消费方完全接管。
 
 ## Extends
 
-- [`EntityListController`](EntityListController.md)&lt;`T`&gt;
+- [`EntityListController`](/api/rx-model/classes/EntityListController.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
 
 ## Constructors
 
@@ -26,13 +26,13 @@ Query, pagination, ordering, and selection state of QueryTable; rendering can be
 new QueryTableController<T>(options?): QueryTableController<T>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L127)
+Defined in: [rx-model/src/entity-list/headless.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L127)
 
 #### Parameters
 
-| Parameter  | Type                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `options?` | [`EntityListControllerOptions`](../interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `options?` | [`EntityListControllerOptions`](/api/rx-model/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:127](https://github.c
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`constructor`](EntityListController.md#constructor)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`constructor`](/api/rx-model/classes/EntityListController.md#constructor)
 
 ## Accessors
 
@@ -52,17 +52,17 @@ Defined in: [packages/rx-model/src/entity-list/headless.ts:127](https://github.c
 get snapshot(): QueryTableSnapshot<T>;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/headless.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L23)
+Defined in: [rx-model/src/entity-table/headless.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/headless.ts#L23)
 
-Reads the current list state; entity instances keep their original methods.
+读取当前列表状态；实体实例保留原有方法。
 
 ##### Returns
 
-[`QueryTableSnapshot`](../interfaces/QueryTableSnapshot.md)&lt;`T`&gt;
+[`QueryTableSnapshot`](/api/rx-model/interfaces/QueryTableSnapshot.md)&lt;`T`&gt;
 
 #### Overrides
 
-[`EntityListController`](EntityListController.md).[`snapshot`](EntityListController.md#snapshot)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`snapshot`](/api/rx-model/classes/EntityListController.md#snapshot)
 
 ## Methods
 
@@ -72,9 +72,9 @@ Reads the current list state; entity instances keep their original methods.
 clearSelection(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L405)
+Defined in: [rx-model/src/entity-list/headless.ts:405](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L405)
 
-Clears the current selection.
+清空当前选择。
 
 #### Returns
 
@@ -82,7 +82,7 @@ Clears the current selection.
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`clearSelection`](EntityListController.md#clearselection)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`clearSelection`](/api/rx-model/classes/EntityListController.md#clearselection)
 
 ---
 
@@ -92,9 +92,9 @@ Clears the current selection.
 create(data): Promise<T>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:284](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L284)
+Defined in: [rx-model/src/entity-list/headless.ts:284](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L284)
 
-Creates an entity; reloads the current page after a successful save when a query data source exists.
+创建实体；有查询数据源时保存成功后重新加载当前页。
 
 #### Parameters
 
@@ -108,12 +108,12 @@ Creates an entity; reloads the current page after a successful save when a query
 
 #### Remarks
 
-Without a data source, an unconstrained view (the first page with no query and no ordering) matches the default list's `id desc` (UUID v7, newest first):
-the new record goes first and the page size is preserved, so the oldest record pushed off this page is removed together with its selection; a constrained view cannot tell where the new record belongs, so it clears the current page and waits for the host to supply data.
+没有数据源时，未受约束的视图（无查询、无排序的首页）与默认列表的 `id desc`（UUID v7，最新在前）一致：
+新记录排在最前并保持每页条数，被挤出本页的最旧一条连同选择一起移出；受约束的视图判断不了新记录的位置，清空当前页等宿主补数据。
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`create`](EntityListController.md#create)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`create`](/api/rx-model/classes/EntityListController.md#create)
 
 ---
 
@@ -123,9 +123,9 @@ the new record goes first and the page size is preserved, so the oldest record p
 dispose(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:410](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L410)
+Defined in: [rx-model/src/entity-list/headless.ts:410](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L410)
 
-Aborts the query and removes subscriptions; late results after disposal are not written back.
+中止查询并移除订阅，销毁后的迟到结果不会回写。
 
 #### Returns
 
@@ -133,7 +133,7 @@ Aborts the query and removes subscriptions; late results after disposal are not 
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`dispose`](EntityListController.md#dispose)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`dispose`](/api/rx-model/classes/EntityListController.md#dispose)
 
 ---
 
@@ -143,15 +143,15 @@ Aborts the query and removes subscriptions; late results after disposal are not 
 refresh(loader?): Promise<readonly T[]>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L242)
+Defined in: [rx-model/src/entity-list/headless.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L242)
 
-Runs the current query; keeps the old page while refreshing, replaces it on success, and keeps the old page while exposing the error on failure.
+执行当前查询；刷新期间保留旧页，成功后替换，失败时保留旧页并暴露错误。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loader?` | \| ((`context`) => \| [`EntityListLoadResult`](../interfaces/EntityListLoadResult.md)&lt;`T`&gt; \| `Promise`&lt;[`EntityListLoadResult`](../interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;) \| `undefined` |
+| Parameter | Type                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `loader?` | \| ((`context`) => \| [`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt; \| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;) \| `undefined` |
 
 #### Returns
 
@@ -159,7 +159,7 @@ Runs the current query; keeps the old page while refreshing, replaces it on succ
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`refresh`](EntityListController.md#refresh)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`refresh`](/api/rx-model/classes/EntityListController.md#refresh)
 
 ---
 
@@ -169,9 +169,9 @@ Runs the current query; keeps the old page while refreshing, replaces it on succ
 remove(ids): Promise<void>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:349](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L349)
+Defined in: [rx-model/src/entity-list/headless.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L349)
 
-Deletes entities; on partial success, converges the successful items first and then reports the failed items with an AggregateError.
+删除实体；部分成功时先收敛成功项，再以 AggregateError 报告失败项。
 
 #### Parameters
 
@@ -185,7 +185,7 @@ Deletes entities; on partial success, converges the successful items first and t
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`remove`](EntityListController.md#remove)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`remove`](/api/rx-model/classes/EntityListController.md#remove)
 
 ---
 
@@ -195,9 +195,9 @@ Deletes entities; on partial success, converges the successful items first and t
 select(ids): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L392)
+Defined in: [rx-model/src/entity-list/headless.ts:392](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L392)
 
-Selects entities that exist in the current page, deduplicating and filtering out unknown IDs automatically.
+选择当前页中存在的实体，自动去重和过滤未知 ID。
 
 #### Parameters
 
@@ -211,7 +211,7 @@ Selects entities that exist in the current page, deduplicating and filtering out
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`select`](EntityListController.md#select)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`select`](/api/rx-model/classes/EntityListController.md#select)
 
 ---
 
@@ -221,15 +221,15 @@ Selects entities that exist in the current page, deduplicating and filtering out
 setCapabilities(capabilities): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L235)
+Defined in: [rx-model/src/entity-list/headless.ts:235](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L235)
 
-Replaces the existing capability constraints; subsequent write actions are judged by the new constraints.
+替换现有能力约束，后续写入动作按新约束判定。
 
 #### Parameters
 
-| Parameter      | Type                                                                       |
-| -------------- | -------------------------------------------------------------------------- |
-| `capabilities` | [`EntityCapabilities`](../interfaces/EntityCapabilities.md) \| `undefined` |
+| Parameter      | Type                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `capabilities` | [`EntityCapabilities`](/api/rx-model/interfaces/EntityCapabilities.md) \| `undefined` |
 
 #### Returns
 
@@ -237,7 +237,7 @@ Replaces the existing capability constraints; subsequent write actions are judge
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`setCapabilities`](EntityListController.md#setcapabilities)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setCapabilities`](/api/rx-model/classes/EntityListController.md#setcapabilities)
 
 ---
 
@@ -247,9 +247,9 @@ Replaces the existing capability constraints; subsequent write actions are judge
 setError(error): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L229)
+Defined in: [rx-model/src/entity-list/headless.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L229)
 
-Exposes an error from the host data source or a write action.
+暴露宿主数据源或写入动作的错误。
 
 #### Parameters
 
@@ -263,7 +263,7 @@ Exposes an error from the host data source or a write action.
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`setError`](EntityListController.md#seterror)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setError`](/api/rx-model/classes/EntityListController.md#seterror)
 
 ---
 
@@ -273,9 +273,9 @@ Exposes an error from the host data source or a write action.
 setLoading(loading): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L223)
+Defined in: [rx-model/src/entity-list/headless.ts:223](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L223)
 
-Updates the host-managed data source loading state.
+更新由宿主管理的数据源加载状态。
 
 #### Parameters
 
@@ -289,7 +289,7 @@ Updates the host-managed data source loading state.
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`setLoading`](EntityListController.md#setloading)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setLoading`](/api/rx-model/classes/EntityListController.md#setloading)
 
 ---
 
@@ -299,9 +299,9 @@ Updates the host-managed data source loading state.
 setPage(page, pageSize?): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L201)
+Defined in: [rx-model/src/entity-list/headless.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L201)
 
-Sets the zero-based page number and page size, discarding the old page; does nothing when it is the same as the current page.
+设置从零开始的页码和每页条数，丢弃旧页；与当前页相同时不做任何事。
 
 #### Parameters
 
@@ -316,7 +316,7 @@ Sets the zero-based page number and page size, discarding the old page; does not
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`setPage`](EntityListController.md#setpage)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setPage`](/api/rx-model/classes/EntityListController.md#setpage)
 
 ---
 
@@ -326,9 +326,9 @@ Sets the zero-based page number and page size, discarding the old page; does not
 setQuery(query): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/headless.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L26)
+Defined in: [rx-model/src/entity-table/headless.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/headless.ts#L26)
 
-Switches the query and clears the old page and pending requests; refresh can then be called to fetch data; does nothing when structurally the same as the current query.
+切换查询并清除旧页与待完成请求，随后可调用 refresh 取数；与当前查询结构相同时不做任何事。
 
 #### Parameters
 
@@ -342,7 +342,7 @@ Switches the query and clears the old page and pending requests; refresh can the
 
 #### Overrides
 
-[`EntityListController`](EntityListController.md).[`setQuery`](EntityListController.md#setquery)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setQuery`](/api/rx-model/classes/EntityListController.md#setquery)
 
 ---
 
@@ -352,9 +352,9 @@ Switches the query and clears the old page and pending requests; refresh can the
 setRecords(records, total?): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L213)
+Defined in: [rx-model/src/entity-list/headless.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L213)
 
-Replaces the current page with host records, optionally providing the total count at the same time.
+用宿主记录替换当前页，可同时提供总数。
 
 #### Parameters
 
@@ -369,7 +369,7 @@ Replaces the current page with host records, optionally providing the total coun
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`setRecords`](EntityListController.md#setrecords)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setRecords`](/api/rx-model/classes/EntityListController.md#setrecords)
 
 ---
 
@@ -379,15 +379,15 @@ Replaces the current page with host records, optionally providing the total coun
 setSorts(sorts): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/headless.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L29)
+Defined in: [rx-model/src/entity-table/headless.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/headless.ts#L29)
 
-Replaces the ordering rules and returns to the first page, discarding the old query results.
+替换排序规则并回到第一页，丢弃旧查询结果。
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `sorts`   | readonly [`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `sorts`   | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
 
 #### Returns
 
@@ -395,7 +395,7 @@ Replaces the ordering rules and returns to the first page, discarding the old qu
 
 #### Overrides
 
-[`EntityListController`](EntityListController.md).[`setSorts`](EntityListController.md#setsorts)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`setSorts`](/api/rx-model/classes/EntityListController.md#setsorts)
 
 ---
 
@@ -405,9 +405,9 @@ Replaces the ordering rules and returns to the first page, discarding the old qu
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L145)
+Defined in: [rx-model/src/entity-list/headless.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L145)
 
-Subscribes to subsequent state changes and returns an unsubscribe function.
+订阅后续状态变化，返回取消订阅函数。
 
 #### Parameters
 
@@ -421,7 +421,7 @@ Subscribes to subsequent state changes and returns an unsubscribe function.
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`subscribe`](EntityListController.md#subscribe)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`subscribe`](/api/rx-model/classes/EntityListController.md#subscribe)
 
 ---
 
@@ -431,15 +431,15 @@ Subscribes to subsequent state changes and returns an unsubscribe function.
 syncInput(input): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L155)
+Defined in: [rx-model/src/entity-list/headless.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L155)
 
-Syncs the host input, forwarding only the items that really changed relative to the previous input (the construction options the first time).
+同步宿主输入，只转发相对上一次输入（首次为构造选项）真正变化的项。
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
-| `input`   | [`EntityListInput`](../type-aliases/EntityListInput.md)&lt;`T`&gt; |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `input`   | [`EntityListInput`](/api/rx-model/type-aliases/EntityListInput.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -447,12 +447,12 @@ Syncs the host input, forwarding only the items that really changed relative to 
 
 #### Remarks
 
-Applied in the order of query, ordering, pagination, records, capabilities, so new records in the same batch of input are not cleared by the subsequent page change.
-When query, ordering, pagination, or records are omitted the current state is kept; capabilities are synced as-is from the input, so omitting them removes the constraint.
+按查询、排序、分页、记录、能力的次序应用，同一批输入里的新记录不会被随后的翻页清掉。
+查询、排序、分页与记录缺省时保持当前状态；能力按输入原样同步，缺省即不再约束。
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`syncInput`](EntityListController.md#syncinput)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`syncInput`](/api/rx-model/classes/EntityListController.md#syncinput)
 
 ---
 
@@ -462,9 +462,9 @@ When query, ordering, pagination, or records are omitted the current state is ke
 toggleSelection(id): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L399)
+Defined in: [rx-model/src/entity-list/headless.ts:399](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L399)
 
-Toggles the selection state of one entity.
+切换一个实体的选择状态。
 
 #### Parameters
 
@@ -478,7 +478,7 @@ Toggles the selection state of one entity.
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`toggleSelection`](EntityListController.md#toggleselection)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`toggleSelection`](/api/rx-model/classes/EntityListController.md#toggleselection)
 
 ---
 
@@ -488,9 +488,9 @@ Toggles the selection state of one entity.
 update(id, changes): Promise<T>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/headless.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L309)
+Defined in: [rx-model/src/entity-list/headless.ts:309](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L309)
 
-Updates an entity; concurrent updates of the same entity run in call order and keep the instance methods.
+更新实体；同一实体的并发更新按调用顺序执行并保留实例方法。
 
 #### Parameters
 
@@ -505,4 +505,4 @@ Updates an entity; concurrent updates of the same entity run in call order and k
 
 #### Inherited from
 
-[`EntityListController`](EntityListController.md).[`update`](EntityListController.md#update)
+[`EntityListController`](/api/rx-model/classes/EntityListController.md).[`update`](/api/rx-model/classes/EntityListController.md#update)

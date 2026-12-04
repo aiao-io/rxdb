@@ -4,6 +4,6 @@
 const STORAGE_CONSTRAINT_NAME_PREFIXES: readonly ['ck_', 'uq_', 'ex_'];
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L60)
+Defined in: [rx/src/system/constraint-drift.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L60)
 
-Object name prefixes covered by drift comparison: `ck_` CHECK, `uq_` conditional unique index, `ex_` range exclusion.
+漂移比对纳入的对象名前缀：`ck_` CHECK、`uq_` 条件唯一索引、`ex_` 区间排他。

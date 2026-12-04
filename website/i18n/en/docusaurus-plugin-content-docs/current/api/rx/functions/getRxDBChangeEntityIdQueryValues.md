@@ -4,17 +4,19 @@
 function getRxDBChangeEntityIdQueryValues(ids): string[];
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L370)
+Defined in: [rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L370)
 
-Splits a set of IDs into a string set usable in a SQL `IN (...)` list.
+把一组 ID 拆成"用于 SQL `IN (...)` 列表"的字符串集合。
 
-String IDs are placed in both the raw value and the prefixed encoded form — the column may hold either one (historical data has only the raw value, new writes use the encoded form), and the IN list must be compatible with both, otherwise records in the new format would be missed.
+字符串 ID 同时放入原始值和带前缀的编码形式 —— 列里可能存的是任意一种
+（历史数据只有原值，新写入则是编码形式），IN 列表需要兼容两者
+否则会漏掉新格式的记录。
 
 ## Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
-| `ids`     | readonly [`RxDBEntityId`](../type-aliases/RxDBEntityId.md)[] |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `ids`     | readonly [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)[] |
 
 ## Returns
 

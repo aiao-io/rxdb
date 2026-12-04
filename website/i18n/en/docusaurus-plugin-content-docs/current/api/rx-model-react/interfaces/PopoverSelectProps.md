@@ -1,8 +1,8 @@
 # PopoverSelectProps
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L25)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L25)
 
-Props of [PopoverSelect](../functions/PopoverSelect.md).
+[PopoverSelect](/api/rx-model-react/functions/PopoverSelect.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [PopoverSelect](../functions/PopoverSelect.md).
 minWidth?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L33)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L33)
 
-Minimum width of the trigger and the popover, defaults to `'8rem'`.
+触发器与弹层最小宽度，缺省 `'8rem'`。
 
 ---
 
@@ -24,9 +24,9 @@ Minimum width of the trigger and the popover, defaults to `'8rem'`.
 onSelectChange?: (value) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L35)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L35)
 
-Selection callback.
+选中回调。
 
 #### Parameters
 
@@ -46,9 +46,9 @@ Selection callback.
 options: readonly PopoverSelectOption[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L27)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L27)
 
-Option list.
+可选项列表。
 
 ---
 
@@ -58,9 +58,9 @@ Option list.
 placeholder?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L31)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L31)
 
-Placeholder text (shown when nothing is selected or the selected value is not among the options), defaults to `'Select'`.
+占位文案（未选中或选中值不在选项中时显示），缺省 `'请选择'`。
 
 ---
 
@@ -70,6 +70,6 @@ Placeholder text (shown when nothing is selected or the selected value is not am
 selected?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L29)
+Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/popover-select/popover-select.tsx#L29)
 
-Currently selected value.
+当前选中值。

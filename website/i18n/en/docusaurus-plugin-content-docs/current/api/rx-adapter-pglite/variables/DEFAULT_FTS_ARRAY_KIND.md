@@ -4,6 +4,6 @@
 const DEFAULT_FTS_ARRAY_KIND: FtsArrayKind = 'text[]';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L25)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L25)
 
-Default physical shape of array columns, consistent with the adapter's table-creation mapping.
+数组列的默认物理形态，与适配器的建表映射保持一致。

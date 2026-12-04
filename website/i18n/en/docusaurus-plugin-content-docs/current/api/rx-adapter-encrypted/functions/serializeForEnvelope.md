@@ -4,17 +4,17 @@
 function serializeForEnvelope(value, property): Uint8Array;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/serialize.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/serialize.ts#L69)
+Defined in: [rx-adapter-encrypted/src/serialize.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/serialize.ts#L69)
 
-Encodes a single non-null business value into envelope plaintext bytes by property type.
+按属性类型把单个非空业务值编码为信封明文字节。
 
-Persisting `null` / `undefined` is bypassed by the adapter and should not call this function. The write side is as strict as [deserializeFromEnvelope](deserializeFromEnvelope.md):
-values the read side would reject are rejected right here — encrypted columns cannot enter queries, and rows that cannot be read back can be neither found nor cleaned up.
-boolean only accepts `true` / `false` and the SQL forms `0` / `1`; number only accepts finite numbers, integer only safe integers;
-date only accepts valid Dates, finite millisecond numbers or parseable date strings; `binary` copies the current `Uint8Array` view;
-JSON, keyValue and arrays must be representable by `JSON.stringify`, and keyValue / arrays are validated against their shape after a JSON round-trip;
-bigint is limited to signed 64-bit. Text types are encoded as-is, and a `Uint8Array` is treated as already-encoded plaintext and passed through directly.
-Changing the `PropertyType` of the same column after persistence breaks the decoding contract; the data must be migrated first.
+`null` / `undefined` 的持久化由 adapter 旁路处理，不应调用本函数。写侧与 [deserializeFromEnvelope](/api/rx-adapter-encrypted/functions/deserializeFromEnvelope.md)
+同样严格：读侧会拒绝的值在这里就拒绝——加密列不能进查询，读不回来的行找不到也清不掉。
+boolean 只收 `true` / `false` 与 SQL 形态的 `0` / `1`；number 只收有限数，integer 只收安全整数；
+date 只收合法 Date、有限毫秒数或可解析的日期串；`binary` 会复制当前 `Uint8Array` 视图；
+JSON、keyValue 和数组必须可由 `JSON.stringify` 表示，且 keyValue / 数组按 JSON 往返后的形状校验；
+bigint 限定为有符号 64 位。文本类型照原样编码，`Uint8Array` 视作已编好的明文直接放行。
+落盘后改变同一列的 `PropertyType` 会破坏解码契约，必须先迁移数据。
 
 ## Parameters
 
@@ -29,4 +29,4 @@ Changing the `PropertyType` of the same column after persistence breaks the deco
 
 ## Throws
 
-TypeError Value does not match the property type or cannot be serialized
+TypeError 值与属性类型不匹配或无法序列化

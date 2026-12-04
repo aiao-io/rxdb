@@ -1,8 +1,8 @@
 # MigrationRecordStore
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L58)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L58)
 
-Abstraction for migration record access. The plugin does not depend directly on the `RxDBMigration` entity, which makes unit testing and reuse easier.
+迁移记录访问抽象。插件不直接依赖 `RxDBMigration` entity，方便单测与复用。
 
 ## Methods
 
@@ -12,9 +12,11 @@ Abstraction for migration record access. The plugin does not depend directly on 
 listInstallMigrationsForTable(tableName): Promise<readonly object[]>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L64)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L64)
 
-Lists all `fts5__<table>__v1__install__*` migration records for a table. Usually there will be only 0 or 1 — if multiple different signatures coexist, the migration history has been contaminated and `installFtsForEntity` throws [SearchSchemaMismatchError](../classes/SearchSchemaMismatchError.md) directly (fail-fast, no guessing which one is trustworthy).
+列出某个表所有 `fts5__<table>__v1__install__*` 迁移记录。
+通常只会有 0 或 1 条——若并存多个不同签名，说明迁移历史被污染，
+`installFtsForEntity` 会直接抛 [SearchSchemaMismatchError](/api/rx-plugin-search/classes/SearchSchemaMismatchError.md)（fail-fast，不猜哪条可信）。
 
 #### Parameters
 
@@ -34,9 +36,9 @@ Lists all `fts5__<table>__v1__install__*` migration records for a table. Usually
 recordMigration(name): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L66)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L66)
 
-Writes a migration record (idempotency optional; the caller guarantees not to write duplicate records with the same name)
+写入一条迁移记录（幂等可选，调用方保证不重复写入同名记录）
 
 #### Parameters
 

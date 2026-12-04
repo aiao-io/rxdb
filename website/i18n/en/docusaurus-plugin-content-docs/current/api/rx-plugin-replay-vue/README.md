@@ -1,14 +1,14 @@
-# rxdb-plugin-replay-vue
+# rx-plugin-replay-vue
 
-The Vue integration layer for [`@aiao/rx-plugin-replay`](../rx-plugin-replay/README.md). Provides the `Replayer` component, which wraps the core package's `mountReplayer` into props / emits / `expose` commands.
+[`@aiao/rx-plugin-replay`](/api/rx-plugin-replay/README.md) 的 Vue 集成层。提供 `Replayer` 组件，把核心包的 `mountReplayer` 包成 props / emits / `expose` 命令。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-replay @aiao/rx-plugin-replay-vue vue rxjs
 ```
 
-## Usage
+## 用法
 
 ```vue
 <script lang="ts" setup>
@@ -42,57 +42,57 @@ function onRestore({ result }: ReplayerCommitRestoreEvent): void {
     @time-change="time = $event"
     ref="replayer"
   />
-  <button @click="replayer?.play()" type="button">Play</button>
-  <button @click="replayer?.pause()" type="button">Pause</button>
+  <button @click="replayer?.play()" type="button">播放</button>
+  <button @click="replayer?.pause()" type="button">暂停</button>
   <p>{{ time }} ms</p>
   <p v-if="hint" role="alert">{{ hint }}</p>
 </template>
 ```
 
-Pass `db.replay` as `replay`. The recording plugin must be installed into the connection epoch first (`db.use(rxDBPluginReplay, …)` then `await db.connect()`), otherwise the component gets `not_installed` when loading the session.
+`replay` 传 `db.replay`。录制插件要先装进连接纪元（`db.use(rxDBPluginReplay, …)` 之后 `await db.connect()`），否则组件加载会话时拿到 `not_installed`。
 
-| Member                            | Description                                                                                                                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `replay` (required)               | `ReplayManager`; switching to a different facade reloads                                                                                                                        |
-| `sessionId` (required)            | The session to replay                                                                                                                                                           |
-| `initialTime`                     | The moment to land on after loading completes (ms relative to the session start, default 0); changing it afterwards is equivalent to `seek()`                                   |
-| `time-change`                     | Emits the current time (ms) during playback / timeline scrubbing                                                                                                                |
-| `commit-restore`                  | The result of restoring the working tree after clicking a commit marker; on rejection use `replayRestoreHint(reason)` for the hint; when `reason` is `'error'`, look at `error` |
-| `play()` / `pause()` / `seek(ms)` | Called via the template `ref` (`ReplayerRef`); calls before loading completes are no-ops (`seek` records the target time)                                                       |
+| 成员                              | 说明                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `replay`（必填）                  | `ReplayManager`；换成别的门面会重新加载                                                                             |
+| `sessionId`（必填）               | 要回放的会话                                                                                                        |
+| `initialTime`                     | 加载完成后落到的时刻（相对会话起点的 ms，默认 0）；之后再改等价于 `seek()`                                          |
+| `time-change`                     | 播放 / 拖动时间轴时发出当前时刻（ms）                                                                               |
+| `commit-restore`                  | 点 commit 标记恢复工作树后的结果，被拒绝时用 `replayRestoreHint(reason)` 取提示；`reason` 为 `'error'` 时看 `error` |
+| `play()` / `pause()` / `seek(ms)` | 经模板 `ref`（`ReplayerRef`）调用；加载完成前调用是空操作（`seek` 会记下目标时刻）                                  |
 
-The replayer is automatically released when the component unmounts. The rrweb playback side is only lazily `import('rrweb')`ed when the component first loads a session.
+组件卸载时自动释放回放器。rrweb 回放端在组件首次加载会话时才按需 `import('rrweb')`。
 
-Symmetric functionality across the three frameworks: Angular uses `ao-replayer` ([`@aiao/rx-plugin-replay-angular`](../rx-plugin-replay-angular/README.md)), React uses `Replayer` ([`@aiao/rx-plugin-replay-react`](../rx-plugin-replay-react/README.md)).
+三框架同功能对称：Angular 用 `ao-replayer`（[`@aiao/rx-plugin-replay-angular`](/api/rx-plugin-replay-angular/README.md)），React 用 `Replayer`（[`@aiao/rx-plugin-replay-react`](/api/rx-plugin-replay-react/README.md)）。
 
-## Documentation
+## 文档
 
-- Repository home: [https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
-- See the project documentation site for the plugin guide
+- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 插件指南见项目文档站
 
 ## License
 
 [MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
 
-rxdb-plugin-replay-vue - Vue session replay component
+rx-plugin-replay-vue - Vue 会话回放组件
 
-Provides [Replayer](variables/Replayer.md), which wraps `@aiao/rx-plugin-replay`'s `mountReplayer` into a component with props / emits / `expose`.
-Same set of inputs / outputs / commands as Angular `ao-replayer` and React `Replayer` (contracts/replayer-component.md §3).
+提供 [Replayer](/api/rx-plugin-replay-vue/variables/Replayer.md)，把 `@aiao/rx-plugin-replay` 的 `mountReplayer` 包成 props / emits / `expose` 的组件。
+与 Angular `ao-replayer`、React `Replayer` 同一组输入 / 输出 / 命令（contracts/replayer-component.md §3）。
 
 ## Interfaces
 
-| Interface                                                              | Description                                                                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [ReplayerCommitRestoreEvent](interfaces/ReplayerCommitRestoreEvent.md) | The result of restoring after clicking a commit marker; `reason` is `'error'` when `restoreToCommit()` threw. |
+| Interface                                                                                        | Description                                                                  |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [ReplayerCommitRestoreEvent](/api/rx-plugin-replay-vue/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。 |
 
 ## Type Aliases
 
-| Type Alias                                 | Description                                                                                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [ReplayerRef](type-aliases/ReplayerRef.md) | The commands obtained via the template `ref` (`expose`); calls before loading completes are no-ops (`seek` records the target time). |
+| Type Alias                                                           | Description                                                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [ReplayerRef](/api/rx-plugin-replay-vue/type-aliases/ReplayerRef.md) | 经模板 `ref` 拿到的命令（`expose`）；加载完成前调用是空操作（`seek` 会记下目标时刻）。 |
 
 ## Variables
 
-| Variable                                            | Description                                                                                                                                                     |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Replayer](variables/Replayer.md)                   | The session replay component: mounts core's `mountReplayer` on the root `div`, routes prop changes through `update()`, and calls `destroy()` before unmounting. |
-| [replayRestoreHint](variables/replayRestoreHint.md) | A one-line English hint shown to the user when `restoreToCommit()` is rejected (`git show 2e820521:specs/005-us-909-session-replay/research.md` D8).            |
+| Variable                                                                      | Description                                                                                                              |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [Replayer](/api/rx-plugin-replay-vue/variables/Replayer.md)                   | 会话回放组件：在根 `div` 上挂核心的 `mountReplayer`，props 变化走 `update()`，卸载前 `destroy()`。                       |
+| [replayRestoreHint](/api/rx-plugin-replay-vue/variables/replayRestoreHint.md) | `restoreToCommit()` 被拒时给用户看的一句英文提示（`git show 2e820521:specs/005-us-909-session-replay/research.md` D8）。 |

@@ -9,15 +9,15 @@ function splitLogicalPath(path):
   | undefined;
 ```
 
-Defined in: [provider/logical-path.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/logical-path.ts#L72)
+Defined in: [provider/logical-path.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L72)
 
-Splits a path into "parent segments + last segment".
+把路径拆成「父目录段 + 末段」。
 
 ## Parameters
 
-| Parameter | Type      | Description                 |
-| --------- | --------- | --------------------------- |
-| `path`    | `unknown` | The path value on the wire. |
+| Parameter | Type      | Description       |
+| --------- | --------- | ----------------- |
+| `path`    | `unknown` | wire 上的路径值。 |
 
 ## Returns
 
@@ -27,8 +27,9 @@ Splits a path into "parent segments + last segment".
 \}
 \| `undefined`
 
-The parent segments and the last segment; `undefined` when the path is invalid or points at the root.
+父目录段与末段；路径非法或指向根时为 `undefined`。
 
 ## Remarks
 
-The root directory has no last segment, so `undefined` is returned: the `create-directory` / `delete` / `download` operations all require a concrete target name, and treating the root as the target is illegal input for each of them.
+根目录没有末段，因此返回 `undefined`：`create-directory` / `delete` / `download`
+三个操作都需要一个具体的目标名，把根当成目标是它们各自的非法输入。

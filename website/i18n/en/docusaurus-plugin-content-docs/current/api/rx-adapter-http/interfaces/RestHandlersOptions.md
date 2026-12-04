@@ -1,8 +1,8 @@
 # RestHandlersOptions
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/rest.ts#L44)
+Defined in: [rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/rest.ts#L44)
 
-Configuration for [createRestHandlers](../functions/createRestHandlers.md).
+[createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md) 的配置。
 
 ## Properties
 
@@ -12,15 +12,17 @@ Configuration for [createRestHandlers](../functions/createRestHandlers.md).
 resources?: Record<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/rest.ts#L55)
+Defined in: [rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/rest.ts#L55)
 
-Entity name → resource path segment, e.g. `{ Recipe: 'recipes' }`.
+实体名 → 资源路径片段，例如 `{ Recipe: 'recipes' }`。
 
 #### Remarks
 
-Values **may contain `/`** (`v1/recipes` is legal): they come from configuration — constants written by the developer, not data. By contrast, the value of `:id` comes from remote rows and must be `encodeURIComponent`d — an id containing `/` would otherwise assemble the address of another resource. The two come from different sources, hence different treatment.
+值**可以含 `/`**（`v1/recipes` 合法）：它来自配置，是开发者写下的常量，不是数据。
+与之相对，`:id` 的取值来自远端行，必须 `encodeURIComponent` —— 一个含 `/` 的 id
+不做转义就会拼出另一个资源的地址。两者的来源不同，处理方式因此不同。
 
-Entities not listed use their entity name itself as the path segment.
+未列出的实体直接用实体名本身作路径片段。
 
 ---
 
@@ -30,9 +32,9 @@ Entities not listed use their entity name itself as the path segment.
 templates?: object;
 ```
 
-Defined in: [packages/rx-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/rest.ts#L71)
+Defined in: [rx-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/rest.ts#L71)
 
-Per-operation overrides of path and method.
+逐操作覆盖路径与方法。
 
 #### create?
 
@@ -78,8 +80,13 @@ version?: RestOperationTemplate | null;
 
 #### Remarks
 
-The three possible values have different semantics: **absent** = use the default template (for `version` / `isTableExisted` the default is "not produced"); **an object** = use it; **`null`** = don't produce that handler.
+三种取值语义不同：**缺省** = 用默认模板（`version` / `isTableExisted` 的默认是「不产出」）；
+**给对象** = 用它；**给 `null`** = 不产出该 handler。
 
-`null` is a meaningful tier, not a redundant spelling: a write duck's "unsupported" manifests on core's side as **property absence** (`QueryCacheEngine` feature-detects with `if (!this.remoteAdapter.create)`), so a read-only backend must be able to switch `create` off — otherwise `repo.create()` would send a request doomed to 405 instead of AC#4's clear "Remote adapter does not support create".
+`null` 是有意义的一档而不是冗余写法：写 duck 的「不支持」在 core 侧表现为**属性缺席**
+（`QueryCacheEngine` 用 `if (!this.remoteAdapter.create)` 特性探测），
+只读后端必须能把 `create` 关掉，否则 `repo.create()` 会发出一个注定 405 的请求，
+而不是 AC#4 那句清晰的「Remote adapter does not support create」。
 
-`fetchMetadata` / `findByIds` cannot be disabled: they are where the two abstract members of `RxDBAdapterRemoteBase` land; without them the whole QueryCache read path doesn't hold.
+`fetchMetadata` / `findByIds` 不可关：它们是 `RxDBAdapterRemoteBase` 两个 abstract
+成员的落地点，关掉整条 QueryCache 读路径都不成立。

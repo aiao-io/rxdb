@@ -1,8 +1,8 @@
 # RowMoveCommitHooks
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:68
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L68)
 
-Hooks that interact with the UI when a row drag-and-drop is persisted
+行拖放落库时与界面交互的钩子
 
 ## Properties
 
@@ -12,9 +12,9 @@ Hooks that interact with the UI when a row drag-and-drop is persisted
 readonly enabled: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:70
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L70)
 
-Whether the list allows drag ordering at the moment of the drop (the conclusion of [canReorderEntityList](../functions/canReorderEntityList.md))
+放下这一刻列表是否允许拖拽排序（[canReorderEntityList](/api/rx-model-angular/functions/canReorderEntityList.md) 的结论）
 
 ## Methods
 
@@ -24,15 +24,15 @@ Whether the list allows drag ordering at the moment of the drop (the conclusion 
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:72
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L72)
 
-Persists the reorder, usually `repository.reorder(move.id, { prevId, nextId })`
+落库重排，通常是 `repository.reorder(move.id, { prevId, nextId })`
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `move`    | [`RowMoveEvent`](RowMoveEvent.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `move`    | [`RowMoveEvent`](/api/rx-model-angular/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
@@ -46,9 +46,9 @@ Persists the reorder, usually `repository.reorder(move.id, { prevId, nextId })`
 restore(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:74
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L74)
 
-Restores the table rows to the most recently committed order
+把表格行恢复成最近一次已提交的顺序
 
 #### Returns
 
@@ -62,9 +62,9 @@ Restores the table rows to the most recently committed order
 setError(error): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:78
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L78)
 
-Shows (or clears with `null`) the persistence error
+显示（或用 `null` 清除）落库错误
 
 #### Parameters
 
@@ -84,9 +84,9 @@ Shows (or clears with `null`) the persistence error
 setPending(pending): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:76
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L76)
 
-Changes the reorder-in-progress state
+重排进行中状态变化
 
 #### Parameters
 

@@ -1,14 +1,13 @@
 # Sha256Hasher
 
-Defined in: [packages/rx/src/system/sha256.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sha256.ts#L160)
+Defined in: [rx/src/system/sha256.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sha256.ts#L160)
 
-Incremental SHA-256 digester.
+增量 SHA-256 摘要器。
 
 ## Remarks
 
-The same function as [sha256Hex](../functions/sha256Hex.md), except that bytes can be fed in multiple chunks:
-a backup archive (US-217) may be far larger than the memory budget, so the digest must be computed along the stream
-rather than assembling the whole archive into one buffer first.
+与 [sha256Hex](/api/rx/functions/sha256Hex.md) 是同一个函数，只是可以分多次喂字节：备份归档（US-217）可能远大于
+内存预算，摘要必须随流计算，不能先把整份归档拼进一块缓冲。
 
 ## Methods
 
@@ -18,9 +17,9 @@ rather than assembling the whole archive into one buffer first.
 digestHex(): string;
 ```
 
-Defined in: [packages/rx/src/system/sha256.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sha256.ts#L164)
+Defined in: [rx/src/system/sha256.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sha256.ts#L164)
 
-Finalizes the digest and returns the 64-character lowercase hex; calling any method afterwards throws.
+结束摘要并返回 64 位小写 hex；之后再调用任一方法都会抛错。
 
 #### Returns
 
@@ -34,9 +33,9 @@ Finalizes the digest and returns the 64-character lowercase hex; calling any met
 update(bytes): void;
 ```
 
-Defined in: [packages/rx/src/system/sha256.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sha256.ts#L162)
+Defined in: [rx/src/system/sha256.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sha256.ts#L162)
 
-Appends a chunk of bytes; the argument is neither mutated nor retained.
+追加一段字节；入参不被改动，也不被持有。
 
 #### Parameters
 

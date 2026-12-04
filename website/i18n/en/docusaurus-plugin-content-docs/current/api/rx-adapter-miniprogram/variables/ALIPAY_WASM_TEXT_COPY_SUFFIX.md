@@ -4,6 +4,6 @@
 const ALIPAY_WASM_TEXT_COPY_SUFFIX: '.base64.txt' = '.base64.txt';
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts#L34)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts#L34)
 
-The suffix of the base64 text copy of the wasm in the code package: the copy of `wa-sqlite/wa-sqlite.wasm` is `wa-sqlite/wa-sqlite.wasm.base64.txt`.
+代码包里 wasm 的 base64 文本副本的后缀：`wa-sqlite/wa-sqlite.wasm` 的副本是 `wa-sqlite/wa-sqlite.wasm.base64.txt`。

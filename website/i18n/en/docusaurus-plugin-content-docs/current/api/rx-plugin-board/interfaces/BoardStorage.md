@@ -1,8 +1,8 @@
 # BoardStorage
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L10)
+Defined in: [rx-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L10)
 
-Key-value storage interface (host-injected: browser `localStorage` / in-memory table in tests).
+键值存储接口（宿主注入：浏览器 `localStorage` / 测试内存表）。
 
 ## Methods
 
@@ -12,7 +12,7 @@ Key-value storage interface (host-injected: browser `localStorage` / in-memory t
 get(key): string | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L11)
+Defined in: [rx-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L11)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-plugin-board/src/board-storage.ts:11](https://github.co
 remove(key): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L13)
+Defined in: [rx-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L13)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx-plugin-board/src/board-storage.ts:13](https://github.co
 set(key, value): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L12)
+Defined in: [rx-plugin-board/src/board-storage.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L12)
 
 #### Parameters
 

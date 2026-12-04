@@ -1,8 +1,8 @@
 # AdminHeaderComponent
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L28)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L28)
 
-Header: menu toggle, brand (in header layout), horizontal menu, breadcrumb and widgets. Not rendered when content is maximized.
+顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new AdminHeaderComponent(): AdminHeaderComponent;
 readonly brandIcon: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L48)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L48)
 
-Brand icon template.
+品牌图标模板。
 
 ---
 
@@ -36,9 +36,9 @@ Brand icon template.
 readonly end: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L54)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L54)
 
-Template for extension content after the header widget area.
+顶栏部件区之后的扩展内容模板。
 
 ---
 
@@ -48,7 +48,7 @@ Template for extension content after the header widget area.
 protected readonly expanded: Signal<boolean>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L39)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L39)
 
 ---
 
@@ -58,7 +58,7 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:39](https://githu
 protected readonly isDark: Signal<boolean>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L34)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L34)
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:34](https://githu
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L31)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L31)
 
 ---
 
@@ -78,9 +78,9 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:31](https://githu
 readonly menu: InputSignal<readonly MenuNode<LucideIconInput>[]>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L45)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L45)
 
-Menu tree (rendered as a horizontal menu in top navigation mode).
+菜单树（顶部导航模式渲染为水平菜单）。
 
 ---
 
@@ -90,7 +90,7 @@ Menu tree (rendered as a horizontal menu in top navigation mode).
 protected readonly Menu: typeof LucideMenu = LucideMenu;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L42)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L42)
 
 ---
 
@@ -100,7 +100,7 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:42](https://githu
 protected readonly mobile: Signal<boolean>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L35)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L35)
 
 ---
 
@@ -110,7 +110,7 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:35](https://githu
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L33)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L33)
 
 ---
 
@@ -120,7 +120,7 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:33](https://githu
 protected readonly semiDark: Signal<string | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L36)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L36)
 
 ---
 
@@ -130,7 +130,7 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:36](https://githu
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L29)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L29)
 
 ---
 
@@ -140,9 +140,9 @@ Defined in: [rxdb-admin-angular/src/layout/header.component.ts:29](https://githu
 readonly start: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L51)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L51)
 
-Template for extension content before the header widget area.
+顶栏部件区之前的扩展内容模板。
 
 ---
 
@@ -152,16 +152,16 @@ Template for extension content before the header widget area.
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L30)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L30)
 
-Translates shell text.
+翻译外壳文案。
 
 #### Parameters
 
-| Parameter | Type                                | Description     |
-| --------- | ----------------------------------- | --------------- |
-| `key`     | `string`                            | Text key.       |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU parameters. |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
@@ -175,4 +175,4 @@ Translates shell text.
 protected readonly ui: Signal<ShellUiState>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/header.component.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/header.component.ts#L32)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L32)

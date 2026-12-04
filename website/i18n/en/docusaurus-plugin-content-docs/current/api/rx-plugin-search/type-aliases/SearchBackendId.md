@@ -4,9 +4,9 @@
 type SearchBackendId = 'fts5' | 'pg-tsvector';
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L27)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L27)
 
-Identifiers of the implemented search backends.
+已实现的搜索后端标识。
 
-- `fts5` — SQLite FTS5 external-content virtual tables (the `@aiao/rx-adapter-sqlite-core` family)
-- `pg-tsvector` — PostgreSQL materialized `tsvector` columns + GIN indexes (`@aiao/rx-adapter-pglite`)
+- `fts5` —— SQLite FTS5 外部内容虚拟表（`@aiao/rx-adapter-sqlite-core` 家族）
+- `pg-tsvector` —— PostgreSQL 物化 `tsvector` 列 + GIN 索引（`@aiao/rx-adapter-pglite`）

@@ -4,18 +4,18 @@
 function generate_tree_sql(adapter, metadata, options): GenerateSqlResult;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_tree\_sql.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_tree_sql.ts#L88)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_tree\_sql.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_tree_sql.ts#L88)
 
-Generates the tree query
+生成树查询
 
 ## Parameters
 
-| Parameter  | Type                                                           |
-| ---------- | -------------------------------------------------------------- |
-| `adapter`  | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)    |
-| `options`  | `TreeOptions`                                                  |
+| Parameter  | Type                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                              |
+| `options`  | `TreeOptions`                                                                           |
 
 ## Returns
 
-[`GenerateSqlResult`](../interfaces/GenerateSqlResult.md)
+[`GenerateSqlResult`](/api/rx-adapter-sqlite-core/interfaces/GenerateSqlResult.md)

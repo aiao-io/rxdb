@@ -11,6 +11,6 @@ type ImportResult =
     };
 ```
 
-Defined in: [preferences/store.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L64)
+Defined in: [preferences/store.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L64)
 
-Result of [PreferencesStore.importJson](../classes/PreferencesStore.md#importjson).
+[PreferencesStore.importJson](/api/rx-admin/classes/PreferencesStore.md#importjson) 的结果。

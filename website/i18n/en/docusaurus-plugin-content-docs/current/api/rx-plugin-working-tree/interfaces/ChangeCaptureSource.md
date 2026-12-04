@@ -1,12 +1,14 @@
 # ChangeCaptureSource
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L42)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L42)
 
-The `rxdb_change` columns capture needs
+捕获需要的 `rxdb_change` 列
 
 ## Remarks
 
-Deliberately does not accept an `RxDBChange` entity instance: the `switchBranch` / `mergeChanges` mount points hold a not-yet-persisted `Omit<RxDBChange, 'id'>`, and accepting the entity would force them to fabricate a fake id first. The column set ends here — every extra column accepted is one more "why does the unit have this field" to answer.
+刻意不收 `RxDBChange` 实体实例：`switchBranch` / `mergeChanges` 两个挂载点手上是还没落库的
+`Omit<RxDBChange, 'id'>`，收实体会逼它们先造一个假 id。列集取到这里为止——多收一列，
+就多一个「单元里为什么有这个字段」要回答。
 
 ## Properties
 
@@ -16,13 +18,13 @@ Deliberately does not accept an `RxDBChange` entity instance: the `switchBranch`
 readonly branchId?: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L65)
 
-Which branch the change is recorded under, from `rxdb_change.branchId`; absent for changes assembled from actions and not yet persisted
+变更记在哪条分支名下，来自 `rxdb_change.branchId`；从 actions 里拼出来、还没落库的变更没有
 
 #### Remarks
 
-Capture uses it to verify "this change is indeed recorded on this instance's current branch" (US-314 B1.4).
+捕获拿它核对「这条变更确实记在本实例的当前分支上」（US-314 B1.4）。
 
 ---
 
@@ -32,9 +34,9 @@ Capture uses it to verify "this change is indeed recorded on this instance's cur
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L52)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L52)
 
-The entity name
+实体名
 
 ---
 
@@ -44,9 +46,9 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L54)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L54)
 
-The entity primary key
+实体主键
 
 ---
 
@@ -56,9 +58,9 @@ The entity primary key
 readonly id: number | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L44)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L44)
 
-`rxdb_change.id`; pass `null` for a not-yet-persisted change
+`rxdb_change.id`；尚未落库的变更传 `null`
 
 ---
 
@@ -68,9 +70,9 @@ Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L58)
 
-The inverse patch
+逆向补丁
 
 ---
 
@@ -80,9 +82,9 @@ The inverse patch
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L50)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L50)
 
-The entity namespace
+实体命名空间
 
 ---
 
@@ -92,9 +94,9 @@ The entity namespace
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L56)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L56)
 
-The forward patch
+正向补丁
 
 ---
 
@@ -104,9 +106,9 @@ The forward patch
 readonly transactionId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L48)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L48)
 
-The transaction id that produced this change
+产生该变更的事务 id
 
 ---
 
@@ -116,6 +118,6 @@ The transaction id that produced this change
 readonly type: "INSERT" | "UPDATE" | "DELETE";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L46)
 
-The change kind, from `IRxDBChange.type`
+变更种类，来自 `IRxDBChange.type`

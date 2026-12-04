@@ -1,14 +1,17 @@
 # RestoreEntityOptions
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L403)
+Defined in: [rx/src/rx-adapter.ts:406](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L406)
 
-Options for restoring a deleted entity
+恢复被删除实体的参数
 
 ## Remarks
 
-Only valid for **deletes**: `changeId` must point to a DELETE change in `rxdb_change`; restoration works by replaying its `inversePatch` to re-insert the row, so it cannot restore when the log has been trimmed or the id points at a CREATE / UPDATE. To return to the shape before a certain modification, use undo/redo.
+只对**删除**成立：`changeId` 必须指向 `rxdb_change` 里一条 DELETE 变更，
+恢复靠重放它的 `inversePatch` 把行重新插回去，因此日志被裁剪过、
+或 id 指向的是 CREATE / UPDATE 时都恢复不了。要回到某次修改之前的形态请走 undo/redo。
 
-The restoration itself produces a new change record (pushable to the remote) instead of erasing the DELETE — the change log is append-only.
+恢复本身会再产生一条新的变更记录（可被推送到远端），而不是把那条 DELETE 抹掉——
+变更日志是只追加的。
 
 ## Properties
 
@@ -18,6 +21,6 @@ The restoration itself produces a new change record (pushable to the remote) ins
 changeId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L405)
+Defined in: [rx/src/rx-adapter.ts:408](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L408)
 
-The id of a DELETE-type `rxdb_change` record; implementations parse it with `Number()`, so it can only be a decimal integer string
+DELETE 类型的 `rxdb_change` 记录 id；实现按 `Number()` 解析，所以只能是十进制整数字符串

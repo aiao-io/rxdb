@@ -4,16 +4,15 @@
 const rxDBPluginWorkingTree: Plugin<RxDBPluginWorkingTreeOptions>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L368)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:368](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L368)
 
-The RxDB working tree plugin factory.
+RxDB 工作树插件工厂。
 
 ## Example
 
 ```ts
 rxdb.use(rxDBPluginWorkingTree, {
-  // The snapshot database for read-only worktrees: the same backend as the main database,
-  // with separate storage per worktree keyed by db.config.dbName
+  // 只读检出位的快照库：与主库同一种后端，按 db.config.dbName 给每个检出位单独的存储
   worktrees: `{ adapter: db => new RxDBAdapterPGlite(db, { store: 'memory' }) }`
 });
 ```

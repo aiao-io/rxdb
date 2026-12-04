@@ -1,22 +1,25 @@
 # WorkingTreeAsyncStates
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L139)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L139)
 
-All the state held by the three binding entry points, one field per capability.
+三端入口持有的全部状态，一项能力一个字段。
 
 ## Remarks
 
-The key set is the six closed by US-308 phase C, plus `restore()` / `restoreSession()` added by T110, plus `switchBranch()` added by T123, plus `commitChanges()` on the commit-detail side, plus `enableIfEmpty()` added by auto-enable — tri-framework-api.md §3's list of twelve complete; US-314 phase A added the create-branch-from-commit pair `checkBranchFromCommit()` / `createBranchFromCommit()`, fourteen in all.
+键集是 US-306 阶段 C 收口的六项，加上 T110 补进来的 `restore()` / `restoreSession()`，
+再加 T123 补进来的 `switchBranch()`，加上 commit 明细侧的 `commitChanges()`，
+与 auto-enable 补进来的 `enableIfEmpty()`——tri-framework-api.md §3 清单十二项到齐；US-314 阶段 A 又补进
+从提交建分支的 `checkBranchFromCommit()` / `createBranchFromCommit()`，共十四项。
 
-`switchBranchState` goes through **command** state rather than query: a branch switch has no "empty" shape — success means the switch happened
-(`VersionManager.switchBranch()` returns `void`), and being rejected by `requireClean` is a
-`WorkingTreeDirtyError`, landing in the `error` phase. Switching to the current branch is a no-op **success**,
-same shape as `discard()`'s `discardedCount: 0`, not "there is nothing here".
+`switchBranchState` 走**命令**状态而不是查询：切分支没有「空」这一形态，成功就是切过去了
+（`VersionManager.switchBranch()` 返回 `void`），被 `requireClean` 拒掉则是一次
+`WorkingTreeDirtyError`，落在 `error` 相位。切到当前分支是一次 no-op **成功**，
+与 `discard()` 的 `discardedCount: 0` 同形，不是「这里没有内容」。
 
-Made into one record rather than fourteen independent containers: the three bindings' reactive primitives all work on "one write triggers one notification",
-fourteen containers are fourteen notification paths, and one `commit()` changes both `commitState` and `statusState` at once
-(the summary refreshes after a successful command) — when the two paths arrive at different times, the UI shows "the commit succeeded but the summary is still the old one"
-for one frame.
+做成一个记录而不是十四个独立容器：三端的响应式原语都按「一次写入触发一次通知」工作，
+十四个容器就是十四条通知路径，而一次 `commit()` 会同时改 `commitState` 与 `statusState`
+（命令成功后刷新摘要）——两条路径先后到达时，UI 会看到「提交成功了但摘要还是旧的」
+这一帧。
 
 ## Properties
 
@@ -26,9 +29,9 @@ for one frame.
 readonly checkBranchFromCommitState: WorkingTreeCommandState<WorkingTreeBranchFromCommitCheck>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L177)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L177)
 
-The state of `checkBranchFromCommit()`; **no empty** — can-create and the three rejection causes are all results
+`checkBranchFromCommit()` 的状态；**没有 empty** —— 能建与三种被拒成因都是结果
 
 ---
 
@@ -38,9 +41,9 @@ The state of `checkBranchFromCommit()`; **no empty** — can-create and the thre
 readonly commitChangesState: WorkingTreeQueryState<CommitChangeSetPage>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L159)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L159)
 
-The state of `commitChanges()`; empty means "this commit has no change units" (a baseline node)
+`commitChanges()` 的状态；空即「这个 commit 没有任何变更单元」（基线节点）
 
 ---
 
@@ -50,9 +53,9 @@ The state of `commitChanges()`; empty means "this commit has no change units" (a
 readonly commitState: WorkingTreeCommandState<CommitResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L162)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L162)
 
-The state of `commit()`; **no empty**
+`commit()` 的状态；**没有 empty**
 
 ---
 
@@ -62,9 +65,9 @@ The state of `commit()`; **no empty**
 readonly createBranchFromCommitState: WorkingTreeCommandState<WorkingTreeCreateBranchFromCommitResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L180)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L180)
 
-The state of `createBranchFromCommit()`; **no empty** — created and the three rejection causes are all results
+`createBranchFromCommit()` 的状态；**没有 empty** —— 建好了与三种被拒成因都是结果
 
 ---
 
@@ -74,9 +77,9 @@ The state of `createBranchFromCommit()`; **no empty** — created and the three 
 readonly diffState: WorkingTreeQueryState<WorkingTreeDiff>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L153)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L153)
 
-The state of `diff()`; empty means "no changes to display"
+`diff()` 的状态；空即「没有可展示的改动」
 
 ---
 
@@ -86,9 +89,9 @@ The state of `diff()`; empty means "no changes to display"
 readonly discardState: WorkingTreeCommandState<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L165)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L165)
 
-The state of `discard()`; **no empty**
+`discard()` 的状态；**没有 empty**
 
 ---
 
@@ -98,9 +101,9 @@ The state of `discard()`; **no empty**
 readonly enableIfEmptyState: WorkingTreeCommandState<WorkingTreeEnableIfEmptyResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L147)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L147)
 
-The state of `enableIfEmpty()`; **no empty** — `not_empty` is a result, not "no content"
+`enableIfEmpty()` 的状态；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
 ---
 
@@ -110,9 +113,9 @@ The state of `enableIfEmpty()`; **no empty** — `not_empty` is a result, not "n
 readonly enableState: WorkingTreeCommandState<CommitCapabilityInfo>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L144)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L144)
 
-The state of `enable()`
+`enable()` 的状态
 
 ---
 
@@ -122,9 +125,9 @@ The state of `enable()`
 readonly isEnabledState: WorkingTreeCommandState<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L141)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L141)
 
-The state of `isEnabled()`
+`isEnabled()` 的状态
 
 ---
 
@@ -134,9 +137,9 @@ The state of `isEnabled()`
 readonly listCommitsState: WorkingTreeQueryState<CommitLogPage>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L156)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L156)
 
-The state of `listCommits()`; empty means "this branch has no history yet"
+`listCommits()` 的状态；空即「这个分支还没有历史」
 
 ---
 
@@ -148,9 +151,9 @@ readonly restoreSessionState: WorkingTreeQueryState<
   | null>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L171)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L171)
 
-The state of `restoreSession()`; empty means "the current branch has no unfinished restore session"
+`restoreSession()` 的状态；空即「当前分支没有未结束的恢复会话」
 
 ---
 
@@ -160,9 +163,9 @@ The state of `restoreSession()`; empty means "the current branch has no unfinish
 readonly restoreState: WorkingTreeCommandState<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L168)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L168)
 
-The state of `restore()`; **no empty** — the four rejection causes and `restoredCount: 0` are all results
+`restore()` 的状态；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
 ---
 
@@ -172,9 +175,9 @@ The state of `restore()`; **no empty** — the four rejection causes and `restor
 readonly statusState: WorkingTreeQueryState<WorkingTreeStatus>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L150)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L150)
 
-The state of `status()`; empty means "no uncommitted changes"
+`status()` 的状态；空即「没有未提交变更」
 
 ---
 
@@ -184,6 +187,6 @@ The state of `status()`; empty means "no uncommitted changes"
 readonly switchBranchState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L174)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L174)
 
-The state of `switchBranch()`; **no empty** — a switch has only two outcomes: "switched" and "rejected/errored"
+`switchBranch()` 的状态；**没有 empty** —— 切换只有「切过去了」与「被拒/出错」两种结局

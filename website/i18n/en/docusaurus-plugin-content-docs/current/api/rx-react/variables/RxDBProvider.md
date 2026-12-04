@@ -4,6 +4,6 @@
 const RxDBProvider: RxDBProviderType<RxDB> = defaultProvider.RxDBProvider;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:360](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L360)
+Defined in: [rx-react/src/rx-react.tsx:360](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L360)
 
-The default RxDB Provider; `db` may be an instance, a Promise or a factory; see [RxDBSource](../type-aliases/RxDBSource.md).
+默认 RxDB Provider；`db` 可以是实例、Promise 或工厂，见 [RxDBSource](/api/rx-react/type-aliases/RxDBSource.md)。

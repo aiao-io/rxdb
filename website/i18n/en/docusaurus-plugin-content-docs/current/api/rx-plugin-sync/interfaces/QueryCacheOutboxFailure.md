@@ -1,14 +1,13 @@
 # QueryCacheOutboxFailure
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L83)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L83)
 
-One replay failure.
+一次重放失败。
 
 ## Remarks
 
-Appears in [QueryCacheOutboxResult.failures](QueryCacheOutboxResult.md#failures):
-a replay round is **not aborted by a single-row failure** — failed rows stay in
-the queue for the next round, and successful rows advance the waterline as usual.
+出现在 [QueryCacheOutboxResult.failures](/api/rx-plugin-sync/interfaces/QueryCacheOutboxResult.md#failures) 里：一轮重放**不因单行失败而中止**，
+失败的行留在队列里等下一轮，成功的行照常推进水位线。
 
 ## Properties
 
@@ -18,9 +17,9 @@ the queue for the next round, and successful rows advance the waterline as usual
 entityId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L85)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L85)
 
-The entity id that failed; `null` for whole-batch failures (e.g. metadata probe failure)
+失败的实体 id；整批性失败（例如元数据探测失败）时为 `null`
 
 ---
 
@@ -30,6 +29,6 @@ The entity id that failed; `null` for whole-batch failures (e.g. metadata probe 
 error: Error;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-outbox.ts#L87)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L87)
 
-The failure cause, passed through unchanged, never wrapped
+失败原因，原样透传，不包装

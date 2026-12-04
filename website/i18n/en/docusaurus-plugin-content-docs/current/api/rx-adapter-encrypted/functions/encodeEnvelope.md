@@ -4,15 +4,15 @@
 function encodeEnvelope(env): string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/envelope.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/envelope.ts#L115)
+Defined in: [rx-adapter-encrypted/src/envelope.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L115)
 
-Serializes an envelope into the on-disk text form.
+把信封序列化成磁盘文本形态。
 
 ## Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `env`     | [`CryptoEnvelope`](../interfaces/CryptoEnvelope.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `env`     | [`CryptoEnvelope`](/api/rx-adapter-encrypted/interfaces/CryptoEnvelope.md) |
 
 ## Returns
 

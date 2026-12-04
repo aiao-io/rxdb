@@ -4,9 +4,9 @@
 function createQueryBuilderService<T>(options?): QueryBuilderService<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:176
+Defined in: [rx-model/dist/query-builder/services/query-builder.service.d.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-builder.service.d.ts#L176)
 
-Factory function that creates a QueryBuilderService instance
+创建 QueryBuilderService 实例的工厂函数
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Factory function that creates a QueryBuilderService instance
 
 ## Parameters
 
-| Parameter  | Type                                                                                   | Description     |
-| ---------- | -------------------------------------------------------------------------------------- | --------------- |
-| `options?` | [`QueryBuilderServiceOptions`](../interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | Service options |
+| Parameter  | Type                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------- | ----------- |
+| `options?` | [`QueryBuilderServiceOptions`](/api/rx-model-angular/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 服务选项    |
 
 ## Returns
 
-[`QueryBuilderService`](../classes/QueryBuilderService.md)&lt;`T`&gt;
+[`QueryBuilderService`](/api/rx-model-angular/classes/QueryBuilderService.md)&lt;`T`&gt;
 
-A new QueryBuilderService instance
+新的 QueryBuilderService 实例

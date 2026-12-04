@@ -9,11 +9,11 @@ const DEVTOOLS_UNAVAILABLE_REASONS: readonly [
 ];
 ```
 
-Defined in: [provider/descriptor.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/descriptor.ts#L67)
+Defined in: [provider/descriptor.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L67)
 
-Shared reason codes required when `kind: 'unavailable'`.
+`kind: 'unavailable'` 时必须携带的共享 reason code。
 
 ## Remarks
 
-Shared rather than per-platform free text: the panel decides the hint text and whether to offer a retry entry based on the reason;
-free text would turn this branch into string matching.
+共享而不是各端自定义文案：panel 要按 reason 决定提示语与是否给出重试入口，
+自由文本会让这个分支变成字符串匹配。

@@ -4,14 +4,18 @@
 type SyncStateResource = Readonly<SyncState>;
 ```
 
-Defined in: [rxdb-react/src/use-sync-state.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-sync-state.ts#L21)
+Defined in: [rx-react/src/use-sync-state.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-sync-state.ts#L21)
 
-The sync state snapshot returned by [useSyncState](../functions/useSyncState.md) in the current render.
+[useSyncState](/api/rx-react/functions/useSyncState.md) 在当前 render 返回的同步状态快照。
 
 ## Remarks
 
-Fields map one-to-one to the core's `SyncState`, and their values are plain read-only values that can be destructured directly. `lastRejections` is the rejection list produced by the most recent round that had rejected pushes; it is not cleared by later successes and is replaced as a whole when the next round has rejections.
+字段与核心的 `SyncState` 一一对应，取值就是普通只读值，可以直接解构。
+其中 `lastRejections` 是最近一轮有被拒的推送产生的被拒列表，不会被后续成功清空，
+下一轮有被拒时整体替换。
 
-When the state is unchanged, the **reference is stable** (the same object is reused across renders), so it can safely go into the dependency arrays of `useEffect` / `useMemo`.
+状态没变时**引用稳定**（同一个对象跨 render 复用），因此可以安全地放进
+`useEffect` / `useMemo` 的依赖数组。
 
-Equivalent implementations on the other two frameworks: Angular `useSyncState` (`Signal`), Vue `useSyncState` (`ComputedRef`), with identical field names and semantics — only the container shape differs.
+三端等价实现：Angular `useSyncState`（`Signal`）、Vue `useSyncState`（`ComputedRef`），
+字段名与语义完全一致，只是容器形态不同。

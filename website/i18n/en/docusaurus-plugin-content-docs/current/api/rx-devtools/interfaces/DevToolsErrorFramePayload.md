@@ -1,9 +1,8 @@
 # DevToolsErrorFramePayload
 
-Defined in: [v2/wire.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L142)
+Defined in: [v2/wire.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L142)
 
-`ERROR` payload; a `null` `requestId` denotes a session-level error with no corresponding
-request.
+`ERROR` 载荷；`requestId` 为 `null` 表示 session 级错误，无对应请求。
 
 ## Properties
 
@@ -13,7 +12,7 @@ request.
 readonly error: DevToolsErrorPayload;
 ```
 
-Defined in: [v2/wire.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L144)
+Defined in: [v2/wire.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L144)
 
 ---
 
@@ -23,4 +22,4 @@ Defined in: [v2/wire.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1
 readonly requestId: string | null;
 ```
 
-Defined in: [v2/wire.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L143)
+Defined in: [v2/wire.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L143)

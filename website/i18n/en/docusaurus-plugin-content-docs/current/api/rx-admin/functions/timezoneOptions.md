@@ -4,19 +4,19 @@
 function timezoneOptions(current, now): PreferenceOption[];
 ```
 
-Defined in: [widgets/timezone.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L146)
+Defined in: [widgets/timezone.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L146)
 
-The options of the "Timezone" dropdown in the preferences drawer: the first entry follows the browser, followed by common timezones; when the current value is not in the common list (e.g. an imported configuration) an extra entry is added.
+偏好抽屉里「时区」下拉的选项：第一项跟随浏览器，其后是常用时区；当前值不在常用列表（如导入的配置）时补一项。
 
 ## Parameters
 
-| Parameter | Type     | Description                   |
-| --------- | -------- | ----------------------------- |
-| `current` | `string` | The current preference value. |
-| `now`     | `Date`   | The moment.                   |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `current` | `string` | 当前偏好值。 |
+| `now`     | `Date`   | 时刻。       |
 
 ## Returns
 
-[`PreferenceOption`](../interfaces/PreferenceOption.md)[]
+[`PreferenceOption`](/api/rx-admin/interfaces/PreferenceOption.md)[]
 
-The options.
+选项。

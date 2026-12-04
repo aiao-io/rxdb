@@ -4,37 +4,38 @@
 function reorderTargetForMove<Id>(ids, fromIndex, toIndex): ReorderBetween<Id> | null;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L109)
+Defined in: [rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L109)
 
-Converts "drag the row at `fromIndex` to `toIndex`" into the neighbor target of `Repository.reorder()`.
+把「第 `fromIndex` 行拖到第 `toIndex` 行」换算成 `Repository.reorder()` 的邻居目标
 
 ## Type Parameters
 
-| Type Parameter                      | Description                 |
-| ----------------------------------- | --------------------------- |
-| <a id="type-parameter-id"></a> `Id` | The entity primary key type |
+| Type Parameter                      | Description  |
+| ----------------------------------- | ------------ |
+| <a id="type-parameter-id"></a> `Id` | 实体主键类型 |
 
 ## Parameters
 
-| Parameter   | Type            | Description                                                                                 |
-| ----------- | --------------- | ------------------------------------------------------------------------------------------- |
-| `ids`       | readonly `Id`[] | The id sequence of the current ordering domain before the drag (matching the display order) |
-| `fromIndex` | `number`        | The index of the dragged row in `ids`                                                       |
-| `toIndex`   | `number`        | The final index of the dragged row after it is dropped                                      |
+| Parameter   | Type            | Description                                      |
+| ----------- | --------------- | ------------------------------------------------ |
+| `ids`       | readonly `Id`[] | 拖放前当前排序域的 id 序列（与界面显示顺序一致） |
+| `fromIndex` | `number`        | 被拖动行在 `ids` 里的下标                        |
+| `toIndex`   | `number`        | 被拖动行放下后的最终下标                         |
 
 ## Returns
 
-[`ReorderBetween`](../interfaces/ReorderBetween.md)&lt;`Id`&gt; \| `null`
+[`ReorderBetween`](/api/rx/interfaces/ReorderBetween.md)&lt;`Id`&gt; \| `null`
 
-The neighbors before and after the drop point; returns `null` when dropped in place (`fromIndex === toIndex`), in which case the caller should not initiate a reorder.
+落点前后的邻居；原位放下（`fromIndex === toIndex`）返回 `null`，调用方不应发起重排
 
 ## Throws
 
-RangeError The indices are not legal integer indices of `ids`, or the sequence has fewer than two rows.
+RangeError 下标不是 `ids` 的合法整数下标，或序列不足两行
 
 ## Remarks
 
-The todo pages of all three frameworks and `EntityList` share this conversion: when moving down, the neighbors around the drop point are the original rows at `toIndex` / `toIndex + 1`; when moving up, they are the original rows at `toIndex - 1` / `toIndex`; one side is `null` at either end.
+三端 todo 页与 `EntityList` 共用这一份换算：下移时落点前后是原 `toIndex` / `toIndex + 1` 行，
+上移时是原 `toIndex - 1` / `toIndex` 行；首尾一侧为 `null`。
 
 ## Example
 

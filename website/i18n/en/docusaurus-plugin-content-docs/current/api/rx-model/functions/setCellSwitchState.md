@@ -4,18 +4,18 @@
 function setCellSwitchState(table, col, row, value): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/vtable-compat.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L27)
+Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L27)
 
-Sets the visual state of a switch/checkbox/radio cell
+设置 switch/checkbox/radio 单元格视觉状态
 
 ## Parameters
 
-| Parameter | Type           | Description           |
-| --------- | -------------- | --------------------- |
-| `table`   | `ListTableAll` | Target table instance |
-| `col`     | `number`       | Column index          |
-| `row`     | `number`       | Row index             |
-| `value`   | `boolean`      | Target boolean state  |
+| Parameter | Type           | Description  |
+| --------- | -------------- | ------------ |
+| `table`   | `ListTableAll` | 目标表格实例 |
+| `col`     | `number`       | 列索引       |
+| `row`     | `number`       | 行索引       |
+| `value`   | `boolean`      | 目标布尔状态 |
 
 ## Returns
 

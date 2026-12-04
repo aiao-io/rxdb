@@ -15,6 +15,6 @@ type SqliteaiLoadOptions = Pick<
 >;
 ```
 
-Defined in: [packages/rx-adapter-sqliteai/src/sqliteai.interface.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L54)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L54)
 
-The runtime option subset accepted by `sqliteaiLoad` (with worker / repository configuration stripped).
+`sqliteaiLoad` 接受的运行期选项子集（剥离 worker / repository 配置）。

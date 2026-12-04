@@ -1,22 +1,22 @@
 # UnsupportedRxDBSystemVersionError
 
-Defined in: [packages/rx/src/system/migration.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L173)
+Defined in: [rx/src/system/migration.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L172)
 
-The version number stored in the database is higher than what this process supports
+库里存着的版本号高于本进程支持的版本
 
 ## Remarks
 
-This is **downgrade protection**, one-directional: only "the database is newer than the client" throws; "the database is older than the client" is the normal pending-migration state.
-Because the migration ladder is only laid in one direction — a new client knows how to bring an old database up, an old client cannot possibly know future table structures,
-and letting it continue reading/writing means writing data against a schema it cannot read.
+这是**降级保护**，方向是单向的：只有「库比客户端新」才抛，「库比客户端旧」是正常的待迁移状态。
+因为迁移阶梯只朝一个方向铺——新客户端认得怎么把旧库补上来，旧客户端不可能认得未来的表结构，
+让它继续读写等于按一份自己读不懂的 schema 写数据。
 
-Besides the watermark comparison, [getRxDBSystemVersionState](../functions/getRxDBSystemVersionState.md) also throws it when the **watermark row itself is malformed**
-(a version segment is not a positive integer, or exceeds the safe integer range), likewise fail-closed: an unrecognizable watermark row
-means this database was not written by this implementation, and must not be guessed at.
+除了水位比较，[getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 在**水位行本身畸形**时也抛它
+（版本段不是正整数、或超出安全整数范围），同样是 fail-closed：一行认不出来的水位
+说明这个库不是本实现写的，猜不得。
 
-`kind` takes two forms: the core's own two numbers are passed as strings (see [RxDBSystemVersionKind](../type-aliases/RxDBSystemVersionKind.md)),
-plugin capability numbers are passed as [RxDBCapabilityVersionKind](../interfaces/RxDBCapabilityVersionKind.md) so the message can name which package to upgrade.
-**The messages of the core's two numbers are byte-for-byte immutable** — `migration.spec.ts` recognizes them via `stringContaining`.
+`kind` 收两种形态：核心自己的两个号传字符串（见 [RxDBSystemVersionKind](/api/rx/type-aliases/RxDBSystemVersionKind.md)），
+插件能力的号传 [RxDBCapabilityVersionKind](/api/rx/interfaces/RxDBCapabilityVersionKind.md) 以便消息里带上该升哪个包。
+**核心两个号的消息逐字节不可变**——`migration.spec.ts` 按 `stringContaining` 认它们。
 
 ## Extends
 
@@ -34,15 +34,15 @@ new UnsupportedRxDBSystemVersionError(
 ): UnsupportedRxDBSystemVersionError;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L176)
+Defined in: [rx/src/system/migration.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L175)
 
 #### Parameters
 
-| Parameter          | Type                                                                                                                                                |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kind`             | \| [`RxDBSystemVersionKind`](../type-aliases/RxDBSystemVersionKind.md) \| [`RxDBCapabilityVersionKind`](../interfaces/RxDBCapabilityVersionKind.md) |
-| `actualVersion`    | `unknown`                                                                                                                                           |
-| `supportedVersion` | `number`                                                                                                                                            |
+| Parameter          | Type                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`             | \| [`RxDBSystemVersionKind`](/api/rx/type-aliases/RxDBSystemVersionKind.md) \| [`RxDBCapabilityVersionKind`](/api/rx/interfaces/RxDBCapabilityVersionKind.md) |
+| `actualVersion`    | `unknown`                                                                                                                                                     |
+| `supportedVersion` | `number`                                                                                                                                                      |
 
 #### Returns
 
@@ -60,7 +60,7 @@ Defined in: [packages/rx/src/system/migration.ts:176](https://github.com/aiao-io
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -74,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -88,7 +88,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnsupportedRxDBSystemVersionError" = 'UnsupportedRxDBSystemVersionError';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L174)
+Defined in: [rx/src/system/migration.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L173)
 
 #### Overrides
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx/src/system/migration.ts:174](https://github.com/aiao-io
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -140,7 +140,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -209,7 +209,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

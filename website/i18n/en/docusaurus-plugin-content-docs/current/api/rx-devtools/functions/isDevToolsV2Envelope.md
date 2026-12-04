@@ -4,18 +4,18 @@
 function isDevToolsV2Envelope(value): value is DevToolsV2EnvelopeShape;
 ```
 
-Defined in: [v2/wire.ts:379](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/wire.ts#L379)
+Defined in: [v2/wire.ts:379](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L379)
 
-A wide outer guard: checks whether a value is the shell of a v2 message, and **does not validate the payload**.
+宽外层 guard：判断值是否为一条 v2 消息的外壳，**不校验 payload**。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                  |
-| --------- | --------- | ------------------------------------------------------------ |
-| `value`   | `unknown` | The value to check, usually from `postMessage` / Port / IPC. |
+| Parameter | Type      | Description                                     |
+| --------- | --------- | ----------------------------------------------- |
+| `value`   | `unknown` | 待检查值，通常来自 `postMessage` / Port / IPC。 |
 
 ## Returns
 
 `value is DevToolsV2EnvelopeShape`
 
-`true` when the shell is valid.
+外壳合法时为 `true`。

@@ -1,8 +1,8 @@
 # DownloadOptions
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L53)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L53)
 
-File download options.
+文件下载选项。
 
 ## Properties
 
@@ -12,6 +12,6 @@ File download options.
 suggestedName?: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L55)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L55)
 
-The suggested file name used by the save dialog or browser download; defaults to the name in the metadata.
+保存对话框或浏览器下载使用的建议文件名；默认使用 metadata 中的名称。

@@ -4,22 +4,22 @@
 function findP2PFileHolders(records, contentHash): readonly P2PManifestRecord[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L149)
+Defined in: [rx-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L149)
 
-Extracts the holder records of a content from sync results.
+从同步结果中取出某内容的持有声明。
 
 ## Parameters
 
-| Parameter     | Type                                                                 |
-| ------------- | -------------------------------------------------------------------- |
-| `records`     | readonly [`P2PManifestRecord`](../interfaces/P2PManifestRecord.md)[] |
-| `contentHash` | `string`                                                             |
+| Parameter     | Type                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `records`     | readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[] |
+| `contentHash` | `string`                                                                             |
 
 ## Returns
 
-readonly [`P2PManifestRecord`](../interfaces/P2PManifestRecord.md)[]
+readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]
 
 ## Remarks
 
-Structurally malformed rows are skipped; only the row with the latest `updatedAt` is kept per holder, and the result is ordered by `updatedAt` descending.
-Records do not expire with time, and remote timestamps are never compared against the local clock — whether a device is online is answered by connection probing.
+跳过结构畸形的行；每个持有者只留 `updatedAt` 最新的一行，结果按 `updatedAt` 倒序。
+声明不按时间过期，也不拿本机时钟比较远端时间戳——是否在线由连接探测回答。

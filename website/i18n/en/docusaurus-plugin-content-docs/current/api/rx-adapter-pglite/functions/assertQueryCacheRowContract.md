@@ -4,17 +4,17 @@
 function assertQueryCacheRowContract(entityName, rows, metadata): void;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:376](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L376)
+Defined in: [rx-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:376](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L376)
 
-Validates the column set of remote rows before persistence, failing fast when the contract is violated.
+落地前校验远端行的列集，不合契约就 fail-fast。
 
 ## Parameters
 
-| Parameter    | Type                                                        | Description                                                                                              |
-| ------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `entityName` | `string`                                                    | The logical entity name passed in by `QueryCacheEngine`, used verbatim in error messages                 |
-| `rows`       | readonly `object`[]                                         | Remote rows to be persisted                                                                              |
-| `metadata`   | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata (`resolveQueryCacheTarget` already fails fast, so it is guaranteed to be available here) |
+| Parameter    | Type                                                       | Description                                                          |
+| ------------ | ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| `entityName` | `string`                                                   | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                  |
+| `rows`       | readonly `object`[]                                        | 待落地的远端行                                                       |
+| `metadata`   | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据（`resolveQueryCacheTarget` 已 fail-fast，这里必然拿得到） |
 
 ## Returns
 
@@ -22,16 +22,29 @@ Validates the column set of remote rows before persistence, failing fast when th
 
 ## Remarks
 
-Only **one** condition is judged: a column that is NOT NULL on the local table with no SQL default value must be deliverable as a non-null value by this row — either none of the three spellings carries it, or the key is present but the value is `null` / `undefined`. Both would be rejected by PostgreSQL when written; today that surfaces as the same `null value in column "created_at" of relation "qc_recipes" violates not-null constraint`: the table name is the **local** table name with the schema attached, the column name does not exist at all in the **remote** schema, and the call stack lands inside the adapter rather than at that `find()` — a triple misdirection whose first reading is "the local table was created wrong".
+只判**一条**：本地表上 NOT NULL 且无 SQL 默认值的列，这一行送不进一个非空值 ——
+要么三种写法一个都没带，要么带了键而值是 `null` / `undefined`。两种都写下去必被
+PostgreSQL 拒，今天的表现是同一条 `null value in column "created_at" of relation
+"qc_recipes" violates not-null constraint`：表名是加了 schema 的**本地**表名、列名在
+**远端**的 schema 里根本不存在、调用栈落在适配器内部而不是那次 `find()` ——
+三重误导，读者第一反应是「本地表建错了」。
 
-"Key present but value empty" is not a theoretical shape: when the remote column is nullable, or a `select` includes a join that matched nothing, `select('*')` returns `{ createdAt: null }`. Judging only key presence would let the whole batch through.
+「带了键但值是空」不是理论形态：远端那一列可空、或 `select` 带了没命中的 join 时，
+`select('*')` 返回的就是 `{ createdAt: null }`。只判键在不在会把它整批放行。
 
-**Not judged**: heterogeneity within a batch. The criterion on the sqlite-core side exists because its column list is taken from `data[0]`, subsequent rows fetch values by the same batch keys, and a missing key binds `undefined` written as NULL (nullable columns silently cleared). PGlite groups by column set via `groupByColumnSet` and emits one INSERT per group; missing keys simply never appear in the column list — the structure does not have this disease, and judging it anyway would turn a delivered capability into an error.
+**不判**批内异构。sqlite-core 侧那条判据的成因是它的列清单取自 `data[0]`，后续行按同一批
+键取值、缺哪个就绑 `undefined` 写成 NULL（可空列被静默清空）。PGlite 走
+`groupByColumnSet` 按列集分组、每组一条 INSERT，缺的键根本不出现在列清单里 ——
+结构上没有这个病，跟着判只会把一个已交付的能力改成报错。
 
-Judged before persistence rather than catching and translating PostgreSQL errors: translation requires matching driver strings, and each driver phrases them differently — that would be a regex table maintained alongside driver versions. Computing "which columns must exist" from metadata and comparing is driver-independent.
+判在落地前，而不是捕获 PostgreSQL 错误再翻译：翻译要匹配驱动的字符串，而各驱动措辞
+各不相同，那是一张要跟着驱动版本一起维护的正则表。按元数据算出「必须有哪些列」
+再比对，与驱动无关。
 
-Local defaults are **not** filled in for missing columns either (the iron rule "no fallback bailouts"): a fabricated `createdAt` would be the moment of the local fetch rather than the moment the record was created; different devices pulling the same row would get different values, and the pollution would only surface during cross-device comparison.
+也**不**给缺列补本地默认值（铁律「无 fallback 兜底」）：补出来的 `createdAt` 是本机拉取
+的时刻而非记录创建的时刻，不同设备拉同一行会得到不同的值，且这个污染要到跨设备对比时
+才暴露。
 
 ## Throws
 
-When a row fails to satisfy the contract
+存在不满足契约的行

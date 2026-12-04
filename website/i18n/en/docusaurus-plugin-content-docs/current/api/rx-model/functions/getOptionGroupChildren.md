@@ -4,24 +4,24 @@
 function getOptionGroupChildren(maxDepth?): string[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:359](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L359)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:359](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L359)
 
-Gets the optionGroupChildren configuration for CascadeSelect.
+获取 CascadeSelect 的 optionGroupChildren 配置
 
 ## Parameters
 
-| Parameter   | Type     | Default value | Description                   |
-| ----------- | -------- | ------------- | ----------------------------- |
-| `maxDepth?` | `number` | `10`          | The maximum depth, default 10 |
+| Parameter   | Type     | Default value | Description       |
+| ----------- | -------- | ------------- | ----------------- |
+| `maxDepth?` | `number` | `10`          | 最大深度，默认 10 |
 
 ## Returns
 
 `string`[]
 
-An array of children property names
+children 属性名数组
 
 ## Description
 
-CascadeSelect needs to know the child-node property name at each level.
-Since we uniformly use 'children', it returns a repeated ['children', 'children', ...]
-with the depth determined by the maximum nesting level.
+CascadeSelect 需要知道每一层的子节点属性名。
+由于我们统一使用 'children'，返回重复的 ['children', 'children', ...]
+深度根据最大嵌套层级决定。

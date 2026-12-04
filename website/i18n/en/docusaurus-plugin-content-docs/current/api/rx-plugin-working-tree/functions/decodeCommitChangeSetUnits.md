@@ -4,23 +4,24 @@
 function decodeCommitChangeSetUnits(context, rows): readonly CommitChangeUnitContent[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:287](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L287)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L287)
 
-The batch version of [decodeCommitChangeSetUnit](decodeCommitChangeSetUnit.md), **preserving input order**.
+[decodeCommitChangeSetUnit](/api/rx-plugin-working-tree/functions/decodeCommitChangeSetUnit.md) 的批量版本，**保持入参顺序**。
 
 ## Parameters
 
-| Parameter | Type                                                                            | Description                                                |
-| --------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `context` | [`WorkingTreePatchCodecContext`](../interfaces/WorkingTreePatchCodecContext.md) | Metadata resolution context                                |
-| `rows`    | readonly [`CommitChangeSetRow`](../type-aliases/CommitChangeSetRow.md)[]        | Persisted rows, already sorted by `sequence` by the caller |
+| Parameter | Type                                                                                                     | Description                        |
+| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文                   |
+| `rows`    | readonly [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md)[]        | 落库行，调用方按 `sequence` 排好序 |
 
 ## Returns
 
-readonly [`CommitChangeUnitContent`](../interfaces/CommitChangeUnitContent.md)[]
+readonly [`CommitChangeUnitContent`](/api/rx-plugin-working-tree/interfaces/CommitChangeUnitContent.md)[]
 
-Change unit contents, equal in length and order to the input
+与入参等长同序的变更单元内容
 
 ## Remarks
 
-Order is semantics: `sequence` is issued in this order, and restore replays in this order. Nothing is re-sorted here; sorting is the read path's job (`list-commits.ts`) — sorting in both places silently diverges when one changes its ORDER BY.
+顺序即语义：`sequence` 按这个顺序发放，恢复也按这个顺序重放。这里不重新排序，
+排序是读路径（`list-commits.ts`）的职责——两处都排会在一处改了 ORDER BY 时静默分叉。

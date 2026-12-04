@@ -1,8 +1,8 @@
 # PaletteItem
 
-Defined in: [palette/controller.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L8)
+Defined in: [palette/controller.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L8)
 
-An executable entry in the command palette.
+命令面板里的一条可执行项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An executable entry in the command palette.
 readonly icon?: unknown;
 ```
 
-Defined in: [palette/controller.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L18)
+Defined in: [palette/controller.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L18)
 
-The icon; its type is determined by the three framework bindings.
+图标，类型由三端绑定决定。
 
 ---
 
@@ -24,9 +24,9 @@ The icon; its type is determined by the three framework bindings.
 readonly id: string;
 ```
 
-Defined in: [palette/controller.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L10)
+Defined in: [palette/controller.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L10)
 
-The unique identifier, used to record recent usage.
+唯一标识，用于记录最近使用。
 
 ---
 
@@ -36,9 +36,9 @@ The unique identifier, used to record recent usage.
 readonly keywords?: readonly string[];
 ```
 
-Defined in: [palette/controller.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L16)
+Defined in: [palette/controller.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L16)
 
-Extra search terms.
+额外检索词。
 
 ---
 
@@ -48,9 +48,9 @@ Extra search terms.
 readonly label: string;
 ```
 
-Defined in: [palette/controller.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L12)
+Defined in: [palette/controller.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L12)
 
-The primary text.
+主文本。
 
 ---
 
@@ -60,9 +60,9 @@ The primary text.
 readonly run: () => void | Promise<void>;
 ```
 
-Defined in: [palette/controller.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L20)
+Defined in: [palette/controller.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L20)
 
-Executed when selected.
+选中后执行。
 
 #### Returns
 
@@ -76,6 +76,6 @@ Executed when selected.
 readonly sublabel?: string;
 ```
 
-Defined in: [palette/controller.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L14)
+Defined in: [palette/controller.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L14)
 
-The secondary text (the owning group, path).
+次要文本（所属分组、路径）。

@@ -1,216 +1,118 @@
-# rxdb-react
+# rx-react
 
-`@aiao/rx-react` connects the reactive repository queries of `@aiao/rx` to React 19.
+React 19 integration for Aiao RxDB. The package provides the database provider, reactive query hooks, graph queries, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
 
-## Installation
+## Install
 
 ```bash
-pnpm add @aiao/rx @aiao/rx-react react react-dom rxjs
+pnpm add @aiao/rx @aiao/rx-react rxjs react react-dom
 ```
 
-## Provider
-
-`RxDBProvider`'s `db` accepts `RxDBSource`: an instance, a `Promise`, or a factory returning either. The three framework packages accept the same union type. `db` is still **required** — when it is missing, the error must be able to point out "you did not provide a database" rather than pointing people who are using the Provider back at the Provider.
+## Provide a database
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
 import { RxDBProvider } from '@aiao/rx-react';
 
-interface AppProps {
-  db: RxDB;
-}
-
-export function App({ db }: AppProps) {
+export function App() {
   return (
-    <RxDBProvider db={db}>
-      <Routes />
+    <RxDBProvider db={database}>
+      <TodoList />
     </RxDBProvider>
   );
 }
 ```
 
-The async forms are for scenarios like "pick the backend dynamically per runtime environment" — a static import would pull the desktop branch into the web bundle:
+A provider can receive an instance, Promise, or factory through the package's `RxDBSource` contract. Provider-created instances are destroyed with the provider. Application-owned instances remain application-owned.
+
+## Query data
+
+- `useGet` reads a single ID.
+- `useFindOne` and `useFindOneOrFail` read the first match.
+- `useFind` and `useFindAll` read matching rows.
+- `useFindByCursor` reads a page.
+- `useCount` counts matching rows.
+
+Graph API: `useGraphNeighbors`, `useCountNeighbors`, and `useGraphPaths` query entities configured with the graph plugin.
 
 ```tsx
-// Note: a non-instance source must be a stable reference (a module-level constant or wrapped in useMemo).
-// Creating a new factory on every render makes the Provider rebuild the database over and over.
-const source = useMemo(() => async () => (await import('./setup-desktop')).setupDesktop(), []);
+import { useCount, useFind, useGet } from '@aiao/rx-react';
 
-<RxDBProvider db={source}>…</RxDBProvider>;
+export function TodoList() {
+  const todos = useFind(Todo, { where: { combinator: 'and', rules: [] } });
+  const todo = useGet(Todo, '00000000-0000-4000-8000-000000000001');
+  const count = useCount(Todo, { where: { combinator: 'and', rules: [] } });
+
+  return <div>{count.value} todos</div>;
+}
 ```
 
-There are two ways to read, differing only in "what to do when not ready":
+Query resources expose a current `value`, `isLoading`, `error`, `hasValue`, and `isEmpty` state. Read these properties during render. `useAction`, `useInfiniteScroll`, `usePersistedState`, `useEntityChange`, and `useSyncState` use the same lifecycle semantics as the Angular and Vue bindings.
 
-```tsx
-const database = useRxDB(); // Throws when not ready; creation failures rethrow the creation error as-is
-const maybe = useRxDBOptional(); // Returns undefined when there is no Provider or it is not ready; for rendering loading states
-const hasProvider = useHasRxDBProvider(); // Only answers whether a Provider exists, regardless of readiness or creation failures
+Run package tests with:
+
+```bash
+pnpm  nx test rx-react --run
 ```
 
-`useRxDBOptional()`'s `undefined` cannot tell apart "no Provider" and "a Provider exists but is still resolving (or has failed)"; pair it with `useHasRxDBProvider()` when you need to branch: the former runs as an independent form (e.g. a form passing data through directly), the latter renders a loading state and intercepts operations that depend on the database.
+Read the [English React guide](https://rxdb.aiao.io/en/docs/frameworks/react) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-react/README.zh-CN.md) for the complete API.
 
-**Lifecycle ownership: the Provider only destroys what it created.** When you pass a factory or a `Promise`, the instance is awaited by the Provider, which is responsible for calling `destroy()` on unmount; when you pass a ready instance, it belongs to the caller and the Provider does not touch it — otherwise `StrictMode`'s double mount (mount → unmount → mount) would disconnect the caller's module-level singleton, leaving a dead database that nobody reconnects. This rule is identical verbatim across all three frameworks.
-
-**Being hidden by `<Activity>` is equivalent to a disconnect.** Hiding, like unmounting, runs effect cleanup, and the Provider cannot tell the two apart during cleanup, so it can only follow the ownership rule above and destroy the database it holds (`destroy()` is terminal; after destruction it cannot connect again). On re-show, the factory is called again and builds a new database; a `Promise` cannot be re-evaluated and would only resolve to that already-destroyed instance again — the Provider will not hand it out, and instead makes `useRxDB()` throw an error explaining why (`useRxDBOptional()` returns `undefined`). So for a Provider that may be hidden by `<Activity>`, pass a factory (each call creates a new database) or an instance you hold yourself; a factory handing back an instance the Provider has already destroyed is treated as an error too.
-
-When `db` changes, from the first commit of the new source the subtree only ever gets what belongs to the new source: before an async source resolves, reads see not-ready — they never read the old database or the old source's creation error first.
-
-Use `makeRxDBProvider<T>()` to create an independent Provider/hook pair when you need multiple isolated database contexts.
-
-## Query hooks
-
-All query hooks return `{ value, error, isLoading, isEmpty, hasValue }`. Query parameters can be passed as values directly, or as functions returning the parameters. A parameter function may be called multiple times within one render and must return structurally equal values each time; non-idempotent functions throw a `TypeError`, preventing infinite re-renders. Structurally equal inline parameters do not re-subscribe; when the parameter semantics change, the old subscription is cancelled and a new query starts.
-
-- `useGet`
-- `useFindOne`
-- `useFindOneOrFail`
-- `useFind`
-- `useFindByCursor`
-- `useFindAll`
-- `useCount`
-- `useGraphNeighbors`
-- `useCountNeighbors`
-- `useGraphPaths`
-
-Tree query hooks (`useFindDescendants`, `useCountDescendants`, `useFindAncestors`, `useCountAncestors`) are not in this package; they are provided by [`@aiao/rx-plugin-tree-react`](../rx-plugin-tree-react/README.md).
-
-Query failures use stale-while-error semantics: `value` keeps the last successful value, `error` holds the original `Error`, `hasValue` becomes `false`, and `isEmpty` becomes `undefined`.
-
-## Infinite scroll
-
-`useInfiniteScroll` loads pages through the repository's `findByCursor` and returns `{ value, error, isLoading, isEmpty, hasMore, loadMore, refresh }`.
-
-```tsx
-const todos = useInfiniteScroll(Todo, {
-  where: { combinator: 'and', rules: [] },
-  orderBy: [{ field: 'createdAt', sort: 'desc' }, `{ field: 'id', sort: 'asc' }`],
-  limit: 50
-});
-```
-
-`loadMore()` does not re-request while loading or when there is no next page. `refresh()` cancels the existing page subscriptions and reloads from the first page.
-
-## Async actions
-
-`useAction` wraps an async function into an action with an in-flight state:
-
-```tsx
-const save = useAction((todo: Todo) => repository.save(todo));
-
-return (
-  <button disabled={save.isPending} onClick={() => save.execute(todo)}>
-    `{save.isPending ? 'Saving…' : 'Save'}`
-  </button>
-);
-```
-
-`isPending` is a **concurrency counter**, not a boolean switch: it stays true while N calls are in flight, until the last one settles; the counter is decremented in `finally`, so failures reset it correctly too. Deduplication and cancellation are deliberately not implemented — repeated clicks really execute multiple times, and errors are rejected to the caller as-is.
-
-`execute`'s function identity is stable across renders and can go directly into the dependency arrays of `useEffect` / `useCallback`; what it calls is always the function passed in the latest committed render — including when called inside the same commit's layout effects (including a parent's); suspended or discarded concurrent renders that never commit do not overwrite it.
-
-## Persisted state
-
-`usePersistedState` persists a piece of state to `localStorage`; the same `namespace + name` shares the same piece of state:
-
-```tsx
-const theme = usePersistedState('my-app', 'theme', 'dark');
-
-return <button onClick={() => theme.setValue('light')}>{theme.value}</button>;
-```
-
-- The `initialValue` passed by later calls is ignored, but still participates in **type tag** validation — changing the value type for the same key throws directly instead of silently cross-typing.
-- `namespace` and `name` are escaped separately in the key, so they cannot collide with each other; legacy keys containing `:` or `%` are migrated once on first read.
-- It has **snapshot** semantics: mutating fields of an object in place neither re-renders nor persists; you must `setValue` as a whole. `setValue`'s identity is stable across renders.
-- Subscription goes through `useSyncExternalStore`, so no torn snapshots are read under concurrent rendering or `StrictMode`.
-- A write failure **does not throw**; the in-memory value updates normally, and the failure is exposed via `persistError` — that is the only way to know the data was not persisted.
-- Under SSR it neither reads nor writes `localStorage`, and does not register in the in-process registry: the server snapshot is always this call's `initialValue`, sequential or concurrent requests are invisible to each other, and changing the value type for the same key across requests does not throw either; hydration aligns the server HTML with the same snapshot, and only switches to the on-disk value after commit. It does not listen to the `storage` event yet, so it does not sync across tabs.
-
-## Live entity changes
-
-Entities are mutable-in-place class instances whose references never change, so React's props/state comparison cannot see their field changes. `useEntityChange` connects the entity's `patches$` into the render dependencies:
-
-```tsx
-// Re-renders only after input pauses for 200ms
-const live = useEntityChange(todo, { debounceTime: 200 });
-
-return <div>{live.value?.title}</div>;
-```
-
-`debounceTime` and `auditTime` are in milliseconds and, when both are set, take effect **in series** (order `debounceTime → auditTime`); only **positive finite values** take effect: `0`, negative values, `NaN`, and `Infinity` all mean disabled, and when both are disabled patches pass through synchronously. `revision` records the number of patches received and keeps accumulating across entity switches; `error` is reset when the entity or time window switches.
-
-## Cross-framework API comparison
-
-Same feature, same API is a hard constraint of this repository; framework conventions allow differences in container shape and naming, but not missing capabilities:
-
-| Capability          | React                                       | Angular                                                | Vue                                  |
-| ------------------- | ------------------------------------------- | ------------------------------------------------------ | ------------------------------------ |
-| Queries             | `useGet` / `useFind` / …                    | Same names                                             | Same names                           |
-| Infinite scroll     | `useInfiniteScroll`                         | `useInfiniteScroll`                                    | `useInfiniteScroll`                  |
-| Async actions       | `useAction` → render snapshot               | `useAction` → `Signal<boolean>`                        | `useAction` → `ComputedRef<boolean>` |
-| Persisted state     | `usePersistedState` → snapshot + `setValue` | `usePersistedState` / `useState` → `WritableSignal<T>` | `usePersistedState` → `Ref<T>`       |
-| Live entity changes | `useEntityChange`                           | `RxDBEntityChangeDirective` (`markForCheck`)           | `useEntityChange`                    |
-
-The time-window logic (`withTimeWindows`) and the persistence core (`PersistedStateRegistry`) live in `@aiao/utils` and are shared by all three frameworks, so their semantics cannot drift apart. Angular's `usePersistedState` is a flat-signature adaptation of the existing `useState`; it has the **same key format** as the Vue / React sides but holds its own in-memory state.
-
-## Fileoverview
-
-RxDB React integration package
-Provides the React Hooks interface for RxDB databases
+Aiao RxDB 的 React 绑定。
+提供数据库 Provider 和响应式 React Hooks。
 
 ## Interfaces
 
-| Interface                                                      | Description                                                                   |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [ActionResource](interfaces/ActionResource.md)                 | The return value of [useAction](functions/useAction.md).                      |
-| [EntityChangeOptions](interfaces/EntityChangeOptions.md)       | Time-window configuration of [useEntityChange](functions/useEntityChange.md). |
-| [EntityChangeResource](interfaces/EntityChangeResource.md)     | The result of bridging entity patches into React rendering.                   |
-| [GraphPath](interfaces/GraphPath.md)                           | Graph path result                                                             |
-| [InfiniteScrollResource](interfaces/InfiniteScrollResource.md) | -                                                                             |
-| [NeighborResult](interfaces/NeighborResult.md)                 | Graph neighbor query result (basic)                                           |
-| [PersistedState](interfaces/PersistedState.md)                 | The persisted state of a given `namespace + name`.                            |
-| [ProviderProps](interfaces/ProviderProps.md)                   | The props of [RxDBProvider](variables/RxDBProvider.md).                       |
-| [RxDBProviderSet](interfaces/RxDBProviderSet.md)               | A set of mutually isolated RxDB Providers and read hooks.                     |
-| [RxDBResource](interfaces/RxDBResource.md)                     | The resource snapshot returned by React query hooks in the current render.    |
+| Interface                                                                    | Description                                                                  |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [ActionResource](/api/rx-react/interfaces/ActionResource.md)                 | [useAction](/api/rx-react/functions/useAction.md) 的返回值。                 |
+| [EntityChangeOptions](/api/rx-react/interfaces/EntityChangeOptions.md)       | [useEntityChange](/api/rx-react/functions/useEntityChange.md) 的时间窗配置。 |
+| [EntityChangeResource](/api/rx-react/interfaces/EntityChangeResource.md)     | 实体 patch 到 React 渲染的桥接结果。                                         |
+| [GraphPath](/api/rx-react/interfaces/GraphPath.md)                           | 图路径结果                                                                   |
+| [InfiniteScrollResource](/api/rx-react/interfaces/InfiniteScrollResource.md) | -                                                                            |
+| [NeighborResult](/api/rx-react/interfaces/NeighborResult.md)                 | 图邻居查询结果（基础）                                                       |
+| [PersistedState](/api/rx-react/interfaces/PersistedState.md)                 | 某个 `namespace + name` 的持久化状态。                                       |
+| [ProviderProps](/api/rx-react/interfaces/ProviderProps.md)                   | [RxDBProvider](/api/rx-react/variables/RxDBProvider.md) 的 props。           |
+| [RxDBProviderSet](/api/rx-react/interfaces/RxDBProviderSet.md)               | 一组相互隔离的 RxDB Provider 与读取 hook。                                   |
+| [RxDBResource](/api/rx-react/interfaces/RxDBResource.md)                     | React 查询 hook 在当前 render 返回的资源快照。                               |
 
 ## Type Aliases
 
-| Type Alias                                             | Description                                                                                                       |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| [GraphQueryResult](type-aliases/GraphQueryResult.md)   | Graph query array with a resource-truncation flag.                                                                |
-| [RxDBProviderType](type-aliases/RxDBProviderType.md)   | RxDB Provider component type.                                                                                     |
-| [RxDBSource](type-aliases/RxDBSource.md)               | Database forms accepted by `RxDBProvider`: an instance, a Promise, or a factory returning either.                 |
-| [SyncStateResource](type-aliases/SyncStateResource.md) | The sync state snapshot returned by [useSyncState](functions/useSyncState.md) in the current render.              |
-| [UseOptions](type-aliases/UseOptions.md)               | Option forms accepted by React query hooks.                                                                       |
-| [UseRxDB](type-aliases/UseRxDB.md)                     | Hook type that reads RxDB from an explicit parameter or the nearest Provider; throws when not ready.              |
-| [UseRxDBOptional](type-aliases/UseRxDBOptional.md)     | Hook type that reads RxDB from an explicit parameter or the nearest Provider; returns `undefined` when not ready. |
+| Type Alias                                                           | Description                                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [GraphQueryResult](/api/rx-react/type-aliases/GraphQueryResult.md)   | 带资源截断状态的图查询数组。                                                               |
+| [RxDBProviderType](/api/rx-react/type-aliases/RxDBProviderType.md)   | RxDB Provider 组件类型。                                                                   |
+| [RxDBSource](/api/rx-react/type-aliases/RxDBSource.md)               | `RxDBProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。                     |
+| [SyncStateResource](/api/rx-react/type-aliases/SyncStateResource.md) | [useSyncState](/api/rx-react/functions/useSyncState.md) 在当前 render 返回的同步状态快照。 |
+| [UseOptions](/api/rx-react/type-aliases/UseOptions.md)               | React 查询 hook 接受的选项形态。                                                           |
+| [UseRxDB](/api/rx-react/type-aliases/UseRxDB.md)                     | 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时抛错。                         |
+| [UseRxDBOptional](/api/rx-react/type-aliases/UseRxDBOptional.md)     | 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时返回 `undefined`。             |
 
 ## Variables
 
-| Variable                                              | Description                                                                                                                         |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [RxDBProvider](variables/RxDBProvider.md)             | The default RxDB Provider; `db` may be an instance, a Promise or a factory; see [RxDBSource](type-aliases/RxDBSource.md).           |
-| [useHasRxDBProvider](variables/useHasRxDBProvider.md) | Whether there is a nearest [RxDBProvider](variables/RxDBProvider.md) in the component tree.                                         |
-| [useRxDB](variables/useRxDB.md)                       | Reads the explicitly passed RxDB, or the nearest [RxDBProvider](variables/RxDBProvider.md).                                         |
-| [useRxDBOptional](variables/useRxDBOptional.md)       | Reads the explicitly passed RxDB, or the nearest [RxDBProvider](variables/RxDBProvider.md), returning `undefined` when unavailable. |
+| Variable                                                            | Description                                                                                                       |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)             | 默认 RxDB Provider；`db` 可以是实例、Promise 或工厂，见 [RxDBSource](/api/rx-react/type-aliases/RxDBSource.md)。  |
+| [useHasRxDBProvider](/api/rx-react/variables/useHasRxDBProvider.md) | 组件树中有没有最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)。                                    |
+| [useRxDB](/api/rx-react/variables/useRxDB.md)                       | 读取显式传入的 RxDB，或最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)。                           |
+| [useRxDBOptional](/api/rx-react/variables/useRxDBOptional.md)       | 读取显式传入的 RxDB，或最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)，取不到时返回 `undefined`。 |
 
 ## Functions
 
-| Function                                              | Description                                                                                                          |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [makeRxDBProvider](functions/makeRxDBProvider.md)     | Creates an isolated RxDB React context and access hook.                                                              |
-| [useAction](functions/useAction.md)                   | Wraps an async function into an action with an in-flight state.                                                      |
-| [useCount](functions/useCount.md)                     | Counts the matching entities.                                                                                        |
-| [useCountNeighbors](functions/useCountNeighbors.md)   | Counts the neighbors of a graph entity.                                                                              |
-| [useEntityChange](functions/useEntityChange.md)       | Bridges the entity's patch stream into React rendering so in-place mutations are reflected in the view in real time. |
-| [useFind](functions/useFind.md)                       | Finds multiple matching entities.                                                                                    |
-| [useFindAll](functions/useFindAll.md)                 | Finds all entities.                                                                                                  |
-| [useFindByCursor](functions/useFindByCursor.md)       | Finds entities using cursor pagination.                                                                              |
-| [useFindOne](functions/useFindOne.md)                 | Finds the first matching entity.                                                                                     |
-| [useFindOneOrFail](functions/useFindOneOrFail.md)     | Finds the first matching entity, writing the error into the resource when the repository finds none.                 |
-| [useGet](functions/useGet.md)                         | Gets a single entity by ID.                                                                                          |
-| [useGraphNeighbors](functions/useGraphNeighbors.md)   | Finds the neighbors of a graph entity.                                                                               |
-| [useGraphPaths](functions/useGraphPaths.md)           | Finds the paths between graph entities.                                                                              |
-| [useInfiniteScroll](functions/useInfiniteScroll.md)   | Provides infinite scroll state using RxDB cursor queries.                                                            |
-| [usePersistedState](functions/usePersistedState.md)   | Creates (or reuses) a namespaced state persisted to `localStorage`.                                                  |
-| [useRepositoryQuery](functions/useRepositoryQuery.md) | Connects an entity static repository's Observable query into the React render lifecycle.                             |
-| [useSyncState](functions/useSyncState.md)             | Reads the current database's sync state.                                                                             |
+| Function                                                            | Description                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [makeRxDBProvider](/api/rx-react/functions/makeRxDBProvider.md)     | 创建隔离的 RxDB React context 与访问 hook。                      |
+| [useAction](/api/rx-react/functions/useAction.md)                   | 把一个异步函数包装成带在途状态的 action。                        |
+| [useCount](/api/rx-react/functions/useCount.md)                     | 统计匹配实体数量。                                               |
+| [useCountNeighbors](/api/rx-react/functions/useCountNeighbors.md)   | 统计图实体的邻居数量。                                           |
+| [useEntityChange](/api/rx-react/functions/useEntityChange.md)       | 把实体的 patch 流桥接到 React 渲染，让原地修改能实时反映到视图。 |
+| [useFind](/api/rx-react/functions/useFind.md)                       | 查找多个匹配实体。                                               |
+| [useFindAll](/api/rx-react/functions/useFindAll.md)                 | 查找全部实体。                                                   |
+| [useFindByCursor](/api/rx-react/functions/useFindByCursor.md)       | 使用游标分页查找实体。                                           |
+| [useFindOne](/api/rx-react/functions/useFindOne.md)                 | 查找第一个匹配实体。                                             |
+| [useFindOneOrFail](/api/rx-react/functions/useFindOneOrFail.md)     | 查找第一个匹配实体，仓库未找到时把错误写入资源。                 |
+| [useGet](/api/rx-react/functions/useGet.md)                         | 通过 ID 获取单个实体。                                           |
+| [useGraphNeighbors](/api/rx-react/functions/useGraphNeighbors.md)   | 查找图实体的邻居。                                               |
+| [useGraphPaths](/api/rx-react/functions/useGraphPaths.md)           | 查找图实体之间的路径。                                           |
+| [useInfiniteScroll](/api/rx-react/functions/useInfiniteScroll.md)   | 使用 RxDB 游标查询提供无限滚动状态。                             |
+| [usePersistedState](/api/rx-react/functions/usePersistedState.md)   | 创建（或复用）一份持久化到 `localStorage` 的命名空间状态。       |
+| [useRepositoryQuery](/api/rx-react/functions/useRepositoryQuery.md) | 把实体静态仓库的 Observable 查询接入 React render 生命周期。     |
+| [useSyncState](/api/rx-react/functions/useSyncState.md)             | 读取当前数据库的同步状态。                                       |

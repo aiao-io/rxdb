@@ -4,25 +4,25 @@
 function transitionMetadata(metadataOptions, options?): EntityMetadata;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-transition.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-transition.ts#L104)
+Defined in: [rx/src/entity/metadata-transition.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-transition.ts#L104)
 
-Converts metadata options (metadataOptions) into entity metadata (metadata).
+将元数据选项(metadataOptions)转换为实体元数据(metadata)
 
-The function performs the following operations:
+该函数执行以下操作：
 
-1. Collects all metadata options on the entity's prototype chain
-2. Creates the property map, relation map, and index map
-3. Handles entity inheritance relations
-4. Sets the display name, default value properties, foreign key relations, and foreign key names
-5. Adds helper methods such as isForeignKey
+1. 收集实体原型链上的所有元数据选项
+2. 创建属性映射、关系映射和索引映射
+3. 处理实体继承关系
+4. 设置显示名称、默认值属性、外键关系和外键名称
+5. 添加辅助方法如isForeignKey
 
 ## Parameters
 
-| Parameter         | Type                                                                                                                                                                                                                                                          | Description                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `metadataOptions` | [`EntityMetadataOptions`](../interfaces/EntityMetadataOptions.md)                                                                                                                                                                                             | Entity metadata options, containing the basic configuration of the entity |
-| `options?`        | \| [`EntityType`](../type-aliases/EntityType.md) \| [`EntityMetadataOptions`](../interfaces/EntityMetadataOptions.md) \| [`AbstractEntityType`](../type-aliases/AbstractEntityType.md) \| [`EntityMetadataOptions`](../interfaces/EntityMetadataOptions.md)[] | Optional target class, used to obtain metadata on the prototype chain     |
+| Parameter         | Type                                                                                                                                                                                                                                                                              | Description                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `metadataOptions` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)                                                                                                                                                                                                            | 实体元数据选项，包含实体的基本配置     |
+| `options?`        | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) \| [`AbstractEntityType`](/api/rx/type-aliases/AbstractEntityType.md) \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | 可选的目标类，用于获取原型链上的元数据 |
 
 ## Returns
 
-[`EntityMetadata`](../type-aliases/EntityMetadata.md)
+[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)

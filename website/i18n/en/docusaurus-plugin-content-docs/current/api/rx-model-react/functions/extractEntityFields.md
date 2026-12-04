@@ -4,22 +4,22 @@
 function extractEntityFields(metadata): EntityFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-field.utils.d.ts:69
+Defined in: [rx-model/dist/entity-field.utils.d.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L69)
 
-Extracts all business field configurations from entity metadata
+从实体元数据中提取全部业务字段配置
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description     |
-| ---------- | ----------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 ## Returns
 
-[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+[`EntityFieldConfig`](/api/rx-model-react/interfaces/EntityFieldConfig.md)[]
 
-List of field configurations
+字段配置列表
 
 ## Remarks
 
-Skips system fields and collects regular properties, computed properties, and relation fields in order
+跳过系统字段，依次收集普通属性、计算属性与关系字段

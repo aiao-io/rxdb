@@ -1,8 +1,8 @@
 # FormFieldConfig
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:10
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L10)
 
-Form field configuration
+表单字段配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Form field configuration
 displayName: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:14
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L14)
 
-Display name
+显示名称
 
 ---
 
@@ -24,9 +24,9 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:38
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L38)
 
-Whether this is an encrypted column
+是否为加密列
 
 ---
 
@@ -36,9 +36,9 @@ Whether this is an encrypted column
 enumValues?: readonly string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:26
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L26)
 
-Optional values of the enum type
+枚举类型的可选值
 
 ---
 
@@ -48,9 +48,9 @@ Optional values of the enum type
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:12
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L12)
 
-Field name
+字段名
 
 ---
 
@@ -60,9 +60,9 @@ Field name
 format?: FieldFormat;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:34
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L34)
 
-Semantic annotation of the field (only affects presentation and control selection; does not change the runtime value type)
+字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 
 ---
 
@@ -72,9 +72,9 @@ Semantic annotation of the field (only affects presentation and control selectio
 helpText?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:46
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L46)
 
-Help text
+帮助文本
 
 ---
 
@@ -84,9 +84,9 @@ Help text
 hidden?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:40
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L40)
 
-Whether the field is hidden
+是否隐藏
 
 ---
 
@@ -96,9 +96,9 @@ Whether the field is hidden
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:28
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L28)
 
-Schema of a key-value typed field
+键值类型字段的 Schema
 
 ---
 
@@ -108,9 +108,9 @@ Schema of a key-value typed field
 nullable?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:20
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L20)
 
-Whether the field can be null
+是否可为空
 
 ---
 
@@ -120,9 +120,9 @@ Whether the field can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:36
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L36)
 
-Display metadata for enum / multi-select values (label / color / disabled)
+枚举/多选值的展示元数据（label / color / disabled）
 
 ---
 
@@ -132,9 +132,9 @@ Display metadata for enum / multi-select values (label / color / disabled)
 order?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:42
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L42)
 
-Ordering weight
+排序权重
 
 ---
 
@@ -144,9 +144,9 @@ Ordering weight
 placeholder?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:44
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L44)
 
-Placeholder hint
+占位提示
 
 ---
 
@@ -156,9 +156,9 @@ Placeholder hint
 readonly?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:18
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L18)
 
-Whether the field is read-only
+是否只读
 
 ---
 
@@ -168,9 +168,9 @@ Whether the field is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:30
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L30)
 
-Name of the entity that the relation field points to
+关系字段关联的实体名
 
 ---
 
@@ -180,9 +180,9 @@ Name of the entity that the relation field points to
 relatedNamespace?: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:32
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L32)
 
-Namespace of the entity that the relation field points to
+关系字段关联实体的命名空间
 
 ---
 
@@ -192,9 +192,9 @@ Namespace of the entity that the relation field points to
 required?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:22
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L22)
 
-Whether the field is required
+是否必填
 
 ---
 
@@ -204,9 +204,9 @@ Whether the field is required
 span?: 1 | 2;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:48
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L48)
 
-Number of grid columns the field occupies (1 or 2)
+占据的栅格列数（1 或 2）
 
 ---
 
@@ -216,9 +216,9 @@ Number of grid columns the field occupies (1 or 2)
 type: EntityFieldType;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:16
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L16)
 
-Field type
+字段类型
 
 ---
 
@@ -228,6 +228,6 @@ Field type
 unique?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:24
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L24)
 
-Whether the field is unique
+是否唯一

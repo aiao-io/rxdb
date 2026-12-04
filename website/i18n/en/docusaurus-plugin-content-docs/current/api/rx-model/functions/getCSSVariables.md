@@ -4,12 +4,12 @@
 function getCSSVariables(): CSSVariables;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-theme.ts#L141)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L141)
 
-Reads daisyUI theme colors from CSS custom properties
+从 CSS 自定义属性读取 daisyUI 主题色
 
 ## Returns
 
-[`CSSVariables`](../interfaces/CSSVariables.md)
+[`CSSVariables`](/api/rx-model/interfaces/CSSVariables.md)
 
-The theme color set; returns the default colors when there is no document
+主题色集合；无 document 时返回默认色

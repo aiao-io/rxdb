@@ -4,15 +4,15 @@
 function toSyncManifestDocument(record): Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L75)
+Defined in: [rx-plugin-p2p/src/discovery.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L75)
 
-Converts a holder record into a sync document, explicitly declaring that it travels via sync rather than local storage.
+把持有声明转成同步文档，明确声明它走同步而不是本地 storage。
 
 ## Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `record`  | [`P2PManifestRecord`](../interfaces/P2PManifestRecord.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 ## Returns
 

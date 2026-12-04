@@ -4,19 +4,19 @@
 function Header(props): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [layout/header.tsx:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/header.tsx#L147)
+Defined in: [layout/header.tsx:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/header.tsx#L147)
 
-Header: menu toggle, brand (in header layout), horizontal menu, breadcrumb, and widgets.
+顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。
 
 ## Parameters
 
-| Parameter | Type                                          | Description               |
-| --------- | --------------------------------------------- | ------------------------- |
-| `props`   | [`HeaderProps`](../interfaces/HeaderProps.md) | Menu and extension slots. |
+| Parameter | Type                                                           | Description    |
+| --------- | -------------------------------------------------------------- | -------------- |
+| `props`   | [`HeaderProps`](/api/rx-admin-react/interfaces/HeaderProps.md) | 菜单与扩展槽。 |
 
 ## Returns
 
 \| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
 \| `null`
 
-The header element; empty when content is maximized.
+顶栏元素；内容最大化时为空。

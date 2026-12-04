@@ -1,8 +1,8 @@
 # StorageDirectoryEntry
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L138)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L138)
 
-The subdirectory entry returned when browsing a directory.
+浏览目录时返回的子目录条目。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The subdirectory entry returned when browsing a directory.
 kind: 'directory';
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L140)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L140)
 
-The directory tag for the discriminated union.
+用于可辨识联合的目录标记。
 
 ---
 
@@ -24,9 +24,9 @@ The directory tag for the discriminated union.
 name: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L142)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L142)
 
-The directory name.
+目录名称。
 
 ---
 
@@ -36,6 +36,6 @@ The directory name.
 path: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L144)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L144)
 
-The storage absolute path starting with `/`.
+以 `/` 开头的 storage 绝对路径。

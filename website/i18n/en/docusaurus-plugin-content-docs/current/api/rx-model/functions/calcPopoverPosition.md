@@ -4,23 +4,23 @@
 function calcPopoverPosition(triggerRect, gap?, minSpaceBelow?): object;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/popover-position.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/popover-position.ts#L9)
+Defined in: [rx-model/src/query-builder/utils/popover-position.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/popover-position.ts#L9)
 
-Calculates the popover position relative to the trigger element, preferring to show below and flipping upward when space is insufficient.
+计算弹出层相对于触发元素的位置，优先下方展示，空间不足时向上。
 
 ## Parameters
 
-| Parameter        | Type      | Default value | Description                                                                   |
-| ---------------- | --------- | ------------- | ----------------------------------------------------------------------------- |
-| `triggerRect`    | `DOMRect` | `undefined`   | DOMRect of the trigger button                                                 |
-| `gap?`           | `number`  | `2`           | Spacing between the trigger element and the popover (px, default 2)           |
-| `minSpaceBelow?` | `number`  | `120`         | Threshold for judging whether the space below is sufficient (px, default 120) |
+| Parameter        | Type      | Default value | Description                                     |
+| ---------------- | --------- | ------------- | ----------------------------------------------- |
+| `triggerRect`    | `DOMRect` | `undefined`   | 触发按钮的 DOMRect                              |
+| `gap?`           | `number`  | `2`           | 触发元素与弹出层之间的间距（单位 px，默认 2）   |
+| `minSpaceBelow?` | `number`  | `120`         | 判断下方空间是否充足的阈值（单位 px，默认 120） |
 
 ## Returns
 
 `object`
 
-Popover positioning info: left, minWidth, plus top (shown below) or bottom (shown above)
+弹出层定位信息：left、minWidth，以及 top（下方展示）或 bottom（上方展示）
 
 ### bottom?
 

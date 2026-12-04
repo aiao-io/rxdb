@@ -4,15 +4,14 @@
 type RxDBEvent = RxDBEventMap[keyof RxDBEventMap];
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:713](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L713)
+Defined in: [rx/src/rx-events.ts:718](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L718)
 
-Union type of RxDB events.
+RxDB 事件联合类型。
 
 ## Remarks
 
-**Discrimination contract: only `event.type` may be used, never `instanceof`.**
-After a cross-tab event passes through the BroadcastChannel structured clone, its `constructor` is `Object`; the
-gateway rebuilds the object by expanding the `type` field (see `RxDBTabsGateway.#markEventAsCrossTab`) and does not
-call the constructor of the original event class. Therefore the same logical event has different prototypes in-tab and
-cross-tab, and `instanceof EntityLocalCreatedEvent` returns `false` on the cross-tab path. `type` is the only
-discriminator that is stable on both paths.
+**判别方式的契约：只能用 `event.type`，不能用 `instanceof`。**
+跨 tab 事件经 BroadcastChannel 结构化克隆后 `constructor` 是 `Object`，网关按 `type` 字段
+展开重建（见 `RxDBTabsGateway.#markEventAsCrossTab`），不调用原始事件类的构造函数。
+因此同一逻辑事件在本 tab 与跨 tab 下的原型不同，`instanceof EntityLocalCreatedEvent`
+会在跨 tab 路径上返回 `false`。`type` 是唯一在两条路径上都稳定的判别依据。

@@ -4,28 +4,27 @@
 function judgeRawWrite(sql, context): RawWriteJudgment;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:782](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L782)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:782](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L782)
 
-Judges whether a raw call should be dispatched
+判定一次 raw 调用该不该下发
 
 ## Parameters
 
-| Parameter | Type                                                                  | Description                                                           |
-| --------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `sql`     | `string`                                                              | The raw statement, possibly a semicolon-separated batch of statements |
-| `context` | [`RawWriteJudgmentContext`](../interfaces/RawWriteJudgmentContext.md) | The capability bit and the versioned domain                           |
+| Parameter | Type                                                                                           | Description                        |
+| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `sql`     | `string`                                                                                       | 原始语句，可以是以分号分隔的语句批 |
+| `context` | [`RawWriteJudgmentContext`](/api/rx-plugin-working-tree/interfaces/RawWriteJudgmentContext.md) | 能力位与版本化域                   |
 
 ## Returns
 
-[`RawWriteJudgment`](../type-aliases/RawWriteJudgment.md)
+[`RawWriteJudgment`](/api/rx-plugin-working-tree/type-aliases/RawWriteJudgment.md)
 
-Which step it landed on, allow or reject; a **pure function** — reads no global state and does not mutate
-`context`
+落在第几步、放行还是拒绝；**纯函数**，不读全局状态、不改 `context`
 
 ## Remarks
 
-The batch of statements is judged as a whole, not just its first: appending a statement is the cheapest way
-to bypass, and judging only the first would let a single harmless statement up front suffice.
+语句批整批判定，不只看第一条：追加一条语句是最省事的一种绕过方式，判定只看第一条的话，
+前面放一条无害语句就够了。
 
 ## Example
 

@@ -32,9 +32,9 @@ type RestoreInput =
     };
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L14)
+Defined in: [rx-plugin-board/src/restore-machine.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L14)
 
-State machine input (the host translates user actions and execution results into inputs).
+状态机输入（宿主把用户动作与执行结果翻译成输入）。
 
 ## Union Members
 
@@ -57,7 +57,7 @@ State machine input (the host translates user actions and execution results into
 }
 ```
 
-An archive has been selected and the target database name for this restore generated (the host writes the restoring marker and the target record based on this).
+已选定归档并生成了本次恢复的目标库名（宿主据此写恢复中标记与目标记录）。
 
 ---
 

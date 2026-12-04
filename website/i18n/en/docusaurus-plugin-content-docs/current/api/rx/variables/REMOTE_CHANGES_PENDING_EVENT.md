@@ -4,10 +4,11 @@
 const REMOTE_CHANGES_PENDING_EVENT: 'REMOTE_CHANGES_PENDING';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L120)
+Defined in: [rx/src/rx-events.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L124)
 
-There are remote changes waiting to be pulled.
+远端有变更待拉取
 
 ## Deprecated
 
-Kept only to avoid breaking the export surface: it is not in [RxDBEventMap](../interfaces/RxDBEventMap.md), and no dispatch site exists anywhere in the repo — subscribing to it never delivers anything. To observe remote changes, use [REMOTE\_ENTITY\_INVALIDATED\_EVENT](REMOTE_ENTITY_INVALIDATED_EVENT.md).
+保留仅为不破坏导出面：它既不在 [RxDBEventMap](/api/rx/interfaces/RxDBEventMap.md) 里，全仓也没有任何派发点，
+订阅它永远收不到东西。要感知远端变化请用 [REMOTE\_ENTITY\_INVALIDATED\_EVENT](/api/rx/variables/REMOTE_ENTITY_INVALIDATED_EVENT.md)。

@@ -1,16 +1,19 @@
 # RuleScope
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L25)
 
-The query layer a rule is compiled in.
+规则编译所在的查询层
 
 ## Remarks
 
-Bare fields, keyValue / array columns, and EXISTS correlation conditions in a rule all point to the main table of **this layer**: `_` for a top-level query, the alias assigned to this layer for an EXISTS subquery, and `children` for the recursive member of a tree query. Each additional level of nested EXISTS must be given an alias unused by outer layers, with inner correlation conditions referencing the previous layer's alias; when `_` and `child` were hard-coded, the second layer would correlate to the top-level entity, and a same-named `child` would shadow the previous layer.
+规则里的裸字段、keyValue / 数组列与 EXISTS 的关联条件都指向**本层**的主表：顶层查询是 `_`，
+EXISTS 子查询是这一层分到的别名，树查询的递归成员是 `children`。嵌套 EXISTS 每深一层都要分一个
+外层没用过的别名，内层关联条件引用上一层的别名；固定写 `_` 与 `child` 时，第二层会关联到顶层实体，
+同名的 `child` 还会遮住上一层。
 
 ## Extended by
 
-- [`ExistsScope`](ExistsScope.md)
+- [`ExistsScope`](/api/rx-adapter-sqlite-core/interfaces/ExistsScope.md)
 
 ## Properties
 
@@ -20,9 +23,9 @@ Bare fields, keyValue / array columns, and EXISTS correlation conditions in a ru
 readonly alias: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
 
-Alias of this layer's main table
+本层主表别名
 
 ---
 
@@ -32,6 +35,6 @@ Alias of this layer's main table
 readonly reservedAliases: readonly string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
 
-Aliases already taken by this layer and all outer layers: new aliases for subqueries and JOIN planning inside subqueries must avoid them
+本层及外层各级已占用的别名：子查询新分的别名与子查询里的 JOIN 规划都要避开

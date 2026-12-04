@@ -4,10 +4,11 @@
 const TRANSACTION_ROLLBACK: 'TRANSACTION_ROLLBACK';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L59)
+Defined in: [rx/src/rx-events.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L63)
 
-Transaction rollback.
+事务回滚
 
 ## Remarks
 
-Entity events that were already dispatched are **not** withdrawn — there is no inverse event for them. Consumers that need to follow transaction boundaries precisely should buffer the entity events inside a transaction and apply them only on COMMIT.
+已经派发出去的实体事件**不会**被撤回——没有与之对应的反向事件。
+需要精确跟随事务边界的消费方应把事务内的实体事件缓存起来，等到 COMMIT 再应用。

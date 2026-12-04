@@ -4,15 +4,15 @@
 function writeRestoringMarker(storage): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L42)
+Defined in: [rx-plugin-board/src/board-storage.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L42)
 
-Restoring marker: all pages pause writes based on it (state source of the US-534 restoring write gate).
+恢复中标记：所有页面据此暂停写入（US-534 恢复中写门禁的状态来源）。
 
 ## Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `storage` | [`BoardStorage`](../interfaces/BoardStorage.md) |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
 
 ## Returns
 

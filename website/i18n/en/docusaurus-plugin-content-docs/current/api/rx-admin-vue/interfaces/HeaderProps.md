@@ -1,8 +1,8 @@
 # HeaderProps
 
-Defined in: [types.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L48)
+Defined in: [types.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L48)
 
-Props of [Header](../variables/AdminShellProvider.md); the brand icon and extension content go through the `brand-icon` / `start` / `end` slots.
+[Header](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与扩展内容走 `brand-icon` / `start` / `end` 插槽。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Props of [Header](../variables/AdminShellProvider.md); the brand icon and extens
 readonly menu: readonly MenuNode<Component>[];
 ```
 
-Defined in: [types.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L50)
+Defined in: [types.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L50)
 
-Menu tree (rendered as a horizontal menu in top navigation mode).
+菜单树（顶部导航模式渲染为水平菜单）。

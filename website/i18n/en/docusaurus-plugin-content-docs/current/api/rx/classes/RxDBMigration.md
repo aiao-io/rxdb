@@ -1,12 +1,12 @@
 # RxDBMigration
 
-Defined in: [packages/rx/src/system/migration.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L374)
+Defined in: [rx/src/system/migration.ts:373](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L373)
 
-Database migration record
+数据库迁移记录
 
-Records the execution history of database migration scripts. This class captures the key information of each database migration,
-including the migration name and execution time, ensuring that migration scripts are not executed repeatedly,
-and provides the ability to track migration history.
+用于记录数据库迁移脚本的执行历史。这个类捕获每次数据库迁移的关键信息，
+包括迁移名称和执行时间，确保迁移脚本不会被重复执行，
+并提供迁移历史的追踪能力。
 
 ## Constructors
 
@@ -28,9 +28,9 @@ new RxDBMigration(): RxDBMigration;
 executedAt: Date;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:385](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L385)
+Defined in: [rx/src/system/migration.ts:384](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L384)
 
-Execution time
+执行时间
 
 #### Default
 
@@ -46,7 +46,7 @@ new Date();
 id: number;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L380)
+Defined in: [rx/src/system/migration.ts:379](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L379)
 
 id
 
@@ -58,9 +58,9 @@ id
 name: string;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:389](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L389)
+Defined in: [rx/src/system/migration.ts:388](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L388)
 
-Name
+名称
 
 ---
 
@@ -70,9 +70,9 @@ Name
 remove: () => Promise<RxDBMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L446)
+Defined in: [rx/src/system/migration.ts:445](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L445)
 
-Delete
+删除
 
 #### Returns
 
@@ -86,9 +86,9 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L450)
+Defined in: [rx/src/system/migration.ts:449](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L449)
 
-Reset data
+重置数据
 
 #### Returns
 
@@ -102,9 +102,9 @@ Reset data
 save: () => Promise<RxDBMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L454)
+Defined in: [rx/src/system/migration.ts:453](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L453)
 
-Save
+保存
 
 #### Returns
 
@@ -118,7 +118,7 @@ Save
 static [ENTITY_STATIC_TYPES]: RxDBMigrationStaticTypes;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L375)
+Defined in: [rx/src/system/migration.ts:374](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L374)
 
 ---
 
@@ -128,15 +128,15 @@ Defined in: [packages/rx/src/system/migration.ts:375](https://github.com/aiao-io
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L395)
+Defined in: [rx/src/system/migration.ts:394](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L394)
 
-count query
+count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                   | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`CountOptions`](../interfaces/CountOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](../type-aliases/RxDBMigrationRuleGroup.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                             | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -150,15 +150,15 @@ count query
 static find: (options) => Observable<RxDBMigration[]>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:401](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L401)
+Defined in: [rx/src/system/migration.ts:400](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L400)
 
-find query
+find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                              | Description   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindOptions`](../interfaces/FindOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](../type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](../type-aliases/RxDBMigrationOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                             | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -172,15 +172,15 @@ find query
 static findAll: (options) => Observable<RxDBMigration[]>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:409](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L409)
+Defined in: [rx/src/system/migration.ts:408](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L408)
 
-findAll query
+findAll 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                    | Description   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindAllOptions`](../interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](../type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](../type-aliases/RxDBMigrationOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                                   | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -194,15 +194,15 @@ findAll query
 static findByCursor: (options) => Observable<RxDBMigration[]>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L417)
+Defined in: [rx/src/system/migration.ts:416](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L416)
 
-findByCursor query
+findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                              | Description   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindByCursorOptions`](../interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](../type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](../type-aliases/RxDBMigrationOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                                             | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -216,15 +216,15 @@ findByCursor query
 static findOne: (options) => Observable<RxDBMigration | null>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:425](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L425)
+Defined in: [rx/src/system/migration.ts:424](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L424)
 
-findOne query
+findOne 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                    | Description   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindOneOptions`](../interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](../type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](../type-aliases/RxDBMigrationOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                                   | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -238,15 +238,15 @@ findOne query
 static findOneOrFail: (options) => Observable<RxDBMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L433)
+Defined in: [rx/src/system/migration.ts:432](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L432)
 
-findOneOrFail query
+findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                | Description   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindOneOrFailOptions`](../interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](../type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](../type-aliases/RxDBMigrationOrderByField.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                                                                                               | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -260,15 +260,15 @@ findOneOrFail query
 static get: (options) => Observable<RxDBMigration>;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:441](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L441)
+Defined in: [rx/src/system/migration.ts:440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L440)
 
-get query
+get 查询
 
 #### Parameters
 
-| Parameter | Type     | Description   |
-| --------- | -------- | ------------- |
-| `options` | `number` | Query options |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `options` | `number` | 查询选项    |
 
 #### Returns
 

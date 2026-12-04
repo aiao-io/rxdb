@@ -1,8 +1,8 @@
 # MiniProgramFileSystemManager
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L5)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L5)
 
-The minimal contract of the WeChat mini program synchronous file system.
+微信小程序同步文件系统的最小契约。
 
 ## Methods
 
@@ -12,7 +12,7 @@ The minimal contract of the WeChat mini program synchronous file system.
 accessSync(path): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L6)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L6)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:6](ht
 mkdirSync(path, recursive?): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L7)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L7)
 
 #### Parameters
 
@@ -53,7 +53,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:7](ht
 readFileSync(path, encoding): string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L8)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L8)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:8](ht
 unlinkSync(path): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L9)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L9)
 
 #### Parameters
 
@@ -94,7 +94,7 @@ Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:9](ht
 writeFileSync(path, data): void;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L10)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L10)
 
 #### Parameters
 

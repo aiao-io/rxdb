@@ -4,9 +4,9 @@
 const modelZhHansMessages: object;
 ```
 
-Defined in: packages/rx-model/dist/messages.d.ts:3
+Defined in: [rx-model/dist/messages.d.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/messages.d.ts#L3)
 
-Built-in Chinese catalog of the components, preserving the existing default copy.
+组件内置中文目录，保持已有默认文案。
 
 ## Type Declaration
 
@@ -128,6 +128,18 @@ readonly "editor.key": "Key";
 
 ```ts
 readonly "editor.value": "Value";
+```
+
+#### list.writeBlocked.grantsUnknown \{#listwriteblockedgrantsunknown\}
+
+```ts
+readonly "list.writeBlocked.grantsUnknown": "还没取到授权：暂时不能新增、编辑或删除";
+```
+
+#### list.writeBlocked.readOnly \{#listwriteblockedreadonly\}
+
+```ts
+readonly "list.writeBlocked.readOnly": "只读实例：不能新增、编辑或删除";
 ```
 
 #### query.selectField \{#queryselectfield\}

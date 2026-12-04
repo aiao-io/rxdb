@@ -4,18 +4,18 @@
 function extractKeyValueFields(properties): FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L407)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:407](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L407)
 
-Extracts the list of child fields from the `properties` of a keyValue property.
+从 keyValue 属性的 properties 提取子字段列表
 
 ## Parameters
 
-| Parameter    | Type                                                                              | Description                                                  |
-| ------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `properties` | [`KeyValuePropertyMetadata`](../../rx/type-aliases/KeyValuePropertyMetadata.md)[] | Metadata list of the child properties of a keyValue property |
+| Parameter    | Type                                                                             | Description                     |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------------- |
+| `properties` | [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md)[] | keyValue 属性的子属性元数据列表 |
 
 ## Returns
 
-[`FieldMetadata`](../interfaces/FieldMetadata.md)[]
+[`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[]
 
-The list of child field metadata
+子字段元数据列表

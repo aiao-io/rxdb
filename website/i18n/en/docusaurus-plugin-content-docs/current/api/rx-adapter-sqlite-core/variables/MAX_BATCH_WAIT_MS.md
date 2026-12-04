@@ -4,14 +4,14 @@
 const MAX_BATCH_WAIT_MS: 100 = 100;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L43)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L43)
 
-Hard cap (milliseconds) that forces a flush of batched events.
+批处理事件强制 flush 的硬上限（毫秒）。
 
 ## Remarks
 
-`#schedule_batch_send` resets the pure debounce timer with clearTimeout + setTimeout on every new event;
-under sustained writes (bulk import, migration, tight `save()` loops) with intervals shorter than `batchTimeout` the timer is reset forever,
-never fires — change events are not dispatched for the whole write period, and `#pending_events` grows unbounded.
-This cap guarantees that at most `MAX_BATCH_WAIT_MS` after the first pending event in a batch, a flush is forced,
-regardless of subsequent events continuing to arrive.
+`#schedule_batch_send` 每次新事件都会 clearTimeout + setTimeout 重置纯 debounce 定时器；
+持续写入（批量导入、迁移、紧凑 `save()` 循环）间隔小于 `batchTimeout` 时定时器永远被重置，
+永不触发——变更事件在整个写入期间都不会派发，`#pending_events` 无界增长。
+此上限保证自批次内首个待发事件起，最多 `MAX_BATCH_WAIT_MS` 后必定强制 flush 一次，
+不受后续事件持续到达影响。

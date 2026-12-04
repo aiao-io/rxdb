@@ -1,8 +1,8 @@
 # FtsOptions
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L68)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L68)
 
-FTS DDL generation options.
+FTS DDL 生成选项。
 
 ## Properties
 
@@ -12,10 +12,10 @@ FTS DDL generation options.
 readonly regconfig?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L73)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L73)
 
-PostgreSQL `regconfig` (determines the language behavior of `to_tsvector`).
-Defaults to [DEFAULT\_FTS\_REGCONFIG](../variables/DEFAULT_FTS_REGCONFIG.md).
+PostgreSQL `regconfig`（决定 `to_tsvector` 的语言行为）。
+默认 [DEFAULT\_FTS\_REGCONFIG](/api/rx-adapter-pglite/variables/DEFAULT_FTS_REGCONFIG.md)。
 
 ---
 
@@ -25,12 +25,15 @@ Defaults to [DEFAULT\_FTS\_REGCONFIG](../variables/DEFAULT_FTS_REGCONFIG.md).
 readonly schema?: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L85)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L85)
 
-The schema the target table lives in (= the entity's `namespace`).
+目标表所在的 schema（= 实体的 `namespace`）。
 
 #### Remarks
 
-The adapter creates entities as `"<namespace>"."<table>"` (see `getTableNameByMetadata`), so when the namespace is not `public` it **must** be passed: omitting it leaves the table reference unqualified and resolved by `search_path` — at best a 42P01 "table does not exist", at worst the DDL lands on another same-named table in public.
+适配器把实体建成 `"<namespace>"."<table>"`（见 `getTableNameByMetadata`），
+因此 namespace 不是 `public` 时**必须**传：省略则表引用不带限定，由 `search_path`
+解析——轻则 42P01「表不存在」，重则把 DDL 打到 public 里另一张同名表上。
 
-Omitting it is legal, with the semantics of "resolve by `search_path`", for tables the caller created itself and that really are on the default search path.
+省略是合法的，语义就是「按 `search_path` 解析」，适用于调用方自建、且确实在
+默认搜索路径上的表。

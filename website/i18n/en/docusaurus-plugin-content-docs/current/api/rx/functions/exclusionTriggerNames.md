@@ -4,9 +4,9 @@
 function exclusionTriggerNames(constraintName): readonly [string, string];
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L278)
+Defined in: [rx/src/entity/exclusion-constraint.ts:278](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L278)
 
-The names of the two triggers for one exclusion on the SQLite side: the constraint name plus `_i` (insert) / `_u` (update), still starting with `ex_` and included in drift comparison.
+SQLite 侧一条排他的两个触发器名：约束名加 `_i`（插入）/ `_u`（更新），仍以 `ex_` 起头、进漂移比对。
 
 ## Parameters
 

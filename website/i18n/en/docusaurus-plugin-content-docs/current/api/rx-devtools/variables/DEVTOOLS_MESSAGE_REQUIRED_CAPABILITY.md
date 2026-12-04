@@ -4,9 +4,9 @@
 const DEVTOOLS_MESSAGE_REQUIRED_CAPABILITY: object;
 ```
 
-Defined in: [v2/authorization.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/authorization.ts#L42)
+Defined in: [v2/authorization.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L42)
 
-Minimum tier required for each message type.
+每种消息类型所需的最低档位。
 
 ## Type Declaration
 
@@ -102,8 +102,8 @@ readonly TRANSFER_START: "readonly" = 'readonly';
 
 ## Remarks
 
-`none` only lets lifecycle and protocol-mechanism frames through. Not a single piece of business data (`REQUEST` / `RESPONSE` / `EVENT` /
-`TRANSFER_*`) may go out — `none` is not just "reject inbound commands"; it also means no event subscriptions,
-no buffering, and no business data sent at all.
+`none` 只放行生命周期与协议机制帧。业务数据（`REQUEST` / `RESPONSE` / `EVENT` /
+`TRANSFER_*`）一条都不许出门——`none` 不只是「拒绝入站命令」，它同时意味着不建事件订阅、
+不写缓冲、不发任何业务数据。
 
-Written as `satisfies Record<DevToolsV2MessageType, …>`: adding a new message type without registering it fails to compile outright.
+写成 `satisfies Record<DevToolsV2MessageType, …>`：新增消息类型却忘记登记，直接编译失败。

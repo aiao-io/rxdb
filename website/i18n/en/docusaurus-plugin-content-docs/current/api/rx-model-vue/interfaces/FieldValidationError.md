@@ -1,8 +1,8 @@
 # FieldValidationError
 
-Defined in: packages/rx-model/dist/entity-value.utils.d.ts:44
+Defined in: [rx-model/dist/entity-value.utils.d.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-value.utils.d.ts#L44)
 
-Field validation error
+字段校验错误
 
 ## Properties
 
@@ -12,9 +12,9 @@ Field validation error
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-value.utils.d.ts:46
+Defined in: [rx-model/dist/entity-value.utils.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-value.utils.d.ts#L46)
 
-Name of the field that failed validation
+出错字段名
 
 ---
 
@@ -24,6 +24,6 @@ Name of the field that failed validation
 message: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-value.utils.d.ts:48
+Defined in: [rx-model/dist/entity-value.utils.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-value.utils.d.ts#L48)
 
-Error message
+错误提示信息

@@ -4,20 +4,20 @@
 function reorderTab(state, key, toIndex): TabsState;
 ```
 
-Defined in: [tabs/tabs-ops.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L199)
+Defined in: [tabs/tabs-ops.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L199)
 
-Moves a tab to the target position; the target position is clamped within the tab's own group (pinned / unpinned).
+把页签移到目标位置；目标位置被限制在其所属分组（固定 / 非固定）之内。
 
 ## Parameters
 
-| Parameter | Type                                      | Description                                       |
-| --------- | ----------------------------------------- | ------------------------------------------------- |
-| `state`   | [`TabsState`](../interfaces/TabsState.md) | The current state.                                |
-| `key`     | `string`                                  | The tab key.                                      |
-| `toIndex` | `number`                                  | The target index (relative to the whole tab bar). |
+| Parameter | Type                                                 | Description                  |
+| --------- | ---------------------------------------------------- | ---------------------------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。                   |
+| `key`     | `string`                                             | 页签键。                     |
+| `toIndex` | `number`                                             | 目标下标（相对整条页签栏）。 |
 
 ## Returns
 
-[`TabsState`](../interfaces/TabsState.md)
+[`TabsState`](/api/rx-admin/interfaces/TabsState.md)
 
-The new state.
+新状态。

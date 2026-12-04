@@ -4,9 +4,9 @@
 function moveListViewItem<T>(items, index, direction): T[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:39
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L39)
 
-Moves a field or ordering rule, keeping the original order when the move would cross the boundary.
+移动字段或排序规则，越过边界时保留原顺序。
 
 ## Type Parameters
 

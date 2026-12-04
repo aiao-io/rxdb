@@ -4,15 +4,15 @@ sidebar_label: 'QueryCacheFindOptions⟨T⟩'
 
 # QueryCacheFindOptions`<T>`
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L101)
+Defined in: [rx/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L101)
 
-Query options
+查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](../type-aliases/EntityBaseType.md) |
+| Type Parameter                                                                                         |
+| ------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) |
 
 ## Properties
 
@@ -22,15 +22,15 @@ Query options
 localCacheFirst?: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L126)
+Defined in: [rx/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L126)
 
-Local-cache-first mode (Stale-While-Revalidate)
+本地缓存优先模式 (Stale-While-Revalidate)
 
-When set to true:
+当设置为 true 时：
 
-1. Return local cache data immediately (if present)
-2. Validate and update asynchronously in the background
-3. Emit the updated data if anything changed
+1. 立即返回本地缓存数据（如果存在）
+2. 后台异步验证并更新
+3. 如果数据有变化，发射更新后的数据
 
 #### Default
 
@@ -46,14 +46,14 @@ false;
 offlineFallback?: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L136)
+Defined in: [rx/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L136)
 
-Offline fallback mode
+离线降级模式
 
-When set to true:
+当设置为 true 时：
 
-- Return local cache data on network errors
-- Throw NetworkOfflineError when there is no local cache
+- 网络错误时返回本地缓存数据
+- 如果没有本地缓存，抛出 NetworkOfflineError
 
 #### Default
 
@@ -69,9 +69,9 @@ false;
 onRemoteError?: (error) => void;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L115)
+Defined in: [rx/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L115)
 
-Reporting outlet for remote validation failures **swallowed** in SWR mode.
+SWR 模式下**被吞掉的**远端校验失败的上报口。
 
 #### Parameters
 
@@ -85,7 +85,10 @@ Reporting outlet for remote validation failures **swallowed** in SWR mode.
 
 #### Remarks
 
-After the cache has emitted, remote errors are swallowed into `EMPTY` (the consumer already has data; terminating its subscription would be pointless). But "the remote failed to validate this time" is a fact internal bookkeeping must know: without it, the "just synced" memory would record a failed validation as a success and stop retrying for the whole window. This callback only reports; it does not change the stream's behavior.
+缓存已经发射后，远端错误会被吞成 `EMPTY`（消费者已经拿到数据，再终结它的订阅没有意义）。
+但「远端这次没校验成功」是内部记账必须知道的事实：不知道它，
+「刚同步过」的记忆就会把一次失败的校验记成成功，整个窗口内不再重试。
+本回调只上报，不改变流的行为。
 
 ---
 
@@ -95,15 +98,15 @@ After the cache has emitted, remote errors are swallowed into `EMPTY` (the consu
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L105)
+Defined in: [rx/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L105)
 
-Sync completion callback, used to obtain performance statistics
+同步完成回调，用于获取性能统计信息
 
 #### Parameters
 
-| Parameter | Type                        |
-| --------- | --------------------------- |
-| `stats`   | [`SyncStats`](SyncStats.md) |
+| Parameter | Type                                           |
+| --------- | ---------------------------------------------- |
+| `stats`   | [`SyncStats`](/api/rx/interfaces/SyncStats.md) |
 
 #### Returns
 
@@ -117,6 +120,6 @@ Sync completion callback, used to obtain performance statistics
 where: RuleGroup<InstanceType<T>>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L103)
+Defined in: [rx/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L103)
 
-Query conditions
+查询条件

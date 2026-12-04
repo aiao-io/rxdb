@@ -4,22 +4,22 @@
 function useSearch(source, options?): UseSearchReturn;
 ```
 
-Defined in: [packages/rx-plugin-search-angular/src/inject-search.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-angular/src/inject-search.ts#L110)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L110)
 
-Adapts the reactive outputs of a `SearchHandle` into Angular signals.
+将 `SearchHandle` 的响应式输出适配为 Angular signal。
 
-Must be called in an injection context (internally calls `inject(DestroyRef)`).
+必须在注入上下文中调用（内部 `inject(DestroyRef)`）。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                     | Description                                                                                                                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`   | \| [`SearchSourceLike`](../interfaces/SearchSourceLike.md) \| `Signal`&lt;[`SearchSourceLike`](../interfaces/SearchSourceLike.md)&gt;    | The data source exposing a `search()` method (`RxDB` / `RxCollection`); accepts a plain value or a `Signal`; the handle is rebuilt when the resolved value changes                                   |
-| `options?` | \| [`SearchOptions`](../interfaces/SearchOptions.md) \| `Signal`&lt;[`SearchOptions`](../interfaces/SearchOptions.md) \| `undefined`&gt; | Per-call [SearchOptions](../interfaces/SearchOptions.md); accepts a plain value or a `Signal`; the handle is rebuilt on semantic changes (`collections` / `debounce` / `pageSize` / `snippetLength`) |
+| Parameter  | Type                                                                                                                                                                                           | Description                                                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`   | \| [`SearchSourceLike`](/api/rx-plugin-search-angular/interfaces/SearchSourceLike.md) \| `Signal`&lt;[`SearchSourceLike`](/api/rx-plugin-search-angular/interfaces/SearchSourceLike.md)&gt;    | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）； 接受普通值或 `Signal`，解析值变化时重建 handle                                                                                          |
+| `options?` | \| [`SearchOptions`](/api/rx-plugin-search-angular/interfaces/SearchOptions.md) \| `Signal`&lt;[`SearchOptions`](/api/rx-plugin-search-angular/interfaces/SearchOptions.md) \| `undefined`&gt; | 单次调用级 [SearchOptions](/api/rx-plugin-search-angular/interfaces/SearchOptions.md)；接受普通值或 `Signal`， 语义变化（`collections` / `debounce` / `pageSize` / `snippetLength`）时重建 handle |
 
 ## Returns
 
-[`UseSearchReturn`](../interfaces/UseSearchReturn.md)
+[`UseSearchReturn`](/api/rx-plugin-search-angular/interfaces/UseSearchReturn.md)
 
 ## Example
 

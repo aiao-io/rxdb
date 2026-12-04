@@ -1,12 +1,12 @@
 # Keyring
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L190)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L190)
 
-Database-level AES-GCM-256 key lifecycle and cell envelope encrypter / decrypter.
+数据库级 AES-GCM-256 密钥生命周期与单元格信封加解密器。
 
-The keyring starts locked; `unlock()` verifies or initializes the persisted verifier. `lock()` is a completion barrier:
-it cancels unlock/encrypt/decrypt started earlier but not yet finished, and decrypted temporary plaintext is zeroed before rejection.
-New writes always produce v2 envelopes; v1 is rejected by default and can only be read temporarily via `legacyEnvelopePolicy: 'migration'`.
+keyring 初始为锁定态；`unlock()` 会校验或初始化持久化 verifier。`lock()` 是完成屏障：
+它会取消更早启动但尚未完成的 unlock/encrypt/decrypt，解密出的临时明文会先清零再拒绝。
+新写入固定生成 v2 信封；v1 默认拒绝，仅可通过 `legacyEnvelopePolicy: 'migration'` 临时读取。
 
 ## Constructors
 
@@ -16,7 +16,7 @@ New writes always produce v2 envelopes; v1 is rejected by default and can only b
 new Keyring(opts): Keyring;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L233)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L233)
 
 #### Parameters
 
@@ -36,9 +36,9 @@ Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:233](https://github.co
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L216)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L216)
 
-Database authentication domain participating in all v2 AAD.
+参与所有 v2 AAD 的数据库认证域。
 
 ## Accessors
 
@@ -50,9 +50,9 @@ Database authentication domain participating in all v2 AAD.
 get isLocked(): boolean;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L219)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L219)
 
-Whether no usable in-memory key is currently available.
+当前是否没有可用内存密钥。
 
 ##### Returns
 
@@ -68,9 +68,9 @@ Whether no usable in-memory key is currently available.
 get kid(): string | null;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L224)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L224)
 
-Persistent ID of the currently unlocked key; `null` when locked.
+当前已解锁密钥的持久化 ID；锁定时为 `null`。
 
 ##### Returns
 
@@ -86,9 +86,9 @@ Persistent ID of the currently unlocked key; `null` when locked.
 get lockChange$(): Observable<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L229)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L229)
 
-Locked-state stream; initial value is `true`.
+锁定状态流；初始值为 `true`。
 
 ##### Returns
 
@@ -102,15 +102,15 @@ Locked-state stream; initial value is `true`.
 decrypt(args): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L299)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L299)
 
-Returns the plaintext bytes after verifying the envelope, kid and AAD.
+校验信封、kid 与 AAD 后返回明文字节。
 
 #### Parameters
 
-| Parameter | Type                                          |
-| --------- | --------------------------------------------- |
-| `args`    | [`DecryptArgs`](../interfaces/DecryptArgs.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `args`    | [`DecryptArgs`](/api/rx-adapter-encrypted/interfaces/DecryptArgs.md) |
 
 #### Returns
 
@@ -118,11 +118,11 @@ Returns the plaintext bytes after verifying the envelope, kid and AAD.
 
 #### Throws
 
-[EncryptedLockedError](EncryptedLockedError.md) Already locked at call time, or the key was cleared before the operation completed (`lock()` or a new `unlock()`)
+[EncryptedLockedError](/api/rx-adapter-encrypted/classes/EncryptedLockedError.md) 调用时已锁定，或操作完成前密钥被清掉（`lock()` 或重新 `unlock()`）
 
 #### Throws
 
-[EncryptedDecryptError](EncryptedDecryptError.md) Corrupted envelope, kid/AAD mismatch, authentication failure, or legacy reads not authorized
+[EncryptedDecryptError](/api/rx-adapter-encrypted/classes/EncryptedDecryptError.md) 信封损坏、kid/AAD 不匹配、鉴权失败或旧版读取未获授权
 
 ---
 
@@ -132,15 +132,15 @@ Returns the plaintext bytes after verifying the envelope, kid and AAD.
 encrypt(args): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L271)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L271)
 
-Encrypts with a random 96-bit IV and a v2 AAD binding the database, entity, table, column, typed primary key and kid.
+用随机 96 位 IV 和绑定数据库、实体、表、列、类型化主键及 kid 的 v2 AAD 加密。
 
 #### Parameters
 
-| Parameter | Type                                          |
-| --------- | --------------------------------------------- |
-| `args`    | [`EncryptArgs`](../interfaces/EncryptArgs.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `args`    | [`EncryptArgs`](/api/rx-adapter-encrypted/interfaces/EncryptArgs.md) |
 
 #### Returns
 
@@ -148,7 +148,7 @@ Encrypts with a random 96-bit IV and a v2 AAD binding the database, entity, tabl
 
 #### Throws
 
-[EncryptedLockedError](EncryptedLockedError.md) Already locked at call time, or the key was cleared before the operation completed (`lock()` or a new `unlock()`)
+[EncryptedLockedError](/api/rx-adapter-encrypted/classes/EncryptedLockedError.md) 调用时已锁定，或操作完成前密钥被清掉（`lock()` 或重新 `unlock()`）
 
 ---
 
@@ -158,9 +158,9 @@ Encrypts with a random 96-bit IV and a v2 AAD binding the database, entity, tabl
 isInitialized(): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L239)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L239)
 
-Whether the keyring singleton row has been initialized. This check neither unlocks nor verifies the verifier.
+keyring 单例行是否已经初始化。此检查不会解锁或校验 verifier。
 
 #### Returns
 
@@ -174,9 +174,9 @@ Whether the keyring singleton row has been initialized. This check neither unloc
 lock(): void;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L260)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L260)
 
-Clears the in-memory key, cancels the idle timer, and cancels sensitive operations started earlier but not yet finished.
+清除内存密钥、取消空闲计时器，并取消此前启动但尚未完成的敏感操作。
 
 #### Returns
 
@@ -190,11 +190,11 @@ Clears the in-memory key, cancels the idle timer, and cancels sensitive operatio
 touch(): void;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L368)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L368)
 
-Re-triggers the idle auto-lock timer.
-Called internally on every successful encrypt/decrypt.
-Exposed for tests or advanced callers to extend the idle window without performing any encryption/decryption.
+重新触发空闲自动锁定计时器。
+在每次成功的 encrypt/decrypt 内部调用。
+对外暴露供测试或高级调用方在不做加解密操作的前提下延长空闲窗口。
 
 #### Returns
 
@@ -208,15 +208,15 @@ Exposed for tests or advanced callers to extend the idle window without performi
 unlock(opts): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring.ts#L250)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:250](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L250)
 
-Unlocks serially and verifies the persisted verifier.
+串行执行解锁并校验持久化 verifier。
 
 #### Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `opts`    | [`UnlockOptions`](../type-aliases/UnlockOptions.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 
@@ -224,8 +224,8 @@ Unlocks serially and verifies the persisted verifier.
 
 #### Throws
 
-[EncryptedConfigurationError](EncryptedConfigurationError.md) Unsupported parameter shape, key or persisted KDF
+[EncryptedConfigurationError](/api/rx-adapter-encrypted/classes/EncryptedConfigurationError.md) 参数形态、密钥或持久化 KDF 不受支持
 
 #### Throws
 
-[EncryptedUnlockError](EncryptedUnlockError.md) Verifier mismatch (including a persisted salt / verifier corrupted beyond decoding), provider failure, or an in-flight unlock cancelled by `lock()`
+[EncryptedUnlockError](/api/rx-adapter-encrypted/classes/EncryptedUnlockError.md) verifier 不匹配（含持久化的 salt / verifier 损坏到解不出来）、provider 失败或在途解锁被 `lock()` 取消

@@ -1,12 +1,14 @@
 # ActiveBranchToken
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L267)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:267](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L267)
 
-The active branch identity the caller captured **when reading / instantiating an entity** (FR-020)
+调用方在**读取 / 实例化实体时**捕获的 active 分支身份（FR-020）
 
 ## Remarks
 
-The two fields are both indispensable: `branchId` says "which branch", `activationRevision` says "which activation". With only `branchId`, after one `main → feature → main` round trip the token "matches" again — while the working tree has been swapped twice in between.
+两个字段缺一不可：`branchId` 认「是哪条分支」，`activationRevision` 认「是第几次激活」。
+只留 `branchId` 的话，`main → feature → main` 一个来回之后 token 又「对上了」，而这中间
+工作树已经换过两轮。
 
 ## Properties
 
@@ -16,9 +18,9 @@ The two fields are both indispensable: `branchId` says "which branch", `activati
 readonly activationRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L272)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:272](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L272)
 
-The activation revision at capture time; +1 per branch switch
+捕获时的 activation revision；每次切换分支 +1
 
 ---
 
@@ -28,6 +30,6 @@ The activation revision at capture time; +1 per branch switch
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L269)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L269)
 
-The active branch ID at capture time
+捕获时的 active 分支 ID

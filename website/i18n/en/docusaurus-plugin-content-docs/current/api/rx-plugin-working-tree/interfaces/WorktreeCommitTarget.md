@@ -1,8 +1,8 @@
 # WorktreeCommitTarget
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-target.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-target.ts#L12)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-target.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-target.ts#L12)
 
-The commit view: the tracked data as of the moment a reachable commit on the current active branch just finished.
+提交视图：当前 active 分支上一个可达提交刚完成时的已跟踪数据。
 
 ## Properties
 
@@ -12,6 +12,6 @@ The commit view: the tracked data as of the moment a reachable commit on the cur
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-target.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-target.ts#L14)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-target.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-target.ts#L14)
 
-The target commit id; must be on the active branch HEAD's reachable parent chain, same criterion as `restore()`
+目标提交 id；必须在 active 分支 HEAD 的可达父链上，与 `restore()` 同一口径

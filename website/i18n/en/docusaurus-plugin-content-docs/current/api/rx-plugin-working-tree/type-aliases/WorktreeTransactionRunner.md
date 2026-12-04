@@ -4,10 +4,9 @@
 type WorktreeTransactionRunner = <T>(run, signal?) => Promise<T>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L149)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L145)
 
-The facade's managed transaction: reads the capability bit, passes the gate, then hands the executor and the
-current epoch's adapter to the command body.
+工作树门面的受管事务：读能力位、过门禁，再把执行器与本纪元的适配器交给命令体。
 
 ## Type Parameters
 
@@ -17,13 +16,13 @@ current epoch's adapter to the command body.
 
 ## Parameters
 
-| Parameter | Type                                            | Description                                                                                          |
-| --------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `run`     | (`executor`, `adapter`) => `Promise`&lt;`T`&gt; | The command body                                                                                     |
-| `signal?` | `AbortSignal`                                   | Cancels waiting for the adapter; a command already inside a transaction must still run to completion |
+| Parameter | Type                                            | Description                                |
+| --------- | ----------------------------------------------- | ------------------------------------------ |
+| `run`     | (`executor`, `adapter`) => `Promise`&lt;`T`&gt; | 命令体                                     |
+| `signal?` | `AbortSignal`                                   | 取消等待适配器；已进入事务的命令仍需执行完 |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-The command body's return value
+命令体的返回值

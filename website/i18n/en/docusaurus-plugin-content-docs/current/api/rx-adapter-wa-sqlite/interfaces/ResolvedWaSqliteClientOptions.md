@@ -1,8 +1,8 @@
 # ResolvedWaSqliteClientOptions
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L40)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L40)
 
-Runtime parameters of the wa-sqlite client after normalization.
+wa-sqlite 客户端规范化后的运行参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Runtime parameters of the wa-sqlite client after normalization.
 readonly batchTimeout: number;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L42)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L42)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https:/
 readonly cacheSizeKb: number;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L43)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L43)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https:/
 readonly identity: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L41)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L41)

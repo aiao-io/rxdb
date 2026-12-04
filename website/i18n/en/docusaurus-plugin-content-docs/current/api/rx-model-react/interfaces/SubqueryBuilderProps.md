@@ -1,8 +1,8 @@
 # SubqueryBuilderProps
 
-Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L26)
+Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L26)
 
-Props of [SubqueryBuilder](../functions/SubqueryBuilder.md).
+[SubqueryBuilder](/api/rx-model-react/functions/SubqueryBuilder.md) 的 props。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [SubqueryBuilder](../functions/SubqueryBuilder.md).
 fields: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L28)
+Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L28)
 
-Field list.
+字段列表。
 
 ---
 
@@ -24,9 +24,9 @@ Field list.
 initialQuery?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L30)
+Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L30)
 
-Initial query (applied only once).
+初始查询（只应用一次）。
 
 ---
 
@@ -36,9 +36,9 @@ Initial query (applied only once).
 maxDepth?: number;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L32)
+Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L32)
 
-Maximum nesting level, defaults to `3`.
+最大嵌套层级，缺省 `3`。
 
 ---
 
@@ -48,9 +48,9 @@ Maximum nesting level, defaults to `3`.
 onQueryChange?: (query) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L34)
+Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L34)
 
-Query change event (outputs undefined when there are no rules).
+查询变更事件（无规则时输出 undefined）。
 
 #### Parameters
 
@@ -70,15 +70,15 @@ Query change event (outputs undefined when there are no rules).
 onValidationChange?: (result) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L36)
+Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L36)
 
-Validation state change event.
+验证状态变更事件。
 
 #### Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `result`  | [`ValidationResult`](ValidationResult.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `result`  | [`ValidationResult`](/api/rx-model-react/interfaces/ValidationResult.md) |
 
 #### Returns
 

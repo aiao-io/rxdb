@@ -1,8 +1,8 @@
 # P2PByteTransport
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L5)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L5)
 
-A bidirectional byte channel carrying encoded frames.
+承载已编码帧的双向字节通道。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A bidirectional byte channel carrying encoded frames.
 readonly close: () => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L11)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L11)
 
-Closes the channel and releases the underlying connection; safe to call repeatedly.
+关闭通道并释放底层连接；可重复调用。
 
 #### Returns
 
@@ -28,9 +28,9 @@ Closes the channel and releases the underlying connection; safe to call repeated
 readonly receive: (signal?) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L9)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L9)
 
-Receives the next frame; rejects after the channel fails or closes.
+接收下一帧；通道失败或关闭后拒绝。
 
 #### Parameters
 
@@ -50,9 +50,9 @@ Receives the next frame; rejects after the channel fails or closes.
 readonly send: (frame) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/frame.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/frame.ts#L7)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L7)
 
-Sends a frame; when the underlying buffer is full, completes once writing is possible again.
+发送一帧；底层缓冲已满时等到可写再完成。
 
 #### Parameters
 

@@ -4,6 +4,6 @@
 type ReplayTruncatedCode = 'session_limit' | 'store_limit';
 ```
 
-Defined in: [packages/rx-plugin-replay/src/markers.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/markers.ts#L24)
+Defined in: [rx-plugin-replay/src/markers.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/markers.ts#L24)
 
-Reason a session was truncated: single-session limit or total recording database limit.
+会话被截断的原因：单会话超限或录制库总量超限。

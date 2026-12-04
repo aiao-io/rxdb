@@ -1,12 +1,12 @@
 # OnUpdateAction
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L118)
+Defined in: [rx/src/entity/relation-types.interface.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L118)
 
-Foreign key update action enumeration
-Defines the cascade behavior when a parent table's primary key is updated
+外键更新行为枚举
+定义当父表主键被更新时的级联行为
 
-In SQLite, updating primary key values is generally not recommended
-In most cases use NO_ACTION or RESTRICT
+在 SQLite 中，通常不建议更新主键值
+大多数情况下使用 NO_ACTION 或 RESTRICT
 
 ## Enumeration Members
 
@@ -16,16 +16,16 @@ In most cases use NO_ACTION or RESTRICT
 CASCADE: 'CASCADE';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L139)
+Defined in: [rx/src/entity/relation-types.interface.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L139)
 
-Cascade update
-When the parent table's primary key is updated, automatically update the corresponding foreign key values in all child tables
+级联更新
+更新父表主键时，自动更新所有子表中的对应外键值
 
 #### Example
 
 ```ts
-When the user ID is updated, automatically update user_id in all orders
-**Warning:** high performance overhead, frequent use is not recommended
+更新用户ID时，自动更新所有订单的 user_id
+**警告：** 性能开销较大，不推荐频繁使用
 ```
 
 ---
@@ -36,11 +36,11 @@ When the user ID is updated, automatically update user_id in all orders
 NO_ACTION: 'NO ACTION';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L125)
+Defined in: [rx/src/entity/relation-types.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L125)
 
-Take no action (default)
-When the parent table's primary key is updated, do nothing to the child table's foreign keys
-If references exist, the update fails (foreign key constraint violation)
+不执行任何操作（默认）
+当父表主键被更新时，不对子表外键做任何处理
+如果存在引用，更新操作会失败（违反外键约束）
 
 #### Default
 
@@ -56,10 +56,10 @@ If references exist, the update fails (foreign key constraint violation)
 RESTRICT: 'RESTRICT';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L131)
+Defined in: [rx/src/entity/relation-types.interface.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L131)
 
-Restrict the update
-If child table references exist, prevent updating the parent table's primary key
+限制更新
+如果存在子表引用，则阻止更新父表主键
 
 ---
 
@@ -69,11 +69,11 @@ If child table references exist, prevent updating the parent table's primary key
 SET_DEFAULT: 'SET DEFAULT';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L153)
+Defined in: [rx/src/entity/relation-types.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L153)
 
-Set to default value
-When the parent table's primary key is updated, set the child table's foreign key fields to their default values
-**Requires:** the foreign key field must have a DEFAULT value defined
+设置为默认值
+更新父表主键时，将子表中的外键字段设置为其默认值
+**Requires:** 外键字段必须定义 DEFAULT 值
 
 ---
 
@@ -83,8 +83,8 @@ When the parent table's primary key is updated, set the child table's foreign ke
 SET_NULL: 'SET NULL';
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L146)
+Defined in: [rx/src/entity/relation-types.interface.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L146)
 
-Set to NULL
-When the parent table's primary key is updated, set the child table's foreign key fields to NULL
-**Requires:** the foreign key field must allow NULL values
+设置为 NULL
+更新父表主键时，将子表中的外键字段设置为 NULL
+**Requires:** 外键字段必须允许 NULL 值

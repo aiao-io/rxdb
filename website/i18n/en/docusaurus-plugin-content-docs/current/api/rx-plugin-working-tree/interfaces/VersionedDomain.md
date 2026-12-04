@@ -1,17 +1,17 @@
 # VersionedDomain
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L187)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L187)
 
-The complete view of the versioned domain: the table / column plane (inherited from [VersionedDomainView](VersionedDomainView.md)) plus the entity plane
+版本化域的完整视图：表 / 列平面（继承自 [VersionedDomainView](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md)）加上实体平面
 
 ## Remarks
 
-Inherits rather than sits alongside the two interfaces: when the two shapes diverge, the line that passes a VersionedDomain where a
-[VersionedDomainView](VersionedDomainView.md) is expected fails to compile first, instead of someone copying out a second list over on the raw judgment side.
+继承而不是并列两个接口：两者形状分叉时，把 VersionedDomain 当
+[VersionedDomainView](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md) 传的那一行先编译失败，而不是等到有人在 raw 判定那边照抄出第二份清单。
 
 ## Extends
 
-- [`VersionedDomainView`](VersionedDomainView.md)
+- [`VersionedDomainView`](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md)
 
 ## Properties
 
@@ -21,21 +21,28 @@ Inherits rather than sits alongside the two interfaces: when the two shapes dive
 readonly versionedTables: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L147)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L147)
 
-The **addressable table name** set of all tracked entities, lowercase, unquoted, no dotted schema qualification
+全部 tracked 实体的**可寻址表名**集合，小写、无引号、无点号 schema 限定
 
 #### Remarks
 
-Put entity names in and `UPDATE post` never matches `Post`, silently disabling the whole raw defense line.
+放实体名的话，`UPDATE post` 永远命不中 `Post`，整条 raw 防线静默失效。
 
-The names come from the adapter ([VersionedDomainEntityInput.physicalTableNames](VersionedDomainEntityInput.md#physicaltablenames)); a table usually has two: the logical table name (`post`) and the physical table name after the SQLite family folds the namespace in (`public$post`). Both are needed because the 6 v1 backends come in two physical shapes — PGlite has real schemas, table references are `"public"."post"`, and after the judgment strips the dotted qualification it returns to `post`; the other 5 SQLite-family backends have **no** schema, the namespace is folded into the name itself, and that is the **only** table name they can use. Registering only the logical name disables the raw gate entirely on 5/6 of the backends: users can write through versioned business tables using the only table name the backend accepts, the capture chain knows nothing, and cold replay never matches again.
+名字来自适配器（[VersionedDomainEntityInput.physicalTableNames](/api/rx-plugin-working-tree/interfaces/VersionedDomainEntityInput.md#physicaltablenames)），一张表通常有两个：
+逻辑表名（`post`）与 SQLite 家族折叠命名空间之后的物理表名（`public$post`）。两个都要，
+因为 6 个 v1 后端分两种物理形态——PGlite 有真 schema，表引用是 `"public"."post"`，判定切掉
+点号限定之后回到 `post`；另外 5 个 SQLite 家族后端**没有** schema，命名空间被折进名字本身，
+而那是它们**唯一**能用的表名。只登记逻辑名的话，raw 门禁在 5/6 的后端上整条失效：用户用后端
+唯一可用的表名就能把版本化业务表写穿，捕获链一无所知，冷重放从此对不上。
 
-Register the alias rather than making the judgment split on `$`: `_fts_public$post` (rxdb-plugin-search's shadow table, an explicitly out-of-domain target in spec.md) splits exactly into `post`, so a write that should pass starts erroring. The judgment side keeps doing set membership only; a new physical shape is reported by **the adapter that writes the table** reporting one more name.
+登记别名而不是让判定按 `$` 切一刀：`_fts_public$post`（rx-plugin-search 的影子表，
+spec.md 明列的域外目标）切完正好等于 `post`，于是一条本该放行的写开始报错。
+判定那一侧继续只做集合成员判定，多一种物理形态由**写表的那个适配器**多报一个名字。
 
 #### Inherited from
 
-[`VersionedDomainView`](VersionedDomainView.md).[`versionedTables`](VersionedDomainView.md#versionedtables)
+[`VersionedDomainView`](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md).[`versionedTables`](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md#versionedtables)
 
 ## Methods
 
@@ -45,28 +52,32 @@ Register the alias rather than making the judgment split on `$`: `_fts_public$po
 classifyEntity(entityName, namespace?): VersionedEntityClass;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L219)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L219)
 
-Does this entity go under version control
+这个实体进不进版本控制
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                                 |
-| ------------ | -------- | --------------------------------------------------------------------------- |
-| `entityName` | `string` | The entity name                                                             |
-| `namespace?` | `string` | Exact identity match when known; bare-name match when omitted (see remarks) |
+| Parameter    | Type     | Description                                          |
+| ------------ | -------- | ---------------------------------------------------- |
+| `entityName` | `string` | 实体名                                               |
+| `namespace?` | `string` | 已知时按身份精确匹配；省略时按裸名匹配（见 remarks） |
 
 #### Returns
 
-[`VersionedEntityClass`](../type-aliases/VersionedEntityClass.md)
+[`VersionedEntityClass`](/api/rx-plugin-working-tree/type-aliases/VersionedEntityClass.md)
 
-`'untracked'` when registered as [SyncType.QueryCache](../../rx/enumerations/SyncType.md#querycache) or with the change log disabled (`log: false`), `'tracked'` for everything else
+登记为 [SyncType.QueryCache](/api/rx/enumerations/SyncType.md#querycache) 或关闭变更日志（`log: false`）时为 `'untracked'`，其余一律 `'tracked'`
 
 #### Remarks
 
-Unregistered entities are `'tracked'` — that is the concrete form of "everything outside the four categories is versioned". **A namespace mismatch also counts as unregistered**, without falling back to the bare-name entry: falling back demotes `namespace` to a hint, and a same-named entity under another namespace inherits a classification that has nothing to do with it.
+未登记的实体是 `'tracked'`——这是「四类之外一律版本化」的落地形态。**命名空间对不上也算未登记**，
+不退回裸名那一条：退回去等于把 `namespace` 降格成提示，于是另一个命名空间下的同名实体
+会继承一份与它毫无关系的归类。
 
-When a bare name (mount point 4 has only the entity name; `RxDBAdapter.upsertMany()`'s contract has no namespace) hits multiple registrations, they only count when they **agree**; different answers fall back to `'tracked'`. Judging untracked on ambiguity would let that business table silently leave version control, while tracked is the discoverable, fixable direction.
+裸名（挂载点 4 只有实体名，`RxDBAdapter.upsertMany()` 的契约里就没有命名空间）撞上多条
+登记时，只有它们**一致**才作数；给出不同答案就回落到 `'tracked'`。含糊时判 untracked
+会让其中那张业务表静默退出版本控制，而 tracked 是可发现、可修的那个方向。
 
 ---
 
@@ -76,19 +87,20 @@ When a bare name (mount point 4 has only the entity name; `RxDBAdapter.upsertMan
 createTransactionGuard(): VersionedTransactionGuard;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L240)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:240](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L240)
 
-Opens a transaction-level mixing guard
+开一个事务级的混用守卫
 
 #### Returns
 
-[`VersionedTransactionGuard`](VersionedTransactionGuard.md)
+[`VersionedTransactionGuard`](/api/rx-plugin-working-tree/interfaces/VersionedTransactionGuard.md)
 
-A new instance that does not interfere with other guards
+与其他守卫互不影响的新实例
 
 #### Remarks
 
-A new instance per call: the guard holds **one transaction's** seen categories, and sharing one instance lets one transaction's mixing pollute the next.
+每次调用都给新实例：守卫持有的是**某一个事务**的已见类别，共享一个实例会让一个事务的
+混用污染下一个。
 
 ---
 
@@ -98,26 +110,29 @@ A new instance per call: the guard holds **one transaction's** seen categories, 
 hasEntity(entityName, namespace?): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L201)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L201)
 
-Has this database registered this entity
+这个库登记过这个实体吗
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                                            |
-| ------------ | -------- | -------------------------------------------------------------------------------------- |
-| `entityName` | `string` | The entity name                                                                        |
-| `namespace?` | `string` | Exact identity match when known; bare-name match against any registration when omitted |
+| Parameter    | Type     | Description                                        |
+| ------------ | -------- | -------------------------------------------------- |
+| `entityName` | `string` | 实体名                                             |
+| `namespace?` | `string` | 已知时按身份精确匹配；省略时按裸名匹配任意一条登记 |
 
 #### Returns
 
 `boolean`
 
-`true` when at least one registration matches
+至少命中一条登记时为 `true`
 
 #### Remarks
 
-A separate member from [classifyEntity](#classifyentity) because the two answer different questions: classification gives unregistered entities a **default value** (`'tracked'`), unable to tell "registered and tracked" from "never registered". And the capture side relies on exactly this difference to judge system tables — names the domain recognizes are necessarily business entities (system tables were removed when the domain was built), so "in the domain" is itself proof of "not a system table", and the system-table list only has a say for names the domain does not recognize.
+与 [classifyEntity](#classifyentity) 分开一个成员，是因为两者回答的不是同一个问题：归类对未登记的
+实体给的是**默认值**（`'tracked'`），分辨不出「登记过且是 tracked」与「压根没登记」。
+而捕获那一侧恰恰要靠这个差别判系统表——域认得的名字必定是业务实体（建域时系统表已被摘出去），
+于是「域里有」本身就是「它不是系统表」的证明，系统表名单只对域不认得的名字才有发言权。
 
 ---
 
@@ -131,23 +146,23 @@ isUntrackedField(
 ): boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L229)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L229)
 
-Does a change to this field constitute a net business change
+这个字段的变化构不构成业务净变化
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                                                                        |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `entityName` | `string` | The entity name                                                                                                    |
-| `field`      | `string` | The entity property name                                                                                           |
-| `namespace?` | `string` | Exact identity match when known; bare-name match when omitted, same criterion as [classifyEntity](#classifyentity) |
+| Parameter    | Type     | Description                                                                      |
+| ------------ | -------- | -------------------------------------------------------------------------------- |
+| `entityName` | `string` | 实体名                                                                           |
+| `field`      | `string` | 实体属性名                                                                       |
+| `namespace?` | `string` | 已知时按身份精确匹配；省略时按裸名匹配，口径同 [classifyEntity](#classifyentity) |
 
 #### Returns
 
 `boolean`
 
-`true` when it matches any of the four untracked categories
+命中四类 untracked 中任意一类时为 `true`
 
 ---
 
@@ -157,22 +172,22 @@ Does a change to this field constitute a net business change
 untrackedFieldsOf(table): ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L155)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L155)
 
-Gets the column set that does not constitute a net business change on some table
+取某张表上不构成业务净变化的列集合
 
 #### Parameters
 
-| Parameter | Type     | Description                      |
-| --------- | -------- | -------------------------------- |
-| `table`   | `string` | The table name; case-insensitive |
+| Parameter | Type     | Description        |
+| --------- | -------- | ------------------ |
+| `table`   | `string` | 表名；大小写不敏感 |
 
 #### Returns
 
 `ReadonlySet`&lt;`string`&gt;
 
-The table's global bookkeeping fields ∪ its own registered derived index columns
+该表的全域簿记字段 ∪ 它自己登记的派生索引列
 
 #### Inherited from
 
-[`VersionedDomainView`](VersionedDomainView.md).[`untrackedFieldsOf`](VersionedDomainView.md#untrackedfieldsof)
+[`VersionedDomainView`](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md).[`untrackedFieldsOf`](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md#untrackedfieldsof)

@@ -1,8 +1,8 @@
 # MessageCatalog
 
-Defined in: [catalog.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L5)
+Defined in: [catalog.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L5)
 
-A set of ICU source messages belonging to one locale and namespace.
+一组属于同一语言及命名空间的 ICU 源文案。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A set of ICU source messages belonging to one locale and namespace.
 readonly locale: string;
 ```
 
-Defined in: [catalog.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L7)
+Defined in: [catalog.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L7)
 
-BCP 47 language tag.
+BCP 47 语言标签。
 
 ---
 
@@ -24,9 +24,9 @@ BCP 47 language tag.
 readonly messages: Readonly<Record<string, string>>;
 ```
 
-Defined in: [catalog.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L11)
+Defined in: [catalog.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L11)
 
-Key to ICU source message; an empty string is valid.
+key 到 ICU 源文案；空字符串合法。
 
 ---
 
@@ -36,6 +36,6 @@ Key to ICU source message; an empty string is valid.
 readonly namespace: string;
 ```
 
-Defined in: [catalog.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L9)
+Defined in: [catalog.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L9)
 
-Application or component namespace.
+应用或组件命名空间。

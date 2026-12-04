@@ -5,6 +5,6 @@ type CommitValidationReason =
   'empty_message' | 'missing_author' | 'missing_operation_id' | 'empty_commit' | 'user_authored_system_commit';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L59)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L59)
 
-The reasons a commit was rejected; each corresponds to one hard constraint of FR-008 / FR-009.
+提交被拒的原因；每一个都对应 FR-008 / FR-009 的一条硬约束。

@@ -4,18 +4,19 @@
 function createBootstrapScript(options): string;
 ```
 
-Defined in: [bootstrap.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/bootstrap.ts#L17)
+Defined in: [bootstrap.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/bootstrap.ts#L17)
 
-Generates the inline script placed in `<head>`: before the JS bundle loads it writes the saved theme, primary color, border radius, font size, and grayscale / low-color mode onto `<html>`, avoiding first-paint flicker. The logic matches what the shell's `attach()` writes (guarded by a parity test).
+生成放在 `<head>` 里的内联脚本：在 JS 包加载之前就把已保存的主题、主色、圆角、字号与灰 / 弱色模式
+写到 `<html>` 上，避免首屏闪烁。逻辑与外壳 `attach()` 写入的结果一致（有对拍测试守着）。
 
 ## Parameters
 
-| Parameter | Type                                                                | Description                                                    |
-| --------- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `options` | [`BootstrapScriptOptions`](../interfaces/BootstrapScriptOptions.md) | The storage keys and the theme name corresponding to `system`. |
+| Parameter | Type                                                                           | Description                      |
+| --------- | ------------------------------------------------------------------------------ | -------------------------------- |
+| `options` | [`BootstrapScriptOptions`](/api/rx-admin/interfaces/BootstrapScriptOptions.md) | 存储键与 `system` 对应的主题名。 |
 
 ## Returns
 
 `string`
 
-JS text that can be placed directly inside a `<script>` tag.
+可直接放进 `<script>` 标签的 JS 文本。

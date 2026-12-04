@@ -4,17 +4,17 @@
 function assertSearchableSchemaValid(metadatas): void;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/schema-validator.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/schema-validator.ts#L79)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L79)
 
-Aggregated validation: throws when any field is invalid, otherwise passes silently.
+汇总式校验：遇到任何非法字段即抛错，否则静默通过。
 
-The error message lists all invalid entries so developers don't need multiple rounds of fixes.
+错误消息列出所有非法条目，避免开发者需多轮修复。
 
 ## Parameters
 
-| Parameter   | Type                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;[] |
+| Parameter   | Type                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns
 
@@ -22,4 +22,4 @@ The error message lists all invalid entries so developers don't need multiple ro
 
 ## Throws
 
-When an invalid `searchable` declaration exists
+当存在非法 `searchable` 声明

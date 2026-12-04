@@ -4,22 +4,22 @@
 function sortFormFields(fields): FormFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-fields.d.ts:18
+Defined in: [rx-model/dist/entity-form/form-fields.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-fields.d.ts#L18)
 
-Sorts by the fields' order in ascending order
+按字段的 order 升序排序
 
 ## Parameters
 
-| Parameter | Type                                                    | Description              |
-| --------- | ------------------------------------------------------- | ------------------------ |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field configuration |
+| Parameter | Type                                                                     | Description  |
+| --------- | ------------------------------------------------------------------------ | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model-react/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 
-[`FormFieldConfig`](../interfaces/FormFieldConfig.md)[]
+[`FormFieldConfig`](/api/rx-model-react/interfaces/FormFieldConfig.md)[]
 
-The sorted field list
+排序后的字段列表
 
 ## Remarks
 
-Fields without an order are treated as 0; returns a new array without modifying the original
+未设置 order 的字段按 0 处理，返回新数组而不修改原数组

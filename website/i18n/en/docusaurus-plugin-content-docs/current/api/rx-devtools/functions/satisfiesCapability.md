@@ -4,19 +4,19 @@
 function satisfiesCapability(actual, required): boolean;
 ```
 
-Defined in: [v2/capability.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/capability.ts#L49)
+Defined in: [v2/capability.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/capability.ts#L49)
 
-Checks whether the actual tier reaches the required tier.
+判断实际档位是否达到所需档位。
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                                        |
-| ---------- | ------------------------------------------------------------- | -------------------------------------------------- |
-| `actual`   | [`DevToolsCapability`](../type-aliases/DevToolsCapability.md) | The actual tier configured by the connector owner. |
-| `required` | [`DevToolsCapability`](../type-aliases/DevToolsCapability.md) | The minimum tier required by the operation.        |
+| Parameter  | Type                                                                        | Description                      |
+| ---------- | --------------------------------------------------------------------------- | -------------------------------- |
+| `actual`   | [`DevToolsCapability`](/api/rx-devtools/type-aliases/DevToolsCapability.md) | connector owner 配置的实际档位。 |
+| `required` | [`DevToolsCapability`](/api/rx-devtools/type-aliases/DevToolsCapability.md) | 操作要求的最低档位。             |
 
 ## Returns
 
 `boolean`
 
-`true` when the actual tier meets or exceeds the required one.
+达到或超过时为 `true`。

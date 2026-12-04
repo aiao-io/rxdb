@@ -4,31 +4,29 @@
 type RxDBChangeEntityMetadataResolver = (entity, namespace) => EntityMetadata | undefined;
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L216)
+Defined in: [rx/src/system/change-codec.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L216)
 
-Callback that looks up the metadata of the **remote entity**.
+反查**对端实体**元数据的回调。
 
 ## Parameters
 
-| Parameter   | Type     | Description                        |
-| ----------- | -------- | ---------------------------------- |
-| `entity`    | `string` | The remote entity name             |
-| `namespace` | `string` | The namespace of the remote entity |
+| Parameter   | Type     | Description          |
+| ----------- | -------- | -------------------- |
+| `entity`    | `string` | 对端实体名           |
+| `namespace` | `string` | 对端实体所在命名空间 |
 
 ## Returns
 
-[`EntityMetadata`](EntityMetadata.md) \| `undefined`
+[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) \| `undefined`
 
-Returns the metadata when found, or `undefined` when it is not registered in this process
+找到则返回元数据，未在本进程注册时返回 `undefined`
 
 ## Remarks
 
-Used in only one case: a key in the patch is a foreign-key column, but this entity's `propertyMap` does not have it
-(a many-to-many join table declaring only its own side of the foreign key is the typical scenario). In that case the
-column's real type is written on the **remote** side's `id`, and without the lookup a `bigint` foreign key would be
-written straight into JSON as a plain value.
+只在一种情况下被用到：patch 里的 key 是外键列，而本实体的 `propertyMap` 里
+没有它（多对多中间表只声明本侧外键是典型场景）。这时列的真实类型写在**对端**
+的 `id` 上，不反查就会把一个 `bigint` 外键当普通值直接落 JSON。
 
-The named export exists so that the working-tree patch codec of `@aiao/rx-plugin-working-tree` and each adapter's
-`encryptionContext.resolveEntityMetadata` reference **the same** type, instead of each declaring its own structurally
-identical anonymous signature — structurally identical types never error against each other when changed, and nobody
-finds out when they drift apart.
+具名导出是为了让 `@aiao/rx-plugin-working-tree` 的工作树 patch codec 与各适配器的
+`encryptionContext.resolveEntityMetadata` 引用**同一个**类型，而不是各自声明一份
+结构相同的匿名签名——结构相同的类型改起来不会互相报错，改漂了也没人知道。

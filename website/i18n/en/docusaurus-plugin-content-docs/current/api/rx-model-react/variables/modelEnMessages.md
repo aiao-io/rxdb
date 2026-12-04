@@ -4,9 +4,9 @@
 const modelEnMessages: object;
 ```
 
-Defined in: packages/rx-model/dist/messages.d.ts:241
+Defined in: [rx-model/dist/messages.d.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/messages.d.ts#L243)
 
-Built-in English catalog of the components.
+组件内置英文目录。
 
 ## Type Declaration
 
@@ -128,6 +128,18 @@ readonly "editor.key": "Key";
 
 ```ts
 readonly "editor.value": "Value";
+```
+
+#### list.writeBlocked.grantsUnknown \{#listwriteblockedgrantsunknown\}
+
+```ts
+readonly "list.writeBlocked.grantsUnknown": "Permissions not loaded yet: create, edit and delete are unavailable";
+```
+
+#### list.writeBlocked.readOnly \{#listwriteblockedreadonly\}
+
+```ts
+readonly "list.writeBlocked.readOnly": "Read-only instance: create, edit and delete are unavailable";
 ```
 
 #### query.selectField \{#queryselectfield\}

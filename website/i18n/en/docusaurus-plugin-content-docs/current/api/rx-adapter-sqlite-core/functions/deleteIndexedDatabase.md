@@ -4,15 +4,15 @@
 function deleteIndexedDatabase(name): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L26)
 
-Deletes an IndexedDB database; does nothing when the database does not exist.
+删一个 IndexedDB 库；库不存在时什么都不做。
 
 ## Parameters
 
-| Parameter | Type     | Description             |
-| --------- | -------- | ----------------------- |
-| `name`    | `string` | IndexedDB database name |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `name`    | `string` | IndexedDB 库名 |
 
 ## Returns
 
@@ -20,4 +20,4 @@ Deletes an IndexedDB database; does nothing when the database does not exist.
 
 ## Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) When the database is blocked by another connection beyond the grace period, or when the deletion itself fails
+[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 库被别的连接挡住超过宽限期；或删除本身失败

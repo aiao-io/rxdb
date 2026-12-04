@@ -4,6 +4,6 @@
 const CONSTRAINT_NAME_MAX_BYTES: 63 = 63;
 ```
 
-Defined in: [packages/rx/src/entity/constraint-name.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/constraint-name.ts#L27)
+Defined in: [rx/src/entity/constraint-name.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/constraint-name.ts#L27)
 
-Maximum total length of a constraint name (in UTF-8 bytes): PostgreSQL identifiers are capped at 63 bytes; SQLite has no limit, but both sides must stay aligned.
+约束名总长上限（UTF-8 字节数）：PG 标识符上限 63 字节，SQLite 不受限但两边要对齐。

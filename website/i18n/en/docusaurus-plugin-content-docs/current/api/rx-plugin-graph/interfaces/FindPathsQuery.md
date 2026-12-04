@@ -4,16 +4,16 @@ sidebar_label: 'FindPathsQuery⟨T⟩'
 
 # FindPathsQuery`<T>`
 
-Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query.interface.ts#L26)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L26)
 
-FindPaths query task
-Finds all paths between two nodes
+FindPaths 查询任务
+查找两个节点之间的所有路径
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,7 +23,7 @@ Finds all paths between two nodes
 options: FindPathsOptions<T>;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query.interface.ts#L28)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L28)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:28](https://github.c
 type: 'findPaths';
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-query.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-query.interface.ts#L27)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L27)

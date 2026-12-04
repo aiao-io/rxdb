@@ -4,20 +4,20 @@
 function toggleBoardFilterValue(query, field, value): string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/filter/board-filter.ts:248](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/filter/board-filter.ts#L248)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:248](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L248)
 
-Click-to-filter: removes the value if it already exists in the query (in a non-negated token), otherwise appends a `field:value` token.
+点击即筛选：查询里已有该值（非否定令牌）则移除，否则追加 `field:value` 令牌。
 
 ## Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `query`   | `string`                                                  |
-| `field`   | [`BoardFilterField`](../type-aliases/BoardFilterField.md) |
-| `value`   | `string`                                                  |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `query`   | `string`                                                                    |
+| `field`   | [`BoardFilterField`](/api/rx-plugin-board/type-aliases/BoardFilterField.md) |
+| `value`   | `string`                                                                    |
 
 ## Returns
 
 `string`
 
-The new query string (single spaces between tokens)
+新的查询串（令牌间单空格）

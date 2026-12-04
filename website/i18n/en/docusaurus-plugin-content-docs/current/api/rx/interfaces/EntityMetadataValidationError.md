@@ -1,8 +1,8 @@
 # EntityMetadataValidationError
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L77)
+Defined in: [rx/src/entity/metadata-validate.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L79)
 
-A single metadata violation.
+单条元数据违规。
 
 ## Properties
 
@@ -12,7 +12,7 @@ A single metadata violation.
 entity: string;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L79)
+Defined in: [rx/src/entity/metadata-validate.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L81)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx/src/entity/metadata-validate.ts:79](https://github.com/
 field: string;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L80)
+Defined in: [rx/src/entity/metadata-validate.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L82)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx/src/entity/metadata-validate.ts:80](https://github.com/
 message: string;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L82)
+Defined in: [rx/src/entity/metadata-validate.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L84)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx/src/entity/metadata-validate.ts:82](https://github.com/
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L78)
+Defined in: [rx/src/entity/metadata-validate.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L80)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx/src/entity/metadata-validate.ts:78](https://github.com/
 rule: MetadataValidationRule;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L81)
+Defined in: [rx/src/entity/metadata-validate.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L83)

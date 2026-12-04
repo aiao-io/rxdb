@@ -4,16 +4,16 @@
 function writeActiveDbName(storage, dbName): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-storage.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-storage.ts#L29)
+Defined in: [rx-plugin-board/src/board-storage.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L29)
 
-Writes the new database as the active position only after read-back succeeds (US-537: an interruption before the switch commits still returns to the old position).
+读回成功后才把新库写成活动位置（US-537：切换提交前中断仍回到旧位置）。
 
 ## Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `storage` | [`BoardStorage`](../interfaces/BoardStorage.md) |
-| `dbName`  | `string`                                        |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
+| `dbName`  | `string`                                                          |
 
 ## Returns
 

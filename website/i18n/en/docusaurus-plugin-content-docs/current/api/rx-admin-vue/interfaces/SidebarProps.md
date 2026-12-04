@@ -1,8 +1,8 @@
 # SidebarProps
 
-Defined in: [types.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L31)
+Defined in: [types.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L31)
 
-Props of [Sidebar](../variables/AdminShellProvider.md); the brand icon and menu item extras go through the `brand-icon` / `menu-extra` slots.
+[Sidebar](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与菜单项附加内容走 `brand-icon` / `menu-extra` 插槽。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Props of [Sidebar](../variables/AdminShellProvider.md); the brand icon and menu 
 readonly menu: readonly MenuNode<Component>[];
 ```
 
-Defined in: [types.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L33)
+Defined in: [types.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L33)
 
-Menu tree.
+菜单树。

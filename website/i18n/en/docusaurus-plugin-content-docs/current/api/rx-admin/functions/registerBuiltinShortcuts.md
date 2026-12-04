@@ -4,9 +4,9 @@
 function registerBuiltinShortcuts<T>(shell): () => void;
 ```
 
-Defined in: [shell/builtins.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/builtins.ts#L15)
+Defined in: [shell/builtins.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L15)
 
-Registers the shell's built-in shortcuts. None of them respond while the screen is locked.
+注册外壳内置快捷键。锁屏时全部不响应。
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ Registers the shell's built-in shortcuts. None of them respond while the screen 
 
 ## Parameters
 
-| Parameter | Type                                                   | Description |
-| --------- | ------------------------------------------------------ | ----------- |
-| `shell`   | [`AdminShell`](../interfaces/AdminShell.md)&lt;`T`&gt; | The shell.  |
+| Parameter | Type                                                              | Description |
+| --------- | ----------------------------------------------------------------- | ----------- |
+| `shell`   | [`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`T`&gt; | 外壳。      |
 
 ## Returns
 
-A function that unregisters all built-in shortcuts.
+注销全部内置快捷键的函数。
 
 () => `void`

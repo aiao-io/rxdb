@@ -4,15 +4,15 @@
 function assertMutationsAllowed(options): void;
 ```
 
-Defined in: [packages/rx/src/entity/entity-permissions.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L154)
+Defined in: [rx/src/entity/entity-permissions.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L260)
 
-Whole-batch precheck for the batch public write entrance.
+批量公开写入口的整批预检
 
 ## Parameters
 
-| Parameter | Type                                                    | Description                                                                                                  |
-| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `options` | [`RxDBMutationsMap`](../interfaces/RxDBMutationsMap.md) | The argument of `mutations()`; entity classes appearing in any of the three groups take part in the judgment |
+| Parameter | Type                                                         | Description                                        |
+| --------- | ------------------------------------------------------------ | -------------------------------------------------- |
+| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md) | `mutations()` 的入参；三组里出现的实体类都参与判定 |
 
 ## Returns
 
@@ -20,8 +20,9 @@ Whole-batch precheck for the batch public write entrance.
 
 ## Throws
 
-[PermissionDeniedError](../classes/PermissionDeniedError.md) Any single violation rejects the whole batch; the list enumerates every violation.
+[PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 任一违规即整批拒绝，清单列出全部违规
 
 ## Remarks
 
-It only reads metadata and is synchronous, so the verdict is reached before any write goes out — unrelated to the fact that QueryCache batches write one row at a time and are not themselves atomic. Groups with empty sets do not count: with no rows to write, there are no writes to reject.
+只读元数据、同步完成，所以在任何写发出之前就有结论——与 QueryCache 批次逐条写、
+本身不原子这件事无关。空集合的组不算：没有要写的行，就没有要拒绝的写。

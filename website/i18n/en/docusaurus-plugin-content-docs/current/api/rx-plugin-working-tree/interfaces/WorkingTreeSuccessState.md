@@ -4,9 +4,9 @@ sidebar_label: 'WorkingTreeSuccessState⟨T⟩'
 
 # WorkingTreeSuccessState`<T>`
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L58)
 
-The call succeeded, `value` is its return value.
+调用成功，`value` 是它的返回值。
 
 ## Type Parameters
 
@@ -22,9 +22,9 @@ The call succeeded, `value` is its return value.
 readonly phase: "success";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L60)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L60)
 
-The discriminant
+判别位
 
 ---
 
@@ -34,6 +34,6 @@ The discriminant
 readonly value: T;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L63)
 
-The return value as-is; conflicts with `CommitResult.ok === false` also land here
+原样的返回值；`CommitResult.ok === false` 的冲突也走这里

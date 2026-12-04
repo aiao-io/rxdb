@@ -4,9 +4,9 @@
 type WorktreesResource = Readonly<WorktreeAsyncStates> & WorktreeCommands & object;
 ```
 
-Defined in: [use-worktrees.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-react/src/use-worktrees.ts#L77)
+Defined in: [use-worktrees.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L77)
 
-The checkout entry returned by [useWorktrees](../functions/useWorktrees.md) in the current render (read-only checkouts US-313, writable checkouts US-314).
+[useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md) 在当前 render 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。
 
 ## Type Declaration
 
@@ -16,12 +16,18 @@ The checkout entry returned by [useWorktrees](../functions/useWorktrees.md) in t
 readonly mounted: WorktreeTableSet;
 ```
 
-The table set this instance is currently mounted on; changes only after a remount settles, and is a new instance with the same suffix after rebuild
+本实例此刻挂的那套表；换挂收尾之后才变，重建之后是同后缀的新实例
 
 ## Remarks
 
-The ten state fields map one-to-one to core's `WorktreeAsyncStates`, and the method signatures match the same-named methods on the plugin package's `WorktreeManager`. Method references are stable (the same closure set is reused across renders for the same database), while state fields produce new objects on phase changes. Same name, same fields, same signatures across all three frameworks: Angular `useWorktrees()` (`Signal`), Vue `useWorktrees()` (`ComputedRef`). When `RxDBProvider` gets a new database, the ten slots return to their initial state and `mounted` becomes the new database's; late results from the old database are discarded. The Angular / Vue entries bind to the database at creation time; switching databases means rebuilding the component.
+十个状态字段与核心的 `WorktreeAsyncStates` 一一对应，方法签名与插件包 `WorktreeManager` 上的同名方法一致。
+方法引用稳定（同一个库跨 render 复用同一组闭包），状态字段随相位变化产生新对象。
+三端同名、同字段、同签名：Angular `useWorktrees()`（`Signal`）、Vue `useWorktrees()`（`ComputedRef`）。
+`RxDBProvider` 换了库时十格回到初态、`mounted` 换成新库的，旧库迟到的结果丢弃；Angular / Vue 的入口绑定创建时的库，
+换库靠重建组件。
 
-`mounted` is the table set this instance is currently mounted on (`rxdb.worktreeTableSet$`; it only changes after the remount settles and the entity caches are cleared): `mounted.isMain` means mounted on the main checkout; among the writable checkout registry rows, the one with `tableSetSuffix === mounted.suffix` is the mounted one, and the current branch is the entry whose `activeKey === mounted.holderKey`. After a remount, `useWorkingTree()`'s slots don't re-read on their own; components that need to follow should subscribe to `mounted` and re-read.
+`mounted` 是本实例此刻挂的那套表（`rxdb.worktreeTableSet$`，换挂收尾、实体缓存清空之后才变）：`mounted.isMain` 即挂在主检出位，
+可写检出位的登记行里 `tableSetSuffix === mounted.suffix` 的那一行就是挂着的；当前分支是 `activeKey === mounted.holderKey` 的那条。
+换挂之后 `useWorkingTree()` 的各格不会自己重读，要跟着换的组件订阅 `mounted` 再重读。
 
-The view obtained from opening hands `view.rxdb` to `RxDBProvider`; existing query hooks work as usual. Queries should use the classes swapped via `view.entityOf()`.
+打开得到的视图把 `view.rxdb` 交给 `RxDBProvider`，现有的查询 hook 照用；查询要用 `view.entityOf()` 换过的类。

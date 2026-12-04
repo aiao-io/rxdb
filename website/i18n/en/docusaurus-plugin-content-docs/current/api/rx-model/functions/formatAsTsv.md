@@ -4,18 +4,18 @@
 function formatAsTsv(clipboard): string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:227](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L227)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:227](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L227)
 
-Serializes ClipboardContent into a TSV string.
+将 ClipboardContent 序列化为 TSV 字符串
 
 ## Parameters
 
-| Parameter   | Type                                                      | Description                    |
-| ----------- | --------------------------------------------------------- | ------------------------------ |
-| `clipboard` | [`ClipboardContent`](../type-aliases/ClipboardContent.md) | The internal clipboard content |
+| Parameter   | Type                                                                 | Description    |
+| ----------- | -------------------------------------------------------------------- | -------------- |
+| `clipboard` | [`ClipboardContent`](/api/rx-model/type-aliases/ClipboardContent.md) | 内部剪贴板内容 |
 
 ## Returns
 
 `string`
 
-TSV-formatted text, with null/undefined values serialized as empty strings
+TSV 格式文本，null/undefined 值序列化为空字符串

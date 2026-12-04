@@ -1,8 +1,8 @@
 # BoardSearchSourceOptions
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L46)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L46)
 
-Optional parameters of the board search source (debounce, in-board page size, change-requery merge window).
+板级搜索源的可选参数（防抖、板内页大小、变更重查合并窗口）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Optional parameters of the board search source (debounce, in-board page size, ch
 readonly debounceMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L48)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L48)
 
-Query debounce (defaults to the engine's 300ms).
+查询防抖（默认沿用引擎 300ms）。
 
 ---
 
@@ -24,9 +24,9 @@ Query debounce (defaults to the engine's 300ms).
 readonly pageSize?: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L50)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L50)
 
-In-board page size (fixed, the same value in the cross-framework comparison).
+板内页大小（固定，三端对拍同值）。
 
 ---
 
@@ -36,6 +36,6 @@ In-board page size (fixed, the same value in the cross-framework comparison).
 readonly refreshAuditMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-board/src/search/board-search-source.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/search/board-search-source.ts#L52)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L52)
 
-Change-requery merge window (defaults to the engine's 80ms).
+变更重查合并窗口（默认沿用引擎 80ms）。

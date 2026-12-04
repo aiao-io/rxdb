@@ -4,19 +4,19 @@
 function storageConstraintName(prefix, metadata, name, definition, kind): string;
 ```
 
-Defined in: [packages/rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/constraint-name.ts#L50)
+Defined in: [rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/constraint-name.ts#L50)
 
-Generates a deterministic constraint name: `<prefix><table name>_<author name>_<8-char hash of the normalized definition>`.
+生成确定性约束名：`<prefix><表名>_<作者 name>_<规范化定义 8 位哈希>`。
 
 ## Parameters
 
-| Parameter    | Type                                                  | Description                                                                        |
-| ------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `prefix`     | `string`                                              | `ck_` / `uq_` / `ex_`                                                              |
-| `metadata`   | [`EntityMetadata`](../type-aliases/EntityMetadata.md) | The metadata of the entity the constraint belongs to                               |
-| `name`       | `string`                                              | The constraint name given by the author                                            |
-| `definition` | `string`                                              | The normalized definition (hash input)                                             |
-| `kind`       | `string`                                              | The constraint kind in error messages, such as `CHECK`, `conditional unique index` |
+| Parameter    | Type                                                       | Description                                      |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------ |
+| `prefix`     | `string`                                                   | `ck_` / `uq_` / `ex_`                            |
+| `metadata`   | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 约束所在实体的元数据                             |
+| `name`       | `string`                                                   | 作者给的约束名                                   |
+| `definition` | `string`                                                   | 规范化定义（哈希输入）                           |
+| `kind`       | `string`                                                   | 错误消息里的约束种类，如 `CHECK`、`条件唯一索引` |
 
 ## Returns
 
@@ -24,5 +24,5 @@ Generates a deterministic constraint name: `<prefix><table name>_<author name>_<
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when the author `name` does not match `[a-z][a-z0-9_]*`, the table name contains characters other than letters / digits / underscores,
-or the full name exceeds 63 UTF-8 bytes (AC#15)
+[RxDBError](/api/rx/classes/RxDBError.md) 作者 `name` 不合 `[a-z][a-z0-9_]*`、表名含字母 / 数字 / 下划线以外的字符、
+或整名超 63 UTF-8 字节时（AC#15）

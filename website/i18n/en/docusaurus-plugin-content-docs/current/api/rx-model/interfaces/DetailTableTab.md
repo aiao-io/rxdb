@@ -1,12 +1,12 @@
 # DetailTableTab
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L35)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L35)
 
-Table tab configuration (shows relation data of a related entity)
+表格标签配置（展示关联实体的关系数据）
 
 ## Extends
 
-- [`DetailTabBase`](DetailTabBase.md)
+- [`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ Table tab configuration (shows relation data of a related entity)
 foreignKeyField?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L47)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L47)
 
-ONE_TO_MANY: foreign key field on the related entity that points to the current entity, e.g. 'ownerId'
+ONE_TO_MANY: 关联实体中指向当前实体的外键字段，如 'ownerId'
 
 ---
 
@@ -28,13 +28,13 @@ ONE_TO_MANY: foreign key field on the related entity that points to the current 
 key: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L17)
 
-Unique identifier of the tab
+标签唯一标识
 
 #### Inherited from
 
-[`DetailTabBase`](DetailTabBase.md).[`key`](DetailTabBase.md#key)
+[`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`key`](/api/rx-model/interfaces/DetailTabBase.md#key)
 
 ---
 
@@ -44,13 +44,13 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L19)
 
-Display name of the tab
+标签显示名称
 
 #### Inherited from
 
-[`DetailTabBase`](DetailTabBase.md).[`label`](DetailTabBase.md#label)
+[`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`label`](/api/rx-model/interfaces/DetailTabBase.md#label)
 
 ---
 
@@ -60,9 +60,9 @@ Display name of the tab
 mappedProperty?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L49)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L49)
 
-MANY_TO_MANY: name of the relation property on the related entity that points to the current entity, e.g. 'orderItems'
+MANY_TO_MANY: 关联实体中指向当前实体的关系属性名，如 'orderItems'
 
 ---
 
@@ -72,9 +72,9 @@ MANY_TO_MANY: name of the relation property on the related entity that points to
 relatedEntityName: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L41)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L41)
 
-Name of the related entity
+关联实体名
 
 ---
 
@@ -84,9 +84,9 @@ Name of the related entity
 relatedNamespace: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L43)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L43)
 
-Namespace of the related entity
+关联实体命名空间
 
 ---
 
@@ -96,9 +96,9 @@ Namespace of the related entity
 relationKind: RelationKind;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L45)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L45)
 
-Relation type
+关系类型
 
 ---
 
@@ -108,9 +108,9 @@ Relation type
 relationName: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L39)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L39)
 
-Relation name
+关系名
 
 ---
 
@@ -120,10 +120,10 @@ Relation name
 type: 'table';
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L37)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L37)
 
-Tab type: table
+标签类型：表格
 
 #### Overrides
 
-[`DetailTabBase`](DetailTabBase.md).[`type`](DetailTabBase.md#type)
+[`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`type`](/api/rx-model/interfaces/DetailTabBase.md#type)

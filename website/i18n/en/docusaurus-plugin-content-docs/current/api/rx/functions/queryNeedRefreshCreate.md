@@ -4,22 +4,22 @@
 function queryNeedRefreshCreate<T>(task, changes, refresh_rules, recalculate_rules): object;
 ```
 
-Defined in: [packages/rx/src/query/need\_refresh\_create.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/need_refresh_create.ts#L24)
+Defined in: [rx/src/query/need\_refresh\_create.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/need_refresh_create.ts#L24)
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                  |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter           | Type                                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
-| `task`              | [`QueryTask`](../classes/QueryTask.md)&lt;`T`&gt;                                                  |
-| `changes`           | [`RxDBEntityLocalCreatedEventData`](../interfaces/RxDBEntityLocalCreatedEventData.md)&lt;`T`&gt;[] |
-| `refresh_rules`     | [`RefreshMatchRules`](../type-aliases/RefreshMatchRules.md)                                        |
-| `recalculate_rules` | [`RefreshMatchRules`](../type-aliases/RefreshMatchRules.md)                                        |
+| Parameter           | Type                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `task`              | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt;                                                  |
+| `changes`           | [`RxDBEntityLocalCreatedEventData`](/api/rx/interfaces/RxDBEntityLocalCreatedEventData.md)&lt;`T`&gt;[] |
+| `refresh_rules`     | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        |
+| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        |
 
 ## Returns
 
@@ -35,7 +35,7 @@ current_entities: (RxDBEntityLocalCreatedEventData < T) > [];
 recalculate: boolean;
 ```
 
-Whether JS recalculation is possible
+是否可以 JS 重新计算
 
 ### refresh
 
@@ -43,7 +43,7 @@ Whether JS recalculation is possible
 refresh: boolean;
 ```
 
-Whether an SQL refresh is needed
+是否需要 sql 刷新
 
 ### relation\_entities
 

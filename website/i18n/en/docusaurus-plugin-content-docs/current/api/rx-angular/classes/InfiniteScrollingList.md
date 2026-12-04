@@ -4,23 +4,26 @@ sidebar_label: 'InfiniteScrollingList⟨T⟩'
 
 # InfiniteScrollingList`<T>`
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L99)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L99)
 
-An infinite scrolling list based on cursor pagination.
+基于游标分页的无限滚动列表。
 
 ## Remarks
 
-**Must be constructed in an injection context** — it registers a destruction hook via `inject(DestroyRef)` internally and unsubscribes all page queries automatically when the host is destroyed.
+**必须在注入上下文中构造** —— 内部经 `inject(DestroyRef)` 注册销毁钩子，
+宿主销毁时自动退订全部页查询。
 
-Each page is maintained as an independent live query subscription; `value` is the result of merging the pages in order. Underlying data changes make the corresponding page re-emit automatically.
+各页以独立的活查询订阅维护，`value` 是按页顺序合并后的结果；
+底层数据变更会让对应页自动重新发射。
 
-For a more idiomatic Angular entry point, see [useInfiniteScroll](../functions/useInfiniteScroll.md) (returns a signal resource, same name and shape as `useInfiniteScroll` on the React/Vue side) (RAN-015).
+更符合 Angular 习惯的入口见 [useInfiniteScroll](/api/rx-angular/functions/useInfiniteScroll.md)（返回 signal 资源，
+与 React/Vue 侧的 `useInfiniteScroll` 同名同形）（RAN-015）。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  | Description             |
-| ----------------------------------------------------------------------------------------------- | ----------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | Entity constructor type |
+| Type Parameter                                                                                 | Description    |
+| ---------------------------------------------------------------------------------------------- | -------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体构造器类型 |
 
 ## Constructors
 
@@ -34,15 +37,15 @@ new InfiniteScrollingList<T>(
 ): InfiniteScrollingList<T>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L138)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L138)
 
 #### Parameters
 
-| Parameter    | Type                                                                           | Description                                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md)                                             | RxDB instance                                                                                                                   |
-| `EntityType` | `T`                                                                            | Entity constructor                                                                                                              |
-| `options`    | [`InfiniteScrollOptions`](../type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | Cursor pagination options; when a function is passed it is a reactive reader, and option changes reset and reload automatically |
+| Parameter    | Type                                                                                        | Description                                                        |
+| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                           | RxDB 实例                                                          |
+| `EntityType` | `T`                                                                                         | 实体构造器                                                         |
+| `options`    | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项；传函数时为响应式读取器，选项变化会自动重置并重新加载 |
 
 #### Returns
 
@@ -56,9 +59,9 @@ Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:138](https://github.com/a
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L119)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L119)
 
-The most recent load error; cleared by the next successful load.
+最近一次加载错误；下一次成功加载会清空它。
 
 ---
 
@@ -68,9 +71,9 @@ The most recent load error; cleared by the next successful load.
 readonly hasMore: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L123)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L123)
 
-Whether a next page may still exist; set to `false` once a page returns fewer than `limit` entries.
+是否仍可能存在下一页；某页返回不足 `limit` 条即置 `false`。
 
 ---
 
@@ -80,9 +83,9 @@ Whether a next page may still exist; set to `false` once a page returns fewer th
 readonly hasValue: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L127)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L127)
 
-Whether there is any data (unlike [isEmpty](#isempty), does not consider loading/error states).
+是否已有任何数据（与 [isEmpty](#isempty) 不同，不考虑加载/错误态）。
 
 ---
 
@@ -92,7 +95,7 @@ Whether there is any data (unlike [isEmpty](#isempty), does not consider loading
 readonly isEmpty: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L129)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L129)
 
 ---
 
@@ -102,9 +105,9 @@ Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:129](https://github.com/a
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L121)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L121)
 
-Whether a new page is currently being loaded.
+当前是否正在加载新页面。
 
 ---
 
@@ -114,9 +117,9 @@ Whether a new page is currently being loaded.
 readonly value: Signal<InstanceType<T>[]>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L125)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L125)
 
-Entities from the loaded pages merged in order.
+已加载页面按顺序合并后的实体。
 
 ## Methods
 
@@ -126,9 +129,9 @@ Entities from the loaded pages merged in order.
 loadMore(): void;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L173)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L173)
 
-Loads the next page.
+加载下一页。
 
 #### Returns
 
@@ -136,9 +139,13 @@ Loads the next page.
 
 #### Remarks
 
-No-op while `isLoading` is true or `hasMore` is false — repeated calls never produce concurrent requests.
+`isLoading` 为真或 `hasMore` 为假时是 no-op —— 重复调用不会产生并发请求。
 
-RAN-002: the method body is wrapped entirely in untracked. It reads `isLoading` / `hasMore` / the reactive `options` / `#values` and then writes back to the same batch of signals; without isolation, a caller invoking it once inside an `effect` on its own trigger would register all of these internal signals as dependencies of that effect — a page `next` setting `isLoading` back to false would wake the effect and immediately request the next page, paging all the way to the end without the trigger ever changing again. With isolation, only the caller's own declared dependencies participate in triggering.
+RAN-002：方法体整体包在 untracked 里。它先读 `isLoading` / `hasMore` /
+响应式 `options` / `#values`，随后又写回同一批 signal；不隔离的话，调用方在
+`effect` 里按自己的 trigger 调用一次，这些内部 signal 会全部被登记为该 effect
+的依赖 —— 某页 `next` 把 `isLoading` 置回 false 就唤醒 effect 并立刻请求下一页，
+trigger 从未再变却一路翻到底。隔离后只有调用方自己声明的依赖参与触发。
 
 ---
 
@@ -148,9 +155,9 @@ RAN-002: the method body is wrapped entirely in untracked. It reads `isLoading` 
 refresh(): void;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L200)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/InfiniteScrollingList.ts#L200)
 
-Discards all loaded pages and reloads from the first page.
+丢弃全部已加载页面并从第一页重新加载。
 
 #### Returns
 
@@ -158,8 +165,12 @@ Discards all loaded pages and reloads from the first page.
 
 #### Remarks
 
-Unsubscribes all in-flight page queries; `error` and `hasMore` are reset as well. A complete no-op once the host injector is destroyed.
+会退订所有在途的页查询；`error` 与 `hasMore` 一并复位。
+宿主注入器已销毁时是彻底的 no-op。
 
-Runs in untracked like [loadMore](#loadmore); see that method for the reason (RAN-002).
+与 [loadMore](#loadmore) 同样运行在 untracked 中，理由见该方法（RAN-002）。
 
-RAN-012: the `destroyed` guard must come **before** `#resetState()` — with the guard only in `loadMore`, a refresh after destruction would first empty `#values` and then leave loadMore spinning, showing the user an empty list that never comes back. Aligns with the React side (`if (!mountedRef.current) return;` in `rxdb-react/src/useInfiniteScroll.ts`).
+RAN-012：`destroyed` 守卫必须在 `#resetState()` **之前** —— 守卫只写在
+`loadMore` 里时，销毁后的 refresh 会先把 `#values` 清空、再由 loadMore 空转，
+用户看到的是一个永远回不来的空列表。对齐 React 侧
+（`rx-react/src/useInfiniteScroll.ts` 的 `if (!mountedRef.current) return;`）。

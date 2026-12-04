@@ -4,19 +4,19 @@
 function getOperatorsForType(type, operators?): OperatorDefinition[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L210)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L210)
 
-Gets the operators applicable to a field type.
+根据字段类型获取适用的操作符
 
 ## Parameters
 
-| Parameter    | Type                                                          | Default value       | Description                                                                         |
-| ------------ | ------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| `type`       | [`PropertyType`](../type-aliases/PropertyType.md)             | `undefined`         | The field type                                                                      |
-| `operators?` | [`OperatorDefinition`](../interfaces/OperatorDefinition.md)[] | `DEFAULT_OPERATORS` | The operator definition list (defaults to the built-in operators DEFAULT_OPERATORS) |
+| Parameter    | Type                                                                     | Default value       | Description                                            |
+| ------------ | ------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------ |
+| `type`       | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md)             | `undefined`         | 字段类型                                               |
+| `operators?` | [`OperatorDefinition`](/api/rx-model/interfaces/OperatorDefinition.md)[] | `DEFAULT_OPERATORS` | 操作符定义列表（默认使用内置操作符 DEFAULT_OPERATORS） |
 
 ## Returns
 
-[`OperatorDefinition`](../interfaces/OperatorDefinition.md)[]
+[`OperatorDefinition`](/api/rx-model/interfaces/OperatorDefinition.md)[]
 
-The array of operators applicable to the field type
+适用于该字段类型的操作符数组

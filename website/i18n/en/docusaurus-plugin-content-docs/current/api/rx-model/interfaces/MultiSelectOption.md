@@ -1,8 +1,8 @@
 # MultiSelectOption
 
-Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L5)
+Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L5)
 
-Multi-select option: id + display name + optional color dot / disabled
+多选选项：id + 显示名 + 可选色点 / 禁用
 
 ## Properties
 
@@ -12,9 +12,9 @@ Multi-select option: id + display name + optional color dot / disabled
 color?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L11)
+Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L11)
 
-Color dot color (optional, shown to the left of the checkbox)
+色点颜色（可选，显示在复选框左侧）
 
 ---
 
@@ -24,9 +24,9 @@ Color dot color (optional, shown to the left of the checkbox)
 disabled?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L13)
+Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L13)
 
-Whether it is disabled (affects only display and selection, not validity)
+是否禁用（只影响展示与选择，不改变合法性）
 
 ---
 
@@ -36,9 +36,9 @@ Whether it is disabled (affects only display and selection, not validity)
 id: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L7)
+Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L7)
 
-Unique identifier of the option (also the stored value)
+选项唯一标识（也是存储值）
 
 ---
 
@@ -48,6 +48,6 @@ Unique identifier of the option (also the stored value)
 name: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L9)
+Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L9)
 
-Display name of the option
+选项显示名

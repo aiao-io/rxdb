@@ -4,15 +4,15 @@
 type TransactionFun = (executor) => Promise<unknown>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:400](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts#L400)
+Defined in: [rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:400](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts#L400)
 
-Transaction callback.
+事务回调。
 
 ## Parameters
 
-| Parameter  | Type                                                                   |
-| ---------- | ---------------------------------------------------------------------- |
-| `executor` | [`SqliteTransactionExecutor`](../classes/SqliteTransactionExecutor.md) |
+| Parameter  | Type                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `executor` | [`SqliteTransactionExecutor`](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md) |
 
 ## Returns
 
@@ -20,6 +20,6 @@ Transaction callback.
 
 ## Remarks
 
-The parameter is this transaction's [SqliteTransactionExecutor](../classes/SqliteTransactionExecutor.md) — holding it counts as "inside this transaction".
-It keeps the `execute()` pass-through, so the existing `transaction(async tx => tx.execute(sql))` style is unaffected;
-the cross-adapter portable entries are `tx.query()` / `tx.getRepository()`.
+参数是本次事务的 [SqliteTransactionExecutor](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md) —— 持有它才算「在本事务内」。
+它保留 `execute()` 透传，因此既有的 `transaction(async tx => tx.execute(sql))` 写法不受影响；
+跨适配器可移植的入口是 `tx.query()` / `tx.getRepository()`。

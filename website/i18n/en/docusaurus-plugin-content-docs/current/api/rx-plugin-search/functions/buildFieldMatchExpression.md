@@ -4,9 +4,9 @@
 function buildFieldMatchExpression(field, compiled): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L81)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L81)
 
-FTS5 column filter expression: `<field> : (<compiled.match>)`
+FTS5 列过滤表达式：`<field> : (<compiled.match>)`
 
 ## Parameters
 

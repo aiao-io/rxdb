@@ -4,9 +4,9 @@
 function isStorageNotFoundError(error): boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L181)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L181)
 
-Checks whether an error means "target not found".
+判断错误是否表示「目标不存在」。
 
 ## Parameters
 
@@ -20,7 +20,5 @@ Checks whether an error means "target not found".
 
 ## Remarks
 
-Accepts both `DOMException` and plain objects with the same structure: errors
-restored across IPC are not `DOMException` instances, and judging by
-`instanceof` alone would mistake "file not found" for a real fault and trigger
-an unnecessary rollback.
+同时接受 `DOMException` 与结构相同的普通对象：跨 IPC 还原的错误不是 `DOMException`
+实例，只靠 `instanceof` 判定会把「文件不存在」误当成真实故障，进而触发不必要的回滚。

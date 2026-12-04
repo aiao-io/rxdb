@@ -1,8 +1,8 @@
 # EntityDetailSnapshot
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L11)
+Defined in: [rx-model/src/entity-detail/headless.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L11)
 
-Snapshot of the detail page mode, tabs, form draft, and save lifecycle.
+详情页模式、Tab、表单草稿和保存生命周期快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Snapshot of the detail page mode, tabs, form draft, and save lifecycle.
 readonly activeTab: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L13)
+Defined in: [rx-model/src/entity-detail/headless.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L13)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:13](https://github.
 readonly error: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L18)
+Defined in: [rx-model/src/entity-detail/headless.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L18)
 
 ---
 
@@ -32,9 +32,9 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:18](https://github.
 readonly form: EntityFormSnapshot;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L16)
+Defined in: [rx-model/src/entity-detail/headless.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L16)
 
-Form snapshot of the same detail draft.
+同一详情草稿的表单快照。
 
 ---
 
@@ -44,7 +44,7 @@ Form snapshot of the same detail draft.
 readonly mode: "create" | "view" | "edit";
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L12)
+Defined in: [rx-model/src/entity-detail/headless.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L12)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:12](https://github.
 readonly open: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L19)
+Defined in: [rx-model/src/entity-detail/headless.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L19)
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:19](https://github.
 readonly saving: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L17)
+Defined in: [rx-model/src/entity-detail/headless.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L17)
 
 ---
 
@@ -74,4 +74,4 @@ Defined in: [packages/rx-model/src/entity-detail/headless.ts:17](https://github.
 readonly tabs: readonly DetailTab[];
 ```
 
-Defined in: [packages/rx-model/src/entity-detail/headless.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/headless.ts#L14)
+Defined in: [rx-model/src/entity-detail/headless.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L14)

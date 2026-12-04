@@ -4,10 +4,11 @@
 const SYNC_BEGIN_EVENT: 'SYNC_BEGIN';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L99)
+Defined in: [rx/src/rx-events.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L103)
 
-A sync round started.
+一轮同步开始
 
 ## Remarks
 
-The granularity is the **whole sync round**; per-repository progress has its own [REPOSITORY\_SYNC\_BEGIN\_EVENT](REPOSITORY_SYNC_BEGIN_EVENT.md) family. Any number of REPOSITORY_SYNC_* events can be interleaved within one SYNC round.
+粒度是**整轮同步**；单个仓库的进度另有 [REPOSITORY\_SYNC\_BEGIN\_EVENT](/api/rx/variables/REPOSITORY_SYNC_BEGIN_EVENT.md) 一族。
+一轮 SYNC 里会穿插任意多条 REPOSITORY_SYNC_*。

@@ -1,9 +1,9 @@
 # AdminBrandComponent
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L30)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L30)
 
-Brand area: Logo image, icon and app name; clicking returns home. Not rendered when preferences hide the Logo.
-Shows the `icon` template when there is no Logo image (`AdminLayoutComponent` forwards the `[brandIcon]` slot here).
+品牌区：Logo 图片、图标与应用名，点击回首页。偏好关闭 Logo 时不渲染。
+没有 Logo 图片时显示 `icon` 模板（`AdminLayoutComponent` 把 `[brandIcon]` 插槽转交到这里）。
 
 ## Constructors
 
@@ -25,7 +25,7 @@ new AdminBrandComponent(): AdminBrandComponent;
 protected readonly brandTitle: Signal<string>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L35)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L35)
 
 ---
 
@@ -35,9 +35,9 @@ Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:35](https://github
 readonly icon: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L41)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L41)
 
-Icon template shown when there is no Logo image.
+没有 Logo 图片时显示的图标模板。
 
 ---
 
@@ -51,7 +51,7 @@ protected readonly logo: Signal<{
 }>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L33)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L33)
 
 ---
 
@@ -61,7 +61,7 @@ Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:33](https://github
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L32)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L32)
 
 ---
 
@@ -71,7 +71,7 @@ Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:32](https://github
 protected readonly revision: Signal<number>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L34)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L34)
 
 ---
 
@@ -81,7 +81,7 @@ Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:34](https://github
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L31)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L31)
 
 ## Methods
 
@@ -91,7 +91,7 @@ Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:31](https://github
 protected go(event): void;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/brand.component.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/brand.component.ts#L43)
+Defined in: [rx-admin-angular/src/layout/brand.component.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/brand.component.ts#L43)
 
 #### Parameters
 

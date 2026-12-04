@@ -4,20 +4,20 @@
 function resolveThemeName(name, systemDark, themes): string;
 ```
 
-Defined in: [theme/themes.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/themes.ts#L83)
+Defined in: [theme/themes.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L83)
 
-Resolves the theme preference into a concrete theme name.
+把主题偏好解析成具体主题名。
 
 ## Parameters
 
-| Parameter    | Type                                                     | Description                                                     |
-| ------------ | -------------------------------------------------------- | --------------------------------------------------------------- |
-| `name`       | `string`                                                 | The theme name in the preferences; `system` follows the system. |
-| `systemDark` | `boolean`                                                | Whether the system is currently dark.                           |
-| `themes`     | readonly [`ThemeOption`](../interfaces/ThemeOption.md)[] | The available themes.                                           |
+| Parameter    | Type                                                                | Description                         |
+| ------------ | ------------------------------------------------------------------- | ----------------------------------- |
+| `name`       | `string`                                                            | 偏好里的主题名，`system` 跟随系统。 |
+| `systemDark` | `boolean`                                                           | 系统当前是否深色。                  |
+| `themes`     | readonly [`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[] | 可选主题。                          |
 
 ## Returns
 
 `string`
 
-The theme name to write to `data-theme`.
+要写入 `data-theme` 的主题名。

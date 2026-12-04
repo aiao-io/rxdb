@@ -12,9 +12,9 @@ type WorkingTreeCreateBranchFromCommitResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L55)
 
-The result of [WorkingTreeManager.createBranchFromCommit](../classes/WorkingTreeManager.md#createbranchfromcommit)
+[WorkingTreeManager.createBranchFromCommit](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#createbranchfromcommit) 的结果
 
 ## Union Members
 
@@ -33,7 +33,7 @@ The result of [WorkingTreeManager.createBranchFromCommit](../classes/WorkingTree
 readonly branch: RxDBBranch;
 ```
 
-The newly created branch; not switched to
+刚建好的分支；没有切过去
 
 #### ok
 
@@ -41,7 +41,7 @@ The newly created branch; not switched to
 readonly ok: true;
 ```
 
-The discriminator: it was created
+判别位：建好了
 
 ---
 
@@ -60,7 +60,7 @@ The discriminator: it was created
 readonly ok: false;
 ```
 
-The discriminator: not created, not a single row was written
+判别位：没建，一行都没写
 
 #### reason
 
@@ -68,4 +68,4 @@ The discriminator: not created, not a single row was written
 readonly reason: WorkingTreeBranchFromCommitRejection;
 ```
 
-The cause of not creating it
+没建的成因

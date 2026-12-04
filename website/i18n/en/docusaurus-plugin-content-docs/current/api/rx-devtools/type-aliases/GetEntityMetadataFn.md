@@ -4,22 +4,22 @@
 type GetEntityMetadataFn = (entity) => DevToolsEntityMetadata | undefined;
 ```
 
-Defined in: [connector-types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L95)
+Defined in: [connector-types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L95)
 
-Entity metadata reader function.
+实体元数据读取函数。
 
 ## Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `entity`  | [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Parameter | Type                                               |
+| --------- | -------------------------------------------------- |
+| `entity`  | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Returns
 
-\| [`DevToolsEntityMetadata`](../interfaces/DevToolsEntityMetadata.md)
+\| [`DevToolsEntityMetadata`](/api/rx-devtools/interfaces/DevToolsEntityMetadata.md)
 \| `undefined`
 
 ## Remarks
 
-Both the upstream `getEntityMetadata` (fail-fast, throws when not decorated) and `tryGetEntityMetadata`
-(returns `undefined`) satisfy this signature; the caller decides which semantics it wants.
+上游 `getEntityMetadata`（fail-fast，未装饰即抛）与 `tryGetEntityMetadata`
+（返回 `undefined`）都满足本签名，由调用方决定要哪种语义。

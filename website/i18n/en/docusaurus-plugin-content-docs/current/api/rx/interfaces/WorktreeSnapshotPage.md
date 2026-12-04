@@ -1,8 +1,8 @@
 # WorktreeSnapshotPage
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L24)
+Defined in: [rx/src/worktree-snapshot.interface.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L24)
 
-One page of rows in storage form.
+一页存储形态的行。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One page of rows in storage form.
 readonly count: number;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L28)
+Defined in: [rx/src/worktree-snapshot.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L28)
 
-The number of rows in this page.
+本页行数
 
 ---
 
@@ -26,9 +26,9 @@ readonly next:
   | null;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L30)
+Defined in: [rx/src/worktree-snapshot.interface.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L30)
 
-Where the next page continues reading from; `null` means this table has been fully read.
+下一页从哪接着读；`null` 即这张表已读完
 
 ---
 
@@ -38,6 +38,6 @@ Where the next page continues reading from; `null` means this table has been ful
 readonly rows: unknown;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L26)
+Defined in: [rx/src/worktree-snapshot.interface.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L26)
 
-This page's rows; the shape is only recognized by the kind of adapter that read them.
+本页的行；形状只有读出它的那种适配器认得

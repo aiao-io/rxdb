@@ -1,8 +1,8 @@
 # DbModelInfoEntity
 
-Defined in: [types.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L280)
+Defined in: [types.ts:280](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L280)
 
-The model of a single entity in `DB_MODEL_INFO`.
+`DB_MODEL_INFO` 中单个实体的模型。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The model of a single entity in `DB_MODEL_INFO`.
 model: DevToolsEntityModel;
 ```
 
-Defined in: [types.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L283)
+Defined in: [types.ts:283](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L283)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [types.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 name: string;
 ```
 
-Defined in: [types.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L281)
+Defined in: [types.ts:281](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L281)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [types.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 namespace: string;
 ```
 
-Defined in: [types.ts:282](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L282)
+Defined in: [types.ts:282](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L282)

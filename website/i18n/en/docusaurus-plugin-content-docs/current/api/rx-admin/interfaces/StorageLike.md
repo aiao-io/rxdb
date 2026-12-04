@@ -1,8 +1,8 @@
 # StorageLike
 
-Defined in: [storage.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/storage.ts#L2)
+Defined in: [storage.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L2)
 
-The minimal contract of key-value string storage, which `Storage` naturally satisfies.
+键值字符串存储的最小契约，`Storage` 天然满足。
 
 ## Methods
 
@@ -12,9 +12,9 @@ The minimal contract of key-value string storage, which `Storage` naturally sati
 getItem(key): string | null;
 ```
 
-Defined in: [storage.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/storage.ts#L4)
+Defined in: [storage.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L4)
 
-Reads a key, returning `null` when it does not exist.
+读取键，不存在返回 `null`。
 
 #### Parameters
 
@@ -34,9 +34,9 @@ Reads a key, returning `null` when it does not exist.
 removeItem(key): void;
 ```
 
-Defined in: [storage.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/storage.ts#L8)
+Defined in: [storage.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L8)
 
-Deletes a key.
+删除键。
 
 #### Parameters
 
@@ -56,9 +56,9 @@ Deletes a key.
 setItem(key, value): void;
 ```
 
-Defined in: [storage.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/storage.ts#L6)
+Defined in: [storage.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L6)
 
-Writes a key.
+写入键。
 
 #### Parameters
 

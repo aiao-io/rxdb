@@ -4,12 +4,11 @@
 const TAURI_DESKTOP_REQUEST_COMMAND: 'rxdb_desktop_request' = 'rxdb_desktop_request';
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/tauri-host-transport.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L26)
+Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-host-transport.ts#L26)
 
-Name of the Rust-side `#[tauri::command]`.
+Rust 侧 `#[tauri::command]` 的名字。
 
 ## Remarks
 
-App-defined commands registered via `generate_handler!` are not subject to capability gating, so
-connecting the desktop database does **not** require granting the app any of the `sql` / `fs` /
-`shell` plugin permissions (AC#1).
+`generate_handler!` 注册的应用自定义命令不受 capability 门禁约束，
+因此接上桌面数据库**不需要**给应用授予 `sql` / `fs` / `shell` 任何插件权限（AC#1）。

@@ -4,19 +4,19 @@
 function observeBoardRead(rxdb, boardId): Observable<BoardReadState>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-read.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-read.ts#L113)
+Defined in: [rx-plugin-board/src/board-read.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-read.ts#L113)
 
-Observes all sub-collections of the current board; unsubscribing also cancels all in-flight sub-queries.
+观察当前板的全部子集合；退订会同时取消所有在途子查询。
 
 ## Parameters
 
-| Parameter | Type                                                                | Description                                       |
-| --------- | ------------------------------------------------------------------- | ------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                                  | The connected board instance                      |
-| `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` | The current board, null when no board is selected |
+| Parameter | Type                                                                | Description             |
+| --------- | ------------------------------------------------------------------- | ----------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                   | 已连接的看板实例        |
+| `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` | 当前板，未选板时为 null |
 
 ## Returns
 
-`Observable`&lt;[`BoardReadState`](../type-aliases/BoardReadState.md)&gt;
+`Observable`&lt;[`BoardReadState`](/api/rx-plugin-board/type-aliases/BoardReadState.md)&gt;
 
-Publishes loading first, then the complete snapshot or a distinguishable failure
+先发布读取中，再发布完整快照或可判别失败

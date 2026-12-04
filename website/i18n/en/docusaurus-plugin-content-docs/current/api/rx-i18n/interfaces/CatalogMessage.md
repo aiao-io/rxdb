@@ -1,8 +1,8 @@
 # CatalogMessage
 
-Defined in: [catalog.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L18)
+Defined in: [catalog.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L18)
 
-Structure of a single catalog message.
+单条目录消息的结构。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Structure of a single catalog message.
 readonly key: string;
 ```
 
-Defined in: [catalog.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L24)
+Defined in: [catalog.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L24)
 
-Message key.
+文案键。
 
 ---
 
@@ -24,9 +24,9 @@ Message key.
 readonly locale: string;
 ```
 
-Defined in: [catalog.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L20)
+Defined in: [catalog.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L20)
 
-Canonicalized locale.
+规范化语言。
 
 ---
 
@@ -36,9 +36,9 @@ Canonicalized locale.
 readonly namespace: string;
 ```
 
-Defined in: [catalog.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L22)
+Defined in: [catalog.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L22)
 
-Namespace.
+命名空间。
 
 ---
 
@@ -48,6 +48,6 @@ Namespace.
 readonly value: string;
 ```
 
-Defined in: [catalog.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/catalog.ts#L26)
+Defined in: [catalog.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L26)
 
-ICU source message.
+ICU 源文案。

@@ -4,15 +4,15 @@
 function TreeSelect(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L117)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L117)
 
-Tree dropdown select component: Popover API + filtering + expand/collapse + keyboard navigation.
+树形下拉选择组件：Popover API + 过滤 + 展开/折叠 + 键盘导航。
 
 ## Parameters
 
-| Parameter           | Type                                                  |
-| ------------------- | ----------------------------------------------------- |
-| `__namedParameters` | [`TreeSelectProps`](../interfaces/TreeSelectProps.md) |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `__namedParameters` | [`TreeSelectProps`](/api/rx-model-react/interfaces/TreeSelectProps.md) |
 
 ## Returns
 

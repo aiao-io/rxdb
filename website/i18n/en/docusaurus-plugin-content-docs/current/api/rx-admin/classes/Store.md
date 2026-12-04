@@ -4,9 +4,9 @@ sidebar_label: 'Store⟨T⟩'
 
 # Store`<T>`
 
-Defined in: [store.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L24)
+Defined in: [store.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L24)
 
-Writable reactive store, deduplicated by reference.
+可写的响应式存储，按引用去重。
 
 ## Type Parameters
 
@@ -16,7 +16,7 @@ Writable reactive store, deduplicated by reference.
 
 ## Implements
 
-- [`ReadableStore`](../interfaces/ReadableStore.md)&lt;`T`&gt;
+- [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt;
 
 ## Constructors
 
@@ -26,15 +26,15 @@ Writable reactive store, deduplicated by reference.
 new Store<T>(initial): Store<T>;
 ```
 
-Defined in: [store.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L38)
+Defined in: [store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L38)
 
-Creates the store.
+创建存储。
 
 #### Parameters
 
-| Parameter | Type | Description        |
-| --------- | ---- | ------------------ |
-| `initial` | `T`  | The initial value. |
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `initial` | `T`  | 初始值。    |
 
 #### Returns
 
@@ -48,13 +48,13 @@ Creates the store.
 readonly changes$: Observable<T>;
 ```
 
-Defined in: [store.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L27)
+Defined in: [store.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L27)
 
-Replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`changes$`](../interfaces/ReadableStore.md#changes)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
 ## Accessors
 
@@ -66,19 +66,19 @@ Replays the current value and pushes subsequent changes.
 get value(): T;
 ```
 
-Defined in: [store.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L30)
+Defined in: [store.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L30)
 
-Synchronous snapshot of the current value.
+当前值的同步快照。
 
 ##### Returns
 
 `T`
 
-Synchronous snapshot of the current value.
+当前值的同步快照。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`value`](../interfaces/ReadableStore.md#value)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`value`](/api/rx-admin/interfaces/ReadableStore.md#value)
 
 ## Methods
 
@@ -88,15 +88,15 @@ Synchronous snapshot of the current value.
 set(next): void;
 ```
 
-Defined in: [store.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L47)
+Defined in: [store.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L47)
 
-Writes the new value; no notification when it shares the same reference as the current value.
+写入新值；与当前值同引用时不通知。
 
 #### Parameters
 
-| Parameter | Type | Description    |
-| --------- | ---- | -------------- |
-| `next`    | `T`  | The new value. |
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `next`    | `T`  | 新值。      |
 
 #### Returns
 
@@ -110,25 +110,25 @@ Writes the new value; no notification when it shares the same reference as the c
 subscribe(listener): () => void;
 ```
 
-Defined in: [store.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L65)
+Defined in: [store.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L65)
 
-Subscribes to subsequent changes.
+订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description      |
-| ---------- | ------------------- | ---------------- |
-| `listener` | (`value`) => `void` | Change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-An unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`subscribe`](../interfaces/ReadableStore.md#subscribe)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
 ---
 
@@ -138,15 +138,15 @@ An unsubscribe function.
 update(project): void;
 ```
 
-Defined in: [store.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L56)
+Defined in: [store.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L56)
 
-Computes the next value from the current one.
+以当前值计算下一个值。
 
 #### Parameters
 
-| Parameter | Type               | Description      |
-| --------- | ------------------ | ---------------- |
-| `project` | (`current`) => `T` | A pure function. |
+| Parameter | Type               | Description |
+| --------- | ------------------ | ----------- |
+| `project` | (`current`) => `T` | 纯函数。    |
 
 #### Returns
 

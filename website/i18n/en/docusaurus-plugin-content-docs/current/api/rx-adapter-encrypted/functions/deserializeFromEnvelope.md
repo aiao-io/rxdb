@@ -4,12 +4,12 @@
 function deserializeFromEnvelope(bytes, property): unknown;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/serialize.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/serialize.ts#L128)
+Defined in: [rx-adapter-encrypted/src/serialize.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/serialize.ts#L128)
 
-Restores authenticated plaintext bytes back to business values by the property type at persistence time.
+按持久化时的属性类型把已认证明文字节还原为业务值。
 
-`null` does not enter this function; the adapter should return the database NULL directly. Structured values, boolean, number, integer,
-bigint and date are all strictly validated, avoiding silently rewriting corrupted payloads into valid business values. `binary` returns an independent copy.
+`null` 不会进入本函数；adapter 应直接返回数据库 NULL。结构化值、boolean、number、integer、
+bigint 与 date 均严格校验，避免把损坏负载静默改写成合法业务值。`binary` 返回独立副本。
 
 ## Parameters
 
@@ -24,4 +24,4 @@ bigint and date are all strictly validated, avoiding silently rewriting corrupte
 
 ## Throws
 
-[EncryptedDecryptError](../classes/EncryptedDecryptError.md) The payload cannot be decoded by the declared persisted type
+[EncryptedDecryptError](/api/rx-adapter-encrypted/classes/EncryptedDecryptError.md) 负载无法按声明的持久化类型解码

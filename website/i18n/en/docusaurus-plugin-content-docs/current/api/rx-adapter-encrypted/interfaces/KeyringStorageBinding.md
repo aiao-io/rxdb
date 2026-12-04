@@ -1,8 +1,8 @@
 # KeyringStorageBinding
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L24)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L24)
 
-Implemented by each adapter (sqlite-core, pglite, …) to read and write the keyring singleton row.
+由各 adapter（sqlite-core、pglite …）实现，用于读写 keyring 单例行。
 
 ## Methods
 
@@ -12,13 +12,13 @@ Implemented by each adapter (sqlite-core, pglite, …) to read and write the key
 readSingleton(): Promise<KeyringRow | null>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L26)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L26)
 
-Returns the singleton row; returns `null` when the keyring table is empty.
+返回单例行；keyring 表为空时返回 `null`。
 
 #### Returns
 
-`Promise`&lt;[`KeyringRow`](KeyringRow.md) \| `null`&gt;
+`Promise`&lt;[`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) \| `null`&gt;
 
 ---
 
@@ -28,15 +28,17 @@ Returns the singleton row; returns `null` when the keyring table is empty.
 writeSingleton(row): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/keyring-storage.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/keyring-storage.ts#L33)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L33)
 
-Inserts the singleton row. If the row already exists, the implementation must throw `EncryptedConfigurationError(code: 'keyring_singleton_conflict')` (use `INSERT OR FAIL` / `INSERT … ON CONFLICT DO NOTHING` plus a check).
+插入单例行。如果行已存在，实现必须抛
+`EncryptedConfigurationError(code: 'keyring_singleton_conflict')`
+（使用 `INSERT OR FAIL` / `INSERT … ON CONFLICT DO NOTHING` + 校验）。
 
 #### Parameters
 
-| Parameter | Type                          |
-| --------- | ----------------------------- |
-| `row`     | [`KeyringRow`](KeyringRow.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `row`     | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
 
 #### Returns
 

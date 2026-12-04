@@ -1,8 +1,8 @@
 # SearchResult
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:56
+Defined in: [rx-plugin-search/dist/types.d.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L56)
 
-A single search hit.
+单条搜索命中。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A single search hit.
 collection: string;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:60
+Defined in: [rx-plugin-search/dist/types.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L60)
 
-The collection table name
+collection 表名
 
 ---
 
@@ -24,9 +24,9 @@ The collection table name
 entity: string;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:58
+Defined in: [rx-plugin-search/dist/types.d.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L58)
 
-The entity name the hit record belongs to (e.g. `Article`, `Comment`)
+命中记录所在实体名（如 `Article`、`Comment`）
 
 ---
 
@@ -36,9 +36,9 @@ The entity name the hit record belongs to (e.g. `Article`, `Comment`)
 id: string;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:62
+Defined in: [rx-plugin-search/dist/types.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L62)
 
-The record's primary key (stringified)
+记录主键（string 化）
 
 ---
 
@@ -48,9 +48,9 @@ The record's primary key (stringified)
 matchedField: string;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:66
+Defined in: [rx-plugin-search/dist/types.d.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L66)
 
-The name of the matched field
+命中字段名
 
 ---
 
@@ -60,9 +60,9 @@ The name of the matched field
 rank: number;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:64
+Defined in: [rx-plugin-search/dist/types.d.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L64)
 
-BM25 rank; smaller values are more relevant
+BM25 rank，值越小越相关
 
 ---
 
@@ -72,6 +72,6 @@ BM25 rank; smaller values are more relevant
 snippet: string;
 ```
 
-Defined in: packages/rx-plugin-search/dist/types.d.ts:68
+Defined in: [rx-plugin-search/dist/types.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L68)
 
-A readable excerpt cut from the source text (no HTML / Markdown markup)
+从原文截取的可读摘要（无 HTML / Markdown 标记）

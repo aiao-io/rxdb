@@ -4,6 +4,6 @@
 type IRxDBAdapterOptions = object;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1126)
+Defined in: [rx/src/rx-adapter.ts:1205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1205)
 
-Adapter base configuration
+适配器基础配置

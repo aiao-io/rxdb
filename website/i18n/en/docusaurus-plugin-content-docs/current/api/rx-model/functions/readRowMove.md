@@ -4,23 +4,23 @@
 function readRowMove(table, idField, change): RowMoveEvent | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L66)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L66)
 
-Reads the dragged row and drop-point neighbors from a single row drag-drop
+从一次行拖放读出被拖行与落点邻居
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                                                                                            |
-| --------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `table`   | `ListTableAll`                                                  | Table instance after the reorder (VTable runs `changeRecordOrder` first and then dispatches the event) |
-| `idField` | `string`                                                        | Record primary key field name                                                                          |
-| `change`  | [`HeaderPositionChange`](../interfaces/HeaderPositionChange.md) | Event payload of `change_header_position`                                                              |
+| Parameter | Type                                                                       | Description                                                      |
+| --------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `table`   | `ListTableAll`                                                             | 已完成换位的表格实例（VTable 先 `changeRecordOrder` 再派发事件） |
+| `idField` | `string`                                                                   | 记录主键字段名                                                   |
+| `change`  | [`HeaderPositionChange`](/api/rx-model/interfaces/HeaderPositionChange.md) | `change_header_position` 的事件参数                              |
 
 ## Returns
 
-[`RowMoveEvent`](../interfaces/RowMoveEvent.md) \| `null`
+[`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md) \| `null`
 
-`null` when a column was dragged, it was dropped in place, or the dragged row's primary key is not a string
+拖的是列、原位放下或被拖行主键不是字符串时为 `null`
 
 ## Example
 

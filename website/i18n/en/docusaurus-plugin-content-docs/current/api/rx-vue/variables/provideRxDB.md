@@ -4,13 +4,13 @@
 provideRxDB: (db) => void;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L202)
+Defined in: [rx-vue/src/rx-vue.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L202)
 
 ## Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
-| `db`      | [`RxDBInput`](../type-aliases/RxDBInput.md)&lt;[`RxDB`](../../rx/classes/RxDB.md)&gt; |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `db`      | [`RxDBInput`](/api/rx-vue/type-aliases/RxDBInput.md)&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; |
 
 ## Returns
 

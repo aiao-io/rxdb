@@ -4,18 +4,18 @@
 function execute_switch_actions(adapter, switchAction, disableTriggers?, localChanges?): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L83)
+Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L83)
 
-Executes the SQL operations in a SwitchVersionSqlResult and dispatches events.
+执行 SwitchVersionSqlResult 中的 SQL 操作并发送事件
 
 ## Parameters
 
-| Parameter          | Type                                                                   | Default value | Description                                                                                              |
-| ------------------ | ---------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- |
-| `adapter`          | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)         | `undefined`   | SQLite adapter instance                                                                                  |
-| `switchAction`     | [`SwitchVersionSqlResult`](../interfaces/SwitchVersionSqlResult.md)    | `undefined`   | The converted SQL operation set                                                                          |
-| `disableTriggers?` | `boolean`                                                              | `false`       | Whether to disable triggers (used for pull and similar operations, to avoid creating RxDBChange records) |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../../rx/classes/RxDBChange.md), `"id"`&gt;[] | `undefined`   | Changes to record into the RxDBChange table in pull scenarios                                            |
+| Parameter          | Type                                                                                         | Default value | Description                                             |
+| ------------------ | -------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------- |
+| `adapter`          | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      | `undefined`   | SQLite adapter 实例                                     |
+| `switchAction`     | [`SwitchVersionSqlResult`](/api/rx-adapter-sqlite-core/interfaces/SwitchVersionSqlResult.md) | `undefined`   | 已转换的 SQL 操作集合                                   |
+| `disableTriggers?` | `boolean`                                                                                    | `false`       | 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange） |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[]                        | `undefined`   | pull 场景下需要记录到 RxDBChange 表的变更               |
 
 ## Returns
 

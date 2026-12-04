@@ -1,8 +1,8 @@
 # KeyValueSchemaEntry
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L44)
+Defined in: [rx-model/src/entity-field.utils.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L44)
 
-Schema configuration for a single key in a key-value type field
+键值类型字段中单个键的 Schema 配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Schema configuration for a single key in a key-value type field
 label?: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L46)
+Defined in: [rx-model/src/entity-field.utils.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L46)
 
-Display name of the key
+键的显示名称
 
 ---
 
@@ -24,9 +24,9 @@ Display name of the key
 nullable?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L52)
+Defined in: [rx-model/src/entity-field.utils.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L52)
 
-Whether it can be null
+是否可为空
 
 ---
 
@@ -36,9 +36,9 @@ Whether it can be null
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L50)
+Defined in: [rx-model/src/entity-field.utils.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L50)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -48,6 +48,6 @@ Whether it is required
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: [packages/rx-model/src/entity-field.utils.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L48)
+Defined in: [rx-model/src/entity-field.utils.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L48)
 
-Type of the value
+值的类型

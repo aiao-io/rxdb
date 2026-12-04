@@ -1,8 +1,8 @@
 # P2PPeerIdentity
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L12)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L12)
 
-The identity of one end of a session: an authenticated principal plus a running instance.
+会话一端的身份：认证主体加运行实例。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The identity of one end of a session: an authenticated principal plus a running 
 readonly instanceId: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L16)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L16)
 
-Running instance identifier: multiple instances on the same device (tabs, app processes) differ.
+运行实例标识：同一设备上的多个实例（标签页、应用进程）各不相同。
 
 ---
 
@@ -24,6 +24,6 @@ Running instance identifier: multiple instances on the same device (tabs, app pr
 readonly principal: P2PPrincipal;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/identity.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/identity.ts#L14)
+Defined in: [rx-plugin-p2p/src/session/identity.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/identity.ts#L14)
 
-A user and device verified by the auth host.
+认证宿主验证过的用户与设备。

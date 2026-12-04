@@ -4,18 +4,18 @@
 function handle_array_in(entityMetadata, originalField, rule, tableAlias?): string | null;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:530](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L530)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:530](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L530)
 
-Handles in/notIn queries on array fields
+处理数组字段的 in/notIn 查询
 
 ## Parameters
 
-| Parameter        | Type                                                        | Default value      | Description                                                                                                                   |
-| ---------------- | ----------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `entityMetadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | `undefined`        | -                                                                                                                             |
-| `originalField`  | `string`                                                    | `undefined`        | -                                                                                                                             |
-| `rule`           | `QueryRuleValue`                                            | `undefined`        | -                                                                                                                             |
-| `tableAlias?`    | `string`                                                    | `MAIN_TABLE_ALIAS` | Alias of the table the column lives on: in an EXISTS subquery it is the subquery root table, not the top-level main table `_` |
+| Parameter        | Type                                                       | Default value      | Description                                                   |
+| ---------------- | ---------------------------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `undefined`        | -                                                             |
+| `originalField`  | `string`                                                   | `undefined`        | -                                                             |
+| `rule`           | `QueryRuleValue`                                           | `undefined`        | -                                                             |
+| `tableAlias?`    | `string`                                                   | `MAIN_TABLE_ALIAS` | 列所在表的别名：EXISTS 子查询里是子查询根表，不是顶层主表 `_` |
 
 ## Returns
 
@@ -23,12 +23,12 @@ Handles in/notIn queries on array fields
 
 ## Remarks
 
-The notIn branch must explicitly exclude NULL rows (SQLC-008). Negation operators on scalar columns naturally exclude
-NULL via SQL three-valued logic, and JS incremental matching accordingly classifies notIn into `NULL_EXCLUDED_OPERATORS`, returning false directly
-(see the design contract in `packages/rx/src/query/query-matching.utils.ts`). But `json_each()`
-produces no rows for a NULL column, so a bare `NOT EXISTS(...)` is always true — the array column therefore becomes the only exception that keeps NULL rows,
-and the same row concludes differently between the first SQL query and the incremental match after a write, so the reactive query drifts on its own.
+notIn 分支必须显式排除 NULL 行（SQLC-008）。标量列的取反操作符靠 SQL 三值逻辑天然排除
+NULL，JS 增量匹配也据此把 notIn 归入 `NULL_EXCLUDED_OPERATORS` 直接返回 false
+（见 `packages/rx/src/query/query-matching.utils.ts` 的设计契约）。但 `json_each()`
+对 NULL 列不产生任何行，裸 `NOT EXISTS(...)` 恒为真 —— 数组列因此成为唯一会保留 NULL 行的
+例外，同一行在首次 SQL 查询与写入后的增量匹配之间结论相反，响应式查询会自行漂移。
 
-The generated two-part condition carries its own parentheses: `buildRuleGroup` does not add parentheses for a single rule,
-otherwise `a OR tags notIn [...]` would be silently rewritten by AND's precedence into `(a OR tags IS NOT NULL) AND ...`.
-The in branch needs no guard: `EXISTS(...)` is already false for NULL columns.
+生成的两段式条件自带括号：`buildRuleGroup` 对单条规则不补括号，
+否则 `a OR tags notIn [...]` 会被 AND 的优先级悄悄改写成 `(a OR tags IS NOT NULL) AND ...`。
+in 分支无需守卫：`EXISTS(...)` 对 NULL 列本就为假。

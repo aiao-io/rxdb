@@ -1,8 +1,8 @@
 # EntityDetailDialogData
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L97)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L97)
 
-Data structure passed into the CDK Dialog (on the React side = the props of EntityDetail).
+CDK Dialog 传入的数据结构（React 侧 = EntityDetail 的 props）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Data structure passed into the CDK Dialog (on the React side = the props of Enti
 creationChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L113)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L113)
 
-Entity types in the creation chain (namespace:name), used to block circular creation
+创建链路中的实体类型（namespace:name），用于阻断循环创建
 
 ---
 
@@ -24,9 +24,9 @@ Entity types in the creation chain (namespace:name), used to block circular crea
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L111)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L111)
 
-Delegate saving: no draft entity is created, only emit formSubmitted for the caller to handle
+委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
 ---
 
@@ -36,9 +36,9 @@ Delegate saving: no draft entity is created, only emit formSubmitted for the cal
 editChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L105)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L105)
 
-Stack of record ids with detail dialogs already open (including the current record); the relation tab list blocks infinite nesting based on this
+已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
 ---
 
@@ -48,9 +48,9 @@ Stack of record ids with detail dialogs already open (including the current reco
 entityId?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L103)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L103)
 
-Edit mode: loads the entity instance from the Repository by id; when absent, the form data is passed through as-is
+编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
 ---
 
@@ -60,9 +60,9 @@ Edit mode: loads the entity instance from the Repository by id; when absent, the
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L109)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L109)
 
-Pre-filled foreign-key data (not editable), for cascade-create scenarios
+预填充的外键数据（不可编辑），用于级联新增场景
 
 ---
 
@@ -72,7 +72,7 @@ Pre-filled foreign-key data (not editable), for cascade-create scenarios
 formData: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](ht
 formFields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L99)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L99)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:99](htt
 formMode: FormMode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L101)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L101)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:101](ht
 metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
 
 ---
 
@@ -112,6 +112,6 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](htt
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L107)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L107)
 
-Candidate source for the relation-field dropdown; candidates are recomputed only when a new provider is passed in (see the prop of the same name on `EntityForm`)
+关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop）

@@ -1,8 +1,8 @@
 # AdminShellProviderProps
 
-Defined in: [context.tsx:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L15)
+Defined in: [context.tsx:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L15)
 
-Props of [AdminShellProvider](../functions/AdminShellProvider.md).
+[AdminShellProvider](/api/rx-admin-react/functions/AdminShellProvider.md) 的属性。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Props of [AdminShellProvider](../functions/AdminShellProvider.md).
 readonly children?: ReactNode;
 ```
 
-Defined in: [context.tsx:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L19)
+Defined in: [context.tsx:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L19)
 
-The subtree.
+子树。
 
 ---
 
@@ -24,6 +24,6 @@ The subtree.
 readonly shell: AdminShell<ReactNode>;
 ```
 
-Defined in: [context.tsx:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L17)
+Defined in: [context.tsx:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L17)
 
-The shell created by `createAdminShell`.
+由 `createAdminShell` 创建的外壳。

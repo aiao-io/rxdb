@@ -20,9 +20,9 @@ type WriteEntranceDecision =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L125)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L125)
 
-The conclusion of [classifyWriteEntrance](../functions/classifyWriteEntrance.md).
+[classifyWriteEntrance](/api/rx-plugin-working-tree/functions/classifyWriteEntrance.md) 的结论。
 
 ## Union Members
 
@@ -43,7 +43,7 @@ The conclusion of [classifyWriteEntrance](../functions/classifyWriteEntrance.md)
 readonly kind: "capture";
 ```
 
-This write is to become a working tree unit
+这次写要落成一个工作树单元
 
 #### origin
 
@@ -51,7 +51,7 @@ This write is to become a working tree unit
 readonly origin: WriteEntryOrigin;
 ```
 
-Whether the unit's author is a local user or the sync mechanism
+单元的作者是本地用户还是同步机制
 
 #### pushableChange
 
@@ -59,7 +59,7 @@ Whether the unit's author is a local user or the sync mechanism
 readonly pushableChange: boolean;
 ```
 
-Can this unit be pushed back to the remote; pushing a `remote_sync` unit back would be a push echo
+这个单元推得回远端吗；`remote_sync` 的单元推回去就是 push echo
 
 #### revisionBump
 
@@ -67,7 +67,7 @@ Can this unit be pushed back to the remote; pushing a `remote_sync` unit back wo
 readonly revisionBump: true;
 ```
 
-Always `true`: landing the unit and incrementing the revision live and die together
+恒为 `true`：落单元与递增 revision 同生同死
 
 ---
 
@@ -87,7 +87,7 @@ Always `true`: landing the unit and incrementing the revision live and die toget
 readonly kind: "no_capture";
 ```
 
-This write proceeds as usual, but produces no unit
+这次写照常发生，但不产生单元
 
 #### reason
 
@@ -95,7 +95,7 @@ This write proceeds as usual, but produces no unit
 readonly reason: NoCaptureReason;
 ```
 
-Why it produces none
+为什么不产生
 
 #### revisionBump
 
@@ -103,7 +103,7 @@ Why it produces none
 readonly revisionBump: false;
 ```
 
-Always `false`
+恒为 `false`
 
 ---
 
@@ -123,7 +123,7 @@ Always `false`
 readonly code: typeof commit_capability_mismatch;
 ```
 
-epic-006's stable error code
+epic-006 的稳定错误码
 
 #### kind
 
@@ -131,7 +131,7 @@ epic-006's stable error code
 readonly kind: "reject";
 ```
 
-This write **must not happen at all**; the caller must throw before the statement is dispatched
+这次写**根本不许发生**；调用方必须在语句下发前抛
 
 #### revisionBump
 
@@ -139,4 +139,4 @@ This write **must not happen at all**; the caller must throw before the statemen
 readonly revisionBump: false;
 ```
 
-Always `false`
+恒为 `false`

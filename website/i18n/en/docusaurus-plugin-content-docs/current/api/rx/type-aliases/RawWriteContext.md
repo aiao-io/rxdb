@@ -11,9 +11,9 @@ type RawWriteContext =
     };
 ```
 
-Defined in: [packages/rx/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L45)
+Defined in: [rx/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/raw-write-gate.ts#L45)
 
-The current raw-write judgment context of an adapter instance (adapter-contract.md §2)
+某个适配器实例当前的 raw 写判定上下文（adapter-contract.md §2）
 
 ## Union Members
 
@@ -31,7 +31,7 @@ The current raw-write judgment context of an adapter instance (adapter-contract.
 readonly capabilityEnabled: false;
 ```
 
-This database does not have the commit capability enabled; raw writes are allowed unconditionally
+这个数据库没有启用提交能力；raw 写无条件放行
 
 ---
 
@@ -50,7 +50,7 @@ This database does not have the commit capability enabled; raw writes are allowe
 readonly capabilityEnabled: true;
 ```
 
-This database has the commit capability enabled
+这个数据库启用了提交能力
 
 #### gate
 
@@ -58,11 +58,10 @@ This database has the commit capability enabled
 readonly gate: RawWriteGate;
 ```
 
-The judgment entry point; comes from the capture runtime installed on this adapter
+判定入口；来自装在这个适配器上的捕获运行时
 
 ## Remarks
 
-Handed out by `RxDBAdapterLocalBase.workingTreeRawWriteContext`, and the adapter passes it to
-[gateRawWrite](../functions/gateRawWrite.md) as-is — never unwrapped, never augmented on the way. So the only thing the six
-adapters need to get right is "pass it to the gate"; the two genuinely error-prone questions — "how is the capability
-bit computed" and "where does the judgment come from" — never land on them.
+由 `RxDBAdapterLocalBase.workingTreeRawWriteContext` 交出，适配器原样转给 [gateRawWrite](/api/rx/functions/gateRawWrite.md)，
+中途不拆开、不补字段。六个适配器需要写对的因此只有「把它转给门」这一句，
+「能力位怎么算」「判定去哪找」两个真正容易写歪的问题一次都不会落到它们头上。

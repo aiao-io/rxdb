@@ -4,33 +4,36 @@
 function buildCreateFtsTableSql(table, fields, options?): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/create-fts-table.ts#L26)
+Defined in: [rx-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/create-fts-table.ts#L26)
 
-Generates the DDL for the PostgreSQL FTS physical structure: appends a `_fts` `tsvector` column plus a GIN index on the original table.
+生成 PostgreSQL FTS 物理结构 DDL：在原表追加 `_fts` `tsvector` 列 + GIN 索引。
 
-The API shape is aligned with `buildCreateFtsTableSql` of `@aiao/rx-adapter-sqlite-core/fts5`, but the underlying mechanism is completely different: SQLite FTS5 creates an external-content virtual table `_fts_<table>`, while PG materializes the tsvector column directly on the original table and adds a GIN index — `SELECT ... WHERE _fts @@ plainto_tsquery(...)` hits the index directly, without joining a virtual table.
+与 `@aiao/rx-adapter-sqlite-core/fts5` 的 `buildCreateFtsTableSql` 在 API 形状上对齐，
+但底层机制截然不同：SQLite FTS5 创建外部内容虚拟表 `_fts_<table>`，PG 则直接在原表上
+物化 tsvector 列并加 GIN 索引——`SELECT ... WHERE _fts @@ plainto_tsquery(...)` 直接
+命中索引，无需 JOIN 虚拟表。
 
-Returns 2 independent statements (separated by `;`), which the caller may split and execute as needed:
+返回 2 条独立语句（用 `;` 分隔），调用方可按需拆分执行：
 
 1. `ALTER TABLE <table> ADD COLUMN IF NOT EXISTS "_fts" tsvector`
 2. `CREATE INDEX IF NOT EXISTS "<table>__fts_idx" ON <table> USING GIN ("_fts")`
 
-Note: `regconfig` is consumed by [buildFtsTriggersSql](buildFtsTriggersSql.md) inside the trigger function body; the DDL stage does not need to care about it.
+注意：`regconfig` 由 [buildFtsTriggersSql](/api/rx-adapter-pglite/functions/buildFtsTriggersSql.md) 在 trigger 函数体内消费，DDL 阶段无需关心。
 
 ## Parameters
 
-| Parameter  | Type                                               | Description                                                                                                                            |
-| ---------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `table`    | `string`                                           | Business table name (**without** the schema; the schema goes through [FtsOptions.schema](../interfaces/FtsOptions.md#schema))          |
-| `fields`   | readonly [`FtsField`](../interfaces/FtsField.md)[] | Fields participating in the FTS index (order preserved; used by [buildFtsTriggersSql](buildFtsTriggersSql.md) to generate the trigger) |
-| `options?` | [`FtsOptions`](../interfaces/FtsOptions.md)        | Optional [FtsOptions.schema](../interfaces/FtsOptions.md#schema); `regconfig` is not consumed at this stage                            |
+| Parameter  | Type                                                                   | Description                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                               | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)）                |
+| `fields`   | readonly [`FtsField`](/api/rx-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 索引的字段（顺序保留，用于 [buildFtsTriggersSql](/api/rx-adapter-pglite/functions/buildFtsTriggersSql.md) 生成 trigger） |
+| `options?` | [`FtsOptions`](/api/rx-adapter-pglite/interfaces/FtsOptions.md)        | 可选 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)；`regconfig` 在本阶段不消费                      |
 
 ## Returns
 
 `string`
 
-Multiple SQL statements concatenated (separated by `;`)
+多条 SQL 拼接（以 `;` 分隔）
 
 ## Throws
 
-Thrown when `fields` is empty
+当 `fields` 为空时抛出

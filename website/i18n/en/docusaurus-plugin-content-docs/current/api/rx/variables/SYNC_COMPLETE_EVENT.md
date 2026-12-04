@@ -4,10 +4,12 @@
 const SYNC_COMPLETE_EVENT: 'SYNC_COMPLETE';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L109)
+Defined in: [rx/src/rx-events.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L113)
 
-One round of sync finished normally.
+一轮同步正常结束
 
 ## Remarks
 
-"Finished" does not mean "everything synced successfully": this round may have detected conflicts ([CONFLICT\_DETECTED\_EVENT](CONFLICT_DETECTED_EVENT.md)), and individual repositories may have failed. Check the [PullResult](../interfaces/PullResult.md) / [PushResult](../interfaces/PushResult.md) in the payload for the outcome.
+「结束」不等于「全部同步成功」：这一轮里可能检出过冲突
+（[CONFLICT\_DETECTED\_EVENT](/api/rx/variables/CONFLICT_DETECTED_EVENT.md)），也可能有仓库各自失败过。
+结果要看载荷里的 [PullResult](/api/rx/interfaces/PullResult.md) / [PushResult](/api/rx/interfaces/PushResult.md)。

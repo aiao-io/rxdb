@@ -1,8 +1,8 @@
 # I18nOptions
 
-Defined in: [i18n.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L18)
+Defined in: [i18n.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L18)
 
-Options of the client-side internationalization runtime.
+客户端国际化运行时选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Options of the client-side internationalization runtime.
 readonly catalogs?: readonly MessageCatalog[];
 ```
 
-Defined in: [i18n.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L28)
+Defined in: [i18n.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L33)
 
-Catalogs shipped with the application.
+随应用发布的目录。
 
 ---
 
@@ -24,9 +24,9 @@ Catalogs shipped with the application.
 readonly defaultLocale?: string;
 ```
 
-Defined in: [i18n.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L22)
+Defined in: [i18n.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L22)
 
-Default locale, zh-Hans by default.
+默认语言，缺省 zh-Hans。
 
 ---
 
@@ -36,9 +36,22 @@ Default locale, zh-Hans by default.
 readonly deviceLocale?: string;
 ```
 
-Defined in: [i18n.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L24)
+Defined in: [i18n.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L24)
 
-Host locale, navigator.language by default.
+宿主语言，缺省 navigator.language。
+
+---
+
+### hostLocale? \{#hostlocale\}
+
+```ts
+readonly hostLocale?: string;
+```
+
+Defined in: [i18n.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L29)
+
+嵌入宿主下发的语言：会话期内始终优先于已持久化的用户偏好与设备语言，
+仅用户显式 setLocale() 后让位；不写入偏好存储。
 
 ---
 
@@ -48,9 +61,9 @@ Host locale, navigator.language by default.
 readonly locale?: string;
 ```
 
-Defined in: [i18n.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L26)
+Defined in: [i18n.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L31)
 
-Initial explicit locale; a persisted user preference takes precedence.
+初始显式语言；已持久化的用户偏好优先。
 
 ---
 
@@ -60,9 +73,9 @@ Initial explicit locale; a persisted user preference takes precedence.
 readonly namespace?: string;
 ```
 
-Defined in: [i18n.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L30)
+Defined in: [i18n.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L35)
 
-Default namespace of t(), app by default.
+t() 的默认命名空间，缺省 app。
 
 ---
 
@@ -72,6 +85,6 @@ Default namespace of t(), app by default.
 readonly rxdb?: RxDB;
 ```
 
-Defined in: [i18n.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/i18n.ts#L20)
+Defined in: [i18n.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n.ts#L20)
 
-Optional local database; when omitted, only static catalogs are used.
+可选本地数据库；省略时使用纯静态目录。

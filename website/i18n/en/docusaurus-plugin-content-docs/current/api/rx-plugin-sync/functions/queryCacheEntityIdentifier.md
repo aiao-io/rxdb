@@ -4,39 +4,32 @@
 function queryCacheEntityIdentifier(namespace, entity): string;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/query-cache-entity-identifier.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/query-cache-entity-identifier.ts#L28)
+Defined in: [rx-plugin-sync/src/query-cache-entity-identifier.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-entity-identifier.ts#L28)
 
-The entity identifier in the QueryCache adapter contract: the `public` namespace
-is written as the bare entity name, and other namespaces as `namespace:entity`.
+QueryCache 适配器契约里的实体标识：`public` 命名空间写裸实体名，其余命名空间写成 `namespace:entity`。
 
 ## Parameters
 
-| Parameter   | Type     | Description                                       |
-| ----------- | -------- | ------------------------------------------------- |
-| `namespace` | `string` | The entity namespace (`EntityMetadata.namespace`) |
-| `entity`    | `string` | The entity name (`EntityMetadata.name`)           |
+| Parameter   | Type     | Description                                |
+| ----------- | -------- | ------------------------------------------ |
+| `namespace` | `string` | 实体命名空间（`EntityMetadata.namespace`） |
+| `entity`    | `string` | 实体名（`EntityMetadata.name`）            |
 
 ## Returns
 
 `string`
 
-The `entityName` handed to each method of `QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter`
+交给 `QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` 各方法的 `entityName`
 
 ## Remarks
 
-Online read/write (`@aiao/rx-plugin-querycache`'s main repository) and offline
-replay (this package's `flushQueryCacheOutbox`) must use the same identifier:
-each adapter locates remote resources and local cache tables by it. HTTP's
-`resources` map looks up by the passed name; SQLite / PGlite / Supabase treat a
-bare name as `public` and resolve `namespace:entity` by the written namespace,
-so a bare name is unambiguous even when `public` and another namespace share a
-name. If each side composed its own, offline writes of non-public entities
-would eventually be sent to same-named public entities — written into someone
-else's resource while the call counts as success and the waterline advances.
+在线读写（`@aiao/rx-plugin-querycache` 的主仓储）与离线重放（本包的 `flushQueryCacheOutbox`）必须用同一个标识：
+各适配器按它定位远端资源与本地缓存表。HTTP 的 `resources` 映射按传入名查；SQLite / PGlite / Supabase
+把裸名一律当 `public`、`namespace:entity` 按所写命名空间解析，public 与别的命名空间同名时裸名也不歧义。
+两边各拼一份，非 public 实体的离线写迟早会被送到同名的公共实体上 ——
+写进了别人的资源，调用却算成功、水位照推。
 
-Lives in this package rather than the read engine package: the read engine
-package already depends on this package (the outbound queue is provided here),
-and a reverse reference would form a cycle.
+放在本包而不是读引擎包：读引擎包已经依赖本包（出站队列由本包提供），反过来引用会成环。
 
 ## Example
 

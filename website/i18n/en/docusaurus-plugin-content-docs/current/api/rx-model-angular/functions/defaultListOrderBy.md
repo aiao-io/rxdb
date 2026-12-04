@@ -4,18 +4,18 @@
 function defaultListOrderBy(metadata): OrderBy<string>[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:64
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L64)
 
-The cursor ordering used when the list is not sorted by a column
+列表未按列排序时的游标排序
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                 | Description                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `metadata` | \| `Pick`&lt;`Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;, `"manualOrder"`&gt; \| `undefined` | Entity metadata; `undefined` for unregistered entities |
+| Parameter  | Type                                                                                                                                | Description                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `metadata` | \| `Pick`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, `"manualOrder"`&gt; \| `undefined` | 实体元数据；未注册实体为 `undefined` |
 
 ## Returns
 
-[`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[]
+[`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]
 
-`[group fields… asc, sortOrder asc, id asc]` for manually ordered entities, `[id desc]` for the rest
+手动排序实体为 `[分组字段… asc, sortOrder asc, id asc]`，其余为 `[id desc]`

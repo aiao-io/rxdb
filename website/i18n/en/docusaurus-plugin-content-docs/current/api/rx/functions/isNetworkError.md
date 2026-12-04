@@ -4,33 +4,36 @@
 function isNetworkError(error): boolean;
 ```
 
-Defined in: [packages/rx/src/repository/network-error.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/network-error.ts#L85)
+Defined in: [rx/src/repository/network-error.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/network-error.ts#L85)
 
-Determines whether an error is a network failure (cannot reach the remote), rather than a business result returned by the remote.
+判断一个错误是否为网络故障（连不上远端），而非远端给出的业务结果。
 
 ## Parameters
 
-| Parameter | Type      | Description      |
-| --------- | --------- | ---------------- |
-| `error`   | `unknown` | Any caught value |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `error`   | `unknown` | 捕获到的任意值 |
 
 ## Returns
 
 `boolean`
 
-`true` only when the error can be positively identified as a network failure
+仅在能明确识别为网络故障时为 `true`
 
 ## Remarks
 
-**The default direction is "not a network error"**: unrecognized errors always return `false` and are rethrown unchanged by the caller. The reverse would be more dangerous — 401s, unique-key conflicts and field validation failures treated as offline would hand the caller a stale cache instead of the reason for failure, deferring the problem to some unknown later time.
+**默认方向是「不是」**：认不出的错误一律返回 `false`，由调用方原样上抛。
+反过来会更危险 —— 401、唯一键冲突、字段校验失败被当成离线，调用方拿到的是陈旧缓存
+而不是失败原因，问题被推迟到不知道多久以后才暴露。
 
-Criteria, in priority order:
+判据优先级：
 
-1. [NetworkOfflineError](../classes/NetworkOfflineError.md) — already classified
-2. A numeric `status` → **not** a network error. Receiving an HTTP status code proves the connection works; 502 / 503 are also answers given by the remote, not a severed cable
-3. Node errno (NETWORK\_ERRNO)
-4. `DOMException.name` (NETWORK\_ERROR\_NAMES)
-5. The `TypeError` messages specific to `fetch()` failures
+1. [NetworkOfflineError](/api/rx/classes/NetworkOfflineError.md) —— 已经分类过了
+2. 带数字 `status` → **不是**网络错误。拿到了 HTTP 状态码就说明连接是通的，
+   502 / 503 也是远端给的回答，不是网线断了
+3. Node errno（NETWORK\_ERRNO）
+4. `DOMException.name`（NETWORK\_ERROR\_NAMES）
+5. `fetch()` 失败特有的 `TypeError` 消息
 
 ## Example
 
@@ -38,7 +41,7 @@ Criteria, in priority order:
 try {
   await remote.fetchMetadata('Todo', where);
 } catch (error) {
-  if (!isNetworkError(error)) throw error; // rethrow business errors unchanged
+  if (!isNetworkError(error)) throw error; // 业务错误原样上抛
   return readLocalCache();
 }
 ```

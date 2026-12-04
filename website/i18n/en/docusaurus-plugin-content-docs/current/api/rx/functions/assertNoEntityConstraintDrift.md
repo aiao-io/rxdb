@@ -4,15 +4,15 @@
 function assertNoEntityConstraintDrift(report): void;
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L97)
+Defined in: [rx/src/system/constraint-drift.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L97)
 
-Asserts that an entity table has no constraint drift.
+断言一张实体表没有约束漂移。
 
 ## Parameters
 
-| Parameter | Type                                                                          | Description                                                                                           |
-| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `report`  | [`EntityConstraintDriftReport`](../interfaces/EntityConstraintDriftReport.md) | The comparison input, see [EntityConstraintDriftReport](../interfaces/EntityConstraintDriftReport.md) |
+| Parameter | Type                                                                               | Description                                                                                   |
+| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `report`  | [`EntityConstraintDriftReport`](/api/rx/interfaces/EntityConstraintDriftReport.md) | 比对输入，见 [EntityConstraintDriftReport](/api/rx/interfaces/EntityConstraintDriftReport.md) |
 
 ## Returns
 
@@ -20,10 +20,10 @@ Asserts that an entity table has no constraint drift.
 
 ## Throws
 
-[RxDBConstraintDriftError](../classes/RxDBConstraintDriftError.md) when the table is missing, or when there are missing / extra constraint names
+[RxDBConstraintDriftError](/api/rx/classes/RxDBConstraintDriftError.md) 表缺失、或有缺失 / 多余的约束名时
 
 ## Remarks
 
-Read-only judgment, no automatic rebuilding: rebuilding is written by the user into `migrations`, which happen to run right before the drift check.
-A missing table is likewise fail-fast — the drift check's contract is "the table should exist" (the missing-table rebuild runs before it);
-silently skipping would turn this connect into a half-finished state with different semantics on the two sides.
+只读判定、不自动补建：补建由用户写进 `migrations`，它恰好排在漂移检查之前执行。
+表缺失同样 fail-fast——漂移检查的契约是「表应该存在」（缺表补建排在它之前），
+静默跳过会把这轮 connect 变成一个两边语义不同的半成品。

@@ -1,8 +1,8 @@
 # NumberEditorOptions
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:3
+Defined in: [rx-model/dist/entity-table/editors/number-editor.d.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/number-editor.d.ts#L3)
 
-Optional behavior configuration for the number editor
+数字编辑器的可选行为配置
 
 ## Properties
 
@@ -12,9 +12,9 @@ Optional behavior configuration for the number editor
 bigint?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:5
+Defined in: [rx-model/dist/entity-table/editors/number-editor.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/number-editor.d.ts#L5)
 
-true enables the 64-bit integer mode (value type bigint)
+true 为 64 位大整数模式（值类型 bigint）
 
 ---
 
@@ -24,9 +24,9 @@ true enables the 64-bit integer mode (value type bigint)
 max?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:9
+Defined in: [rx-model/dist/entity-table/editors/number-editor.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/number-editor.d.ts#L9)
 
-Maximum value (inclusive)
+最大值（含）
 
 ---
 
@@ -36,9 +36,9 @@ Maximum value (inclusive)
 min?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:7
+Defined in: [rx-model/dist/entity-table/editors/number-editor.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/number-editor.d.ts#L7)
 
-Minimum value (inclusive)
+最小值（含）
 
 ---
 
@@ -48,6 +48,6 @@ Minimum value (inclusive)
 step?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:11
+Defined in: [rx-model/dist/entity-table/editors/number-editor.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/number-editor.d.ts#L11)
 
-Value step (aligned to min, with a tolerance of 1e-8)
+取值步长（相对 min 对齐，容差 1e-8）

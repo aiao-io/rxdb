@@ -1,12 +1,12 @@
 # PullResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L53)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L53)
 
-Pull operation result.
+Pull 操作结果
 
 ## Extends
 
-- [`SyncProgress`](SyncProgress.md)
+- [`SyncProgress`](/api/rx/interfaces/SyncProgress.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ Pull operation result.
 applied: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L68)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L68)
 
-The number of changes successfully applied locally (after compaction).
+成功应用到本地的变更数量（压缩后）
 
 ---
 
@@ -28,10 +28,10 @@ The number of changes successfully applied locally (after compaction).
 compacted: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L63)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L63)
 
-The number of changes compacted/discarded.
-For example: INSERT → DELETE changes are discarded.
+被压缩/丢弃的变更数量
+例如：INSERT → DELETE 的变更会被丢弃
 
 ---
 
@@ -41,9 +41,9 @@ For example: INSERT → DELETE changes are discarded.
 conflictsDeferred: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L83)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L83)
 
-The number of conflicts deferred for later handling.
+延后处理的冲突数量
 
 ---
 
@@ -53,9 +53,9 @@ The number of conflicts deferred for later handling.
 conflictsResolved: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L78)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L78)
 
-The number of automatically resolved conflicts.
+自动解决的冲突数量
 
 ---
 
@@ -65,12 +65,11 @@ The number of automatically resolved conflicts.
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L90)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L90)
 
-All repositories that failed in this pull (in repository order); an empty array when nothing failed.
+本次拉取中所有失败的仓库（按仓库顺序），没有失败时为空数组
 
-In multi-repository aggregation, keeping only the first error would leave the failures of the remaining
-repositories nowhere to be found.
+多仓库聚合时不能只留第一个错误，否则后面几个仓库的失败无处可查。
 
 ---
 
@@ -80,9 +79,9 @@ repositories nowhere to be found.
 hasMore: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L73)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L73)
 
-Whether there is more data to pull.
+是否还有更多数据需要拉取
 
 ---
 
@@ -92,15 +91,15 @@ Whether there is more data to pull.
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
-Whether remote changes rewrote local entity data.
+是否有远端变更改写了本地实体数据
 
-When true, the undo/redo history boundary is no longer valid and the undo history must be cleared.
+为 true 表示 undo/redo 的历史边界已经失效，必须清空撤销历史。
 
 #### Inherited from
 
-[`SyncProgress`](SyncProgress.md).[`historyInvalidated`](SyncProgress.md#historyinvalidated)
+[`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`historyInvalidated`](/api/rx/interfaces/SyncProgress.md#historyinvalidated)
 
 ---
 
@@ -110,16 +109,15 @@ When true, the undo/redo history boundary is no longer valid and the undo histor
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
-Whether any write has been persisted (watermark advance / `remoteId` backfill / change application —
-any one of them).
+是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 
-When true, part of this sync's results will **not** be rolled back, and a retry continues from the current watermark.
+为 true 表示本次同步的部分成果**不会**被回滚，重试要从当前水位线继续。
 
 #### Inherited from
 
-[`SyncProgress`](SyncProgress.md).[`persistedProgress`](SyncProgress.md#persistedprogress)
+[`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`persistedProgress`](/api/rx/interfaces/SyncProgress.md#persistedprogress)
 
 ---
 
@@ -129,6 +127,6 @@ When true, part of this sync's results will **not** be rolled back, and a retry 
 pulled: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L57)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L57)
 
-The number of changes pulled from the remote (before compaction).
+从远程拉取的变更数量（压缩前）

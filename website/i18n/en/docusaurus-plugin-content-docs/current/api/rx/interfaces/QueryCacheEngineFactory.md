@@ -1,14 +1,14 @@
 # QueryCacheEngineFactory
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L125)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L125)
 
-QueryCache read engine factory — plugins register through `RxDB.queryCacheEngine()` inside `install(scope)`.
+QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheEngine()` 登记。
 
 ## Remarks
 
-When the slot is empty, entities declaring `SyncType.QueryCache` are blocked by
-`RxDBMissingPluginError` during `connect()`, **no silent degradation to local reads** (US-025 B3) — silent degradation would disguise
-"plugin not installed" as "no data on the remote", the same reason `RxDBQueryCacheCapabilityError` refuses degradation.
+槽位为空时，声明了 `SyncType.QueryCache` 的实体在 `connect()` 阶段就被
+`RxDBMissingPluginError` 拦下，**不静默降级为本地读**（US-025 B3）——静默降级会把
+「插件没装」伪装成「远端没有数据」，与 `RxDBQueryCacheCapabilityError` 拒绝降级是同一条理由。
 
 ## Methods
 
@@ -18,22 +18,22 @@ When the slot is empty, entities declaring `SyncType.QueryCache` are blocked by
 createSession<T>(context): QueryCacheSession<T>;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L131)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L131)
 
-Builds a session for one QueryCache entity.
+为一个 QueryCache 实体建会话。
 
 #### Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                                                               |
-| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `context` | [`QueryCacheSessionContext`](QueryCacheSessionContext.md)&lt;`T`&gt; | Everything core has prepared, see [QueryCacheSessionContext](QueryCacheSessionContext.md) |
+| Parameter | Type                                                                                    | Description                                                                                   |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `context` | [`QueryCacheSessionContext`](/api/rx/interfaces/QueryCacheSessionContext.md)&lt;`T`&gt; | 核心备好的一切，见 [QueryCacheSessionContext](/api/rx/interfaces/QueryCacheSessionContext.md) |
 
 #### Returns
 
-[`QueryCacheSession`](QueryCacheSession.md)&lt;`T`&gt;
+[`QueryCacheSession`](/api/rx/interfaces/QueryCacheSession.md)&lt;`T`&gt;

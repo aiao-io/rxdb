@@ -4,6 +4,6 @@
 const MERGE_BRANCH_COMMIT: 'MERGE_BRANCH_COMMIT';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L80)
+Defined in: [rx/src/rx-events.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L84)
 
-Branch merge fully completed; together with [MERGE\_BRANCH\_FAILED](MERGE_BRANCH_FAILED.md) it is one of the only two terminal states.
+分支合并全部完成；与 [MERGE\_BRANCH\_FAILED](/api/rx/variables/MERGE_BRANCH_FAILED.md) 是仅有的两个终态

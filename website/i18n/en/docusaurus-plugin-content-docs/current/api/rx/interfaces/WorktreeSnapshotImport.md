@@ -1,8 +1,8 @@
 # WorktreeSnapshotImport
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L42)
+Defined in: [rx/src/worktree-snapshot.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L42)
 
-One snapshot import: the tables to copy, and the increments applied on top of the copied rows.
+一次快照导入：复制的表，与叠在复制出来的行上的增量。
 
 ## Properties
 
@@ -12,13 +12,13 @@ One snapshot import: the tables to copy, and the increments applied on top of th
 readonly actions: SwitchVersionActions;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L51)
+Defined in: [rx/src/worktree-snapshot.interface.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L51)
 
-The increments leading from the primary database's current active branch to the target point.
+从主库当前 active 分支走到目标点的增量。
 
 #### Remarks
 
-The patches are in the change log's storage form; encrypted columns are envelopes; contains only entities present on the snapshot instance.
+补丁是变更日志里的存储形态，加密列是信封；只含快照实例上有的实体。
 
 ---
 
@@ -28,6 +28,6 @@ The patches are in the change log's storage form; encrypted columns are envelope
 readonly tables: readonly WorktreeSnapshotTable[];
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L44)
+Defined in: [rx/src/worktree-snapshot.interface.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L44)
 
-The tables to copy
+要复制的表

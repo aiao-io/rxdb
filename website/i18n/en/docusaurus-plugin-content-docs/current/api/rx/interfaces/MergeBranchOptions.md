@@ -1,8 +1,8 @@
 # MergeBranchOptions
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:648](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L648)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:660](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L660)
 
-Branch merge options
+分支合并选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Branch merge options
 deleteSource?: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:659](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L659)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:671](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L671)
 
-Whether to delete the source branch after the merge
+合并后是否删除源分支
 
 #### Default
 
@@ -30,9 +30,9 @@ false;
 strategy?: MergeStrategy;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:653](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L653)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:665](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L665)
 
-Merge strategy
+合并策略
 
 #### Default
 

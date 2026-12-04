@@ -4,6 +4,6 @@
 const DEVTOOLS_MAX_SNAPSHOT_EPOCH_RETRIES: 3;
 ```
 
-Defined in: [v2/constants.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/constants.ts#L111)
+Defined in: [v2/constants.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L111)
 
-Maximum retries of a snapshot whose capture epoch changed.
+snapshot 因 capture epoch 变化而重试的最大次数。

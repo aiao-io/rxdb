@@ -1,8 +1,8 @@
 # MatchResult
 
-Defined in: [palette/fuzzy.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L5)
+Defined in: [palette/fuzzy.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L5)
 
-The result of one match.
+一次匹配的结果。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The result of one match.
 readonly ranges: readonly MatchRange[];
 ```
 
-Defined in: [palette/fuzzy.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L9)
+Defined in: [palette/fuzzy.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L9)
 
-The match ranges, sorted and merged.
+命中区间，已排序合并。
 
 ---
 
@@ -24,6 +24,6 @@ The match ranges, sorted and merged.
 readonly score: number;
 ```
 
-Defined in: [palette/fuzzy.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L7)
+Defined in: [palette/fuzzy.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L7)
 
-The score; the higher, the more relevant.
+分数，越大越相关。

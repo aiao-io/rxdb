@@ -1,8 +1,8 @@
 # DevToolsPanelUploadSource
 
-Defined in: [v2/panel-endpoint.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L77)
+Defined in: [v2/panel-endpoint.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L77)
 
-The source of bytes for an upload.
+上传的字节来源。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The source of bytes for an upload.
 readonly totalBytes: number;
 ```
 
-Defined in: [v2/panel-endpoint.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L79)
+Defined in: [v2/panel-endpoint.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L79)
 
-The total byte count; used for the `totalBytes` of `TRANSFER_START` and the limit pre-check.
+总字节数；用于 `TRANSFER_START` 的 `totalBytes` 与限额预检。
 
 ## Methods
 
@@ -24,19 +24,20 @@ The total byte count; used for the `totalBytes` of `TRANSFER_START` and the limi
 read(offset, length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [v2/panel-endpoint.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/panel-endpoint.ts#L88)
+Defined in: [v2/panel-endpoint.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L88)
 
-Reads `[offset, offset + length)`.
+读取 `[offset, offset + length)`。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                     |
-| --------- | -------- | --------------------------------------------------------------- |
-| `offset`  | `number` | The starting offset, equal to the number of bytes already sent. |
-| `length`  | `number` | The number of bytes needed, always ≤ 256 KiB.                   |
+| Parameter | Type     | Description                        |
+| --------- | -------- | ---------------------------------- |
+| `offset`  | `number` | 起始偏移，等于此前已发出的字节数。 |
+| `length`  | `number` | 需要的字节数，恒 ≤ 256 KiB。       |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
-Exactly `length` bytes; a length mismatch is treated as a source implementation error, and this upload ends with `operation_failed` and emits `TRANSFER_CANCEL`.
+恰好 `length` 个字节；长度不符视为来源实现错误，本次上传以
+`operation_failed` 结束并发出 `TRANSFER_CANCEL`。

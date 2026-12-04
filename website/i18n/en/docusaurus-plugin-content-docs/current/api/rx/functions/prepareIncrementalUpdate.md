@@ -4,34 +4,34 @@
 function prepareIncrementalUpdate<T, RT>(task, data): IncrementalUpdateContext<T>;
 ```
 
-Defined in: [packages/rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L289)
+Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L289)
 
-Prepares the incremental merge context for a batch of UPDATE events.
+为一批 UPDATE 事件准备增量合并上下文。
 
-This is **the entry primitive for plugins implementing incremental merge**: after a plugin (such as a tree query) gets the task and this batch of events,
-it first calls this to obtain `{ cache, classification }`, then decides how to modify `task.result` according to its own task type.
+这是**插件实现增量合并的入口原语**：插件（如树查询）拿到 task 与本批事件后，
+先调它得到 `{ cache, classification }`，再按自己的 task 类型决定怎么改 `task.result`。
 
-It encapsulates three purely internal assembly points — how a full entity is deserialized, which `where` predicate is used, and how the cache is built.
-Keeping these three internal has real binding force: the `where` judgment must be based on the **full entity**; patch/inversePatch are only
-incremental fields, and judging from a bare patch under a compound `where` would always evaluate false due to missing fields, causing newlyUnmatchedIds
-to be undercounted and `count` to silently drift. If each plugin wired it up itself, each would write its own judgment, and drift would never raise an error.
+它封住三处纯内部装配——完整实体怎么反序列化、where 判定器是哪个、缓存怎么建。
+这三处不外泄有实际约束力：where 判定必须基于**完整实体**，patch/inversePatch 只是
+增量字段，复合 where 下拿裸 patch 判定会因字段缺失恒判 false，让 newlyUnmatchedIds
+漏算、count 静默偏差。各插件自行接线就是各写一份判定，漂移了也不会报错。
 
-Once in the baseline it is subject to compatibility commitments, see `website/docs/versioning.md`.
+进基线后受兼容承诺约束，见 `website/docs/versioning.md`。
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type |
-| ----------------------------------------------------------------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | -            |
-| <a id="type-parameter-rt"></a> `RT`                                                       | `unknown`    |
+| Type Parameter                                                                                 | Default type |
+| ---------------------------------------------------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -            |
+| <a id="type-parameter-rt"></a> `RT`                                                            | `unknown`    |
 
 ## Parameters
 
-| Parameter | Type                                                                                               | Description                                                                        |
-| --------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `task`    | [`QueryTask`](../classes/QueryTask.md)&lt;`T`, `RT`&gt;                                            | The query task being merged; an empty `task.options.where` is treated as match-all |
-| `data`    | [`RxDBEntityLocalUpdatedEventData`](../interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | The batch of local UPDATE events                                                   |
+| Parameter | Type                                                                                                    | Description                                               |
+| --------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `task`    | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt;                                            | 正在合并的查询任务；`task.options.where` 为空时视为全匹配 |
+| `data`    | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | 本批本地 UPDATE 事件                                      |
 
 ## Returns
 
-[`IncrementalUpdateContext`](../interfaces/IncrementalUpdateContext.md)&lt;`T`&gt;
+[`IncrementalUpdateContext`](/api/rx/interfaces/IncrementalUpdateContext.md)&lt;`T`&gt;

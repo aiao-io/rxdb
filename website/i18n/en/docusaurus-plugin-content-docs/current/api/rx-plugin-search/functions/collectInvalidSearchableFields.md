@@ -4,18 +4,19 @@
 function collectInvalidSearchableFields(metadatas): readonly InvalidSearchableField[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/schema-validator.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/schema-validator.ts#L54)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L54)
 
-Scans all fields in entity metadata that are explicitly marked `searchable: true` and collects the entries whose types are illegal (not string/enum/stringArray).
+扫描 entity metadata 中所有被显式标注 `searchable: true` 的字段，
+收集类型不合法（非 string/enum/stringArray）的条目。
 
 ## Parameters
 
-| Parameter   | Type                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;[] |
+| Parameter   | Type                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns
 
-readonly [`InvalidSearchableField`](../interfaces/InvalidSearchableField.md)[]
+readonly [`InvalidSearchableField`](/api/rx-plugin-search/interfaces/InvalidSearchableField.md)[]
 
-List of invalid fields; an empty array when all are valid.
+非法字段列表；若全部合法返回空数组。

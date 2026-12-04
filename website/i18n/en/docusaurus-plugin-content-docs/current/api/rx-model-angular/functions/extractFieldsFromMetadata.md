@@ -4,42 +4,42 @@
 function extractFieldsFromMetadata(metadata, allModels, config?): FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:100
+Defined in: [rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts#L100)
 
-Extracts fields from EntityMetadata (supports recursive relations)
+从 EntityMetadata 提取字段（支持递归关系）
 
 ## Parameters
 
-| Parameter   | Type                                                             | Description                   |
-| ----------- | ---------------------------------------------------------------- | ----------------------------- |
-| `metadata`  | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)      | Entity metadata               |
-| `allModels` | `Map`&lt;`string`, [`ModelInfo`](../interfaces/ModelInfo.md)&gt; | The map of all models         |
-| `config?`   | [`FieldExtractorConfig`](../interfaces/FieldExtractorConfig.md)  | Field extractor configuration |
+| Parameter   | Type                                                                                | Description      |
+| ----------- | ----------------------------------------------------------------------------------- | ---------------- |
+| `metadata`  | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                          | 实体元数据       |
+| `allModels` | `Map`&lt;`string`, [`ModelInfo`](/api/rx-model-angular/interfaces/ModelInfo.md)&gt; | 所有模型的映射表 |
+| `config?`   | [`FieldExtractorConfig`](/api/rx-model-angular/interfaces/FieldExtractorConfig.md)  | 字段提取器配置   |
 
 ## Returns
 
-[`FieldMetadata`](../interfaces/FieldMetadata.md)[]
+[`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)[]
 
-List of field metadata
+字段元数据列表
 
 ## Remarks
 
-This function recursively extracts all fields of the entity, including:
+此函数会递归提取实体的所有字段，包括：
 
-1. System fields (id, createdAt, updatedAt, etc.)
-2. Entity property fields
-3. Foreign key fields
-4. Relation fields (recursive, until the depth limit is reached)
+1. 系统字段（id, createdAt, updatedAt 等）
+2. 实体属性字段
+3. 外键字段
+4. 关系字段（递归，直到达到深度限制）
 
 ## Example
 
 ```typescript
 const fields = extractFieldsFromMetadata(userMetadata, modelMap, `{ relationQueryDeep: 3 }`);
-// Returns: [
+// 返回: [
 //   { name: 'id', displayName: 'ID', type: 'string' },
-//   { name: 'name', displayName: 'Name', type: 'string' },
-//   { name: 'orders', displayName: 'Orders (ONE_TO_MANY)', type: 'relation', ... },
-//   { name: 'orders.id', displayName: 'Orders.ID', type: 'string' },
+//   { name: 'name', displayName: '姓名', type: 'string' },
+//   { name: 'orders', displayName: '订单 (ONE_TO_MANY)', type: 'relation', ... },
+//   { name: 'orders.id', displayName: '订单.ID', type: 'string' },
 //   ...
 // ]
 ```

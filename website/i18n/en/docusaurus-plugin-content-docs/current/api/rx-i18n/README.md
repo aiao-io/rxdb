@@ -1,148 +1,117 @@
-# rxdb-i18n
+# rx-i18n
 
-Framework-agnostic client-side internationalization runtime. ICU MessageFormat is parsed by `intl-messageformat`; numbers, dates and relative times use the host `Intl.*`. Language preferences and application override catalogs can be stored in RxDB, and components update instantly through native reactive bindings.
+A framework-independent client internationalization runtime for Aiao RxDB. It handles ICU messages, locale negotiation, date and number formatting, catalog overlays, persistence, diagnostics, and reactive updates.
 
-## Static catalogs
+## Use in the workspace
+
+Run this from the consumer package in the cloned workspace.
+
+```bash
+pnpm add '@aiao/rx-i18n@workspace:*'
+```
+
+## Create a runtime
 
 ```ts
 import { I18n } from '@aiao/rx-i18n';
 
 const i18n = new I18n({
   defaultLocale: 'zh-Hans',
-  locale: 'en',
+  deviceLocale: navigator.language,
   catalogs: [
-    { locale: 'zh-Hans', namespace: 'app', messages: { greeting: '你好，{name}', count: '{count} 条' } },
-    {
-      locale: 'en',
-      namespace: 'app',
-      messages: `{ greeting: 'Hello, {name}', count: '{count, plural, one {# item} other {# items}}' }`
-    }
+    { locale: 'zh-Hans', namespace: 'app', messages: { greeting: '你好，{name}' } },
+    `{ locale: 'en', namespace: 'app', messages: { greeting: 'Hello, {name}' } }`
   ]
 });
 
 i18n.t('greeting', { name: 'Ada' });
-i18n.t('count', { count: 2 });
 i18n.formatDate(new Date(), { dateStyle: 'long' });
-await i18n.setLocale('zh-Hans');
-```
-
-Usable immediately after construction in the no-database mode. `t(key, params?, namespace?)` defaults to the `app` namespace, overridable via the `namespace` construction option; when the whole chain misses, the key is returned, and an empty string is a valid message.
-
-## Persistence and cross-tab
-
-Add `i18nEntities()` to `config.entities` when creating the database, which must happen before `RxDB.init()` / the first `connect()`:
-
-```ts
-import { i18nEntities, I18n } from '@aiao/rx-i18n';
-
-// RxDB options to create: entities: [...applicationEntities, ...i18nEntities()]
-const i18n = new I18n({ rxdb, defaultLocale: 'zh-Hans', catalogs });
-await i18n.init();
 await i18n.setLocale('en');
 ```
 
-In persistence mode, `await init()` first and only then render the first screen that depends on the language. `I18nSettings` has only one `singleton` row and explicitly declares `SyncType.None`; the language choice stays on the current device, and same-origin tabs follow via the existing `RxDBTabsGateway`. `multiInstance: false` instances do not receive writes from other instances.
+`resolveUiLocale()` normalizes `en`, `en-US`, and `en-GB` to `en`, and `zh`, `zh-CN`, and `zh-Hans-CN` to `zh-Hans`. Unknown values use the configured fallback contract.
 
-`deviceLocale` stores the host-probed value from when the preference row was first created and keeps using it on reopen; the runtime does not overwrite it automatically. `updatedAt` is a monotonic revision time inside the preference row, ensuring that switching languages within the same millisecond still triggers reactive queries.
+## Catalogs and persistence
 
-The runtime's `locale$`, `availableLocales$` and `changes$` provide a synchronous snapshot plus subsequent changes; the three frameworks use `useI18n()` from `@aiao/rx-i18n-angular` / `-react` / `-vue` respectively. Call `i18n.destroy()` when the application ends to clean up subscriptions; the database is destroyed by the application independently.
+Use `registerCatalog()` for bundled messages. Use `setMessages()` for application overrides and `setRemoteMessages()` for a separately managed remote catalog. Catalogs are resolved by locale, namespace, and key, with the most specific locale first.
 
-## Catalog overrides and fallback
-
-Catalogs are merged by the same `(locale, namespace, key)`, with priority local `db` overrides, remote cache, bundled `bundle`. Local and remote are stored in separate tables, so deleting the remote cache does not delete application overrides.
+For persistence, add `i18nEntities()` to the database entity list before `RxDB.init()` or the first connection, then pass the database to `I18n` and await `i18n.init()` before rendering locale-dependent UI.
 
 ```ts
-await i18n.setMessages({ locale: 'en', namespace: 'rxdb-model', messages: { 'common.save': 'Publish' } });
-await i18n.removeMessages('en', 'rxdb-model', ['common.save']);
+import { I18n } from '@aiao/rx-i18n';
+
+const i18n = new I18n({
+  rxdb: database,
+  defaultLocale: 'zh-Hans',
+  deviceLocale: navigator.language,
+  catalogs
+});
+
+await i18n.init();
 ```
 
-`registerCatalog()` registers a bundled catalog and fails immediately on a duplicate identity; `setMessages()` creates or updates local overrides; `setRemoteMessages()` / `removeRemoteMessages()` manage the separate remote cache. BCP 47 locales and ICU syntax are validated before a catalog is written.
+The runtime exposes `locale$`, `availableLocales$`, `changes$`, and diagnostics APIs. Call `destroy()` when the application-owned runtime is disposed.
 
-The fallback order is the requested locale, the user's `devicePreferredLocale`, the host `deviceLocale`, then `defaultLocale`; each node tries the exact locale first and then the parent language, e.g. `fr-CA → fr`, and the whole chain is deduplicated. `canonicalizeLocale()` and `buildLocaleChain()` are the single reusable implementation for data internationalization.
+## Framework bindings
 
-## Remote catalogs
+- `@aiao/rx-i18n-angular` provides Angular injection and Signals integration.
+- `@aiao/rx-i18n-react` provides the React provider and `useI18n()` hook.
+- `@aiao/rx-i18n-vue` provides Vue injection and `useI18n()` composable.
 
-`RemoteMessageEntry` defaults to `SyncType.None`, so a fully local application needs no remote or sync plugin. To distribute catalogs, configure that entity alone as QueryCache via `syncOverrides` before `RxDB.init()`; the library-level `sync` declares the corresponding local and remote adapters at the same time, and installs the QueryCache plugin. Local `MessageEntry` and `I18nSettings` stay `SyncType.None`.
+All bindings consume the same `I18n` instance and catalog contract. Run core tests with:
 
-```ts
-syncOverrides: [
-  {
-    entity: RemoteMessageEntry,
-    sync: {
-      type: SyncType.QueryCache,
-      local: { adapter: 'wa-sqlite' },
-      remote: `{ adapter: 'http' }`
-    }
-  }
-];
+```bash
+pnpm  nx test rx-i18n --run
 ```
 
-Remote queries use the existing local-first and offline-cache options. When the network is unreachable and the remote cache is empty, the empty catalog lets the bundled catalog remain in effect; resumed queries are driven by the host `reachability` monitor, with no new timers or cross-tab channels. Business errors follow the existing QueryCache semantics; destroying the runtime releases the query and monitor resources. See the `?i18n=1` page of `apps/dev-rx-http` for complete integration and remote update / delete examples.
+Read the [English i18n guide](https://rxdb.aiao.io/en/docs/i18n/) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-i18n/README.zh-CN.md) for remote catalogs and diagnostics.
 
-## rxdb-model and diagnostics
-
-Add `modelMessages` from `@aiao/rx-model` to the construction catalogs and components use the same runtime through the binding packages' provider. `modelMessages` only registers the default Chinese; the English catalog is registered explicitly via the exported `modelEnMessages`. When an application only overrides some English keys, the remaining keys fall back to Chinese; existing component options copy still takes precedence. Without a configured provider, model components keep their original numeric and date-time output; once a runtime is provided explicitly, date columns are formatted by locale and keep hours, minutes and seconds.
-
-Missing keys in persistence mode are written to `MissingMessageEntry`; `flushDiagnostics()` waits for the queued writes, and `clearMissingMessages()` empties the diagnostics. Background write or external catalog validation errors are surfaced via `errors$`.
-
-`await i18n.inspect()` returns a serializable `I18nInspection`: current locale, available locales, all catalog layers and missing diagnostics. A message's `active` marks the highest-priority version of the same `(locale, namespace, key)` identity. `inspection$` notifies catalog, locale and diagnostic changes; diagnostic clearing only notifies inspectors, avoiding re-recording missing keys right after the application re-translates. DevTools shows the I18n panel through this explicitly injected structure port: `getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n })`. The clear-diagnostics entry is only shown when the connection allows changes; clearing targets the missing-message table and keeps other settings and language preferences.
-
-This package requires the host to have complete `Intl.*`. Mini-program runtimes are explicitly unsupported and can only be unlocked independently after the real-device Intl probe passes.
-
-## Runtime smoke
-
-The `testing` subpath provides the same set of ICU assertions without depending on a test framework, for verifying interpolation, plural, select, parent-language and default-locale fallback in a real host runtime:
-
-```ts
-import { assertI18nRuntimeSmoke } from '@aiao/rx-i18n/testing';
-
-const result = await assertI18nRuntimeSmoke();
-```
-
-Failures throw an error naming the specific case, handled by the host's existing error channel. The repository's Node unit tests, real Chromium tests, the Electron packaged renderer process and the Tauri release WebView share this entry point. Tauri failures enter the Rust self-check JSON along `status: 'failed'`, and the success output is recorded as `i18nRuntimeSmoke` in the report's `message`; Electron reads the result from the real rendered page with Playwright.
+Aiao RxDB 客户端的响应式国际化运行时。
 
 ## Classes
 
-| Class                                                 | Description                                                                                            |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [I18n](classes/I18n.md)                               | Internationalization runtime backed by RxDB language preferences and catalogs.                         |
-| [I18nSettings](classes/I18nSettings.md)               | Language state of the current device; not synced across devices.                                       |
-| [MessageEntry](classes/MessageEntry.md)               | Local persistent override row, never cleaned by the remote catalog.                                    |
-| [MissingMessageEntry](classes/MissingMessageEntry.md) | Local diagnostic row for missing keys.                                                                 |
-| [RemoteMessageEntry](classes/RemoteMessageEntry.md)   | Remote catalog cache, kept in a separate table from MessageEntry to isolate QueryCache orphan cleanup. |
+| Class                                                              | Description                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| [I18n](/api/rx-i18n/classes/I18n.md)                               | 以 RxDB 语言偏好及目录为数据源的国际化运行时。                    |
+| [I18nSettings](/api/rx-i18n/classes/I18nSettings.md)               | 当前设备的语言状态；不参与跨设备同步。                            |
+| [MessageEntry](/api/rx-i18n/classes/MessageEntry.md)               | 本地持久覆盖行，永不被远端目录清理。                              |
+| [MissingMessageEntry](/api/rx-i18n/classes/MissingMessageEntry.md) | 缺失 key 的本地诊断行。                                           |
+| [RemoteMessageEntry](/api/rx-i18n/classes/RemoteMessageEntry.md)   | 远端目录缓存，和 MessageEntry 分表以隔离 QueryCache orphan 清理。 |
 
 ## Interfaces
 
-| Interface                                                                | Description                                                                               |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| [CatalogMessage](interfaces/CatalogMessage.md)                           | Structure of a single catalog message.                                                    |
-| [I18nInspectedMessage](interfaces/I18nInspectedMessage.md)               | One catalog message and its storage layer.                                                |
-| [I18nInspectedMissingMessage](interfaces/I18nInspectedMissingMessage.md) | One missing-message diagnostic.                                                           |
-| [I18nInspection](interfaces/I18nInspection.md)                           | Directly serializable inspection snapshot detached from runtime mutable state.            |
-| [I18nOptions](interfaces/I18nOptions.md)                                 | Options of the client-side internationalization runtime.                                  |
-| [LocalePreferences](interfaces/LocalePreferences.md)                     | The single data contract of the locale fallback chain, shared by UI and data translation. |
-| [MessageCatalog](interfaces/MessageCatalog.md)                           | A set of ICU source messages belonging to one locale and namespace.                       |
-| [ResolvedMessage](interfaces/ResolvedMessage.md)                         | Lookup result; value is undefined on a miss.                                              |
+| Interface                                                                             | Description                                         |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [CatalogMessage](/api/rx-i18n/interfaces/CatalogMessage.md)                           | 单条目录消息的结构。                                |
+| [I18nInspectedMessage](/api/rx-i18n/interfaces/I18nInspectedMessage.md)               | 一条目录消息及其存储层。                            |
+| [I18nInspectedMissingMessage](/api/rx-i18n/interfaces/I18nInspectedMissingMessage.md) | 一条缺失文案诊断。                                  |
+| [I18nInspection](/api/rx-i18n/interfaces/I18nInspection.md)                           | 脱离运行时可变状态、可直接序列化的检视快照。        |
+| [I18nOptions](/api/rx-i18n/interfaces/I18nOptions.md)                                 | 客户端国际化运行时选项。                            |
+| [LocalePreferences](/api/rx-i18n/interfaces/LocalePreferences.md)                     | locale 回退链的唯一数据契约，供 UI 与数据翻译共用。 |
+| [MessageCatalog](/api/rx-i18n/interfaces/MessageCatalog.md)                           | 一组属于同一语言及命名空间的 ICU 源文案。           |
+| [ResolvedMessage](/api/rx-i18n/interfaces/ResolvedMessage.md)                         | 查找结果；未命中时 value 为 undefined。             |
 
 ## Type Aliases
 
-| Type Alias                                     | Description                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------- |
-| [MessageSource](type-aliases/MessageSource.md) | Message source, prioritized by the storage layer it lives in. |
+| Type Alias                                                  | Description                        |
+| ----------------------------------------------------------- | ---------------------------------- |
+| [MessageSource](/api/rx-i18n/type-aliases/MessageSource.md) | 文案来源，按所在存储层决定优先级。 |
+| [UiLocale](/api/rx-i18n/type-aliases/UiLocale.md)           | 当前 UI 支持的语言。               |
 
 ## Functions
 
-| Function                                              | Description                                                                                                            |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [buildLocaleChain](functions/buildLocaleChain.md)     | Each node tries the exact match first and then the parent language, finally deduplicated in order of first appearance. |
-| [canonicalizeLocale](functions/canonicalizeLocale.md) | Canonicalizes a non-empty BCP 47 tag; throws RangeError on invalid tags.                                               |
-| [catalogMessages](functions/catalogMessages.md)       | Returns rows only after fully validating the catalog, so callers can merge them atomically.                            |
-| [i18nEntities](functions/i18nEntities.md)             | Add the returned entities to config.entities before RxDB.init().                                                       |
-| [messageId](functions/messageId.md)                   | Encodes the identity as a JSON tuple; separators inside fields cannot collide.                                         |
-| [resolveMessage](functions/resolveMessage.md)         | Looks up a message along the locale chain; layer priority within one locale is decided by the caller's merged rows.    |
+| Function                                                           | Description                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| [buildLocaleChain](/api/rx-i18n/functions/buildLocaleChain.md)     | 每个节点先精确匹配再查父语言，最后按首次出现顺序去重。       |
+| [canonicalizeLocale](/api/rx-i18n/functions/canonicalizeLocale.md) | 将非空 BCP 47 标签规范化；非法标签抛出 RangeError。          |
+| [catalogMessages](/api/rx-i18n/functions/catalogMessages.md)       | 完整校验目录后才返回行，调用者可原子合入。                   |
+| [i18nEntities](/api/rx-i18n/functions/i18nEntities.md)             | 在 RxDB.init() 前把返回的实体加入 config.entities。          |
+| [messageId](/api/rx-i18n/functions/messageId.md)                   | 用 JSON 元组编码身份，分隔符出现在字段内也不碰撞。           |
+| [resolveMessage](/api/rx-i18n/functions/resolveMessage.md)         | 按语言链查找消息；同语言的层优先级由调用者合并后的行决定。   |
+| [resolveUiLocale](/api/rx-i18n/functions/resolveUiLocale.md)       | 将宿主语言归一到当前 UI 支持的语言集合，未知值回退简体中文。 |
 
 ## References
 
 ### I18nRuntime \{#i18nruntime\}
 
-Renames and re-exports [I18n](classes/I18n.md)
+Renames and re-exports [I18n](/api/rx-i18n/classes/I18n.md)

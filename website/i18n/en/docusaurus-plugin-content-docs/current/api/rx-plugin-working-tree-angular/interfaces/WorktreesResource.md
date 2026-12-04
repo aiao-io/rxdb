@@ -1,16 +1,21 @@
 # WorktreesResource
 
-Defined in: [use-worktrees.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L36)
+Defined in: [use-worktrees.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L36)
 
-Checkout entry point returned by [useWorktrees](../functions/useWorktrees.md) (read-only checkouts US-313, writable checkouts US-314).
+[useWorktrees](/api/rx-plugin-working-tree-angular/functions/useWorktrees.md) 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。
 
 ## Remarks
 
-The ten state cells correspond one-to-one with the core `WorktreeAsyncStates`, each wrapped in a `Signal`; the method signatures match the same-named methods on the plugin package's `WorktreeManager`. Same names, same fields and same signatures across the three frameworks: React `useWorktrees()` (render snapshot), Vue `useWorktrees()` (`ComputedRef`). The entry point binds the database injected at creation time: the database in an injector never changes, so switching databases means rebuilding the component (the React version resets itself when the Provider switches databases).
+十格状态与核心的 `WorktreeAsyncStates` 一一对应，各包一层 `Signal`；方法签名与插件包 `WorktreeManager`
+上的同名方法一致。三端同名、同字段、同签名：React `useWorktrees()`（渲染快照）、Vue `useWorktrees()`（`ComputedRef`）。
+入口绑定创建时注入的库：注入器里的库不会换，换库就是重建组件（React 版在 Provider 换库时自己回到初态）。
 
-`mounted` is the table set this instance currently has mounted (`rxdb.worktreeTableSet$`; it changes only after a remount finishes and the entity caches are cleared): `mounted().isMain` means the main checkout is mounted, and the registry row of a writable checkout whose `tableSetSuffix === mounted().suffix` is the mounted one; the current branch is the entry whose `activeKey === mounted().holderKey`. After a remount, the cells of `useWorkingTree()` do not re-read by themselves; components that need to follow should subscribe to `mounted` and re-read.
+`mounted` 是本实例此刻挂的那套表（`rxdb.worktreeTableSet$`，换挂收尾、实体缓存清空之后才变）：`mounted().isMain` 即挂在主检出位，
+可写检出位的登记行里 `tableSetSuffix === mounted().suffix` 的那一行就是挂着的；当前分支是 `activeKey === mounted().holderKey` 的那条。
+换挂之后 `useWorkingTree()` 的各格不会自己重读，要跟着换的组件订阅 `mounted` 再重读。
 
-For the view obtained by opening, hand `view.rxdb` to the subtree via a component-level `{ provide: RxDB, useValue: view.rxdb }` and existing queries keep working; queries must use the classes swapped in via `view.entityOf()`.
+打开得到的视图把 `view.rxdb` 经组件级 `{ provide: RxDB, useValue: view.rxdb }` 交给子树，现有的查询照用；
+查询要用 `view.entityOf()` 换过的类。
 
 ## Properties
 
@@ -20,20 +25,20 @@ For the view obtained by opening, hand `view.rxdb` to the subtree via a componen
 readonly add: (branchId, options?) => Promise<Worktree>;
 ```
 
-Defined in: [use-worktrees.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L68)
+Defined in: [use-worktrees.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L68)
 
-Creates a writable checkout (created but not mounted; this context claims it); then automatically re-reads the registry.
+开一个可写检出位（建好不挂，本上下文认领它）；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter  | Type                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                              |
-| `options?` | [`WorktreeAddOptions`](../../rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
+| Parameter  | Type                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `branchId` | `string`                                                                             |
+| `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](../../rx-plugin-working-tree/classes/Worktree.md)&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
 ---
 
@@ -43,9 +48,9 @@ Creates a writable checkout (created but not mounted; this context claims it); t
 readonly addState: Signal<WorkingTreeCommandState<Worktree>>;
 ```
 
-Defined in: [use-worktrees.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L46)
+Defined in: [use-worktrees.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L46)
 
-Phase of the last `add()`: the registry row of the created writable checkout.
+上一次 `add()` 的相位：建好的可写检出位的登记行
 
 ---
 
@@ -55,9 +60,9 @@ Phase of the last `add()`: the registry row of the created writable checkout.
 readonly attach: (id) => Promise<WorktreeView>;
 ```
 
-Defined in: [use-worktrees.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L64)
+Defined in: [use-worktrees.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L64)
 
-Opens another persistently-owned checkout; then automatically re-reads the registry.
+再打开一个持久归属的检出位；之后自动重读登记表。
 
 #### Parameters
 
@@ -67,7 +72,7 @@ Opens another persistently-owned checkout; then automatically re-reads the regis
 
 #### Returns
 
-`Promise`&lt;[`WorktreeView`](../../rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
+`Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
 ---
 
@@ -77,9 +82,9 @@ Opens another persistently-owned checkout; then automatically re-reads the regis
 readonly attachState: Signal<WorkingTreeCommandState<WorktreeView>>;
 ```
 
-Defined in: [use-worktrees.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L42)
+Defined in: [use-worktrees.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L42)
 
-Phase of the last `attach()`; **no empty**.
+上一次 `attach()` 的相位；**没有 empty**
 
 ---
 
@@ -89,13 +94,13 @@ Phase of the last `attach()`; **no empty**.
 readonly list: () => Promise<readonly Worktree[]>;
 ```
 
-Defined in: [use-worktrees.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L60)
+Defined in: [use-worktrees.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L60)
 
-Reads the registered checkouts.
+读登记着的检出位。
 
 #### Returns
 
-`Promise`&lt;readonly [`Worktree`](../../rx-plugin-working-tree/classes/Worktree.md)[]&gt;
+`Promise`&lt;readonly [`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
 ---
 
@@ -105,9 +110,9 @@ Reads the registered checkouts.
 readonly listState: Signal<WorkingTreeQueryState<readonly Worktree[]>>;
 ```
 
-Defined in: [use-worktrees.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L38)
+Defined in: [use-worktrees.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L38)
 
-Phase of the last `list()`; no registered checkouts is `empty`.
+上一次 `list()` 的相位；没有登记着的检出位是 `empty`
 
 ---
 
@@ -117,9 +122,9 @@ Phase of the last `list()`; no registered checkouts is `empty`.
 readonly mount: (id) => Promise<void>;
 ```
 
-Defined in: [use-worktrees.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L70)
+Defined in: [use-worktrees.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L70)
 
-Makes the main instance mount a writable checkout; then automatically re-reads the registry.
+让主实例挂上一个可写检出位；之后自动重读登记表。
 
 #### Parameters
 
@@ -139,9 +144,9 @@ Makes the main instance mount a writable checkout; then automatically re-reads t
 readonly mounted: Signal<WorktreeTableSet>;
 ```
 
-Defined in: [use-worktrees.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L58)
+Defined in: [use-worktrees.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L58)
 
-The table set this instance currently has mounted; changes only after a remount finishes, and after a rebuild it is a new instance with the same suffix.
+本实例此刻挂的那套表；换挂收尾之后才变，重建之后是同后缀的新实例
 
 ---
 
@@ -151,9 +156,9 @@ The table set this instance currently has mounted; changes only after a remount 
 readonly mountMain: () => Promise<void>;
 ```
 
-Defined in: [use-worktrees.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L72)
+Defined in: [use-worktrees.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L72)
 
-Makes the main instance mount back the main checkout.
+让主实例挂回主检出位。
 
 #### Returns
 
@@ -167,9 +172,9 @@ Makes the main instance mount back the main checkout.
 readonly mountMainState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [use-worktrees.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L50)
+Defined in: [use-worktrees.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L50)
 
-Phase of the last `mountMain()`.
+上一次 `mountMain()` 的相位
 
 ---
 
@@ -179,9 +184,9 @@ Phase of the last `mountMain()`.
 readonly mountState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [use-worktrees.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L48)
+Defined in: [use-worktrees.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L48)
 
-Phase of the last `mount()`.
+上一次 `mount()` 的相位
 
 ---
 
@@ -191,20 +196,20 @@ Phase of the last `mount()`.
 readonly open: (target, options?) => Promise<WorktreeView>;
 ```
 
-Defined in: [use-worktrees.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L62)
+Defined in: [use-worktrees.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L62)
 
-Opens a read-only checkout; then automatically re-reads the registry.
+打开一个只读检出位；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `target`   | [`WorktreeTarget`](../../rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
-| `options?` | [`WorktreeOpenOptions`](../../rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
+| Parameter  | Type                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
+| `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
-`Promise`&lt;[`WorktreeView`](../../rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
+`Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
 ---
 
@@ -214,9 +219,9 @@ Opens a read-only checkout; then automatically re-reads the registry.
 readonly openState: Signal<WorkingTreeCommandState<WorktreeView>>;
 ```
 
-Defined in: [use-worktrees.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L40)
+Defined in: [use-worktrees.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L40)
 
-Phase of the last `open()`; **no empty**.
+上一次 `open()` 的相位；**没有 empty**
 
 ---
 
@@ -226,9 +231,9 @@ Phase of the last `open()`; **no empty**.
 readonly prune: () => Promise<readonly string[]>;
 ```
 
-Defined in: [use-worktrees.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L66)
+Defined in: [use-worktrees.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L66)
 
-Reclaims checkouts that nobody is using (including orphan table sets without registry rows); then automatically re-reads the registry.
+回收没人在用的检出位（含没有登记行的孤儿表集）；之后自动重读登记表。
 
 #### Returns
 
@@ -242,9 +247,9 @@ Reclaims checkouts that nobody is using (including orphan table sets without reg
 readonly pruneState: Signal<WorkingTreeCommandState<readonly string[]>>;
 ```
 
-Defined in: [use-worktrees.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L44)
+Defined in: [use-worktrees.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L44)
 
-Phase of the last `prune()`; reclaiming zero is also a result.
+上一次 `prune()` 的相位；回收零个也是结果
 
 ---
 
@@ -254,9 +259,9 @@ Phase of the last `prune()`; reclaiming zero is also a result.
 readonly release: (id) => Promise<void>;
 ```
 
-Defined in: [use-worktrees.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L74)
+Defined in: [use-worktrees.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L74)
 
-Gives up the claim on a writable checkout.
+交出对一个可写检出位的认领。
 
 #### Parameters
 
@@ -276,9 +281,9 @@ Gives up the claim on a writable checkout.
 readonly releaseState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [use-worktrees.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L52)
+Defined in: [use-worktrees.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L52)
 
-Phase of the last `release()`.
+上一次 `release()` 的相位
 
 ---
 
@@ -288,9 +293,9 @@ Phase of the last `release()`.
 readonly remove: (id) => Promise<void>;
 ```
 
-Defined in: [use-worktrees.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L76)
+Defined in: [use-worktrees.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L76)
 
-Deletes a writable checkout (uncommitted changes stay on the branch it holds); then automatically re-reads the registry.
+删掉一个可写检出位（未提交的改动留在它持有的分支上）；之后自动重读登记表。
 
 #### Parameters
 
@@ -310,9 +315,9 @@ Deletes a writable checkout (uncommitted changes stay on the branch it holds); t
 readonly removeState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [use-worktrees.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L54)
+Defined in: [use-worktrees.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L54)
 
-Phase of the last `remove()`.
+上一次 `remove()` 的相位
 
 ---
 
@@ -322,9 +327,9 @@ Phase of the last `remove()`.
 readonly rename: (id, name) => Promise<Worktree>;
 ```
 
-Defined in: [use-worktrees.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L78)
+Defined in: [use-worktrees.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L78)
 
-Renames a writable checkout; then automatically re-reads the registry.
+给一个可写检出位改名；之后自动重读登记表。
 
 #### Parameters
 
@@ -335,7 +340,7 @@ Renames a writable checkout; then automatically re-reads the registry.
 
 #### Returns
 
-`Promise`&lt;[`Worktree`](../../rx-plugin-working-tree/classes/Worktree.md)&gt;
+`Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
 ---
 
@@ -345,6 +350,6 @@ Renames a writable checkout; then automatically re-reads the registry.
 readonly renameState: Signal<WorkingTreeCommandState<Worktree>>;
 ```
 
-Defined in: [use-worktrees.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L56)
+Defined in: [use-worktrees.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L56)
 
-Phase of the last `rename()`: the registry row after the rename.
+上一次 `rename()` 的相位：改名之后的登记行

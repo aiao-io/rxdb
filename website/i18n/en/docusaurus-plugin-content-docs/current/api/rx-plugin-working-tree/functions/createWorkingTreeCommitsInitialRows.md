@@ -4,23 +4,26 @@
 function createWorkingTreeCommitsInitialRows(entityManager, branchIds): any[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts#L54)
+Defined in: [rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts#L54)
 
-Creates all initial rows of the epic-006 persistence layer (§8 steps 2–3)
+造出 epic-006 持久层的全部初始行（§8 第 2–3 步）
 
 ## Parameters
 
-| Parameter       | Type                                                    | Description                                                       |
-| --------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
-| `entityManager` | [`EntityManager`](../../rx/interfaces/EntityManager.md) | The entity manager used for `instantiate()`                       |
-| `branchIds`     | readonly `string`[]                                     | The branch ids to initialize, in the order generations are issued |
+| Parameter       | Type                                                   | Description                             |
+| --------------- | ------------------------------------------------------ | --------------------------------------- |
+| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 用于 `instantiate()` 的实体管理器       |
+| `branchIds`     | readonly `string`[]                                    | 需要初始化的分支 id，顺序即代际发放顺序 |
 
 ## Returns
 
 `any`[]
 
-Unpersisted initial row instances; the caller is responsible for writing them in **one** transaction
+未落库的初始行实例，调用方负责在**一个**事务里写下去
 
 ## Remarks
 
-New and existing databases take two completely different paths — a new database writes them once alongside table creation in `createTables()`, an existing one backfills them in createWorkingTreeCommitsMigration's transaction. The two paths' initial values must be field-for-field identical, otherwise "newly created" and "upgraded" databases are two kinds of databases from day one. So initial rows are generated in this one place only, and both sides call it.
+新库与既有库走的是两条完全不同的路径——新库在 `createTables()` 里随建表一次性写入，
+既有库在 createWorkingTreeCommitsMigration 的事务里补写。两条路径的初始值
+必须逐字段相同，否则「新建的库」与「升上来的库」会从第一天起就是两种库。
+所以初始行只此一处生成，两边都调它。

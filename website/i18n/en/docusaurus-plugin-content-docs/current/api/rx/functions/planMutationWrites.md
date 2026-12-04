@@ -4,32 +4,32 @@
 function planMutationWrites<T>(mutations): EntityWriteStep<T>[];
 ```
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L160)
+Defined in: [rx/src/system/exclusion-write-order.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L160)
 
-Plans the execution order for one batch write (`mutations`).
+给一次批量写入（`mutations`）排执行顺序。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter   | Type                                                               | Description     |
-| ----------- | ------------------------------------------------------------------ | --------------- |
-| `mutations` | [`RxDBMutationsMap`](../interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | The batch write |
+| Parameter   | Type                                                                    | Description |
+| ----------- | ----------------------------------------------------------------------- | ----------- |
+| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量写入    |
 
 ## Returns
 
-[`EntityWriteStep`](../interfaces/EntityWriteStep.md)&lt;`T`&gt;[]
+[`EntityWriteStep`](/api/rx/interfaces/EntityWriteStep.md)&lt;`T`&gt;[]
 
-The steps to execute in order
+依次执行的步骤
 
 ## Remarks
 
-Entities without an exclusion range keep their original order: insert → update → delete. For entities that declare an exclusion range, deletes and updates move
-before all inserts (delete → update → insert), and within updates the narrowing kind comes first (see this file's @fileoverview).
+没有区间排他的实体维持原顺序：插入 → 更新 → 删除。声明了区间排他的实体，删除与更新提到
+全部插入之前（删除 → 更新 → 插入），更新内部收窄类在前（见本文件 @fileoverview）。
 
-The same instance that is **both created and updated / deleted** within one batch is not moved up — moving it up would change its semantics
-(updating a row that does not exist yet and then inserting would lose that update in the final state); they stay in their original positions.
+同一批里**既被创建、又被更新 / 删除**的同一个实例不提前——提前会改写它的语义
+（先更新一行还不存在的行、再插入，终态就丢了那次更新）；它们留在原来的位置。

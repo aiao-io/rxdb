@@ -4,19 +4,20 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rxdb-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-sync-state.ts#L69)
+Defined in: [rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-sync-state.ts#L69)
 
-Reads the current database's sync state.
+读取当前数据库的同步状态。
 
 ## Returns
 
-[`SyncStateResource`](../interfaces/SyncStateResource.md)
+[`SyncStateResource`](/api/rx-vue/interfaces/SyncStateResource.md)
 
-See [SyncStateResource](../interfaces/SyncStateResource.md)
+见 [SyncStateResource](/api/rx-vue/interfaces/SyncStateResource.md)
 
 ## Throws
 
-No provider and database not ready each throw a distinct message; when an async source fails to create, the creation error is thrown as-is (same semantics as `useRxDB`)
+没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
+原样抛出创建异常（与 `useRxDB` 同语义）
 
 ## Example
 
@@ -28,16 +29,21 @@ const sync = useSyncState();
 </script>
 
 <template>
-  <span v-if="!sync.online.value">Offline · {{ sync.pendingCount }} pending push</span>
+  <span v-if="!sync.online.value">离线 · 待推 {{ sync.pendingCount }} 条</span>
 </template>
 ```
 
 ## Remarks
 
-**Must be called inside setup** — it gets the database via `useRxDB()` (`inject` is only available during setup), and the subscription is unsubscribed automatically when the current scope is destroyed.
+**必须在 setup 中调用** —— 它经 `useRxDB()` 取库（`inject` 只在 setup 期可用），
+订阅随当前作用域销毁自动退订。
 
-When the database is unavailable it **throws instead of** returning an "everything is fine" default: that would masquerade "the panel is not connected" as "there is nothing to push" — staying silent exactly when a voice is needed most.
+数据库取不到时**抛错而不是**返回一份「一切正常」的默认值：那会把「面板没接上」
+伪装成「没有待推变更」，恰好是最需要出声的时候不出声。
 
-The upstream is a `BehaviorSubject`-backed stream, so subscribing immediately overwrites the initial value, meaning the `snapshot` initial value given here is effectively unobservable — it is still taken from the same snapshot, introducing no second initial-value convention.
+上游是 `BehaviorSubject` 支撑的流，订阅当场就会覆盖初值，因此这里给的
+`snapshot` 初值实际上观察不到 —— 它仍取自同一份快照，不引入第二个初值口径。
 
-When `provideRxDB()` received a caller-held `Ref`, swapping in another ready database unsubscribes from the old database on the spot, starts from the new database's snapshot and follows it (same semantics as React re-fetching the hub when the provider changes); when the `Ref` temporarily becomes `undefined`, the previous database's state is kept until the next database becomes ready.
+`provideRxDB()` 收调用方持有的 `Ref` 时，换成另一个已就绪的库会当场退掉旧库的订阅、
+从新库的快照起步并跟随它（与 React 随 provider 重新取 hub 同语义）；`Ref` 暂时变成
+`undefined` 时保持上一个库的状态，直到下一个库就绪。

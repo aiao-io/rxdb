@@ -4,9 +4,9 @@
 type EventOrigin = 'cross-tab';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L190)
+Defined in: [rx/src/rx-events.ts:194](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L194)
 
-Event origin marker
+事件来源标记
 
-- `undefined` or absent: an original event produced locally in the current tab
-- `'cross-tab'`: an event received from another tab via BroadcastChannel
+- `undefined` 或不存在：本地当前 tab 产生的原始事件
+- `'cross-tab'`：从其他 tab 通过 BroadcastChannel 接收的事件

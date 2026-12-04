@@ -4,16 +4,16 @@
 function useRxDBRef(): RxDBRef<RxDB>;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L210)
+Defined in: [rx-vue/src/rx-vue.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L210)
 
-Gets the provided reactive RxDB reference.
+获取已提供的 RxDB 响应式引用。
 
 ## Returns
 
-[`RxDBRef`](../type-aliases/RxDBRef.md)&lt;[`RxDB`](../../rx/classes/RxDB.md)&gt;
+[`RxDBRef`](/api/rx-vue/type-aliases/RxDBRef.md)&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;
 
-The read-only reference from the current provider, allowing the database to become ready asynchronously.
+当前 provider 中的只读引用，允许数据库异步就绪。
 
 ## Throws
 
-Throws when no RxDB provider is found.
+未找到 RxDB provider 时抛出错误。

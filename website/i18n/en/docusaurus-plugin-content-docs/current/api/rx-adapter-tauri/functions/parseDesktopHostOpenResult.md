@@ -4,22 +4,22 @@
 function parseDesktopHostOpenResult(value): DesktopHostOpenResult;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:481
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:481](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L481)
 
-Validates the `open` response.
+校验 `open` 响应。
 
 ## Parameters
 
-| Parameter | Type      | Description                              |
-| --------- | --------- | ---------------------------------------- |
-| `value`   | `unknown` | Unvalidated payload returned by the host |
+| Parameter | Type      | Description           |
+| --------- | --------- | --------------------- |
+| `value`   | `unknown` | host 返回的未校验负载 |
 
 ## Returns
 
-[`DesktopHostOpenResult`](../interfaces/DesktopHostOpenResult.md)
+[`DesktopHostOpenResult`](/api/rx-adapter-tauri/interfaces/DesktopHostOpenResult.md)
 
-The open result that passed validation
+校验通过的打开结果
 
 ## Throws
 
-Throws `protocol_violation` when the shape is invalid or the protocol version does not match
+形状非法或协议版本不匹配时抛 `protocol_violation`

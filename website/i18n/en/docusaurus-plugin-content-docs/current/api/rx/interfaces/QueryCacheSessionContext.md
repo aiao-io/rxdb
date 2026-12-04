@@ -4,15 +4,15 @@ sidebar_label: 'QueryCacheSessionContext⟨T⟩'
 
 # QueryCacheSessionContext`<T>`
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L91)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L91)
 
-Everything needed to build a session, prepared and injected by the core.
+建会话需要的一切，全部由核心备好后注入。
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Description |
-| ----------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | Entity type |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 ## Properties
 
@@ -22,9 +22,9 @@ Everything needed to build a session, prepared and injected by the core.
 entityName: string;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L95)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L95)
 
-The entity name in the metadata (`EntityType.name` is unreliable after bundling/minification).
+元数据里的实体名（打包压缩后 `EntityType.name` 不可靠）
 
 ---
 
@@ -34,9 +34,9 @@ The entity name in the metadata (`EntityType.name` is unreliable after bundling/
 EntityType: T;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L93)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L93)
 
-The entity class.
+实体类
 
 ---
 
@@ -46,9 +46,9 @@ The entity class.
 localCacheFirst: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L97)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L97)
 
-`sync.local.localCacheFirst`, taken by the call site where the union type has been narrowed.
+`sync.local.localCacheFirst`，由调用点在联合类型已收窄处取出
 
 ---
 
@@ -58,18 +58,17 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:97](http
 pendingWriteIds: QueryCachePendingWriteIds;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L114)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L114)
 
-Which ids the query outbox currently occupies.
+查询出站队列此刻占着哪些 id。
 
 #### Remarks
 
-The production implementation is `@aiao/rx-plugin-sync`'s `pendingQueryCacheWriteIds`, which reads the
-`rxdb_change` / `rxdb_sync` system tables on the local adapter via `localAdapter$` (since US-025 phase C no
-longer via `versionManager`; since phase D it leaves the core together with the outbox). **Being injected by
-the core** instead of letting the plugin ask by itself is the entire content of B5: the read-path plugin keeps
-zero dependency on the write-back-outbox implementation — the two plugins do not know each other and only meet
-at the single line of `Repository`.
+生产实现是 `@aiao/rx-plugin-sync` 的 `pendingQueryCacheWriteIds`，它经 `localAdapter$`
+读本地适配器上的 `rxdb_change` / `rxdb_sync` 系统表（自 US-025 阶段 C 起不再经
+`versionManager`，阶段 D 起随出站队列一起出核心）。**由核心注入**而不是让插件自己去问，
+是 B5 的全部内容：读路径插件对写回出站的实现保持零依赖 —— 两个插件谁都不认识谁，
+只在 `Repository` 这一行相遇。
 
 ---
 
@@ -79,9 +78,9 @@ at the single line of `Repository`.
 reachability: ReachabilityMonitor;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L101)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L101)
 
-Remote reachability monitor.
+远端可达性监视器
 
 ---
 
@@ -91,9 +90,9 @@ Remote reachability monitor.
 syncStaleTime: number | undefined;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L99)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L99)
 
-`sync.local.syncStaleTime`; `undefined` means using the implementation side's default window.
+`sync.local.syncStaleTime`；`undefined` 表示用实现侧的缺省窗口
 
 ---
 
@@ -103,6 +102,6 @@ Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:99](http
 syncState: SyncStateHub;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L103)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L103)
 
-Sync state hub.
+同步状态面板

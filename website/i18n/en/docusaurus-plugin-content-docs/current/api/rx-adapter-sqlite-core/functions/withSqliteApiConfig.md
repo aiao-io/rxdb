@@ -4,12 +4,12 @@
 function withSqliteApiConfig<T>(config, run): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L66)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L66)
 
-Temporarily sets `globalThis.sqlite3ApiConfig`, runs `run`, then restores the original value.
+临时设置 `globalThis.sqlite3ApiConfig`，执行 `run` 后恢复原值。
 
-`@sqlite.org/sqlite-wasm` passes init configuration through a global variable;
-this function guarantees that multiple concurrent loads do not overwrite each other's configuration.
+`@sqlite.org/sqlite-wasm` 通过全局变量传递初始化配置；
+此函数保证多个并发加载不互相覆盖配置。
 
 ## Type Parameters
 
@@ -19,13 +19,13 @@ this function guarantees that multiple concurrent loads do not overwrite each ot
 
 ## Parameters
 
-| Parameter | Type                                | Description                                                    |
-| --------- | ----------------------------------- | -------------------------------------------------------------- |
-| `config`  | `Record`&lt;`string`, `unknown`&gt; | Fields to merge into the existing configuration                |
-| `run`     | () => `Promise`&lt;`T`&gt;          | Async function to execute while the configuration is in effect |
+| Parameter | Type                                | Description                  |
+| --------- | ----------------------------------- | ---------------------------- |
+| `config`  | `Record`&lt;`string`, `unknown`&gt; | 要合并到现有配置中的字段     |
+| `run`     | () => `Promise`&lt;`T`&gt;          | 在配置生效期间执行的异步函数 |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-`run`'s return value
+`run` 的返回值

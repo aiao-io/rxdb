@@ -4,6 +4,6 @@
 const ADMIN_SHELL: InjectionToken<AdminShell<LucideIconInput>>;
 ```
 
-Defined in: [rxdb-admin-angular/src/context.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/context.ts#L21)
+Defined in: [rx-admin-angular/src/context.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/context.ts#L21)
 
-The admin shell in the current injector.
+当前注入器中的后台外壳。

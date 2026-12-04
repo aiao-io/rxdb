@@ -4,19 +4,21 @@
 function buildResetFtsSql(plan): string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/fts5-runtime.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/fts5-runtime.ts#L181)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L181)
 
 **`Internal`**
 
-FTS5 virtual table reset command: clears the index but keeps the table structure.
+FTS5 虚拟表 reset 命令：清空索引但保留表结构。
 
-Must use `INSERT INTO <fts>(<fts>) VALUES('delete-all')` — FTS5 virtual tables do not support a plain `DELETE FROM <fts>` (it throws in external-content mode), and there is no UNIQUE constraint, so deduplication cannot rely on `INSERT OR IGNORE`.
+必须用 `INSERT INTO <fts>(<fts>) VALUES('delete-all')`——FTS5 虚拟表不支持
+普通的 `DELETE FROM <fts>`（external-content 模式下会抛错），且没有 UNIQUE 约束，
+不能依赖 `INSERT OR IGNORE` 去重。
 
 ## Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `plan`    | [`FtsInstallPlan`](../interfaces/FtsInstallPlan.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `plan`    | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
 
 ## Returns
 

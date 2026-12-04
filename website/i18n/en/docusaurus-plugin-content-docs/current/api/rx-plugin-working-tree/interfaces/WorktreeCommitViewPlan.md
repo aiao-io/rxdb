@@ -1,8 +1,8 @@
 # WorktreeCommitViewPlan
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L30)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L30)
 
-The path to walk back when the commit view can be opened.
+提交视图打得开时，往回推要走的路。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The path to walk back when the commit view can be opened.
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L32)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L32)
 
-The current active branch
+当前 active 分支
 
 ---
 
@@ -24,6 +24,6 @@ The current active branch
 readonly path: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L34)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L34)
 
-The commits to apply in reverse, in replay order (HEAD first), excluding the target commit itself
+要反向应用的提交，按重放顺序（HEAD 在前），不含目标提交自身

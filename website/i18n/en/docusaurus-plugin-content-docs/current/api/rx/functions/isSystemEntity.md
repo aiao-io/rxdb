@@ -4,25 +4,28 @@
 function isSystemEntity(EntityClass): boolean;
 ```
 
-Defined in: [packages/rx/src/system/system-entities.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-entities.ts#L143)
+Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L150)
 
-Determines whether an entity class is a system table injected by RxDB
+判断一个实体类是不是 RxDB 注入的系统表
 
 ## Parameters
 
-| Parameter     | Type                                          | Description              |
-| ------------- | --------------------------------------------- | ------------------------ |
-| `EntityClass` | [`EntityType`](../type-aliases/EntityType.md) | The entity class to test |
+| Parameter     | Type                                               | Description    |
+| ------------- | -------------------------------------------------- | -------------- |
+| `EntityClass` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 待判定的实体类 |
 
 ## Returns
 
 `boolean`
 
-`true` when it matches [SYSTEM\_ENTITIES](../variables/SYSTEM_ENTITIES.md)
+命中 [SYSTEM\_ENTITIES](/api/rx/variables/SYSTEM_ENTITIES.md) 时为 `true`
 
 ## Remarks
 
-System tables are **not integrator data**: they have no `sync` of their own, so in the eyes of [getSyncType](getSyncType.md) they follow the database-level configuration and get classified into the same sync type as business entities. Everywhere that "enumerates integrator repositories by sync type" must first pull them out with this predicate; otherwise, when the database-level configuration changes, system tables get swept into pipelines they never participate in.
+系统表**不是接入方数据**：它们没有自己的 `sync`，因此在
+[getSyncType](/api/rx/functions/getSyncType.md) 眼里会跟随库级配置，被判成与业务实体同一个同步类型。
+凡是「按同步类型枚举接入方仓库」的地方都得先用本谓词把它们摘出去，
+否则库级配置一变，系统表就跟着被送进它们从不参与的管道。
 
 ## Example
 

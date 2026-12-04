@@ -4,9 +4,9 @@ sidebar_label: 'EntityDialogControllerOptions⟨TData⟩'
 
 # EntityDialogControllerOptions`<TData>`
 
-Defined in: [packages/rx-model/src/entity-dialog/headless.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L10)
+Defined in: [rx-model/src/entity-dialog/headless.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-dialog/headless.ts#L10)
 
-The dialog's initial data and open state.
+对话框初始数据及打开状态。
 
 ## Type Parameters
 
@@ -22,7 +22,7 @@ The dialog's initial data and open state.
 readonly data?: TData;
 ```
 
-Defined in: [packages/rx-model/src/entity-dialog/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L11)
+Defined in: [rx-model/src/entity-dialog/headless.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-dialog/headless.ts#L11)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model/src/entity-dialog/headless.ts:11](https://github.
 readonly open?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-dialog/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L12)
+Defined in: [rx-model/src/entity-dialog/headless.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-dialog/headless.ts#L12)

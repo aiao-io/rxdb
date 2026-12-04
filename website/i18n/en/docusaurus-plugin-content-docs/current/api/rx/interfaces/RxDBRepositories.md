@@ -1,24 +1,22 @@
 # RxDBRepositories
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1200)
+Defined in: [rx/src/rx-adapter.ts:1279](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1279)
 
-Type registry of registered facade repositories.
+已注册门面仓储的类型注册表
 
 ## Remarks
 
-The name table of the facade axis (`@Entity({ repository: 'X' })` → what `getRepository(E)` returns).
-The core only ships one entry, `Repository` (registered at runtime by the `EntityManager`'s constructor);
-plugin packages merge their own facades in via `declare module '@aiao/rx'`, first-class citizens alongside
-the core's entry (`TreeRepository` comes from `@aiao/rx-plugin-tree`).
+门面轴（`@Entity({ repository: 'X' })` → `getRepository(E)` 拿到什么）的名字表。
+核心只自带 `Repository` 一项（由 `EntityManager` 的构造函数登记到运行期），
+插件包用 `declare module '@aiao/rx'` 把自己的门面合并进来，与核心那项同为一等公民
+（`TreeRepository` 就来自 `@aiao/rx-plugin-tree`）。
 
-Same template as [RxDBAdapters](RxDBAdapters.md), same taboo: **never add an index signature**.
-Once added, `keyof RxDBRepositories` collapses to `string`, and every `declare module` silently stops working.
-The "name may be any string" concern is carried by the `(string & {})` branch of
-[RxDBRepositoryName](../type-aliases/RxDBRepositoryName.md).
+与 [RxDBAdapters](/api/rx/interfaces/RxDBAdapters.md) 同一套模板，同一个禁忌：**绝不能加索引签名**。
+一旦加上，`keyof RxDBRepositories` 就塌成 `string`，所有 `declare module` 静默失效。
+「名字可以是任意字符串」这件事由 [RxDBRepositoryName](/api/rx/type-aliases/RxDBRepositoryName.md) 的 `(string & {})` 那一支承担。
 
-Values are written as `typeof X` (constructor type) rather than instance type: the type parameters of the
-three facades all lack defaults, so the instance type cannot be written out here — and what the registry
-wants in the first place is "which class".
+值写成 `typeof X`（构造器类型）而非实例类型：三个门面的类型形参都无默认值，
+实例类型在这里写不出来，而注册表要的本来就是「哪个类」。
 
 ## Example
 
@@ -38,4 +36,4 @@ declare module '@aiao/rx' {
 Repository: typeof Repository;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1201)
+Defined in: [rx/src/rx-adapter.ts:1280](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1280)

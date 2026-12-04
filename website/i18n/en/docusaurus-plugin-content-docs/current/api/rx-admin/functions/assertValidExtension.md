@@ -4,15 +4,15 @@
 function assertValidExtension(extension): void;
 ```
 
-Defined in: [preferences/schema/extension.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/extension.ts#L39)
+Defined in: [preferences/schema/extension.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/extension.ts#L39)
 
-Validates the extension declaration itself; called on registration and throws immediately when invalid.
+校验扩展声明本身，注册时调用，非法立即抛错。
 
 ## Parameters
 
-| Parameter   | Type                                                          | Description                |
-| ----------- | ------------------------------------------------------------- | -------------------------- |
-| `extension` | [`PreferenceExtension`](../interfaces/PreferenceExtension.md) | The extension declaration. |
+| Parameter   | Type                                                                     | Description |
+| ----------- | ------------------------------------------------------------------------ | ----------- |
+| `extension` | [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md) | 扩展声明。  |
 
 ## Returns
 
@@ -20,4 +20,4 @@ Validates the extension declaration itself; called on registration and throws im
 
 ## Throws
 
-When the key is invalid, a `select` has no options, a `number` range is inverted, or the default value does not match the declaration.
+键不合法、`select` 缺选项、`number` 范围颠倒、默认值不符合声明时。

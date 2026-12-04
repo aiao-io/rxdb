@@ -1,18 +1,18 @@
 # ITreeEntity
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L8)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L8)
 
-Base entity interface
-Defines the basic properties shared by all entities, to sync better with remote data
-All entity classes should implement this interface
+实体基础接口
+定义所有实体共有的基本属性，为了能更好地与远程数据同步
+所有实体类都应该实现这个接口
 
 ## Extends
 
-- [`IEntity`](../../rx/interfaces/IEntity.md)
+- [`IEntity`](/api/rx/interfaces/IEntity.md)
 
 ## Extended by
 
-- [`ISortableTreeEntity`](ISortableTreeEntity.md)
+- [`ISortableTreeEntity`](/api/rx-plugin-tree/interfaces/ISortableTreeEntity.md)
 
 ## Properties
 
@@ -22,13 +22,13 @@ All entity classes should implement this interface
 createdAt: Date;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:112
+Defined in: [rx/dist/entity/entity.interface.d.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L112)
 
-Creation time
+创建时间
 
 #### Inherited from
 
-[`IEntity`](../../rx/interfaces/IEntity.md).[`createdAt`](../../rx/interfaces/IEntity.md#createdat)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`createdAt`](/api/rx/interfaces/IEntity.md#createdat)
 
 ---
 
@@ -38,13 +38,13 @@ Creation time
 createdBy?: string | null;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:120
+Defined in: [rx/dist/entity/entity.interface.d.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L120)
 
-Creator
+创建人
 
 #### Inherited from
 
-[`IEntity`](../../rx/interfaces/IEntity.md).[`createdBy`](../../rx/interfaces/IEntity.md#createdby)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`createdBy`](/api/rx/interfaces/IEntity.md#createdby)
 
 ---
 
@@ -54,9 +54,10 @@ Creator
 hasChildren?: boolean | null;
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L19)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L19)
 
-Whether there are child nodes. Auto-filled by the computed property of `TreeAdjacencyListEntityBase`; read-only for the application layer. This field is `null` for entities without `features.tree.hasChildren` enabled.
+是否有子节点。由 `TreeAdjacencyListEntityBase` 的计算属性自动填充，应用层只读。
+未启用 `features.tree.hasChildren` 的实体此字段为 `null`。
 
 ---
 
@@ -66,13 +67,13 @@ Whether there are child nodes. Auto-filled by the computed property of `TreeAdja
 id: RxDBEntityId;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:108
+Defined in: [rx/dist/entity/entity.interface.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L108)
 
 id
 
 #### Inherited from
 
-[`IEntity`](../../rx/interfaces/IEntity.md).[`id`](../../rx/interfaces/IEntity.md#id)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`id`](/api/rx/interfaces/IEntity.md#id)
 
 ---
 
@@ -82,9 +83,11 @@ id
 parentId?: RxDBEntityId | null;
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L14)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L14)
 
-Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rx/type-aliases/RxDBEntityId.md) domain as [IEntity.id](#id) — a tree's `parentId` points at exactly another node's `id`, so both must allow the same types (`string | number | bigint`); otherwise a tree with numeric primary keys could not be expressed at the type level at all.
+父节点主键。与 [IEntity.id](#id) 同属 [RxDBEntityId](/api/rx/type-aliases/RxDBEntityId.md) 域 ——
+一棵树的 `parentId` 指向的正是另一个节点的 `id`，两者必须允许同样的类型
+（`string | number | bigint`），否则数值主键的树在类型层根本无法表达。
 
 ---
 
@@ -94,13 +97,13 @@ Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rx/type
 updatedAt: Date;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:116
+Defined in: [rx/dist/entity/entity.interface.d.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L116)
 
-Update time
+更新时间
 
 #### Inherited from
 
-[`IEntity`](../../rx/interfaces/IEntity.md).[`updatedAt`](../../rx/interfaces/IEntity.md#updatedat)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedAt`](/api/rx/interfaces/IEntity.md#updatedat)
 
 ---
 
@@ -110,10 +113,10 @@ Update time
 updatedBy?: string | null;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:124
+Defined in: [rx/dist/entity/entity.interface.d.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L124)
 
-Updater
+更新人
 
 #### Inherited from
 
-[`IEntity`](../../rx/interfaces/IEntity.md).[`updatedBy`](../../rx/interfaces/IEntity.md#updatedby)
+[`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedBy`](/api/rx/interfaces/IEntity.md#updatedby)

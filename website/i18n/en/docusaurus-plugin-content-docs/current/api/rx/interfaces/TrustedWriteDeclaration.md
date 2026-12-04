@@ -1,19 +1,17 @@
 # TrustedWriteDeclaration
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L38)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L38)
 
-The self-reported identity of one trusted write.
+一次受信写的自报身份
 
 ## Remarks
 
-The three fields correspond word-for-word to [trustedCallsiteKey](../functions/trustedCallsiteKey.md), because
-that is what is used to look up the registry. Having the call site report `entrance` directly would be worse:
-the registry and the call site would each store a copy of the entrance, and when one is changed but the other
-missed, nothing would report an error.
+三段与 [trustedCallsiteKey](/api/rx/functions/trustedCallsiteKey.md) 逐字对应，因为它就是拿来查登记表的。让调用点直接报
+`entrance` 反而更糟：登记表与调用点各存一份入口，改一处漏一处时没有任何东西会报错。
 
 ## Extended by
 
-- [`ResolvedTrustedWrite`](ResolvedTrustedWrite.md)
+- [`ResolvedTrustedWrite`](/api/rx/interfaces/ResolvedTrustedWrite.md)
 
 ## Properties
 
@@ -23,16 +21,15 @@ missed, nothing would report an error.
 readonly file: string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L47)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L47)
 
-The **basename** of the file containing the call site.
+调用点所在文件的**基名**
 
 #### Remarks
 
-Carries neither package name nor directory, matching the `file` column of
-[TRUSTED\_CALLSITE\_REGISTRY](../variables/TRUSTED_CALLSITE_REGISTRY.md). US-025 moved the 9 call sites out of
-`packages/rx/src/version/` into `@aiao/rx-plugin-history` and `@aiao/rx-plugin-sync`; the basename key
-exists exactly for this: the move only changed directories, and not one cell of the key moved.
+不带包名也不带目录，与 [TRUSTED\_CALLSITE\_REGISTRY](/api/rx/variables/TRUSTED_CALLSITE_REGISTRY.md) 的 `file` 列同构。US-025 把 9 个
+调用点从 `packages/rx/src/version/` 搬进了 `@aiao/rx-plugin-history` 与
+`@aiao/rx-plugin-sync`，基名键正是为此：搬迁只换了目录，键一格都没动。
 
 ---
 
@@ -42,9 +39,9 @@ exists exactly for this: the move only changed directories, and not one cell of 
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L53)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L53)
 
-The intent self-reported by the call site.
+调用点自报的意图
 
 ---
 
@@ -54,6 +51,6 @@ The intent self-reported by the call site.
 readonly symbol: string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L50)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L50)
 
-The innermost named function that initiated this write.
+发起这次写的最内层具名函数

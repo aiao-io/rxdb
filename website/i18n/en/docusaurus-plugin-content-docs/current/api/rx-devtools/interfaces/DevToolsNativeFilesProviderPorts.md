@@ -1,8 +1,8 @@
 # DevToolsNativeFilesProviderPorts
 
-Defined in: [native/native-files-provider.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L88)
+Defined in: [native/native-files-provider.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L88)
 
-The construction ports of the native `files` provider.
+原生 `files` provider 的构造端口。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction ports of the native `files` provider.
 readonly filesystem: DevToolsNativeFilesystem;
 ```
 
-Defined in: [native/native-files-provider.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L90)
+Defined in: [native/native-files-provider.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L90)
 
-The host file capabilities.
+宿主文件能力。
 
 ---
 
@@ -24,9 +24,9 @@ The host file capabilities.
 readonly maxTransferBytes: number;
 ```
 
-Defined in: [native/native-files-provider.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L92)
+Defined in: [native/native-files-provider.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L92)
 
-The per-transfer limit declared in the descriptor; must be the host's **real** limit.
+descriptor 声明的单次传输上限；必须是 host 的**真实**上限。
 
 ---
 
@@ -36,15 +36,17 @@ The per-transfer limit declared in the descriptor; must be the host's **real** l
 readonly runtime: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [native/native-files-provider.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L103)
+Defined in: [native/native-files-provider.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L103)
 
-The host source shown in the descriptor.
+descriptor 显示用的宿主来源。
 
 #### Remarks
 
-**Required, with no default**: `kind: 'native-files'` is host-independent (Electron and Tauri use the same kind, the same operations and state machine), and this display field is the only thing that distinguishes the two ends. Giving it a default would let one end silently claim to be the other when it forgets to declare — that is a fallback, not a default.
+**必填、无默认值**：`kind: 'native-files'` 是宿主无关的（Electron 与 Tauri 用同一个 kind、
+同一套操作与状态机），能区分两端的只有这一个显示字段。给它一个默认值就等于让某一端在
+忘记声明时静默自称成另一端——那是一条 fallback，而不是缺省。
 
-It only goes into the descriptor and does not participate in any behavioral branch: the same kind must have the same operations and limits under different runtimes.
+只进 descriptor，不参与任何行为分支：同一个 kind 在不同 runtime 下的操作与限额必须相同。
 
 ---
 
@@ -54,10 +56,12 @@ It only goes into the descriptor and does not participate in any behavioral bran
 readonly snapshot?: DevToolsSnapshotPorts;
 ```
 
-Defined in: [native/native-files-provider.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-files-provider.ts#L112)
+Defined in: [native/native-files-provider.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L112)
 
-The diagnostic snapshot ports; when given, the provider additionally provides snapshot materialization and paging (AC#48).
+诊断快照端口；给定时 provider 额外提供 snapshot 物化与分页（AC#48）。
 
 #### Remarks
 
-When omitted, only file read/write is available and the `snapshot` mode of `files.list` answers `provider_unsupported`. A snapshot is not an independent message type or operation in the protocol — it switches through the parameters of `files.list` into the provider-internal [DevToolsSnapshotStore](DevToolsSnapshotStore.md), adding no new kind / error code / message type.
+省略即只读/写文件，`files.list` 的 `snapshot` 模式回 `provider_unsupported`。快照不是
+协议里独立的消息类型或操作——它经 `files.list` 的参数切换走 provider 内部的
+[DevToolsSnapshotStore](/api/rx-devtools/interfaces/DevToolsSnapshotStore.md)，不新增 kind / 错误码 / 消息类型。

@@ -4,18 +4,18 @@
 function createDevToolsDesktopSettingsProvider(runtime): DevToolsProvider;
 ```
 
-Defined in: [native/settings-provider.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/settings-provider.ts#L50)
+Defined in: [native/settings-provider.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/settings-provider.ts#L50)
 
-Creates a desktop `settings` provider.
+建一个桌面 `settings` provider。
 
 ## Parameters
 
-| Parameter | Type                                     | Description                                      |
-| --------- | ---------------------------------------- | ------------------------------------------------ |
-| `runtime` | `"browser"` \| `"electron"` \| `"tauri"` | Display-only host origin (`electron` / `tauri`). |
+| Parameter | Type                                     | Description                                |
+| --------- | ---------------------------------------- | ------------------------------------------ |
+| `runtime` | `"browser"` \| `"electron"` \| `"tauri"` | 显示用的宿主来源（`electron` / `tauri`）。 |
 
 ## Returns
 
-[`DevToolsProvider`](../interfaces/DevToolsProvider.md)
+[`DevToolsProvider`](/api/rx-devtools/interfaces/DevToolsProvider.md)
 
-A provider that always returns `export_unsupported` for `export` and `provider_unsupported` for all other operations.
+对 `export` 恒回 `export_unsupported`、对其余操作回 `provider_unsupported` 的 provider。

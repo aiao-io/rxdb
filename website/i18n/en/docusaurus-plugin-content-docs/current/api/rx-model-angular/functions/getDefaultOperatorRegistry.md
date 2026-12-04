@@ -4,12 +4,12 @@
 function getDefaultOperatorRegistry(): OperatorRegistry;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:137
+Defined in: [rx-model/dist/query-builder/services/operator-registry.service.d.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts#L137)
 
-Gets the default operator registry
+获取默认操作符注册表
 
 ## Returns
 
-[`OperatorRegistry`](../classes/OperatorRegistry.md)
+[`OperatorRegistry`](/api/rx-model-angular/classes/OperatorRegistry.md)
 
-The globally shared default OperatorRegistry instance (lazily initialized)
+全局共享的默认 OperatorRegistry 实例（懒初始化）

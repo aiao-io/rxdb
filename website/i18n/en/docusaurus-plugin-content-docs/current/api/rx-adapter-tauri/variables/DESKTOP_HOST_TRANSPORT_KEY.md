@@ -4,11 +4,11 @@
 const DESKTOP_HOST_TRANSPORT_KEY: '__aiaoRxdbDesktopHost__' = '__aiaoRxdbDesktopHost__';
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:70
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L70)
 
-Key the preload uses when mounting the transport layer on the renderer global.
+preload 把传输层挂到 renderer 全局时使用的键。
 
 ## Remarks
 
-Under Electron it is injected via `contextBridge.exposeInMainWorld(DESKTOP_HOST_TRANSPORT_KEY, ...)`.
-The package prefix in the name avoids colliding with the host application's own globals.
+Electron 下由 `contextBridge.exposeInMainWorld(DESKTOP_HOST_TRANSPORT_KEY, ...)` 注入。
+名字带包前缀是为了避免与宿主应用自己的全局撞车。

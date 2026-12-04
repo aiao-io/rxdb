@@ -4,18 +4,18 @@ sidebar_label: 'IEntityStaticType⟨StaticTypes⟩'
 
 # IEntityStaticType`<StaticTypes>`
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L44)
+Defined in: [rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L44)
 
-The static types of an entity
+实体的静态类型
 
 ## Remarks
 
-Only a minimal commitment to "a shape attachable to a class constructor". Has **no** runtime field:
-`ENTITY_STATIC_TYPES` is a `unique symbol` rather than a string key, so type inference only takes
-the `StaticTypes` generic parameter, and nothing enumerable becomes an own property after compilation.
+仅作"可挂在类构造器上的形状"的最小承诺。**没有**运行时字段：
+`ENTITY_STATIC_TYPES` 是 `unique symbol` 而非字符串键，类型推导时只取
+`StaticTypes` 这个泛型参数，编译后不会变成可枚举的 own property。
 
-Actually attaching the "declared static types" to the class is done by the back-reference of [transitionMetadata](../functions/transitionMetadata.md)
-(the `ENTITY_TYPE` slot); this interface only plays the role of type merging.
+实际把"声明的静态类型"挂到类上的操作由 [transitionMetadata](/api/rx/functions/transitionMetadata.md) 的
+反向引用（`ENTITY_TYPE` 槽位）完成；本接口只承担类型合并的角色。
 
 ## Type Parameters
 
@@ -31,4 +31,4 @@ Actually attaching the "declared static types" to the class is done by the back-
 [ENTITY_STATIC_TYPES]?: StaticTypes;
 ```
 
-Defined in: [packages/rx/src/entity/entity.interface.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L45)
+Defined in: [rx/src/entity/entity.interface.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L45)

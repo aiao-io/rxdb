@@ -4,15 +4,16 @@
 function getMonotonicUpdatedAt<T>(entity, preferred?): Date;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L64)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L64)
 
-Guarantees that updatedAt increases monotonically: when multiple updates happen within the same millisecond it increments by 1ms, so the sync side's comparison by updatedAt does not break down.
+保证 updatedAt 单调递增：
+同一毫秒内多次 update 时递增 1ms，避免同步端按 updatedAt 比较失效。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 

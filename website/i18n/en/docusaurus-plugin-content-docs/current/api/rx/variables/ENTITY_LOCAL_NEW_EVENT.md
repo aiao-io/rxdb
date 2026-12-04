@@ -4,10 +4,12 @@
 const ENTITY_LOCAL_NEW_EVENT: 'ENTITY_LOCAL_NEW';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L13)
+Defined in: [rx/src/rx-events.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L13)
 
-The entity was just `new`ed and is **not yet persisted** (`type: 'NEW'`).
+实体刚被 `new` 出来，**尚未落库**（`type: 'NEW'`）
 
 ## Remarks
 
-The difference from [ENTITY\_LOCAL\_CREATE\_EVENT](ENTITY_LOCAL_CREATE_EVENT.md) is "has it entered the database": this one is emitted in the constructor, when the entity has no database-assigned fields yet and may never be saved. Use it when the UI wants to optimistically insert a draft row into a list; use CREATE for counting real data.
+与 [ENTITY\_LOCAL\_CREATE\_EVENT](/api/rx/variables/ENTITY_LOCAL_CREATE_EVENT.md) 的区别是「有没有进数据库」：这条在构造函数里就发，
+此时实体没有数据库分配的字段，也可能永远不会被保存。UI 想在列表里乐观地插一行草稿用它，
+想统计真实数据用 CREATE。

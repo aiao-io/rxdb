@@ -1,8 +1,8 @@
 # PaletteControllerOptions
 
-Defined in: [palette/controller.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L103)
+Defined in: [palette/controller.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L103)
 
-The construction options of [PaletteController](../classes/PaletteController.md).
+[PaletteController](/api/rx-admin/classes/PaletteController.md) 的构造选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction options of [PaletteController](../classes/PaletteController.md)
 readonly debounceMs?: number;
 ```
 
-Defined in: [palette/controller.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L109)
+Defined in: [palette/controller.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L109)
 
-The asynchronous source debounce in milliseconds, 150 by default.
+异步源防抖毫秒数，缺省 150。
 
 ---
 
@@ -24,9 +24,9 @@ The asynchronous source debounce in milliseconds, 150 by default.
 readonly preferences: ReadableStore<AdminPreferences>;
 ```
 
-Defined in: [palette/controller.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L105)
+Defined in: [palette/controller.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L105)
 
-The preferences: reads the per-group result limit and the recent usage count.
+偏好：读取每组结果上限与最近使用条数。
 
 ---
 
@@ -36,9 +36,9 @@ The preferences: reads the per-group result limit and the recent usage count.
 readonly recentsKey?: string;
 ```
 
-Defined in: [palette/controller.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L111)
+Defined in: [palette/controller.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L111)
 
-The storage key of recent usage, defaulting to [PALETTE\_RECENTS\_KEY](../variables/PALETTE_RECENTS_KEY.md).
+最近使用的存储键，缺省 [PALETTE\_RECENTS\_KEY](/api/rx-admin/variables/PALETTE_RECENTS_KEY.md)。
 
 ---
 
@@ -48,6 +48,6 @@ The storage key of recent usage, defaulting to [PALETTE\_RECENTS\_KEY](../variab
 readonly storage: StorageLike;
 ```
 
-Defined in: [palette/controller.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/controller.ts#L107)
+Defined in: [palette/controller.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L107)
 
-The persistence medium of recent usage.
+最近使用的持久化介质。

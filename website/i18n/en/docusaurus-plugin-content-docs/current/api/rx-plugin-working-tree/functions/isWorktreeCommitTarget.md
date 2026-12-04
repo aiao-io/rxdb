@@ -4,18 +4,18 @@
 function isWorktreeCommitTarget(target): target is WorktreeCommitTarget;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-target.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-target.ts#L26)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-target.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-target.ts#L26)
 
-Whether it is a commit view.
+是不是提交视图。
 
 ## Parameters
 
-| Parameter | Type                                                  | Description       |
-| --------- | ----------------------------------------------------- | ----------------- |
-| `target`  | [`WorktreeTarget`](../type-aliases/WorktreeTarget.md) | A worktree's HEAD |
+| Parameter | Type                                                                           | Description   |
+| --------- | ------------------------------------------------------------------------------ | ------------- |
+| `target`  | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) | 检出位的 HEAD |
 
 ## Returns
 
 `target is WorktreeCommitTarget`
 
-`true` when it is a commit view
+提交视图时为 `true`

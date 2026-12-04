@@ -4,10 +4,12 @@
 const DEFAULT_NOTIFY_MAX_BATCH_WAIT_MS: 100 = 100;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/notify/notification-batcher.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L33)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L33)
 
-Upper limit (in milliseconds) from when a batch window opens until it **must** flush.
+一个批量窗口从开启到**必须**冲刷的上限（毫秒）。
 
 ## Remarks
 
-With pure trailing debounce, the timer is reset indefinitely whenever the write interval is smaller than the debounce interval, and not a single event ever gets dispatched (PGL-008). This limit is checked **synchronously** on every NOTIFY arrival — adding another `setTimeout` won't do: a tight `await` loop starves the macrotask queue and the timer never fires (the same phenomenon was observed on the sqlite side as SWM-005).
+纯 trailing debounce 下，写入间隔只要小于防抖间隔，定时器就被无限重置，事件一条也派发不出去
+（PGL-008）。该上限**同步**在每条 NOTIFY 到达时检查——不能靠再加一个 `setTimeout`：
+紧凑的 `await` 循环会把宏任务队列饿死，定时器根本不到期（sqlite 侧 SWM-005 实测过同一现象）。

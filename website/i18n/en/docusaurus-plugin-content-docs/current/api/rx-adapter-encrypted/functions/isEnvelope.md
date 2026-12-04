@@ -4,9 +4,9 @@
 function isEnvelope(text): text is string;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/envelope.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/envelope.ts#L180)
+Defined in: [rx-adapter-encrypted/src/envelope.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L180)
 
-Lightweight check: does this string "look like" an envelope, without decoding it?
+轻量判断：该字符串是否「看起来」像个信封，但不去解码？
 
 ## Parameters
 

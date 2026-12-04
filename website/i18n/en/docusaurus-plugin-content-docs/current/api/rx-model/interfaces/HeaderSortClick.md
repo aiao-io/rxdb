@@ -1,8 +1,8 @@
 # HeaderSortClick
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-operations.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-operations.ts#L39)
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L39)
 
-State handed over by VTable when a column header sort is clicked
+列头排序点击时 VTable 交出的状态
 
 ## Properties
 
@@ -12,9 +12,9 @@ State handed over by VTable when a column header sort is clicked
 readonly field: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-operations.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-operations.ts#L41)
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L41)
 
-Field of the clicked column
+被点击列的字段
 
 ---
 
@@ -24,6 +24,6 @@ Field of the clicked column
 readonly order: unknown;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-operations.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-operations.ts#L43)
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L43)
 
-Sort direction after the click: cycles `asc` → `desc` → `normal`
+点击后的排序方向：`asc` → `desc` → `normal` 轮转

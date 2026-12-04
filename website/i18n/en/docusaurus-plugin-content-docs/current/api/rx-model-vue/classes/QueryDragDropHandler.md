@@ -1,8 +1,8 @@
 # QueryDragDropHandler
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L33)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L33)
 
-Drag-and-drop state machine: records the dragged item, target item and drop mode, calls the move function on `drop` and resets.
+拖拽状态机：记录被拖项、目标项与放置模式，`drop` 时调用移动函数并复位。
 
 ## Constructors
 
@@ -12,7 +12,7 @@ Drag-and-drop state machine: records the dragged item, target item and drop mode
 new QueryDragDropHandler(moveItemFn): QueryDragDropHandler;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L42)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L42)
 
 #### Parameters
 
@@ -32,9 +32,9 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 readonly state: Ref<QueryDragDropState>;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L35)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L35)
 
-Current drag-and-drop state (reactive)
+当前拖拽状态（响应式）
 
 ## Methods
 
@@ -48,9 +48,9 @@ drop(
 ): void;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L63)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L63)
 
-Drop: calls the move function (silently ignored when the service layer rejects, e.g. circular nesting) and resets
+放置：调用移动函数（服务层拒绝如循环嵌套时静默忽略）并复位
 
 #### Parameters
 
@@ -72,9 +72,9 @@ Drop: calls the move function (silently ignored when the service layer rejects, 
 end(): void;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L73)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L73)
 
-Drag ends (without dropping): resets
+拖拽结束（未放置）：复位
 
 #### Returns
 
@@ -88,9 +88,9 @@ Drag ends (without dropping): resets
 leave(): void;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L57)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L57)
 
-Leaves the target: clears the target but keeps the dragged item
+离开目标：清掉目标但保留被拖项
 
 #### Returns
 
@@ -109,18 +109,18 @@ over(
 ): void;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L50)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L50)
 
-Drag passes over a target: records the target and drop mode; deeper targets take priority
+拖拽经过目标：记录目标与放置模式；更深层的目标优先
 
 #### Parameters
 
-| Parameter      | Type                                                |
-| -------------- | --------------------------------------------------- |
-| `targetItemId` | `string`                                            |
-| `dropMode`     | [`QueryDropMode`](../type-aliases/QueryDropMode.md) |
-| `isValid`      | `boolean`                                           |
-| `depth`        | `number`                                            |
+| Parameter      | Type                                                               |
+| -------------- | ------------------------------------------------------------------ |
+| `targetItemId` | `string`                                                           |
+| `dropMode`     | [`QueryDropMode`](/api/rx-model-vue/type-aliases/QueryDropMode.md) |
+| `isValid`      | `boolean`                                                          |
+| `depth`        | `number`                                                           |
 
 #### Returns
 
@@ -134,9 +134,9 @@ Drag passes over a target: records the target and drop mode; deeper targets take
 start(itemId): void;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L45)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L45)
 
-Starts dragging: records the dragged item
+开始拖拽：记录被拖项
 
 #### Parameters
 

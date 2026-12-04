@@ -4,12 +4,12 @@
 function createWindowConnectorTransport(): DevToolsConnectorTransport;
 ```
 
-Defined in: [connector-transport.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-transport.ts#L72)
+Defined in: [connector-transport.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L72)
 
-Browser implementation: window bus + MessageChannel private port.
+浏览器实现：window 总线 + MessageChannel 私有端口。
 
 ## Returns
 
-[`DevToolsConnectorTransport`](../interfaces/DevToolsConnectorTransport.md)
+[`DevToolsConnectorTransport`](/api/rx-devtools/interfaces/DevToolsConnectorTransport.md)
 
-The transport layer of the existing connector behavior.
+现有 connector 行为的传输层。

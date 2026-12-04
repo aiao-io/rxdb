@@ -1,8 +1,8 @@
 # ValidationServiceOptions
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:29
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L29)
 
-Validation service options
+校验服务选项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Validation service options
 customRules?: ValidationRule[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:35
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L35)
 
-Custom validation rules
+自定义校验规则
 
 ---
 
@@ -24,9 +24,9 @@ Custom validation rules
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:31
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L31)
 
-Copy runtime.
+文案运行时。
 
 ---
 
@@ -36,9 +36,9 @@ Copy runtime.
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:39
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L39)
 
-Operator registry
+操作符注册表
 
 ---
 
@@ -48,9 +48,9 @@ Operator registry
 useBuiltinRules?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:44
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L44)
 
-Whether to enable the built-in validation rules
+是否启用内置校验规则
 
 #### Default
 

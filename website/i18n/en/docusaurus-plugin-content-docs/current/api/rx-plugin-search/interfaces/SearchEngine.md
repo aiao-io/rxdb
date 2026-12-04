@@ -1,8 +1,8 @@
 # SearchEngine
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L75)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L75)
 
-The engine handle returned by `createSearchEngine(...)`.
+由 `createSearchEngine(...)` 返回的 engine 句柄。
 
 ## Methods
 
@@ -12,15 +12,15 @@ The engine handle returned by `createSearchEngine(...)`.
 search(query): Promise<ResultWithPenalty[]>;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-engine.ts#L77)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L77)
 
-Executes a search on a single collection and returns results with `_prefixPenalty` for further processing by the aggregator.
+对单个 collection 执行搜索，返回带 `_prefixPenalty` 的结果供 aggregator 进一步处理。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `query`   | [`SearchEngineQuery`](SearchEngineQuery.md) |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
+| `query`   | [`SearchEngineQuery`](/api/rx-plugin-search/interfaces/SearchEngineQuery.md) |
 
 #### Returns
 

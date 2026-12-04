@@ -1,8 +1,8 @@
 # MediaQueryLike
 
-Defined in: [media.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/media.ts#L4)
+Defined in: [media.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L4)
 
-The minimal contract of `MediaQueryList`.
+`MediaQueryList` 的最小契约。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The minimal contract of `MediaQueryList`.
 readonly matches: boolean;
 ```
 
-Defined in: [media.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/media.ts#L6)
+Defined in: [media.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L6)
 
-Whether it currently matches.
+当前是否匹配。
 
 ## Methods
 
@@ -24,9 +24,9 @@ Whether it currently matches.
 addEventListener(type, listener): void;
 ```
 
-Defined in: [media.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/media.ts#L8)
+Defined in: [media.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L8)
 
-Listens for match state changes.
+监听匹配状态变化。
 
 #### Parameters
 
@@ -47,9 +47,9 @@ Listens for match state changes.
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [media.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/media.ts#L10)
+Defined in: [media.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L10)
 
-Removes the listener.
+移除监听。
 
 #### Parameters
 

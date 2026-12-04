@@ -4,9 +4,9 @@
 const FIELD_FORMAT_CARRIERS: object;
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L86)
+Defined in: [rx/src/entity/metadata-validate.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L88)
 
-Single source of truth for the supported format kinds and their legal carrier PropertyTypes (shared with the AC#12 structure fixture).
+支持的 format kind 与其合法载体 PropertyType 的唯一真相源（AC#12 结构 fixture 共用）。
 
 ## Type Declaration
 

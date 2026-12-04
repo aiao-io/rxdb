@@ -4,11 +4,10 @@
 type WorktreeSnapshotCursor = string | number;
 ```
 
-Defined in: [packages/rx/src/worktree-snapshot.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/worktree-snapshot.interface.ts#L21)
+Defined in: [rx/src/worktree-snapshot.interface.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/worktree-snapshot.interface.ts#L21)
 
-Pagination cursor: the position of the last row of the previous page.
+分页游标：上一页最后一行的位置。
 
 ## Remarks
 
-The shape is decided by the backend (rowid for the SQLite family, primary key for PGlite); callers only pass it back
-as-is.
+形状由后端定（SQLite 系是 rowid，PGlite 是主键），调用方只把它原样传回去。

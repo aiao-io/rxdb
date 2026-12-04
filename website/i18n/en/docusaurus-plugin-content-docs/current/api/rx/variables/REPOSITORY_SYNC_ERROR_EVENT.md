@@ -4,10 +4,11 @@
 const REPOSITORY_SYNC_ERROR_EVENT: 'REPOSITORY_SYNC_ERROR';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L183)
+Defined in: [rx/src/rx-events.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L187)
 
-Sync of a single repository failed.
+单个仓库同步失败
 
 ## Remarks
 
-Not necessarily accompanied by [SYNC\_ERROR\_EVENT](SYNC_ERROR_EVENT.md): a single-table failure can be swallowed by the overall sync round, which moves on to the next table and still finishes with [SYNC\_COMPLETE\_EVENT](SYNC_COMPLETE_EVENT.md).
+不一定伴随 [SYNC\_ERROR\_EVENT](/api/rx/variables/SYNC_ERROR_EVENT.md)：单表失败可以被整轮同步吞掉继续跑下一张表，
+整轮仍以 [SYNC\_COMPLETE\_EVENT](/api/rx/variables/SYNC_COMPLETE_EVENT.md) 收尾。

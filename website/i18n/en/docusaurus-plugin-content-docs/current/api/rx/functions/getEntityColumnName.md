@@ -4,16 +4,16 @@
 function getEntityColumnName(metadata, field): string | undefined;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L72)
+Defined in: [rx/src/entity/entity-field.utils.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L72)
 
-Converts an entity property name or relation ID name into a database column name.
+将实体属性名或关系 ID 名转换为数据库列名。
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) |
-| `field`    | `string`                                              |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
+| `field`    | `string`                                                   |
 
 ## Returns
 

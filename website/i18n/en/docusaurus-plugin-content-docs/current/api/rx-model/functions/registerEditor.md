@@ -4,18 +4,18 @@
 function registerEditor(name, editor): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-factory.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-factory.ts#L55)
+Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-factory.ts#L55)
 
-Registers a custom editor
+注册自定义编辑器
 
-The business layer calls this function to register domain-related editors (such as a property type selector).
+业务层调用此函数注册领域相关编辑器（如属性类型选择器）。
 
 ## Parameters
 
-| Parameter | Type      | Description     |
-| --------- | --------- | --------------- |
-| `name`    | `string`  | Editor name     |
-| `editor`  | `unknown` | Editor instance |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `name`    | `string`  | 编辑器名称  |
+| `editor`  | `unknown` | 编辑器实例  |
 
 ## Returns
 

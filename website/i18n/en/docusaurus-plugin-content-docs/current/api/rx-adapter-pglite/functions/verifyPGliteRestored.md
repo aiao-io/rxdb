@@ -4,16 +4,16 @@
 function verifyPGliteRestored(db, manifest): Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L179)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L179)
 
-Verifies that the restored database really is the database declared by the manifest, not merely bytes whose digests check out.
+校验恢复出来的库确实是 manifest 声明的那个库，而不只是一堆摘要正确的字节。
 
 ## Parameters
 
-| Parameter  | Type                                                              | Description                                                                                 |
-| ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `db`       | [`PGliteQueryable`](../interfaces/PGliteQueryable.md)             | A PGlite already started on the restored data directory, or an equivalent query entry point |
-| `manifest` | [`RxDBBackupManifest`](../../rx/interfaces/RxDBBackupManifest.md) | The archive manifest                                                                        |
+| Parameter  | Type                                                                      | Description                                          |
+| ---------- | ------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `db`       | [`PGliteQueryable`](/api/rx-adapter-pglite/interfaces/PGliteQueryable.md) | 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口 |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)          | 归档 manifest                                        |
 
 ## Returns
 
@@ -21,8 +21,9 @@ Verifies that the restored database really is the database declared by the manif
 
 ## Remarks
 
-Called before the restore target becomes externally visible: the engine compatibility key, the system-table structure version, and the change-encoding version must all match the manifest. Restores on the desktop host query the target runtime over IPC and go through this same verification.
+在恢复目标对外可见之前调用：引擎兼容键、系统表结构版本与变更编码版本都要与 manifest 一致。
+桌面 host 上的恢复经 IPC 查询目标运行时，同样走这一份校验。
 
 ## Throws
 
-RxDBBackupError `corrupt_archive`, with `details.field` naming the mismatched field
+RxDBBackupError `corrupt_archive`，`details.field` 指出不一致的字段

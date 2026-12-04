@@ -4,9 +4,9 @@ sidebar_label: 'QueryBuilderProps⟨T⟩'
 
 # QueryBuilderProps`<T>`
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L39)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L39)
 
-Props of [QueryBuilder](../functions/QueryBuilder.md).
+[QueryBuilder](/api/rx-model-react/functions/QueryBuilder.md) 的 props。
 
 ## Type Parameters
 
@@ -22,9 +22,9 @@ Props of [QueryBuilder](../functions/QueryBuilder.md).
 enableCollapse?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L53)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L53)
 
-Whether to enable group expand/collapse, defaults to `true`.
+是否开启分组展开/收起功能，缺省 `true`。
 
 ---
 
@@ -34,9 +34,9 @@ Whether to enable group expand/collapse, defaults to `true`.
 enableDrag?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L51)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L51)
 
-Whether to enable drag reordering, defaults to `true`.
+是否开启拖拽排序功能，缺省 `true`。
 
 ---
 
@@ -46,9 +46,9 @@ Whether to enable drag reordering, defaults to `true`.
 fields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L43)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L43)
 
-Field list (passed in directly, takes precedence over schema).
+字段列表（直接传入，优先于 schema）。
 
 ---
 
@@ -58,9 +58,9 @@ Field list (passed in directly, takes precedence over schema).
 height?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L49)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L49)
 
-Maximum height of the content area (scrolls beyond it), accepts any CSS length value such as `'400px'` or `'50vh'`, defaults to `'80vh'`.
+内容区域最大高度（超出后滚动），支持任意 CSS 长度值，如 `'400px'`、`'50vh'`，缺省 `'80vh'`。
 
 ---
 
@@ -70,9 +70,9 @@ Maximum height of the content area (scrolls beyond it), accepts any CSS length v
 initialQuery?: RxDBQueryOutput<T>;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L45)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L45)
 
-Initial query condition (optional).
+初始查询条件（可选）。
 
 ---
 
@@ -82,9 +82,9 @@ Initial query condition (optional).
 maxDepth?: number;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L47)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L47)
 
-Maximum nesting level, defaults to `5`.
+最大嵌套层级，缺省 `5`。
 
 ---
 
@@ -94,15 +94,15 @@ Maximum nesting level, defaults to `5`.
 onQueryChange?: (query) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L55)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L55)
 
-Query condition change event.
+查询条件变更事件。
 
 #### Parameters
 
-| Parameter | Type                                               |
-| --------- | -------------------------------------------------- |
-| `query`   | [`RxDBQueryOutput`](RxDBQueryOutput.md)&lt;`T`&gt; |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `query`   | [`RxDBQueryOutput`](/api/rx-model-react/interfaces/RxDBQueryOutput.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -116,15 +116,15 @@ Query condition change event.
 onValidationChange?: (result) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L57)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L57)
 
-Validation state change event.
+验证状态变更事件。
 
 #### Parameters
 
-| Parameter | Type                                      |
-| --------- | ----------------------------------------- |
-| `result`  | [`ValidationResult`](ValidationResult.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `result`  | [`ValidationResult`](/api/rx-model-react/interfaces/ValidationResult.md) |
 
 #### Returns
 
@@ -138,6 +138,6 @@ Validation state change event.
 schema?: SchemaInfo;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L41)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L41)
 
-Schema information, containing field definitions.
+Schema 信息，包含字段定义。

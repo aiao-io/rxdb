@@ -4,23 +4,23 @@
 function localizeEntityMetadata(metadata, i18n?): EntityMetadata;
 ```
 
-Defined in: packages/rx-model/dist/localized-metadata.d.ts:11
+Defined in: [rx-model/dist/localized-metadata.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/localized-metadata.d.ts#L11)
 
-Clones the display metadata and resolves the entity, property and relation copy; the original entity declaration and the storage contract stay unchanged.
+克隆显示元数据并解析实体、属性与关系文案，原实体声明及存储合同保持不变。
 
 ## Parameters
 
-| Parameter  | Type                                                        | Description                                       |
-| ---------- | ----------------------------------------------------------- | ------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | The entity metadata declared by the database.     |
-| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | A component runtime that can inspect the catalog. |
+| Parameter  | Type                                                         | Description              |
+| ---------- | ------------------------------------------------------------ | ------------------------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)   | 数据库声明的实体元数据。 |
+| `i18n?`    | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md) | 可检视目录的组件运行时。 |
 
 ## Returns
 
-[`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)
+[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)
 
-The metadata with localized display names; keeps the original reference when no copy is hit.
+显示名已本地化的元数据；没有命中文案时保留原引用。
 
 ## Remarks
 
-The catalog lives in rxdb-model, with keys entity.namespace.name.displayName, property.field or relation.field.
+目录位于 rx-model，键为 entity.namespace.name.displayName、property.field 或 relation.field。

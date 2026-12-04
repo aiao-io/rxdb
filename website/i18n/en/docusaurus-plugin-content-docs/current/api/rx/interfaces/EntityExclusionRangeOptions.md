@@ -1,8 +1,8 @@
 # EntityExclusionRangeOptions
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L37)
+Defined in: [rx/src/entity/exclusion-constraint.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L37)
 
-One range dimension of a range exclusion: the start and end columns and the bounds.
+区间排他的一维区间：起止两列与边界。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One range dimension of a range exclusion: the start and end columns and the boun
 bounds: '[)' | '[]';
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L43)
+Defined in: [rx/src/entity/exclusion-constraint.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L43)
 
-Range bounds.
+区间边界。
 
 ---
 
@@ -24,9 +24,9 @@ Range bounds.
 from: string;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L39)
+Defined in: [rx/src/entity/exclusion-constraint.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L39)
 
-The range start column (a property name); a NULL value means that side is unbounded.
+区间起点列（属性名）；值为 NULL 即该侧无界。
 
 ---
 
@@ -36,6 +36,6 @@ The range start column (a property name); a NULL value means that side is unboun
 to: string;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L41)
+Defined in: [rx/src/entity/exclusion-constraint.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L41)
 
-The range end column (a property name); a NULL value means that side is unbounded.
+区间终点列（属性名）；值为 NULL 即该侧无界。

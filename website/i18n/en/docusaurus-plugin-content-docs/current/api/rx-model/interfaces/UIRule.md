@@ -1,13 +1,13 @@
 # UIRule
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L10)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L10)
 
-A UI rule (a loose type, used inside query builder components).
+UI 规则（宽松类型，用于查询构建器组件内部）
 
 ## Description
 
-Since Rule\<T\> is a union type, partial updates are hard to handle in UI components.
-This type provides loose field types to make UI component manipulation easier.
+由于 Rule\<T\> 是联合类型，在 UI 组件中难以处理部分更新。
+此类型提供宽松的字段类型，方便 UI 组件操作。
 
 ## Properties
 
@@ -17,9 +17,9 @@ This type provides loose field types to make UI component manipulation easier.
 field: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L19)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L19)
 
-The field name
+字段名
 
 ---
 
@@ -29,9 +29,9 @@ The field name
 id: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L14)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L14)
 
-The rule's unique identifier
+规则唯一标识符
 
 ---
 
@@ -41,9 +41,9 @@ The rule's unique identifier
 operator: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L24)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L24)
 
-The operator
+操作符
 
 ---
 
@@ -53,9 +53,9 @@ The operator
 value?: unknown;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L29)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L29)
 
-The rule value (optional)
+规则值（可选）
 
 ---
 
@@ -65,6 +65,6 @@ The rule value (optional)
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L33)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L33)
 
-The subquery condition of the EXISTS/NOT EXISTS operators
+EXISTS/NOT EXISTS 操作符的子查询条件

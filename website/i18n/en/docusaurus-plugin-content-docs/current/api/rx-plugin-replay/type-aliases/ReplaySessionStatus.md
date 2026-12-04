@@ -4,6 +4,6 @@
 type ReplaySessionStatus = 'recording' | 'stopped' | 'truncated';
 ```
 
-Defined in: [packages/rx-plugin-replay/src/entities.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/entities.ts#L6)
+Defined in: [rx-plugin-replay/src/entities.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/entities.ts#L6)
 
-Status of a session row: recording → stopped / truncated (terminal states).
+会话行的状态：录制中 → 已停止 / 已截断（终态）。

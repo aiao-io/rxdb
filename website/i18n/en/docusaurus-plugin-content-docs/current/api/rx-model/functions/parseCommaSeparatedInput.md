@@ -4,20 +4,20 @@
 function parseCommaSeparatedInput(text, fieldType): unknown[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/value-input.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/value-input.ts#L96)
+Defined in: [rx-model/src/query-builder/utils/value-input.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/value-input.ts#L96)
 
-Parses a comma-separated string into an array.
-Returns an array of numbers when fieldType is 'number', otherwise an array of strings.
+将逗号分隔的字符串解析为数组。
+当 fieldType 为 'number' 时返回数字数组，否则返回字符串数组。
 
 ## Parameters
 
-| Parameter   | Type     | Description                                                                                        |
-| ----------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `text`      | `string` | The comma-separated string                                                                         |
-| `fieldType` | `string` | The field type; when 'number', each item is parsed as a number and invalid values are filtered out |
+| Parameter   | Type     | Description                                        |
+| ----------- | -------- | -------------------------------------------------- |
+| `text`      | `string` | 逗号分隔的字符串                                   |
+| `fieldType` | `string` | 字段类型；为 'number' 时各项解析为数字并过滤无效值 |
 
 ## Returns
 
 `unknown`[]
 
-The parsed array (blank items are filtered out)
+解析后的数组（空白项被过滤）

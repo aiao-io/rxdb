@@ -4,30 +4,31 @@
 function derive<S, R>(sources, project): ReadableStore<R>;
 ```
 
-Defined in: [store.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/store.ts#L92)
+Defined in: [store.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L92)
 
-Derives a read-only store from multiple stores.
+由多个存储派生只读存储。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-s"></a> `S` _extends_ readonly [`ReadableStore`](../interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
-| <a id="type-parameter-r"></a> `R`                                                                                         |
+| Type Parameter                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-s"></a> `S` _extends_ readonly [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
+| <a id="type-parameter-r"></a> `R`                                                                                                    |
 
 ## Parameters
 
-| Parameter | Type                 | Description                   |
-| --------- | -------------------- | ----------------------------- |
-| `sources` | `S`                  | The source stores.            |
-| `project` | (...`values`) => `R` | The pure projection function. |
+| Parameter | Type                 | Description  |
+| --------- | -------------------- | ------------ |
+| `sources` | `S`                  | 源存储。     |
+| `project` | (...`values`) => `R` | 纯投影函数。 |
 
 ## Returns
 
-[`ReadableStore`](../interfaces/ReadableStore.md)&lt;`R`&gt;
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`R`&gt;
 
-The derived store.
+派生存储。
 
 ## Remarks
 
-Lazily evaluated and cached by input references: when none of the source values' references changed, the previous result is returned, and when the projected result reference is identical no notification is emitted, satisfying `useSyncExternalStore`'s snapshot-stability requirement.
+惰性求值并按输入引用缓存：任一源值的引用没变就返回上一次的结果，
+投影结果引用相同则不通知，满足 `useSyncExternalStore` 对快照稳定性的要求。

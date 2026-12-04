@@ -1,6 +1,6 @@
 # FtsField
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L27)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L27)
 
 ## Properties
 
@@ -10,11 +10,13 @@ Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:27](https://github.com/
 readonly arrayKind?: FtsArrayKind;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L43)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L43)
 
-Physical form of the array column; only meaningful when `isArray === true`.
+数组列的物理形态，仅在 `isArray === true` 时有意义。
 
-Defaults to [DEFAULT\_FTS\_ARRAY\_KIND](../variables/DEFAULT_FTS_ARRAY_KIND.md) (`'text[]'`) — consistent with the adapter's table mapping for `PropertyType.stringArray`. Previously `jsonb_array_elements_text(NEW.<col>)` was generated unconditionally as JSONB, which is 42883 on tables **created by the adapter itself** (PGL-007).
+默认 [DEFAULT\_FTS\_ARRAY\_KIND](/api/rx-adapter-pglite/variables/DEFAULT_FTS_ARRAY_KIND.md)（`'text[]'`）—— 与适配器
+对 `PropertyType.stringArray` 的建表映射一致。此前无条件按 JSONB 生成
+`jsonb_array_elements_text(NEW.<col>)`，在适配器**自己建的表**上是 42883（PGL-007）。
 
 ---
 
@@ -24,12 +26,12 @@ Defaults to [DEFAULT\_FTS\_ARRAY\_KIND](../variables/DEFAULT_FTS_ARRAY_KIND.md) 
 readonly isArray: boolean;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L35)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L35)
 
-Whether it is a `StringArrayProperty`:
+是否为 `StringArrayProperty`：
 
-- `true` → array column, the trigger expands it into space-separated text according to [FtsField.arrayKind](#arraykind)
-- `false` → plain `TEXT` column, the trigger reads `NEW.<field>` directly
+- `true` → 数组列，trigger 按 [FtsField.arrayKind](#arraykind) 展开成空格分隔文本
+- `false` → 普通 `TEXT` 列，trigger 直接读 `NEW.<field>`
 
 ---
 
@@ -39,6 +41,6 @@ Whether it is a `StringArrayProperty`:
 readonly name: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L29)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L29)
 
-Field column name (must match the original table's column name)
+字段列名（必须与原表列名一致）

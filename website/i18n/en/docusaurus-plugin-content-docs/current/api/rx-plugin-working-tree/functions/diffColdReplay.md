@@ -4,25 +4,27 @@
 function diffColdReplay(replayed, actual): readonly ColdReplayMismatch[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:303](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L303)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:303](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L303)
 
-Compares the replay result against the business tables' actual content
+比对重放结果与业务表实际内容
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                                             |
-| ---------- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| `replayed` | [`ColdReplaySnapshot`](../type-aliases/ColdReplaySnapshot.md) | The result of [replayWorkingTree](replayWorkingTree.md) |
-| `actual`   | [`ColdReplaySnapshot`](../type-aliases/ColdReplaySnapshot.md) | The actual content read from the business tables        |
+| Parameter  | Type                                                                                   | Description                                                                            |
+| ---------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `replayed` | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | [replayWorkingTree](/api/rx-plugin-working-tree/functions/replayWorkingTree.md) 的结果 |
+| `actual`   | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | 业务表里读出来的实际内容                                                               |
 
 ## Returns
 
-readonly [`ColdReplayMismatch`](../type-aliases/ColdReplayMismatch.md)[]
+readonly [`ColdReplayMismatch`](/api/rx-plugin-working-tree/type-aliases/ColdReplayMismatch.md)[]
 
-All differences; an empty array when equal
+全部差异；相等时为空数组
 
 ## Remarks
 
-**Both directions are defects**: business tables changed without a unit (`field_mismatch` or `business_only_row`) means a mount point was missed; a unit with no such row in the business table (`replay_only_row`) means capture wrote what it shouldn't have. A criterion checking only one direction passes the other half of the failures.
+**两个方向都是缺陷**：业务表变了而没有单元（`field_mismatch` 或 `business_only_row`）说明挂载点
+漏了；有单元而业务表没那一行（`replay_only_row`）说明捕获写了不该写的。只查其中一个方向的判据，
+会把另一半故障判成通过。
 
-Row order on either side does not participate in the comparison.
+两侧的行顺序不参与比对。

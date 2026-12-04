@@ -4,20 +4,21 @@
 function useRxDB(): RxDB;
 ```
 
-Defined in: [rxdb-angular/src/rxdb.provider.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb.provider.ts#L145)
+Defined in: [rx-angular/src/rx.provider.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx.provider.ts#L145)
 
-Reads the RxDB instance from the current injector.
+读取当前注入器中的 RxDB 实例。
 
 ## Returns
 
-[`RxDB`](../../rx/classes/RxDB.md)
+[`RxDB`](/api/rx/classes/RxDB.md)
 
-The ready RxDB instance
+已就绪的 RxDB 实例
 
 ## Throws
 
-Throws when there is no [provideRxDB](provideRxDB.md), the database is not ready yet, or creation failed
+没有 [provideRxDB](/api/rx-angular/functions/provideRxDB.md)、数据库尚未就绪，或创建失败时抛错
 
 ## Remarks
 
-Equivalent to `inject(RxDB)`; exists to share the name and semantics of React / Vue's `useRxDB()`. Must be called in an injection context.
+等价于 `inject(RxDB)`，存在的意义是与 React / Vue 的 `useRxDB()` 同名同语义。
+必须在注入上下文中调用。

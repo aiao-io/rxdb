@@ -4,23 +4,23 @@ sidebar_label: 'EdgeFilterOptionsWithProperties⟨EdgeProperties⟩'
 
 # EdgeFilterOptionsWithProperties`<EdgeProperties>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L52)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L52)
 
-Edge filter conditions (with properties)
+边过滤条件（带属性）
 
 ## Extends
 
-- [`EdgeFilterOptions`](../type-aliases/EdgeFilterOptions.md)
+- [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md)
 
 ## Extended by
 
-- [`EdgeFilterOptionsFull`](EdgeFilterOptionsFull.md)
+- [`EdgeFilterOptionsFull`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsFull.md)
 
 ## Type Parameters
 
-| Type Parameter                                              | Default type                                                                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------- |
-| <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](../type-aliases/GraphEdgePropertiesRecord.md) |
+| Type Parameter                                              | Default type                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties
 
@@ -30,9 +30,9 @@ Edge filter conditions (with properties)
 properties?: EdgeProperties;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L60)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L60)
 
-Edge property filter (simple key-value matching)
+边属性过滤（简单键值匹配）
 
 #### Example
 
@@ -42,4 +42,4 @@ Edge property filter (simple key-value matching)
 
 #### Remarks
 
-Only equality matching is supported; no range/fuzzy queries
+仅支持相等匹配，不支持范围/模糊查询

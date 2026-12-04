@@ -1,12 +1,12 @@
 # NumberEditor
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L31)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L31)
 
-Number input editor
+数字输入编辑器
 
-Pops up a fixed-position input box above the cell, validating in real time and showing a red error hint.
-Enter / Tab commits; Escape restores the original value; clicking outside commits, and restores the original value when the commit fails.
-Supports integer / decimal / bigint modes, and can constrain the value range with min / max / step.
+在单元格上方弹出固定定位输入框，输入时实时校验并显示红色错误提示。
+Enter / Tab 提交；Escape 恢复原值；点击外部提交，提交失败时恢复原值。
+支持整数 / 小数 / bigint 三种模式，并可按 min / max / step 约束值域。
 
 ## Implements
 
@@ -20,16 +20,16 @@ Supports integer / decimal / bigint modes, and can constrain the value range wit
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L55)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L55)
 
-Creates a number editor
+创建数字编辑器
 
 #### Parameters
 
-| Parameter    | Type                                                          | Default value | Description                                                  |
-| ------------ | ------------------------------------------------------------- | ------------- | ------------------------------------------------------------ |
-| `isInteger?` | `boolean`                                                     | `false`       | true for integer mode, false (default) for decimal mode      |
-| `options?`   | [`NumberEditorOptions`](../interfaces/NumberEditorOptions.md) | `{}`          | Optional behavior config (bigint mode and range constraints) |
+| Parameter    | Type                                                                     | Default value | Description                              |
+| ------------ | ------------------------------------------------------------------------ | ------------- | ---------------------------------------- |
+| `isInteger?` | `boolean`                                                                | `false`       | true 为整数模式，false（默认）为小数模式 |
+| `options?`   | [`NumberEditorOptions`](/api/rx-model/interfaces/NumberEditorOptions.md) | `{}`          | 可选行为配置（bigint 模式与值域约束）    |
 
 #### Returns
 
@@ -43,9 +43,9 @@ Creates a number editor
 readonly editorType: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L47)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L47)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 ## Methods
 
@@ -55,9 +55,9 @@ VTable editor type identifier (the editor name registered with VTable)
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L218)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L218)
 
-Repositions the input box and the error hint overlay to the new cell rectangle
+按新的单元格矩形重新定位输入框与错误提示浮层
 
 #### Parameters
 
@@ -81,9 +81,9 @@ Repositions the input box and the error hint overlay to the new cell rectangle
 getValue(): number | bigint | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L201)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L201)
 
-Returns the current numeric value (bigint in bigint mode); null for an empty value
+返回当前数值（bigint 模式下为 bigint），空值为 null
 
 #### Returns
 
@@ -101,9 +101,9 @@ Returns the current numeric value (bigint in bigint mode); null for an empty val
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L212)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L212)
 
-Checks whether the target element belongs to this editor (the input box or the error hint overlay)
+判断目标元素是否属于本编辑器（输入框或错误提示浮层）
 
 #### Parameters
 
@@ -127,9 +127,9 @@ Checks whether the target element belongs to this editor (the input box or the e
 onEnd(): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L206)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L206)
 
-Removes the input box and the hint overlay, unbinding the global click events
+移除输入框与提示浮层，解绑全局点击事件
 
 #### Returns
 
@@ -147,9 +147,9 @@ Removes the input box and the hint overlay, unbinding the global click events
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L68)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L68)
 
-Creates and shows the input box and the error hint overlay, binding input validation and commit logic
+创建并显示输入框与错误提示浮层，绑定输入校验与提交逻辑
 
 #### Parameters
 

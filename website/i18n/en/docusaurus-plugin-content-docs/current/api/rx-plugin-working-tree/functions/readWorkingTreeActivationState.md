@@ -4,28 +4,32 @@
 function readWorkingTreeActivationState(executor): Promise<WorkingTreeActivationInfo>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L127)
+Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L127)
 
-Reads the activation state: `activationRevision` comes from the row of the table set this instance is mounted on, `branchGenerationSeq` from the main checkout's row.
+读激活态：`activationRevision` 取本实例挂的那套表的那一行，`branchGenerationSeq` 取主检出位那一行。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                      |
-| ---------- | ------------------------------------------------------------------- | -------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The current transaction executor |
+| Parameter  | Type                                                               | Description    |
+| ---------- | ------------------------------------------------------------------ | -------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
 
 ## Returns
 
-`Promise`&lt;[`WorkingTreeActivationInfo`](../interfaces/WorkingTreeActivationInfo.md)&gt;
+`Promise`&lt;[`WorkingTreeActivationInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeActivationInfo.md)&gt;
 
-The activation state view
+激活态视图
 
 ## Throws
 
-RxDBError when the activation state row is missing
+RxDBError 激活态行缺失时
 
 ## Remarks
 
-Filters by the **constant primary key**, not `find()`'s first row: on a single-row table "the first row" is always correct, until the day a second row is miswritten and things blow up — by which time the revision has already started drifting.
+按**常量主键**过滤，不取 `find()` 的第一条：单行表上「第一行」永远正确，要到某次
+误写入第二行才炸，而那时 revision 已经开始漂移了。
 
-A missing row **throws**, doesn't return 0, and **doesn't self-heal by backfilling**. Returning 0 conflates "this row disappeared" with "this database was just created", and the cost only surfaces in US-308 — CAS compares against a fabricated 0, and hit or miss, the comparison no longer means anything. Self-healing is worse: it permanently buries the fact that `0004` never finished, and the backfilled `branchGenerationSeq = 0` makes the next new branch collide with an existing one.
+缺行**抛错**，不返回 0，也**不自愈补行**。返回 0 会把「这一行不见了」和「这个库刚建好」
+混成同一个答案，代价在 US-308 才显形——CAS 拿一个编造出来的 0 去比对，命中与否都不再
+有意义。自愈则更糟：它把 `0004` 没跑完这件事永久掩埋，且补出来的
+`branchGenerationSeq = 0` 会让下一个新分支与既有分支撞号。

@@ -4,22 +4,22 @@
 type WorkingTreeStatePatch = <K>(key, state) => void;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L60)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L60)
 
-Writing a new phase into a state slot.
+往某一格状态里写一个新相位。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                              |
-| --------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-__typek"></a> `K` _extends_ keyof [`WorkingTreeAsyncStates`](../interfaces/WorkingTreeAsyncStates.md) |
+| Type Parameter                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-__typek"></a> `K` _extends_ keyof [`WorkingTreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorkingTreeAsyncStates.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `key`     | `K`                                                                        |
-| `state`   | [`WorkingTreeAsyncStates`](../interfaces/WorkingTreeAsyncStates.md)\[`K`\] |
+| Parameter | Type                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| `key`     | `K`                                                                                                 |
+| `state`   | [`WorkingTreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorkingTreeAsyncStates.md)\[`K`\] |
 
 ## Returns
 
@@ -27,6 +27,5 @@ Writing a new phase into a state slot.
 
 ## Remarks
 
-Per-key slots rather than wholesale replacement: while `commit()` is in flight, `statusState` should not
-turn `loading` too — and wholesale replacement would either have to guarantee that, or force every framework
-to hand-assemble a "keep the other six slots" spread of its own.
+按 key 分格而不是整份替换：`commit()` 进行中不该让 `statusState` 也变成 `loading`，
+而整份替换要么做到这一点，要么逼每个框架自己拼一次「保留其余六格」的展开。

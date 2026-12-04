@@ -4,18 +4,16 @@
 type CommitConflictKind = 'working_tree_revision' | 'head_revision' | 'activation_revision';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L40)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L40)
 
-The conflict kinds corresponding to the three comparisons.
+三次比较各自对应的冲突种类。
 
 ## Remarks
 
-The value domain and "how many comparisons there are" are two ways of writing the same thing: one fewer value
-means one fewer comparison. So this is not descriptive copy — changing it changes the strength of the
-concurrency arbitration.
+取值域与「有几次比较」是同一件事的两种写法：少一个取值就意味着少一次比较。
+因此它不是描述性文案，改动它等于改动并发仲裁的强度。
 
-When the captured `branchId` is **not the same** as the current active branch, it is also classified as
-`activation_revision` — together with "the activation number mismatches on the same branch", it falls under
-"the work tree you are looking at is not this one", rather than getting a value of its own that makes callers
-branch one more way. The two are told apart by
-[CommitConflict.branchId](../interfaces/CommitConflict.md#branchid): it is always the **current** active branch.
+捕获的 `branchId` 与当前 active 分支**不是同一条**时也归到
+`activation_revision`——它与「同一条分支上激活号对不上」同属「你看的不是这个工作树」，
+而不是另开一个取值让调用方多分一路。两者靠
+[CommitConflict.branchId](/api/rx-plugin-working-tree/interfaces/CommitConflict.md#branchid) 区分：它恒为**当前** active 分支。

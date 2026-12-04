@@ -4,6 +4,6 @@
 const FTS_COLUMN: '_fts' = '_fts';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L51)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L51)
 
-Physical column name of the FTS table (tsvector type). Always added to the original table to avoid collisions with business columns.
+FTS 表的物理列名（tsvector 类型）。固定加在原表上，避免与业务列冲突。

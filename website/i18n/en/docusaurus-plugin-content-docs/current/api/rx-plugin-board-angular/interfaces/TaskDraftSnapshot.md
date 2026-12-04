@@ -1,8 +1,8 @@
 # TaskDraftSnapshot
 
-Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:16
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L16)
 
-Snapshot when the detail is opened: cross-checked on save.
+详情打开时的快照：保存时对照复核。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Snapshot when the detail is opened: cross-checked on save.
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:20
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L20)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:20
 readonly description: string | null;
 ```
 
-Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:18
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L18)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:18
 readonly dueDate: string | null;
 ```
 
-Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:19
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L19)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:19
 readonly labelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:21
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L21)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:21
 readonly title: string;
 ```
 
-Defined in: packages/rx-plugin-board/dist/detail-service.d.ts:17
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L17)

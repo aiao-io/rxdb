@@ -4,15 +4,13 @@
 type RestoreReplayDirection = 'reverse';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L90)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L90)
 
-The replay direction.
+重放方向。
 
 ## Remarks
 
-v1 only allows restoring commits reachable from HEAD along the parent chain (FR-033), so it is always
-`'reverse'` — restoring an ancestor = walking back from HEAD applying `inversePatch` one by one. It is still
-a **field** in the diagnosis rather than a hard-coded sentence: whoever receives a
-[RestoreIncompatibility](../interfaces/RestoreIncompatibility.md) (logs, reporting, users) can tell from it
-that they should look at that commit's `inversePatch` rather than its `patch`, without first knowing the
-background fact that "v1 can only walk backwards".
+v1 只允许恢复 HEAD 沿父链可达的 commit（FR-033），所以它恒为 `'reverse'`——恢复祖先 =
+从 HEAD 往回逐个应用 `inversePatch`。它仍然是诊断里的一个**字段**而不是一句写死的文案：
+拿到 [RestoreIncompatibility](/api/rx-plugin-working-tree/interfaces/RestoreIncompatibility.md) 的人（日志、上报、用户）据此知道该去翻那个 commit 的
+`inversePatch` 而不是 `patch`，不需要先知道「v1 只能往回走」这条背景。

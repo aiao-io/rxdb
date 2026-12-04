@@ -1,9 +1,9 @@
 # PGliteChangeEvent
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L36)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L36)
 
-PGlite change event
-A database change event sent by a trigger via NOTIFY
+PGlite 变更事件
+触发器通过 NOTIFY 发送的数据库变更事件
 
 ## Properties
 
@@ -13,9 +13,9 @@ A database change event sent by a trigger via NOTIFY
 dbName: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L40)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L40)
 
-Database name
+数据库名称
 
 ---
 
@@ -25,9 +25,9 @@ Database name
 recordAt: Date;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L46)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L46)
 
-Record time
+记录时间
 
 ---
 
@@ -37,9 +37,9 @@ Record time
 rowIds: (string | number)[];
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L44)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L44)
 
-List of affected row IDs
+受影响的行 ID 列表
 
 ---
 
@@ -49,9 +49,9 @@ List of affected row IDs
 tableName: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L42)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L42)
 
-Table name
+表名称
 
 ---
 
@@ -61,6 +61,6 @@ Table name
 type: PGliteChangeType;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L38)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L38)
 
-Event type
+事件类型

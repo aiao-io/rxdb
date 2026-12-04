@@ -4,15 +4,15 @@ sidebar_label: 'InjectQueryTableReturn⟨T⟩'
 
 # InjectQueryTableReturn`<T>`
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L187)
+Defined in: [rx-model-angular/src/headless/bindings.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L187)
 
-The controller and reactive snapshot of InjectQueryTableReturn.
+InjectQueryTableReturn 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                       | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of InjectQueryTableReturn.
 readonly controller: QueryTableController<T>;
 ```
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L188)
+Defined in: [rx-model-angular/src/headless/bindings.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L188)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rx-model-angular/src/headless/bindings.ts:188](https://git
 readonly snapshot: Signal<QueryTableSnapshot<T>>;
 ```
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L189)
+Defined in: [rx-model-angular/src/headless/bindings.ts:189](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L189)

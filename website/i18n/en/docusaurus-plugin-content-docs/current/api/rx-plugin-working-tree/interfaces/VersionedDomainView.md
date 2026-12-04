@@ -1,16 +1,18 @@
 # VersionedDomainView
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L129)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L129)
 
-The versioned domain's projection on the **table / column** plane, i.e. the port raw-write judgment consumes
+版本化域在**表 / 列**平面上的投影，也就是 raw 写判定消费的那个端口
 
 ## Remarks
 
-The members are deliberately only two: raw judgment receives a piece of SQL, it recognizes only table names and column names, not entity names, and certainly not the "QueryCache" concept — it only checks whether the table is in the set. Opening the port wider would make the judgment branch on entity semantics, giving the same thing one criterion on the entity plane and another on the table plane.
+成员刻意只有两个：raw 判定拿到的是一条 SQL，它认得的只有表名和列名，不认得实体名，
+更不认得「QueryCache」这个概念——它只看表在不在集合里。端口开宽了，判定就会开始按实体
+语义分支，于是同一件事在实体平面与表平面各有一套判据。
 
 ## Extended by
 
-- [`VersionedDomain`](VersionedDomain.md)
+- [`VersionedDomain`](/api/rx-plugin-working-tree/interfaces/VersionedDomain.md)
 
 ## Properties
 
@@ -20,17 +22,24 @@ The members are deliberately only two: raw judgment receives a piece of SQL, it 
 readonly versionedTables: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L147)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L147)
 
-The **addressable table name** set of all tracked entities, lowercase, unquoted, no dotted schema qualification
+全部 tracked 实体的**可寻址表名**集合，小写、无引号、无点号 schema 限定
 
 #### Remarks
 
-Put entity names in and `UPDATE post` never matches `Post`, silently disabling the whole raw defense line.
+放实体名的话，`UPDATE post` 永远命不中 `Post`，整条 raw 防线静默失效。
 
-The names come from the adapter ([VersionedDomainEntityInput.physicalTableNames](VersionedDomainEntityInput.md#physicaltablenames)); a table usually has two: the logical table name (`post`) and the physical table name after the SQLite family folds the namespace in (`public$post`). Both are needed because the 6 v1 backends come in two physical shapes — PGlite has real schemas, table references are `"public"."post"`, and after the judgment strips the dotted qualification it returns to `post`; the other 5 SQLite-family backends have **no** schema, the namespace is folded into the name itself, and that is the **only** table name they can use. Registering only the logical name disables the raw gate entirely on 5/6 of the backends: users can write through versioned business tables using the only table name the backend accepts, the capture chain knows nothing, and cold replay never matches again.
+名字来自适配器（[VersionedDomainEntityInput.physicalTableNames](/api/rx-plugin-working-tree/interfaces/VersionedDomainEntityInput.md#physicaltablenames)），一张表通常有两个：
+逻辑表名（`post`）与 SQLite 家族折叠命名空间之后的物理表名（`public$post`）。两个都要，
+因为 6 个 v1 后端分两种物理形态——PGlite 有真 schema，表引用是 `"public"."post"`，判定切掉
+点号限定之后回到 `post`；另外 5 个 SQLite 家族后端**没有** schema，命名空间被折进名字本身，
+而那是它们**唯一**能用的表名。只登记逻辑名的话，raw 门禁在 5/6 的后端上整条失效：用户用后端
+唯一可用的表名就能把版本化业务表写穿，捕获链一无所知，冷重放从此对不上。
 
-Register the alias rather than making the judgment split on `$`: `_fts_public$post` (rxdb-plugin-search's shadow table, an explicitly out-of-domain target in spec.md) splits exactly into `post`, so a write that should pass starts erroring. The judgment side keeps doing set membership only; a new physical shape is reported by **the adapter that writes the table** reporting one more name.
+登记别名而不是让判定按 `$` 切一刀：`_fts_public$post`（rx-plugin-search 的影子表，
+spec.md 明列的域外目标）切完正好等于 `post`，于是一条本该放行的写开始报错。
+判定那一侧继续只做集合成员判定，多一种物理形态由**写表的那个适配器**多报一个名字。
 
 ## Methods
 
@@ -40,18 +49,18 @@ Register the alias rather than making the judgment split on `$`: `_fts_public$po
 untrackedFieldsOf(table): ReadonlySet<string>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L155)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L155)
 
-Gets the column set that does not constitute a net business change on some table
+取某张表上不构成业务净变化的列集合
 
 #### Parameters
 
-| Parameter | Type     | Description                      |
-| --------- | -------- | -------------------------------- |
-| `table`   | `string` | The table name; case-insensitive |
+| Parameter | Type     | Description        |
+| --------- | -------- | ------------------ |
+| `table`   | `string` | 表名；大小写不敏感 |
 
 #### Returns
 
 `ReadonlySet`&lt;`string`&gt;
 
-The table's global bookkeeping fields ∪ its own registered derived index columns
+该表的全域簿记字段 ∪ 它自己登记的派生索引列

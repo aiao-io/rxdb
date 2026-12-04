@@ -1,17 +1,14 @@
 # SidebarDrag
 
-Defined in: [layout/sidebar-drag.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/sidebar-drag.ts#L18)
+Defined in: [layout/sidebar-drag.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L18)
 
-A single sidebar-width drag session.
+一次侧栏宽度拖拽。
 
 ## Remarks
 
-While dragging, only the preview width is written to the CSS variable on the sidebar placeholder
-element — preferences are not touched and subscribers are not notified,
-so the shell and the page do not re-render as the pointer moves; on release, the value is
-committed to preferences once (and flushed to disk only once, too).
-The placeholder element also carries `data-resizing`, letting styles turn off the width
-transition so the sidebar tracks the pointer instead of lagging behind the animation.
+拖动期间只把预览宽度写在侧栏占位元素的 CSS 变量上，不改偏好、不通知订阅者，
+外壳与页面不会随指针移动而重渲染；松手时一次性提交到偏好（落盘同样只有一次）。
+占位元素同时带上 `data-resizing`，样式据此关掉宽度过渡，侧栏才能紧跟指针而不是被动画拖在后面。
 
 ## Constructors
 
@@ -25,17 +22,17 @@ new SidebarDrag(
 ): SidebarDrag;
 ```
 
-Defined in: [layout/sidebar-drag.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/sidebar-drag.ts#L38)
+Defined in: [layout/sidebar-drag.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L38)
 
-Starts a drag; the width begins at the preference width at this moment.
+开始一次拖动，宽度以此刻的偏好宽度为起点。
 
 #### Parameters
 
-| Parameter     | Type                                      | Description                                                                                       |
-| ------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `preferences` | [`PreferencesStore`](PreferencesStore.md) | The preferences store that receives the width on release.                                         |
-| `handle`      | `Element`                                 | The drag handle; must be rendered inside the sidebar placeholder element (`.admin-sidebar-slot`). |
-| `startX`      | `number`                                  | The pointer's horizontal position at press.                                                       |
+| Parameter     | Type                                                            | Description                                                     |
+| ------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| `preferences` | [`PreferencesStore`](/api/rx-admin/classes/PreferencesStore.md) | 松手时提交宽度的偏好存储。                                      |
+| `handle`      | `Element`                                                       | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
+| `startX`      | `number`                                                        | 按下时的指针横坐标。                                            |
 
 #### Returns
 
@@ -43,7 +40,7 @@ Starts a drag; the width begins at the preference width at this moment.
 
 #### Throws
 
-Throws when the handle is not inside the sidebar placeholder element.
+手柄不在侧栏占位元素内时抛错。
 
 ## Accessors
 
@@ -55,9 +52,9 @@ Throws when the handle is not inside the sidebar placeholder element.
 get width(): number;
 ```
 
-Defined in: [layout/sidebar-drag.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/sidebar-drag.ts#L27)
+Defined in: [layout/sidebar-drag.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L27)
 
-The current width: the preview value while dragging, and the last value after it ends.
+当前宽度：拖动中是预览值，结束后停在最后一次的值。
 
 ##### Returns
 
@@ -71,9 +68,9 @@ The current width: the preview value while dragging, and the last value after it
 cancel(): void;
 ```
 
-Defined in: [layout/sidebar-drag.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/sidebar-drag.ts#L71)
+Defined in: [layout/sidebar-drag.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L71)
 
-Aborts: removes the preview, and preferences keep the pre-drag width. Repeat calls do nothing.
+放弃：撤掉预览，偏好保持拖动前的宽度。重复调用无效。
 
 #### Returns
 
@@ -87,9 +84,9 @@ Aborts: removes the preview, and preferences keep the pre-drag width. Repeat cal
 end(): void;
 ```
 
-Defined in: [layout/sidebar-drag.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/sidebar-drag.ts#L62)
+Defined in: [layout/sidebar-drag.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L62)
 
-Releases: commits the preview width to preferences and removes the preview. Repeat calls do nothing.
+松手：把预览宽度提交到偏好，并撤掉预览。重复调用无效。
 
 #### Returns
 
@@ -103,18 +100,18 @@ Releases: commits the preview width to preferences and removes the preview. Repe
 move(clientX): number;
 ```
 
-Defined in: [layout/sidebar-drag.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/sidebar-drag.ts#L53)
+Defined in: [layout/sidebar-drag.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L53)
 
-Pointer move: converts the delta into a width (clamped to [SIDEBAR\_WIDTH\_RANGE](../variables/SIDEBAR_WIDTH_RANGE.md)) and previews it.
+指针移动：按位移换算宽度（限制在 [SIDEBAR\_WIDTH\_RANGE](/api/rx-admin/variables/SIDEBAR_WIDTH_RANGE.md)）并预览。
 
 #### Parameters
 
-| Parameter | Type     | Description                                |
-| --------- | -------- | ------------------------------------------ |
-| `clientX` | `number` | The pointer's current horizontal position. |
+| Parameter | Type     | Description      |
+| --------- | -------- | ---------------- |
+| `clientX` | `number` | 指针当前横坐标。 |
 
 #### Returns
 
 `number`
 
-The preview width (px); after the drag ends, returns the last width unchanged.
+预览宽度（px）；拖动已结束时原样返回最后一次的宽度。

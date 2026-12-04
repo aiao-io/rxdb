@@ -4,18 +4,18 @@
 function filterVisibleFields(fields): FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/form-fields.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/form-fields.ts#L48)
+Defined in: [rx-model/src/entity-form/form-fields.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/form-fields.ts#L48)
 
-Filters out fields marked as hidden
+过滤掉标记为隐藏的字段
 
 ## Parameters
 
-| Parameter | Type                                                    | Description       |
-| --------- | ------------------------------------------------------- | ----------------- |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field config |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 
-[`FormFieldConfig`](../interfaces/FormFieldConfig.md)[]
+[`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[]
 
-Visible field list
+可见字段列表

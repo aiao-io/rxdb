@@ -1,12 +1,12 @@
 # WriteEntranceRequest
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L75)
 
-One write handed to [classifyWriteEntrance](../functions/classifyWriteEntrance.md)
+交给 [classifyWriteEntrance](/api/rx-plugin-working-tree/functions/classifyWriteEntrance.md) 的一次写
 
 ## Remarks
 
-The entrance identity and the column set are **both indispensable**: the entrance alone cannot express matrix row 4, the column set alone cannot express the opposite conclusions of rows 6 and 9.
+入口身份与列集**缺一不可**：只有入口表达不了矩阵行 4，只有列集表达不了行 6 与行 9 的相反结论。
 
 ## Properties
 
@@ -16,9 +16,9 @@ The entrance identity and the column set are **both indispensable**: the entranc
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L98)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L98)
 
-Does this database have the commit capability enabled
+这个数据库启用提交能力了吗
 
 ---
 
@@ -28,9 +28,9 @@ Does this database have the commit capability enabled
 readonly columns: WriteColumns;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L86)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L86)
 
-Which columns this write touches
+这次写碰了哪些列
 
 ---
 
@@ -51,9 +51,9 @@ readonly entrance:
   | "notify_external_update";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L77)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L77)
 
-Who is writing
+谁在写
 
 ---
 
@@ -63,9 +63,9 @@ Who is writing
 readonly operation: WriteOperation;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L83)
 
-What kind of operation the write is
+写的是哪一种操作
 
 ---
 
@@ -75,9 +75,9 @@ What kind of operation the write is
 readonly targetClass: "system" | "versioned" | "untracked";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L80)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L80)
 
-What class of table is being written
+写的是哪一类表
 
 ---
 
@@ -87,10 +87,11 @@ What class of table is being written
 readonly untrackedFields: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L95)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L95)
 
-The column names on the target table that do not constitute a net business change
+目标表上不构成业务净变化的列名
 
 #### Remarks
 
-Fetched from `VersionedDomainView.untrackedFieldsOf()` and injected by the caller. The judgment keeping its own copy is building the second list spec.md explicitly forbids.
+由调用方从 `VersionedDomainView.untrackedFieldsOf()` 取来注入。判定自带一份就是在建
+spec.md 明令禁止的第二份清单。

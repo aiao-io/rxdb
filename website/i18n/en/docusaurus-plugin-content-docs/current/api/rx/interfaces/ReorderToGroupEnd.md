@@ -1,15 +1,14 @@
 # ReorderToGroupEnd
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L91)
+Defined in: [rx/src/sortable/sortable.interface.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L91)
 
-Reorder target: append to the end of an ordering domain.
+重排目标：追加到某个排序域的末尾
 
 ## Remarks
 
-`group` gives the target ordering domain's group-field values, and its key set must exactly equal the declared
-group fields: `{}` for whole-table ordering, `{ categoryId }` for `groupBy: ['categoryId']` (write `null` for
-the NULL group). When the target group differs from the row's current group it is a cross-group move, rewriting
-both the group fields and `sortOrder`.
+`group` 给出目标排序域的分组字段取值，键集合必须恰好等于声明的分组字段：
+整表排序为 `{}`，`groupBy: ['categoryId']` 为 `{ categoryId }`（NULL 组写 `null`）。
+目标组与行当前所在组不同即跨组移动，同时改写分组字段与 `sortOrder`。
 
 ## Properties
 
@@ -19,6 +18,6 @@ both the group fields and `sortOrder`.
 group: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L93)
+Defined in: [rx/src/sortable/sortable.interface.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L93)
 
-The target ordering domain's group-field values; `{}` for whole-table ordering.
+目标排序域的分组字段取值；整表排序为 `{}`

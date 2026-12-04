@@ -4,31 +4,31 @@
 function assertSingleActiveBranch(executor): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:372](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L372)
+Defined in: [rx/src/system/active-branch-guard.ts:372](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L372)
 
-Runtime validation: there must be **exactly** one active row; fixes nothing.
+运行期校验：必须**恰好**一行 active；不修复任何东西。
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                              |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------- |
-| `executor` | [`TransactionExecutor`](../interfaces/TransactionExecutor.md) | The executor of the caller's transaction |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](../classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
-The single active branch
-
-## Throws
-
-[NoActiveBranchError](../classes/NoActiveBranchError.md) when there is no active row — even when `main` is in the library
+唯一的 active 分支
 
 ## Throws
 
-[AmbiguousActiveBranchError](../classes/AmbiguousActiveBranchError.md) when there are multiple active rows
+[NoActiveBranchError](/api/rx/classes/NoActiveBranchError.md) 一行 active 都没有时——即使 `main` 就在库里
+
+## Throws
+
+[AmbiguousActiveBranchError](/api/rx/classes/AmbiguousActiveBranchError.md) 有多行 active 时
 
 ## Remarks
 
-The signature deliberately has no means of creating a branch: it **cannot obtain** `instantiate`, so the shortcut of "activating `main` on the way"
-is blocked at the type level.
+签名里没有建分支的手段，是有意为之：它**拿不到** `instantiate`，于是「顺手激活 `main`」
+这条捷径在类型层面就走不通。

@@ -1,10 +1,10 @@
 # REPLAY_BLOCK_SELECTOR
 
 ```ts
-const REPLAY_BLOCK_SELECTOR: '[data-rxdb-replay-block]' = '[data-rxdb-replay-block]';
+const REPLAY_BLOCK_SELECTOR: '[data-rx-replay-block]' = '[data-rx-replay-block]';
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L9)
+Defined in: [rx-plugin-replay/src/options.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L9)
 
-Selector always merged into `record.blockSelector`: add the `data-rxdb-replay-block` attribute to an element and
-only a same-size placeholder block remains in the recording. Applications can mark sensitive areas without understanding rrweb.
+永远并入 `record.blockSelector` 的选择器：给元素加上 `data-rx-replay-block` 属性，
+它在录像里就只剩一个同尺寸的占位块。应用不需要懂 rrweb 也能标出敏感区块。

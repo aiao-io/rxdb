@@ -4,18 +4,18 @@
 function sqliteStorageLockName(storageKey): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L78)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L78)
 
-Lock name protecting the same SQLite persistent database.
+保护同一份 SQLite 持久化库的锁名。
 
 ## Parameters
 
-| Parameter    | Type     | Description                                                                       |
-| ------------ | -------- | --------------------------------------------------------------------------------- |
-| `storageKey` | `string` | The `storageKey` of [SqliteBackupStorage](../type-aliases/SqliteBackupStorage.md) |
+| Parameter    | Type     | Description                                                                                            |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
+| `storageKey` | `string` | [SqliteBackupStorage](/api/rx-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md) 的 `storageKey` |
 
 ## Returns
 
 `string`
 
-Lock name
+锁名

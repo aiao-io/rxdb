@@ -4,34 +4,32 @@
 function encodeDesktopJsonPayload(value): unknown;
 ```
 
-Defined in: [packages/rx-adapter-tauri/src/desktop-json-codec.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-tauri/src/desktop-json-codec.ts#L163)
+Defined in: [rx-adapter-tauri/src/desktop-json-codec.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/desktop-json-codec.ts#L163)
 
-Encodes a protocol payload into a plain JSON-serializable shape.
+把协议负载编码成纯 JSON 可序列化的形状。
 
 ## Parameters
 
-| Parameter | Type      | Description                                   |
-| --------- | --------- | --------------------------------------------- |
-| `value`   | `unknown` | A protocol request, response, or change event |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `value`   | `unknown` | 协议请求、应答或变更事件 |
 
 ## Returns
 
 `unknown`
 
-An equivalent payload containing only JSON-native types and tagged objects
+只含 JSON 原生类型与标签对象的等价负载
 
 ## Remarks
 
-`undefined` is handled in line with `JSON.stringify`: object properties are simply omitted, and
-array holes are normalized to `null` — the latter being exactly the protocol's defined semantics
-for binding parameters (see `normalizeBinding` in `desktop-host-protocol.ts`).
+`undefined` 的处理与 `JSON.stringify` 对齐：对象属性直接省略，数组空位归一成 `null`
+——后者正是协议对绑定参数的既定语义（见 `desktop-host-protocol.ts` 的 `normalizeBinding`）。
 
-Non-finite numbers (`Infinity` / `-Infinity` / `NaN`), however, do **not** follow `JSON.stringify`.
-It turns these three values into `null`, so an `INSERT` bound with `Infinity` would land a NULL in
-SQLite — what got written is not the value the caller gave, and no error is reported anywhere along
-the way. The Rust side's `encode_real` has long rejected them in the response direction
-(`rust/src/value.rs`); here is the other half of the same property in the request direction.
+非有限数（`Infinity` / `-Infinity` / `NaN`）则**不**跟着 `JSON.stringify` 走。它把这三个值
+变成 `null`，于是一条绑了 `Infinity` 的 `INSERT` 会在 SQLite 里落成 NULL——写进去的不是
+调用方给的值，而且从头到尾没有报错。Rust 侧的 `encode_real` 早就在应答方向拒了它们
+（`rust/src/value.rs`），这里是同一条性质在请求方向的另一半。
 
 ## Throws
 
-[RxDBAdapterDesktopError](../classes/RxDBAdapterDesktopError.md) throws `protocol_violation` when the payload contains non-finite numbers
+[RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md) 负载里含非有限数时抛 `protocol_violation`

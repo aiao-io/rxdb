@@ -1,16 +1,16 @@
 # IMutationContext
 
-Defined in: [packages/rx/src/repository/query.interface.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L167)
+Defined in: [rx/src/repository/query.interface.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L167)
 
-Operation context.
+操作上下文
 
 ## Extends
 
-- [`RxDBContext`](RxDBContext.md)
+- [`RxDBContext`](/api/rx/interfaces/RxDBContext.md)
 
 ## Extended by
 
-- [`InsertSqlOptions`](../../rx-adapter-sqlite-core/interfaces/InsertSqlOptions.md)
+- [`InsertSqlOptions`](/api/rx-adapter-sqlite-core/interfaces/InsertSqlOptions.md)
 
 ## Properties
 
@@ -20,20 +20,20 @@ Operation context.
 clientId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L73)
+Defined in: [rx/src/rx.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L74)
 
-Unique client ID.
+客户端唯一 ID
 
 #### Remarks
 
-**Business code is strongly advised not to write this manually**: when `clientId` is omitted, `RxDB.init()`
-auto-generates a UUID and pins it as part of the singleton lifecycle. If a manually assigned string collides
-with another tab's, the "own-message filtering" in pull/push breaks, causing this tab to mistake the changes
-it just pushed for someone else's and pull them back.
+**强烈不建议业务方手动写入**：`RxDB.init()` 在 `clientId` 缺省时
+自动生成 UUID 并固化为单例生命周期的一部分。手动赋值的字符串若与他
+tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自己刚推送
+的变更误判成他人变更再拉回来。
 
 #### Inherited from
 
-[`RxDBContext`](RxDBContext.md).[`clientId`](RxDBContext.md#clientid)
+[`RxDBContext`](/api/rx/interfaces/RxDBContext.md).[`clientId`](/api/rx/interfaces/RxDBContext.md#clientid)
 
 ---
 
@@ -43,7 +43,7 @@ it just pushed for someone else's and pull them back.
 createdAt?: Date;
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L178)
+Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L178)
 
 ---
 
@@ -53,9 +53,9 @@ Defined in: [packages/rx/src/repository/query.interface.ts:178](https://github.c
 returning?: false;
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L171)
+Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L171)
 
-Whether to return data.
+是否返回数据
 
 ---
 
@@ -65,9 +65,9 @@ Whether to return data.
 updatedAt?: Date;
 ```
 
-Defined in: [packages/rx/src/repository/query.interface.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L176)
+Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L176)
 
-Custom update time.
+自定义更新时间
 
 ---
 
@@ -77,14 +77,13 @@ Custom update time.
 userId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L62)
+Defined in: [rx/src/rx.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L63)
 
-The currently logged-in user ID.
+当前登录用户 ID
 
-The adapter uses it to fill the `createdBy` / `updatedBy` audit fields when writing entity rows
-(only written if the entity declares these two columns). Sync does not do row-level filtering by it;
-to sync only a subset of rows, use `SyncType.Filter`'s `remote.filter()`.
+适配器写实体行时用它填 `createdBy` / `updatedBy` 审计字段（实体声明了这两列才写）。
+同步不按它做行级过滤；只同步一部分行要用 `SyncType.Filter` 的 `remote.filter()`。
 
 #### Inherited from
 
-[`RxDBContext`](RxDBContext.md).[`userId`](RxDBContext.md#userid)
+[`RxDBContext`](/api/rx/interfaces/RxDBContext.md).[`userId`](/api/rx/interfaces/RxDBContext.md#userid)

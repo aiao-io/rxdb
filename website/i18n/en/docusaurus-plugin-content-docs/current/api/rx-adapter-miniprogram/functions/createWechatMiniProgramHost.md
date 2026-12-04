@@ -4,19 +4,19 @@
 function createWechatMiniProgramHost(wechat): MiniProgramHost;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/host.ts:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/host.ts#L161)
+Defined in: [rx-adapter-miniprogram/src/host.ts:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/host.ts#L161)
 
-Adapts the WeChat global `wx` into a [MiniProgramHost](../interfaces/MiniProgramHost.md).
+把微信全局 `wx` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。
 
-Capability names and error text match the US-209 WeChat path verbatim. When `wx` fields are missing the corresponding getters return
-`undefined`, letting the runtime precheck list the missing items instead of throwing `TypeError` here.
+能力名与报错文案和 US-209 的微信路径逐字一致。`wx` 字段缺失时对应 getter 返回
+`undefined`，交给运行时预检列出缺失项，而不是在这里抛 `TypeError`。
 
 ## Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
-| `wechat`  | [`MiniProgramWechatApi`](../interfaces/MiniProgramWechatApi.md) |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `wechat`  | [`MiniProgramWechatApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWechatApi.md) |
 
 ## Returns
 
-[`MiniProgramHost`](../interfaces/MiniProgramHost.md)
+[`MiniProgramHost`](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)

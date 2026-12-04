@@ -1,12 +1,14 @@
 # WorkingTreeRestoreSessionInfo
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L443)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:443](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L443)
 
-The current branch's not-yet-finished restore session (contracts/core-api.md §5).
+当前分支那个尚未结束的恢复会话（contracts/core-api.md §5）。
 
 ## Remarks
 
-Exactly four fields, **without the two revisions**. They are the internal basis for `status()` judging `restoring` / `conflicted`, and handing them out only adds another algorithm: the caller compares two numbers itself, and that comparison eventually diverges from the one in `status.ts`. To know whether the session still holds, read `status()` — its `restoring` / `conflicted` are the only exit of the same judgment.
+恰好四个字段，**不带那两个 revision**。它们是 `status()` 判 `restoring` / `conflicted` 的内部依据，
+交出去只会多一种算法：调用方拿两个数自己比一遍，而那份比较与 `status.ts` 的那份迟早分岔。
+要知道会话还成不成立就读 `status()`，那里的 `restoring` / `conflicted` 是同一份判定的唯一出口。
 
 ## Properties
 
@@ -16,9 +18,9 @@ Exactly four fields, **without the two revisions**. They are the internal basis 
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L447)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:447](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L447)
 
-The branch the session belongs to
+会话所属分支
 
 ---
 
@@ -28,9 +30,9 @@ The branch the session belongs to
 readonly id: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:445](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L445)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:445](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L445)
 
-The session row's primary key
+会话行主键
 
 ---
 
@@ -40,9 +42,9 @@ The session row's primary key
 readonly status: WorkingTreeRestoreSessionStatus;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L451)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L451)
 
-The session status
+会话状态
 
 ---
 
@@ -52,6 +54,6 @@ The session status
 readonly targetCommitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L449)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:449](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L449)
 
-The commit this restore came from
+这次恢复的来源 commit

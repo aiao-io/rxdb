@@ -4,9 +4,9 @@
 type EncryptedEntityResolver = (entityName, namespace?) => EncryptedAwareEntity | undefined;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/metadata-validation.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/metadata-validation.ts#L63)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L63)
 
-Resolves relation target metadata by entity name and optional namespace. Returning `undefined` makes cross-entity queries fail-closed.
+按实体名与可选 namespace 解析关系目标元数据。返回 `undefined` 会使跨实体查询 fail-closed。
 
 ## Parameters
 
@@ -17,5 +17,5 @@ Resolves relation target metadata by entity name and optional namespace. Returni
 
 ## Returns
 
-\| [`EncryptedAwareEntity`](../interfaces/EncryptedAwareEntity.md)
+\| [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md)
 \| `undefined`

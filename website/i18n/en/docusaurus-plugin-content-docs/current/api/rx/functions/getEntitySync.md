@@ -4,17 +4,17 @@
 function getEntitySync(EntityType, source): SyncOptions | undefined;
 ```
 
-Defined in: [packages/rx/src/entity/primary-adapter.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L66)
+Defined in: [rx/src/entity/primary-adapter.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/primary-adapter.ts#L66)
 
-Gets the sync configuration in effect for an entity.
+取实体生效的同步配置。
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                             | Description                                                                                                                                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `EntityType` | [`EntityType`](../type-aliases/EntityType.md)                                                                                    | The entity class                                                                                                                                                                                                                                       |
-| `source`     | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) \| `undefined` | The instance resolver `rxdb.entitySync` (including instance overrides); when the database-level `sync` is passed, resolution follows "entity metadata takes precedence over database-level configuration" only, and no instance override is recognized |
+| Parameter    | Type                                                                                                                                       | Description                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                                                                         | 实体类                                                                                                                          |
+| `source`     | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) \| `undefined` | 实例的解析器 `rxdb.entitySync`（含实例覆盖）；传数据库级 `sync` 时 只按「实体元数据优先于数据库级配置」解析，不认识任何实例覆盖 |
 
 ## Returns
 
-[`SyncOptions`](../type-aliases/SyncOptions.md) \| `undefined`
+[`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| `undefined`

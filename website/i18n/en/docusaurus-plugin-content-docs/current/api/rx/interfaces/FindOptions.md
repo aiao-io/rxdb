@@ -4,17 +4,17 @@ sidebar_label: 'FindOptions⟨T, U, W⟩'
 
 # FindOptions`<T, U, W>`
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L47)
+Defined in: [rx/src/repository/query-options.interface.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L47)
 
-Find query options.
+Find 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                            | Default type                                                                 |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) | [`EntityType`](../type-aliases/EntityType.md)                                |
-| <a id="type-parameter-u"></a> `U`                                                         | [`RuleGroup`](../type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` _extends_ `string`                                      | `string`                                                                     |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
 
 ## Properties
 
@@ -24,10 +24,10 @@ Find query options.
 groupBy?: string[];
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L58)
+Defined in: [rx/src/repository/query-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L58)
 
-Group field list (corresponds to SQL GROUP BY).
-Array elements are column-name strings; identifier escaping is the adapter's job.
+分组字段列表（对应 SQL GROUP BY）
+数组元素为列名字符串，由适配器负责标识符转义
 
 ---
 
@@ -37,9 +37,9 @@ Array elements are column-name strings; identifier escaping is the adapter's job
 limit?: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L69)
+Defined in: [rx/src/repository/query-options.interface.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L69)
 
-How many rows to fetch.
+获取数据量
 
 #### Default
 
@@ -55,15 +55,15 @@ How many rows to fetch.
 localCacheFirst?: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L85)
+Defined in: [rx/src/repository/query-options.interface.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L85)
 
-Local cache first (stale-while-revalidate).
+本地缓存优先（stale-while-revalidate）
 
 #### Remarks
 
-Only effective for entities with `sync.type === SyncType.QueryCache`; other sync strategies ignore this field.
-Precedence: **call &gt; configuration (`sync.local.localCacheFirst`) &gt; `false`**.
-This value is part of the query task's cache key; the two modes of the same `where` are not reused across each other.
+仅对 `sync.type === SyncType.QueryCache` 的实体有效，其余同步策略忽略本字段。
+优先级：**调用 &gt; 配置（`sync.local.localCacheFirst`）&gt; `false`**。
+该值参与查询任务的缓存键，同一 `where` 的两种模式互不复用。
 
 ---
 
@@ -73,18 +73,17 @@ This value is part of the query task's cache key; the two modes of the same `whe
 offlineFallback?: boolean;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L97)
+Defined in: [rx/src/repository/query-options.interface.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L97)
 
-Offline fallback.
+离线降级
 
 #### Remarks
 
-Only effective for entities with `sync.type === SyncType.QueryCache`; other sync strategies ignore this field.
-When on, **only network failures** (unable to reach the remote) degrade to the local cache; the criterion is
-`isNetworkError`. A non-2xx response from the remote is "the remote's answer" and is thrown upwards as usual.
-When there is no local cache either, throws [NetworkOfflineError](../classes/NetworkOfflineError.md) instead of
-silently returning an empty set. This value is part of the query task's cache key; the two modes of the same
-`where` are not reused across each other.
+仅对 `sync.type === SyncType.QueryCache` 的实体有效，其余同步策略忽略本字段。
+打开后**只有网络故障**（连不上远端）会降级成本地缓存，判据见 `isNetworkError`；
+远端给出的非 2xx 是「远端的回答」，照常上抛。本地也没有缓存时抛
+[NetworkOfflineError](/api/rx/classes/NetworkOfflineError.md)，而不是静默返回空集。
+该值参与查询任务的缓存键，同一 `where` 的两种模式互不复用。
 
 ---
 
@@ -94,9 +93,9 @@ silently returning an empty set. This value is part of the query task's cache ke
 offset?: number;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L75)
+Defined in: [rx/src/repository/query-options.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L75)
 
-Pagination offset.
+分页偏离量
 
 #### Default
 
@@ -112,15 +111,15 @@ Pagination offset.
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L110)
+Defined in: [rx/src/repository/query-options.interface.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L110)
 
-Stats callback after a QueryCache incremental sync completes.
+QueryCache 增量同步完成后的统计回调
 
 #### Parameters
 
-| Parameter | Type                        |
-| --------- | --------------------------- |
-| `stats`   | [`SyncStats`](SyncStats.md) |
+| Parameter | Type                                           |
+| --------- | ---------------------------------------------- |
+| `stats`   | [`SyncStats`](/api/rx/interfaces/SyncStats.md) |
 
 #### Returns
 
@@ -128,13 +127,12 @@ Stats callback after a QueryCache incremental sync completes.
 
 #### Remarks
 
-Only effective for entities with `sync.type === SyncType.QueryCache`.
-The sync scope is the whole `where`, unrelated to `limit`; use `remoteCount` / `pulledCount`
-to observe pull amplification.
+仅对 `sync.type === SyncType.QueryCache` 的实体有效。
+同步范围是整个 `where`，与 `limit` 无关，用 `remoteCount` / `pulledCount`
+观测拉取放大。
 
-The function has no reliable value identity, so it is **not** part of the query task's cache key: concurrent
-queries with the same `where` share one task, and in that case only the callback of the call that arrived
-first fires.
+函数没有可靠的值身份，因此**不进**查询任务的缓存键：同一 `where` 的并发查询
+会复用同一个任务，此时只有先到的那次调用的回调会被触发。
 
 ---
 
@@ -144,7 +142,7 @@ first fires.
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L53)
+Defined in: [rx/src/repository/query-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L53)
 
 ---
 
@@ -154,10 +152,10 @@ Defined in: [packages/rx/src/repository/query-options.interface.ts:53](https://g
 projection?: string[];
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L63)
+Defined in: [rx/src/repository/query-options.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L63)
 
-Projection field list (corresponds to SQL column selection).
-Specifies the column names to return; when omitted all columns are returned (SELECT *).
+投影字段列表（对应 SQL 列选择）
+指定需要返回的列名，缺省返回所有列（SELECT *）
 
 ---
 
@@ -167,4 +165,4 @@ Specifies the column names to return; when omitted all columns are returned (SEL
 where: U;
 ```
 
-Defined in: [packages/rx/src/repository/query-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L52)
+Defined in: [rx/src/repository/query-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L52)

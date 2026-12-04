@@ -1,17 +1,17 @@
 # QueryGroupComponent
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L310)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L310)
 
-Query rule group component (recursive)
+查询规则组组件（递归）
 
 ## Description
 
-Displays a group of query rules, supporting:
+显示一组查询规则，支持：
 
-- AND/OR toggle (Teable style: inline conjunction prefix)
-- Add rule/subgroup
-- Delete group
-- Recursive nested display
+- AND/OR 切换（Teable 风格：行内 conjunction 前缀）
+- 添加规则/子组
+- 删除组
+- 递归嵌套显示
 
 ## Constructors
 
@@ -33,7 +33,7 @@ new QueryGroupComponent(): QueryGroupComponent;
 readonly addGroup: OutputEmitterRef<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:323](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L323)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:323](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L323)
 
 ---
 
@@ -46,7 +46,7 @@ readonly addRule: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:322](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L322)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:322](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L322)
 
 ---
 
@@ -56,9 +56,9 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly allowCollapse: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L320)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:320](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L320)
 
-Whether expanding/collapsing the group is allowed (enabled by default)
+是否允许展开/收起组（默认开启）
 
 ---
 
@@ -68,9 +68,9 @@ Whether expanding/collapsing the group is allowed (enabled by default)
 readonly canAddGroup: Signal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L332)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L332)
 
-Whether a subgroup can be added (the maximum depth has not been reached)
+是否可以添加子组（未达到最大深度）
 
 ---
 
@@ -80,9 +80,9 @@ Whether a subgroup can be added (the maximum depth has not been reached)
 readonly collapsed: WritableSignal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:329](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L329)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:329](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L329)
 
-Whether the current group is collapsed
+当前组是否已折叠
 
 ---
 
@@ -92,7 +92,7 @@ Whether the current group is collapsed
 readonly depth: InputSignal<number>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L316)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L316)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly dragDropHandler: InputSignal<QueryDragDropHandler | undefined>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L318)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:318](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L318)
 
 ---
 
@@ -112,7 +112,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly errors: InputSignal<ValidationError[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L315)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L315)
 
 ---
 
@@ -122,7 +122,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L314)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L314)
 
 ---
 
@@ -132,7 +132,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly group: InputSignal<UIRuleGroup>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:313](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L313)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:313](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L313)
 
 ---
 
@@ -142,7 +142,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly maxDepth: InputSignal<number>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L317)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:317](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L317)
 
 ---
 
@@ -152,9 +152,9 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 readonly nestingLimitHint: Signal<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:335](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L335)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:335](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L335)
 
-Reason shown to the user when the nesting limit is reached (the AC requires a "limit exceeded" hint; it must not be silent)
+达到嵌套上限时展示给用户的原因（AC 要求「超过提示」，不能静默）
 
 ---
 
@@ -164,7 +164,7 @@ Reason shown to the user when the nesting limit is reached (the AC requires a "l
 readonly removeItem: OutputEmitterRef<string>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L324)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L324)
 
 ---
 
@@ -177,7 +177,7 @@ readonly updateCombinator: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:326](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L326)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L326)
 
 ---
 
@@ -190,7 +190,7 @@ readonly updateRule: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L325)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:325](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L325)
 
 ## Accessors
 
@@ -202,11 +202,11 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:341](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L341)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:341](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L341)
 
 ##### Returns
 
-[`ModelI18n`](../interfaces/ModelI18n.md)
+[`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
 ---
 
@@ -218,9 +218,9 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L338)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L338)
 
-Toggles the collapsed state
+切换折叠状态
 
 ##### Returns
 
@@ -234,19 +234,19 @@ Toggles the collapsed state
 asRule(item): UIRule;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L407)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:407](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L407)
 
-Type conversion: casts to a rule
+类型转换：转为规则
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `item`    | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
+| Parameter | Type                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `item`    | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
 
-[`UIRule`](../interfaces/UIRule.md)
+[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)
 
 ---
 
@@ -256,19 +256,19 @@ Type conversion: casts to a rule
 asRuleGroup(item): UIRuleGroup;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:402](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L402)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:402](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L402)
 
-Type conversion: casts to a rule group
+类型转换：转为规则组
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `item`    | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
+| Parameter | Type                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `item`    | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
 
-[`UIRuleGroup`](../interfaces/UIRuleGroup.md)
+[`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md)
 
 ---
 
@@ -278,7 +278,7 @@ Type conversion: casts to a rule group
 isDragging(itemId): boolean;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:416](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L416)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:416](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L416)
 
 #### Parameters
 
@@ -298,7 +298,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 isDropInvalid(itemId): boolean;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:425](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L425)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:425](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L425)
 
 #### Parameters
 
@@ -318,14 +318,14 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 isDropTarget(itemId, mode): boolean;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L420)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:420](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L420)
 
 #### Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `itemId`  | `string`                                            |
-| `mode`    | [`QueryDropMode`](../type-aliases/QueryDropMode.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `itemId`  | `string`                                                               |
+| `mode`    | [`QueryDropMode`](/api/rx-model-angular/type-aliases/QueryDropMode.md) |
 
 #### Returns
 
@@ -339,15 +339,15 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 isRuleGroup(item): item is UIRuleGroup;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:397](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L397)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:397](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L397)
 
-Type guard: whether it is a rule group
+类型守卫：是否为规则组
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `item`    | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
+| Parameter | Type                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `item`    | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
 
@@ -361,9 +361,9 @@ Type guard: whether it is a rule group
 onAddGroup(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L375)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:375](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L375)
 
-Adds a subgroup
+添加子组
 
 #### Returns
 
@@ -377,9 +377,9 @@ Adds a subgroup
 onAddRule(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L357)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:357](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L357)
 
-Adds a rule
+添加规则
 
 #### Returns
 
@@ -393,7 +393,7 @@ Adds a rule
 onItemDragEnd(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:496](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L496)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:496](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L496)
 
 #### Returns
 
@@ -407,7 +407,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 onItemDragLeave(event): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:457](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L457)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L457)
 
 #### Parameters
 
@@ -432,16 +432,16 @@ onItemDragOver(
 ): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:444](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L444)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:444](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L444)
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `event`   | `DragEvent`                                                                             |
-| `item`    | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
-| `index`   | `number`                                                                                |
-| `isGroup` | `boolean`                                                                               |
+| Parameter | Type                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `event`   | `DragEvent`                                                                                                                   |
+| `item`    | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
+| `index`   | `number`                                                                                                                      |
+| `isGroup` | `boolean`                                                                                                                     |
 
 #### Returns
 
@@ -455,14 +455,14 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 onItemDragStart(event, item): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L430)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:430](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L430)
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `event`   | `DragEvent`                                                                             |
-| `item`    | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
+| Parameter | Type                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `event`   | `DragEvent`                                                                                                                   |
+| `item`    | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
 
@@ -481,16 +481,16 @@ onItemDrop(
 ): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:465](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L465)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:465](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L465)
 
 #### Parameters
 
-| Parameter     | Type                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------- |
-| `event`       | `DragEvent`                                                                             |
-| `targetItem`  | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
-| `targetIndex` | `number`                                                                                |
-| `isGroup`     | `boolean`                                                                               |
+| Parameter     | Type                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `event`       | `DragEvent`                                                                                                                   |
+| `targetItem`  | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
+| `targetIndex` | `number`                                                                                                                      |
+| `isGroup`     | `boolean`                                                                                                                     |
 
 #### Returns
 
@@ -504,9 +504,9 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 onRemove(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:382](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L382)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:382](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L382)
 
-Deletes this group
+删除此组
 
 #### Returns
 
@@ -520,9 +520,9 @@ Deletes this group
 onRuleRemove(id): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L392)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:392](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L392)
 
-Deletes a rule
+删除规则
 
 #### Parameters
 
@@ -542,17 +542,17 @@ Deletes a rule
 onRuleUpdate(event): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L387)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:387](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L387)
 
-Rule update
+规则更新
 
 #### Parameters
 
-| Parameter       | Type                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------- |
-| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](../interfaces/UIRule.md)&gt;; \} |
-| `event.id`      | `string`                                                                               |
-| `event.updates` | `Partial`&lt;[`UIRule`](../interfaces/UIRule.md)&gt;                                   |
+| Parameter       | Type                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;; \} |
+| `event.id`      | `string`                                                                                                  |
+| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns
 
@@ -566,7 +566,7 @@ Rule update
 toggleCollapse(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L345)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:345](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L345)
 
 #### Returns
 
@@ -580,9 +580,9 @@ Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group
 toggleCombinator(combinator): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L350)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L350)
 
-Toggles the combinator
+切换组合器
 
 #### Parameters
 
@@ -602,15 +602,15 @@ Toggles the combinator
 trackByItem(item): string;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:412](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L412)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:412](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L412)
 
-Tracking function
+追踪函数
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `item`    | \| [`UIRule`](../interfaces/UIRule.md) \| [`UIRuleGroup`](../interfaces/UIRuleGroup.md) |
+| Parameter | Type                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `item`    | \| [`UIRule`](/api/rx-model-angular/interfaces/UIRule.md) \| [`UIRuleGroup`](/api/rx-model-angular/interfaces/UIRuleGroup.md) |
 
 #### Returns
 

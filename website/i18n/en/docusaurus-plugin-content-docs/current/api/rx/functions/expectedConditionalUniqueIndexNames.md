@@ -4,15 +4,15 @@
 function expectedConditionalUniqueIndexNames(metadata): string[];
 ```
 
-Defined in: [packages/rx/src/system/constraint-drift.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L46)
+Defined in: [rx/src/system/constraint-drift.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L46)
 
-All conditional unique index names deterministically generated from the metadata (`uq_`, phase B).
+元数据确定性生成的全部条件唯一索引名（`uq_`，阶段 B）。
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md) |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns
 

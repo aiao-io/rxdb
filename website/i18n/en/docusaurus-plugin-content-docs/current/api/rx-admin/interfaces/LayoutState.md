@@ -1,8 +1,8 @@
 # LayoutState
 
-Defined in: [layout/layout-state.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L16)
+Defined in: [layout/layout-state.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L16)
 
-The derived layout; the three framework shells render by it and no longer decide on their own.
+推导出的布局，三端壳按它渲染，不再各自判断。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The derived layout; the three framework shells render by it and no longer decide
 readonly brandInHeader: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L36)
+Defined in: [layout/layout-state.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L36)
 
-The logo goes in the top bar (top navigation and top bar + sidebar) instead of the sidebar header.
+Logo 放在顶栏（顶部导航与顶栏+侧栏）而不是侧栏头部。
 
 ---
 
@@ -24,9 +24,9 @@ The logo goes in the top bar (top navigation and top bar + sidebar) instead of t
 readonly contentMaxWidth: number | null;
 ```
 
-Defined in: [layout/layout-state.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L50)
+Defined in: [layout/layout-state.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L50)
 
-The content area's maximum width (px), `null` means unlimited.
+内容区最大宽度（px），`null` 不限。
 
 ---
 
@@ -36,9 +36,9 @@ The content area's maximum width (px), `null` means unlimited.
 readonly contentPadding: object;
 ```
 
-Defined in: [layout/layout-state.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L52)
+Defined in: [layout/layout-state.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L52)
 
-The content area's padding on all four sides (px).
+内容区四向内边距（px）。
 
 #### bottom
 
@@ -72,9 +72,9 @@ readonly top: number;
 readonly footerFixed: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L46)
+Defined in: [layout/layout-state.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L46)
 
-The footer is fixed to the bottom of the viewport.
+页脚固定在视口底部。
 
 ---
 
@@ -84,9 +84,9 @@ The footer is fixed to the bottom of the viewport.
 readonly footerHeight: number;
 ```
 
-Defined in: [layout/layout-state.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L48)
+Defined in: [layout/layout-state.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L48)
 
-The footer height (px).
+页脚高度（px）。
 
 ---
 
@@ -96,9 +96,9 @@ The footer height (px).
 readonly headerHeight: number;
 ```
 
-Defined in: [layout/layout-state.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L32)
+Defined in: [layout/layout-state.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L32)
 
-The top bar height (px).
+顶栏高度（px）。
 
 ---
 
@@ -108,9 +108,9 @@ The top bar height (px).
 readonly headerMenu: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L34)
+Defined in: [layout/layout-state.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L34)
 
-The top bar renders a horizontal menu.
+顶栏渲染水平菜单。
 
 ---
 
@@ -120,9 +120,9 @@ The top bar renders a horizontal menu.
 readonly mode: LayoutMode;
 ```
 
-Defined in: [layout/layout-state.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L18)
+Defined in: [layout/layout-state.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L18)
 
-The effective layout mode (on mobile everything follows sidebar navigation, with the sidebar presented as a drawer).
+生效的布局模式（移动端一律按侧栏导航，侧栏以抽屉呈现）。
 
 ---
 
@@ -132,9 +132,9 @@ The effective layout mode (on mobile everything follows sidebar navigation, with
 readonly semiDarkHeader: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L61)
+Defined in: [layout/layout-state.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L61)
 
-The top bar uses half-dark.
+顶栏使用半深色。
 
 ---
 
@@ -144,9 +144,9 @@ The top bar uses half-dark.
 readonly semiDarkSidebar: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L59)
+Defined in: [layout/layout-state.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L59)
 
-The sidebar uses half-dark.
+侧栏使用半深色。
 
 ---
 
@@ -156,9 +156,9 @@ The sidebar uses half-dark.
 readonly showBreadcrumb: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L40)
+Defined in: [layout/layout-state.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L40)
 
-Whether to show the breadcrumb.
+是否显示面包屑。
 
 ---
 
@@ -168,9 +168,9 @@ Whether to show the breadcrumb.
 readonly showFooter: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L44)
+Defined in: [layout/layout-state.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L44)
 
-Whether to show the footer.
+是否显示页脚。
 
 ---
 
@@ -180,9 +180,9 @@ Whether to show the footer.
 readonly showHeader: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L30)
+Defined in: [layout/layout-state.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L30)
 
-Whether to render the top bar.
+是否渲染顶栏。
 
 ---
 
@@ -192,9 +192,9 @@ Whether to render the top bar.
 readonly showMenuToggle: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L38)
+Defined in: [layout/layout-state.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L38)
 
-The top bar shows the menu toggle button.
+顶栏显示菜单开关按钮。
 
 ---
 
@@ -204,9 +204,9 @@ The top bar shows the menu toggle button.
 readonly showSidebar: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L20)
+Defined in: [layout/layout-state.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L20)
 
-Whether to render the sidebar.
+是否渲染侧栏。
 
 ---
 
@@ -216,9 +216,9 @@ Whether to render the sidebar.
 readonly showTabbar: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L42)
+Defined in: [layout/layout-state.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L42)
 
-Whether to show the tab bar.
+是否显示页签栏。
 
 ---
 
@@ -228,9 +228,9 @@ Whether to show the tab bar.
 readonly sidebarCollapsed: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L24)
+Defined in: [layout/layout-state.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L24)
 
-The sidebar collapses into an icon rail (desktop only).
+侧栏折叠为图标轨（仅桌面）。
 
 ---
 
@@ -240,9 +240,9 @@ The sidebar collapses into an icon rail (desktop only).
 readonly sidebarDrawer: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L22)
+Defined in: [layout/layout-state.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L22)
 
-The sidebar is presented as a drawer (overlay).
+侧栏以抽屉（覆盖层）呈现。
 
 ---
 
@@ -252,9 +252,9 @@ The sidebar is presented as a drawer (overlay).
 readonly sidebarExpandedWidth: number;
 ```
 
-Defined in: [layout/layout-state.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L28)
+Defined in: [layout/layout-state.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L28)
 
-The sidebar's expanded width (px), used by hover expansion and the drawer.
+侧栏展开宽度（px），悬停展开与抽屉使用。
 
 ---
 
@@ -264,6 +264,6 @@ The sidebar's expanded width (px), used by hover expansion and the drawer.
 readonly sidebarWidth: number;
 ```
 
-Defined in: [layout/layout-state.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/layout-state.ts#L26)
+Defined in: [layout/layout-state.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L26)
 
-The sidebar's placeholder width (px): collapsed takes the collapsed width, a drawer takes none.
+侧栏占位宽度（px）：折叠取折叠宽度，抽屉不占位。

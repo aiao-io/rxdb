@@ -1,8 +1,8 @@
 # CreateHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L176)
+Defined in: [rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L176)
 
-Protocol mapping for `create`.
+`create` 的协议 mapping。
 
 ## Methods
 
@@ -12,16 +12,16 @@ Protocol mapping for `create`.
 parse(body, ctx): unknown;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L188)
+Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L188)
 
-Parses the response body into the full entity **after the write** (the remote may have added id / updatedAt).
+解析响应体为**写入后**的完整实体（远端可能补了 id / updatedAt）。
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `body`    | `unknown`                           |
-| `ctx`     | [`CreateContext`](CreateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `body`    | `unknown`                                                           |
+| `ctx`     | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
 
@@ -29,9 +29,11 @@ Parses the response body into the full entity **after the write** (the remote ma
 
 #### Remarks
 
-Must parse the remote's receipt and **must not echo the input**: the receipt is what actually landed in storage; echoing would leave a local row that never exists on the remote. Timestamps are always finalized by the remote; the id, however, may be the one the client gave — rows created offline queue up with their local id, the remote adopts it, and only then does the local copy match the remote.
+必须解析远端回执、**不能回显入参**：回执才是落库后的那份，回显会让本地留下一条
+远端从不存在的行。时间戳一律由远端定型；id 则可能是客户端给的那个——离线新建的行
+带着本地 id 入队，远端采纳它，本地那份才对得上远端。
 
-When the receipt carries `updatedAt`, it must be an ISO 8601 string with a timezone; the adapter normalizes it before handing it to core (same basis as metadata).
+回执带 `updatedAt` 时须是带时区的 ISO 8601，适配器归一后才交给 core（与 metadata 同口径）。
 
 ---
 
@@ -41,14 +43,14 @@ When the receipt carries `updatedAt`, it must be an ISO 8601 string with a timez
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L177)
+Defined in: [rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L177)
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `ctx`     | [`CreateContext`](CreateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `ctx`     | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
 
-[`HttpRequestSpec`](HttpRequestSpec.md)
+[`HttpRequestSpec`](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)

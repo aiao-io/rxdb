@@ -1,12 +1,12 @@
 # DisconnectRxdbMessage
 
-Defined in: [types.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L155)
+Defined in: [types.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L155)
 
-Requests to disconnect the RxDB instance.
+请求断开 RxDB 实例。
 
 ## Extends
 
-- [`DevToolsMessage`](DevToolsMessage.md)&lt;\{
+- [`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md)&lt;\{
   `requestId`: `string`;
   \}&gt;
 
@@ -18,11 +18,11 @@ Requests to disconnect the RxDB instance.
 direction: 'devtools-to-page';
 ```
 
-Defined in: [types.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L157)
+Defined in: [types.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L157)
 
 #### Overrides
 
-[`DevToolsMessage`](DevToolsMessage.md).[`direction`](DevToolsMessage.md#direction)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`direction`](/api/rx-devtools/interfaces/DevToolsMessage.md#direction)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [types.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 payload: object;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 #### requestId
 
@@ -42,7 +42,7 @@ requestId: string;
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`payload`](DevToolsMessage.md#payload)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`payload`](/api/rx-devtools/interfaces/DevToolsMessage.md#payload)
 
 ---
 
@@ -52,11 +52,11 @@ requestId: string;
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`sequence`](DevToolsMessage.md#sequence)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`sequence`](/api/rx-devtools/interfaces/DevToolsMessage.md#sequence)
 
 ---
 
@@ -66,11 +66,11 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`source`](DevToolsMessage.md#source)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`source`](/api/rx-devtools/interfaces/DevToolsMessage.md#source)
 
 ---
 
@@ -80,11 +80,11 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`tabId`](DevToolsMessage.md#tabid)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`tabId`](/api/rx-devtools/interfaces/DevToolsMessage.md#tabid)
 
 ---
 
@@ -94,11 +94,11 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`timestamp`](DevToolsMessage.md#timestamp)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`timestamp`](/api/rx-devtools/interfaces/DevToolsMessage.md#timestamp)
 
 ---
 
@@ -108,8 +108,8 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 type: 'DISCONNECT_RXDB';
 ```
 
-Defined in: [types.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L156)
+Defined in: [types.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L156)
 
 #### Overrides
 
-[`DevToolsMessage`](DevToolsMessage.md).[`type`](DevToolsMessage.md#type)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`type`](/api/rx-devtools/interfaces/DevToolsMessage.md#type)

@@ -4,16 +4,16 @@
 function useAdminShell(): AdminShell<ReactNode>;
 ```
 
-Defined in: [context.tsx:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/context.tsx#L38)
+Defined in: [context.tsx:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L38)
 
-Reads the nearest shell.
+读取最近的外壳。
 
 ## Returns
 
-[`AdminShell`](../../rx-admin/interfaces/AdminShell.md)&lt;`ReactNode`&gt;
+[`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`ReactNode`&gt;
 
-The shell.
+外壳。
 
 ## Throws
 
-Throws when [AdminShellProvider](AdminShellProvider.md) is missing.
+缺少 [AdminShellProvider](/api/rx-admin-react/functions/AdminShellProvider.md) 时抛错。

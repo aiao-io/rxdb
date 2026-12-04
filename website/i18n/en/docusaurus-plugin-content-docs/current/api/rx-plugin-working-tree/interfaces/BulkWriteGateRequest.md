@@ -1,14 +1,15 @@
 # BulkWriteGateRequest
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L43)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L43)
 
-The judgment input for one bulk write
+一次批量写的判定输入
 
 ## Remarks
 
-**There is no batch size.** Once the judgment starts looking at row counts, "send an empty batch to probe" becomes a legal pattern; and the six backends don't agree on where an empty batch short-circuits, so the same calling code gets blocked or let through depending on the backend.
+**没有批量大小。** 一旦判定开始看行数，「先发一条空批探路」就成了合法用法；而六个后端对空批在
+哪一步短路并不一致，同一段调用代码会因后端而异地被拦或被放过。
 
-There is also **no column set**: these two methods take whole rows as input, and versioned entities always land at step 4.
+也**没有列集**：这两个方法的入参是整行，对版本化实体一律落第 4 步。
 
 ## Properties
 
@@ -18,9 +19,9 @@ There is also **no column set**: these two methods take whole rows as input, and
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L54)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L54)
 
-Does this database have the commit capability enabled
+这个数据库启用提交能力了吗
 
 ---
 
@@ -30,9 +31,9 @@ Does this database have the commit capability enabled
 readonly entityName: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L45)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L45)
 
-The name of the entity being written; appears in the rejection message
+被写的实体名；出现在拒绝信息里
 
 ---
 
@@ -42,9 +43,9 @@ The name of the entity being written; appears in the rejection message
 readonly operation: InterceptedBulkWrite;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L48)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L48)
 
-Which method is being called
+调的是哪个方法
 
 ---
 
@@ -54,6 +55,6 @@ Which method is being called
 readonly targetClass: "system" | "versioned" | "untracked";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L51)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L51)
 
-The table class this entity belongs to
+该实体所属的表类别

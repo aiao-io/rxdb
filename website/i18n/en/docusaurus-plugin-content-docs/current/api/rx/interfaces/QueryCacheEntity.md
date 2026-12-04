@@ -1,10 +1,10 @@
 # QueryCacheEntity
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L23)
+Defined in: [rx/src/repository/query-cache.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L23)
 
-QueryCache entity constraint interface.
+QueryCache 实体约束接口
 
-Every entity using the QueryCache sync strategy must include these two fields.
+所有使用 QueryCache 同步策略的实体必须包含这两个字段
 
 ## Properties
 
@@ -14,9 +14,9 @@ Every entity using the QueryCache sync strategy must include these two fields.
 id: string;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L25)
+Defined in: [rx/src/repository/query-cache.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L25)
 
-Unique identifier of the entity.
+实体唯一标识
 
 ---
 
@@ -26,6 +26,6 @@ Unique identifier of the entity.
 updatedAt: string;
 ```
 
-Defined in: [packages/rx/src/repository/query-cache.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L27)
+Defined in: [rx/src/repository/query-cache.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L27)
 
-Last update time (ISO 8601 format).
+最后更新时间 (ISO 8601 格式)

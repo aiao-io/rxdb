@@ -1,11 +1,11 @@
 # MigrationType
 
-Defined in: [packages/rx/src/rxdb.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L20)
+Defined in: [rx/src/rx.interface.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L21)
 
-Upgrade script
+升级脚本
 
-The same `name` can only be recorded once in history; re-running a migration with the same name is skipped.
-`name` serves as the primary key of the `RxDBMigration` table, so it **cannot be renamed**.
+同一个 `name` 在历史里只能被记录一次；重复执行同名迁移会被跳过。
+`name` 用作 `RxDBMigration` 表的主键，所以**不可改名**。
 
 ## Properties
 
@@ -15,9 +15,9 @@ The same `name` can only be recorded once in history; re-running a migration wit
 name: string;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L24)
+Defined in: [rx/src/rx.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L25)
 
-The migration name, unique across the database
+迁移名，全库唯一
 
 ## Methods
 
@@ -27,9 +27,9 @@ The migration name, unique across the database
 down(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L46)
+Defined in: [rx/src/rx.interface.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L47)
 
-Rolls back
+向后回滚
 
 #### Returns
 
@@ -37,8 +37,8 @@ Rolls back
 
 #### Remarks
 
-Current RxDB does not proactively trigger `down()`; it is kept as preparation for future "reverse migrations".
-Integrators should implement an idempotent rollback path so unfinished changes can be undone on branch merges.
+当前 RxDB 暂不主动触发 `down()`；保留它是为未来的"反向迁移"做准备，
+业务方应当实现幂等的回滚路径，便于分支合并时撤销未完成的变更。
 
 ---
 
@@ -48,15 +48,15 @@ Integrators should implement an idempotent rollback path so unfinished changes c
 up(executor): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/rxdb.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L38)
+Defined in: [rx/src/rx.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L39)
 
-Migrates forward.
+向前迁移。
 
 #### Parameters
 
-| Parameter  | Type                                            | Description                                            |
-| ---------- | ----------------------------------------------- | ------------------------------------------------------ |
-| `executor` | [`TransactionExecutor`](TransactionExecutor.md) | The executor of the transaction this migration runs in |
+| Parameter  | Type                                                               | Description              |
+| ---------- | ------------------------------------------------------------------ | ------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 本次迁移所在事务的执行器 |
 
 #### Returns
 
@@ -64,9 +64,9 @@ Migrates forward.
 
 #### Remarks
 
-`up()` is the **only** user code that can run inside a transaction body. All data writes in a migration must be issued
-through `executor.getRepository(X)` / `executor.query()` — a direct `entity.save()` or
-`adapter.query()` falls back onto the adapter queue, and the queue's single slot is occupied by the transaction this migration runs in,
-so it hangs forever (see ruling ④ in `code-reviews/transaction-executor-design.md`).
+`up()` 是**唯一**能在事务体内运行的用户代码。迁移里的所有数据写入必须经
+`executor.getRepository(X)` / `executor.query()` 发出 —— 直接 `entity.save()` 或
+`adapter.query()` 会落回适配器队列，而队列的唯一槽位正被本次迁移所在的事务占用，
+于是永久挂起（设计见 `code-reviews/transaction-executor-design.md` 裁决④）。
 
-The parameter can be omitted (TS allows implementations with fewer parameters); migrations that write no data need not care about it.
+形参可以省略（TS 允许形参更少的实现），不写数据的迁移无需关心它。

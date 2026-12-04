@@ -4,19 +4,19 @@
 function retitleTabs(state, resolve): TabsState;
 ```
 
-Defined in: [tabs/tabs-ops.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L219)
+Defined in: [tabs/tabs-ops.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L219)
 
-Updates tab titles via the resolve function (re-fetches menu titles after a language switch).
+按解析函数更新页签标题（语言切换后重新取菜单标题）。
 
 ## Parameters
 
-| Parameter | Type                                      | Description                                                                |
-| --------- | ----------------------------------------- | -------------------------------------------------------------------------- |
-| `state`   | [`TabsState`](../interfaces/TabsState.md) | The current state.                                                         |
-| `resolve` | (`url`) => `string` \| `undefined`        | Returns a title for a URL; returning `undefined` keeps the original title. |
+| Parameter | Type                                                 | Description                                   |
+| --------- | ---------------------------------------------------- | --------------------------------------------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。                                    |
+| `resolve` | (`url`) => `string` \| `undefined`                   | 由地址返回标题；返回 `undefined` 保持原标题。 |
 
 ## Returns
 
-[`TabsState`](../interfaces/TabsState.md)
+[`TabsState`](/api/rx-admin/interfaces/TabsState.md)
 
-The new state; returns the original object when nothing changed.
+新状态；没有变化时返回原对象。

@@ -1,20 +1,18 @@
 # SupabaseDataError
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L83)
+Defined in: [rx-adapter-supabase/src/errors.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L83)
 
-Data error
+数据错误
 
 ## Remarks
 
-When the remote gives a database error code, `code` is that code (a SQLSTATE or
-PostgREST's `PGRST*`), by which the pusher distinguishes RLS refusal (`42501`),
-the row no longer existing (`RX001`), and other causes; for data errors without
-an error code (wrong response shape, type conversion failure, etc.) `code`
-remains `'DATA_ERROR'`.
+远端给出了数据库错误码时，`code` 就是那个码（SQLSTATE 或 PostgREST 的 `PGRST*`），
+推送方据此区分 RLS 拒绝（`42501`）、行已不存在（`RX001`）等原因；没有错误码的数据错误
+（响应形状不对、类型转换失败等）`code` 仍为 `'DATA_ERROR'`。
 
 ## Extends
 
-- [`SupabaseSyncError`](SupabaseSyncError.md)
+- [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md)
 
 ## Constructors
 
@@ -24,14 +22,14 @@ remains `'DATA_ERROR'`.
 new SupabaseDataError(message, options?): SupabaseDataError;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L87)
+Defined in: [rx-adapter-supabase/src/errors.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L87)
 
 #### Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
-| `message`  | `string`                                                                |
-| `options?` | [`SupabaseDataErrorOptions`](../interfaces/SupabaseDataErrorOptions.md) |
+| Parameter  | Type                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| `message`  | `string`                                                                                      |
+| `options?` | [`SupabaseDataErrorOptions`](/api/rx-adapter-supabase/interfaces/SupabaseDataErrorOptions.md) |
 
 #### Returns
 
@@ -39,7 +37,7 @@ Defined in: [packages/rx-adapter-supabase/src/errors.ts:87](https://github.com/a
 
 #### Overrides
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`constructor`](SupabaseSyncError.md#constructor)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`constructor`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#constructor)
 
 ## Properties
 
@@ -49,11 +47,11 @@ Defined in: [packages/rx-adapter-supabase/src/errors.ts:87](https://github.com/a
 cause?: unknown;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`cause`](SupabaseSyncError.md#cause)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`cause`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#cause)
 
 ---
 
@@ -63,11 +61,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L13)
+Defined in: [rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L13)
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`code`](SupabaseSyncError.md#code)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`code`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#code)
 
 ---
 
@@ -77,9 +75,9 @@ Defined in: [packages/rx-adapter-supabase/src/errors.ts:13](https://github.com/a
 readonly details?: string;
 ```
 
-Defined in: [packages/rx-adapter-supabase/src/errors.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-supabase/src/errors.ts#L85)
+Defined in: [rx-adapter-supabase/src/errors.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/errors.ts#L85)
 
-The database error's `DETAIL`; `undefined` when the remote gave none
+数据库错误的 `DETAIL`，远端没给时为 `undefined`
 
 ---
 
@@ -89,11 +87,11 @@ The database error's `DETAIL`; `undefined` when the remote gave none
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`message`](SupabaseSyncError.md#message)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`message`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#message)
 
 ---
 
@@ -103,11 +101,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`name`](SupabaseSyncError.md#name)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`name`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#name)
 
 ---
 
@@ -117,11 +115,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`stack`](SupabaseSyncError.md#stack)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`stack`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#stack)
 
 ---
 
@@ -131,7 +129,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -145,7 +143,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`stackTraceLimit`](SupabaseSyncError.md#stacktracelimit)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`stackTraceLimit`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#stacktracelimit)
 
 ## Methods
 
@@ -155,7 +153,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -214,7 +212,7 @@ a();
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`captureStackTrace`](SupabaseSyncError.md#capturestacktrace)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`captureStackTrace`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#capturestacktrace)
 
 ---
 
@@ -224,7 +222,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -243,4 +241,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`SupabaseSyncError`](SupabaseSyncError.md).[`prepareStackTrace`](SupabaseSyncError.md#preparestacktrace)
+[`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`prepareStackTrace`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#preparestacktrace)

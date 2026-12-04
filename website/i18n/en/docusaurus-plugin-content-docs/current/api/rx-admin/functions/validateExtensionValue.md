@@ -4,19 +4,19 @@
 function validateExtensionValue(extension, value): boolean;
 ```
 
-Defined in: [preferences/schema/extension.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/extension.ts#L12)
+Defined in: [preferences/schema/extension.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/extension.ts#L12)
 
-Validates whether an extension value matches its declaration.
+校验扩展取值是否符合其声明。
 
 ## Parameters
 
-| Parameter   | Type                                                          | Description                |
-| ----------- | ------------------------------------------------------------- | -------------------------- |
-| `extension` | [`PreferenceExtension`](../interfaces/PreferenceExtension.md) | The extension declaration. |
-| `value`     | `unknown`                                                     | The value to validate.     |
+| Parameter   | Type                                                                     | Description  |
+| ----------- | ------------------------------------------------------------------------ | ------------ |
+| `extension` | [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md) | 扩展声明。   |
+| `value`     | `unknown`                                                                | 待校验的值。 |
 
 ## Returns
 
 `boolean`
 
-Returns `true` when valid.
+合法返回 `true`。

@@ -4,11 +4,13 @@
 function isAdapterShutdownError(err): boolean;
 ```
 
-Defined in: [packages/rx/src/rxdb-utils.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L247)
+Defined in: [rx/src/rx-utils.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L247)
 
-Judges whether an error was caused by the adapter being closed / disconnected.
+判断错误是否由 adapter 关闭/断连引起。
 
-During RxDB.disconnect, in-flight queries hit the already-disconnected adapter and throw immediately — expected behavior that normally should not be logged as an error. This function unifies the shutdown-error recognition of the underlying drivers (SQLite/PGlite/IndexedDB), shared by modules such as HistoryManager, RxDBAdapterPGlite, and RxDBPluginTrigger.
+在 RxDB.disconnect 期间，in-flight 的查询会撞到已断连的 adapter 并立即抛错，
+属于预期行为，通常不应作为错误日志输出。本函数统一各底层驱动（SQLite/PGlite/IndexedDB）
+的关闭错误识别，供 HistoryManager、RxDBAdapterPGlite、RxDBPluginTrigger 等模块共享。
 
 ## Parameters
 

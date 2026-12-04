@@ -4,15 +4,15 @@
 function assertValidDesktopDatabaseName(databaseName): void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:48
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L48)
 
-Validates a logical database name.
+校验逻辑数据库名。
 
 ## Parameters
 
-| Parameter      | Type     | Description                  |
-| -------------- | -------- | ---------------------------- |
-| `databaseName` | `string` | The logical name to validate |
+| Parameter      | Type     | Description    |
+| -------------- | -------- | -------------- |
+| `databaseName` | `string` | 待校验的逻辑名 |
 
 ## Returns
 
@@ -20,13 +20,12 @@ Validates a logical database name.
 
 ## Remarks
 
-The input comes from the renderer and is **untrusted** even with `contextIsolation`; the host side
-must validate it again. The allowed set is an allowlist rather than a denylist: the character set
-contains no `/`, `\`, or `:`, and does not allow a leading `.`, so `..`, absolute paths, drive
-letters, `~` expansion, and URL schemes all fall outside the set without having to enumerate attack
-shapes one by one. WINDOWS\_RESERVED\_DEVICE\_NAME\_PATTERN is the one denylist that must be added —
-those names are legal yet do not point at files.
+入参来自 renderer，即便有 `contextIsolation` 也**不可信**，host 侧必须再校验一次。
+允许集是白名单而非黑名单：字符集里没有 `/`、`\`、`:`，也不允许以 `.` 开头，
+于是 `..`、绝对路径、盘符、`~` 展开、URL scheme 全部落在集合外，
+不需要逐一枚举攻击形态。WINDOWS\_RESERVED\_DEVICE\_NAME\_PATTERN 是唯一必须补的黑名单——
+那类名字合法却不指向文件。
 
 ## Throws
 
-Throws [RxDBAdapterDesktopError](../classes/RxDBAdapterDesktopError.md) with code `invalid_database_name` when invalid
+非法时抛 [RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md)，code 为 `invalid_database_name`

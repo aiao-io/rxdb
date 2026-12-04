@@ -1,13 +1,13 @@
 # ShortcutRegistry
 
-Defined in: [shortcuts/registry.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L102)
+Defined in: [shortcuts/registry.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L102)
 
-Shortcut registry: unified listening, platform differences, input and IME protection, preference toggles.
+快捷键注册中心：统一监听、平台差异、输入框与输入法保护、偏好开关。
 
 ## Remarks
 
-The shell ships a few built-in shortcuts; apps add their own via [ShortcutRegistry.register](#register),
-and every registered entry appears in the "Shortcuts" tab of the preferences drawer, where each can be toggled individually.
+外壳内置几条快捷键，应用通过 [ShortcutRegistry.register](#register) 追加自己的，
+所有已注册项都会出现在偏好抽屉的「快捷键」页签并可单独启停。
 
 ## Constructors
 
@@ -17,17 +17,17 @@ and every registered entry appears in the "Shortcuts" tab of the preferences dra
 new ShortcutRegistry(options): ShortcutRegistry;
 ```
 
-Defined in: [shortcuts/registry.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L113)
+Defined in: [shortcuts/registry.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L113)
 
-Creates the registry.
+创建注册中心。
 
 #### Parameters
 
-| Parameter             | Type                                                                                                                                                       | Description                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `options`             | \{ `platform`: [`ShortcutPlatform`](../type-aliases/ShortcutPlatform.md); `preferences`: [`ShortcutPreferences`](../interfaces/ShortcutPreferences.md); \} | Preferences and the running platform. |
-| `options.platform`    | [`ShortcutPlatform`](../type-aliases/ShortcutPlatform.md)                                                                                                  | -                                     |
-| `options.preferences` | [`ShortcutPreferences`](../interfaces/ShortcutPreferences.md)                                                                                              | -                                     |
+| Parameter             | Type                                                                                                                                                                             | Description      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `options`             | \{ `platform`: [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md); `preferences`: [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md); \} | 偏好与运行平台。 |
+| `options.platform`    | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md)                                                                                                             | -                |
+| `options.preferences` | [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md)                                                                                                         | -                |
 
 #### Returns
 
@@ -41,9 +41,9 @@ Creates the registry.
 readonly list: ReadableStore<readonly ShortcutInfo[]>;
 ```
 
-Defined in: [shortcuts/registry.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L107)
+Defined in: [shortcuts/registry.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L107)
 
-UI info of the registered shortcuts, updated with registrations and preference changes.
+已注册快捷键的界面信息，随注册与偏好变化。
 
 ## Methods
 
@@ -53,19 +53,19 @@ UI info of the registered shortcuts, updated with registrations and preference c
 attach(target): () => void;
 ```
 
-Defined in: [shortcuts/registry.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L190)
+Defined in: [shortcuts/registry.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L190)
 
-Listens for keydown on the target in the capture phase, ahead of app components.
+在目标上以捕获阶段监听 keydown，先于业务组件处理。
 
 #### Parameters
 
-| Parameter | Type                                                | Description       |
-| --------- | --------------------------------------------------- | ----------------- |
-| `target`  | [`ShortcutTarget`](../interfaces/ShortcutTarget.md) | Usually `window`. |
+| Parameter | Type                                                           | Description       |
+| --------- | -------------------------------------------------------------- | ----------------- |
+| `target`  | [`ShortcutTarget`](/api/rx-admin/interfaces/ShortcutTarget.md) | 通常是 `window`。 |
 
 #### Returns
 
-A function that removes the listener.
+取消监听函数。
 
 () => `void`
 
@@ -77,21 +77,21 @@ A function that removes the listener.
 handle(event): boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L175)
+Defined in: [shortcuts/registry.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L175)
 
-Handles one keyboard event.
+处理一次键盘事件。
 
 #### Parameters
 
-| Parameter | Type                                                              | Description         |
-| --------- | ----------------------------------------------------------------- | ------------------- |
-| `event`   | [`ShortcutKeyboardEvent`](../interfaces/ShortcutKeyboardEvent.md) | The keyboard event. |
+| Parameter | Type                                                                         | Description |
+| --------- | ---------------------------------------------------------------------------- | ----------- |
+| `event`   | [`ShortcutKeyboardEvent`](/api/rx-admin/interfaces/ShortcutKeyboardEvent.md) | 键盘事件。  |
 
 #### Returns
 
 `boolean`
 
-`true` when matched and handled.
+命中并已处理返回 `true`。
 
 ---
 
@@ -101,21 +101,21 @@ Handles one keyboard event.
 isEnabled(id): boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L155)
+Defined in: [shortcuts/registry.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L155)
 
-Whether the shortcut is currently enabled.
+快捷键当前是否启用。
 
 #### Parameters
 
-| Parameter | Type     | Description      |
-| --------- | -------- | ---------------- |
-| `id`      | `string` | The shortcut id. |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `id`      | `string` | 快捷键标识。 |
 
 #### Returns
 
 `boolean`
 
-`true` when the master switch is on and the shortcut is not individually disabled.
+总开关开启且未被单独关闭时为 `true`。
 
 ---
 
@@ -125,26 +125,25 @@ Whether the shortcut is currently enabled.
 register(definition): () => void;
 ```
 
-Defined in: [shortcuts/registry.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L134)
+Defined in: [shortcuts/registry.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L134)
 
-Registers a shortcut.
+注册快捷键。
 
 #### Parameters
 
-| Parameter    | Type                                                        | Description      |
-| ------------ | ----------------------------------------------------------- | ---------------- |
-| `definition` | [`ShortcutDefinition`](../interfaces/ShortcutDefinition.md) | The declaration. |
+| Parameter    | Type                                                                   | Description |
+| ------------ | ---------------------------------------------------------------------- | ----------- |
+| `definition` | [`ShortcutDefinition`](/api/rx-admin/interfaces/ShortcutDefinition.md) | 声明。      |
 
 #### Returns
 
-An unregister function.
+注销函数。
 
 () => `void`
 
 #### Throws
 
-Throws when the combo is invalid, the id is duplicated, or it matches the same keystroke as an
-already registered entry on this instance's platform (`Mod` is `Meta` on mac and `Ctrl` elsewhere).
+组合键非法、id 重复，或在本实例的平台上与已注册项命中同一次按键（mac 上 `Mod` 即 `Meta`，其他平台即 `Ctrl`）时抛错。
 
 ---
 
@@ -154,16 +153,16 @@ already registered entry on this instance's platform (`Mod` is `Meta` on mac and
 setEnabled(id, enabled): void;
 ```
 
-Defined in: [shortcuts/registry.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L165)
+Defined in: [shortcuts/registry.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L165)
 
-Enables or disables a single shortcut.
+单独启停一条快捷键。
 
 #### Parameters
 
-| Parameter | Type      | Description            |
-| --------- | --------- | ---------------------- |
-| `id`      | `string`  | The shortcut id.       |
-| `enabled` | `boolean` | Whether it is enabled. |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `id`      | `string`  | 快捷键标识。 |
+| `enabled` | `boolean` | 是否启用。   |
 
 #### Returns
 

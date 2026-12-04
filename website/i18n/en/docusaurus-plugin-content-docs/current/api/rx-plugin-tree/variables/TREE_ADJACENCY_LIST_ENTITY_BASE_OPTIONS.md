@@ -4,18 +4,23 @@
 const TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS: EntityMetadataOptions;
 ```
 
-Defined in: [rxdb-plugin-tree/src/constants.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/constants.ts#L56)
+Defined in: [rx-plugin-tree/src/constants.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/constants.ts#L56)
 
-The `@Entity` metadata of `TreeAdjacencyListEntityBase`.
+`TreeAdjacencyListEntityBase` 的 `@Entity` 元数据。
 
 ## Remarks
 
-The declaration for the adjacency-list model: the `parentId` foreign key, the `children` one-to-many self-relation, the `hasChildren` computed property, and `repository: 'TreeRepository'`. Subclasses inherit the whole thing along the prototype chain, so `@Entity({ name: 'Category' })` gets tree capabilities without redeclaring anything.
+邻接表模型的那一份声明：`parentId` 外键、`children` 一对多自关联、
+`hasChildren` 计算属性，以及 `repository: 'TreeRepository'`。子类沿原型链继承整份，
+所以 `@Entity({ name: 'Category' })` 不必重复声明任何一项就有树能力。
 
-Exported rather than inlined into the decorator because the `@TreeEntity` decorator needs it to merge with the user's own options, and hand-written entities (that do not extend the base class but implement [ITreeEntity](../interfaces/ITreeEntity.md) themselves) need it to align their fields — both paths must use the same declaration, otherwise the "inherited tree" and the "hand-written tree" would fork at the schema level.
+之所以导出而不是内联进装饰器：`@TreeEntity` 装饰器要拿它去合并用户自己的选项，
+手写实体（不继承基类、自己实现 [ITreeEntity](/api/rx-plugin-tree/interfaces/ITreeEntity.md)）也要靠它对齐字段，
+两条路径必须用同一份声明，否则「继承来的树」和「手写的树」在 schema 上会分叉。
 
-Living in this module — which contains no decorators and no rxjs — is what lets the `/generator` subpath read it without importing [TreeAdjacencyListEntityBase](../classes/TreeAdjacencyListEntityBase.md) — the generator only runs at build time.
+放在这个不含装饰器与 rxjs 的模块里，`/generator` 子路径才能读到它而不必导入
+[TreeAdjacencyListEntityBase](/api/rx-plugin-tree/classes/TreeAdjacencyListEntityBase.md) —— 生成器只在构建期跑。
 
 ## See
 
-[TreeAdjacencyListEntityBase](../classes/TreeAdjacencyListEntityBase.md)
+[TreeAdjacencyListEntityBase](/api/rx-plugin-tree/classes/TreeAdjacencyListEntityBase.md)

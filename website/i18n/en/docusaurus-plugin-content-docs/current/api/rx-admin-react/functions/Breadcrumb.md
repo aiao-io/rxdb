@@ -4,13 +4,13 @@
 function Breadcrumb(): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [layout/header.tsx:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/header.tsx#L90)
+Defined in: [layout/header.tsx:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/header.tsx#L90)
 
-Breadcrumb: the current page's path in the menu.
+面包屑：当前页在菜单中的路径。
 
 ## Returns
 
 \| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
 \| `null`
 
-The breadcrumb element; empty when the preference turns it off, when there is only one level and hiding is requested, or when there is no match.
+面包屑元素；偏好关闭、只有一级且要求隐藏、或没有匹配时为空。

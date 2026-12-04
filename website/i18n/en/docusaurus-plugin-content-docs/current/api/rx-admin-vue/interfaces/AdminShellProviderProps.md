@@ -1,8 +1,8 @@
 # AdminShellProviderProps
 
-Defined in: [types.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L5)
+Defined in: [types.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L5)
 
-Props of [AdminShellProvider](../variables/AdminShellProvider.md).
+[AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性。
 
 ## Properties
 
@@ -12,8 +12,8 @@ Props of [AdminShellProvider](../variables/AdminShellProvider.md).
 readonly shell: AdminShell<Component>;
 ```
 
-Defined in: [types.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L11)
+Defined in: [types.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L11)
 
-The shell created by `createAdminShell`, with icon type as Vue components.
-Not replaceable during mount (add a `key` to the Provider to rebuild when a replacement is needed); the shell is internally a class instance with `#private` fields —
-do not put it into `ref()` / `reactive()` (a deep proxy cannot read private fields); use `shallowRef` or `markRaw` when reactive holding is needed.
+由 `createAdminShell` 创建的外壳，图标类型为 Vue 组件。
+挂载期间不可替换（需要替换时给 Provider 加 `key` 重建）；外壳内部是带 `#private` 字段的类实例，
+不要放进 `ref()` / `reactive()`（深层代理读不到私有字段），需要响应式持有时用 `shallowRef` 或 `markRaw`。

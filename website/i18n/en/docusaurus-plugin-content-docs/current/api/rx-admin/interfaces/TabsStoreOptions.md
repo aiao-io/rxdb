@@ -1,8 +1,8 @@
 # TabsStoreOptions
 
-Defined in: [tabs/tabs-store.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L38)
+Defined in: [tabs/tabs-store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L38)
 
-The construction options of [TabsStore](../classes/TabsStore.md).
+[TabsStore](/api/rx-admin/classes/TabsStore.md) 的构造选项。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The construction options of [TabsStore](../classes/TabsStore.md).
 readonly config: ReadableStore<TabsConfig>;
 ```
 
-Defined in: [tabs/tabs-store.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L40)
+Defined in: [tabs/tabs-store.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L40)
 
-The configuration, which follows the preferences.
+随偏好变化的配置。
 
 ---
 
@@ -24,9 +24,9 @@ The configuration, which follows the preferences.
 readonly storageKey?: string;
 ```
 
-Defined in: [tabs/tabs-store.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L44)
+Defined in: [tabs/tabs-store.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L44)
 
-The storage key, defaulting to [TABS\_STORAGE\_KEY](../variables/TABS_STORAGE_KEY.md).
+存储键，缺省 [TABS\_STORAGE\_KEY](/api/rx-admin/variables/TABS_STORAGE_KEY.md)。
 
 ---
 
@@ -36,9 +36,9 @@ The storage key, defaulting to [TABS\_STORAGE\_KEY](../variables/TABS_STORAGE_KE
 readonly storages: object;
 ```
 
-Defined in: [tabs/tabs-store.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-store.ts#L42)
+Defined in: [tabs/tabs-store.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L42)
 
-The two persistence media.
+两种持久化介质。
 
 #### local
 

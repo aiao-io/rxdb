@@ -1,13 +1,15 @@
 # WorkingTreeCommitEvent
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L14)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L14)
 
-A commit that **actually wrote a new commit**, emitted by the facade's `commits$` after the transaction commits.
+一次**确实写入了新 commit** 的提交，在事务提交之后由门面的 `commits$` 发出。
 
 ## Remarks
 
-Only two fields, no message, author or change unit count: what subscribers want is the "which commit, which branch" association key pair; everything else is read via `commitId` from `listCommits()` / `commitChanges()`, and what is read there is the true post-persist value.
-Forwarding the whole `CommitResult` would let subscribers store bookkeeping values like `headRevision` — true only at the moment of the call — as historical facts.
+只有两个字段，没有消息、作者、变更单元数：订阅者要的是「哪个 commit、哪条分支」这一对关联键，
+其余信息用 `commitId` 去 `listCommits()` / `commitChanges()` 读，读到的才是落库后的真值。
+把 `CommitResult` 整个转发出去的话，`headRevision` 这类只在调用那一刻成立的簿记值会被订阅者
+当成历史事实存下来。
 
 ## Properties
 
@@ -17,9 +19,9 @@ Forwarding the whole `CommitResult` would let subscribers store bookkeeping valu
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L18)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L18)
 
-Which branch this commit landed on
+这笔提交落在哪条分支上
 
 ---
 
@@ -29,6 +31,6 @@ Which branch this commit landed on
 readonly commitId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L16)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commit-event.ts#L16)
 
-The new commit's id
+新 commit 的 id

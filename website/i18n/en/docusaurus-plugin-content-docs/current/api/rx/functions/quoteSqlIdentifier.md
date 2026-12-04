@@ -4,28 +4,28 @@
 function quoteSqlIdentifier(identifier): string;
 ```
 
-Defined in: [packages/rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sql-literal.ts#L43)
+Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L43)
 
-Wraps an identifier (table name, column name) in double quotes.
+把标识符（表名、列名）包成双引号形式。
 
 ## Parameters
 
-| Parameter    | Type     | Description                                                                             |
-| ------------ | -------- | --------------------------------------------------------------------------------------- |
-| `identifier` | `string` | The raw identifier, usually taken from the entity metadata's `tableName` / `columnName` |
+| Parameter    | Type     | Description                                                 |
+| ------------ | -------- | ----------------------------------------------------------- |
+| `identifier` | `string` | 标识符原文，通常取自实体元数据的 `tableName` / `columnName` |
 
 ## Returns
 
 `string`
 
-The identifier wrapped in double quotes, with inner double quotes doubled per the SQL standard
+双引号包裹、内部双引号已按 SQL 标准加倍的标识符
 
 ## Remarks
 
-Double quotes are the SQL-standard delimited identifier syntax, recognized by both the PostgreSQL and SQLite families. Quoting is not just about injection prevention:
-without quotes both sides fold case (PostgreSQL folds to lowercase), while this repository's column names are camelCase like `enabledAt` —
-an unquoted CAS would fail to find the column on PGlite.
+双引号是 SQL 标准的定界标识符语法，PostgreSQL 与 SQLite 家族都认。加引号不只是防注入：
+不加引号时两边都会折叠大小写（PostgreSQL 折成小写），而本仓的列名是 `enabledAt` 这类
+驼峰——不加引号的 CAS 会在 PGlite 上找不到列。
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when the identifier is empty or contains NUL
+[RxDBError](/api/rx/classes/RxDBError.md) 标识符为空或含 NUL 时

@@ -1,8 +1,8 @@
 # StorageFileEntry
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L148)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L148)
 
-The file entry returned when browsing a directory.
+浏览目录时返回的文件条目。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The file entry returned when browsing a directory.
 kind: 'file';
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L150)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L150)
 
-The file tag for the discriminated union.
+用于可辨识联合的文件标记。
 
 ---
 
@@ -24,9 +24,9 @@ The file tag for the discriminated union.
 meta: StorageFileMeta;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L156)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L156)
 
-The persisted metadata corresponding to the OPFS file.
+与 OPFS 文件对应的持久化 metadata。
 
 ---
 
@@ -36,9 +36,9 @@ The persisted metadata corresponding to the OPFS file.
 name: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L152)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L152)
 
-The file name.
+文件名称。
 
 ---
 
@@ -48,6 +48,6 @@ The file name.
 path: string;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/storage.helpers.ts#L154)
+Defined in: [rx-plugin-storage/src/storage.helpers.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.helpers.ts#L154)
 
-The storage absolute path starting with `/`.
+以 `/` 开头的 storage 绝对路径。

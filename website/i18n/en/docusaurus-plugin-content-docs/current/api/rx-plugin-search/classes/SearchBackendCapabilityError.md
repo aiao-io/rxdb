@@ -1,18 +1,16 @@
 # SearchBackendCapabilityError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L224)
+Defined in: [rx-plugin-search/src/types.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L224)
 
-The backend resolved from the adapter name is correct, but the **live connection** lacks the storage capability the backend requires.
+adapter 名解析出的后端正确，但**活连接**缺少该后端必需的存储能力。
 
-This is the second of the two guard layers. A name only tells us "this is an
-adapter of the SQLite family"; it cannot tell us "does this SQLite build have
-FTS5 compiled in" or "is `rxdb_fts_bigram` registered". When missing, it throws
-at load time rather than waiting for the first query to report an error on one
-SQL statement far removed from the real cause.
+这是两层守卫的第二层。名字只能告诉我们「这是个 SQLite 家族的 adapter」，
+告诉不了我们「这个 SQLite 构建有没有编进 FTS5」「有没有注册 `rxdb_fts_bigram`」。
+缺失时在装载期抛出，而不是等到第一次查询在一条 SQL 上报出与真因相距甚远的错误。
 
 ## Extends
 
-- [`SearchError`](SearchError.md)
+- [`SearchError`](/api/rx-plugin-search/classes/SearchError.md)
 
 ## Constructors
 
@@ -27,16 +25,16 @@ new SearchBackendCapabilityError(
 ): SearchBackendCapabilityError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L225)
+Defined in: [rx-plugin-search/src/types.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L225)
 
 #### Parameters
 
-| Parameter | Type      | Description                                              |
-| --------- | --------- | -------------------------------------------------------- |
-| `adapter` | `string`  | The actually detected adapter name                       |
-| `backend` | `string`  | The resolved backend identifier (`fts5` / `pg-tsvector`) |
-| `reason`  | `string`  | What capability is missing                               |
-| `cause?`  | `unknown` | The original exception when the probe failed             |
+| Parameter | Type      | Description                                |
+| --------- | --------- | ------------------------------------------ |
+| `adapter` | `string`  | 实际探测到的 adapter 名                    |
+| `backend` | `string`  | 解析到的后端标识（`fts5` / `pg-tsvector`） |
+| `reason`  | `string`  | 缺失了什么能力                             |
+| `cause?`  | `unknown` | 探针失败时的原始异常                       |
 
 #### Returns
 
@@ -44,7 +42,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:225](https://github.com/aiao
 
 #### Overrides
 
-[`SearchError`](SearchError.md).[`constructor`](SearchError.md#constructor)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`constructor`](/api/rx-plugin-search/classes/SearchError.md#constructor)
 
 ## Properties
 
@@ -54,9 +52,9 @@ Defined in: [packages/rx-plugin-search/src/types.ts:225](https://github.com/aiao
 readonly adapter: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:227](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L227)
+Defined in: [rx-plugin-search/src/types.ts:227](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L227)
 
-The actually detected adapter name
+实际探测到的 adapter 名
 
 ---
 
@@ -66,9 +64,9 @@ The actually detected adapter name
 readonly backend: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L229)
+Defined in: [rx-plugin-search/src/types.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L229)
 
-The resolved backend identifier (`fts5` / `pg-tsvector`)
+解析到的后端标识（`fts5` / `pg-tsvector`）
 
 ---
 
@@ -78,13 +76,13 @@ The resolved backend identifier (`fts5` / `pg-tsvector`)
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L233)
+Defined in: [rx-plugin-search/src/types.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L233)
 
-The original exception when the probe failed
+探针失败时的原始异常
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`cause`](SearchError.md#cause)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
 ---
 
@@ -94,11 +92,11 @@ The original exception when the probe failed
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`message`](SearchError.md#message)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
 ---
 
@@ -108,11 +106,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`name`](SearchError.md#name)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
 ---
 
@@ -122,9 +120,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: string;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L231)
+Defined in: [rx-plugin-search/src/types.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L231)
 
-What capability is missing
+缺失了什么能力
 
 ---
 
@@ -134,11 +132,11 @@ What capability is missing
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stack`](SearchError.md#stack)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stack`](/api/rx-plugin-search/classes/SearchError.md#stack)
 
 ---
 
@@ -148,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -162,7 +160,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stackTraceLimit`](SearchError.md#stacktracelimit)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stackTraceLimit`](/api/rx-plugin-search/classes/SearchError.md#stacktracelimit)
 
 ## Methods
 
@@ -172,7 +170,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -231,7 +229,7 @@ a();
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`captureStackTrace`](SearchError.md#capturestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchError.md#capturestacktrace)
 
 ---
 
@@ -241,7 +239,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -260,4 +258,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`prepareStackTrace`](SearchError.md#preparestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`prepareStackTrace`](/api/rx-plugin-search/classes/SearchError.md#preparestacktrace)

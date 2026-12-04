@@ -4,19 +4,19 @@ sidebar_label: 'QueryTableControllerOptions⟨T⟩'
 
 # QueryTableControllerOptions`<T>`
 
-Defined in: packages/rx-model/dist/entity-table/headless.d.ts:9
+Defined in: [rx-model/dist/entity-table/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L9)
 
-Initial list state and data source actions of the query table.
+查询表格的初始列表状态及数据源动作。
 
 ## Extends
 
-- [`EntityListControllerOptions`](EntityListControllerOptions.md)&lt;`T`&gt;
+- [`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                     | Default type                                                           |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -26,11 +26,11 @@ Initial list state and data source actions of the query table.
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:71
+Defined in: [rx-model/dist/entity-list/headless.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L71)
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`capabilities`](EntityListControllerOptions.md#capabilities)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`capabilities`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#capabilities)
 
 ---
 
@@ -42,24 +42,24 @@ readonly load?: (context) =>
   | Promise<EntityListLoadResult<T>>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:73
+Defined in: [rx-model/dist/entity-list/headless.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L73)
 
-Query data source; stale return values are discarded automatically.
+查询数据源；返回值过期时会自动丢弃。
 
 #### Parameters
 
-| Parameter | Type                                                |
-| --------- | --------------------------------------------------- |
-| `context` | [`EntityListLoadContext`](EntityListLoadContext.md) |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `context` | [`EntityListLoadContext`](/api/rx-model-react/interfaces/EntityListLoadContext.md) |
 
 #### Returns
 
-\| [`EntityListLoadResult`](EntityListLoadResult.md)&lt;`T`&gt;
-\| `Promise`&lt;[`EntityListLoadResult`](EntityListLoadResult.md)&lt;`T`&gt;&gt;
+\| [`EntityListLoadResult`](/api/rx-model-react/interfaces/EntityListLoadResult.md)&lt;`T`&gt;
+\| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model-react/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`load`](EntityListControllerOptions.md#load)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`load`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#load)
 
 ---
 
@@ -69,7 +69,7 @@ Query data source; stale return values are discarded automatically.
 readonly onCreate?: (data) => T | Promise<T>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:74
+Defined in: [rx-model/dist/entity-list/headless.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L74)
 
 #### Parameters
 
@@ -83,7 +83,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:74
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`onCreate`](EntityListControllerOptions.md#oncreate)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`onCreate`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#oncreate)
 
 ---
 
@@ -93,7 +93,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:74
 readonly onDelete?: (record) => void | Promise<void>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:76
+Defined in: [rx-model/dist/entity-list/headless.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L76)
 
 #### Parameters
 
@@ -107,7 +107,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:76
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`onDelete`](EntityListControllerOptions.md#ondelete)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`onDelete`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#ondelete)
 
 ---
 
@@ -117,7 +117,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:76
 readonly onUpdate?: (record, changes) => void | T | Promise<void | T>;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:75
+Defined in: [rx-model/dist/entity-list/headless.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L75)
 
 #### Parameters
 
@@ -132,7 +132,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:75
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`onUpdate`](EntityListControllerOptions.md#onupdate)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`onUpdate`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#onupdate)
 
 ---
 
@@ -142,11 +142,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:75
 readonly page?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:68
+Defined in: [rx-model/dist/entity-list/headless.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L68)
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`page`](EntityListControllerOptions.md#page)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`page`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#page)
 
 ---
 
@@ -156,11 +156,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:68
 readonly pageSize?: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:69
+Defined in: [rx-model/dist/entity-list/headless.d.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L69)
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`pageSize`](EntityListControllerOptions.md#pagesize)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`pageSize`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#pagesize)
 
 ---
 
@@ -170,11 +170,11 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:69
 readonly query?: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/headless.d.ts:10
+Defined in: [rx-model/dist/entity-table/headless.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L10)
 
 #### Overrides
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`query`](EntityListControllerOptions.md#query)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`query`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#query)
 
 ---
 
@@ -184,11 +184,11 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:10
 readonly records?: readonly T[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:70
+Defined in: [rx-model/dist/entity-list/headless.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L70)
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`records`](EntityListControllerOptions.md#records)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`records`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#records)
 
 ---
 
@@ -198,8 +198,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:70
 readonly sorts?: readonly OrderBy<string>[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:67
+Defined in: [rx-model/dist/entity-list/headless.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L67)
 
 #### Inherited from
 
-[`EntityListControllerOptions`](EntityListControllerOptions.md).[`sorts`](EntityListControllerOptions.md#sorts)
+[`EntityListControllerOptions`](/api/rx-model-react/interfaces/EntityListControllerOptions.md).[`sorts`](/api/rx-model-react/interfaces/EntityListControllerOptions.md#sorts)

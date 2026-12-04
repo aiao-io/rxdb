@@ -4,14 +4,14 @@
 const Replayer: ForwardRefExoticComponent<ReplayerProps & RefAttributes<ReplayerRef>>;
 ```
 
-Defined in: [rxdb-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay-react/src/replayer.tsx#L50)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay-react/src/replayer.tsx#L50)
 
-The session replay component: mounts core's `mountReplayer` in a `div`, routes input changes through `update()`, and calls `destroy()` on unmount.
+会话回放组件：在一个 `div` 里挂核心的 `mountReplayer`，输入变化走 `update()`，卸载时 `destroy()`。
 
 ## Remarks
 
-Same set of inputs / outputs / commands as Angular `ao-replayer` and Vue `Replayer` (contracts/replayer-component.md §3), guaranteed by the parity cases.
-`rrweb` is lazily `import()`ed inside the core view and does not enter the bundle before this component is mounted.
+与 Angular `ao-replayer`、Vue `Replayer` 同一组输入 / 输出 / 命令（contracts/replayer-component.md §3），由 parity 用例保证。
+`rrweb` 在核心视图里按需 `import()`，挂载这个组件之前不进包。
 
 ## Example
 

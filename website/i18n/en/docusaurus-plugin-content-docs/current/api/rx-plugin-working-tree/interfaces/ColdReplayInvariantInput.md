@@ -1,8 +1,8 @@
 # ColdReplayInvariantInput
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L338)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L338)
 
-The input of [assertColdReplayInvariant](../functions/assertColdReplayInvariant.md).
+[assertColdReplayInvariant](/api/rx-plugin-working-tree/functions/assertColdReplayInvariant.md) 的入参。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The input of [assertColdReplayInvariant](../functions/assertColdReplayInvariant.
 readonly actual: ColdReplaySnapshot;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L346)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L346)
 
-The actual content read from the business tables
+业务表里读出来的实际内容
 
 ---
 
@@ -24,9 +24,9 @@ The actual content read from the business tables
 readonly entries: readonly WorkingTreeEntry[];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:343](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L343)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:343](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L343)
 
-All uncommitted units on that branch
+该分支上全部未提交单元
 
 ---
 
@@ -36,6 +36,6 @@ All uncommitted units on that branch
 readonly head: ColdReplaySnapshot;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L340)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:340](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L340)
 
-HEAD's business data projection
+HEAD 的业务数据投影

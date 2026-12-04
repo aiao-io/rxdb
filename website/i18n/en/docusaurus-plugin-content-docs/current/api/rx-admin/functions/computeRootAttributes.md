@@ -4,19 +4,19 @@
 function computeRootAttributes(prefs, resolvedTheme): Record<string, string>;
 ```
 
-Defined in: [theme/style.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/theme/style.ts#L63)
+Defined in: [theme/style.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/style.ts#L63)
 
-Computes the attributes to write onto the root element: theme, grayscale / low-color mode, transition name, and compact density.
+计算要写入根节点的属性：主题、灰/弱色模式、过渡名、紧凑密度。
 
 ## Parameters
 
-| Parameter       | Type                                                    | Description                       |
-| --------------- | ------------------------------------------------------- | --------------------------------- |
-| `prefs`         | [`AdminPreferences`](../interfaces/AdminPreferences.md) | The preferences.                  |
-| `resolvedTheme` | `string`                                                | The resolved concrete theme name. |
+| Parameter       | Type                                                               | Description          |
+| --------------- | ------------------------------------------------------------------ | -------------------- |
+| `prefs`         | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。               |
+| `resolvedTheme` | `string`                                                           | 已解析的具体主题名。 |
 
 ## Returns
 
 `Record`&lt;`string`, `string`&gt;
 
-Attribute name to value; attributes that do not apply are omitted, and the application must remove them.
+属性名到值；不适用的属性不出现，应用方需移除。

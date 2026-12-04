@@ -1,14 +1,14 @@
 # RemoteEntityInvalidatedEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:638](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L638)
+Defined in: [rx/src/rx-events.ts:643](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L643)
 
-Remote entity invalidated event (US-023).
+远端实体失效事件（US-023）。
 
 ## Remarks
 
-The payload deliberately has only the entity name and namespace: one more place that could carry row data would invite someone to stuff
-the push's row body in as the authoritative value written locally — while `QueryCache`'s authoritative values can only come from
-the `fetchMetadata` + `findByIds` pull.
+载荷刻意只有实体名与命名空间：多一个能装行数据的位置，就会有人把推送里的
+行体直接塞进来当权威值写本地 —— 而 `QueryCache` 的权威值只能来自
+`fetchMetadata` + `findByIds` 的那次拉取。
 
 ## Constructors
 
@@ -18,14 +18,14 @@ the `fetchMetadata` + `findByIds` pull.
 new RemoteEntityInvalidatedEvent(namespace, entity): RemoteEntityInvalidatedEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:641](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L641)
+Defined in: [rx/src/rx-events.ts:646](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L646)
 
 #### Parameters
 
 | Parameter   | Type     | Description |
 | ----------- | -------- | ----------- |
-| `namespace` | `string` | Namespace   |
-| `entity`    | `string` | Entity name |
+| `namespace` | `string` | 命名空间    |
+| `entity`    | `string` | 实体名称    |
 
 #### Returns
 
@@ -39,9 +39,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:641](https://github.com/aiao-io/rxdb
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:645](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L645)
+Defined in: [rx/src/rx-events.ts:650](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L650)
 
-Entity name
+实体名称
 
 ---
 
@@ -51,9 +51,9 @@ Entity name
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:643](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L643)
+Defined in: [rx/src/rx-events.ts:648](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L648)
 
-Namespace
+命名空间
 
 ---
 
@@ -63,4 +63,4 @@ Namespace
 readonly type: "REMOTE_ENTITY_INVALIDATED" = REMOTE_ENTITY_INVALIDATED_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:639](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L639)
+Defined in: [rx/src/rx-events.ts:644](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L644)

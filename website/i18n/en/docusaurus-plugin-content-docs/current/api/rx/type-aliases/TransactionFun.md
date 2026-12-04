@@ -4,15 +4,15 @@
 type TransactionFun = (executor) => Promise<unknown>;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L160)
+Defined in: [rx/src/rx-adapter.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L163)
 
-Transaction callback function.
+事务回调函数。
 
 ## Parameters
 
-| Parameter  | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../interfaces/TransactionExecutor.md) |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) |
 
 ## Returns
 
@@ -20,6 +20,5 @@ Transaction callback function.
 
 ## Remarks
 
-The parameter is the [TransactionExecutor](../interfaces/TransactionExecutor.md) of this transaction — holding it is what
-counts as "inside this transaction". Zero-parameter callbacks remain compatible (TS allows functions with fewer
-parameters).
+参数是本次事务的 [TransactionExecutor](/api/rx/interfaces/TransactionExecutor.md) —— 持有它才算「在本事务内」。
+零参回调仍然兼容（TS 允许形参更少的函数）。

@@ -19,28 +19,28 @@ type RxDBBackupErrorCode =
   | 'invalid_state';
 ```
 
-Defined in: [packages/rx/src/backup/backup-error.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L27)
+Defined in: [rx/src/backup/backup-error.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-error.ts#L27)
 
-Stable error classification for backup / restore (US-217 public contract).
+备份 / 恢复的稳定错误分类（US-217 公共契约）。
 
 ## Remarks
 
-Callers should branch only on `code`; `message` is human-readable only and may be rewritten at any time.
+调用方只应按 `code` 分支，`message` 仅供人读，随时可能改写。
 
-| code                      | Meaning                                                                                                                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unsupported_combination` | The adapter / storage combination is outside the supported matrix, or the adapter does not implement the capability                                                             |
-| `incompatible_archive`    | Archive metadata is missing or incompatible with the target configuration (`details.field` names the offending item)                                                            |
-| `auth_domain_mismatch`    | The authentication domain of the encrypted archive differs from the target                                                                                                      |
-| `corrupt_archive`         | Format corruption, digest mismatch, or the declaration disagrees with the payload                                                                                               |
-| `truncated_archive`       | The input ends before the archive's end marker                                                                                                                                  |
-| `target_not_empty`        | The target already contains any database content (including a merely initialized engine directory)                                                                              |
-| `target_busy`             | The target is held by another connection or restore operation; or the backup source's storage is still held by another connection, so its commits are invisible to the snapshot |
-| `restore_in_progress`     | A regular connection hits an in-progress restore                                                                                                                                |
-| `restore_incomplete`      | The target carries a marker of an unfinished restore; it must be cleaned up before restoring                                                                                    |
-| `cleanup_pending`         | The cleanup after a failure itself failed; the target stays in the unfinished state and refuses connections                                                                     |
-| `aborted`                 | The caller cancelled before the successful-commit boundary                                                                                                                      |
-| `io_error`                | Input / output stream or underlying storage read/write failure                                                                                                                  |
-| `storage_full`            | Insufficient disk space or storage quota                                                                                                                                        |
-| `lock_timeout`            | Timed out waiting for the consistency lock (e.g. calling backup inside a transaction callback)                                                                                  |
-| `invalid_state`           | The adapter is not connected, is shutting down, or is otherwise in a state where the operation cannot run                                                                       |
+| code                      | 含义                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `unsupported_combination` | adapter / 存储组合不在支持矩阵内，或 adapter 未实现该能力                            |
+| `incompatible_archive`    | 归档元数据缺失或与目标配置不兼容（`details.field` 指出哪一项）                       |
+| `auth_domain_mismatch`    | 加密归档的认证域与目标不同                                                           |
+| `corrupt_archive`         | 格式损坏、摘要不符或声明与载荷不一致                                                 |
+| `truncated_archive`       | 输入在归档结束标记之前就结束了                                                       |
+| `target_not_empty`        | 目标已含任何数据库内容（包括仅初始化过的引擎目录）                                   |
+| `target_busy`             | 目标正被其他连接或恢复操作占用；或备份源的存储还被其他连接持有，快照看不到它们的提交 |
+| `restore_in_progress`     | 普通连接撞上正在进行的恢复                                                           |
+| `restore_incomplete`      | 目标留有未完成恢复的标记，须先清理再恢复                                             |
+| `cleanup_pending`         | 失败后的清理本身失败；目标保持未完成状态，拒绝连接                                   |
+| `aborted`                 | 调用方在成功提交边界之前取消                                                         |
+| `io_error`                | 输入 / 输出流或底层存储读写失败                                                      |
+| `storage_full`            | 磁盘空间或存储配额不足                                                               |
+| `lock_timeout`            | 等待一致性锁超时（例如在事务回调内调用备份）                                         |
+| `invalid_state`           | adapter 未连接、正在关闭等无法执行操作的状态                                         |

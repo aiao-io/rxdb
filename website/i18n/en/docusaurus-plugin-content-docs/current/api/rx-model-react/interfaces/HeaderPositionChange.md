@@ -1,8 +1,8 @@
 # HeaderPositionChange
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:28
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L28)
 
-The part of the VTable `change_header_position` event parameters used by this module
+VTable `change_header_position` 事件参数中本模块用到的部分
 
 ## Properties
 
@@ -12,9 +12,9 @@ The part of the VTable `change_header_position` event parameters used by this mo
 readonly movingColumnOrRow?: "row" | "column";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:40
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L40)
 
-Whether a row or a column is being dragged
+拖动的是行还是列
 
 ---
 
@@ -24,9 +24,9 @@ Whether a row or a column is being dragged
 readonly source: object;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:30
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L30)
 
-Drag start position
+拖动起点
 
 #### col
 
@@ -48,9 +48,9 @@ readonly row: number;
 readonly target: object;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:35
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L35)
 
-Position after the drop
+放下后的位置
 
 #### col
 

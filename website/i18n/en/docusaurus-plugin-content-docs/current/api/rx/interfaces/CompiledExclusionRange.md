@@ -1,8 +1,8 @@
 # CompiledExclusionRange
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L88)
+Defined in: [rx/src/entity/exclusion-constraint.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L88)
 
-A compiled one-dimensional interval.
+编译后的一维区间。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A compiled one-dimensional interval.
 bounds: '[)' | '[]';
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L94)
+Defined in: [rx/src/entity/exclusion-constraint.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L94)
 
-Bounds.
+边界。
 
 ---
 
@@ -24,9 +24,9 @@ Bounds.
 from: CompiledExclusionColumn;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L90)
+Defined in: [rx/src/entity/exclusion-constraint.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L90)
 
-Start column.
+起点列。
 
 ---
 
@@ -36,9 +36,9 @@ Start column.
 kind: ExclusionRangeKind;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L96)
+Defined in: [rx/src/entity/exclusion-constraint.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L96)
 
-Value domain.
+值域。
 
 ---
 
@@ -48,6 +48,6 @@ Value domain.
 to: CompiledExclusionColumn;
 ```
 
-Defined in: [packages/rx/src/entity/exclusion-constraint.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/exclusion-constraint.ts#L92)
+Defined in: [rx/src/entity/exclusion-constraint.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L92)
 
-End column.
+终点列。

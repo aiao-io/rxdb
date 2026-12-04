@@ -1,14 +1,14 @@
 # DevToolsProvider
 
-Defined in: [provider/types.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L172)
+Defined in: [provider/types.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L172)
 
-A provider implementation for one domain.
+一个领域的 provider 实现。
 
 ## Extended by
 
-- [`DevToolsOpfsFilesProvider`](DevToolsOpfsFilesProvider.md)
-- [`DevToolsFilesProviderWithSource`](DevToolsFilesProviderWithSource.md)
-- [`DevToolsRxdbDatabaseProvider`](DevToolsRxdbDatabaseProvider.md)
+- [`DevToolsOpfsFilesProvider`](/api/rx-devtools/interfaces/DevToolsOpfsFilesProvider.md)
+- [`DevToolsFilesProviderWithSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md)
+- [`DevToolsRxdbDatabaseProvider`](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProvider.md)
 
 ## Properties
 
@@ -18,9 +18,9 @@ A provider implementation for one domain.
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
-This provider's descriptor; the second layer of the authorization matrix reads it directly.
+本 provider 的声明；授权矩阵的第二层直接读它。
 
 ## Methods
 
@@ -30,25 +30,24 @@ This provider's descriptor; the second layer of the authorization matrix reads i
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
-Executes an operation.
+执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                                                                                                                                   |
-| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `operation` | `string`  | The authorized operation name.                                                                                                                                                                                |
-| `params`    | `unknown` | Parameters that have passed the generic wire-layer validation but are not yet interpreted per operation; the implementation is responsible for domain-level validation (e.g. path validity → `invalid_path`). |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsProviderResult`](../type-aliases/DevToolsProviderResult.md)&gt;
+`Promise`&lt;[`DevToolsProviderResult`](/api/rx-devtools/type-aliases/DevToolsProviderResult.md)&gt;
 
-A successful result or a mapped error.
+成功结果或已映射的错误。
 
 #### Remarks
 
-The caller guarantees that `operation` has passed the three layers of authorization, so the
-implementation must **not** judge permissions again — two separate checks would drift sooner
-or later, and drift shows up as one of them silently relaxing.
+调用方保证 `operation` 已经通过三层授权，因此实现**不再**做权限判断——
+两处判断迟早会漂移，而漂移的表现是某一处悄悄放宽。

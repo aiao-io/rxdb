@@ -1,8 +1,8 @@
 # GetAllRepositorySyncStatusFilter
 
-Defined in: [packages/rx-plugin-sync/src/get-all-repository-sync-status.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L17)
+Defined in: [rx-plugin-sync/src/get-all-repository-sync-status.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L14)
 
-The filter options of getAllRepositorySyncStatus
+getAllRepositorySyncStatus 的过滤选项
 
 ## Properties
 
@@ -12,12 +12,12 @@ The filter options of getAllRepositorySyncStatus
 enabled?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-all-repository-sync-status.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L30)
+Defined in: [rx-plugin-sync/src/get-all-repository-sync-status.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L27)
 
-Filter by enabled state
-If true, only enabled repositories are returned
-If false, only disabled repositories are returned
-If undefined, everything is returned
+按启用状态过滤
+如果为 true，则仅返回启用的仓库
+如果为 false，则仅返回禁用的仓库
+如果为 undefined，则返回全部
 
 ---
 
@@ -27,12 +27,12 @@ If undefined, everything is returned
 hasPendingChanges?: boolean;
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-all-repository-sync-status.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L38)
+Defined in: [rx-plugin-sync/src/get-all-repository-sync-status.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L35)
 
-Filter by pending changes
-If true, only repositories with pushableCount \> 0 or pullableCount \> 0 are returned
-If false, only repositories without pending changes are returned
-If undefined, everything is returned
+按待处理变更过滤
+如果为 true，则仅返回 pushableCount \> 0 或 pullableCount \> 0 的仓库
+如果为 false，则仅返回没有待处理变更的仓库
+如果为 undefined，则返回全部
 
 ---
 
@@ -42,7 +42,7 @@ If undefined, everything is returned
 syncType?: SyncTypeValue[];
 ```
 
-Defined in: [packages/rx-plugin-sync/src/get-all-repository-sync-status.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L22)
+Defined in: [rx-plugin-sync/src/get-all-repository-sync-status.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/get-all-repository-sync-status.ts#L19)
 
-Filter by sync type
-If provided, only repositories of these sync types are returned
+按同步类型过滤
+如果提供，则仅返回这些同步类型的仓库

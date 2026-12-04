@@ -1,8 +1,8 @@
 # UseBoardActions
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L116)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L116)
 
-Board domain actions: each delegates to a core package domain service; the write gate during restore and validation are re-checked in the service layer.
+看板领域动作：逐个委托核心包领域服务，恢复中写门禁与校验在服务层复核。
 
 ## Methods
 
@@ -12,7 +12,7 @@ Board domain actions: each delegates to a core package domain service; the write
 createBoard(input): Promise<Board>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L117)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L117)
 
 #### Parameters
 
@@ -24,7 +24,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:117](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`Board`](Board.md)&gt;
+`Promise`&lt;[`Board`](/api/rx-plugin-board-vue/interfaces/Board.md)&gt;
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:117](https://github.c
 createColumn(input): Promise<Column>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L118)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L118)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:118](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`Column`](Column.md)&gt;
+`Promise`&lt;[`Column`](/api/rx-plugin-board-vue/interfaces/Column.md)&gt;
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:118](https://github.c
 createLabel(input): Promise<BoardLabel>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L134)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L134)
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:134](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board-vue/interfaces/BoardLabel.md)&gt;
 
 ---
 
@@ -77,7 +77,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:134](https://github.c
 createTask(input): Promise<Task>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L119)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L119)
 
 #### Parameters
 
@@ -89,7 +89,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:119](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`Task`](Task.md)&gt;
+`Promise`&lt;[`Task`](/api/rx-plugin-board-vue/interfaces/Task.md)&gt;
 
 ---
 
@@ -99,13 +99,13 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:119](https://github.c
 executeDelete(plan): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L130)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L130)
 
 #### Parameters
 
-| Parameter | Type                                          |
-| --------- | --------------------------------------------- |
-| `plan`    | [`DeletePlan`](../type-aliases/DeletePlan.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `plan`    | [`DeletePlan`](/api/rx-plugin-board-vue/type-aliases/DeletePlan.md) |
 
 #### Returns
 
@@ -119,13 +119,13 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:130](https://github.c
 executeLabelDelete(plan): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L138)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L138)
 
 #### Parameters
 
-| Parameter | Type                                    |
-| --------- | --------------------------------------- |
-| `plan`    | [`LabelDeletePlan`](LabelDeletePlan.md) |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `plan`    | [`LabelDeletePlan`](/api/rx-plugin-board-vue/interfaces/LabelDeletePlan.md) |
 
 #### Returns
 
@@ -139,7 +139,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:138](https://github.c
 moveColumn(columnId, target): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L132)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L132)
 
 #### Parameters
 
@@ -162,14 +162,14 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:132](https://github.c
 moveTask(taskId, target): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L131)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L131)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `target`  | [`CardDropTarget`](../type-aliases/CardDropTarget.md)     |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| `target`  | [`CardDropTarget`](/api/rx-plugin-board-vue/type-aliases/CardDropTarget.md) |
 
 #### Returns
 
@@ -183,7 +183,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:131](https://github.c
 openSnapshot(taskId): Promise<TaskDraftSnapshot>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L123)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L123)
 
 #### Parameters
 
@@ -193,7 +193,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:123](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`TaskDraftSnapshot`](TaskDraftSnapshot.md)&gt;
+`Promise`&lt;[`TaskDraftSnapshot`](/api/rx-plugin-board-vue/interfaces/TaskDraftSnapshot.md)&gt;
 
 ---
 
@@ -203,7 +203,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:123](https://github.c
 planBoardDelete(boardId): Promise<BoardDeletePlan>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L129)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L129)
 
 #### Parameters
 
@@ -213,7 +213,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:129](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`BoardDeletePlan`](../../rx-plugin-board/interfaces/BoardDeletePlan.md)&gt;
+`Promise`&lt;[`BoardDeletePlan`](/api/rx-plugin-board/interfaces/BoardDeletePlan.md)&gt;
 
 ---
 
@@ -223,7 +223,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:129](https://github.c
 planColumnDelete(columnId): Promise<ColumnDeletePlan>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L128)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L128)
 
 #### Parameters
 
@@ -233,7 +233,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:128](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`ColumnDeletePlan`](../../rx-plugin-board/interfaces/ColumnDeletePlan.md)&gt;
+`Promise`&lt;[`ColumnDeletePlan`](/api/rx-plugin-board/interfaces/ColumnDeletePlan.md)&gt;
 
 ---
 
@@ -243,7 +243,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:128](https://github.c
 planLabelDelete(labelId): Promise<LabelDeletePlan>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L137)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L137)
 
 #### Parameters
 
@@ -253,7 +253,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:137](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`LabelDeletePlan`](LabelDeletePlan.md)&gt;
+`Promise`&lt;[`LabelDeletePlan`](/api/rx-plugin-board-vue/interfaces/LabelDeletePlan.md)&gt;
 
 ---
 
@@ -263,7 +263,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:137](https://github.c
 planTaskDelete(taskId): Promise<TaskDeletePlan>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L127)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L127)
 
 #### Parameters
 
@@ -273,7 +273,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:127](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`TaskDeletePlan`](../../rx-plugin-board/interfaces/TaskDeletePlan.md)&gt;
+`Promise`&lt;[`TaskDeletePlan`](/api/rx-plugin-board/interfaces/TaskDeletePlan.md)&gt;
 
 ---
 
@@ -283,7 +283,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:127](https://github.c
 recolorLabel(labelId, color): Promise<BoardLabel>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L136)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L136)
 
 #### Parameters
 
@@ -294,7 +294,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:136](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board-vue/interfaces/BoardLabel.md)&gt;
 
 ---
 
@@ -304,7 +304,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:136](https://github.c
 redo(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L140)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L140)
 
 #### Returns
 
@@ -318,7 +318,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:140](https://github.c
 renameLabel(labelId, name): Promise<BoardLabel>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L135)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L135)
 
 #### Parameters
 
@@ -329,7 +329,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:135](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board-vue/interfaces/BoardLabel.md)&gt;
 
 ---
 
@@ -343,19 +343,19 @@ saveTaskDraft(
 ): Promise<SaveTaskDraftResult>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L124)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L124)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
-| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `snapshot` | [`TaskDraftSnapshot`](TaskDraftSnapshot.md)               |
-| `draft`    | [`TaskDraft`](TaskDraft.md)                               |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                       |
+| `snapshot` | [`TaskDraftSnapshot`](/api/rx-plugin-board-vue/interfaces/TaskDraftSnapshot.md) |
+| `draft`    | [`TaskDraft`](/api/rx-plugin-board-vue/interfaces/TaskDraft.md)                 |
 
 #### Returns
 
-`Promise`&lt;[`SaveTaskDraftResult`](../type-aliases/SaveTaskDraftResult.md)&gt;
+`Promise`&lt;[`SaveTaskDraftResult`](/api/rx-plugin-board-vue/type-aliases/SaveTaskDraftResult.md)&gt;
 
 ---
 
@@ -369,21 +369,21 @@ saveTaskFields(
 ): Promise<SaveTaskDraftResult>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L126)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L126)
 
-Save-as-you-edit (board v2 detail sidebar): only the fields in the patch are committed, one transaction per call (one undo step).
+即改即存（看板 v2 详情侧栏）：只提交补丁里的字段，一次调用一个事务（一次 undo）。
 
 #### Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                |
-| `base`    | [`TaskDraftSnapshot`](TaskDraftSnapshot.md)                              |
-| `patch`   | [`TaskFieldPatch`](../../rx-plugin-board/type-aliases/TaskFieldPatch.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                       |
+| `base`    | [`TaskDraftSnapshot`](/api/rx-plugin-board-vue/interfaces/TaskDraftSnapshot.md) |
+| `patch`   | [`TaskFieldPatch`](/api/rx-plugin-board/type-aliases/TaskFieldPatch.md)         |
 
 #### Returns
 
-`Promise`&lt;[`SaveTaskDraftResult`](../type-aliases/SaveTaskDraftResult.md)&gt;
+`Promise`&lt;[`SaveTaskDraftResult`](/api/rx-plugin-board-vue/type-aliases/SaveTaskDraftResult.md)&gt;
 
 ---
 
@@ -395,14 +395,14 @@ sortColumn(columnId, mode): Promise<{
 }>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L133)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L133)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `mode`     | [`ColumnSortMode`](../type-aliases/ColumnSortMode.md)     |
+| Parameter  | Type                                                                        |
+| ---------- | --------------------------------------------------------------------------- |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| `mode`     | [`ColumnSortMode`](/api/rx-plugin-board-vue/type-aliases/ColumnSortMode.md) |
 
 #### Returns
 
@@ -418,7 +418,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:133](https://github.c
 undo(): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L139)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L139)
 
 #### Returns
 
@@ -432,7 +432,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:139](https://github.c
 updateBoard(boardId, patch): Promise<Board>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L120)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L120)
 
 #### Parameters
 
@@ -445,7 +445,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:120](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`Board`](Board.md)&gt;
+`Promise`&lt;[`Board`](/api/rx-plugin-board-vue/interfaces/Board.md)&gt;
 
 ---
 
@@ -455,7 +455,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:120](https://github.c
 updateColumn(columnId, patch): Promise<Column>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L121)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L121)
 
 #### Parameters
 
@@ -467,7 +467,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:121](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`Column`](Column.md)&gt;
+`Promise`&lt;[`Column`](/api/rx-plugin-board-vue/interfaces/Column.md)&gt;
 
 ---
 
@@ -477,7 +477,7 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:121](https://github.c
 updateTaskTitle(taskId, title): Promise<Task>;
 ```
 
-Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board-vue/src/use-board.ts#L122)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L122)
 
 #### Parameters
 
@@ -488,4 +488,4 @@ Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:122](https://github.c
 
 #### Returns
 
-`Promise`&lt;[`Task`](Task.md)&gt;
+`Promise`&lt;[`Task`](/api/rx-plugin-board-vue/interfaces/Task.md)&gt;

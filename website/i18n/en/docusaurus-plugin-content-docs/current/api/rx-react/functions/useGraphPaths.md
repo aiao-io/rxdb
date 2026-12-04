@@ -4,25 +4,25 @@
 function useGraphPaths<T>(EntityType, options): RxDBResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L310)
+Defined in: [rx-react/src/hooks.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L310)
 
-Finds the paths between graph entities.
+查找图实体之间的路径。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                  | Description                                  |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                                   | Graph entity type.                           |
-| `options`    | [`UseOptions`](../type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findPathsOptions"`&gt;&gt; | Path query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                            | Description                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `EntityType` | `T`                                                                                                                                                             | 图实体类型。                 |
+| `options`    | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findPathsOptions"`&gt;&gt; | 路径查询选项或幂等 factory。 |
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](../interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
+[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-react/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-react/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
 
-A query resource of the path result array.
+路径结果数组的查询资源。

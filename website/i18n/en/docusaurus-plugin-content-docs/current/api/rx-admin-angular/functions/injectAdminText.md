@@ -4,27 +4,27 @@
 function injectAdminText(): (key, params?) => string;
 ```
 
-Defined in: [rxdb-admin-angular/src/context.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/context.ts#L73)
+Defined in: [rx-admin-angular/src/context.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/context.ts#L73)
 
-The translation function. Calling it in a template, `computed` or `effect` establishes a signal dependency on `shell.text`,
-so OnPush + zoneless components also re-render after language or catalog changes. Must be called in an injection context.
+翻译函数。在模板、`computed` 或 `effect` 里调用时会建立对 `shell.text` 的信号依赖，
+因此语言或目录变化后，OnPush + zoneless 的组件也会重新渲染。须在注入上下文中调用。
 
 ## Returns
 
-The function that translates shell text.
+翻译外壳文案的函数。
 
 ```ts
 (key, params?): string;
 ```
 
-Translates shell text.
+翻译外壳文案。
 
 ### Parameters
 
-| Parameter | Type                                | Description     |
-| --------- | ----------------------------------- | --------------- |
-| `key`     | `string`                            | Text key.       |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU parameters. |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 ### Returns
 

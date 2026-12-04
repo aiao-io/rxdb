@@ -1,21 +1,21 @@
 # RxDBPluginBase
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L194)
+Defined in: [rx/src/rx-plugin.ts:194](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L194)
 
-RxDB plugin base class
+RxDB 插件基类
 
 ## Extended by
 
-- [`RxDBPluginP2PFiles`](../../rx-plugin-p2p/classes/RxDBPluginP2PFiles.md)
-- [`RxDBPluginGraph`](../../rx-plugin-graph/classes/RxDBPluginGraph.md)
-- [`RxDBPluginStorage`](../../rx-plugin-storage/classes/RxDBPluginStorage.md)
-- [`RxDBPluginReplay`](../../rx-plugin-replay/classes/RxDBPluginReplay.md)
-- [`RxDBPluginSearch`](../../rx-plugin-search/classes/RxDBPluginSearch.md)
-- [`RxDBPluginWorkingTree`](../../rx-plugin-working-tree/classes/RxDBPluginWorkingTree.md)
-- [`RxDBPluginTree`](../../rx-plugin-tree/classes/RxDBPluginTree.md)
-- [`RxDBPluginHistory`](../../rx-plugin-history/classes/RxDBPluginHistory.md)
-- [`RxDBPluginSync`](../../rx-plugin-sync/classes/RxDBPluginSync.md)
-- [`RxDBPluginQueryCache`](../../rx-plugin-querycache/classes/RxDBPluginQueryCache.md)
+- [`RxDBPluginP2PFiles`](/api/rx-plugin-p2p/classes/RxDBPluginP2PFiles.md)
+- [`RxDBPluginGraph`](/api/rx-plugin-graph/classes/RxDBPluginGraph.md)
+- [`RxDBPluginStorage`](/api/rx-plugin-storage/classes/RxDBPluginStorage.md)
+- [`RxDBPluginReplay`](/api/rx-plugin-replay/classes/RxDBPluginReplay.md)
+- [`RxDBPluginSearch`](/api/rx-plugin-search/classes/RxDBPluginSearch.md)
+- [`RxDBPluginWorkingTree`](/api/rx-plugin-working-tree/classes/RxDBPluginWorkingTree.md)
+- [`RxDBPluginTree`](/api/rx-plugin-tree/classes/RxDBPluginTree.md)
+- [`RxDBPluginHistory`](/api/rx-plugin-history/classes/RxDBPluginHistory.md)
+- [`RxDBPluginSync`](/api/rx-plugin-sync/classes/RxDBPluginSync.md)
+- [`RxDBPluginQueryCache`](/api/rx-plugin-querycache/classes/RxDBPluginQueryCache.md)
 
 ## Constructors
 
@@ -25,13 +25,13 @@ RxDB plugin base class
 new RxDBPluginBase(rxdb): RxDBPluginBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L195)
+Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L195)
 
 #### Parameters
 
-| Parameter | Type              |
-| --------- | ----------------- |
-| `rxdb`    | [`RxDB`](RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -45,4 +45,4 @@ Defined in: [packages/rx/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L195)
+Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L195)

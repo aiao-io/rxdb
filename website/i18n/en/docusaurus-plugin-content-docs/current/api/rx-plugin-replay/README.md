@@ -1,25 +1,25 @@
-# rxdb-plugin-replay
+# rx-plugin-replay
 
-Session recording and replay plugin for `@aiao/rx`. **Does not record by default** — the application starts it explicitly. It uses rrweb to record the page DOM, and events are written into a **separate recording database**, so the recorded application database gains no extra data. Working tree commits are marked on the replay timeline; clicking a marker restores the working tree to that commit.
+`@aiao/rx` 的会话录制回放插件，**默认不录**，由应用显式开始。它用 rrweb 录下页面 DOM，事件写进一个**独立的录制库**，被录的应用库里不多一行数据。回放时间轴上会标出工作树的 commit，点一下标记，就能把工作树恢复到那次提交。
 
-rrweb is pinned to the exact version `2.2.0`. The replay component loads `import('rrweb')` on demand, so the rrweb player is not loaded until the replay view is opened.
+rrweb 钉在精确版本 `2.2.2`。回放组件按需 `import('rrweb')`，所以不打开回放视图，rrweb 回放端就不会被加载。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-replay rxjs
-# Also install when commit markers and restore are needed (optional peer)
+# 需要 commit 标记与恢复时再装（可选 peer）
 pnpm add @aiao/rx-plugin-working-tree
 ```
 
-## Usage
+## 用法
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
 
-// Recording database factory: return a different RxDB, not the recorded application database
+// 录制库工厂：返回另一个 RxDB，不要返回被录的应用库
 const createRecordingDb = entities =>
   new RxDB({
     dbName: 'my-app-replay',
@@ -36,72 +36,72 @@ db.use(rxDBPluginReplay, {
 await db.connect('sqlite-wasm');
 
 const sessionId = await db.replay.start();
-// …user interaction…
+// …用户操作…
 await db.replay.stop();
 
-const sessions = await db.replay.listSessions(); // status / event count / size
+const sessions = await db.replay.listSessions(); // 状态 / 事件数 / 体积
 const events = await db.replay.readEvents(sessionId);
 ```
 
-The recording database factory is called only once per connection epoch, the first time storage is needed. If the returned database has not been `init()`ed yet, the plugin first calls `init()` on its behalf, then `connect()`, and `destroy()`s it together when the scope is released. When the factory throws or the returned database cannot connect, the plugin throws `RxDBReplayError('recording_db_unavailable')`, and the next call invokes the factory again.
+录制库工厂在每个连接纪元里只调用一次，时机是第一次需要存储时。返回的库如果还没 `init()`，插件会先替它 `init()`，再 `connect()`，作用域释放时一并 `destroy()`。工厂抛错或返回的库连不上时，插件抛 `RxDBReplayError('recording_db_unavailable')`，下一次调用会重新调用工厂。
 
-`db.replay` is the `ReplayManager`, with the following members:
+`db.replay` 是 `ReplayManager`，成员如下：
 
-- Recording: `state$`, `start()`, `stop()`
-- Reading: `listSessions()`, `readEvents(id, range?)`, `listCommitMarkers(id)`, `exportSession(id)`
-- Storage: `deleteSession(id)`, `usage()`
-- Restore: `restoreToCommit(commitId)`
+- 录制：`state$`、`start()`、`stop()`
+- 读取：`listSessions()`、`readEvents(id, range?)`、`listCommitMarkers(id)`、`exportSession(id)`
+- 空间：`deleteSession(id)`、`usage()`
+- 恢复：`restoreToCommit(commitId)`
 
-On page refresh, the recording session is continued with the same id via temporary storage in `sessionStorage`: events that have not been flushed yet are not lost, and a `gap` marker is written when the temporary storage is incomplete.
+页面刷新时，录制会话会通过 `sessionStorage` 暂存续上同一个 id：还没冲刷的事件不会丢，暂存不完整时写一条 `gap` 标记。
 
-## Size limits
+## 体积上限
 
-Limits are measured in UTF-8 bytes of the `JSON.stringify`ed events; both are configurable:
+上限按事件 `JSON.stringify` 后的 UTF-8 字节计，两项都可配置：
 
-| Option                | Default | When exceeded                                                                                                               |
-| --------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `limits.sessionBytes` | 16 MiB  | That session stops recording, a `truncated` marker (`session_limit`) is written, and the session status becomes `truncated` |
-| `limits.storeBytes`   | 128 MiB | `start()` throws `RxDBReplayError('store_limit')`                                                                           |
+| 选项                  | 默认    | 超出时                                                                           |
+| --------------------- | ------- | -------------------------------------------------------------------------------- |
+| `limits.sessionBytes` | 16 MiB  | 该会话停录，写一条 `truncated` 标记（`session_limit`），会话状态变为 `truncated` |
+| `limits.storeBytes`   | 128 MiB | `start()` 抛 `RxDBReplayError('store_limit')`                                    |
 
-The plugin **never automatically deletes** old recordings; the only way to free space is to call `deleteSession()`.
+插件**绝不自动删除**旧录像，释放空间只能调用 `deleteSession()`。
 
-## Masking
+## 脱敏
 
-- `maskAllInputs` defaults to `true`, so values in input fields are recorded only as `*` of the same length.
-- Add the `data-rxdb-replay-block` attribute (`REPLAY_BLOCK_SELECTOR`) to an element and only a same-size placeholder block remains in the recording. This selector is always merged into the `record.blockSelector` you pass.
-- `record` passes through rrweb's `maskInputOptions` / `maskTextSelector` / `maskTextClass` / `blockSelector` / `blockClass` / `ignoreSelector`; their meaning follows the rrweb documentation.
+- `maskAllInputs` 默认为 `true`，输入框里的值只录成同样长度的 `*`。
+- 给元素加上 `data-rx-replay-block` 属性（`REPLAY_BLOCK_SELECTOR`），它在录像里就只剩一个同尺寸的占位块。这个选择器总会并入你传的 `record.blockSelector`。
+- `record` 透传 rrweb 的 `maskInputOptions` / `maskTextSelector` / `maskTextClass` / `blockSelector` / `blockClass` / `ignoreSelector`，含义以 rrweb 文档为准。
 
-## Commit markers and restore
+## commit 标记与恢复
 
-When the recorded database has `@aiao/rx-plugin-working-tree` installed, every commit during recording writes a `commit` marker (an rrweb Custom event with `tag` `rxdb-replay:commit`). The marker comes from the working tree facade's `commits$`.
+被录的库装了 `@aiao/rx-plugin-working-tree` 时，录制中的每次提交都会写一条 `commit` 标记（rrweb Custom 事件，`tag` 为 `rxdb-replay:commit`）。标记来自工作树门面的 `commits$`。
 
-`restoreToCommit(commitId)` fetches the working tree credentials fresh on every call, then calls `workingTree.restore()`. When rejected, use `replayRestoreHint(reason)` for the hint text; possible `reason` values:
+`restoreToCommit(commitId)` 每次调用时都现取工作树凭据，再调 `workingTree.restore()`。被拒绝时用 `replayRestoreHint(reason)` 取提示文案，可能的 `reason`：
 
 - `conflict`
 - `dirty_working_tree`
 - `incompatible_schema`
 - `unreachable_target`
 
-When the working tree plugin is not installed, `working_tree_unavailable` is thrown.
+没装工作树插件时抛 `working_tree_unavailable`。
 
-## Replay
+## 回放
 
-`mountReplayer(host, { replay, sessionId, initialTime, onTimeChange, onCommitRestore })` mounts the following inside `host`:
+`mountReplayer(host, { replay, sessionId, initialTime, onTimeChange, onCommitRestore })` 会在 `host` 里挂出以下内容：
 
-- the rrweb replay iframe
-- play / pause buttons
-- the timeline
-- the commit marker list
+- rrweb 回放 iframe
+- 播放 / 暂停按钮
+- 时间轴
+- commit 标记列表
 
-It returns `play` / `pause` / `seek` / `update` / `destroy` handles. The three framework wrappers have symmetric APIs:
+它返回 `play` / `pause` / `seek` / `update` / `destroy` 句柄。三个框架的封装 API 对称：
 
-- Angular: [`@aiao/rx-plugin-replay-angular`](../rx-plugin-replay-angular/README.md)
-- React: [`@aiao/rx-plugin-replay-react`](../rx-plugin-replay-react/README.md)
-- Vue: [`@aiao/rx-plugin-replay-vue`](../rx-plugin-replay-vue/README.md)
+- Angular：[`@aiao/rx-plugin-replay-angular`](/api/rx-plugin-replay-angular/README.md)
+- React：[`@aiao/rx-plugin-replay-react`](/api/rx-plugin-replay-react/README.md)
+- Vue：[`@aiao/rx-plugin-replay-vue`](/api/rx-plugin-replay-vue/README.md)
 
-## Errors
+## 错误
 
-All business errors of the plugin throw `RxDBReplayError`; branch on `code`, do not match `message`. Possible `code` values:
+插件的业务错误统一抛 `RxDBReplayError`，请按 `code` 分支处理，不要匹配 `message`。可能的 `code`：
 
 - `no_dom`
 - `already_recording`
@@ -113,70 +113,70 @@ All business errors of the plugin throw `RxDBReplayError`; branch on `code`, do 
 - `invalid_marker`
 - `not_installed`
 
-## Testing
+## 测试
 
-Run the following commands at the repository root; pnpm's preinstall gate requires Node 26.
+以下命令在仓库根目录执行；pnpm 的 preinstall 门禁要求 Node 26。
 
-### In-package tests
+### 包内测试
 
 ```bash
-pnpm nx test rxdb-plugin-replay                                 # node environment: limits, session continuation, commit markers, restore, option validation, three-framework parity contract
-pnpm nx run rxdb-plugin-replay:test-browser                     # real chromium: *.browser.spec.ts (rrweb record / replay, masking)
-REPLAY_BENCH=1 pnpm nx test rxdb-plugin-replay -- store.bench   # write benchmark, median < 100 ms; not run by default
+pnpm  nx test rx-plugin-replay                                 # node 环境：上限、续录、commit 标记、恢复、选项校验、三框架 parity 契约
+pnpm  nx run rx-plugin-replay:test-browser                     # 真实 chromium：*.browser.spec.ts（rrweb 录制 / 回放、脱敏）
+REPLAY_BENCH=1 pnpm  nx test rx-plugin-replay -- store.bench   # 写入基准，中位数 < 100 ms；默认不跑
 ```
 
-`test` only runs the node environment; `*.browser.spec.ts` only runs under `test-browser`: if you changed recording, replay, or masking, remember to run the latter.
+`test` 只跑 node 环境，`*.browser.spec.ts` 只有 `test-browser` 会跑：改了录制、回放或脱敏，记得跑后者。
 
-### Manual verification in the demo
+### 在 demo 里手动验证
 
-1. `pnpm nx serve dev-rx-angular`, open `http://localhost:4200/replay`, turn on the recording switch (the page reloads).
-2. Create two Todos in `/todo`, commit each once, return to `/replay` and stop recording.
-3. Click "Replay" in the session list: the timeline can be dragged, and the two commit markers are ordered by commit time.
-4. Click the first marker: replay jumps to the moment of the first commit, the status area shows `Restored …`, and the working tree on `/working-tree` becomes dirty.
-5. Type in the input of the "masking demo" and replay: the input only shows `*` of the same length, and the `data-rxdb-replay-block` area only shows the placeholder block.
-6. Reload after turning the switch off: no `rrweb` or `rxdb-plugin-replay` chunks appear in DevTools Network, and no new `*-replay` database is created in IndexedDB.
+1. `pnpm nx serve dev-rx-angular`，打开 `http://localhost:4200/replay`，打开录制开关（页面会重新加载）。
+2. 在 `/todo` 建两条 Todo，各提交一次，回到 `/replay` 停止录制。
+3. 在会话列表里点「回放」：时间轴可以拖动，两个 commit 标记按提交顺序排列。
+4. 点第一个标记：回放跳到第一次提交那一刻，状态区显示 `Restored …`，`/working-tree` 上工作树变脏。
+5. 在「脱敏演示」的输入框里打字再回放：输入只剩同样长度的 `*`，`data-rx-replay-block` 区块只剩占位块。
+6. 关掉开关后重新加载：DevTools Network 里不出现 `rrweb` 与 `rx-plugin-replay` 的 chunk，IndexedDB 里不新建 `*-replay` 库。
 
-### Demo e2e
+### demo e2e
 
 ```bash
 pnpm nx e2e dev-rx-angular-e2e -- replay.spec
 ```
 
-`apps/dev-rx-angular-e2e/src/replay.spec.ts` covers: continuing the same session after refresh, recording not entering the application database, commit markers and restore, input masking and block placeholder.
+`apps/dev-rx-angular-e2e/src/replay.spec.ts` 覆盖：刷新后续录同一会话、录制不进应用库、commit 标记与恢复、输入遮蔽与 block 占位。
 
-### Relation to e2e failure artifacts
+### 与 e2e 失败现场的关系
 
-Angular e2e does not turn recording on by default, so the artifacts left by a failed e2e run contain **no** rrweb recording:
+Angular e2e 默认不打开录制，e2e 失败时留下的现场里**没有** rrweb 录像：
 
-| Artifact                                         | When produced                                                                              | How to view                                                                |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Playwright trace (`trace.zip`)                   | Kept on failed cases, not kept on passing cases                                            | `npx playwright show-trace <trace.zip>`, or click Trace in the HTML report |
-| Data archive (attachment `rxdb-failure-archive`) | Exported automatically when a case fails; `failure-archive.spec.ts` exports it proactively | Import on the demo's `/failure-archive` page                               |
+| 产物                                    | 何时产生                                               | 怎么看                                                            |
+| --------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Playwright trace（`trace.zip`）         | 用例失败时保留，通过的用例不留                         | `npx playwright show-trace <trace.zip>`，或在 HTML 报告里点 Trace |
+| 数据归档（附件 `rxdb-failure-archive`） | 用例失败时自动导出；`failure-archive.spec.ts` 主动导出 | demo 的 `/failure-archive` 页导入                                 |
 
-Both live under `apps/dev-rx-angular-e2e/test-output/playwright/`: traces in `output/<case>/`, attachments in `report/data/*.bin` (starting with `RXDBBAK`). Open the report with
-`npx playwright show-report apps/dev-rx-angular-e2e/test-output/playwright/report` to see which case each attachment belongs to. Every e2e run overwrites this directory.
+两者都在 `apps/dev-rx-angular-e2e/test-output/playwright/` 下：trace 在 `output/<用例>/`，附件在 `report/data/*.bin`（以 `RXDBBAK` 开头）。用
+`npx playwright show-report apps/dev-rx-angular-e2e/test-output/playwright/report` 打开报告，能看出每个附件属于哪个用例。每次跑 e2e 都会覆盖这个目录。
 
-Verification on the import page (`http://localhost:4200/failure-archive`; the `data-phase` of the page root node reflects the state):
+导入页的验证（`http://localhost:4200/failure-archive`，页面根节点的 `data-phase` 反映状态）：
 
-| Scenario         | Action                                                          | Expected                                                                                     |
-| ---------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Parse            | Select an archive file                                          | `idle` → `parsed`, showing database name, creation time, format version                      |
-| Import           | Click "Import and open"                                         | after `importing` the whole page reloads, and an imported-database banner appears at the top |
-| Invalid file     | Select a non-archive file                                       | `error`, showing the error code, no "Open this database"                                     |
-| Duplicate import | Import the same archive again after "Back to default database"  | `target_not_empty`, "Open this database" opens the previously imported database              |
-| Target busy      | Import again while the imported database is open in another tab | `target_busy`, likewise offering "Open this database"                                        |
+| 场景       | 操作                             | 预期                                             |
+| ---------- | -------------------------------- | ------------------------------------------------ |
+| 解析       | 选择归档文件                     | `idle` → `parsed`，显示库名、创建时间、格式版本  |
+| 导入       | 点「导入并打开」                 | `importing` 后整页重载，顶部出现导入库提示条     |
+| 非法文件   | 选一个非归档文件                 | `error`，显示错误码，没有「打开该库」            |
+| 重复导入   | 「回到默认库」后再导入同一份归档 | `target_not_empty`，「打开该库」打开之前导入的库 |
+| 目标被占用 | 导入库还在别的标签页开着时再导入 | `target_busy`，同样提供「打开该库」              |
 
-- The archive restores to the **original database name**: importing in the same browser profile that produced the archive hits `target_not_empty` directly, so for manual testing use an incognito window or another profile.
-- After import the application keeps the imported database open (localStorage key `rxdb-demo-imported-db-name`); click "Back to default database" on the banner to restore.
-- You can likewise turn on the `/replay` recording switch on the imported database and record your own reproduction; commit markers keep working with the working tree as usual.
+- 归档恢复到**原库名**：在生成归档的同一个浏览器 profile 里导入会直接 `target_not_empty`，手动测请用无痕窗口或另一个 profile。
+- 导入后应用一直打开导入库（localStorage 键 `rxdb-demo-imported-db-name`），点提示条上的「回到默认库」恢复。
+- 在导入库上同样可以打开 `/replay` 的录制开关，录下自己复现的过程；commit 标记照常和工作树联动。
 
-To see a complete failure scene, temporarily make an Angular e2e case fail (for example assert a test id that does not exist); after the run, the same case has both the
-trace, `rxdb-failure-archive` and `rxdb-failure-summary`: look at the trace first to understand "what happened", then import the archive to see "the state of the data at the time".
+想看一个完整的失败现场，临时让某条 Angular e2e 用例失败（例如断言一个不存在的 test id），跑完后同一个用例下会同时有
+trace、`rxdb-failure-archive` 与 `rxdb-failure-summary`：先看 trace 了解「做了什么」，再导入归档查看「数据当时的状态」。
 
-## Documentation
+## 文档
 
-- Repository home: [https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
-- See the project documentation site for the plugin guide
+- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 插件指南见项目文档站
 
 ## License
 
@@ -184,58 +184,58 @@ trace, `rxdb-failure-archive` and `rxdb-failure-summary`: look at the trace firs
 
 ## Classes
 
-| Class                                                 | Description                                                                                                                                                                 |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [ReplayEventRecord](classes/ReplayEventRecord.md)     | One rrweb event (table `replay_event`), existing only in the recording database.                                                                                            |
-| [ReplaySessionRecord](classes/ReplaySessionRecord.md) | A recording session (table `replay_session`), existing only in the recording database.                                                                                      |
-| [RxDBPluginReplay](classes/RxDBPluginReplay.md)       | Main class of `@aiao/rx-plugin-replay`: creates one ReplayRuntime per connection epoch, and stops recording and destroys the recording database when the epoch is released. |
-| [RxDBReplayError](classes/RxDBReplayError.md)         | All business errors thrown by `@aiao/rx-plugin-replay`.                                                                                                                     |
+| Class                                                                       | Description                                                                                     |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [ReplayEventRecord](/api/rx-plugin-replay/classes/ReplayEventRecord.md)     | 一条 rrweb 事件（表 `replay_event`），只存在于录制库。                                          |
+| [ReplaySessionRecord](/api/rx-plugin-replay/classes/ReplaySessionRecord.md) | 录制会话（表 `replay_session`），只存在于录制库。                                               |
+| [RxDBPluginReplay](/api/rx-plugin-replay/classes/RxDBPluginReplay.md)       | `@aiao/rx-plugin-replay` 主类：每个连接纪元建一个 ReplayRuntime，纪元释放时停录制并销毁录制库。 |
+| [RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md)         | `@aiao/rx-plugin-replay` 抛出的全部业务错误。                                                   |
 
 ## Interfaces
 
-| Interface                                                              | Description                                                                                                                                                               |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [ReplayCommitMarker](interfaces/ReplayCommitMarker.md)                 | A commit marker in the recording (`listCommitMarkers()`).                                                                                                                 |
-| [ReplayerCommitRestoreEvent](interfaces/ReplayerCommitRestoreEvent.md) | Result of clicking a commit marker to restore; `reason` is `'error'` when `restoreToCommit()` throws.                                                                     |
-| [ReplayerHandle](interfaces/ReplayerHandle.md)                         | Handle returned by [mountReplayer](functions/mountReplayer.md). In the non-ready state `play` / `pause` / `seek` are no-ops, and everything is a no-op after `destroy()`. |
-| [ReplayerOptions](interfaces/ReplayerOptions.md)                       | Input of the replayer (`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1).                                                           |
-| [ReplayEventRange](interfaces/ReplayEventRange.md)                     | Time range of `readEvents()` (closed interval, epoch ms).                                                                                                                 |
-| [ReplayManager](interfaces/ReplayManager.md)                           | Recording/replay entry point (`rxdb.replay`).                                                                                                                             |
-| [ReplayMarkerPayloads](interfaces/ReplayMarkerPayloads.md)             | Payload shape of each marker tag.                                                                                                                                         |
-| [ReplaySessionExport](interfaces/ReplaySessionExport.md)               | Result of `exportSession()`: session summary + all events ordered by `seq`.                                                                                               |
-| [ReplaySessionInfo](interfaces/ReplaySessionInfo.md)                   | Summary of one recording session (`listSessions()` / `exportSession()`).                                                                                                  |
-| [ReplayUsage](interfaces/ReplayUsage.md)                               | Recording database usage (`usage()`).                                                                                                                                     |
-| [ResolvedReplayOptions](interfaces/ResolvedReplayOptions.md)           | Options with defaults filled in and validated.                                                                                                                            |
-| [RxDBReplayOptions](interfaces/RxDBReplayOptions.md)                   | Options of `rxdb.use(rxDBPluginReplay, options)`.                                                                                                                         |
+| Interface                                                                                    | Description                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ReplayCommitMarker](/api/rx-plugin-replay/interfaces/ReplayCommitMarker.md)                 | 录像里的一个 commit 标记（`listCommitMarkers()`）。                                                                                                         |
+| [ReplayerCommitRestoreEvent](/api/rx-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                |
+| [ReplayerHandle](/api/rx-plugin-replay/interfaces/ReplayerHandle.md)                         | [mountReplayer](/api/rx-plugin-replay/functions/mountReplayer.md) 返回的句柄。非就绪态 `play` / `pause` / `seek` 是空操作，`destroy()` 之后一切都是空操作。 |
+| [ReplayerOptions](/api/rx-plugin-replay/interfaces/ReplayerOptions.md)                       | 回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。                                                    |
+| [ReplayEventRange](/api/rx-plugin-replay/interfaces/ReplayEventRange.md)                     | `readEvents()` 的时间区间（闭区间，epoch ms）。                                                                                                             |
+| [ReplayManager](/api/rx-plugin-replay/interfaces/ReplayManager.md)                           | 录制回放入口（`rxdb.replay`）。                                                                                                                             |
+| [ReplayMarkerPayloads](/api/rx-plugin-replay/interfaces/ReplayMarkerPayloads.md)             | 各标记 tag 对应的 payload 形状。                                                                                                                            |
+| [ReplaySessionExport](/api/rx-plugin-replay/interfaces/ReplaySessionExport.md)               | `exportSession()` 的结果：会话概要 + 按 `seq` 排好的全部事件。                                                                                              |
+| [ReplaySessionInfo](/api/rx-plugin-replay/interfaces/ReplaySessionInfo.md)                   | 一个录制会话的概要（`listSessions()` / `exportSession()`）。                                                                                                |
+| [ReplayUsage](/api/rx-plugin-replay/interfaces/ReplayUsage.md)                               | 录制库用量（`usage()`）。                                                                                                                                   |
+| [ResolvedReplayOptions](/api/rx-plugin-replay/interfaces/ResolvedReplayOptions.md)           | 补齐默认值、校验过的选项。                                                                                                                                  |
+| [RxDBReplayOptions](/api/rx-plugin-replay/interfaces/RxDBReplayOptions.md)                   | `rxdb.use(rxDBPluginReplay, options)` 的选项。                                                                                                              |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                                                                               |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [ReplayMarker](type-aliases/ReplayMarker.md)                         | Result of [parseReplayMarker](functions/parseReplayMarker.md).                                                                            |
-| [ReplayMarkerTag](type-aliases/ReplayMarkerTag.md)                   | Marker tags of this plugin.                                                                                                               |
-| [ReplayRecordingDbFactory](type-aliases/ReplayRecordingDbFactory.md) | Recording database factory: receives this plugin's entity list and returns a **separate** `RxDB` (not the recorded application database). |
-| [ReplayRestoreRejection](type-aliases/ReplayRestoreRejection.md)     | The four reasons `restoreToCommit()` is rejected (same values as the working tree `restore()` `reason`).                                  |
-| [ReplayRestoreResult](type-aliases/ReplayRestoreResult.md)           | Result of `restoreToCommit()`: the part of the working tree `restore()` result that replay uses.                                          |
-| [ReplaySessionStatus](type-aliases/ReplaySessionStatus.md)           | Status of a session row: recording → stopped / truncated (terminal states).                                                               |
-| [ReplayState](type-aliases/ReplayState.md)                           | Value of `rxdb.replay.state$`.                                                                                                            |
-| [ReplayTruncatedCode](type-aliases/ReplayTruncatedCode.md)           | Reason a session was truncated: single-session limit or total recording database limit.                                                   |
-| [RxDBReplayErrorCode](type-aliases/RxDBReplayErrorCode.md)           | Discriminable reason of [RxDBReplayError](classes/RxDBReplayError.md).                                                                    |
-| [RxDBReplayRecordOptions](type-aliases/RxDBReplayRecordOptions.md)   | Subset of masking / blocking options passed through to rrweb `record()`; their meaning follows the rrweb documentation.                   |
+| Type Alias                                                                                 | Description                                                                         |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [ReplayMarker](/api/rx-plugin-replay/type-aliases/ReplayMarker.md)                         | [parseReplayMarker](/api/rx-plugin-replay/functions/parseReplayMarker.md) 的结果。  |
+| [ReplayMarkerTag](/api/rx-plugin-replay/type-aliases/ReplayMarkerTag.md)                   | 本插件的标记 tag。                                                                  |
+| [ReplayRecordingDbFactory](/api/rx-plugin-replay/type-aliases/ReplayRecordingDbFactory.md) | 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。 |
+| [ReplayRestoreRejection](/api/rx-plugin-replay/type-aliases/ReplayRestoreRejection.md)     | `restoreToCommit()` 被拒的四种原因（与工作树 `restore()` 的 `reason` 同值）。       |
+| [ReplayRestoreResult](/api/rx-plugin-replay/type-aliases/ReplayRestoreResult.md)           | `restoreToCommit()` 的结果：工作树 `restore()` 结果里回放用得上的那部分。           |
+| [ReplaySessionStatus](/api/rx-plugin-replay/type-aliases/ReplaySessionStatus.md)           | 会话行的状态：录制中 → 已停止 / 已截断（终态）。                                    |
+| [ReplayState](/api/rx-plugin-replay/type-aliases/ReplayState.md)                           | `rxdb.replay.state$` 的值。                                                         |
+| [ReplayTruncatedCode](/api/rx-plugin-replay/type-aliases/ReplayTruncatedCode.md)           | 会话被截断的原因：单会话超限或录制库总量超限。                                      |
+| [RxDBReplayErrorCode](/api/rx-plugin-replay/type-aliases/RxDBReplayErrorCode.md)           | [RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md) 的可判别原因。  |
+| [RxDBReplayRecordOptions](/api/rx-plugin-replay/type-aliases/RxDBReplayRecordOptions.md)   | 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。                  |
 
 ## Variables
 
-| Variable                                                      | Description                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [REPLAY\_BLOCK\_SELECTOR](variables/REPLAY_BLOCK_SELECTOR.md) | Selector always merged into `record.blockSelector`: add the `data-rxdb-replay-block` attribute to an element and only a same-size placeholder block remains in the recording. Applications can mark sensitive areas without understanding rrweb. |
-| [REPLAY\_ENTITIES](variables/REPLAY_ENTITIES.md)              | All entities the recording database needs; this is the set the `createRecordingDb` factory receives, to pass as-is to `new RxDB({ entities })`.                                                                                                  |
-| [REPLAY\_MARKER\_TAGS](variables/REPLAY_MARKER_TAGS.md)       | The three marker tags this plugin writes into the recording.                                                                                                                                                                                     |
-| [rxDBPluginReplay](variables/rxDBPluginReplay.md)             | Recording/replay plugin factory: `rxdb.use(rxDBPluginReplay, { createRecordingDb })`.                                                                                                                                                            |
+| Variable                                                                            | Description                                                                                                                                                  |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [REPLAY\_BLOCK\_SELECTOR](/api/rx-plugin-replay/variables/REPLAY_BLOCK_SELECTOR.md) | 永远并入 `record.blockSelector` 的选择器：给元素加上 `data-rx-replay-block` 属性， 它在录像里就只剩一个同尺寸的占位块。应用不需要懂 rrweb 也能标出敏感区块。 |
+| [REPLAY\_ENTITIES](/api/rx-plugin-replay/variables/REPLAY_ENTITIES.md)              | 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new RxDB({ entities })`。                                                          |
+| [REPLAY\_MARKER\_TAGS](/api/rx-plugin-replay/variables/REPLAY_MARKER_TAGS.md)       | 本插件写进录像的三种标记 tag。                                                                                                                               |
+| [rxDBPluginReplay](/api/rx-plugin-replay/variables/rxDBPluginReplay.md)             | 录制回放插件工厂：`rxdb.use(rxDBPluginReplay, { createRecordingDb })`。                                                                                      |
 
 ## Functions
 
-| Function                                            | Description                                                                                                                                                     |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [mountReplayer](functions/mountReplayer.md)         | Renders the replayer for one session inside `host`: rrweb replay, play / pause, timeline, commit markers (click restores the working tree) and restore results. |
-| [parseReplayMarker](functions/parseReplayMarker.md) | Parses an rrweb event into a marker of this plugin.                                                                                                             |
-| [replayRestoreHint](functions/replayRestoreHint.md) | One-line English hint shown to the user when `restoreToCommit()` is rejected (`git show 2e820521:specs/005-us-909-session-replay/research.md` D8).              |
+| Function                                                                  | Description                                                                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [mountReplayer](/api/rx-plugin-replay/functions/mountReplayer.md)         | 在 `host` 里渲染一个会话的回放器：rrweb 回放、播放 / 暂停、时间轴、commit 标记（点了恢复工作树）与恢复结果。             |
+| [parseReplayMarker](/api/rx-plugin-replay/functions/parseReplayMarker.md) | 把一条 rrweb 事件解析成本插件的标记。                                                                                    |
+| [replayRestoreHint](/api/rx-plugin-replay/functions/replayRestoreHint.md) | `restoreToCommit()` 被拒时给用户看的一句英文提示（`git show 2e820521:specs/005-us-909-session-replay/research.md` D8）。 |

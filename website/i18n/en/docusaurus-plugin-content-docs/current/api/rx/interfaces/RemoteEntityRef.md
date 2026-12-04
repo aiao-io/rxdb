@@ -1,13 +1,13 @@
 # RemoteEntityRef
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L92)
+Defined in: [rx/src/rx-adapter.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L95)
 
-The entity reference in a remote receipt.
+远端回执里的实体引用
 
 ## Remarks
 
-`entity` is the local entity name (the remote receipt gives the table name; the adapter converts it through
-the metadata), so it can go straight back to the local repository to locate that row.
+`entity` 是本地实体名（远端回执给的是表名，由适配器经元数据换算），
+拿它可以直接回到本地仓库定位那一行。
 
 ## Properties
 
@@ -17,9 +17,9 @@ the metadata), so it can go straight back to the local repository to locate that
 entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L96)
+Defined in: [rx/src/rx-adapter.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L99)
 
-Entity name.
+实体名
 
 ---
 
@@ -29,9 +29,9 @@ Entity name.
 entityId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L98)
+Defined in: [rx/src/rx-adapter.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L101)
 
-Entity primary key.
+实体主键
 
 ---
 
@@ -41,6 +41,6 @@ Entity primary key.
 namespace: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L94)
+Defined in: [rx/src/rx-adapter.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L97)
 
-Entity namespace.
+实体命名空间

@@ -1,15 +1,15 @@
 # EntitySyncOverride
 
-Defined in: [packages/rx/src/entity/sync-override.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L26)
+Defined in: [rx/src/entity/sync-override.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-override.ts#L26)
 
-An instance-level entity sync override entry.
+实例级实体同步覆盖条目。
 
 ## Remarks
 
-`sync` must be a **complete** `SyncOptions`: once selected it replaces the entity decorator and database default configuration as a whole,
-with no field-by-field merging — after overriding `QueryCache + local + remote` with `None + local`, the effective configuration has no remote.
+`sync` 必须是一份**完整**的 `SyncOptions`：选中后整体替换实体装饰器与数据库默认配置，
+不逐字段合并 —— 用 `None + local` 覆盖 `QueryCache + local + remote` 后，生效配置里没有 remote。
 
-The target is selected by entity **class reference**, not by name: same-name entities in different namespaces are two targets.
+目标按实体**类引用**选择，不按名字：不同 namespace 的同名实体是两个目标。
 
 ## Example
 
@@ -30,9 +30,9 @@ new RxDB({
 readonly entity: EntityType;
 ```
 
-Defined in: [packages/rx/src/entity/sync-override.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L28)
+Defined in: [rx/src/entity/sync-override.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-override.ts#L28)
 
-The override target: a business entity class registered in `entities`
+覆盖目标：`entities` 里注册的业务实体类
 
 ---
 
@@ -42,6 +42,6 @@ The override target: a business entity class registered in `entities`
 readonly sync: SyncOptions;
 ```
 
-Defined in: [packages/rx/src/entity/sync-override.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L30)
+Defined in: [rx/src/entity/sync-override.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-override.ts#L30)
 
-The complete sync configuration this instance uses for this entity
+该实例对这个实体使用的完整同步配置

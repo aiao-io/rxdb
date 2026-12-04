@@ -4,15 +4,15 @@
 function assertUsableBranchId(branchId): void;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L112)
+Defined in: [rx/src/system/active-branch-guard.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L112)
 
-Validates that a branch id is usable; throws when it is not.
+校验分支 id 可用，不可用即抛。
 
 ## Parameters
 
-| Parameter  | Type     | Description               |
-| ---------- | -------- | ------------------------- |
-| `branchId` | `string` | The branch id to validate |
+| Parameter  | Type     | Description     |
+| ---------- | -------- | --------------- |
+| `branchId` | `string` | 待校验的分支 id |
 
 ## Returns
 
@@ -20,14 +20,14 @@ Validates that a branch id is usable; throws when it is not.
 
 ## Throws
 
-[InvalidBranchIdError](../classes/InvalidBranchIdError.md) when the id is empty / pure whitespace / contains the reserved character `*`
+[InvalidBranchIdError](/api/rx/classes/InvalidBranchIdError.md) id 为空 / 纯空白 / 含保留字符 `*` 时
 
 ## Remarks
 
-It lives in the **same file** as the sentinel constant because it fulfills exactly the promise made by the TSDoc on
-[ACTIVE\_BRANCH\_KEY](../variables/ACTIVE_BRANCH_KEY.md). Moving it next to a call site like `version/create-branch.ts` would hide this rule from whoever changes the sentinel's shape —
-and that is precisely the only moment when a synchronized change is needed.
+放在哨兵常量**同一个文件**里，是因为它兑现的正是 [ACTIVE\_BRANCH\_KEY](/api/rx/variables/ACTIVE_BRANCH_KEY.md) 那段
+TSDoc 立下的承诺。拆到 `version/create-branch.ts` 之类的调用点旁边，改哨兵形状的人
+就看不到这条规则了，而那恰恰是唯一需要同步改的时刻。
 
-The validation point is the **creation and import boundary**, not every read and write: once an id lands in the database it never changes, and re-validating on the read path
-would only turn "bad data left over from history" into "the whole library cannot be opened". Bad ids already lying in the database are covered by the
-cardinality invariant in [assertSingleActiveBranch](assertSingleActiveBranch.md).
+校验点是**创建与导入边界**，不是每次读写：id 一旦落库就不再变，在读路径上重复校验
+只会把「历史遗留的坏数据」变成「整个库打不开」。已经躺在库里的坏 id 由
+[assertSingleActiveBranch](/api/rx/functions/assertSingleActiveBranch.md) 那条基数不变量兜底。

@@ -4,9 +4,9 @@
 function orderExclusionUpdates<T>(metadata, items, changeOf): T[];
 ```
 
-Defined in: [packages/rx/src/system/exclusion-write-order.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L114)
+Defined in: [rx/src/system/exclusion-write-order.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L114)
 
-Orders a set of updates for one entity: narrowing ones first, the rest keeping their original relative order (stable grouping, not a full sort).
+给一个实体的一组更新排序：收窄类在前，其余保持原相对顺序（稳定分组，不做全排序）。
 
 ## Type Parameters
 
@@ -16,14 +16,14 @@ Orders a set of updates for one entity: narrowing ones first, the rest keeping t
 
 ## Parameters
 
-| Parameter  | Type                                                                                            | Description                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                                           | Entity metadata; returned unchanged when there is no exclusion range                     |
-| `items`    | readonly `T`[]                                                                                  | The updates to be executed                                                               |
-| `changeOf` | (`item`) => \| [`ExclusionUpdateChange`](../interfaces/ExclusionUpdateChange.md) \| `undefined` | Fetches the old and new values of an update; treated as "not narrowing" when unavailable |
+| Parameter  | Type                                                                                                 | Description                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                           | 实体元数据；没有区间排他时原样返回             |
+| `items`    | readonly `T`[]                                                                                       | 待执行的更新                                   |
+| `changeOf` | (`item`) => \| [`ExclusionUpdateChange`](/api/rx/interfaces/ExclusionUpdateChange.md) \| `undefined` | 取一条更新的新旧值；取不到时按「不是收窄」处理 |
 
 ## Returns
 
 `T`[]
 
-The newly ordered array
+排好序的新数组

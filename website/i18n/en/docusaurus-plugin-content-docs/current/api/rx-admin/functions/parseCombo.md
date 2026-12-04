@@ -4,22 +4,22 @@
 function parseCombo(combo): ParsedCombo;
 ```
 
-Defined in: [shortcuts/combo.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L72)
+Defined in: [shortcuts/combo.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L72)
 
-Parses key combo text such as `Mod+K`, `Alt+Shift+L`, `Mod+,`.
+解析组合键文本，如 `Mod+K`、`Alt+Shift+L`、`Mod+,`。
 
 ## Parameters
 
-| Parameter | Type     | Description                                                                               |
-| --------- | -------- | ----------------------------------------------------------------------------------------- |
-| `combo`   | `string` | Modifiers joined to a main key with `+`; write `Plus` when the main key is the plus sign. |
+| Parameter | Type     | Description                                        |
+| --------- | -------- | -------------------------------------------------- |
+| `combo`   | `string` | 以 `+` 连接的修饰键与主键；主键为加号时写 `Plus`。 |
 
 ## Returns
 
-[`ParsedCombo`](../interfaces/ParsedCombo.md)
+[`ParsedCombo`](/api/rx-admin/interfaces/ParsedCombo.md)
 
-The parse result.
+解析结果。
 
 ## Throws
 
-Throws when the main key is missing, the main key is not unique, or the text is empty.
+缺少主键、主键不唯一或文本为空时抛错。

@@ -1,10 +1,10 @@
 # RepositorySyncCompleteEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L588)
+Defined in: [rx/src/rx-events.ts:593](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L593)
 
-Repository sync complete event
+Repository 同步完成事件
 
-Fired when a repository sync operation completes successfully
+当 repository 同步操作成功完成时触发
 
 ## Constructors
 
@@ -19,22 +19,22 @@ new RepositorySyncCompleteEvent(
 ): RepositorySyncCompleteEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:591](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L591)
+Defined in: [rx/src/rx-events.ts:596](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L596)
 
 #### Parameters
 
-| Parameter                   | Type                                                                                                                                                         | Description            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| `direction`                 | [`RepositorySyncDirection`](../type-aliases/RepositorySyncDirection.md)                                                                                      | Sync direction         |
-| `namespace`                 | `string`                                                                                                                                                     | Namespace              |
-| `entity`                    | `string`                                                                                                                                                     | Entity name            |
-| `result`                    | \{ `compacted?`: `number`; `conflictsDeferred?`: `number`; `conflictsResolved?`: `number`; `failed?`: `number`; `pulled?`: `number`; `pushed?`: `number`; \} | Sync result statistics |
-| `result.compacted?`         | `number`                                                                                                                                                     | -                      |
-| `result.conflictsDeferred?` | `number`                                                                                                                                                     | -                      |
-| `result.conflictsResolved?` | `number`                                                                                                                                                     | -                      |
-| `result.failed?`            | `number`                                                                                                                                                     | -                      |
-| `result.pulled?`            | `number`                                                                                                                                                     | -                      |
-| `result.pushed?`            | `number`                                                                                                                                                     | -                      |
+| Parameter                   | Type                                                                                                                                                         | Description  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `direction`                 | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md)                                                                                 | 同步方向     |
+| `namespace`                 | `string`                                                                                                                                                     | 命名空间     |
+| `entity`                    | `string`                                                                                                                                                     | 实体名称     |
+| `result`                    | \{ `compacted?`: `number`; `conflictsDeferred?`: `number`; `conflictsResolved?`: `number`; `failed?`: `number`; `pulled?`: `number`; `pushed?`: `number`; \} | 同步结果统计 |
+| `result.compacted?`         | `number`                                                                                                                                                     | -            |
+| `result.conflictsDeferred?` | `number`                                                                                                                                                     | -            |
+| `result.conflictsResolved?` | `number`                                                                                                                                                     | -            |
+| `result.failed?`            | `number`                                                                                                                                                     | -            |
+| `result.pulled?`            | `number`                                                                                                                                                     | -            |
+| `result.pushed?`            | `number`                                                                                                                                                     | -            |
 
 #### Returns
 
@@ -48,9 +48,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:591](https://github.com/aiao-io/rxdb
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:593](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L593)
+Defined in: [rx/src/rx-events.ts:598](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L598)
 
-Sync direction
+同步方向
 
 ---
 
@@ -60,9 +60,9 @@ Sync direction
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:597](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L597)
+Defined in: [rx/src/rx-events.ts:602](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L602)
 
-Entity name
+实体名称
 
 ---
 
@@ -72,9 +72,9 @@ Entity name
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:595](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L595)
+Defined in: [rx/src/rx-events.ts:600](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L600)
 
-Namespace
+命名空间
 
 ---
 
@@ -84,9 +84,9 @@ Namespace
 readonly result: object;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:599](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L599)
+Defined in: [rx/src/rx-events.ts:604](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L604)
 
-Sync result statistics
+同步结果统计
 
 #### compacted?
 
@@ -132,4 +132,4 @@ pushed?: number;
 readonly type: "REPOSITORY_SYNC_COMPLETE" = REPOSITORY_SYNC_COMPLETE_EVENT;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:589](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L589)
+Defined in: [rx/src/rx-events.ts:594](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L594)

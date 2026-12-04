@@ -1,18 +1,20 @@
 # ISortableTreeEntity
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L32)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L32)
 
-Interface for tree entities supporting manual ordering.
+支持手动排序的树形实体接口。
 
-On top of [ITreeEntity](ITreeEntity.md), requires the entity to declare a `sortOrder` field (usually produced by fractional indexing such as `generateKeyBetween`). Type constraint for the algorithms behind drag and drop, manual ordering and similar scenarios.
+在 [ITreeEntity](/api/rx-plugin-tree/interfaces/ITreeEntity.md) 基础上要求实体声明 `sortOrder` 字段（通常用 fractional indexing
+如 `generateKeyBetween` 产生）。拖放、手动排序等场景的算法约束类型。
 
 ## Remarks
 
-The key type comes from the core ordering module's [SortOrderKey](../../rx/type-aliases/SortOrderKey.md) (the single source); a tree node's `sortOrder` may still be null or absent. What is composed is the key type, not the non-null `ISortableEntity`. It is only a type: implementing it does not give an entity the `manualOrder` declaration.
+键类型取自核心排序模块的 [SortOrderKey](/api/rx/type-aliases/SortOrderKey.md)（唯一来源），树节点的 `sortOrder` 仍可空可缺省；
+组合的是键类型而不是非空的 `ISortableEntity`。只是类型：实现它不会让实体获得 `manualOrder` 声明。
 
 ## Extends
 
-- [`ITreeEntity`](ITreeEntity.md)
+- [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md)
 
 ## Properties
 
@@ -22,13 +24,13 @@ The key type comes from the core ordering module's [SortOrderKey](../../rx/type-
 createdAt: Date;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:112
+Defined in: [rx/dist/entity/entity.interface.d.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L112)
 
-Creation time
+创建时间
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`createdAt`](ITreeEntity.md#createdat)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`createdAt`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#createdat)
 
 ---
 
@@ -38,13 +40,13 @@ Creation time
 createdBy?: string | null;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:120
+Defined in: [rx/dist/entity/entity.interface.d.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L120)
 
-Creator
+创建人
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`createdBy`](ITreeEntity.md#createdby)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`createdBy`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#createdby)
 
 ---
 
@@ -54,13 +56,14 @@ Creator
 hasChildren?: boolean | null;
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L19)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L19)
 
-Whether there are child nodes. Auto-filled by the computed property of `TreeAdjacencyListEntityBase`; read-only for the application layer. This field is `null` for entities without `features.tree.hasChildren` enabled.
+是否有子节点。由 `TreeAdjacencyListEntityBase` 的计算属性自动填充，应用层只读。
+未启用 `features.tree.hasChildren` 的实体此字段为 `null`。
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`hasChildren`](ITreeEntity.md#haschildren)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`hasChildren`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#haschildren)
 
 ---
 
@@ -70,13 +73,13 @@ Whether there are child nodes. Auto-filled by the computed property of `TreeAdja
 id: RxDBEntityId;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:108
+Defined in: [rx/dist/entity/entity.interface.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L108)
 
 id
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`id`](ITreeEntity.md#id)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`id`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#id)
 
 ---
 
@@ -86,13 +89,15 @@ id
 parentId?: RxDBEntityId | null;
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L14)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L14)
 
-Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rx/type-aliases/RxDBEntityId.md) domain as [IEntity.id](ITreeEntity.md#id) — a tree's `parentId` points at exactly another node's `id`, so both must allow the same types (`string | number | bigint`); otherwise a tree with numeric primary keys could not be expressed at the type level at all.
+父节点主键。与 [IEntity.id](/api/rx-plugin-tree/interfaces/ITreeEntity.md#id) 同属 [RxDBEntityId](/api/rx/type-aliases/RxDBEntityId.md) 域 ——
+一棵树的 `parentId` 指向的正是另一个节点的 `id`，两者必须允许同样的类型
+（`string | number | bigint`），否则数值主键的树在类型层根本无法表达。
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`parentId`](ITreeEntity.md#parentid)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`parentId`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#parentid)
 
 ---
 
@@ -102,7 +107,7 @@ Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rx/type
 sortOrder?: string | null;
 ```
 
-Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L33)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity.interface.ts#L33)
 
 ---
 
@@ -112,13 +117,13 @@ Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:33](https://gi
 updatedAt: Date;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:116
+Defined in: [rx/dist/entity/entity.interface.d.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L116)
 
-Update time
+更新时间
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`updatedAt`](ITreeEntity.md#updatedat)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`updatedAt`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#updatedat)
 
 ---
 
@@ -128,10 +133,10 @@ Update time
 updatedBy?: string | null;
 ```
 
-Defined in: rxdb/dist/entity/entity.interface.d.ts:124
+Defined in: [rx/dist/entity/entity.interface.d.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity.interface.d.ts#L124)
 
-Updater
+更新人
 
 #### Inherited from
 
-[`ITreeEntity`](ITreeEntity.md).[`updatedBy`](ITreeEntity.md#updatedby)
+[`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`updatedBy`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#updatedby)

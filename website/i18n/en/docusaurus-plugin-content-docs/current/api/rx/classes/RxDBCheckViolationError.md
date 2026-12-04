@@ -1,18 +1,18 @@
 # RxDBCheckViolationError
 
-Defined in: [packages/rx/src/RxDBError.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L309)
+Defined in: [rx/src/RxDBError.ts:323](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L323)
 
-A write violated a CHECK constraint declared by entity metadata (US-030 phase A).
+一次写入违反了实体元数据声明的 CHECK 约束（US-030 阶段 A）。
 
 ## Remarks
 
-Both backends are normalized to **the same error class** (discriminated primarily by class name, without a separate code table): PG recognizes SQLSTATE
-`23514`, SQLite recognizes the native `CHECK constraint failed: <constraint name>`; writes via direct SQL
-do not get this class, only the native message.
+两个后端归一为**同一个错误类**（按类名主判别，不另立码表）：PG 识别 SQLSTATE
+`23514`，SQLite 识别原生 `CHECK constraint failed: <约束名>`；直连 SQL 的写入
+拿不到本类，只拿到原生消息。
 
-The native CHECK message carries no conflicting values, so `conflicts` is taken from the row the adapter **itself sent**:
-every column referenced in the constraint declaration (including `ref` targets) and the values sent with that row. When a bulk write hits multiple candidate rows
-they are listed row by row.
+原生 CHECK 消息不带冲突值，所以 `conflicts` 取自适配器**自己发出的那一行**：
+约束声明里引用的每个列（含 `ref` 目标）与该行送出的值。批量写入命中多条候选行时
+逐行并列。
 
 ## Example
 
@@ -21,7 +21,7 @@ try {
   await rxdb.entityManager.save(newItem);
 } catch (error) {
   if (error instanceof RxDBCheckViolationError) {
-    console.error(`${error.entity} violates constraint ${error.constraint}:`, error.conflicts);
+    console.error(`${error.entity} 违反约束 ${error.constraint}:`, error.conflicts);
   } else {
     throw error;
   }
@@ -30,7 +30,7 @@ try {
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -45,16 +45,16 @@ new RxDBCheckViolationError(
 ): RxDBCheckViolationError;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L310)
+Defined in: [rx/src/RxDBError.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L326)
 
 #### Parameters
 
-| Parameter    | Type                | Description                                                                                                                                 |
-| ------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`     | `string`            | Name of the entity that violated the constraint (the `name` in metadata)                                                                    |
-| `constraint` | `string`            | Constraint name (a deterministic name starting with `ck_`)                                                                                  |
-| `conflicts`  | readonly `object`[] | The columns referenced by the constraint and the values sent with the row (column names are physical column names)                          |
-| `cause?`     | `unknown`           | The original violation error thrown by the adapter (the repository `cause` convention, see [RxDBPartialSyncError](RxDBPartialSyncError.md)) |
+| Parameter    | Type                | Description                                                                                                       |
+| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `entity`     | `string`            | 违反约束的实体名（元数据里的 `name`）                                                                             |
+| `constraint` | `string`            | 约束名（`ck_` 起头的确定性名）                                                                                    |
+| `conflicts`  | readonly `object`[] | 约束引用的列与该行送出的值（列名是物理列名）                                                                      |
+| `cause?`     | `unknown`           | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rx/classes/RxDBPartialSyncError.md)） |
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [packages/rx/src/RxDBError.ts:310](https://github.com/aiao-io/rxdb/b
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -72,13 +72,23 @@ Defined in: [packages/rx/src/RxDBError.ts:310](https://github.com/aiao-io/rxdb/b
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L318)
+Defined in: [rx/src/RxDBError.ts:334](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L334)
 
-The original violation error thrown by the adapter (the repository `cause` convention, see [RxDBPartialSyncError](RxDBPartialSyncError.md))
+适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rx/classes/RxDBPartialSyncError.md)）
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### code \{#code\}
+
+```ts
+readonly code: "RX_CHECK_VIOLATION";
+```
+
+Defined in: [rx/src/RxDBError.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L324)
 
 ---
 
@@ -88,9 +98,9 @@ The original violation error thrown by the adapter (the repository `cause` conve
 readonly conflicts: readonly object[];
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L316)
+Defined in: [rx/src/RxDBError.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L332)
 
-The columns referenced by the constraint and the values sent with the row (column names are physical column names)
+约束引用的列与该行送出的值（列名是物理列名）
 
 ---
 
@@ -100,9 +110,9 @@ The columns referenced by the constraint and the values sent with the row (colum
 readonly constraint: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L314)
+Defined in: [rx/src/RxDBError.ts:330](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L330)
 
-Constraint name (a deterministic name starting with `ck_`)
+约束名（`ck_` 起头的确定性名）
 
 ---
 
@@ -112,9 +122,9 @@ Constraint name (a deterministic name starting with `ck_`)
 readonly entity: string;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L312)
+Defined in: [rx/src/RxDBError.ts:328](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L328)
 
-Name of the entity that violated the constraint (the `name` in metadata)
+违反约束的实体名（元数据里的 `name`）
 
 ---
 
@@ -124,11 +134,11 @@ Name of the entity that violated the constraint (the `name` in metadata)
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -138,11 +148,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -152,11 +162,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -166,7 +176,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -180,7 +190,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -190,7 +200,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -249,7 +259,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -259,7 +269,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -278,4 +288,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

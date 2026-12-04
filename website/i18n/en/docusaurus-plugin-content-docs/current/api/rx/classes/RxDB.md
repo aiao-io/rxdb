@@ -1,10 +1,10 @@
 # RxDB
 
-Defined in: [packages/rx/src/RxDB.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L96)
+Defined in: [rx/src/RxDB.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L107)
 
-RxDB is a singleton object responsible for managing global features such as plugins, adapters, events and context
-Only one RxDB instance can be created globally; all entities are managed through this instance
-Every Entity class can also only be registered once
+RxDB 是个单例对象，负责管理插件、适配器、事件以及上下文等全局功能
+全局只能创建一个 RxDB 实例，所有 entity 都通过这个实例进行管理
+所有 Entity 的 Class 也只能被注册一次
 
 ## Constructors
 
@@ -14,13 +14,13 @@ Every Entity class can also only be registered once
 new RxDB(options): RxDB;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:654](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L654)
+Defined in: [rx/src/RxDB.ts:690](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L690)
 
 #### Parameters
 
-| Parameter | Type                                          | Description                |
-| --------- | --------------------------------------------- | -------------------------- |
-| `options` | [`RxDBOptions`](../interfaces/RxDBOptions.md) | RxDB configuration options |
+| Parameter | Type                                               | Description   |
+| --------- | -------------------------------------------------- | ------------- |
+| `options` | [`RxDBOptions`](/api/rx/interfaces/RxDBOptions.md) | RxDB 配置选项 |
 
 #### Returns
 
@@ -34,17 +34,17 @@ Defined in: [packages/rx/src/RxDB.ts:654](https://github.com/aiao-io/rxdb/blob/b
 readonly connected$: Observable<boolean>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L430)
+Defined in: [rx/src/RxDB.ts:456](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L456)
 
-Connection state Observable
+连接状态 Observable
 
 #### Remarks
 
-This is a **whole-instance aggregated** signal: `true` as soon as any adapter connects. To wait for a specific adapter's table structure to be ready,
-you must use [RxDB.adapterConnected$](#adapterconnected) — under multi-adapter configurations, the remote adapter connecting first sets this
-to `true`, while the local adapter may still be stuck in `createTables()`.
+这是**全实例聚合**信号：任意一个适配器连上就是 `true`。要等某个具体适配器的表结构就绪，
+必须用 [RxDB.adapterConnected$](#adapterconnected) —— 多适配器配置下，远程适配器先连上就会把这里
+置 `true`，此时本地适配器可能还停在 `createTables()`。
 
-Emits deduplicated: under multiple adapters, every single connect/disconnect recomputes the aggregated value, but subscribers should not be notified when the aggregated value has not changed.
+去重后发射：多适配器下每一次单独的连/断都会重算聚合值，但聚合值没变时不该通知订阅者。
 
 ---
 
@@ -54,7 +54,7 @@ Emits deduplicated: under multiple adapters, every single connect/disconnect rec
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L449)
+Defined in: [rx/src/RxDB.ts:475](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L475)
 
 ---
 
@@ -64,15 +64,33 @@ Defined in: [packages/rx/src/RxDB.ts:449](https://github.com/aiao-io/rxdb/blob/b
 readonly entitySync: EntitySyncResolver;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:469](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L469)
+Defined in: [rx/src/RxDB.ts:505](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L505)
 
-This instance's entity sync configuration resolver — the single answer to "which sync strategy an entity uses in this database".
+本实例的实体同步配置解析器 —— 「某个实体在这个库里走哪种同步策略」的唯一答案。
 
 #### Remarks
 
-Priority: the instance override in `syncOverrides` \> the entity decorator `sync` \> the database-level `sync`. All sync consumers in the core and plugins
-must read through it, and must not read `metadata.sync` back themselves: the same entity can use different
-strategies in two instances, and the one on the metadata is only the decorator's declaration, not this database's effective configuration.
+优先级：`syncOverrides` 里的实例覆盖 \> 实体装饰器 `sync` \> 库级 `sync`。核心与插件的
+同步消费者都必须经它取值，不能自己回读 `metadata.sync`：同一实体在两个实例里可以走
+不同策略，元数据上那一份只是装饰器的声明，不是本库的生效配置。
+
+---
+
+### grants \{#grants\}
+
+```ts
+readonly grants: RxDBGrants;
+```
+
+Defined in: [rx/src/RxDB.ts:495](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L495)
+
+授权快照：调用者在各作用域上有哪些成员权限（US-029）
+
+#### Remarks
+
+声明了规则形式写权限（`permissions: { update: { requires: 'edit' } }`）的实体，公开写入口按它判定；
+未取到时一律拒绝。快照写进本地库，`connect()` 打开既有库时读回。生命周期跟随实例，断连不清：
+它属于这个库，重连读回的就是同一份。
 
 ---
 
@@ -82,7 +100,7 @@ strategies in two instances, and the one on the metadata is only the decorator's
 readonly localAdapter$: Observable<LocalRxDBAdapter>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L396)
+Defined in: [rx/src/RxDB.ts:422](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L422)
 
 ---
 
@@ -92,20 +110,20 @@ Defined in: [packages/rx/src/RxDB.ts:396](https://github.com/aiao-io/rxdb/blob/b
 readonly reachability: ReachabilityMonitor;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:445](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L445)
+Defined in: [rx/src/RxDB.ts:471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L471)
 
-Remote reachability monitor, **alongside** rather than merged with [RxDB.connected$](#connected).
+远端可达性监视器，与 [RxDB.connected$](#connected) **并列**而不是合并。
 
 #### Remarks
 
-The two have different semantics: `connected$` is about the **adapter lifecycle** (whether some adapter's `connect()` has finished),
-while an HTTP adapter's `connect()` sends no network request at all — it reports connected even when offline.
-Merging would make "adapter connected but network down", the most common state, inexpressible — and that is exactly
-the only state local-first writes need to distinguish.
+两者语义不同：`connected$` 是**适配器生命周期**（某个 adapter 的 `connect()` 完成没有），
+而 HTTP 适配器的 `connect()` 不发任何网络请求 —— 断网时它照样报 connected。
+合并会让「适配器已连接但网断了」这个最常见的状态变得不可表达，而那正是
+local-first 写入唯一需要区分的状态。
 
-**Its lifecycle follows the instance rather than the connection epoch**: `#shutdown()` resets the instance to "can `init()` again",
-but the network does not reset just because an adapter disconnected. Calling `destroy()` here would leave the reset instance with a
-monitor stuck at the old state forever, whose `report()` no longer takes effect.
+**生命周期跟随实例而不是连接纪元**：`#shutdown()` 把实例复位成「可重新 `init()`」，
+但网络并不会因为某个适配器断开而重置。在这里 `destroy()` 会让复位后的实例拿到一个
+永远停在旧状态、`report()` 也不再生效的监视器。
 
 ---
 
@@ -115,13 +133,13 @@ monitor stuck at the old state forever, whose `report()` no longer takes effect.
 readonly remoteAdapter$: Observable<RemoteRxDBAdapter>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L411)
+Defined in: [rx/src/RxDB.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L437)
 
-Remote adapter
+远程适配器
 
 #### Remarks
 
-Caching semantics are the same as [RxDB.localAdapter$](#localadapter).
+缓存语义同 [RxDB.localAdapter$](#localadapter)。
 
 ---
 
@@ -131,7 +149,7 @@ Caching semantics are the same as [RxDB.localAdapter$](#localadapter).
 readonly schemaManager: SchemaManager;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L447)
+Defined in: [rx/src/RxDB.ts:473](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L473)
 
 ---
 
@@ -141,15 +159,15 @@ Defined in: [packages/rx/src/RxDB.ts:447](https://github.com/aiao-io/rxdb/blob/b
 readonly syncState: SyncStateHub;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L459)
+Defined in: [rx/src/RxDB.ts:485](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L485)
 
-Sync state aggregation surface: whether the network is up, how much remains un-pushed, whether a push is in progress right now, what the last error was, and what the last rejection was.
+同步状态汇聚面：网通不通、还有多少没推上去、这会儿在不在推、上一次错在哪、上一次谁判负。
 
 #### Remarks
 
-The three frameworks' `useSyncState()` binds directly to this snapshot. Its lifecycle is the same as [RxDB.reachability](#reachability) —
-it follows the instance rather than the connection epoch, and `#shutdown()` does not destroy it: the panel must keep showing
-"offline, N items pending push" during disconnection, which is exactly when it should speak up.
+三框架的 `useSyncState()` 直接绑这一份快照。生命周期与 [RxDB.reachability](#reachability) 同理 ——
+跟随实例而不是连接纪元，`#shutdown()` 不销毁它：面板要在断连期间继续显示「离线、待推 N 条」，
+那正是它最该出声的时候。
 
 ---
 
@@ -159,14 +177,14 @@ it follows the instance rather than the connection epoch, and `#shutdown()` does
 readonly worktreeTableSet$: Observable<WorktreeTableSet>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:394](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L394)
+Defined in: [rx/src/RxDB.ts:420](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L420)
 
-The stream of [RxDB.worktreeTableSet](#worktreetableset-1): yields the current set on subscription, and emits the new set on re-mount (US-314 B1.4)
+[RxDB.worktreeTableSet](#worktreetableset-1) 的流：订阅时先交出当前那一套，换挂时发出新的一套（US-314 B1.4）
 
 #### Remarks
 
-Emitted only after the re-mount finishes: the entity cache is already cleared and live queries have started re-running against the new set (US-314 B2.3). Subscribers take the signal to refill their own caches
-(drafts, full-text search handles) against the new set, which will not be wiped by the subsequent clearing.
+换挂收尾之后才发：实体缓存已经清空、活查询已经开始按新那套重跑（US-314 B2.3）。订阅方拿到信号按新那套重填自己的缓存
+（草稿、全文检索的句柄），不会被随后的清空抹掉。
 
 ## Accessors
 
@@ -178,11 +196,11 @@ Emitted only after the re-mount finishes: the entity cache is already cleared an
 get config(): RxDBOptions;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L524)
+Defined in: [rx/src/RxDB.ts:560](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L560)
 
 ##### Returns
 
-[`RxDBOptions`](../interfaces/RxDBOptions.md)
+[`RxDBOptions`](/api/rx/interfaces/RxDBOptions.md)
 
 ---
 
@@ -194,11 +212,11 @@ Defined in: [packages/rx/src/RxDB.ts:524](https://github.com/aiao-io/rxdb/blob/b
 get context(): RxDBContext;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:503](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L503)
+Defined in: [rx/src/RxDB.ts:539](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L539)
 
 ##### Returns
 
-[`RxDBContext`](../interfaces/RxDBContext.md)
+[`RxDBContext`](/api/rx/interfaces/RxDBContext.md)
 
 #### Set Signature
 
@@ -206,13 +224,13 @@ Defined in: [packages/rx/src/RxDB.ts:503](https://github.com/aiao-io/rxdb/blob/b
 set context(context): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:507](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L507)
+Defined in: [rx/src/RxDB.ts:543](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L543)
 
 ##### Parameters
 
-| Parameter | Type                                          |
-| --------- | --------------------------------------------- |
-| `context` | [`RxDBContext`](../interfaces/RxDBContext.md) |
+| Parameter | Type                                               |
+| --------- | -------------------------------------------------- |
+| `context` | [`RxDBContext`](/api/rx/interfaces/RxDBContext.md) |
 
 ##### Returns
 
@@ -228,7 +246,7 @@ Defined in: [packages/rx/src/RxDB.ts:507](https://github.com/aiao-io/rxdb/blob/b
 get firstConnectedAt(): Date | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L516)
+Defined in: [rx/src/RxDB.ts:552](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L552)
 
 ##### Returns
 
@@ -244,14 +262,14 @@ Defined in: [packages/rx/src/RxDB.ts:516](https://github.com/aiao-io/rxdb/blob/b
 get initialized(): boolean;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:545](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L545)
+Defined in: [rx/src/RxDB.ts:581](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L581)
 
-Whether this connection epoch has already gone through [RxDB.init](#init) (the first step of `connect()`)
+本连接纪元是否已走过 [RxDB.init](#init)（`connect()` 的第一步）
 
 ##### Remarks
 
-Entities are only bound and have their tables created during `init()`; plugins that add entities to `config.entities` use it to judge whether `use()` is already too late.
-Still `true` inside the shutdown window, reset to `false` after teardown; also `false` after `init()` throws and rolls back.
+实体只在 `init()` 时绑定、建表；往 `config.entities` 补实体的插件靠它判断 `use()` 是否已经太晚。
+停机窗口内仍为 `true`，拆完复位为 `false`；`init()` 抛错回滚后同样为 `false`。
 
 ##### Returns
 
@@ -267,34 +285,34 @@ Still `true` inside the shutdown window, reset to `false` after teardown; also `
 get localAdapterIfConnected(): LocalRxDBAdapter | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L644)
+Defined in: [rx/src/RxDB.ts:680](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L680)
 
 **`Internal`**
 
-The connected local adapter instance; `undefined` when not configured or not yet connected
+已连接的本地适配器实例；未配置或尚未连接时为 `undefined`
 
 ##### Remarks
 
-**This path does not throw.** The division of labor with [RxDB.localAdapterSync](#localadaptersync) is only on this point: that one serves
-plugins that declare `inject: ['adapter:local']`, whose dependency is necessarily ready when called — failing to get it is the caller's
-timing error and should blow up; this one serves code that runs **when an event arrives** — when an event arrives is not up to the receiver,
-and a notification that drifts in during disconnection should not become an exception.
+**这条路不抛**，与 [RxDB.localAdapterSync](#localadaptersync) 的分工只在这一点上：那个服务的是
+声明了 `inject: ['adapter:local']` 的插件，被调用时依赖必然已就绪，取不到就是调用方
+的时序错误，该炸；这个服务的是**事件到达时**才执行的代码 —— 事件什么时候来不由接收方
+决定，一条在断连期间飘到的通知不该变成一次异常。
 
-Its only consumer today is the capability plugin's [CAPABILITY\_ENABLED\_EVENT](../variables/CAPABILITY_ENABLED_EVENT.md) handler (FR-037):
-the handler itself installs the capture hook on this epoch's adapter **synchronously** — no `await`, since
-`await firstValueFrom(localAdapter$)` would yield a microtask, and writes in that gap would leave no trace.
+今天的唯一消费方是能力插件的 [CAPABILITY\_ENABLED\_EVENT](/api/rx/variables/CAPABILITY_ENABLED_EVENT.md) 处理器（FR-037）：
+处理器本身**同步**把捕获钩子装到本纪元的适配器上——不 `await`，走
+`await firstValueFrom(localAdapter$)` 会让出一个微任务，而那个缝隙里的写入不留痕迹。
 
-But this only guarantees the handler itself does not yield, not **when** the handler runs: if the receiver is inside an open transaction,
-[RxDB.dispatchEvent](#dispatchevent) queues this non-transactional event and only dispatches it when that transaction COMMITs,
-so the hook installation is delayed by one transaction window. The event is not lost, and that transaction began before the capability was enabled anyway —
-it does not need to be seen by the newly installed hook.
+但这只保证处理器自己不让出，不保证处理器**何时**跑：接收端若正处于一笔打开的事务中，
+[RxDB.dispatchEvent](#dispatchevent) 会把这条非事务事件压进队列，直到那笔事务 COMMIT 才派发，
+钩子的安装随之延后一个事务窗口。事件不会丢，而且那笔事务本就开始于能力启用之前——
+它不需要被新装的钩子看见。
 
-It reads **the instance the dispatcher bound for this epoch** (the same source as `localAdapterSync`), not a re-resolution by name:
-the two may point to different objects across epochs, and the hook must be installed on the current epoch's one.
+读的是**调度器为本纪元绑定的那个实例**（与 `localAdapterSync` 同一份来源），不是按名字
+重新解析：纪元交替时两者可能指向不同对象，而钩子必须装在当前纪元的那一个上。
 
 ##### Returns
 
-[`LocalRxDBAdapter`](../type-aliases/LocalRxDBAdapter.md) \| `undefined`
+[`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md) \| `undefined`
 
 ---
 
@@ -306,32 +324,32 @@ the two may point to different objects across epochs, and the hook must be insta
 get localAdapterSync(): LocalRxDBAdapter;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L489)
+Defined in: [rx/src/RxDB.ts:525](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L525)
 
-The currently connected local adapter instance, read **synchronously**.
+当前已连接的本地适配器实例，**同步**读取。
 
 ##### Throws
 
-Throws when the local adapter is not configured or not yet connected
+本地适配器未配置或尚未连接时抛错
 
 ##### Remarks
 
-For plugins that declare `inject: ['adapter:local']`: the dependency is necessarily ready when `install()` is called,
-and going through `await firstValueFrom(localAdapter$)` again just turns a certain value into an async one.
+给声明了 `inject: ['adapter:local']` 的插件用：`install()` 被调用时依赖必然已就绪，
+再走一次 `await firstValueFrom(localAdapter$)` 只是把一个确定的值绕成异步的。
 
-The division of labor with [RxDB.localAdapter$](#localadapter): this reads **the instance the dispatcher bound for this epoch**,
-while `localAdapter$` re-resolves by name via [RxDB.getAdapter](#getadapter). The two may
-point to different objects across epochs; code that depends on epoch identity (US-015 INV-3) must use this one. Reactive code that needs
-to keep tracking adapter changes across epochs still uses `localAdapter$`.
+与 [RxDB.localAdapter$](#localadapter) 的分工：这里读的是**调度器为本纪元绑定的那个实例**，
+而 `localAdapter$` 按名字经 [RxDB.getAdapter](#getadapter) 重新解析。纪元交替时两者可能
+指向不同对象，依赖纪元身份的代码（US-015 INV-3）必须用这个。需要跨纪元持续跟踪
+适配器变化的响应式代码仍然用 `localAdapter$`。
 
-When not connected it **throws instead of returning `undefined`**: synchronously fetching the adapter without a dependency declaration is the caller's timing
-error, and returning a null value only postpones the explosion to somewhere further away.
+未连接时**抛错而不是返回 `undefined`**：没有依赖声明就来同步取适配器是调用方的时序
+错误，返回空值只会把它推迟到某个更远的地方再炸。
 
 ##### Returns
 
-[`LocalRxDBAdapter`](../type-aliases/LocalRxDBAdapter.md)
+[`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md)
 
-The local adapter instance
+本地适配器实例
 
 ---
 
@@ -343,13 +361,13 @@ The local adapter instance
 get readOnly(): boolean;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L534)
+Defined in: [rx/src/RxDB.ts:570](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L570)
 
-Whether this is a read-only instance ([RxDBOptions.readOnly](../interfaces/RxDBOptions.md#readonly))
+是否只读实例（[RxDBOptions.readOnly](/api/rx/interfaces/RxDBOptions.md#readonly)）
 
 ##### Remarks
 
-All public write entrances of a read-only instance throw [RxDBReadOnlyError](RxDBReadOnlyError.md); the working tree plugin's read-only checkout uses it to open the snapshot database.
+只读实例的公开写入口一律抛 [RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md)；工作树插件的只读检出位用它打开快照库。
 
 ##### Returns
 
@@ -365,25 +383,25 @@ All public write entrances of a read-only instance throw [RxDBReadOnlyError](RxD
 get systemContributions(): readonly RxDBSystemContribution[];
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:573](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L573)
+Defined in: [rx/src/RxDB.ts:609](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L609)
 
 **`Internal`**
 
-The registered system contributions, in registration order
+已登记的系统贡献，按注册顺序
 
 ##### Remarks
 
-For the core's internal write entrances that are **not on the `connect()` path** but must let contributors get involved — today only
-`version/create-branch.ts`: it creates the branch in its own transaction, and the contributor's branch-level rows must be written into the **same**
-transaction (see [RxDBSystemContribution.writeBranchRows](../interfaces/RxDBSystemContribution.md#writebranchrows)). `connect()` itself does not go through this getter,
-it holds the same snapshot in a local variable.
+给核心内部那些**不在 `connect()` 链路上**、却必须让贡献方插一脚的写入口用——今天只有
+`version/create-branch.ts`：它在自己的事务里建分支，而贡献方的分支级行必须写进**同一个**
+事务（见 [RxDBSystemContribution.writeBranchRows](/api/rx/interfaces/RxDBSystemContribution.md#writebranchrows)）。`connect()` 自己不走这个 getter，
+它在局部变量里持有同一份快照。
 
-Returns an array rather than the internal Map: the caller wants to "iterate through them one by one", and getting the Map would only teach it one fact
-irrelevant to it — contributions are deduplicated by capability name.
+返回数组而不是内部的 Map：调用方要的是「挨个过一遍」，拿到 Map 只会让它多知道一件
+与它无关的事——贡献是按能力名去重的。
 
 ##### Returns
 
-readonly [`RxDBSystemContribution`](../interfaces/RxDBSystemContribution.md)[]
+readonly [`RxDBSystemContribution`](/api/rx/interfaces/RxDBSystemContribution.md)[]
 
 ---
 
@@ -395,28 +413,28 @@ readonly [`RxDBSystemContribution`](../interfaces/RxDBSystemContribution.md)[]
 get systemEntities(): readonly EntityType[];
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:594](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L594)
+Defined in: [rx/src/RxDB.ts:630](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L630)
 
 **`Internal`**
 
-The system tables of **this database**: the four built into the core + those contributed by plugins this instance has `use()`d
+**本库**的系统表：核心自带的五张 + 本实例 `use()` 过的插件贡献的那些
 
 ##### Remarks
 
-The single truth on the table-creation side, shared by two consumers: [SchemaManager.init](../interfaces/SchemaManager.md#init) appends it to
-`config.entities`, and RxDB.#ensureSystemTables uses it to scope the system backfill batches of an existing database.
-Neither may read the module-level `SYSTEM_ENTITIES` instead — that one is a live view for determination, only ever growing,
-see RxDB.#contributed\_system\_entities.
+建表这一侧的唯一真相，两个消费者共用：[SchemaManager.init](/api/rx/interfaces/SchemaManager.md#init) 把它补进
+`config.entities`，RxDB.#ensureSystemTables 拿它划既有库的系统补建批次。
+两处都**不能**改读模块级的 `SYSTEM_ENTITIES`——那份是判定用的活视图，只增不减，
+见 RxDB.#contributed\_system\_entities。
 
-The order is the table creation order, with the core's four first: contributed tables are allowed to reference `RxDBBranch` (that is where branch-level rows come from),
-the reverse does not hold.
+顺序即建表顺序，核心五张在前：贡献方的表允许引用 `RxDBBranch`（分支级行就是这么来的），
+反过来不成立。
 
-Returns a new array each time: `SchemaManager.init()` pushes things into `config.entities`, and getting the internal array
-would mean letting it write back here.
+每次返回新数组：`SchemaManager.init()` 会往 `config.entities` 里推东西，拿到内部数组
+就等于让它写回这里。
 
 ##### Returns
 
-readonly [`EntityType`](../type-aliases/EntityType.md)[]
+readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
 
 ---
 
@@ -428,7 +446,7 @@ readonly [`EntityType`](../type-aliases/EntityType.md)[]
 get version(): string;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L520)
+Defined in: [rx/src/RxDB.ts:556](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L556)
 
 ##### Returns
 
@@ -446,27 +464,27 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:614](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L614)
+Defined in: [rx/src/RxDB.ts:650](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L650)
 
 **`Internal`**
 
-This database's currently effective working tree capture hook; `undefined` when the commit capability is not enabled
+本库当前生效的工作树捕获钩子；未启用提交能力时为 `undefined`
 
 ##### Remarks
 
-**This path does not throw.** It serves the write entrances in the core package that cannot be intercepted and can only take the gate at their own call sites
-(`EntityManager.notifyExternalUpdate()` is the first, write entrance semantics matrix row 11). Those methods can currently be called on
-instances with "no local adapter configured" and "not yet connected", so the hook is fetched through the **non-throwing**
-RxDB.#resolve\_adapter\_instance rather than [RxDB.localAdapterSync](#localadaptersync) — the latter throws once in each of those two
-situations, and attaching the gate would mean inventing a "not connected" exception for them, while FR-046 requires databases without the capability enabled to behave
-byte-for-byte identically.
+**这条路不抛。** 它服务的是核心包里那些拦不住、只能由调用点自己接门禁的写入口
+（`EntityManager.notifyExternalUpdate()` 是第一个，写入口语义矩阵行 11）。那些方法今天在
+「没配本地适配器」和「还没连上」的实例上都能调，所以取钩子走**非抛**的
+RxDB.#resolve\_adapter\_instance，而不是 [RxDB.localAdapterSync](#localadaptersync)——后者在这两种
+情形下各抛一次，接上门禁就等于给它们凭空加一个「未连接」异常，而 FR-046 要求未启用能力的库
+行为逐字节不变。
 
-The hook lives on the **adapter instance** ([RxDBAdapterLocalBase.workingTreeCaptureHook](RxDBAdapterLocalBase.md#workingtreecapturehook)), not stored separately in this class:
-`connect()` / `disconnect()` swap the instance, and a stored copy would point at the previous epoch's runtime after the swap.
+钩子挂在**适配器实例**上（[RxDBAdapterLocalBase.workingTreeCaptureHook](/api/rx/classes/RxDBAdapterLocalBase.md#workingtreecapturehook)），不在本类里
+另存一份：`connect()` / `disconnect()` 会换掉实例，存一份就会在换代之后指着上一纪元的运行时。
 
 ##### Returns
 
-\| [`WorkingTreeCaptureHook`](../interfaces/WorkingTreeCaptureHook.md)
+\| [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md)
 \| `undefined`
 
 ---
@@ -479,17 +497,17 @@ The hook lives on the **adapter instance** ([RxDBAdapterLocalBase.workingTreeCap
 get worktreeTableSet(): WorktreeTableSet;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:555](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L555)
+Defined in: [rx/src/RxDB.ts:591](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L591)
 
-The set of business tables this instance mounts (US-314 writable checkout): the main table set if it has never re-mounted
+本实例挂的那一套业务表（US-314 可写检出位）：没换挂过就是主表集
 
 ##### Remarks
 
-One instance mounts only one table set at a time; the state lives only here; the adapter's `tableSet` reads from it.
+一个实例同一时刻只挂一套表，状态只存在这里；适配器的 `tableSet` 转读它。
 
 ##### Returns
 
-[`WorktreeTableSet`](WorktreeTableSet.md)
+[`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)
 
 ## Methods
 
@@ -499,22 +517,22 @@ One instance mounts only one table set at a time; the state lives only here; the
 adapter(adapterName, adapter): this;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:903](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L903)
+Defined in: [rx/src/RxDB.ts:986](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L986)
 
-Registers an adapter
+注册 adapter
 
 #### Parameters
 
-| Parameter     | Type                                                  | Description              |
-| ------------- | ----------------------------------------------------- | ------------------------ |
-| `adapterName` | `string` & `object`                                   | Adapter name             |
-| `adapter`     | [`AdapterFactory`](../type-aliases/AdapterFactory.md) | Adapter factory function |
+| Parameter     | Type                                                       | Description    |
+| ------------- | ---------------------------------------------------------- | -------------- |
+| `adapterName` | `string` & `object`                                        | 适配器名称     |
+| `adapter`     | [`AdapterFactory`](/api/rx/type-aliases/AdapterFactory.md) | 适配器工厂函数 |
 
 #### Returns
 
 `this`
 
-Returns the RxDB instance, supports chaining
+返回 RxDB 实例，支持链式调用
 
 ---
 
@@ -524,29 +542,29 @@ Returns the RxDB instance, supports chaining
 adapterConnected$(adapterName): Observable<boolean>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1309)
+Defined in: [rx/src/RxDB.ts:1418](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1418)
 
-The connection state stream of a specific adapter.
+指定适配器的连接状态流。
 
 #### Parameters
 
-| Parameter     | Type     | Description  |
-| ------------- | -------- | ------------ |
-| `adapterName` | `string` | Adapter name |
+| Parameter     | Type     | Description |
+| ------------- | -------- | ----------- |
+| `adapterName` | `string` | 适配器名称  |
 
 #### Returns
 
 `Observable`&lt;`boolean`&gt;
 
-Emits `true` when that adapter connects (table structure ready) and `false` when it disconnects; emits deduplicated
+该适配器连上（表结构已就绪）时发 `true`，断开时发 `false`；去重后发射
 
 #### Remarks
 
-The difference from the aggregated [RxDB.connected$](#connected) is that this one **recognizes the adapter**. What a plugin's `install()` waits for is
-"the adapter I use has its tables created"; using the aggregated signal would let it through early when another adapter connects first.
+与聚合的 [RxDB.connected$](#connected) 的区别是这里**认适配器**。插件的 `install()` 要等的是
+「我要用的那个适配器建好表了」，用聚合信号会被另一个先连上的适配器提前放行。
 
-The set timing is **before** plugin installation — bootstrap-phase plugins rely on it to release their wait; after plugin installation it would deadlock.
-Therefore it means "the table structure is available", not "the whole `connect()` has finished".
+置位时机在插件安装**之前** —— 引导期的插件正是靠它解除等待，等到插件安装之后就死锁了。
+因此它表示的是「表结构可用」，不是「整个 `connect()` 已完成」。
 
 ---
 
@@ -556,24 +574,96 @@ Therefore it means "the table structure is available", not "the whole `connect()
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1532](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1532)
+Defined in: [rx/src/RxDB.ts:1644](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1644)
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ keyof [`RxDBEventMap`](../interfaces/RxDBEventMap.md) |
+| Type Parameter                                                                                         |
+| ------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ keyof [`RxDBEventMap`](/api/rx/interfaces/RxDBEventMap.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                                               |
-| `listener` | [`EventListener`](../type-aliases/EventListener.md)&lt;[`RxDBEventMap`](../interfaces/RxDBEventMap.md)\[`T`\]&gt; |
+| Parameter  | Type                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                                                         |
+| `listener` | [`EventListener`](/api/rx/type-aliases/EventListener.md)&lt;[`RxDBEventMap`](/api/rx/interfaces/RxDBEventMap.md)\[`T`\]&gt; |
 
 #### Returns
 
 `void`
+
+---
+
+### assertCallerIdentity() \{#assertcalleridentity\}
+
+```ts
+assertCallerIdentity(remote): Promise<void>;
+```
+
+Defined in: [rx/src/RxDB.ts:740](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L740)
+
+**`Internal`**
+
+与远端交换数据之前核对：远端会话的调用者就是本实例声明的身份（US-035）
+
+#### Parameters
+
+| Parameter | Type                     | Description |
+| --------- | ------------------------ | ----------- |
+| `remote`  | `CallerIdentityReporter` | 远端适配器  |
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Throws
+
+`RxDBIdentityMismatchError` 远端会话是别的身份
+
+#### Remarks
+
+没有声明 [RxDBOptions.identity](/api/rx/interfaces/RxDBOptions.md#identity) 时什么都不做，也不问远端。每次都问、不缓存：令牌可能在
+两次请求之间换了主人。同步插件在每个与远端交换数据的入口、每一轮落库之前调它。
+
+---
+
+### bindIdentity() \{#bindidentity\}
+
+```ts
+bindIdentity(executor, identity): Promise<void>;
+```
+
+Defined in: [rx/src/RxDB.ts:759](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L759)
+
+**`Internal`**
+
+在调用方的事务里把本地库绑定给 `identity`（US-035）：库已绑定这个身份就不写
+
+#### Parameters
+
+| Parameter  | Type                                                               | Description                                                                                                                  |
+| ---------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方事务的 executor；绑定行随这个事务一起提交或回滚                                                                        |
+| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md)               | 要绑定的身份；同步插件在没有声明 [RxDBOptions.identity](/api/rx/interfaces/RxDBOptions.md#identity) 时传第一次同步的会话身份 |
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Throws
+
+`RxDBIdentityMismatchError` 库已绑定别的身份，一行不写
+
+#### Throws
+
+`RxDBError` 身份不是两个非空字符串
+
+#### Remarks
+
+与打开既有库时的就地绑定同一份写法、同一组行（竞争行 + 绑定行），之后带声明打开时由打开守卫核对。
+同步插件只写自己那一行绑定的话，应用之后改为声明身份打开同一个库，打开守卫看不到绑定，会把装着
+上一个身份数据的库就地绑给打开它的那个身份（RV-01a2118227d9715ab33e8ef2556bb4b6）。
 
 ---
 
@@ -583,16 +673,16 @@ Defined in: [packages/rx/src/RxDB.ts:1532](https://github.com/aiao-io/rxdb/blob/
 branchMaterializationSource(source, scope?): this;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:885](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L885)
+Defined in: [rx/src/RxDB.ts:968](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L968)
 
-Registers the first materialization source of metadata-only branches
+登记 metadata-only 分支的首次物化来源
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                                                                                                 |
-| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `source`  | [`BranchMaterializationSource`](../interfaces/BranchMaterializationSource.md) | The materialization source, see [BranchMaterializationSource](../interfaces/BranchMaterializationSource.md) |
-| `scope?`  | [`LifecycleScope`](../../utils/classes/LifecycleScope.md)                     | When provided, this registration is revoked when the scope is released; otherwise it is permanent           |
+| Parameter | Type                                                                               | Description                                                                                   |
+| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `source`  | [`BranchMaterializationSource`](/api/rx/interfaces/BranchMaterializationSource.md) | 物化来源，见 [BranchMaterializationSource](/api/rx/interfaces/BranchMaterializationSource.md) |
+| `scope?`  | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                           | 传入时，本次登记会随作用域释放而撤销；不传则永久有效                                          |
 
 #### Returns
 
@@ -600,23 +690,23 @@ Registers the first materialization source of metadata-only branches
 
 #### Throws
 
-Error another source is already registered on this connection
+Error 这条连接上已经登记了另一个来源
 
 #### Remarks
 
-The shape is the same as [RxDB.queryCacheOutbox](#querycacheoutbox) (identity-guarded revocation, the write slot lives in `setup`), plus one
-conflict check: a connection has **at most one** source. Two sources would mean the same branch can be materialized once by each of two
-snapshots that do not know each other, so the latecomer throws on the spot instead of silently replacing the first; re-registering the same source is idempotent.
+形状与 [RxDB.queryCacheOutbox](#querycacheoutbox) 相同（身份守卫撤销、写槽放在 `setup` 里），多一道
+冲突检查：一条连接**至多一个**来源。两个来源意味着同一条分支可以被两份互不相识的快照
+各物化一次，所以后到的那个当场抛错，而不是静默顶掉前一个；同一个来源重复登记是幂等的。
 
-The official sync plugin registers it in each connection period's `install`: revoked with the scope on disconnect, re-registered on reconnect;
-duplicate `use()` is deduplicated by the plugin and never reaches a second registration. Business code does not need to call it.
+官方同步插件在每个连接期的 `install` 里登记：断连时随作用域撤销，重连时重新登记，
+重复 `use()` 由插件去重、走不到第二次登记。业务代码不需要调它。
 
 #### Example
 
 ```typescript
 import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
-rxdb.use(rxDBPluginSync); // registered automatically during assembly
+rxdb.use(rxDBPluginSync); // 装配时自动登记
 ```
 
 ---
@@ -627,15 +717,15 @@ rxdb.use(rxDBPluginSync); // registered automatically during assembly
 broadcastCapabilityEnabled(capability): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1528](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1528)
+Defined in: [rx/src/RxDB.ts:1640](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1640)
 
-Notifies other same-origin connections: a capability was just enabled on this connection (FR-037).
+通知同源的其他连接：某个能力刚在本连接上被启用（FR-037）。
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                                |
-| ------------ | -------- | -------------------------------------------------------------------------- |
-| `capability` | `string` | The capability name, the same value as `RxDBSystemContribution.capability` |
+| Parameter    | Type     | Description                                         |
+| ------------ | -------- | --------------------------------------------------- |
+| `capability` | `string` | 能力名，与 `RxDBSystemContribution.capability` 同值 |
 
 #### Returns
 
@@ -643,19 +733,19 @@ Notifies other same-origin connections: a capability was just enabled on this co
 
 #### Remarks
 
-The capability bit is only read once **per connection period** (see [RxDBSystemContribution.bootstrapExisting](../interfaces/RxDBSystemContribution.md#bootstrapexisting)),
-so in the "A enables, B already connected" arrangement, every subsequent write of B bypasses the capability **without a single error**.
-This method is the channel that fills the gap: the enabler sends once, and other same-origin connections wire themselves up after receiving
-[CAPABILITY\_ENABLED\_EVENT](../variables/CAPABILITY_ENABLED_EVENT.md).
+能力位只在**连接期**读一次（见 [RxDBSystemContribution.bootstrapExisting](/api/rx/interfaces/RxDBSystemContribution.md#bootstrapexisting)），
+于是「A 启用、B 早已连上」这一种排列下，B 此后的每一次写都绕开该能力，**一条错误都不会有**。
+本方法就是那条补齐用的通道：启用方发一次，同源的其他连接收到
+[CAPABILITY\_ENABLED\_EVENT](/api/rx/variables/CAPABILITY_ENABLED_EVENT.md) 后自行接通。
 
-**Only covers the same-origin BroadcastChannel reach.** Cross-process (Electron main/renderer, Tauri, Node multi-process)
-and `multiInstance: false` instances do not receive it — those two cases are narrowed by the capability plugin's own self-healing path,
-see `git show f9528e8f:specs/001-working-tree-commits/threat-model.md` §6.
+**只覆盖同源的 BroadcastChannel 可达范围。** 跨进程（Electron 主/渲染、Tauri、Node 多进程）
+与 `multiInstance: false` 的实例收不到 —— 那两种情形由能力插件自己的自愈路径收窄，
+见 `git show f9528e8f:specs/001-working-tree-commits/threat-model.md` §6。
 
-The sender itself does not receive this event (the gateway ignores its own messages by `clientId`), which is correct:
-it already wired itself synchronously inside `enable()`, and receiving it again would only make the wiring happen twice.
+发起方自己收不到这条事件（网关按 `clientId` 忽略自己发的消息），这是对的：
+它在 `enable()` 里已经同步接通过了，再收一次只会让接通发生两遍。
 
-A no-op when the gateway is disabled (`multiInstance: false`), does not throw.
+网关未启用（`multiInstance: false`）时是无操作，不抛。
 
 ---
 
@@ -667,15 +757,15 @@ A no-op when the gateway is disabled (`multiInstance: false`), does not throw.
 connect<K>(adapterName): Promise<RxDBAdapters[K]>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1081](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1081)
+Defined in: [rx/src/RxDB.ts:1164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1164)
 
-Connects an adapter
+连接适配器
 
-The first `connect()` synchronously calls `init()` before the async bootstrap, installing registered plugins first and then initializing entities.
-Plugins that contribute repositories or carry system contributions must be `use()`d before connecting; ordinary plugins may still be installed after connecting.
+首次 `connect()` 会在异步引导前同步调用 `init()`，先安装已登记的插件再初始化实体。
+贡献仓储或带系统贡献的插件必须先 `use()` 再连接；普通插件仍允许连接后安装。
 
-When an adapter of the same name is being torn down (`disconnect()` / `disconnectAll()` started but not finished), wait for this teardown to finish and
-bootstrap a new connection, without handing out the old instance that is shutting down.
+同名适配器正在拆卸（`disconnect()` / `disconnectAll()` 已开始、尚未拆完）时，等这次拆卸结束再
+重新引导一条新连接，不交出正在关闭的旧实例。
 
 ##### Type Parameters
 
@@ -685,19 +775,19 @@ bootstrap a new connection, without handing out the old instance that is shuttin
 
 ##### Parameters
 
-| Parameter     | Type | Description  |
-| ------------- | ---- | ------------ |
-| `adapterName` | `K`  | Adapter name |
+| Parameter     | Type | Description |
+| ------------- | ---- | ----------- |
+| `adapterName` | `K`  | 适配器名称  |
 
 ##### Returns
 
-`Promise`&lt;[`RxDBAdapters`](../interfaces/RxDBAdapters.md)\[`K`\]&gt;
+`Promise`&lt;[`RxDBAdapters`](/api/rx/interfaces/RxDBAdapters.md)\[`K`\]&gt;
 
-Returns the connected adapter instance
+返回连接的适配器实例
 
 ##### Throws
 
-Thrown when the bootstrap is aborted by `disconnect()` / `disconnectAll()` (see RxDB.#connect\_epochs)
+引导期间被 `disconnect()` / `disconnectAll()` 中止时抛出（见 RxDB.#connect\_epochs）
 
 #### Call Signature
 
@@ -705,31 +795,31 @@ Thrown when the bootstrap is aborted by `disconnect()` / `disconnectAll()` (see 
 connect(adapterName): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1082](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1082)
+Defined in: [rx/src/RxDB.ts:1165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1165)
 
-Connects an adapter
+连接适配器
 
-The first `connect()` synchronously calls `init()` before the async bootstrap, installing registered plugins first and then initializing entities.
-Plugins that contribute repositories or carry system contributions must be `use()`d before connecting; ordinary plugins may still be installed after connecting.
+首次 `connect()` 会在异步引导前同步调用 `init()`，先安装已登记的插件再初始化实体。
+贡献仓储或带系统贡献的插件必须先 `use()` 再连接；普通插件仍允许连接后安装。
 
-When an adapter of the same name is being torn down (`disconnect()` / `disconnectAll()` started but not finished), wait for this teardown to finish and
-bootstrap a new connection, without handing out the old instance that is shutting down.
+同名适配器正在拆卸（`disconnect()` / `disconnectAll()` 已开始、尚未拆完）时，等这次拆卸结束再
+重新引导一条新连接，不交出正在关闭的旧实例。
 
 ##### Parameters
 
-| Parameter     | Type                | Description  |
-| ------------- | ------------------- | ------------ |
-| `adapterName` | `string` & `object` | Adapter name |
+| Parameter     | Type                | Description |
+| ------------- | ------------------- | ----------- |
+| `adapterName` | `string` & `object` | 适配器名称  |
 
 ##### Returns
 
-`Promise`&lt;[`IRxDBAdapter`](../interfaces/IRxDBAdapter.md)&gt;
+`Promise`&lt;[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)&gt;
 
-Returns the connected adapter instance
+返回连接的适配器实例
 
 ##### Throws
 
-Thrown when the bootstrap is aborted by `disconnect()` / `disconnectAll()` (see RxDB.#connect\_epochs)
+引导期间被 `disconnect()` / `disconnectAll()` 中止时抛出（见 RxDB.#connect\_epochs）
 
 ---
 
@@ -739,9 +829,9 @@ Thrown when the bootstrap is aborted by `disconnect()` / `disconnectAll()` (see 
 destroy(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1451)
+Defined in: [rx/src/RxDB.ts:1563](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1563)
 
-Terminal destruction: disconnect all adapters, then release the resources that **follow the instance** rather than the connection epoch.
+终态销毁：断开全部适配器，再释放**跟随实例**而不是连接纪元的那部分资源。
 
 #### Returns
 
@@ -749,22 +839,22 @@ Terminal destruction: disconnect all adapters, then release the resources that *
 
 #### Remarks
 
-Split from [RxDB.disconnectAll](#disconnectall) into a separate exit because the two have opposite reset semantics. `disconnectAll()`
-goes through `#shutdown()`, resetting the instance to "can `init()` again"; while [RxDB.reachability](#reachability) and
-[RxDB.syncState](#syncstate) by design do **not follow the connection epoch** — the network does not reset just because an adapter disconnected,
-and the panel must keep showing "offline, N items pending push" during disconnection. So they can only be released here:
-`reachability` holds the backoff timer and two long-lived subjects itself; the host-side pair of
-`online` / `offline` listeners has been mounted on demand since US-025 D2 (`watch()` reference counting,
-currently the only holder is the scope of `@aiao/rx-plugin-sync`). Without a terminal exit,
-a backing-off instance would keep its timer alive along with itself, accumulating linearly with the number of instances in multi-instance / HMR / tests.
+与 [RxDB.disconnectAll](#disconnectall) 分成两个出口，因为两者的复位语义相反。`disconnectAll()`
+走 `#shutdown()`，把实例复位成「可重新 `init()`」；而 [RxDB.reachability](#reachability) 与
+[RxDB.syncState](#syncstate) 按设计**不跟随连接纪元**——网络不会因为某个适配器断开而重置，
+面板也要在断连期间继续显示「离线、待推 N 条」。于是它们只能在这里释放：
+`reachability` 自己攥着退避定时器和两条长活的 subject；宿主上那对
+`online` / `offline` 监听自 US-025 D2 起改成按需挂（`watch()` 引用计数，
+目前唯一的持有者是 `@aiao/rx-plugin-sync` 的作用域）。没有终态出口的话，
+一个退避中的实例会把定时器连同自己一起吊住，多实例 / HMR / 测试按实例数线性累积。
 
-Idempotent; no need to call `disconnectAll()` first, it disconnects everything itself. After destruction `init()` throws and
-`connect()` rejects (see [RxDB.init](#init)); the instance is not reusable.
+幂等；不必先调 `disconnectAll()`，它自己会断干净。销毁后 `init()` 抛错、
+`connect()` reject（见 [RxDB.init](#init)），实例不可复用。
 
 #### Example
 
 ```typescript
-// on component unmount / process exit
+// 组件卸载 / 进程退出时
 await rxdb.destroy();
 ```
 
@@ -776,24 +866,25 @@ await rxdb.destroy();
 disconnect(adapterName): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1331](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1331)
+Defined in: [rx/src/RxDB.ts:1440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1440)
 
-Disconnects an adapter
+断开适配器连接
 
-Only disconnects the given adapter; the global teardown (plugins, gateway, versionManager and initialization state) runs only when all **connected** adapters have been disconnected. Avoids a single adapter disconnect mistakenly tearing down global resources.
+仅断开指定适配器；只有当所有**已连接**的适配器都已断开时，才执行全局拆卸
+（插件、网关、versionManager 与初始化状态）。避免单适配器断开误拆全局资源。
 
-If that adapter's `connect()` is still bootstrapping, this method invalidates it: the chain rejects with an abort error at the next await boundary,
-instead of marking the adapter connected again after teardown. The invalidation is synchronous and does not wait for it to land
-(see RxDB.#invalidate\_connect for the rationale).
+该适配器的 `connect()` 还在引导中时，本方法会作废它：那条链在下一个 await 边界以
+中止错误 reject，而不是在拆完之后把适配器标回已连接。作废是同步的，不等它落地
+（理由见 RxDB.#invalidate\_connect）。
 
-Concurrent `disconnect()` of the same instance share one teardown; when `disconnectAll()` takes over mid-teardown,
-this call does not shut down a second time, nor does it clean up connections created afterwards.
+同一份实例的并发 `disconnect()` 共用一次拆卸；拆卸途中被 `disconnectAll()` 接管时，
+本次调用不再关第二次，也不清理之后新建的连接。
 
 #### Parameters
 
-| Parameter     | Type                | Description  |
-| ------------- | ------------------- | ------------ |
-| `adapterName` | `string` & `object` | Adapter name |
+| Parameter     | Type                | Description |
+| ------------- | ------------------- | ----------- |
+| `adapterName` | `string` & `object` | 适配器名称  |
 
 #### Returns
 
@@ -807,14 +898,14 @@ this call does not shut down a second time, nor does it clean up connections cre
 disconnectAll(): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1424)
+Defined in: [rx/src/RxDB.ts:1536](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1536)
 
-Disconnects all adapters and runs the global teardown.
+断开全部适配器并执行全局拆卸。
 
-Same policy as [RxDB.disconnect](#disconnect): first invalidate all in-flight `connect()`s; they reject with an abort error.
-Without invalidation they would wake up after `#shutdown()` and refill the just-emptied connected set.
+与 [RxDB.disconnect](#disconnect) 同口径：先作废所有在飞的 `connect()`，它们会以中止错误
+reject。不作废的话，它们会在 `#shutdown()` 之后醒来，把刚清空的已连接集合重新填上。
 
-Adapters still inside their factory are waited for to settle; the created instances are disconnected together.
+还在工厂里的适配器会等它结算，建出来的实例一并断开。
 
 #### Returns
 
@@ -822,12 +913,15 @@ Adapters still inside their factory are waited for to settle; the created instan
 
 #### Throws
 
-When an in-flight adapter factory, the global teardown or an adapter's `disconnect()` fails, throws the first error that appears;
-by the time it throws, the teardown has fully completed, no adapter is left connected because one part failed
+在飞的适配器工厂、全局拆卸或某个适配器的 `disconnect()` 失败时抛出最先出现的那个错误；
+抛出时拆卸已经全部走完，不会因为其中一处失败而留下没断开的适配器
 
 #### Remarks
 
-A `connect()` of the same adapter during teardown waits for this teardown to finish and bootstraps again (see [RxDB.connect](#connect)).
+拆卸期间对同名适配器的 `connect()` 等这次拆卸结束再重新引导（见 [RxDB.connect](#connect)）。
+
+与进行中的单点 `disconnect()` 或另一次 `disconnectAll()` 重叠时，全局停机（含插件销毁）与同一个
+实例的 `adapter.disconnect()` 都只发生一次，后到的调用方等那一次结束，拿到同一个结果。
 
 ---
 
@@ -837,13 +931,13 @@ A `connect()` of the same adapter during teardown waits for this teardown to fin
 dispatchEvent(event): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1540)
+Defined in: [rx/src/RxDB.ts:1652](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1652)
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `event`   | [`RxDBEvent`](../type-aliases/RxDBEvent.md) |
+| Parameter | Type                                             |
+| --------- | ------------------------------------------------ |
+| `event`   | [`RxDBEvent`](/api/rx/type-aliases/RxDBEvent.md) |
 
 #### Returns
 
@@ -859,9 +953,9 @@ Defined in: [packages/rx/src/RxDB.ts:1540](https://github.com/aiao-io/rxdb/blob/
 getAdapter<K>(adapterName): Promise<RxDBAdapters[K]>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:978](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L978)
+Defined in: [rx/src/RxDB.ts:1061](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1061)
 
-Gets the adapter instance
+获取适配器实例
 
 ##### Type Parameters
 
@@ -871,19 +965,19 @@ Gets the adapter instance
 
 ##### Parameters
 
-| Parameter     | Type | Description  |
-| ------------- | ---- | ------------ |
-| `adapterName` | `K`  | Adapter name |
+| Parameter     | Type | Description |
+| ------------- | ---- | ----------- |
+| `adapterName` | `K`  | 适配器名称  |
 
 ##### Returns
 
-`Promise`&lt;[`RxDBAdapters`](../interfaces/RxDBAdapters.md)\[`K`\]&gt;
+`Promise`&lt;[`RxDBAdapters`](/api/rx/interfaces/RxDBAdapters.md)\[`K`\]&gt;
 
-Returns a Promise of the adapter instance
+返回适配器实例的 Promise
 
 ##### Throws
 
-Throws when the adapter is not registered
+当适配器未注册时抛出错误
 
 #### Call Signature
 
@@ -891,25 +985,25 @@ Throws when the adapter is not registered
 getAdapter(adapterName): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:979](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L979)
+Defined in: [rx/src/RxDB.ts:1062](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1062)
 
-Gets the adapter instance
+获取适配器实例
 
 ##### Parameters
 
-| Parameter     | Type                | Description  |
-| ------------- | ------------------- | ------------ |
-| `adapterName` | `string` & `object` | Adapter name |
+| Parameter     | Type                | Description |
+| ------------- | ------------------- | ----------- |
+| `adapterName` | `string` & `object` | 适配器名称  |
 
 ##### Returns
 
-`Promise`&lt;[`IRxDBAdapter`](../interfaces/IRxDBAdapter.md)&gt;
+`Promise`&lt;[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)&gt;
 
-Returns a Promise of the adapter instance
+返回适配器实例的 Promise
 
 ##### Throws
 
-Throws when the adapter is not registered
+当适配器未注册时抛出错误
 
 ---
 
@@ -921,21 +1015,21 @@ getBranchMaterializationSource():
   | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1064](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1064)
+Defined in: [rx/src/RxDB.ts:1147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1147)
 
-Gets the registered first materialization source
+取已登记的首次物化来源
 
 #### Returns
 
-\| [`BranchMaterializationSource`](../interfaces/BranchMaterializationSource.md)
+\| [`BranchMaterializationSource`](/api/rx/interfaces/BranchMaterializationSource.md)
 \| `undefined`
 
-The source itself when the sync plugin is installed and a connection period is active, otherwise `undefined`
+装了同步插件且处于连接期时是来源本身，否则 `undefined`
 
 #### Remarks
 
-`undefined` is handed to the working tree plugin to throw `branch_not_materialized` (`source_unavailable`) —
-this layer does not know which branch to name.
+`undefined` 交给工作树插件去抛 `branch_not_materialized`（`source_unavailable`）——
+点名哪条分支这一层不知道。
 
 ---
 
@@ -945,29 +1039,29 @@ this layer does not know which branch to name.
 getPlugins(name): readonly IRxDBPlugin[];
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:967](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L967)
+Defined in: [rx/src/RxDB.ts:1050](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1050)
 
-Gets the registered plugin instances by name.
+按名字取已注册的插件实例。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                        |
-| --------- | -------- | ------------------------------------------------------------------ |
-| `name`    | `string` | The plugin's [IRxDBPlugin.name](../interfaces/IRxDBPlugin.md#name) |
+| Parameter | Type     | Description                                                       |
+| --------- | -------- | ----------------------------------------------------------------- |
+| `name`    | `string` | 插件的 [IRxDBPlugin.name](/api/rx/interfaces/IRxDBPlugin.md#name) |
 
 #### Returns
 
-readonly [`IRxDBPlugin`](../interfaces/IRxDBPlugin.md)[]
+readonly [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)[]
 
-A snapshot of the complete set of same-name candidates, in [RxDB.use](#use) order; an empty array if none
+同名候选全集的快照，按 [RxDB.use](#use) 顺序；没有则为空数组
 
 #### Remarks
 
-Returns an **array** rather than a single instance: duplicate names are allowed (D4), and the caller decides which one to take. Plugin factories use it
-for the "have I already been installed" self-check, which is more reliable than hanging an own property on the database instance and probing with
-`hasOwnProperty` — such facade properties are for consumers, not for probing, and renaming the facade would empty the self-check.
+返回**数组**而不是单个实例：重名允许存在（D4），调用方要自己决定拿哪一个。插件工厂用它
+做「我是不是已经装过了」的自检，比在数据库实例上挂自有属性再 `hasOwnProperty` 探测可靠 ——
+那种门面属性是给使用者的，不是给探测用的，重命名门面就会把自检探空。
 
-Returns a new array each time: callers pushing into it will not write back to the host index.
+每次返回新数组：调用方往里推东西不会写回宿主索引。
 
 ---
 
@@ -979,21 +1073,21 @@ getQueryCacheEngine():
   | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1038](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1038)
+Defined in: [rx/src/RxDB.ts:1121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1121)
 
-Gets the registered QueryCache read engine factory
+取已注册的 QueryCache 读引擎工厂
 
 #### Returns
 
-\| [`QueryCacheEngineFactory`](../interfaces/QueryCacheEngineFactory.md)
+\| [`QueryCacheEngineFactory`](/api/rx/interfaces/QueryCacheEngineFactory.md)
 \| `undefined`
 
-The factory itself when the plugin is installed, otherwise `undefined`
+装了插件时是工厂本身，否则 `undefined`
 
 #### Remarks
 
-`undefined` is intentionally exposed: the caller throws [RxDBMissingPluginError](RxDBMissingPluginError.md) itself,
-rather than this layer throwing on its behalf — the startup guard of `connect()` must name the **specific entity**, which this layer does not know.
+`undefined` 是有意暴露出来的：调用方要自己抛 [RxDBMissingPluginError](/api/rx/classes/RxDBMissingPluginError.md)，
+而不是在这里代抛 —— `connect()` 的启动护栏要点名**具体哪个实体**，这一层不知道。
 
 ---
 
@@ -1005,21 +1099,21 @@ getQueryCacheOutbox():
   | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1051](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1051)
+Defined in: [rx/src/RxDB.ts:1134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1134)
 
-Gets the registered query outbox provider
+取已注册的查询出站队列提供者
 
 #### Returns
 
-\| [`QueryCacheOutboxProvider`](../interfaces/QueryCacheOutboxProvider.md)
+\| [`QueryCacheOutboxProvider`](/api/rx/interfaces/QueryCacheOutboxProvider.md)
 \| `undefined`
 
-The provider itself when the plugin is installed, otherwise `undefined`
+装了插件时是提供者本身，否则 `undefined`
 
 #### Remarks
 
-Same as [RxDB.getQueryCacheEngine](#getquerycacheengine); `undefined` is handed to the caller to throw
-[RxDBMissingPluginError](RxDBMissingPluginError.md) — this layer does not know which entity to name.
+与 [RxDB.getQueryCacheEngine](#getquerycacheengine) 同理，`undefined` 交给调用方去抛
+[RxDBMissingPluginError](/api/rx/classes/RxDBMissingPluginError.md) —— 点名哪个实体这一层不知道。
 
 ---
 
@@ -1031,22 +1125,22 @@ getRepositoryConfig(repositoryName):
   | undefined;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1011](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1011)
+Defined in: [rx/src/RxDB.ts:1094](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1094)
 
-Gets the Repository configuration
+获取 Repository 配置
 
 #### Parameters
 
 | Parameter        | Type     | Description     |
 | ---------------- | -------- | --------------- |
-| `repositoryName` | `string` | Repository name |
+| `repositoryName` | `string` | Repository 名称 |
 
 #### Returns
 
-\| [`IRepositoryConfig`](../interfaces/IRepositoryConfig.md)&lt;[`RepositoryInstance`](../interfaces/RepositoryInstance.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt;&gt;
+\| [`IRepositoryConfig`](/api/rx/interfaces/IRepositoryConfig.md)&lt;[`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;&gt;
 \| `undefined`
 
-The Repository configuration object, or undefined if it does not exist
+Repository 配置对象，如果不存在返回 undefined
 
 ---
 
@@ -1056,21 +1150,21 @@ The Repository configuration object, or undefined if it does not exist
 getRepositoryNames(): string[];
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1025](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1025)
+Defined in: [rx/src/RxDB.ts:1108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1108)
 
-Lists the currently registered Repository names
+列出当前已注册的 Repository 名称
 
 #### Returns
 
 `string`[]
 
-The repository names in registration order
+按注册顺序排列的仓储名数组
 
 #### Remarks
 
-For error reporting. When the `repository` declared by an entity is not found, saying only "not found" leaves people guessing whether it is a typo
-or the plugin is not installed; listing what exists lets the caller see at a glance which kind is missing. The core itself only registers
-`Repository`; everything else is mounted by plugins inside `install()`.
+给报错用的。实体声明的 `repository` 找不到时，只说「没找到」等于让人猜是拼错了
+还是插件没装；列出当前有什么，调用方一眼看得出缺的是哪一类。核心自身只注册
+`Repository`，其余全由插件在 `install()` 里挂上来。
 
 ---
 
@@ -1080,11 +1174,11 @@ or the plugin is not installed; listing what exists lets the caller see at a gla
 init(): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:694](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L694)
+Defined in: [rx/src/RxDB.ts:775](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L775)
 
-Initializes the instance: assembles plugins, starts the Schema / Entity / Version managers, opens the gateway and the event system.
+初始化实例：装配插件、拉起 Schema / Entity / Version 管理器、开网关与事件系统。
 
-Idempotent: returns immediately when already initialized. `connect()` calls it itself in the synchronous phase; manual calls are usually unnecessary.
+幂等：已初始化时直接返回。`connect()` 会在同步段自行调用它，通常无需手动调用。
 
 #### Returns
 
@@ -1092,12 +1186,12 @@ Idempotent: returns immediately when already initialized. `connect()` calls it i
 
 #### Throws
 
-Thrown when the instance is inside the `#shutdown()` teardown window.
+实例正处于 `#shutdown()` 的拆卸窗口内时抛出。
 
 #### Remarks
 
-If any manager's initialization throws, the initialization flag, plugin registrations and the connection scope are all rolled back;
-after fixing the problem the caller can re-run `init()` and actually re-run the remaining steps, instead of being blocked by a half-built state.
+任一管理器初始化抛错都会把初始化标志、插件登记与连接作用域一并回滚，
+调用方修好问题后重新 `init()` 能真正重跑剩余步骤，而不是被半套状态挡住。
 
 ---
 
@@ -1107,20 +1201,20 @@ after fixing the problem the caller can re-run `init()` and actually re-run the 
 invalidateRemoteEntity(entity, namespace?): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1504)
+Defined in: [rx/src/RxDB.ts:1616](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1616)
 
-Reports "a remote entity's data has changed" (US-023).
+上报「远端某个实体的数据已变」（US-023）。
 
-For the host to call when it receives a change notification on its own push channel (WebSocket / SSE / polling).
-Repositories using `SyncType.QueryCache` drop that entity's sync memory accordingly, and re-run all
-live queries depending on it — the re-run fetches the authoritative data from the remote once more.
+供宿主在自己的推送通道（WebSocket / SSE / 轮询）收到变更通知时调用。
+使用 `SyncType.QueryCache` 的仓储会据此丢掉该实体的同步记忆，并重跑所有
+依赖它的活查询 —— 重跑会回远端重新取一次权威数据。
 
 #### Parameters
 
-| Parameter    | Type     | Default value | Description                                                                                |
-| ------------ | -------- | ------------- | ------------------------------------------------------------------------------------------ |
-| `entity`     | `string` | `undefined`   | The entity name, i.e. `@Entity({ name })`; an unregistered name is a no-op, does not throw |
-| `namespace?` | `string` | `'public'`    | The namespace, default `'public'` (consistent with the `@Entity` default)                  |
+| Parameter    | Type     | Default value | Description                                                  |
+| ------------ | -------- | ------------- | ------------------------------------------------------------ |
+| `entity`     | `string` | `undefined`   | 实体名，即 `@Entity({ name })`；未注册的名字是无操作，不抛错 |
+| `namespace?` | `string` | `'public'`    | 命名空间，默认 `'public'`（与 `@Entity` 的默认值一致）       |
 
 #### Returns
 
@@ -1128,12 +1222,12 @@ live queries depending on it — the re-run fetches the authoritative data from 
 
 #### Remarks
 
-**The signature deliberately has no place to carry row data.** A row body from the push channel, written into the local cache without a
-`fetchMetadata` comparison, would make "the local side holds a value nobody verified" the norm; this method only invalidates the cache,
-and authoritative values are always decided by the pull during the re-run.
+**签名里没有任何位置能承载行数据，这是有意的。** 推送通道给的行体不经
+`fetchMetadata` 比对，直接写进本地缓存会让「本地有一份没人验证过的值」
+变成常态；本方法只负责让缓存失效，权威值一律由重跑时的拉取决定。
 
-The event is not forwarded across tabs: the host of each tab receives the push on its own, and forwarding would only amplify one
-change into N remote pulls across N tabs.
+事件不跨标签页转发：每个标签页的宿主各自会收到推送，转发只会让同一次
+变更在 N 个标签页里被放大成 N 次远端拉取。
 
 #### Example
 
@@ -1149,15 +1243,15 @@ socket.on('changed', ({ entity }) => rxdb.invalidateRemoteEntity(entity));
 mountWorktreeTableSet(tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1354)
+Defined in: [rx/src/RxDB.ts:1463](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1463)
 
-Re-mounts a set of business tables (US-314 B1.4): from then on this instance's reads and writes land on this set, and the current branch is the branch it holds.
+换挂一套业务表（US-314 B1.4）：此后本实例的读写都落在这套表上，当前分支是它持有的那条分支。
 
 #### Parameters
 
-| Parameter  | Type                                      | Description                                                                                                       |
-| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `tableSet` | [`WorktreeTableSet`](WorktreeTableSet.md) | The table set to mount; pass [WorktreeTableSet.MAIN](WorktreeTableSet.md#main) to mount back to the main checkout |
+| Parameter  | Type                                                      | Description                                                                                     |
+| ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 要挂的表集；给 [WorktreeTableSet.MAIN](/api/rx/classes/WorktreeTableSet.md#main) 即挂回主检出位 |
 
 #### Returns
 
@@ -1165,16 +1259,16 @@ Re-mounts a set of business tables (US-314 B1.4): from then on this instance's r
 
 #### Throws
 
-[RxDBError](RxDBError.md) when the shadow table set holds no branch (the checkout is not open yet, or has been closed)
+[RxDBError](/api/rx/classes/RxDBError.md) 影子表集没有持有任何分支时（检出位还没打开，或已经关掉）
 
 #### Remarks
 
-One instance mounts only one table set at a time. The re-mount happens inside the adapter's transaction queue, serialized with in-flight reads and writes: transactions queued before it finish against the old set,
-everything after it uses the new set. After the swap the entity identity cache is cleared (the same id is two pieces of data in two sets), and all live queries re-run —
-subscriptions are kept as-is, emitting results from the new set.
+一个实例同一时刻只挂一套表。换挂在适配器的事务队列里完成，与在飞的读写串行：排在它前面的事务按旧那一套跑完，
+排在后面的一律按新的一套。换完清掉实体身份缓存（同一个 id 在两套表里是两份数据），并让全部活查询重跑——
+订阅原样保留，发出的是新那套表里的结果。
 
-"Holding" is checked against [WorktreeTableSet.heldBranchWhere](WorktreeTableSet.md#heldbranchwhere): a table set holding no branch cannot even have its current branch read after mounting.
-The table set itself (creating tables, writing the hold key, seeding) is prepared by the checkout-opening flow; this method only mounts it.
+「持有」按 [WorktreeTableSet.heldBranchWhere](/api/rx/classes/WorktreeTableSet.md#heldbranchwhere) 核对：没有持有分支的表集挂上之后连当前分支都读不出来。
+表集本身（建表、写持有键、播种）由打开检出位的流程准备，这里只管挂。
 
 ---
 
@@ -1184,16 +1278,16 @@ The table set itself (creating tables, writing the hold key, seeding) is prepare
 notifyWorktreeTableSetCreated(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1381)
+Defined in: [rx/src/RxDB.ts:1490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1490)
 
-A writable checkout's table set was just created: inside the transaction that created it, call each plugin's `worktreeTableSet.created` in `use()` order (US-314 B2.5, see `WorktreeTableSetHooks`).
+一套可写检出位的表刚建好：在建它的那笔事务里，按 `use()` 的顺序调各插件的 `worktreeTableSet.created`（US-314 B2.5，见 `WorktreeTableSetHooks`）。
 
 #### Parameters
 
-| Parameter  | Type                                                          | Description                             |
-| ---------- | ------------------------------------------------------------- | --------------------------------------- |
-| `executor` | [`TransactionExecutor`](../interfaces/TransactionExecutor.md) | The transaction that created the tables |
-| `tableSet` | [`WorktreeTableSet`](WorktreeTableSet.md)                     | The table set just created and seeded   |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 建表的那笔事务         |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)          | 刚建好、播完种的那套表 |
 
 #### Returns
 
@@ -1201,8 +1295,8 @@ A writable checkout's table set was just created: inside the transaction that cr
 
 #### Remarks
 
-Auxiliary objects plugins build on business tables (such as full-text indexes) must exist on every shadow table set. If any plugin throws, the whole transaction rolls back: the checkout is either created together with these
-auxiliary objects, or not at all. Called by the table-set-creating side (the working tree plugin's `checkouts.add()`) after `createWorktreeTableSet`.
+插件在业务表上建的附属对象（全文索引这类）要在每套影子表上各有一份。任一插件抛错整笔回滚：检出位要么连同这些
+附属对象一起建好，要么一处不留。由建表集的一方（工作树插件的 `checkouts.add()`）在 `createWorktreeTableSet` 之后调。
 
 ---
 
@@ -1212,16 +1306,16 @@ auxiliary objects, or not at all. Called by the table-set-creating side (the wor
 queryCacheEngine(factory, scope?): this;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:820](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L820)
+Defined in: [rx/src/RxDB.ts:903](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L903)
 
-Registers the QueryCache read engine factory
+注册 QueryCache 读引擎工厂
 
 #### Parameters
 
-| Parameter | Type                                                                  | Description                                                                                       |
-| --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `factory` | [`QueryCacheEngineFactory`](../interfaces/QueryCacheEngineFactory.md) | The engine factory, see [QueryCacheEngineFactory](../interfaces/QueryCacheEngineFactory.md)       |
-| `scope?`  | [`LifecycleScope`](../../utils/classes/LifecycleScope.md)             | When provided, this registration is revoked when the scope is released; otherwise it is permanent |
+| Parameter | Type                                                                       | Description                                                                           |
+| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `factory` | [`QueryCacheEngineFactory`](/api/rx/interfaces/QueryCacheEngineFactory.md) | 引擎工厂，见 [QueryCacheEngineFactory](/api/rx/interfaces/QueryCacheEngineFactory.md) |
+| `scope?`  | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                   | 传入时，本次注册会随作用域释放而撤销；不传则永久有效                                  |
 
 #### Returns
 
@@ -1229,13 +1323,13 @@ Registers the QueryCache read engine factory
 
 #### Remarks
 
-The shape aligns with [RxDB.repository](#repository) point by point: revocation is guarded by **factory object identity** (if the slot already holds
-someone else's factory when released, a later registration has covered this one, and nothing is done), and the **slot-writing step itself** lives in
-`acquire()`'s `setup` — when the scope is no longer `active`, `acquire()` throws synchronously and does not run
-`setup`, so the registration does not happen and no orphan registration that nobody can revoke is left behind.
+形状逐条对齐 [RxDB.repository](#repository)：撤销按**工厂对象身份**守卫（释放时槽里已换成
+别人的工厂，说明有更晚的注册覆盖了本次，此时什么都不做），且**写槽这一步本身**放在
+`acquire()` 的 `setup` 里 —— 作用域已不是 `active` 时 `acquire()` 同步抛且不执行
+`setup`，注册于是也不发生，不会留下一条没人能撤销的孤儿登记。
 
-The only difference from the facade-axis `repository()` is what gets registered: that one decides the public surface of `getRepository(E)`,
-this one only fills the read implementation of `SyncType.QueryCache`, changing no public surface.
+与门面轴的 `repository()` 的区别只在被登记的东西：那一条决定 `getRepository(E)` 的
+公开面，这一条只填 `SyncType.QueryCache` 的读实现，不改任何公开面。
 
 #### Example
 
@@ -1253,16 +1347,16 @@ rxdb.use(rxDBPluginQueryCache);
 queryCacheOutbox(provider, scope?): this;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:851](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L851)
+Defined in: [rx/src/RxDB.ts:934](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L934)
 
-Registers the query outbox provider
+注册查询出站队列提供者
 
 #### Parameters
 
-| Parameter  | Type                                                                    | Description                                                                                       |
-| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `provider` | [`QueryCacheOutboxProvider`](../interfaces/QueryCacheOutboxProvider.md) | The outbox provider, see [QueryCacheOutboxProvider](../interfaces/QueryCacheOutboxProvider.md)    |
-| `scope?`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md)               | When provided, this registration is revoked when the scope is released; otherwise it is permanent |
+| Parameter  | Type                                                                         | Description                                                                                   |
+| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `provider` | [`QueryCacheOutboxProvider`](/api/rx/interfaces/QueryCacheOutboxProvider.md) | 出站队列提供者，见 [QueryCacheOutboxProvider](/api/rx/interfaces/QueryCacheOutboxProvider.md) |
+| `scope?`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                     | 传入时，本次注册会随作用域释放而撤销；不传则永久有效                                          |
 
 #### Returns
 
@@ -1270,10 +1364,10 @@ Registers the query outbox provider
 
 #### Remarks
 
-The shape is identical to [RxDB.queryCacheEngine](#querycacheengine) point by point (identity-guarded revocation, the write slot lives in `setup`).
+形状与 [RxDB.queryCacheEngine](#querycacheengine) 逐条相同（身份守卫撤销、写槽放在 `setup` 里）。
 
-Split into two registration ports instead of having the sync plugin hand both things over together: the outbox ships with the sync plugin and
-the read engine ships with the querycache plugin; each package registers its own half and neither needs to know the other.
+分成两个注册口而不是让 sync 插件把两样东西一起交上来：出站队列随 sync 插件走，
+读引擎随 querycache 插件走，两个包各自登记各自的那一半，谁都不必认识对方。
 
 #### Example
 
@@ -1291,20 +1385,20 @@ rxdb.use(rxDBPluginSync);
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1536](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1536)
+Defined in: [rx/src/RxDB.ts:1648](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1648)
 
 #### Type Parameters
 
-| Type Parameter                                                                                      |
-| --------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`RxDBEventMap`](../interfaces/RxDBEventMap.md) |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`RxDBEventMap`](/api/rx/interfaces/RxDBEventMap.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                                               |
-| `listener` | [`EventListener`](../type-aliases/EventListener.md)&lt;[`RxDBEventMap`](../interfaces/RxDBEventMap.md)\[`T`\]&gt; |
+| Parameter  | Type                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                                                         |
+| `listener` | [`EventListener`](/api/rx/type-aliases/EventListener.md)&lt;[`RxDBEventMap`](/api/rx/interfaces/RxDBEventMap.md)\[`T`\]&gt; |
 
 #### Returns
 
@@ -1322,24 +1416,24 @@ repository<RT>(
 ): this;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L781)
+Defined in: [rx/src/RxDB.ts:864](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L864)
 
-Registers a Repository
-Unified interface; all repository configurations are stored in RxDB
+注册 Repository
+统一接口，所有 repository 配置存储在 RxDB 中
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                                                 |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](../interfaces/RepositoryInstance.md)&lt;[`EntityType`](../type-aliases/EntityType.md)&gt; |
+| Type Parameter                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter        | Type                                                                  | Description                                                                                                                                   |
-| ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `repositoryName` | `string`                                                              | Repository name                                                                                                                               |
-| `config`         | [`IRepositoryConfig`](../interfaces/IRepositoryConfig.md)&lt;`RT`&gt; | Repository configuration object                                                                                                               |
-| `scope?`         | [`LifecycleScope`](../../utils/classes/LifecycleScope.md)             | When provided, this registration is revoked when the scope is released; otherwise it is permanent (consistent with the pre-refactor behavior) |
+| Parameter        | Type                                                                       | Description                                                          |
+| ---------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `repositoryName` | `string`                                                                   | Repository 名称                                                      |
+| `config`         | [`IRepositoryConfig`](/api/rx/interfaces/IRepositoryConfig.md)&lt;`RT`&gt; | Repository 配置对象                                                  |
+| `scope?`         | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md)                   | 传入时，本次注册会随作用域释放而撤销；不传则永久有效（与改造前一致） |
 
 #### Returns
 
@@ -1347,13 +1441,13 @@ Unified interface; all repository configurations are stored in RxDB
 
 #### Remarks
 
-Revocation is guarded by **configuration object identity**: if the table already holds someone else's config when released, a later registration has covered this one,
-and nothing is done — otherwise a plugin that installs first and uninstalls later would delete the latercomer's registration along with its own.
+撤销按**配置对象身份**守卫：释放时表里已经换成别人的配置，说明有更晚的注册覆盖了本次，
+此时什么都不做——否则先装后卸的插件会把后来者的注册一并删掉。
 
-When `scope` is passed, **the table-writing step itself** lives in `setup`: when the scope is no longer `active`,
-`acquire()` throws synchronously and does not run `setup`, so the registration does not happen either. Written outside `acquire()`,
-the registration would stay in the table with nobody able to revoke it — exactly the kind of orphan this primitive's "a throwing `setup` never enters the list" rule
-exists to prevent.
+传了 `scope` 时**写表这一步本身**就在 `setup` 里：作用域已不是 `active` 时
+`acquire()` 同步抛且不执行 `setup`，注册于是也不发生。写在 `acquire()` 之外的话，
+这条注册会留在表里而没有任何人能撤销它——正是本原语「setup 抛错时这一条不进清单」
+要杜绝的那种孤儿。
 
 ---
 
@@ -1363,29 +1457,29 @@ exists to prevent.
 use<Options>(plugin, options?): RxDB;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:937](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L937)
+Defined in: [rx/src/RxDB.ts:1020](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1020)
 
-Installs a plugin
+安装插件
 
-Plugins registered before `init()` are installed together during `init()`;
-ordinary plugins registered after `init()` are installed immediately, keeping symmetry with the destroy during `shutdown`.
-Plugins that contribute repositories must be `use()`d before `init()`, otherwise entities initialize against the old repository registry.
-Plugins with system contributions must also be registered before `init()`; late installation is rejected outright.
-The first `connect()` synchronously calls `init()`, so these two kinds of plugins must be installed before the first `connect()`.
+`init()` 之前注册的插件在 `init()` 时统一安装；
+普通插件在 `init()` 之后注册会立即安装，保证与 `shutdown` 时的 destroy 对称。
+贡献仓储的插件必须在 `init()` 之前 `use()`，否则实体按旧的仓储注册表初始化。
+带系统贡献的插件也必须在 `init()` 之前登记，晚装会直接拒绝。
+首次 `connect()` 会同步调用 `init()`，因此这两类插件必须在首次 `connect()` 前安装。
 
-A call inside the shutdown window (`disconnect()` / `disconnectAll()` started but not finished) only **registers**,
-installation is deferred to the next `init()` — this epoch is on its way out, and things installed into it would have no symmetric teardown entry.
-See RxDB.#shutting\_down.
+停机窗口（`disconnect()` / `disconnectAll()` 已开始拆卸、尚未拆完）内调用只**登记**，
+安装推迟到下一次 `init()`——本纪元正在退场，往里装的东西没有对称的拆卸入口。
+见 RxDB.#shutting\_down。
 
-**Installation** failures do not escape from here: a failing synchronous `install()` is only `console.error`ed; both async and sync failures are recorded into
-the installation Promise and propagated by subsequent `connect()` — including **repeated `connect()` of the same adapter**: the cache-hit
-path also runs an extra installation wait, otherwise a plugin `use()`d after connecting could never surface its failure (`use()` returns
-`this` synchronously and has no error exit of its own).
+**安装**失败不从这里出去：同步 `install()` 失败只 `console.error`，异步或同步失败都会记入
+安装 Promise，由后续 `connect()` 传播 —— 包括**同一个适配器的重复 `connect()`**：命中缓存
+那一路也会补跑一趟安装等待，否则连上之后 `use()` 的插件失败就永远出不来（`use()` 同步返回
+`this`，自己没有报错的出口）。
 
-**Planning-phase** errors do the opposite and throw synchronously from here: dependency cycles ([RxDBPluginDependencyCycleError](RxDBPluginDependencyCycleError.md)) and
-dependency ambiguity ([RxDBPluginAmbiguousDependencyError](RxDBPluginAmbiguousDependencyError.md)) are both judged **before** being written into the registry; when thrown, this
-registration does not happen at all. Both are self-inconsistent declarations; reporting them at `connect()` would be too late — and the caller
-has no entry to remove a plugin, so letting it into the registry would permanently poison every subsequent `init()`.
+**规划期**错误则相反，同步从这里抛：依赖成环（[RxDBPluginDependencyCycleError](/api/rx/classes/RxDBPluginDependencyCycleError.md)）与
+依赖歧义（[RxDBPluginAmbiguousDependencyError](/api/rx/classes/RxDBPluginAmbiguousDependencyError.md)）都在写进注册表**之前**判，抛出时本次
+注册整个不发生。两者都是声明本身不自洽，等到 `connect()` 再报已经晚了 —— 而且调用方手里
+并没有摘除插件的入口，让它落进注册表就等于永久毒化后面每一次 `init()`。
 
 #### Type Parameters
 
@@ -1395,24 +1489,24 @@ has no entry to remove a plugin, so letting it into the registry would permanent
 
 #### Parameters
 
-| Parameter  | Type                                                   | Description        |
-| ---------- | ------------------------------------------------------ | ------------------ |
-| `plugin`   | [`Plugin`](../type-aliases/Plugin.md)&lt;`Options`&gt; | Plugin constructor |
-| `options?` | `Options`                                              | Plugin options     |
+| Parameter  | Type                                                        | Description  |
+| ---------- | ----------------------------------------------------------- | ------------ |
+| `plugin`   | [`Plugin`](/api/rx/type-aliases/Plugin.md)&lt;`Options`&gt; | 插件构造函数 |
+| `options?` | `Options`                                                   | 插件选项     |
 
 #### Returns
 
 `RxDB`
 
-Returns the RxDB instance, supports chaining
+返回 RxDB 实例，支持链式调用
 
 #### Throws
 
-[RxDBPluginDependencyCycleError](RxDBPluginDependencyCycleError.md) adding this plugin forms a cycle in the dependency graph
+[RxDBPluginDependencyCycleError](/api/rx/classes/RxDBPluginDependencyCycleError.md) 加入本插件后依赖图成环
 
 #### Throws
 
-[RxDBPluginAmbiguousDependencyError](RxDBPluginAmbiguousDependencyError.md) some injected plugin name has multiple candidates
+[RxDBPluginAmbiguousDependencyError](/api/rx/classes/RxDBPluginAmbiguousDependencyError.md) 某个被注入的插件名有多个候选
 
 ---
 
@@ -1422,25 +1516,24 @@ Returns the RxDB instance, supports chaining
 worktreeTableSetFingerprint(tableSet): string;
 ```
 
-Defined in: [packages/rx/src/RxDB.ts:1398](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1398)
+Defined in: [rx/src/RxDB.ts:1507](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1507)
 
-The fingerprint of a writable checkout's table set (US-314 B2.6): the structure fingerprints of the member entities ([WorktreeTableSet.schemaFingerprintOf](WorktreeTableSet.md#schemafingerprintof)),
-combined with the fingerprints of each plugin's table-set hooks (`WorktreeTableSetHooks.fingerprint`).
+一套可写检出位的表的指纹（US-314 B2.6）：成员实体的结构指纹（[WorktreeTableSet.schemaFingerprintOf](/api/rx/classes/WorktreeTableSet.md#schemafingerprintof)），
+并上各插件建表集钩子的指纹（`WorktreeTableSetHooks.fingerprint`）。
 
 #### Parameters
 
-| Parameter  | Type                                      | Description                                                     |
-| ---------- | ----------------------------------------- | --------------------------------------------------------------- |
-| `tableSet` | [`WorktreeTableSet`](WorktreeTableSet.md) | That table set; only its members are considered, not the suffix |
+| Parameter  | Type                                                      | Description                    |
+| ---------- | --------------------------------------------------------- | ------------------------------ |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 那套表；只看它的成员，不看后缀 |
 
 #### Returns
 
 `string`
 
-64 hex-digit SHA-256
+64 位十六进制 SHA-256
 
 #### Remarks
 
-Recorded on the registration row when opening the checkout; if it does not match at mount time, the whole set is rebuilt: the entity structure changed,
-or the auxiliary objects plugins built on the tables changed (such as the tokenizer version of a full-text index),
-and the old set no longer matches. Plugins are sorted by name; the `use()` order does not affect it.
+开检出位时记在登记行上，挂上时不符就整套重建：实体结构变了，或插件建在表上的附属对象变了（全文索引的分词版本这类），
+旧的那套表都对不上了。插件按名字排序，`use()` 的顺序不影响它。

@@ -1,8 +1,8 @@
 # MenuExtraContext
 
-Defined in: [rxdb-admin-angular/src/layout/menu-tree.component.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L11)
+Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/menu-tree.component.ts#L11)
 
-Context of the extra-content template of menu items: `let-node` is the current menu node.
+菜单项附加内容模板的上下文：`let-node` 即当前菜单节点。
 
 ## Properties
 
@@ -12,6 +12,6 @@ Context of the extra-content template of menu items: `let-node` is the current m
 readonly $implicit: MenuNode<LucideIconInput>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/menu-tree.component.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L13)
+Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/menu-tree.component.ts#L13)
 
-The current menu node.
+当前菜单节点。

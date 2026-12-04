@@ -4,34 +4,34 @@
 function resolveSingleActiveBranch(executor, host): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:351](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L351)
+Defined in: [rx/src/system/active-branch-guard.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L351)
 
-**For the first-enablement migration only**: reads the single active branch, and restores to `main` when there is none active.
+**只给首次启用迁移用**：读出唯一的 active 分支，零 active 时恢复到 `main`。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                       |
-| ---------- | ------------------------------------------------------------------- | ------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../interfaces/TransactionExecutor.md)       | The executor of the migration's transaction       |
-| `host`     | [`ActiveBranchEntityHost`](../interfaces/ActiveBranchEntityHost.md) | Used to `instantiate` when a new `main` is needed |
+| Parameter  | Type                                                                     | Description                          |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)       | 迁移那个事务的执行器                 |
+| `host`     | [`ActiveBranchEntityHost`](/api/rx/interfaces/ActiveBranchEntityHost.md) | 需要新建 `main` 时用来 `instantiate` |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](../classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
-The single active branch
-
-## Throws
-
-[AmbiguousActiveBranchError](../classes/AmbiguousActiveBranchError.md) when there are multiple active rows; **not a single row is changed**,
-the caller rolls back the whole migration
+唯一的 active 分支
 
 ## Throws
 
-[WorktreeBranchHeldError](../classes/WorktreeBranchHeldError.md) when there are no active rows and `main` is held by a writable checkout; likewise no row is changed
+[AmbiguousActiveBranchError](/api/rx/classes/AmbiguousActiveBranchError.md) 有多行 active 时；**一行都不改**，
+由调用方回滚整条迁移
+
+## Throws
+
+[WorktreeBranchHeldError](/api/rx/classes/WorktreeBranchHeldError.md) 零 active 而 `main` 在可写检出位手里时；同样一行都不改
 
 ## Remarks
 
-It takes one parameter more than [assertSingleActiveBranch](assertSingleActiveBranch.md), and that parameter is the entire difference of "whether it can repair":
-without `instantiate` no branch can be created. This is not a matter of style — one more parameter means one more path of "fixing it on the way",
-while FR-048 confines the restore semantics **to the first migration**.
+它比 [assertSingleActiveBranch](/api/rx/functions/assertSingleActiveBranch.md) 多收一个参数，而那个参数正是「能不能修」的全部
+区别：拿不到 `instantiate` 就建不出分支。这不是风格问题——多一个参数，就多一条
+「顺手修一下」的路，而 FR-048 把恢复语义**限定在首次迁移**。

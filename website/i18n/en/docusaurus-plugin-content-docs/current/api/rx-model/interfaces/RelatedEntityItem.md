@@ -1,8 +1,8 @@
 # RelatedEntityItem
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L118)
+Defined in: [rx-model/src/entity-form/interfaces.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L118)
 
-Related entity item
+关联实体条目
 
 ## Properties
 
@@ -12,9 +12,9 @@ Related entity item
 displayName: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L122)
+Defined in: [rx-model/src/entity-form/interfaces.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L122)
 
-Display name
+显示名称
 
 ---
 
@@ -24,6 +24,6 @@ Display name
 id: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L120)
+Defined in: [rx-model/src/entity-form/interfaces.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L120)
 
-Entity ID
+实体 ID

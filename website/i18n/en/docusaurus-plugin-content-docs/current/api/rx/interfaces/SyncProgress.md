@@ -1,21 +1,24 @@
 # SyncProgress
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L19)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L19)
 
-Sync progress signal
+同步进度信号
 
-An interrupted sync (`RxDBPartialSyncError`) and a sync that "ran to completion but did nothing" cannot be told apart from counts like `pulled` / `applied` alone:
+中断的同步（`RxDBPartialSyncError`）与「跑完但什么都没做」的同步，
+光看 `pulled` / `applied` 这些计数区分不出来：
 
-- a round that only backfilled the `remoteId` of its own pushed changes and only advanced the watermark also has `applied` equal to 0, but the write has already committed and a retry must continue from the new watermark;
-- when remote changes are compacted and cancel out entirely, `pulled > 0` yet no entity data was rewritten — the undo history is still valid and must not be cleared.
+- 只回填了自己推送变更的 `remoteId`、只推进了水位线的轮次，`applied` 也是 0，
+  但写已经提交了，重试必须从新水位线继续；
+- 远端变更被压缩全部抵消时 `pulled > 0` 却没有任何实体数据被改写，
+  undo 历史仍然有效，不该被清空。
 
-The two semantics are therefore split into independent boolean signals; callers consume them by meaning rather than guessing from counts.
+因此把两个语义拆成独立布尔信号，调用方按语义取用而不是猜计数。
 
 ## Extended by
 
-- [`PullResult`](PullResult.md)
-- [`PullRepositoryResult`](PullRepositoryResult.md)
-- [`SyncRepositoryResult`](SyncRepositoryResult.md)
+- [`PullResult`](/api/rx/interfaces/PullResult.md)
+- [`PullRepositoryResult`](/api/rx/interfaces/PullRepositoryResult.md)
+- [`SyncRepositoryResult`](/api/rx/interfaces/SyncRepositoryResult.md)
 
 ## Properties
 
@@ -25,11 +28,11 @@ The two semantics are therefore split into independent boolean signals; callers 
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
-Whether remote changes rewrote local entity data
+是否有远端变更改写了本地实体数据
 
-When true, the undo/redo history boundary has been invalidated and the undo history must be cleared.
+为 true 表示 undo/redo 的历史边界已经失效，必须清空撤销历史。
 
 ---
 
@@ -39,8 +42,8 @@ When true, the undo/redo history boundary has been invalidated and the undo hist
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
-Whether any write has been persisted (watermark advancement / `remoteId` backfill / change application — any one of them)
+是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 
-When true, part of this sync's results will **not** be rolled back, and a retry must continue from the current watermark.
+为 true 表示本次同步的部分成果**不会**被回滚，重试要从当前水位线继续。

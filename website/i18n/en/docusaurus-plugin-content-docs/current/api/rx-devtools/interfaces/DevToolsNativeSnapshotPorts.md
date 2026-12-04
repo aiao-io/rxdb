@@ -1,8 +1,8 @@
 # DevToolsNativeSnapshotPorts
 
-Defined in: [native/native-snapshot-source.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L64)
+Defined in: [native/native-snapshot-source.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L64)
 
-Construction ports for the native snapshot source.
+原生快照来源的构造端口。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Construction ports for the native snapshot source.
 readonly lock: DevToolsSnapshotLock;
 ```
 
-Defined in: [native/native-snapshot-source.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L66)
+Defined in: [native/native-snapshot-source.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L66)
 
-The storage-wide exclusive lock.
+storage 全局独占锁。
 
 ## Methods
 
@@ -24,9 +24,9 @@ The storage-wide exclusive lock.
 epoch(): Promise<string>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L73)
+Defined in: [native/native-snapshot-source.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L73)
 
-The current capture epoch.
+当前 capture epoch。
 
 #### Returns
 
@@ -34,8 +34,7 @@ The current capture epoch.
 
 #### Remarks
 
-Only requires that two calls at the same point in time are equal; no monotonicity or
-parsability is required — this module only performs equality comparisons.
+只要求「同一时点内两次调用相等」，不要求单调或可解析——本模块只做等值比较。
 
 ---
 
@@ -45,10 +44,9 @@ parsability is required — this module only performs equality comparisons.
 readCommittedFiles(signal): Promise<readonly DevToolsSnapshotEntry[]>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L77)
+Defined in: [native/native-snapshot-source.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L77)
 
-Reads all **committed** logical files under the lock; temporary artifacts of in-flight uploads
-must not appear.
+锁内读出全部**已提交**的逻辑文件；在途上传的临时产物不得出现。
 
 #### Parameters
 
@@ -58,7 +56,7 @@ must not appear.
 
 #### Returns
 
-`Promise`&lt;readonly [`DevToolsSnapshotEntry`](DevToolsSnapshotEntry.md)[]&gt;
+`Promise`&lt;readonly [`DevToolsSnapshotEntry`](/api/rx-devtools/interfaces/DevToolsSnapshotEntry.md)[]&gt;
 
 ---
 
@@ -68,9 +66,9 @@ must not appear.
 readMetadata(signal): Promise<readonly DevToolsSnapshotEntry[]>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/native/native-snapshot-source.ts#L75)
+Defined in: [native/native-snapshot-source.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L75)
 
-Reads all metadata rows under the lock.
+锁内读出全部元数据行。
 
 #### Parameters
 
@@ -80,4 +78,4 @@ Reads all metadata rows under the lock.
 
 #### Returns
 
-`Promise`&lt;readonly [`DevToolsSnapshotEntry`](DevToolsSnapshotEntry.md)[]&gt;
+`Promise`&lt;readonly [`DevToolsSnapshotEntry`](/api/rx-devtools/interfaces/DevToolsSnapshotEntry.md)[]&gt;

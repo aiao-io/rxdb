@@ -1,12 +1,12 @@
 # BranchMaterializationPage
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L42)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L42)
 
-A page that has been persisted into staging; `pageIndex` is the page order it got when it was persisted.
+已经落进 staging 的一页；`pageIndex` 是它落库时拿到的页序。
 
 ## Extends
 
-- [`BranchMaterializationPagePayload`](BranchMaterializationPagePayload.md)
+- [`BranchMaterializationPagePayload`](/api/rx/interfaces/BranchMaterializationPagePayload.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ A page that has been persisted into staging; `pageIndex` is the page order it go
 readonly fingerprint: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L38)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L38)
 
-The value computed from `payload` by [branchMaterializationPageFingerprint](../functions/branchMaterializationPageFingerprint.md).
+[branchMaterializationPageFingerprint](/api/rx/functions/branchMaterializationPageFingerprint.md) 对 `payload` 算出的值
 
 #### Inherited from
 
-[`BranchMaterializationPagePayload`](BranchMaterializationPagePayload.md).[`fingerprint`](BranchMaterializationPagePayload.md#fingerprint)
+[`BranchMaterializationPagePayload`](/api/rx/interfaces/BranchMaterializationPagePayload.md).[`fingerprint`](/api/rx/interfaces/BranchMaterializationPagePayload.md#fingerprint)
 
 ---
 
@@ -32,9 +32,9 @@ The value computed from `payload` by [branchMaterializationPageFingerprint](../f
 readonly pageIndex: number;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L44)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L44)
 
-The dense page order starting from 0.
+从 0 起的密集页序
 
 ---
 
@@ -44,10 +44,10 @@ The dense page order starting from 0.
 readonly payload: Record<string, unknown>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L35)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L35)
 
-The content of this page; may only contain JSON-expressible values and is read back exactly as persisted.
+这一页的内容；只能含 JSON 可表达的值，落库后原样读回
 
 #### Inherited from
 
-[`BranchMaterializationPagePayload`](BranchMaterializationPagePayload.md).[`payload`](BranchMaterializationPagePayload.md#payload)
+[`BranchMaterializationPagePayload`](/api/rx/interfaces/BranchMaterializationPagePayload.md).[`payload`](/api/rx/interfaces/BranchMaterializationPagePayload.md#payload)

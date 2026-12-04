@@ -4,6 +4,6 @@
 type ClipboardContent = ClipboardCell[][];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:17
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L17)
 
-Clipboard content: row-major two-dimensional array `[rowOffset][colOffset]`
+剪贴板内容：行优先二维数组 `[rowOffset][colOffset]`

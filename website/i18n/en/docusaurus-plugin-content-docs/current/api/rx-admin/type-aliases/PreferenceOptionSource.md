@@ -4,6 +4,6 @@
 type PreferenceOptionSource = 'themes' | 'locales' | 'timezones';
 ```
 
-Defined in: [preferences/schema/types.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L20)
+Defined in: [preferences/schema/types.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L20)
 
-An option source that can only be determined at runtime, resolved by the shell from configuration.
+运行时才能确定的选项来源，由外壳按配置解析。

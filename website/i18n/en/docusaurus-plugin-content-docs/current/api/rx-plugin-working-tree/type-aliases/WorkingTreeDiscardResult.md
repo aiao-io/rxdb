@@ -13,9 +13,9 @@ type WorkingTreeDiscardResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/discard-command.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L58)
 
-The result of a `discard()` call.
+一次 `discard()` 的结果。
 
 ## Union Members
 
@@ -35,7 +35,7 @@ The result of a `discard()` call.
 readonly discardedCount: number;
 ```
 
-The number of units discarded this time; `0` is a semantic no-op
+本次丢掉的单元数；`0` 即语义 no-op
 
 #### ok
 
@@ -43,7 +43,7 @@ The number of units discarded this time; `0` is a semantic no-op
 readonly ok: true;
 ```
 
-The working tree is back at HEAD
+工作树已经回到 HEAD
 
 #### workingTreeRevision
 
@@ -51,7 +51,7 @@ The working tree is back at HEAD
 readonly workingTreeRevision: number;
 ```
 
-The working tree revision after the discard; on a no-op, the original value
+丢弃之后的工作树 revision；no-op 时是原值
 
 ---
 
@@ -70,7 +70,7 @@ The working tree revision after the discard; on a no-op, the original value
 readonly conflict: CommitConflict;
 ```
 
-The diagnostic value; **not persisted**
+诊断值；**不入库**
 
 #### ok
 
@@ -78,9 +78,9 @@ The diagnostic value; **not persisted**
 readonly ok: false;
 ```
 
-One of the three captured slots does not match, and not a single byte of this discard was persisted
+三个捕获位中有一个对不上，本次丢弃一个字节都没落地
 
 ## Remarks
 
-The success exit has **no `noop` boolean bit**: `discardedCount === 0` is the no-op, and one more bit is a
-second copy of the truth — and of two copies, one is bound to be stale eventually.
+成功出口**没有 `noop` 布尔位**：`discardedCount === 0` 就是 no-op，多一位就是第二份
+真相，而两份真相里迟早有一份是旧的。

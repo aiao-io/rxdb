@@ -4,21 +4,21 @@
 function describeChunk(manifest, index): P2PChunkDescriptor;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L86)
+Defined in: [rx-plugin-p2p/src/chunking.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L86)
 
-Returns the description of one chunk according to the manifest.
+根据清单返回一个块的描述。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| `manifest` | `Pick`&lt;[`P2PFileManifest`](../interfaces/P2PFileManifest.md), `"size"` \| `"chunkSize"` \| `"chunkHashes"`&gt; |
-| `index`    | `number`                                                                                                          |
+| Parameter  | Type                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `manifest` | `Pick`&lt;[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md), `"size"` \| `"chunkSize"` \| `"chunkHashes"`&gt; |
+| `index`    | `number`                                                                                                                          |
 
 ## Returns
 
-[`P2PChunkDescriptor`](../interfaces/P2PChunkDescriptor.md)
+[`P2PChunkDescriptor`](/api/rx-plugin-p2p/interfaces/P2PChunkDescriptor.md)
 
 ## Throws
 
-RangeError The manifest's chunk count does not match the file size (same rule as [describeChunks](describeChunks.md)), or the chunk index is out of range
+RangeError 清单的块数与文件大小不符（与 [describeChunks](/api/rx-plugin-p2p/functions/describeChunks.md) 同一规则），或块序号越界

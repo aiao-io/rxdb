@@ -4,22 +4,24 @@
 function resolveNegotiatedTransferLimit(limits): number | undefined;
 ```
 
-Defined in: [provider/limits.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/limits.ts#L37)
+Defined in: [provider/limits.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/limits.ts#L37)
 
-Negotiates the transfer limit that actually takes effect.
+协商出实际生效的 transfer 上限。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                           |
-| --------- | --------- | --------------------------------------------------------------------- |
-| `limits`  | `unknown` | The limits declared by the panel / connector / provider respectively. |
+| Parameter | Type      | Description                                   |
+| --------- | --------- | --------------------------------------------- |
+| `limits`  | `unknown` | panel / connector / provider 各自声明的上限。 |
 
 ## Returns
 
 `number` \| `undefined`
 
-The minimum when all are valid; `undefined` when the list is empty or contains an invalid entry.
+全部合法时为最小值；列表为空或含非法项时为 `undefined`。
 
 ## Remarks
 
-If any side's declaration is invalid, the whole result is `undefined` and the caller translates it into `invalid_message`. It **does not skip invalid entries and continue with the minimum** — that would let a miswritten limit be silently ignored while the faulty side keeps working with its own (possibly larger) value.
+任何一方的声明非法就整体返回 `undefined`，由调用方翻译成 `invalid_message`。
+**不跳过非法项继续取最小值**——那会让一个写错的上限被静默忽略，
+而错误的一侧仍按自己的（可能更大的）值工作。

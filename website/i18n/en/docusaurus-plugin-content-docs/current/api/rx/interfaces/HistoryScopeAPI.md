@@ -1,9 +1,9 @@
 # HistoryScopeAPI
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L231)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:240](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L240)
 
-History scope API
-All scopes return the same interface, eliminating special cases
+历史记录作用域 API
+所有作用域返回统一的接口，消除特殊情况
 
 ## Properties
 
@@ -13,9 +13,9 @@ All scopes return the same interface, eliminating special cases
 count$: Observable<number>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L240)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:249](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L249)
 
-Total number of history records
+历史记录总数
 
 ---
 
@@ -25,9 +25,9 @@ Total number of history records
 histories$: Observable<HistoryItem[]>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L234)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L243)
 
-Stream of history records
+历史记录流
 
 ---
 
@@ -40,9 +40,9 @@ redoBarrier$: Observable<{
 } | null>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L260)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:269](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L269)
 
-Why the redo stack stops where it does; same measure as [HistoryScopeAPI.undoBarrier$](#undobarrier)
+重做栈停在哪儿的原因，口径同 [HistoryScopeAPI.undoBarrier$](#undobarrier)
 
 ---
 
@@ -52,9 +52,9 @@ Why the redo stack stops where it does; same measure as [HistoryScopeAPI.undoBar
 redoCount$: Observable<number>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L244)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L253)
 
-Number of redoable records
+可重做数量
 
 ---
 
@@ -64,9 +64,9 @@ Number of redoable records
 redoHistories$: Observable<HistoryItem[]>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L238)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L247)
 
-Stream of redoable history records
+可重做的历史记录流
 
 ---
 
@@ -76,7 +76,7 @@ Stream of redoable history records
 type: HistoryScopeType;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L232)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L241)
 
 ---
 
@@ -89,13 +89,15 @@ undoBarrier$: Observable<{
 } | null>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L253)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:262](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L262)
 
-Why the undo stack stops where it does: set when one more step back would be a change already inherited by a child branch, otherwise `null`.
+撤销栈停在哪儿的原因：再往前一步是已被子分支继承的变更时给出，否则 `null`。
 
 #### Remarks
 
-Changes on the current branch no later than a child branch's fork point have already been inherited by that child branch. Undoing or redoing them would make the reverse patches recorded by the child branch stale, so switching back to the current branch would read wrong values; that is why they do not appear in [HistoryScopeAPI.undoHistories$](#undohistories) and `undo()` cannot reach them. The undo stack stops at the fork point, and this explains why. Once the child branches that inherited them are deleted, the restriction is lifted.
+当前分支上不晚于某条子分支分叉点的变更已被那条子分支继承。撤销或重做它们会让子分支记下的反向补丁过期，
+切回当前分支时读到错值，所以它们不进 [HistoryScopeAPI.undoHistories$](#undohistories)，`undo()` 也撤不到；
+撤销栈停在分叉点，这里说明为什么。删掉继承它们的子分支之后限制随之解除。
 
 ---
 
@@ -105,9 +107,9 @@ Changes on the current branch no later than a child branch's fork point have alr
 undoCount$: Observable<number>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L242)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L251)
 
-Number of undoable records
+可撤销数量
 
 ---
 
@@ -117,9 +119,9 @@ Number of undoable records
 undoHistories$: Observable<HistoryItem[]>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L236)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L245)
 
-Stream of undoable history records
+可撤销的历史记录流
 
 ## Methods
 
@@ -129,9 +131,9 @@ Stream of undoable history records
 redo(step?): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:265](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L265)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:274](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L274)
 
-Redo operation; does nothing when redoing up to the step blocked by [HistoryScopeAPI.redoBarrier$](#redobarrier)
+重做操作；重做到 [HistoryScopeAPI.redoBarrier$](#redobarrier) 拦住的那一步时什么也不做
 
 #### Parameters
 
@@ -151,9 +153,9 @@ Redo operation; does nothing when redoing up to the step blocked by [HistoryScop
 undo(step?): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L263)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:272](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L272)
 
-Undo operation; does nothing when undoing up to the step blocked by [HistoryScopeAPI.undoBarrier$](#undobarrier)
+撤销操作；撤到 [HistoryScopeAPI.undoBarrier$](#undobarrier) 拦住的那一步时什么也不做
 
 #### Parameters
 

@@ -4,29 +4,30 @@
 function isRepositorySyncEnabled(repoSync?): boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L234)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L234)
 
-Judges whether a repository's sync switch is in the enabled state.
+判定仓库的同步开关是否处于启用状态
 
 ## Parameters
 
-| Parameter   | Type                                                                      | Description                                                                                           |
-| ----------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `repoSync?` | [`RepositorySyncSwitch`](../interfaces/RepositorySyncSwitch.md) \| `null` | The repository's sync record on the current branch; pass `undefined` / `null` when no record is found |
+| Parameter   | Type                                                                           | Description                                                   |
+| ----------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `repoSync?` | [`RepositorySyncSwitch`](/api/rx/interfaces/RepositorySyncSwitch.md) \| `null` | 该仓库在当前分支上的同步记录；查不到时传 `undefined` / `null` |
 
 ## Returns
 
 `boolean`
 
-Whether it is enabled.
+是否启用
 
 ## Remarks
 
-**A missing record counts as enabled**: `RxDBSync` is created lazily (written only on the first sync, and the write is `enabled = true`); treating "no record" as disabled would make any repository's first sync block itself.
+**查不到记录视为启用**：`RxDBSync` 是懒创建的（首次同步时才写入，且写入即
+`enabled = true`），把「没有记录」当成禁用会让任何仓库的第一次同步都被自己挡住。
 
 ## Example
 
 ```ts
-isRepositorySyncEnabled(undefined); // true —— has never synced
+isRepositorySyncEnabled(undefined); // true —— 还没同步过
 isRepositorySyncEnabled({ enabled: false }); // false
 ```

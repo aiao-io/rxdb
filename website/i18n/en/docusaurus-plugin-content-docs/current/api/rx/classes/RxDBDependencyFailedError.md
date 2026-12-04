@@ -1,14 +1,14 @@
 # RxDBDependencyFailedError
 
-Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L128)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L128)
 
-A dependency repository sync failed, so this repository was not synced at all
+依赖仓库同步失败，导致本仓库整个没有被同步
 
 ## Remarks
 
-Replaces the old `skipped: 'Dependency failed'` — that string said neither which dependency failed
-nor why, and because it had no `error` field, callers `await`ed a **successful**
-Promise while the target repository synced not a single change.
+取代原先的 `skipped: 'Dependency failed'` —— 那个字符串既不说是哪个依赖挂了、
+也不说为什么，并且因为没有 `error` 字段，调用方 `await` 到的是一个**成功**的
+Promise，而目标仓一条变更都没同步。
 
 ## Example
 
@@ -17,17 +17,14 @@ try {
   await pullRepository(vm, 'public', 'Comment');
 } catch (error) {
   if (error instanceof RxDBDependencyFailedError) {
-    console.warn(
-      `${repositoryKey(error.dependency)} failed, ${repositoryKey(error.repository)} not synced`,
-      error.cause
-    );
+    console.warn(`${repositoryKey(error.dependency)} 挂了，${repositoryKey(error.repository)} 没同步`, error.cause);
   }
 }
 ```
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -41,15 +38,15 @@ new RxDBDependencyFailedError(
 ): RxDBDependencyFailedError;
 ```
 
-Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L129)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L129)
 
 #### Parameters
 
-| Parameter    | Type                                                            | Description                                                          |
-| ------------ | --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `repository` | [`RepositoryIdentifier`](../interfaces/RepositoryIdentifier.md) | The repository that was not synced because of the dependency failure |
-| `dependency` | [`RepositoryIdentifier`](../interfaces/RepositoryIdentifier.md) | The dependency repository that directly caused the blockage          |
-| `cause`      | `Error`                                                         | The root cause of the dependency repository's failure                |
+| Parameter    | Type                                                                 | Description                  |
+| ------------ | -------------------------------------------------------------------- | ---------------------------- |
+| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 因依赖失败而没有被同步的仓库 |
+| `dependency` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 直接导致阻断的依赖仓库       |
+| `cause`      | `Error`                                                              | 依赖仓库失败的根因           |
 
 #### Returns
 
@@ -57,7 +54,7 @@ Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:129](https://gith
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -67,13 +64,13 @@ Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:129](https://gith
 readonly cause: Error;
 ```
 
-Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L135)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L135)
 
-The root cause of the dependency repository's failure
+依赖仓库失败的根因
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -83,9 +80,9 @@ The root cause of the dependency repository's failure
 readonly dependency: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L133)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L133)
 
-The dependency repository that directly caused the blockage
+直接导致阻断的依赖仓库
 
 ---
 
@@ -95,11 +92,11 @@ The dependency repository that directly caused the blockage
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -109,11 +106,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -123,9 +120,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L131)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L131)
 
-The repository that was not synced because of the dependency failure
+因依赖失败而没有被同步的仓库
 
 ---
 
@@ -135,11 +132,11 @@ The repository that was not synced because of the dependency failure
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -149,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -163,7 +160,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -173,7 +170,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -232,7 +229,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -242,7 +239,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -261,4 +258,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

@@ -4,18 +4,18 @@
 function MenuTree(props): ReactElement;
 ```
 
-Defined in: [layout/menu-tree.tsx:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-react/src/layout/menu-tree.tsx#L136)
+Defined in: [layout/menu-tree.tsx:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L136)
 
-Sidebar menu tree: collapsible groups (accordion controlled by preferences), current page highlighted, flattened when collapsed to an icon rail.
+侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。
 
 ## Parameters
 
-| Parameter | Type                                              | Description     |
-| --------- | ------------------------------------------------- | --------------- |
-| `props`   | [`MenuTreeProps`](../interfaces/MenuTreeProps.md) | Menu and shape. |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `props`   | [`MenuTreeProps`](/api/rx-admin-react/interfaces/MenuTreeProps.md) | 菜单与形态。 |
 
 ## Returns
 
 `ReactElement`
 
-The menu element.
+菜单元素。

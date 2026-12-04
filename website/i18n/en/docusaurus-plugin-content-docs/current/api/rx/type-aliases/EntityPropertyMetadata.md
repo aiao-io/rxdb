@@ -17,16 +17,15 @@ type EntityPropertyMetadata =
   | SetRequired<KeyValueProperty, 'columnName'>;
 ```
 
-Defined in: [packages/rx/src/entity/property-types.interface.ts:494](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L494)
+Defined in: [rx/src/entity/property-types.interface.ts:494](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L494)
 
-Union type of field metadata after normalization
+归一化之后的字段元数据联合类型
 
 ## Remarks
 
-This and [EntityPropertyMetadataOptions](EntityPropertyMetadataOptions.md) are the **before/after states** of the same set of
-shapes: users declare the Options state, and `transitionMetadata()` produces this type, the only difference being
-`columnName` going from optional to required (defaulting to `name` when omitted). Splitting into two types spares all
-metadata-consuming code from guarding against the empty case at every column-name lookup.
+与 [EntityPropertyMetadataOptions](/api/rx/type-aliases/EntityPropertyMetadataOptions.md) 是同一组形状的**前后两态**：用户声明的是 Options 态，
+`transitionMetadata()` 处理后得到本类型，差别只在 `columnName` 从可选变必填（缺省时取 `name`）。
+分成两个类型是为了让「读元数据的代码」不必在每个取列名的地方兜一次空。
 
-Therefore any side that consumes metadata should ask for this type, not Options — receiving Options means the
-upstream forgot `transitionMetadata()`.
+因此凡是消费元数据的一侧都应该要本类型，而不是 Options——拿到 Options 意味着
+上游漏了 `transitionMetadata()`。

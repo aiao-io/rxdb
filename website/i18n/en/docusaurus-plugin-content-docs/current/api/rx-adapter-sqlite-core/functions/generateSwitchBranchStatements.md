@@ -4,16 +4,16 @@
 function generateSwitchBranchStatements(adapter, branchId): string[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/switch\_branch.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L46)
+Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L46)
 
-Generates the sequence of SQL statements to execute when switching branches, returned in execution order.
+生成切换分支要执行的 SQL 语句序列，按执行顺序返回。
 
 ## Parameters
 
-| Parameter  | Type                                                           |
-| ---------- | -------------------------------------------------------------- |
-| `adapter`  | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) |
-| `branchId` | `string`                                                       |
+| Parameter  | Type                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `branchId` | `string`                                                                                |
 
 ## Returns
 
@@ -21,11 +21,11 @@ Generates the sequence of SQL statements to execute when switching branches, ret
 
 ## Remarks
 
-Split into an array rather than assembled into one block because **result set collection** follows statement boundaries: oo1's `db.exec()`
-only collects the rows of the first statement that "has result columns" for multi-statement SQL (`evalFirstResult`). Once the branch switch is split into
-"extinguish + light up" two `RETURNING` statements, joining them together into one `execute()` means the light-up statement's rows
-can never reach [transaction\_sqlite\_result](transaction_sqlite_result.md) — the target branch's cached entities stay at `activated = false`,
-while the SQL itself executes fine, with no error at all.
+分成数组而不是拼成一整段，是因为**结果集的收集**按语句边界走：oo1 的 `db.exec()`
+对多语句 SQL 只收第一条「有结果列」的语句的行（`evalFirstResult`）。切换分支拆成
+「熄灭 + 点亮」两条 `RETURNING` 之后，拼在一起交给一次 `execute()`，点亮那条的行
+就再也进不了 [transaction\_sqlite\_result](/api/rx-adapter-sqlite-core/functions/transaction_sqlite_result.md)——目标分支的缓存实体停在 `activated = false`，
+而 SQL 本身执行得好好的，没有任何报错。
 
-So callers either `execute()` statement by statement ([switch\_branch](switch_branch.md), which needs those rows to dispatch events),
-or join them and execute once (paths that only care about the write side effects, such as [withTriggersDisabled](withTriggersDisabled.md)).
+所以调用方要么逐条 `execute()`（[switch\_branch](/api/rx-adapter-sqlite-core/functions/switch_branch.md)，它要那些行来派发事件），
+要么拼起来一次性执行（只关心写入副作用的路径，如 [withTriggersDisabled](/api/rx-adapter-sqlite-core/functions/withTriggersDisabled.md)）。

@@ -1,20 +1,26 @@
 # HandshakeMessage
 
-Defined in: [types.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L115)
+Defined in: [types.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L115)
 
-The handshake message.
+握手消息。
 
 ## Remarks
 
-This is the **only** message that must go through `window.postMessage`, because no channel exists yet at this point. It carries a `MessagePort` (item 0 of the `transfer` array): the connector keeps `port1` and hands out `port2`; after the handshake, all bidirectional events, commands and responses go through this port and no longer appear on the `window` bus.
+这是**唯一**必须走 `window.postMessage` 的消息，因为此时还没有信道可用。
+它随附一个 `MessagePort`（`transfer` 数组的第 0 项）：连接器留 `port1`，
+把 `port2` 交出去；握手之后双向的事件、命令、响应全部走这个端口，
+不再出现在 `window` 总线上。
 
-What the port buys is "not being eavesdropped after the handshake" — cross-origin iframes and scripts injected later see nothing. It does not buy "identity authentication at handshake time": any `message` listener in the same realm can read the same `event.ports`. That layer is covered by [DevToolsCapability](../type-aliases/DevToolsCapability.md).
+端口买到的是「握手之后不再被旁听」——跨源 iframe 和后来注入的脚本什么都看不到。
+它买不到「握手当时的身份认证」：同 realm 的任何 `message` 监听器都能读到
+同一个 `event.ports`。这一层由 [DevToolsCapability](/api/rx-devtools/type-aliases/DevToolsCapability.md) 兜底。
 
-The `null` payload is the compatibility form within the deprecation window (produced by old connectors); new connectors always send [HandshakePayload](HandshakePayload.md).
+`null` 载荷是弃用窗口内的兼容形态（旧连接器产出）；新连接器一律发送
+[HandshakePayload](/api/rx-devtools/interfaces/HandshakePayload.md)。
 
 ## Extends
 
-- [`DevToolsMessage`](DevToolsMessage.md)&lt;[`HandshakePayload`](HandshakePayload.md) \| `null`&gt;
+- [`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md)&lt;[`HandshakePayload`](/api/rx-devtools/interfaces/HandshakePayload.md) \| `null`&gt;
 
 ## Properties
 
@@ -24,11 +30,11 @@ The `null` payload is the compatibility form within the deprecation window (prod
 direction: 'page-to-devtools';
 ```
 
-Defined in: [types.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L117)
+Defined in: [types.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L117)
 
 #### Overrides
 
-[`DevToolsMessage`](DevToolsMessage.md).[`direction`](DevToolsMessage.md#direction)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`direction`](/api/rx-devtools/interfaces/DevToolsMessage.md#direction)
 
 ---
 
@@ -38,11 +44,11 @@ Defined in: [types.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 payload: HandshakePayload | null;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`payload`](DevToolsMessage.md#payload)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`payload`](/api/rx-devtools/interfaces/DevToolsMessage.md#payload)
 
 ---
 
@@ -52,11 +58,11 @@ Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`sequence`](DevToolsMessage.md#sequence)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`sequence`](/api/rx-devtools/interfaces/DevToolsMessage.md#sequence)
 
 ---
 
@@ -66,11 +72,11 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`source`](DevToolsMessage.md#source)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`source`](/api/rx-devtools/interfaces/DevToolsMessage.md#source)
 
 ---
 
@@ -80,11 +86,11 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`tabId`](DevToolsMessage.md#tabid)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`tabId`](/api/rx-devtools/interfaces/DevToolsMessage.md#tabid)
 
 ---
 
@@ -94,11 +100,11 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 #### Inherited from
 
-[`DevToolsMessage`](DevToolsMessage.md).[`timestamp`](DevToolsMessage.md#timestamp)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`timestamp`](/api/rx-devtools/interfaces/DevToolsMessage.md#timestamp)
 
 ---
 
@@ -108,8 +114,8 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccf
 type: 'HANDSHAKE';
 ```
 
-Defined in: [types.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L116)
+Defined in: [types.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L116)
 
 #### Overrides
 
-[`DevToolsMessage`](DevToolsMessage.md).[`type`](DevToolsMessage.md#type)
+[`DevToolsMessage`](/api/rx-devtools/interfaces/DevToolsMessage.md).[`type`](/api/rx-devtools/interfaces/DevToolsMessage.md#type)

@@ -4,21 +4,21 @@
 function rewriteOpfsProxyWorkerUrl(scriptUrl, opfsProxyPath): string | URL;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L134)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L134)
 
-Rewrites sqlite3's built-in OPFS proxy worker URL to a user-provided path.
+把 sqlite3 内置的 OPFS proxy worker URL 重写到用户提供的路径。
 
-Used for scenarios where the bundler outputs the worker script to a non-default location; non-proxy URLs are returned as-is.
+用于 bundler 把 worker 脚本输出到非默认位置的场景；非 proxy URL 原样返回。
 
 ## Parameters
 
-| Parameter       | Type              | Description                                                     |
-| --------------- | ----------------- | --------------------------------------------------------------- |
-| `scriptUrl`     | `string` \| `URL` | Original worker URL (from sqlite3's internal `new Worker(...)`) |
-| `opfsProxyPath` | `string`          | Alternative path specified by the user                          |
+| Parameter       | Type              | Description                                            |
+| --------------- | ----------------- | ------------------------------------------------------ |
+| `scriptUrl`     | `string` \| `URL` | 原始 worker URL（来自 sqlite3 内部 `new Worker(...)`） |
+| `opfsProxyPath` | `string`          | 用户指定的替代路径                                     |
 
 ## Returns
 
 `string` \| `URL`
 
-The replaced URL (the original value when it does not match)
+替换后的 URL（若不匹配则返回原值）

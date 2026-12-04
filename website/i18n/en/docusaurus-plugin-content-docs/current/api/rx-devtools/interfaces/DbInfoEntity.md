@@ -1,8 +1,8 @@
 # DbInfoEntity
 
-Defined in: [types.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L204)
+Defined in: [types.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L204)
 
-The summary of a single entity in `DB_INFO`.
+`DB_INFO` 中单个实体的摘要。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The summary of a single entity in `DB_INFO`.
 encryptedFields: string[];
 ```
 
-Defined in: [types.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L210)
+Defined in: [types.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L210)
 
-The top-level field names of this entity marked as encrypted by metadata; these fields are already masked in query results.
+该实体被 metadata 标记为加密的顶层字段名；查询结果里这些字段已被遮罩。
 
 ---
 
@@ -24,9 +24,9 @@ The top-level field names of this entity marked as encrypted by metadata; these 
 name: string;
 ```
 
-Defined in: [types.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L206)
+Defined in: [types.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L206)
 
-The entity name (without the namespace).
+实体名（不含 namespace）。
 
 ---
 
@@ -36,6 +36,6 @@ The entity name (without the namespace).
 namespace: string;
 ```
 
-Defined in: [types.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L208)
+Defined in: [types.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L208)
 
-The namespace the entity belongs to; `'public'` when not declared.
+实体所属 namespace；未声明时为 `'public'`。

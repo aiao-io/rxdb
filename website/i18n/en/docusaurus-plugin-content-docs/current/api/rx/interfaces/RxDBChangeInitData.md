@@ -1,8 +1,8 @@
 # RxDBChangeInitData
 
-Defined in: [packages/rx/src/system/types.ts:655](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L655)
+Defined in: [rx/src/system/types.ts:655](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L655)
 
-Initialization data.
+初始化数据
 
 ## Properties
 
@@ -12,9 +12,9 @@ Initialization data.
 createdAt?: Date;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:696](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L696)
+Defined in: [rx/src/system/types.ts:696](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L696)
 
-Creation time.
+创建时间
 
 #### Default
 
@@ -30,9 +30,9 @@ new Date();
 entity?: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:679](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L679)
+Defined in: [rx/src/system/types.ts:679](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L679)
 
-Entity.
+实体
 
 ---
 
@@ -42,9 +42,9 @@ Entity.
 entityId?: RxDBEntityId;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:683](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L683)
+Defined in: [rx/src/system/types.ts:683](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L683)
 
-Entity ID.
+实体 ID
 
 ---
 
@@ -54,9 +54,9 @@ Entity ID.
 id?: number;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:659](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L659)
+Defined in: [rx/src/system/types.ts:659](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L659)
 
-id.
+id
 
 ---
 
@@ -66,9 +66,9 @@ id.
 inversePatch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:687](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L687)
+Defined in: [rx/src/system/types.ts:687](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L687)
 
-Inverse patch.
+逆向补丁
 
 ---
 
@@ -78,9 +78,9 @@ Inverse patch.
 namespace?: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:675](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L675)
+Defined in: [rx/src/system/types.ts:675](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L675)
 
-Namespace.
+命名空间
 
 ---
 
@@ -90,9 +90,9 @@ Namespace.
 patch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:691](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L691)
+Defined in: [rx/src/system/types.ts:691](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L691)
 
-Patch.
+补丁
 
 ---
 
@@ -102,9 +102,9 @@ Patch.
 redoInvalidatedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:713](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L713)
+Defined in: [rx/src/system/types.ts:713](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L713)
 
-Redo invalidation time.
+Redo 失效时间
 
 ---
 
@@ -114,9 +114,9 @@ Redo invalidation time.
 remoteId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:663](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L663)
+Defined in: [rx/src/system/types.ts:663](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L663)
 
-Remote ID.
+远程 ID
 
 ---
 
@@ -126,9 +126,9 @@ Remote ID.
 revertChangedAt?: Date | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:705](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L705)
+Defined in: [rx/src/system/types.ts:705](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L705)
 
-Revert time.
+撤销时间
 
 ---
 
@@ -138,9 +138,9 @@ Revert time.
 revertChangeId?: number | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:709](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L709)
+Defined in: [rx/src/system/types.ts:709](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L709)
 
-Revert change ID.
+撤销变更 ID
 
 ---
 
@@ -150,9 +150,9 @@ Revert change ID.
 transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:671](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L671)
+Defined in: [rx/src/system/types.ts:671](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L671)
 
-Transaction ID.
+事务 ID
 
 ---
 
@@ -162,9 +162,9 @@ Transaction ID.
 type?: string;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:667](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L667)
+Defined in: [rx/src/system/types.ts:667](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L667)
 
-Type.
+类型
 
 ---
 
@@ -174,9 +174,9 @@ Type.
 updatedAt?: Date;
 ```
 
-Defined in: [packages/rx/src/system/types.ts:701](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L701)
+Defined in: [rx/src/system/types.ts:701](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L701)
 
-Update time.
+更新时间
 
 #### Default
 

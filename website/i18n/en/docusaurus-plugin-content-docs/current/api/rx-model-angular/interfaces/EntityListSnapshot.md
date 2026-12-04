@@ -4,19 +4,19 @@ sidebar_label: 'EntityListSnapshot⟨T⟩'
 
 # EntityListSnapshot`<T>`
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:5
+Defined in: [rx-model/dist/entity-list/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L5)
 
-List snapshot of the current query, pagination, selection, records and capability constraints.
+当前查询、分页、选择、记录及能力约束的列表快照。
 
 ## Extended by
 
-- [`QueryTableSnapshot`](QueryTableSnapshot.md)
+- [`QueryTableSnapshot`](/api/rx-model-angular/interfaces/QueryTableSnapshot.md)
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                       | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -26,7 +26,7 @@ List snapshot of the current query, pagination, selection, records and capabilit
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:18
+Defined in: [rx-model/dist/entity-list/headless.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L18)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:18
 readonly error: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:17
+Defined in: [rx-model/dist/entity-list/headless.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L17)
 
 ---
 
@@ -46,9 +46,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:17
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:14
+Defined in: [rx-model/dist/entity-list/headless.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L14)
 
-Whether there is a next page; empty when the data source does not provide a total count.
+是否还有下一页；数据源未提供总数时为空。
 
 ---
 
@@ -58,7 +58,7 @@ Whether there is a next page; empty when the data source does not provide a tota
 readonly loading: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:16
+Defined in: [rx-model/dist/entity-list/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L16)
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:16
 readonly page: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:8
+Defined in: [rx-model/dist/entity-list/headless.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L8)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:8
 readonly pageSize: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:9
+Defined in: [rx-model/dist/entity-list/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L9)
 
 ---
 
@@ -88,7 +88,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:9
 readonly query: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:6
+Defined in: [rx-model/dist/entity-list/headless.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L6)
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:6
 readonly records: readonly T[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:10
+Defined in: [rx-model/dist/entity-list/headless.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L10)
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:10
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:15
+Defined in: [rx-model/dist/entity-list/headless.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L15)
 
 ---
 
@@ -118,7 +118,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:15
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:7
+Defined in: [rx-model/dist/entity-list/headless.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L7)
 
 ---
 
@@ -128,6 +128,6 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:7
 readonly total: number | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/headless.d.ts:12
+Defined in: [rx-model/dist/entity-list/headless.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L12)
 
-The known total count; empty when the data source does not provide it.
+已知总数；数据源未提供时为空。

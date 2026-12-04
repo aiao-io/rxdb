@@ -1,20 +1,20 @@
-# rxdb-plugin-history
+# rx-plugin-history
 
-> Implements: [US-025 Core plugin extraction](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
-History, undo/redo and branches. Once installed, `rxdb.versionManager` exists.
+历史、撤销重做与分支。装上它，`rxdb.versionManager` 才存在。
 
-What the core `@aiao/rx` keeps is the **primitives**: the three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding/decoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — the change log trigger writes `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moves into this package is the **consumer**: reading history, undo/redo, and creating/switching/merging/deleting branches.
+核心 `@aiao/rx` 保留的是**原语**：三张系统表（`RxDBBranch` / `RxDBChange` / `RxDBSync`）、变更编解码、冲突模型、同步资格判定，以及 `getCurrentBranch()`。这些东西并不专属历史子系统——变更日志触发器直接写 `branchId`，`RxDBChange.branch` 会生成真实的 `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
 
-Push/pull sync scheduling is **not here**; it lives in [`@aiao/rx-plugin-sync`](../rx-plugin-sync/README.md): `rxdb.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`, with no dependency in the other direction — this package does not know the sync package.
+推拉同步的调度**不在这里**，它住在 [`@aiao/rx-plugin-sync`](/api/rx-plugin-sync/README.md)：`rxdb.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，反向没有依赖——本包不认识同步包。
 
-## Installation
+## 安装
 
 ```bash
 pnpm add @aiao/rx @aiao/rx-plugin-history
 ```
 
-## Usage
+## 使用
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
@@ -26,71 +26,71 @@ const rxdb = new RxDB({
   sync: `{ type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }`
 });
 
-// Pass the factory function itself, do not call it; must run before connect() — connect() calls init() internally
+// 传工厂函数本身，不要调用它；必须早于 connect()——connect() 内部就会调 init()
 rxdb.use(rxDBPluginHistory).adapter('wa-sqlite' /* … */);
 
 await rxdb.connect('wa-sqlite');
 
-// Undo / redo
+// 撤销重做
 await rxdb.versionManager.history().undo();
 await rxdb.versionManager.history(Note).redo(2);
 
-// Branches: edit on feature-a, switch back to main, then merge feature-a into the current branch
+// 分支：在 feature-a 上改完，切回 main，再把 feature-a 合进当前分支
 await rxdb.versionManager.createBranch('feature-a');
 await rxdb.versionManager.switchBranch('feature-a');
-// …edits on feature-a…
+// …在 feature-a 上的改动…
 await rxdb.versionManager.switchBranch('main');
 await rxdb.versionManager.mergeBranch('feature-a');
 ```
 
-The timing of `use()` matters: `use()` before `init()` installs the plugin during `init()`, afterwards it installs immediately, and `connect()` calls `init()` internally. Written after `connect()`, the first batch of changes has already missed the history subscription.
+`use()` 的时机是有意义的：`use()` 在 `init()` 之前调用则插件在 `init()` 时装上，之后调用则立即装上，而 `connect()` 内部会调 `init()`。写在 `connect()` 后面，第一批变更已经错过了历史订阅。
 
-## Main capabilities
+## 主要能力
 
-| Group      | Entries                                                                                                                                   |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| History    | `history(scope?)` → `histories$` / `undoHistories$` / `redoHistories$` / `count$` / `undoBarrier$` / `redoBarrier$` / `undo()` / `redo()` |
-| Branches   | `createBranch()` / `switchBranch()` / `mergeBranch()` / `removeBranch()`                                                                  |
-| Comparison | `compareBranches()` / `previewMerge()`: compare two branches and preview a merge (with overwrite annotations) without switching branches  |
-| Counts     | `pushableCount$` / `pullableCount$`                                                                                                       |
-| Restore    | `restoreEntity()`                                                                                                                         |
+| 分组 | 入口                                                                                                                                      |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 历史 | `history(scope?)` → `histories$` / `undoHistories$` / `redoHistories$` / `count$` / `undoBarrier$` / `redoBarrier$` / `undo()` / `redo()` |
+| 分支 | `createBranch()` / `switchBranch()` / `mergeBranch()` / `removeBranch()`                                                                  |
+| 对比 | `compareBranches()` / `previewMerge()`：不切换分支就对比两条分支、预览一次合并（含覆盖标注）                                              |
+| 计数 | `pushableCount$` / `pullableCount$`                                                                                                       |
+| 恢复 | `restoreEntity()`                                                                                                                         |
 
-The scope of `history()` resolves from the argument: no argument = the whole database, an entity class = that repository, an instance = that row. Undoing a cross-scope transaction throws `RxDBCrossScopeTransactionError` instead of undoing only half — half a transaction is far harder to diagnose than a failure.
+`history()` 的作用域按入参解析：无参 = 整库，传实体类 = 该仓储，传实例 = 该行。撤销一个跨作用域事务时抛 `RxDBCrossScopeTransactionError`，而不是只撤一半——半个事务比失败难查得多。
 
-**Undo / redo stop at the fork point of child branches.** Changes on the current branch no newer than some child branch's fork point have already been inherited by that child branch: undoing or redoing them would stale the reverse patches recorded on the child branch, produce wrong values when switching back to the current branch, and distort comparisons and merge previews. So they do not appear in `undoHistories$`, and `undo()` / `redo()` do nothing when reaching that step; `undoBarrier$` / `redoBarrier$` give the reason (`{ reason: 'inherited_by_branch', branchIds }`), which the UI uses to explain why a button is disabled. Changes made before creating a branch cannot be undone after the branch exists — same as the rule that git never rewrites the history a branch is based on; the restriction lifts after deleting the child branches that inherited them. To change them back, just make the change again.
+**撤销 / 重做停在子分支的分叉点。** 当前分支上不晚于某条子分支分叉点的变更已被那条子分支继承：撤销或重做它们会让子分支记下的反向补丁过期，切回当前分支时读到错值，对比与合并预览也跟着失真。所以它们不进 `undoHistories$`，`undo()` / `redo()` 撤到那一步时什么也不做；`undoBarrier$` / `redoBarrier$` 给出原因（`{ reason: 'inherited_by_branch', branchIds }`），UI 拿它说明按钮为什么点不了。建分支之前的改动，建完分支就撤不了——与 git 分支所基于的历史不改写同一个道理；删掉继承它们的子分支之后限制解除。要改回去，就再改一次。
 
-When an instance is mounted on a writable checkout (the working tree plugin's `checkouts.mount()`), the current branch is the branch held by that table set: `mergeBranch()` merges into it and lands in that table set, only merging entities that belong to it; `previewMerge()` and `compareBranches()` follow the same rule (only listing members of that table set: entities not in the shadow table set stay untouched when switching branches in the checkout); the pushable count is 0 (only the main checkout syncs). A branch held by a writable checkout cannot be removed with `removeBranch()` — it throws `WorktreeBranchHeldError`.
+实例挂在可写检出位上时（工作树插件的 `checkouts.mount()`），当前分支是那套表持有的分支：`mergeBranch()` 合进它、落在那套表里，只合进得了这套表的实体，`previewMerge()` 与 `compareBranches()` 同一口径（只列这套表的成员：不进影子表集的实体在检出位里切分支时不动）；可推送计数是 0（只有主检出位同步）。被可写检出位持有的分支 `removeBranch()` 删不掉，抛 `WorktreeBranchHeldError`。
 
-## Without the plugin
+## 没装插件时
 
-`rxdb.versionManager` **does not exist** (reads `undefined`); the core does not provide a no-op shell. This is a visible contract for downstream, not a degraded path:
+`rxdb.versionManager` **不存在**（读到 `undefined`），核心不给一个什么都不做的空壳。这对下游是可见的契约而非退化路径：
 
-- **DevTools**: `DevToolsRxDB.versionManager` is an optional member, and connectors truthfully report "branch capability unavailable" instead of lying that "there are no branches".
-- **Sync state hub**: `SyncStateHub` stays in the core, but the pushable count is wired by this plugin via `bindPushableCount()`. Without the plugin, that reading is simply unmaintained — which is the truth. The pullable count belongs to `@aiao/rx-plugin-sync`: it catches the `requestPullableRefresh()` emitted by remote adapters.
-- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rx'`. Modules that only consume it without installing (framework components, shared UI) should write `import type {} from '@aiao/rx-plugin-history';` — it pulls the type declaration into the compilation unit while being fully erased at emit time, producing no runtime dependency.
+- **DevTools**：`DevToolsRxDB.versionManager` 是可选成员，连接器据实报「分支能力不可用」，不会把它谎报成「一个分支都没有」。
+- **同步状态枢纽**：`SyncStateHub` 留在核心，但可推送计数由本插件经 `bindPushableCount()` 接上。没装插件，那个读数就是无人维护——这正是实情。待拉数归 `@aiao/rx-plugin-sync`：它接住远端适配器发出的 `requestPullableRefresh()`。
+- **类型**：`versionManager` 由本包的 `declare module '@aiao/rx'` 声明。只消费、不负责安装的模块（框架组件、共享 UI）应写 `import type {} from '@aiao/rx-plugin-history';`——它把类型声明拉进编译单元，同时在 emit 时整句擦除，不产生运行时依赖。
 
-## Connection epochs
+## 连接纪元
 
-The plugin declares `lifecycle: 'scoped'`; all three host mutations are registered on the scope received by `install(scope)` and released in reverse order on `disconnectAll()`, with the host never calling `destroy()`: the `VersionManager` instance itself (together with `destroy()`), the `rxdb.versionManager` slot, and the `syncState.bindPushableCount()` subscription. Re-`connect()`ing installs a brand-new manager rather than resurrecting the previous epoch's — the event bus that one points to has already been dismantled.
+插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`VersionManager` 实例本身（连同 `destroy()`）、`rxdb.versionManager` 槽位、`syncState.bindPushableCount()` 订阅。重新 `connect()` 装的是一个全新的管理器，而不是复活上一纪元那个——后者指向的事件总线已经拆了。
 
-This package **declares no `inject`**, so it finishes installing during `init()`; `@aiao/rx-plugin-sync` declares `inject: ['plugin:history']`, so it waits for this package, and that slot only exists after `await connect()`.
+本包**不声明 `inject`**，所以它在 `init()` 里就装完；`@aiao/rx-plugin-sync` 声明了 `inject: ['plugin:history']`，要等本包装好才轮到它，那个槽位得 `await connect()` 之后才在。
 
-The plugin **declares no `inject`**: `VersionManager.init()` only attaches listeners and subscriptions and issues no adapter reads or writes. Declaring `adapter:local` would push installation behind the bootstrap chain, while the branch stream must be subscribed before the first `rxdb_change` event arrives.
+插件**不声明 `inject`**：`VersionManager.init()` 只挂监听与订阅，一条适配器读写都不发。声明 `adapter:local` 会把安装推到引导链之后，而分支流必须在第一条 `rxdb_change` 事件到达之前就订阅上。
 
-`@aiao/rx-plugin-history` — history, undo/redo and branches.
+`@aiao/rx-plugin-history` —— 历史、撤销重做与分支。
 
 ## Remarks
 
-The core `@aiao/rx` keeps only the **primitives**: the three system tables (RxDBBranch / `RxDBChange` /
-`RxDBSync`), change encoding/decoding, the conflict model and sync eligibility checks. The reason is that these do not belong to the history subsystem —
-the change log trigger writes `branchId` directly, `RxDBChange.branch` generates a real
-`REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`.
+核心 `@aiao/rx` 只保留**原语**：三张系统表（RxDBBranch / `RxDBChange` /
+`RxDBSync`）、变更编解码、冲突模型与同步资格判定。原因是这些东西并不属于历史子系统 ——
+变更日志触发器直接写 `branchId`，`RxDBChange.branch` 会生成真实的
+`REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。
 
-What moves into this package is the **consumer**: reading history, undo/redo, and creating/switching/merging/deleting branches.
+搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
 
-Push/pull sync scheduling is **not here**. After US-025 phase D it lives in `@aiao/rx-plugin-sync`:
-`rxdb.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`,
-with no dependency in the other direction — this package does not know the sync package.
+推拉同步的调度**不在这里**。US-025 阶段 D 之后它住在 `@aiao/rx-plugin-sync`：
+`rxdb.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，
+反向则没有依赖——本包不认识同步包。
 
 ## Example
 
@@ -100,59 +100,59 @@ import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 rxdb.use(rxDBPluginHistory);
 await rxdb.connect();
 
-// Undo / redo goes through the scoped API: no argument = the whole database, an entity class = that repository, an instance = that row
+// 撤销重做走作用域 API：无参 = 整库，传实体类 = 该仓储，传实例 = 该行
 await rxdb.versionManager.history().undo();
 ```
 
 ## Classes
 
-| Class                                                                       | Description                                                                |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [PushInFlightRegistry](classes/PushInFlightRegistry.md)                     | In-process registry of "which changes are currently flying to the remote". |
-| [RxDBCrossScopeTransactionError](classes/RxDBCrossScopeTransactionError.md) | Scoped undo / redo hit a cross-scope transaction                           |
-| [RxDBPluginHistory](classes/RxDBPluginHistory.md)                           | History / undo-redo / branch plugin.                                       |
+| Class                                                                                              | Description                                  |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [PushInFlightRegistry](/api/rx-plugin-history/classes/PushInFlightRegistry.md)                     | 「哪些变更此刻正在飞往远端」的进程内登记处。 |
+| [RxDBCrossScopeTransactionError](/api/rx-plugin-history/classes/RxDBCrossScopeTransactionError.md) | 作用域 undo / redo 撞上跨作用域事务          |
+| [RxDBPluginHistory](/api/rx-plugin-history/classes/RxDBPluginHistory.md)                           | 历史 / 撤销重做 / 分支插件。                 |
 
 ## Interfaces
 
-| Interface                                                            | Description                                                                                                                       |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| [BranchComparison](interfaces/BranchComparison.md)                   | The answer of `VersionManager.compareBranches()`.                                                                                 |
-| [BranchDiffEntry](interfaces/BranchDiffEntry.md)                     | The difference of one entity between two branches.                                                                                |
-| [MergePreview](interfaces/MergePreview.md)                           | The answer of `VersionManager.previewMerge()`.                                                                                    |
-| [MergePreviewEntry](interfaces/MergePreviewEntry.md)                 | An entity a merge would land on the target branch.                                                                                |
-| [MergePreviewOptions](interfaces/MergePreviewOptions.md)             | Options of `VersionManager.previewMerge()`.                                                                                       |
-| [NewBranchRowInput](interfaces/NewBranchRowInput.md)                 | Input of [write\_new\_branch](functions/write_new_branch.md): a new branch's position in the tree, plus an optional named commit. |
-| [PushInFlightSession](interfaces/PushInFlightSession.md)             | The claim handle held during one push call.                                                                                       |
-| [SwitchBranchActionReaders](interfaces/SwitchBranchActionReaders.md) | The minimal repository capabilities needed to compute switch-branch actions.                                                      |
-| [SwitchBranchStep](interfaces/SwitchBranchStep.md)                   | Branch switch step                                                                                                                |
-| [SyncHistoryBridge](interfaces/SyncHistoryBridge.md)                 | The history-side capabilities visible to the sync plugin.                                                                         |
-| [VersionManager](interfaces/VersionManager.md)                       | Version manager                                                                                                                   |
+| Interface                                                                                   | Description                                                                                                                     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [BranchComparison](/api/rx-plugin-history/interfaces/BranchComparison.md)                   | `VersionManager.compareBranches()` 的回答。                                                                                     |
+| [BranchDiffEntry](/api/rx-plugin-history/interfaces/BranchDiffEntry.md)                     | 一个实体在两条分支之间的差异。                                                                                                  |
+| [MergePreview](/api/rx-plugin-history/interfaces/MergePreview.md)                           | `VersionManager.previewMerge()` 的回答。                                                                                        |
+| [MergePreviewEntry](/api/rx-plugin-history/interfaces/MergePreviewEntry.md)                 | 一次合并会落在目标分支上的一个实体。                                                                                            |
+| [MergePreviewOptions](/api/rx-plugin-history/interfaces/MergePreviewOptions.md)             | `VersionManager.previewMerge()` 的选项。                                                                                        |
+| [NewBranchRowInput](/api/rx-plugin-history/interfaces/NewBranchRowInput.md)                 | [write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md) 的入参：一条新分支在树上的位置，以及可选的点名提交。 |
+| [PushInFlightSession](/api/rx-plugin-history/interfaces/PushInFlightSession.md)             | 一次 push 调用期间持有的认领句柄。                                                                                              |
+| [SwitchBranchActionReaders](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) | 算切换分支所需操作要用到的最小仓库能力。                                                                                        |
+| [SwitchBranchStep](/api/rx-plugin-history/interfaces/SwitchBranchStep.md)                   | 分支切换步骤                                                                                                                    |
+| [SyncHistoryBridge](/api/rx-plugin-history/interfaces/SyncHistoryBridge.md)                 | 同步插件可见的历史侧能力。                                                                                                      |
+| [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md)                       | 版本管理器                                                                                                                      |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                              |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [BranchDiffOperation](type-aliases/BranchDiffOperation.md)           | The net operation of one entity between the two sides.                                   |
-| [MergePreviewConflict](type-aliases/MergePreviewConflict.md)         | The four situations where a merge hits changes made on the target branch since the fork. |
-| [RxDBPluginHistoryOptions](type-aliases/RxDBPluginHistoryOptions.md) | This plugin currently accepts no options                                                 |
+| Type Alias                                                                                  | Description                                  |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [BranchDiffOperation](/api/rx-plugin-history/type-aliases/BranchDiffOperation.md)           | 一个实体在两侧之间的净操作。                 |
+| [MergePreviewConflict](/api/rx-plugin-history/type-aliases/MergePreviewConflict.md)         | 一次合并撞上目标分支分叉以来改动的四种情形。 |
+| [RxDBPluginHistoryOptions](/api/rx-plugin-history/type-aliases/RxDBPluginHistoryOptions.md) | 本插件当前不接受任何选项                     |
 
 ## Variables
 
-| Variable                                            | Description             |
-| --------------------------------------------------- | ----------------------- |
-| [rxDBPluginHistory](variables/rxDBPluginHistory.md) | History plugin factory. |
+| Variable                                                                   | Description    |
+| -------------------------------------------------------------------------- | -------------- |
+| [rxDBPluginHistory](/api/rx-plugin-history/variables/rxDBPluginHistory.md) | 历史插件工厂。 |
 
 ## Functions
 
-| Function                                                                                  | Description                                                                                                                                           |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [assert\_branch\_id\_free\_on\_remote](functions/assert_branch_id_free_on_remote.md)      | Rejects when the remote already has a branch with the same name.                                                                                      |
-| [compute\_switch\_branch\_actions](functions/compute_switch_branch_actions.md)            | Uses the given repositories to compute the writes for "switching from the current active branch to `branchId`" — the body of switch\_branch\_actions. |
-| [find\_branch\_path\_to\_root](functions/find_branch_path_to_root.md)                     | Walks `parentId` from a branch to the root of its tree, returning all branches passed through (including itself, with the root last).                 |
-| [find\_switch\_branch\_step](functions/find_switch_branch_step.md)                        | Computes the switch path between two nodes in the tree                                                                                                |
-| [forkPointOf](functions/forkPointOf.md)                                                   | Reads a branch's fork point change id.                                                                                                                |
-| [get\_branch\_max\_change](functions/get_branch_max_change.md)                            | Reads a branch's current tip: the largest-id change among its own un-reverted changes.                                                                |
-| [get\_switch\_version\_actions](functions/get_switch_version_actions.md)                  | Folds a sequence of changes into the writes for switching versions.                                                                                   |
-| [isIgnorableDetachedVersionEventError](functions/isIgnorableDetachedVersionEventError.md) | Decides whether an error of a detached event task is ignorable                                                                                        |
-| [keep\_table\_set\_actions](functions/keep_table_set_actions.md)                          | The increment keeps only entities managed by this table set; the rule is table\_set\_scope.                                                           |
-| [write\_new\_branch](functions/write_new_branch.md)                                       | Writes a new branch inside the caller's transaction: the branch row, plus the rows of each system contributor.                                        |
+| Function                                                                                                         | Description                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [assert\_branch\_id\_free\_on\_remote](/api/rx-plugin-history/functions/assert_branch_id_free_on_remote.md)      | 远端已有同名分支就拒绝。                                                                           |
+| [compute\_switch\_branch\_actions](/api/rx-plugin-history/functions/compute_switch_branch_actions.md)            | 用给定的仓库算「从当前 active 分支切到 `branchId`」要落的增删改—— switch\_branch\_actions 的本体。 |
+| [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md)                     | 沿 `parentId` 从一条分支走到它所在树的根，返回途经的全部分支（含自己，根在最后）。                 |
+| [find\_switch\_branch\_step](/api/rx-plugin-history/functions/find_switch_branch_step.md)                        | 算出树上两个节点之间的切换路径                                                                     |
+| [forkPointOf](/api/rx-plugin-history/functions/forkPointOf.md)                                                   | 读取分支的分叉点变更 id。                                                                          |
+| [get\_branch\_max\_change](/api/rx-plugin-history/functions/get_branch_max_change.md)                            | 读一条分支当前的 tip：它自己那些未被回滚的变更里 id 最大的那条。                                   |
+| [get\_switch\_version\_actions](/api/rx-plugin-history/functions/get_switch_version_actions.md)                  | 把一串变更折叠成切换版本要落的增删改。                                                             |
+| [isIgnorableDetachedVersionEventError](/api/rx-plugin-history/functions/isIgnorableDetachedVersionEventError.md) | 判断游离事件任务的错误是否可忽略                                                                   |
+| [keep\_table\_set\_actions](/api/rx-plugin-history/functions/keep_table_set_actions.md)                          | 增量只留这套表管的实体，判定见 table\_set\_scope。                                                 |
+| [write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md)                                       | 在调用方的事务里写下一条新分支：分支行，再加每个系统贡献方的那几行。                               |

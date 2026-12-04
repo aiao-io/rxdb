@@ -16,12 +16,11 @@ type FieldFormatConfigKey =
   | 'unit';
 ```
 
-Defined in: [packages/rx/src/entity/metadata-validate.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L121)
+Defined in: [rx/src/entity/metadata-validate.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L123)
 
-The full set of `format` config keys (excluding `kind` itself).
+`format` 配置键全集（不含 `kind` 本身）。
 
 ## Remarks
 
-Registration-time validation and the field-descriptor DTO parser share the same key dictionary: the former decides
-"this kind must not have this key", the latter decides "this key is not part of the protocol, drop it". Two separate
-copies would inevitably drift.
+注册期校验与字段描述 DTO 解析器共用同一份键名字典：前者判「这个 kind 不该有这个键」，
+后者判「这个键不属于协议、直接丢弃」。两边各写一份必然漂移。

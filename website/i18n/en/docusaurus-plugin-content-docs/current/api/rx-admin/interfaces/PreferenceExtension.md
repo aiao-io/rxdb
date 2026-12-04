@@ -1,8 +1,8 @@
 # PreferenceExtension
 
-Defined in: [preferences/schema/types.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L77)
+Defined in: [preferences/schema/types.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L77)
 
-A business custom preference; the value is stored under `extension.<key>`.
+业务自定义偏好：值存放在 `extension.<key>`。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A business custom preference; the value is stored under `extension.<key>`.
 readonly defaultValue: string | number | boolean;
 ```
 
-Defined in: [preferences/schema/types.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L83)
+Defined in: [preferences/schema/types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L83)
 
-The default value; its type must match `type`.
+默认值，类型必须与 `type` 匹配。
 
 ---
 
@@ -24,9 +24,9 @@ The default value; its type must match `type`.
 readonly hint?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L89)
+Defined in: [preferences/schema/types.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L89)
 
-The literal description.
+字面量说明。
 
 ---
 
@@ -36,9 +36,9 @@ The literal description.
 readonly hintKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L91)
+Defined in: [preferences/schema/types.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L91)
 
-The description translation key.
+说明翻译键。
 
 ---
 
@@ -48,9 +48,9 @@ The description translation key.
 readonly key: string;
 ```
 
-Defined in: [preferences/schema/types.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L79)
+Defined in: [preferences/schema/types.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L79)
 
-The extension key, unique.
+扩展键，唯一。
 
 ---
 
@@ -60,9 +60,9 @@ The extension key, unique.
 readonly label?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L85)
+Defined in: [preferences/schema/types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L85)
 
-The literal title.
+字面量标题。
 
 ---
 
@@ -72,9 +72,9 @@ The literal title.
 readonly labelKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L87)
+Defined in: [preferences/schema/types.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L87)
 
-The title translation key.
+标题翻译键。
 
 ---
 
@@ -84,9 +84,9 @@ The title translation key.
 readonly max?: number;
 ```
 
-Defined in: [preferences/schema/types.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L101)
+Defined in: [preferences/schema/types.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L101)
 
-The upper bound for `number`.
+`number` 的上限。
 
 ---
 
@@ -96,9 +96,9 @@ The upper bound for `number`.
 readonly min?: number;
 ```
 
-Defined in: [preferences/schema/types.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L99)
+Defined in: [preferences/schema/types.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L99)
 
-The lower bound for `number`.
+`number` 的下限。
 
 ---
 
@@ -108,9 +108,9 @@ The lower bound for `number`.
 readonly options?: readonly PreferenceOption[];
 ```
 
-Defined in: [preferences/schema/types.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L97)
+Defined in: [preferences/schema/types.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L97)
 
-The options of `select`.
+`select` 的选项。
 
 ---
 
@@ -120,9 +120,9 @@ The options of `select`.
 readonly section?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L93)
+Defined in: [preferences/schema/types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L93)
 
-The group title, defaulting to the "General" group.
+分组标题，缺省归入「通用」分组。
 
 ---
 
@@ -132,9 +132,9 @@ The group title, defaulting to the "General" group.
 readonly sectionKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L95)
+Defined in: [preferences/schema/types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L95)
 
-The group title translation key, taking precedence over the literal title.
+分组标题翻译键，优先于字面量标题。
 
 ---
 
@@ -144,9 +144,9 @@ The group title translation key, taking precedence over the literal title.
 readonly step?: number;
 ```
 
-Defined in: [preferences/schema/types.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L103)
+Defined in: [preferences/schema/types.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L103)
 
-The step of `number`.
+`number` 的步长。
 
 ---
 
@@ -156,6 +156,6 @@ The step of `number`.
 readonly type: "number" | "select" | "switch" | "text";
 ```
 
-Defined in: [preferences/schema/types.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L81)
+Defined in: [preferences/schema/types.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L81)
 
-The control type.
+控件类型。

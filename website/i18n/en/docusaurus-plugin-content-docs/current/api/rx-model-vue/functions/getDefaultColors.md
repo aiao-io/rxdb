@@ -4,12 +4,12 @@
 function getDefaultColors(): CSSVariables;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:26
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L26)
 
-Returns the default color set
+返回默认颜色集合
 
 ## Returns
 
-[`CSSVariables`](../interfaces/CSSVariables.md)
+[`CSSVariables`](/api/rx-model-vue/interfaces/CSSVariables.md)
 
-The built-in default theme colors, as a fallback for environments without CSS variables
+内置默认主题色，作为无 CSS 变量环境下的兜底

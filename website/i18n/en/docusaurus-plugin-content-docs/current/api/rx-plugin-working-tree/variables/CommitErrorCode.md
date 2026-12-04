@@ -4,9 +4,9 @@
 const CommitErrorCode: object;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
+Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
 
-The commit capability's stable error codes
+提交能力的稳定错误码
 
 ## Type Declaration
 
@@ -16,19 +16,18 @@ The commit capability's stable error codes
 readonly ambiguous_active_branch: "ambiguous_active_branch" = 'ambiguous_active_branch';
 ```
 
-Found more than one row of `RxDBBranch.activated` that is true.
+发现 `RxDBBranch.activated` 有多行为真。
 
 #### Remarks
 
-When the first enable migration hits this, the entire migration rolls back — **it does not guess one by
-query order** (FR-048). "Take the first by order" is not fault tolerance but rolling dice: with two active
-rows there is no answer to which branch the user's uncommitted entries hang on, and the wrongly guessed half
-would be written into the commit graph as "another branch's history".
+首次启用迁移命中即整条迁移回滚，**不按查询顺序猜一个**（FR-048）。「按顺序取第一条」
+不是容错而是掷骰子：两行 active 时，用户的未提交条目挂在哪条分支上没有答案，
+而猜错的那一半会被当成「另一条分支的历史」写进提交图。
 
-Zero active rows does not use this code; it uses [CommitErrorCode.no\_active\_branch](#no_active_branch).
+零行 active 不走本码，走 [CommitErrorCode.no\_active\_branch](#no_active_branch)。
 
-`activationRevision` only guards against concurrent switches and **cannot replace** this cardinality
-invariant: it can tell you "a switch happened", not "there are two actives right now".
+`activationRevision` 只防并发切换，**替代不了**这条基数不变量：它能告诉你「切换过了」，
+不能告诉你「现在有两个 active」。
 
 ### branch\_not\_materializable \{#branch_not_materializable\}
 
@@ -36,17 +35,17 @@ invariant: it can tell you "a switch happened", not "there are two actives right
 readonly branch_not_materializable: "branch_not_materializable" = 'branch_not_materializable';
 ```
 
-During the first enable migration, a **local** branch cannot be materialized gap-free along the `RxDBChange` chain.
+首次启用迁移时，某个**本地**分支无法沿 `RxDBChange` 链无缺口物化。
 
 #### Remarks
 
-The migration **fails as a whole**, leaving no partially enabled state (FR-049). Causes of a broken chain
-include already-cleaned changes, compacted ranges, and rollback markers that cannot be balanced. The judgment
-reuses the existing branch materialization path; a second replay engine MUST NOT be written just for the migration.
+迁移**整体失败**，不留下部分启用状态（FR-049）。断链的成因包括已被清理的 change、
+被压缩掉的区间、无法配平的回滚标记。判定复用既有分支物化路径，MUST NOT 为迁移
+另写第二套重放引擎。
 
-The only exception is metadata-only remote branches: they do **not** get a baseline or `CommitBranchRef`
-created here, nor does this count as a failure — their first materialization belongs to US-308, and the
-failure code is [CommitErrorCode.branch\_not\_materialized](#branch_not_materialized).
+唯一例外是 metadata-only 远端分支：它此时**不**创建 baseline 或 `CommitBranchRef`，
+也不因此判失败——它的首次物化归 US-308，失败码是
+[CommitErrorCode.branch\_not\_materialized](#branch_not_materialized)。
 
 ### branch\_not\_materialized \{#branch_not_materialized\}
 
@@ -54,18 +53,16 @@ failure code is [CommitErrorCode.branch\_not\_materialized](#branch_not_material
 readonly branch_not_materialized: "branch_not_materialized" = 'branch_not_materialized';
 ```
 
-Insufficient materialization basis on the **first switch** to a metadata-only remote branch.
+metadata-only 远端分支**首次切换**时物化依据不足。
 
 #### Remarks
 
-This and [CommitErrorCode.branch\_not\_materializable](#branch_not_materializable) are two moments and two
-subjects and are not interchangeable: the former is a materializability judgment on existing **local**
-branches at migration time; the latter is one materialization attempt on a **remote** metadata-only branch
-at runtime.
+与 [CommitErrorCode.branch\_not\_materializable](#branch_not_materializable) 是两个时点、两种主体，不可互换：
+前者是迁移期对既有**本地**分支的可物化性判定，后者是运行期对**远端** metadata-only
+分支的一次物化尝试。
 
-Rolls back entirely, the source branch stays active, and **no partial target projection is left behind**;
-only durable staging that can be safely retried / cleaned up per attempt remains (FR-044). Causes include
-network failures, sync scope drift, insufficient quota, and non-convergence.
+全量回滚，来源分支保持 active，**不留下部分目标投影**；只留可安全重试 / 按 attempt
+清理的 durable staging（FR-044）。成因包括网络失败、sync scope 漂移、配额不足、不收敛。
 
 ### commit\_capability\_disabled \{#commit_capability_disabled\}
 
@@ -73,13 +70,12 @@ network failures, sync scope drift, insufficient quota, and non-convergence.
 readonly commit_capability_disabled: "commit_capability_disabled" = 'commit_capability_disabled';
 ```
 
-A member other than `enable()` / `isEnabled()` was called on a database without the commit capability enabled.
+未启用提交能力的数据库上调用了 `enable()` / `isEnabled()` 以外的成员。
 
 #### Remarks
 
-The opposite of "silently degrade to an empty implementation": when not enabled, the database's behavior
-must be exactly that of v3 (FR-046), so these members can neither fake success nor return empty results —
-they can only reject at the entrance.
+与「静默降级成空实现」相对：未启用时库的行为必须与 v3 完全一致（FR-046），
+所以这些成员既不能假装成功、也不能返回空结果，只能在入口拒绝。
 
 ### commit\_capability\_mismatch \{#commit_capability_mismatch\}
 
@@ -87,25 +83,22 @@ they can only reject at the entrance.
 readonly commit_capability_mismatch: "commit_capability_mismatch" = 'commit_capability_mismatch';
 ```
 
-A write bypassed working tree capture — the raw write path or a batch write method hit a versioned business
-entity table.
+写入绕过了工作树捕获——raw 写路径或批量写方法命中了版本化业务实体表。
 
 #### Remarks
 
-Three places share this code:
+三处共用本码：
 
-- step 3 of the adapter's four-step bypass judgment (target tables ∩ versioned business entity tables ≠ ∅
-  **and** the written column set ⊄ the untracked field domain), see contracts/adapter-contract.md;
-- `upsertMany()` / `deleteByIds()`, the two public batch write methods that cannot reach `rawQuery`;
-- `EntityManager.notifyExternalUpdate()` on a versioned entity.
+- adapter 四步 bypass 判定的第 3 步（写目标表 ∩ 版本化业务实体表 ≠ ∅ **且**
+  被写列集 ⊄ untracked 字段域），见 contracts/adapter-contract.md；
+- `upsertMany()` / `deleteByIds()` 这两个够不到 `rawQuery` 的公开批量写方法；
+- `EntityManager.notifyExternalUpdate()` 对版本化实体。
 
-The rejection happens **before the statement executes**, leaving business tables untouched — it is not a
-rollback after the write. When the target table or column set cannot be determined, it is treated as a
-rejection (fail-closed), better a false positive than a miss.
+拒绝发生在**语句执行前**，业务表零变化——不是写完再回滚。目标表或列集无法确定时
+按拒绝处理（fail-closed），宁可误伤。
 
-The same code also covers "an enabled database encounters a writer that has not declared this capability or
-has a protocol version mismatch" (FR-037): the two are the same thing — someone is writing to a versioned
-business table raw.
+同一个码也用于「已启用的库遇到未声明该能力或协议版本不匹配的 writer」（FR-037）：
+两者是同一件事——有人正在裸写版本化业务表。
 
 ### commit\_graph\_corrupted \{#commit_graph_corrupted\}
 
@@ -113,21 +106,17 @@ business table raw.
 readonly commit_graph_corrupted: "commit_graph_corrupted" = 'commit_graph_corrupted';
 ```
 
-Hit **reachable** corruption on the commit graph — each of the three entrances `commit()` / `restore()` /
-switch-to reports it.
+提交图上命中了**可达**损坏——`commit()` / `restore()` / switch-to 三条入口各自返回它。
 
 #### Remarks
 
-"Reachable" means corruption that can be walked to from that branch's ref along the full parent chain.
-Isolated corruption (not on any ref's reachable chain) is quarantined separately; other branches work as
-usual and do **not** throw this code.
+「可达」指从该分支 ref 沿完整父链能走到的损坏。孤立损坏（不在任何 ref 的可达链上）
+单独隔离，其他分支照常可用，**不抛本码**。
 
-Reachable corruption puts the branch in `corrupted_read_only`: the current projection (which does not depend
-on replay) can still be read, diagnostics can be exported, and the branch can be switched away from; but it
-MUST NOT automatically fall back to an earlier commit, an empty working tree, or in-memory mode — that would
-dress up "data corruption" as "the data is just like this". The judgment is implemented by the **shared
-guard** FR-051 requires; the three entrances call the same one inside their own write transactions, each not
-writing its own.
+可达损坏使该分支 `corrupted_read_only`：仍可读取不依赖重放的当前投影、导出诊断、
+切离该分支；但 MUST NOT 自动回退到较早 commit、空工作树或内存模式——那会把
+「数据损坏」伪装成「数据就是这样」。判定由 FR-051 要求的**共享 guard** 实现，
+三条入口在各自写事务内调用同一份，不各写一份。
 
 ### mixed\_versioned\_cache\_transaction \{#mixed_versioned_cache_transaction\}
 
@@ -135,18 +124,16 @@ writing its own.
 readonly mixed_versioned_cache_transaction: "mixed_versioned_cache_transaction" = 'mixed_versioned_cache_transaction';
 ```
 
-QueryCache entities and other entities were mixed into the same transaction unit.
+QueryCache 实体与其余实体混进了同一个事务单元。
 
 #### Remarks
 
-Throwing **rolls back the entire transaction** (FR-046). The two write semantics are irreconcilable: other
-entities write a local transaction; QueryCache entities write to the remote first and then land in a
-discardable cache; the same batch would only end up "half in a local transaction, half already sent to the
-remote". Entities with change logging disabled are also untracked, but they go through the local transaction
-like versioned entities and are not among the rejected.
+抛出即**回滚整个事务**（FR-046）。两者写语义不可调和：其余实体写本地事务，
+QueryCache 实体先写远端再落可丢弃缓存；同批只会得到「一半进了本地事务、一半先去了远端」。
+关闭变更日志的实体虽然也是 untracked，但与版本化实体同走本地事务，不在被拒之列。
 
-The carrier is the existing `RxDBMixedVersionedCacheTransactionError`, which predates this module.
-`origin='remote_sync'` is **not** untracked — the origin does not change whether something is captured.
+承载者是既有的 `RxDBMixedVersionedCacheTransactionError`，它先于本模块存在。
+`origin='remote_sync'` **不是** untracked——来源不改变是否被捕获。
 
 ### no\_active\_branch \{#no_active_branch\}
 
@@ -154,23 +141,20 @@ The carrier is the existing `RxDBMixedVersionedCacheTransactionError`, which pre
 readonly no_active_branch: "no_active_branch" = 'no_active_branch';
 ```
 
-At runtime, no active branch row was found.
+运行期发现一行 active 分支都没有。
 
 #### Remarks
 
-This and [CommitErrorCode.ambiguous\_active\_branch](#ambiguous_active_branch) are the two sides of the same
-cardinality invariant, but only this side is irreplaceable: "at most one" is enforced at the schema layer by
-the unique constraint on `rxdb_branch.activeKey`, while "at least one" is a condition even an **empty table**
-satisfies — no column constraint can express it.
+与 [CommitErrorCode.ambiguous\_active\_branch](#ambiguous_active_branch) 是同一条基数不变量的两侧，但只有
+这一侧非它不可：「至多一个」由 `rxdb_branch.activeKey` 的唯一约束在 schema 层拦住，
+「至少一个」是一张**空表**也满足的条件，任何列约束都表达不了。
 
-Only **runtime** entrances throw this code. The migration does not: that side repairs using the existing
-`resolve_current_branch` semantics (activate `main` if present, create it otherwise). The difference between
-the two is not strictness but timing — migration is the only moment when "the database has no active branch
-yet" is a normal state.
+只有**运行期**入口抛本码。迁移期不抛：那一侧沿用既有 `resolve_current_branch` 语义
+修复（优先激活 `main`，没有则创建）。两者的差别不是严格程度，是时点——迁移是唯一
+一个「库里还没有 active 分支」属于正常状态的时刻。
 
-At runtime it MUST NOT be repaired on the side: "there is a `main`, so pretend nothing happened" would
-silently move the user from `feature-x` to `main`, with uncommitted entries still hanging on `feature-x`
-while the UI shows a clean, empty working tree.
+运行期 MUST NOT 顺手修复：「有 `main` 就当没事」会把用户从 `feature-x` 静默挪到
+`main`，未提交条目还挂在 `feature-x` 上，界面却显示一个干净的空工作树。
 
 ### stale\_active\_branch \{#stale_active_branch\}
 
@@ -178,25 +162,22 @@ while the UI shows a clean, empty working tree.
 readonly stale_active_branch: "stale_active_branch" = 'stale_active_branch';
 ```
 
-At write time, the caller's active branch token was found expired.
+写入时发现调用方手里的 active branch token 已经过期。
 
 #### Remarks
 
-The token is `{ branchId, activationRevision }`, captured by the caller's realm **when reading /
-instantiating entities**; if another realm switched branches in the meantime, this write lands on the write
-path carrying the old token (FR-020, spec.md scenario 5).
+token 是 `{ branchId, activationRevision }`，在**读取 / 实例化实体时**由调用方 realm 捕获；
+另一个 realm 期间切换了分支，这一笔写入就带着旧 token 落到写路径上（FR-020、spec.md 场景 5）。
 
-What is validated is **that captured token**. Re-reading the active branch inside the transaction and
-re-assigning the old entities to it is a forbidden shape: it would never fail, at the cost of entities the
-user edited on `feature-x` being written into `main` without any notice. Likewise, this correctness MUST NOT
-rest on `BroadcastChannel` or in-memory state alone — neither survives a process restart.
+校验的是**捕获到的那个 token**。在事务里重新读一次 active 分支再把旧实体归过去，是明令禁止的
+形态：那样永远不会失败，代价是用户在 `feature-x` 上编辑的实体被写进 `main`，而且没有任何提示。
+同理，MUST NOT 只靠 `BroadcastChannel` 或内存状态承担这条正确性——两者都不跨进程重启。
 
-The rejection happens **before the business write**, leaving business tables untouched. The division of
-labor with [CommitErrorCode.no\_active\_branch](#no_active_branch): that one is "not a single active row",
-this one is "there is an active, but not the one you think".
+拒绝发生在**业务写入之前**，业务表零变化。与
+[CommitErrorCode.no\_active\_branch](#no_active_branch) 的分工：那条是「一行 active 都没有」，本条是
+「有 active，但不是你以为的那一个」。
 
 ## Remarks
 
-The values are the externally visible code strings: they go into logs, error reporting, and cross-realm
-discrimination branches, and **must not be renamed**. Keys and values are character-for-character identical,
-pinned by `__tests__/commit/commit-error-codes.spec.ts`.
+值即对外可见的码字符串：它会进日志、错误上报与跨 realm 的判别分支，**不得改名**。
+键与值逐字相同，由 `__tests__/commit/commit-error-codes.spec.ts` 钉死。

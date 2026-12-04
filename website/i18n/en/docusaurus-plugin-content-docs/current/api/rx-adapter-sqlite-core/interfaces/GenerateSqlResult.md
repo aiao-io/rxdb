@@ -1,8 +1,8 @@
 # GenerateSqlResult
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L22)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L22)
 
-SQL generation result: the complete SQL statement and optional parameter bindings.
+SQL 生成结果：完整的 SQL 语句与可选的参数绑定。
 
 ## Properties
 
@@ -12,7 +12,7 @@ SQL generation result: the complete SQL statement and optional parameter binding
 params?: SQLiteCompatibleType[];
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L24)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L24)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.ts:24](https:/
 sql: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L23)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L23)

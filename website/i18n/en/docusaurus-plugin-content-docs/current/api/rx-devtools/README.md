@@ -1,10 +1,10 @@
-# rxdb-devtools
+# rx-devtools
 
-Development-time connector between RxDB and the browser DevTools Extension. It sends events, database summaries, entity query results, and branch operation results through the current page's `window.postMessage`.
+RxDB 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。
 
-## Enable only in development
+## 只在开发环境启用
 
-This package exposes database inspection, querying, branch mutation, and disconnect capabilities, and must not be initialized in production builds.
+这个包暴露了数据库检查、查询、分支变更和断开能力，禁止在生产构建中初始化。
 
 ```ts
 if (import.meta.env.DEV && typeof window !== 'undefined') {
@@ -13,30 +13,30 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 }
 ```
 
-The caller is responsible for ensuring the production bundle never executes `init()`. `enabled: false` can be used for testing or explicit opt-out, but it is not a substitute for the build-time development gate.
+调用方负责确保生产 bundle 不执行 `init()`。`enabled: false` 可用于测试或显式关闭，但不能替代构建期的开发环境门禁。
 
-## Lifecycle
+## 生命周期
 
-- `getDevToolsConnector()` returns the page-level connector singleton.
-- `init(rxdb, getEntityMetadata)` registers the RxDB instance, reads entity metadata, subscribes to RxDB events, and sends `HANDSHAKE`.
-- Once DevTools responds with `HANDSHAKE_ACK`, the connector sends live events and flushes the in-memory event buffer accumulated before the handshake.
-- Calling `init()` repeatedly with the same RxDB object is idempotent; it will not re-handshake, re-read metadata, or re-register listeners.
-- The third argument of `init()` can explicitly supply `i18n` and `mutationPolicy`; for the same instance, the previous session is only torn down and re-handshaken when the options actually change.
-- The current protocol explicitly supports a single RxDB instance. A second, different instance throws before its metadata is read, mappings are modified, or listeners are registered.
-- `disconnect()` only disconnects the connector channel, cleans up listeners and the buffer; it does not call `rxdb.disconnectAll()`.
-- `DISCONNECT_RXDB` or `window.__AIAO_RX_DEVTOOLS__.disconnectRxdb()` requests that RxDB be shut down:
-  - `graceful`: `disconnectAll()` succeeds, then the instance and listeners are cleaned up;
-  - `forced`: graceful fails, but the local Worker terminates or the SharedWorker port closes successfully, then cleanup follows;
-  - `failed`: shutdown, timeout, or forced release fails; the instance, listeners, and global helper are kept so a retry is possible;
-  - `not-connected`: no instance is currently registered.
+- `getDevToolsConnector()` 返回页面级 connector 单例。
+- `init(rxdb, getEntityMetadata)` 注册 RxDB 实例、读取实体 metadata、监听 RxDB 事件并发送 `HANDSHAKE`。
+- DevTools 返回 `HANDSHAKE_ACK` 后，connector 发送实时事件，并刷新握手前的内存事件缓冲区。
+- 对同一个 RxDB 对象重复 `init()` 是幂等操作，不会重复握手、读取 metadata 或注册监听。
+- `init()` 第三个参数可显式补充 `i18n` 与 `mutationPolicy`；同实例只有选项改变时才清理旧会话并重新握手。
+- 当前协议明确只支持一个 RxDB 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
+- `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rxdb.disconnectAll()`。
+- `DISCONNECT_RXDB` 或 `window.__AIAO_RX_DEVTOOLS__.disconnectRxdb()` 会请求关闭 RxDB：
+  - `graceful`：`disconnectAll()` 成功，随后清理实例和监听；
+  - `forced`：graceful 失败，但本地 Worker 终止或 SharedWorker port 关闭成功，随后清理；
+  - `failed`：关闭、超时或强制释放失败，保留实例、监听和全局 helper，允许重试；
+  - `not-connected`：当前没有已注册实例。
 
 ## SSR
 
-`init()` and `disconnect()` are no-ops in environments without `window`. It is still recommended to keep the dynamic import and initialization inside a browser development branch to avoid pointless server-side loading.
+`init()` 和 `disconnect()` 在没有 `window` 的环境中是 no-op。仍建议把动态导入和初始化放在浏览器开发环境分支内，避免服务端无意义加载。
 
-## Internationalization inspection
+## 国际化检视
 
-The application passes its existing `I18n` instance in as a structural port; the connector neither creates an i18n singleton nor depends on `@aiao/rx-i18n`:
+应用把已有的 `I18n` 实例作为结构端口传入，连接器不创建国际化单例，也不依赖 `@aiao/rx-i18n`：
 
 ```ts
 getDevToolsConnector().init(rxdb, getEntityMetadata, {
@@ -45,49 +45,49 @@ getDevToolsConnector().init(rxdb, getEntityMetadata, {
 });
 ```
 
-The panel's I18n page shows the current language, the copy and source of each catalog level, the highest-priority version, missing keys, and the first observation time. The optional `i18n` field of `database.inspect` carries the snapshot; subsequent changes are pushed through the existing `database.events` channel via `I18N_CHANGED`. When no port is injected, the original response gains no extra fields, and the existing wire domain, operation names, and handshake structure stay compatible.
+面板的 I18n 页显示当前语言、目录每一层的文案与来源、最高优先级版本、缺失 key 及首次观察时间。`database.inspect` 的可选 `i18n` 字段携带快照；既有 `database.events` 经 `I18N_CHANGED` 推送后续变化。未注入端口时原响应不增加字段，现有 wire 的领域、操作名和握手结构保持兼容。
 
-The clear button appears only when `canClearMissing: true`, which requires the `full` capability tier, `mutationPolicy: 'allow'`, an available settings provider, and an explicit clear port. The request travels along the existing `settings.clear` with the exact parameter `{ scope: 'i18n-missing' }` and deletes only i18n diagnostics. Unknown scopes are rejected; legacy requests without a scope keep delegating to the original provider, and providers that never supported full clears still return their original rejection result. When a legacy connector lacks the `i18n` field, the new panel does not issue diagnostic clear requests.
+清空按钮只在 `canClearMissing: true` 时出现，该值同时要求 `full` 档、`mutationPolicy: 'allow'`、可用 settings provider 与显式清空端口。请求沿既有 `settings.clear` 发送精确参数 `{ scope: 'i18n-missing' }`，只删除国际化诊断。未知 scope 拒绝；未带 scope 的旧请求继续委托原 provider，原本不支持全量清空的 provider 仍返回原拒绝结果。旧 connector 缺少 `i18n` 字段时，新面板不会发出诊断清空请求。
 
-## Communication and threat model
+## 通信与威胁模型
 
-The connector only accepts:
+connector 只接受：
 
-- `event.source === window`;
-- `event.origin` empty or equal to the current page origin;
-- a message envelope that is complete and has no extra fields;
-- known message types, legal directions, and matching command payloads.
+- `event.source === window`；
+- `event.origin` 为空或等于当前页面 origin；
+- 完整且无额外字段的 message envelope；
+- 已知消息类型、合法方向和对应命令 payload。
 
-These checks reject malformed messages; they are **not authentication**. Any script that can execute JavaScript on the same page can construct a perfectly legal `window.postMessage` command. Putting a token into the same observable, replayable `postMessage` channel would only create an illusion of security, so this package implements no such token.
+这些检查用于拒绝 malformed 消息，**不是身份认证**。任何能在同一页面执行 JavaScript 的脚本，都可能构造一条完全合法的 `window.postMessage` 命令。把 token 放进同一个可观察、可重放的 `postMessage` 通道只会制造安全幻觉，因此本包不实现这种 token。
 
-A truly trustworthy capability requires the Extension to establish, across an isolation boundary, a channel that page scripts cannot forge; that involves an out-of-package Extension protocol and is not implemented yet. Until then, treat this package as a development tool and third-party scripts on the page as equally trusted.
+真正可信的 capability 需要 Extension 在隔离边界中建立不可由页面脚本伪造的通道；这涉及包外 Extension 协议，当前未实现。在此之前，只能把本包视为开发工具，并把页面上的第三方脚本视为同等可信。
 
-### Dangerous commands
+### 危险命令
 
-- `DISCONNECT_RXDB`: shuts down the current RxDB instance;
-- `QUERY_ENTITY`: reads the specified entity; `limit` may only be omitted or a safe integer in `1..1000`;
-- `SWITCH_BRANCH`: switches branches;
-- `CREATE_BRANCH`: creates a branch;
-- `DELETE_BRANCH`: deletes a branch.
+- `DISCONNECT_RXDB`：关闭当前 RxDB 实例；
+- `QUERY_ENTITY`：读取指定实体，`limit` 仅允许缺省或 `1..1000` 的安全整数；
+- `SWITCH_BRANCH`：切换分支；
+- `CREATE_BRANCH`：创建分支；
+- `DELETE_BRANCH`：删除分支。
 
-Malformed envelopes or payloads are silently rejected; they never reach the command handler, and an illegal `limit` is never silently replaced with a default.
+malformed envelope 或 payload 会被静默拒绝，不会进入命令 handler，也不会把非法 `limit` 回退成默认值。
 
-## Encrypted field policy
+## 加密字段策略
 
-The `encryptedPropertyMap` returned by `getEntityMetadata` is the single source of encrypted fields. The connector builds the field mapping at initialization and enforces the following rules:
+`getEntityMetadata` 返回的 `encryptedPropertyMap` 是唯一加密字段来源。connector 在初始化时建立字段映射，并执行以下规则：
 
-- In `QUERY_ENTITY` results, top-level fields declared by metadata are always replaced with `[encrypted]`;
-- `entities[].patch`, `entities[].inversePatch`, and `entities[].data` in events use the same masking rules;
-- non-sensitive fields stay unchanged;
-- only top-level field names are interpreted; nested paths like `profile.ssn` are not parsed, and same-named fields inside nested objects are not recursively replaced;
-- there is no plaintext opt-in; DevTools can never request plaintext of metadata-declared fields through this protocol;
-- the serializer still masks strings matching the known encrypted envelope format.
+- `QUERY_ENTITY` 的结果中，metadata 声明的顶层字段始终替换为 `[encrypted]`；
+- 事件 `entities[].patch`、`entities[].inversePatch`、`entities[].data` 使用同一遮罩规则；
+- 非敏感字段保持不变；
+- 只解释顶层字段名，不解析 `profile.ssn` 一类嵌套路径；嵌套对象中的同名字段不会被递归替换；
+- 不提供明文 opt-in，DevTools 永远不会通过本协议请求返回 metadata 声明字段的明文；
+- serializer 仍会遮罩符合已知加密 envelope 格式的字符串。
 
-If metadata misses a field, the connector cannot guess its sensitivity. The correctness of entity metadata is an upstream security contract.
+如果 metadata 漏报字段，connector 无法猜测其敏感性。实体 metadata 的正确性属于上游安全契约。
 
-## bigint / binary wire representation
+## bigint / binary wire 表示
 
-`QUERY_ENTITY`, `EVENT`, history/change, conflict, and branch responses share the read-only serializer. This representation only serves DevTools communication and display; it is not used for entity write-back or change persistence:
+`QUERY_ENTITY`、`EVENT`、history/change、conflict 和分支响应共用只读 serializer。该表示只服务 DevTools 通信与展示，不用于实体写回或 change 持久化：
 
 ```ts
 type DevToolsBigIntValue = { $rxdb: 1; type: 'bigint'; value: string };
@@ -100,293 +100,293 @@ type DevToolsBinaryValue = {
 };
 ```
 
-- bigint uses an exact decimal string;
-- binary copies the current `Uint8Array` view and encodes it as base64url without padding;
-- the serializer never mutates the entity, patch, or input bytes;
-- metadata-declared encrypted fields are replaced with `[encrypted]` before entering the serializer, so neither plaintext nor binary length leaks;
-- the panel only recognizes legal, known envelopes with `$rxdb: 1`; other versions display `unsupported` and are never guessed at.
+- bigint 使用精确十进制字符串；
+- binary 复制当前 `Uint8Array` 视图后编码为无 padding 的 base64url；
+- serializer 不修改实体、patch 或输入字节；
+- metadata 声明的加密字段先替换为 `[encrypted]`，再进入 serializer，因此不会暴露明文或 binary 长度；
+- 面板只识别 `$rxdb: 1` 的合法已知 envelope，其他版本显示 `unsupported`，不会猜测解码。
 
 ## Fileoverview
 
-RxDB DevTools integration package — the page-side connector and the `window.postMessage` wire protocol.
+RxDB DevTools 集成包 —— 页面侧连接器与 `window.postMessage` 线协议。
 
 ## Remarks
 
-The entry point exports the **complete surface of the protocol**: the connector + message types + type guards + message factories.
-The DevTools extension and this package share this single definition; if either side re-declares the protocol shape on its own, version drift causes
-silent mismatches (one side adds a field and the other side's guard rejects the whole message without an error).
-Therefore, when adding a new message type, `types.ts` and this file must be updated together.
+入口导出的是**协议的完整表面**：连接器 + 消息类型 + 类型守卫 + 消息工厂。
+DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议形状都会在版本漂移时
+静默失配（一侧多一个字段，另一侧的 guard 把整条消息判非法却不报错）。
+因此新增消息类型时，`types.ts` 与本文件必须一并更新。
 
 ## Classes
 
-| Class                                             | Description                                                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [DevToolsConnector](classes/DevToolsConnector.md) | RxDB DevTools connector.                                                                                |
-| [EventBuffer](classes/EventBuffer.md)             | Event buffer. Caches events while DevTools is disconnected, flushes after reconnect                     |
-| [SequenceGenerator](classes/SequenceGenerator.md) | Sequence number generator class. Generates monotonically increasing sequence numbers for event ordering |
+| Class                                                              | Description                                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------- |
+| [DevToolsConnector](/api/rx-devtools/classes/DevToolsConnector.md) | RxDB DevTools 连接器。                                  |
+| [EventBuffer](/api/rx-devtools/classes/EventBuffer.md)             | 事件缓冲区 在 DevTools 断开连接时缓存事件，重连后 flush |
+| [SequenceGenerator](/api/rx-devtools/classes/SequenceGenerator.md) | 序列号生成器类 生成单调递增的序列号，用于事件排序       |
 
 ## Interfaces
 
-| Interface                                                                            | Description                                                                                                                                              |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [BranchesMessage](interfaces/BranchesMessage.md)                                     | Branch list response.                                                                                                                                    |
-| [ClearMessage](interfaces/ClearMessage.md)                                           | Message that clears DevTools events.                                                                                                                     |
-| [ConnectorDatabasePorts](interfaces/ConnectorDatabasePorts.md)                       | Ports for the `database` domain; **all three are required**.                                                                                             |
-| [ConnectorProviderPorts](interfaces/ConnectorProviderPorts.md)                       | Inputs for assembling the in-page provider seams.                                                                                                        |
-| [ConnectorProviderRegistry](interfaces/ConnectorProviderRegistry.md)                 | The registry assembled inside the page.                                                                                                                  |
-| [CreateBranchMessage](interfaces/CreateBranchMessage.md)                             | Create-branch command.                                                                                                                                   |
-| [DbInfoEntity](interfaces/DbInfoEntity.md)                                           | Summary of a single entity in `DB_INFO`.                                                                                                                 |
-| [DbInfoMessage](interfaces/DbInfoMessage.md)                                         | Database info response.                                                                                                                                  |
-| [DbInfoPayload](interfaces/DbInfoPayload.md)                                         | Database info response payload.                                                                                                                          |
-| [DbModelInfoEntity](interfaces/DbModelInfoEntity.md)                                 | Model of a single entity in `DB_MODEL_INFO`.                                                                                                             |
-| [DbModelInfoMessage](interfaces/DbModelInfoMessage.md)                               | Database model info response; legacy panels ignore unknown message types.                                                                                |
-| [DbModelInfoPayload](interfaces/DbModelInfoPayload.md)                               | Database model info response payload.                                                                                                                    |
-| [DeleteBranchMessage](interfaces/DeleteBranchMessage.md)                             | Delete-branch command.                                                                                                                                   |
-| [DevToolsAuthorizationInput](interfaces/DevToolsAuthorizationInput.md)               | Input for authorizing one operation; all three settings come from local state, while `domain` / `operation` come from the wire.                          |
-| [DevToolsBigIntValue](interfaces/DevToolsBigIntValue.md)                             | Exact bigint representation for the DevTools wire protocol only.                                                                                         |
-| [DevToolsBinaryValue](interfaces/DevToolsBinaryValue.md)                             | Binary representation for the DevTools wire protocol only.                                                                                               |
-| [DevToolsChunkSink](interfaces/DevToolsChunkSink.md)                                 | Byte sink for chunked transfers.                                                                                                                         |
-| [DevToolsChunkSource](interfaces/DevToolsChunkSource.md)                             | Byte source for chunked transfers; the inverse of [DevToolsChunkSink](interfaces/DevToolsChunkSink.md).                                                  |
-| [DevToolsClock](interfaces/DevToolsClock.md)                                         | Protocol clock port.                                                                                                                                     |
-| [DevToolsConnectorEndpoint](interfaces/DevToolsConnectorEndpoint.md)                 | Connector-side v2 endpoint.                                                                                                                              |
-| [DevToolsConnectorEndpointPorts](interfaces/DevToolsConnectorEndpointPorts.md)       | Construction ports for the endpoint.                                                                                                                     |
-| [DevToolsConnectorNegotiation](interfaces/DevToolsConnectorNegotiation.md)           | Connector negotiation state machine.                                                                                                                     |
-| [DevToolsConnectorNegotiationPorts](interfaces/DevToolsConnectorNegotiationPorts.md) | Construction ports for the connector negotiation state machine.                                                                                          |
-| [DevToolsConnectorTransport](interfaces/DevToolsConnectorTransport.md)               | Minimal abstraction over the connector transport layer.                                                                                                  |
-| [DevToolsEntityField](interfaces/DevToolsEntityField.md)                             | A single model field passed to DevTools; contains no default values, validators, functions, or constraints.                                              |
-| [DevToolsEntityFieldOption](interfaces/DevToolsEntityFieldOption.md)                 | Safe display option for an enum value.                                                                                                                   |
-| [DevToolsEntityMetadata](interfaces/DevToolsEntityMetadata.md)                       | The subset of entity metadata that DevTools actually reads.                                                                                              |
-| [DevToolsEntityModel](interfaces/DevToolsEntityModel.md)                             | Safe projection of an entity model passed to DevTools.                                                                                                   |
-| [DevToolsErrorFramePayload](interfaces/DevToolsErrorFramePayload.md)                 | `ERROR` payload; `requestId: null` indicates a session-level error with no corresponding request.                                                        |
-| [DevToolsErrorOptions](interfaces/DevToolsErrorOptions.md)                           | Options when creating an error envelope.                                                                                                                 |
-| [DevToolsErrorPayload](interfaces/DevToolsErrorPayload.md)                           | Outward error envelope.                                                                                                                                  |
-| [DevToolsEventPayload](interfaces/DevToolsEventPayload.md)                           | `EVENT` payload.                                                                                                                                         |
-| [DevToolsFilesProviderWithSource](interfaces/DevToolsFilesProviderWithSource.md)     | A `files` provider that has both an outbound byte source and an inbound write-to-disk port.                                                              |
-| [DevToolsHandshakeCapabilities](interfaces/DevToolsHandshakeCapabilities.md)         | The capability surface the connector announces in HANDSHAKE.                                                                                             |
-| [DevToolsI18nMessage](interfaces/DevToolsI18nMessage.md)                             | One inspectable catalog message.                                                                                                                         |
-| [DevToolsI18nMissingMessage](interfaces/DevToolsI18nMissingMessage.md)               | Wire shape of a missing-copy diagnostic.                                                                                                                 |
-| [DevToolsI18nPort](interfaces/DevToolsI18nPort.md)                                   | A structural port explicitly injected by the application, so DevTools needs no dependency on any i18n implementation package.                            |
-| [DevToolsI18nSnapshot](interfaces/DevToolsI18nSnapshot.md)                           | Optional internationalization snapshot of database.inspect.                                                                                              |
-| [DevToolsInvalidDateValue](interfaces/DevToolsInvalidDateValue.md)                   | Invalid Date representation for the DevTools wire protocol only.                                                                                         |
-| [DevToolsMessage](interfaces/DevToolsMessage.md)                                     | Base message structure.                                                                                                                                  |
-| [DevToolsNativeEntry](interfaces/DevToolsNativeEntry.md)                             | A single native directory entry.                                                                                                                         |
-| [DevToolsNativeFilesProvider](interfaces/DevToolsNativeFilesProvider.md)             | Native `files` provider; adds a snapshot reclaim entry point on top of [DevToolsFilesProviderWithSource](interfaces/DevToolsFilesProviderWithSource.md). |
-| [DevToolsNativeFilesProviderPorts](interfaces/DevToolsNativeFilesProviderPorts.md)   | Construction ports for the native `files` provider.                                                                                                      |
-| [DevToolsNativeFilesystem](interfaces/DevToolsNativeFilesystem.md)                   | The minimal file capabilities the host must provide to the provider.                                                                                     |
-| [DevToolsNativeSnapshotPorts](interfaces/DevToolsNativeSnapshotPorts.md)             | Construction ports for the native snapshot source.                                                                                                       |
-| [DevToolsOpfsFilesProvider](interfaces/DevToolsOpfsFilesProvider.md)                 | OPFS `files` provider; additionally exposes a sink factory bound to a transferId.                                                                        |
-| [DevToolsOpfsFilesProviderPorts](interfaces/DevToolsOpfsFilesProviderPorts.md)       | Construction ports for the OPFS provider.                                                                                                                |
-| [DevToolsOptions](interfaces/DevToolsOptions.md)                                     | RxDB DevTools configuration options.                                                                                                                     |
-| [DevToolsPanelDownloadRequest](interfaces/DevToolsPanelDownloadRequest.md)           | Input of a single download call.                                                                                                                         |
-| [DevToolsPanelEndpoint](interfaces/DevToolsPanelEndpoint.md)                         | Panel data-plane client.                                                                                                                                 |
-| [DevToolsPanelEndpointPorts](interfaces/DevToolsPanelEndpointPorts.md)               | Construction ports for the panel data-plane client.                                                                                                      |
-| [DevToolsPanelNegotiation](interfaces/DevToolsPanelNegotiation.md)                   | Panel negotiation state machine.                                                                                                                         |
-| [DevToolsPanelNegotiationPorts](interfaces/DevToolsPanelNegotiationPorts.md)         | Construction ports for the panel negotiation state machine.                                                                                              |
-| [DevToolsPanelUploadRequest](interfaces/DevToolsPanelUploadRequest.md)               | Input of a single upload call.                                                                                                                           |
-| [DevToolsPanelUploadSource](interfaces/DevToolsPanelUploadSource.md)                 | Byte source of an upload.                                                                                                                                |
-| [DevToolsProtocolHelloPayload](interfaces/DevToolsProtocolHelloPayload.md)           | `PROTOCOL_HELLO` payload.                                                                                                                                |
-| [DevToolsProvider](interfaces/DevToolsProvider.md)                                   | A provider implementation for one domain.                                                                                                                |
-| [DevToolsProviderDescriptor](interfaces/DevToolsProviderDescriptor.md)               | Provider descriptor; at most one per domain.                                                                                                             |
-| [DevToolsProviderLimits](interfaces/DevToolsProviderLimits.md)                       | Resource limits declared by a provider.                                                                                                                  |
-| [DevToolsProviderOptions](interfaces/DevToolsProviderOptions.md)                     | The part of in-page provider assembly that the host must inject explicitly.                                                                              |
-| [DevToolsProviderRegistry](interfaces/DevToolsProviderRegistry.md)                   | All the seams through which the endpoint accesses providers.                                                                                             |
-| [DevToolsRequestPayload](interfaces/DevToolsRequestPayload.md)                       | `REQUEST` payload; the domain shape of `params` is validated by the provider layer, the wire layer only guarantees the key exists.                       |
-| [DevToolsResponsePayload](interfaces/DevToolsResponsePayload.md)                     | `RESPONSE` payload.                                                                                                                                      |
-| [DevToolsRxdbDatabaseProvider](interfaces/DevToolsRxdbDatabaseProvider.md)           | `database` provider; additionally exposes a subscription reclaim entry point.                                                                            |
-| [DevToolsRxdbDatabaseProviderPorts](interfaces/DevToolsRxdbDatabaseProviderPorts.md) | Construction ports for the `database` provider.                                                                                                          |
-| [DevToolsSnapshotCursor](interfaces/DevToolsSnapshotCursor.md)                       | Pagination cursor; of the three binding conditions (session, snapshot, page boundary) it carries the latter two.                                         |
-| [DevToolsSnapshotEntry](interfaces/DevToolsSnapshotEntry.md)                         | A single raw snapshot entry; `side` is determined by the port that reads it, not declared by the entry itself.                                           |
-| [DevToolsSnapshotLock](interfaces/DevToolsSnapshotLock.md)                           | Global exclusive lock over storage.                                                                                                                      |
-| [DevToolsSnapshotPage](interfaces/DevToolsSnapshotPage.md)                           | One page of snapshot records.                                                                                                                            |
-| [DevToolsSnapshotPorts](interfaces/DevToolsSnapshotPorts.md)                         | External dependencies needed to construct the snapshot repository.                                                                                       |
-| [DevToolsSnapshotSource](interfaces/DevToolsSnapshotSource.md)                       | The materialization source of a snapshot, implemented by whichever party holds the storage's global exclusive lock.                                      |
-| [DevToolsSnapshotStore](interfaces/DevToolsSnapshotStore.md)                         | The snapshot repository for one session; **holds at most one** active snapshot at a time.                                                                |
-| [DevToolsTransferChunkPayload](interfaces/DevToolsTransferChunkPayload.md)           | `TRANSFER_CHUNK` payload.                                                                                                                                |
-| [DevToolsTransferIdPayload](interfaces/DevToolsTransferIdPayload.md)                 | `TRANSFER_COMPLETE` / `TRANSFER_CANCEL` payload.                                                                                                         |
-| [DevToolsTransferStartPayload](interfaces/DevToolsTransferStartPayload.md)           | `TRANSFER_START` payload.                                                                                                                                |
-| [DevToolsV2Envelope](interfaces/DevToolsV2Envelope.md)                               | v2 envelope for a single message type.                                                                                                                   |
-| [DevToolsV2EnvelopeShape](interfaces/DevToolsV2EnvelopeShape.md)                     | Shape of a v2 message whose outer layer passed validation but whose payload has not been validated yet.                                                  |
-| [DevToolsV2HandshakeAckPayload](interfaces/DevToolsV2HandshakeAckPayload.md)         | v2 `HANDSHAKE_ACK` payload.                                                                                                                              |
-| [DevToolsV2HandshakePayload](interfaces/DevToolsV2HandshakePayload.md)               | v2 `HANDSHAKE` payload.                                                                                                                                  |
-| [DevToolsV2MessageOptions](interfaces/DevToolsV2MessageOptions.md)                   | Fixed fields of [createDevToolsV2Message](functions/createDevToolsV2Message.md).                                                                         |
-| [DevToolsV2PayloadMap](interfaces/DevToolsV2PayloadMap.md)                           | Mapping from message type to payload type.                                                                                                               |
-| [DevToolsVersionManager](interfaces/DevToolsVersionManager.md)                       | The subset of branch write operations that DevTools actually calls.                                                                                      |
-| [DisconnectRxdbMessage](interfaces/DisconnectRxdbMessage.md)                         | Requests disconnecting the RxDB instance.                                                                                                                |
-| [DisconnectRxdbResultMessage](interfaces/DisconnectRxdbResultMessage.md)             | Result of disconnecting the RxDB instance.                                                                                                               |
-| [DisconnectRxdbResultPayload](interfaces/DisconnectRxdbResultPayload.md)             | Result payload of disconnecting the RxDB instance.                                                                                                       |
-| [EntityDataMessage](interfaces/EntityDataMessage.md)                                 | Entity query result.                                                                                                                                     |
-| [EntityDataPayload](interfaces/EntityDataPayload.md)                                 | Entity query result payload.                                                                                                                             |
-| [EventMessage](interfaces/EventMessage.md)                                           | Event message.                                                                                                                                           |
-| [GetBranchesMessage](interfaces/GetBranchesMessage.md)                               | Get-branch-list command.                                                                                                                                 |
-| [HandshakeAckMessage](interfaces/HandshakeAckMessage.md)                             | Handshake acknowledgment message.                                                                                                                        |
-| [HandshakeMessage](interfaces/HandshakeMessage.md)                                   | Handshake message.                                                                                                                                       |
-| [HandshakePayload](interfaces/HandshakePayload.md)                                   | Handshake payload: protocol version + the capability tier granted by this page.                                                                          |
-| [InspectDbMessage](interfaces/InspectDbMessage.md)                                   | Database inspection command.                                                                                                                             |
-| [PingMessage](interfaces/PingMessage.md)                                             | DevTools status probe message.                                                                                                                           |
-| [QueryEntityMessage](interfaces/QueryEntityMessage.md)                               | Entity query command.                                                                                                                                    |
-| [QueryEntityPayload](interfaces/QueryEntityPayload.md)                               | Entity query command parameters.                                                                                                                         |
-| [SerializedEvent](interfaces/SerializedEvent.md)                                     | A serialized RxDB event.                                                                                                                                 |
-| [SwitchBranchMessage](interfaces/SwitchBranchMessage.md)                             | Switch-branch command.                                                                                                                                   |
+| Interface                                                                                             | Description                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BranchesMessage](/api/rx-devtools/interfaces/BranchesMessage.md)                                     | 分支列表响应。                                                                                                                                       |
+| [ClearMessage](/api/rx-devtools/interfaces/ClearMessage.md)                                           | 清除 DevTools 事件消息。                                                                                                                             |
+| [ConnectorDatabasePorts](/api/rx-devtools/interfaces/ConnectorDatabasePorts.md)                       | `database` 领域的接入口；**三项缺一不可**。                                                                                                          |
+| [ConnectorProviderPorts](/api/rx-devtools/interfaces/ConnectorProviderPorts.md)                       | 装配页内 provider 接缝的输入。                                                                                                                       |
+| [ConnectorProviderRegistry](/api/rx-devtools/interfaces/ConnectorProviderRegistry.md)                 | 页内装配出来的 registry。                                                                                                                            |
+| [CreateBranchMessage](/api/rx-devtools/interfaces/CreateBranchMessage.md)                             | 创建分支命令。                                                                                                                                       |
+| [DbInfoEntity](/api/rx-devtools/interfaces/DbInfoEntity.md)                                           | `DB_INFO` 中单个实体的摘要。                                                                                                                         |
+| [DbInfoMessage](/api/rx-devtools/interfaces/DbInfoMessage.md)                                         | 数据库信息响应。                                                                                                                                     |
+| [DbInfoPayload](/api/rx-devtools/interfaces/DbInfoPayload.md)                                         | 数据库信息响应载荷。                                                                                                                                 |
+| [DbModelInfoEntity](/api/rx-devtools/interfaces/DbModelInfoEntity.md)                                 | `DB_MODEL_INFO` 中单个实体的模型。                                                                                                                   |
+| [DbModelInfoMessage](/api/rx-devtools/interfaces/DbModelInfoMessage.md)                               | 数据库模型信息响应；旧面板会忽略未知消息类型。                                                                                                       |
+| [DbModelInfoPayload](/api/rx-devtools/interfaces/DbModelInfoPayload.md)                               | 数据库模型信息响应载荷。                                                                                                                             |
+| [DeleteBranchMessage](/api/rx-devtools/interfaces/DeleteBranchMessage.md)                             | 删除分支命令。                                                                                                                                       |
+| [DevToolsAuthorizationInput](/api/rx-devtools/interfaces/DevToolsAuthorizationInput.md)               | 一次操作授权的输入；三项配置全部来自本地，`domain` / `operation` 来自 wire。                                                                         |
+| [DevToolsBigIntValue](/api/rx-devtools/interfaces/DevToolsBigIntValue.md)                             | 仅供 DevTools wire protocol 使用的精确 bigint 表示。                                                                                                 |
+| [DevToolsBinaryValue](/api/rx-devtools/interfaces/DevToolsBinaryValue.md)                             | 仅供 DevTools wire protocol 使用的二进制表示。                                                                                                       |
+| [DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md)                                 | 分块传输的字节下沉口。                                                                                                                               |
+| [DevToolsChunkSource](/api/rx-devtools/interfaces/DevToolsChunkSource.md)                             | 分块传输的字节来源；[DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md) 的反向。                                                   |
+| [DevToolsClock](/api/rx-devtools/interfaces/DevToolsClock.md)                                         | 协议时钟端口。                                                                                                                                       |
+| [DevToolsConnectorEndpoint](/api/rx-devtools/interfaces/DevToolsConnectorEndpoint.md)                 | connector 侧 v2 端点。                                                                                                                               |
+| [DevToolsConnectorEndpointPorts](/api/rx-devtools/interfaces/DevToolsConnectorEndpointPorts.md)       | 端点的构造端口。                                                                                                                                     |
+| [DevToolsConnectorNegotiation](/api/rx-devtools/interfaces/DevToolsConnectorNegotiation.md)           | connector 协商机。                                                                                                                                   |
+| [DevToolsConnectorNegotiationPorts](/api/rx-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | connector 协商机的构造端口。                                                                                                                         |
+| [DevToolsConnectorTransport](/api/rx-devtools/interfaces/DevToolsConnectorTransport.md)               | connector 传输层的最小抽象。                                                                                                                         |
+| [DevToolsEntityField](/api/rx-devtools/interfaces/DevToolsEntityField.md)                             | 传给 DevTools 的单个模型字段；不含默认值、校验器、函数或约束。                                                                                       |
+| [DevToolsEntityFieldOption](/api/rx-devtools/interfaces/DevToolsEntityFieldOption.md)                 | 枚举值的安全展示选项。                                                                                                                               |
+| [DevToolsEntityMetadata](/api/rx-devtools/interfaces/DevToolsEntityMetadata.md)                       | DevTools 实际读取的实体元数据子集。                                                                                                                  |
+| [DevToolsEntityModel](/api/rx-devtools/interfaces/DevToolsEntityModel.md)                             | 传给 DevTools 的实体模型安全投影。                                                                                                                   |
+| [DevToolsErrorFramePayload](/api/rx-devtools/interfaces/DevToolsErrorFramePayload.md)                 | `ERROR` 载荷；`requestId` 为 `null` 表示 session 级错误，无对应请求。                                                                                |
+| [DevToolsErrorOptions](/api/rx-devtools/interfaces/DevToolsErrorOptions.md)                           | 创建错误 envelope 时的可选项。                                                                                                                       |
+| [DevToolsErrorPayload](/api/rx-devtools/interfaces/DevToolsErrorPayload.md)                           | 对外错误 envelope。                                                                                                                                  |
+| [DevToolsEventPayload](/api/rx-devtools/interfaces/DevToolsEventPayload.md)                           | `EVENT` 载荷。                                                                                                                                       |
+| [DevToolsFilesProviderWithSource](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md)     | 同时具备出站字节源与入站落盘口的 `files` provider。                                                                                                  |
+| [DevToolsHandshakeCapabilities](/api/rx-devtools/interfaces/DevToolsHandshakeCapabilities.md)         | connector 在 HANDSHAKE 中告知的能力面。                                                                                                              |
+| [DevToolsI18nMessage](/api/rx-devtools/interfaces/DevToolsI18nMessage.md)                             | 一条可检视的目录消息。                                                                                                                               |
+| [DevToolsI18nMissingMessage](/api/rx-devtools/interfaces/DevToolsI18nMissingMessage.md)               | 缺失文案诊断的 wire 形状。                                                                                                                           |
+| [DevToolsI18nPort](/api/rx-devtools/interfaces/DevToolsI18nPort.md)                                   | 应用显式注入的结构端口，DevTools 无需依赖任何国际化实现包。                                                                                          |
+| [DevToolsI18nSnapshot](/api/rx-devtools/interfaces/DevToolsI18nSnapshot.md)                           | database.inspect 的可选国际化快照。                                                                                                                  |
+| [DevToolsInvalidDateValue](/api/rx-devtools/interfaces/DevToolsInvalidDateValue.md)                   | 仅供 DevTools wire protocol 使用的非法 Date 表示。                                                                                                   |
+| [DevToolsMessage](/api/rx-devtools/interfaces/DevToolsMessage.md)                                     | 基础消息结构。                                                                                                                                       |
+| [DevToolsNativeEntry](/api/rx-devtools/interfaces/DevToolsNativeEntry.md)                             | 一条原生目录项。                                                                                                                                     |
+| [DevToolsNativeFilesProvider](/api/rx-devtools/interfaces/DevToolsNativeFilesProvider.md)             | 原生 `files` provider；在 [DevToolsFilesProviderWithSource](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md) 之上多一个快照回收入口。 |
+| [DevToolsNativeFilesProviderPorts](/api/rx-devtools/interfaces/DevToolsNativeFilesProviderPorts.md)   | 原生 `files` provider 的构造端口。                                                                                                                   |
+| [DevToolsNativeFilesystem](/api/rx-devtools/interfaces/DevToolsNativeFilesystem.md)                   | provider 需要宿主提供的最小文件能力。                                                                                                                |
+| [DevToolsNativeSnapshotPorts](/api/rx-devtools/interfaces/DevToolsNativeSnapshotPorts.md)             | 原生快照来源的构造端口。                                                                                                                             |
+| [DevToolsOpfsFilesProvider](/api/rx-devtools/interfaces/DevToolsOpfsFilesProvider.md)                 | OPFS `files` provider；额外暴露与 transferId 绑定的 sink 工厂。                                                                                      |
+| [DevToolsOpfsFilesProviderPorts](/api/rx-devtools/interfaces/DevToolsOpfsFilesProviderPorts.md)       | OPFS provider 的构造端口。                                                                                                                           |
+| [DevToolsOptions](/api/rx-devtools/interfaces/DevToolsOptions.md)                                     | RxDB DevTools 配置选项。                                                                                                                             |
+| [DevToolsPanelDownloadRequest](/api/rx-devtools/interfaces/DevToolsPanelDownloadRequest.md)           | 一次下载调用的入参。                                                                                                                                 |
+| [DevToolsPanelEndpoint](/api/rx-devtools/interfaces/DevToolsPanelEndpoint.md)                         | panel 数据面客户端。                                                                                                                                 |
+| [DevToolsPanelEndpointPorts](/api/rx-devtools/interfaces/DevToolsPanelEndpointPorts.md)               | panel 数据面客户端的构造端口。                                                                                                                       |
+| [DevToolsPanelNegotiation](/api/rx-devtools/interfaces/DevToolsPanelNegotiation.md)                   | panel 协商机。                                                                                                                                       |
+| [DevToolsPanelNegotiationPorts](/api/rx-devtools/interfaces/DevToolsPanelNegotiationPorts.md)         | panel 协商机的构造端口。                                                                                                                             |
+| [DevToolsPanelUploadRequest](/api/rx-devtools/interfaces/DevToolsPanelUploadRequest.md)               | 一次上传调用的入参。                                                                                                                                 |
+| [DevToolsPanelUploadSource](/api/rx-devtools/interfaces/DevToolsPanelUploadSource.md)                 | 上传的字节来源。                                                                                                                                     |
+| [DevToolsProtocolHelloPayload](/api/rx-devtools/interfaces/DevToolsProtocolHelloPayload.md)           | `PROTOCOL_HELLO` 载荷。                                                                                                                              |
+| [DevToolsProvider](/api/rx-devtools/interfaces/DevToolsProvider.md)                                   | 一个领域的 provider 实现。                                                                                                                           |
+| [DevToolsProviderDescriptor](/api/rx-devtools/interfaces/DevToolsProviderDescriptor.md)               | provider descriptor；每个领域最多一份。                                                                                                              |
+| [DevToolsProviderLimits](/api/rx-devtools/interfaces/DevToolsProviderLimits.md)                       | provider 声明的资源限制。                                                                                                                            |
+| [DevToolsProviderOptions](/api/rx-devtools/interfaces/DevToolsProviderOptions.md)                     | 页内 provider 装配中需要宿主显式注入的那一部分。                                                                                                     |
+| [DevToolsProviderRegistry](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md)                   | 端点访问 provider 的全部接缝。                                                                                                                       |
+| [DevToolsRequestPayload](/api/rx-devtools/interfaces/DevToolsRequestPayload.md)                       | `REQUEST` 载荷；`params` 的领域形状由 provider 层校验，wire 层只保证键存在。                                                                         |
+| [DevToolsResponsePayload](/api/rx-devtools/interfaces/DevToolsResponsePayload.md)                     | `RESPONSE` 载荷。                                                                                                                                    |
+| [DevToolsRxdbDatabaseProvider](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProvider.md)           | `database` provider；额外暴露订阅回收入口。                                                                                                          |
+| [DevToolsRxdbDatabaseProviderPorts](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProviderPorts.md) | `database` provider 的构造端口。                                                                                                                     |
+| [DevToolsSnapshotCursor](/api/rx-devtools/interfaces/DevToolsSnapshotCursor.md)                       | 分页游标；三个绑定条件（session、snapshot、页边界）里的后两个由它承载。                                                                              |
+| [DevToolsSnapshotEntry](/api/rx-devtools/interfaces/DevToolsSnapshotEntry.md)                         | 快照的一条原始条目；`side` 由读取它的端口决定，不由条目自己声明。                                                                                    |
+| [DevToolsSnapshotLock](/api/rx-devtools/interfaces/DevToolsSnapshotLock.md)                           | storage 全局独占锁。                                                                                                                                 |
+| [DevToolsSnapshotPage](/api/rx-devtools/interfaces/DevToolsSnapshotPage.md)                           | 一页快照记录。                                                                                                                                       |
+| [DevToolsSnapshotPorts](/api/rx-devtools/interfaces/DevToolsSnapshotPorts.md)                         | 构造快照仓库所需的外部依赖。                                                                                                                         |
+| [DevToolsSnapshotSource](/api/rx-devtools/interfaces/DevToolsSnapshotSource.md)                       | 快照的物化来源，由持有 storage 全局独占锁的一方实现。                                                                                                |
+| [DevToolsSnapshotStore](/api/rx-devtools/interfaces/DevToolsSnapshotStore.md)                         | 一个 session 的快照仓库；**同时最多持有一份**活跃快照。                                                                                              |
+| [DevToolsTransferChunkPayload](/api/rx-devtools/interfaces/DevToolsTransferChunkPayload.md)           | `TRANSFER_CHUNK` 载荷。                                                                                                                              |
+| [DevToolsTransferIdPayload](/api/rx-devtools/interfaces/DevToolsTransferIdPayload.md)                 | `TRANSFER_COMPLETE` / `TRANSFER_CANCEL` 载荷。                                                                                                       |
+| [DevToolsTransferStartPayload](/api/rx-devtools/interfaces/DevToolsTransferStartPayload.md)           | `TRANSFER_START` 载荷。                                                                                                                              |
+| [DevToolsV2Envelope](/api/rx-devtools/interfaces/DevToolsV2Envelope.md)                               | 单一消息类型的 v2 envelope。                                                                                                                         |
+| [DevToolsV2EnvelopeShape](/api/rx-devtools/interfaces/DevToolsV2EnvelopeShape.md)                     | 外层校验通过、payload 尚未校验的 v2 消息形状。                                                                                                       |
+| [DevToolsV2HandshakeAckPayload](/api/rx-devtools/interfaces/DevToolsV2HandshakeAckPayload.md)         | v2 `HANDSHAKE_ACK` 载荷。                                                                                                                            |
+| [DevToolsV2HandshakePayload](/api/rx-devtools/interfaces/DevToolsV2HandshakePayload.md)               | v2 `HANDSHAKE` 载荷。                                                                                                                                |
+| [DevToolsV2MessageOptions](/api/rx-devtools/interfaces/DevToolsV2MessageOptions.md)                   | [createDevToolsV2Message](/api/rx-devtools/functions/createDevToolsV2Message.md) 的固定字段。                                                        |
+| [DevToolsV2PayloadMap](/api/rx-devtools/interfaces/DevToolsV2PayloadMap.md)                           | 消息类型到载荷类型的映射。                                                                                                                           |
+| [DevToolsVersionManager](/api/rx-devtools/interfaces/DevToolsVersionManager.md)                       | DevTools 实际调用的分支写操作子集。                                                                                                                  |
+| [DisconnectRxdbMessage](/api/rx-devtools/interfaces/DisconnectRxdbMessage.md)                         | 请求断开 RxDB 实例。                                                                                                                                 |
+| [DisconnectRxdbResultMessage](/api/rx-devtools/interfaces/DisconnectRxdbResultMessage.md)             | 断开 RxDB 实例的结果。                                                                                                                               |
+| [DisconnectRxdbResultPayload](/api/rx-devtools/interfaces/DisconnectRxdbResultPayload.md)             | 断开 RxDB 实例的结果载荷。                                                                                                                           |
+| [EntityDataMessage](/api/rx-devtools/interfaces/EntityDataMessage.md)                                 | 实体查询结果。                                                                                                                                       |
+| [EntityDataPayload](/api/rx-devtools/interfaces/EntityDataPayload.md)                                 | 实体查询结果载荷。                                                                                                                                   |
+| [EventMessage](/api/rx-devtools/interfaces/EventMessage.md)                                           | 事件消息。                                                                                                                                           |
+| [GetBranchesMessage](/api/rx-devtools/interfaces/GetBranchesMessage.md)                               | 获取分支列表命令。                                                                                                                                   |
+| [HandshakeAckMessage](/api/rx-devtools/interfaces/HandshakeAckMessage.md)                             | 握手确认消息。                                                                                                                                       |
+| [HandshakeMessage](/api/rx-devtools/interfaces/HandshakeMessage.md)                                   | 握手消息。                                                                                                                                           |
+| [HandshakePayload](/api/rx-devtools/interfaces/HandshakePayload.md)                                   | 握手载荷：协议版本 + 本页授予的能力档。                                                                                                              |
+| [InspectDbMessage](/api/rx-devtools/interfaces/InspectDbMessage.md)                                   | 数据库检查命令。                                                                                                                                     |
+| [PingMessage](/api/rx-devtools/interfaces/PingMessage.md)                                             | DevTools 状态探测消息。                                                                                                                              |
+| [QueryEntityMessage](/api/rx-devtools/interfaces/QueryEntityMessage.md)                               | 实体查询命令。                                                                                                                                       |
+| [QueryEntityPayload](/api/rx-devtools/interfaces/QueryEntityPayload.md)                               | 实体查询命令参数。                                                                                                                                   |
+| [SerializedEvent](/api/rx-devtools/interfaces/SerializedEvent.md)                                     | 序列化后的 RxDB 事件。                                                                                                                               |
+| [SwitchBranchMessage](/api/rx-devtools/interfaces/SwitchBranchMessage.md)                             | 切换分支命令。                                                                                                                                       |
 
 ## Type Aliases
 
-| Type Alias                                                                                 | Description                                                                                               |
-| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| [AnyDevToolsMessage](type-aliases/AnyDevToolsMessage.md)                                   | All legal RxDB DevTools messages.                                                                         |
-| [DevToolsAuthorization](type-aliases/DevToolsAuthorization.md)                             | Authorization verdict.                                                                                    |
-| [DevToolsCancelTimer](type-aliases/DevToolsCancelTimer.md)                                 | Cancels a registered timer task.                                                                          |
-| [DevToolsCapability](type-aliases/DevToolsCapability.md)                                   | Command capability tiers the page grants to DevTools.                                                     |
-| [DevToolsCommandMessage](type-aliases/DevToolsCommandMessage.md)                           | All messages allowed to enter the page command handler.                                                   |
-| [DevToolsConnectorNegotiationMessage](type-aliases/DevToolsConnectorNegotiationMessage.md) | Messages the connector negotiation state machine may emit: an eager legacy handshake, or v2 frames.       |
-| [DevToolsConnectorNegotiationState](type-aliases/DevToolsConnectorNegotiationState.md)     | State of the connector negotiation state machine.                                                         |
-| [DevToolsControlPlaneErrorCode](type-aliases/DevToolsControlPlaneErrorCode.md)             | Control-plane error codes.                                                                                |
-| [DevToolsEntityErrorCode](type-aliases/DevToolsEntityErrorCode.md)                         | Union type of [DEVTOOLS\_ENTITY\_ERROR\_CODES](variables/DEVTOOLS_ENTITY_ERROR_CODES.md).                 |
-| [DevToolsEntityFieldType](type-aliases/DevToolsEntityFieldType.md)                         | Model field type; only the stable strings needed for table display are allowed.                           |
-| [DevToolsErrorCode](type-aliases/DevToolsErrorCode.md)                                     | All error codes visible externally in v2.                                                                 |
-| [DevToolsErrorOrigin](type-aliases/DevToolsErrorOrigin.md)                                 | The platform an error originates from.                                                                    |
-| [DevToolsMutationPolicy](type-aliases/DevToolsMutationPolicy.md)                           | Whether the owner opts in to write operations separately.                                                 |
-| [DevToolsOpfsEntry](type-aliases/DevToolsOpfsEntry.md)                                     | A single directory entry; `entries` appears only on directories.                                          |
-| [DevToolsPanelDownloadResult](type-aliases/DevToolsPanelDownloadResult.md)                 | Result of a single download.                                                                              |
-| [DevToolsPanelNegotiationMessage](type-aliases/DevToolsPanelNegotiationMessage.md)         | Messages the panel negotiation state machine may emit: v2 frames, or the legacy ACK inside the v1 facade. |
-| [DevToolsPanelNegotiationState](type-aliases/DevToolsPanelNegotiationState.md)             | State of the panel negotiation state machine.                                                             |
-| [DevToolsPanelRequestResult](type-aliases/DevToolsPanelRequestResult.md)                   | Result of a single request; **never rejects** — errors are values, callers need no try/catch.             |
-| [DevToolsPanelUploadResult](type-aliases/DevToolsPanelUploadResult.md)                     | Result of a single upload.                                                                                |
-| [DevToolsProviderDomain](type-aliases/DevToolsProviderDomain.md)                           | Provider domains.                                                                                         |
-| [DevToolsProviderErrorCode](type-aliases/DevToolsProviderErrorCode.md)                     | Provider data-plane error codes.                                                                          |
-| [DevToolsProviderKind](type-aliases/DevToolsProviderKind.md)                               | Mapping from domain to semantic kind.                                                                     |
-| [DevToolsProviderOperation](type-aliases/DevToolsProviderOperation.md)                     | Mapping from domain to operation name.                                                                    |
-| [DevToolsProviderResult](type-aliases/DevToolsProviderResult.md)                           | Result of a single provider call.                                                                         |
-| [DevToolsProviderRuntime](type-aliases/DevToolsProviderRuntime.md)                         | Provider runtimes.                                                                                        |
-| [DevToolsRxDB](type-aliases/DevToolsRxDB.md)                                               | The subset of RxDB capabilities that DevTools actually uses.                                              |
-| [DevToolsSnapshotCaptureResult](type-aliases/DevToolsSnapshotCaptureResult.md)             | Result of a single snapshot materialization.                                                              |
-| [DevToolsSnapshotLockResult](type-aliases/DevToolsSnapshotLockResult.md)                   | Result of a single task run inside the lock.                                                              |
-| [DevToolsSnapshotRecord](type-aliases/DevToolsSnapshotRecord.md)                           | Canonical snapshot record: `[side, logicalPath, id, size, contentVersion]`.                               |
-| [DevToolsSnapshotResult](type-aliases/DevToolsSnapshotResult.md)                           | Result of a single snapshot request.                                                                      |
-| [DevToolsSnapshotSide](type-aliases/DevToolsSnapshotSide.md)                               | Whether a snapshot record comes from metadata or the file body.                                           |
-| [DevToolsUnavailableReason](type-aliases/DevToolsUnavailableReason.md)                     | Reasons why a provider is unavailable.                                                                    |
-| [DevToolsV2Direction](type-aliases/DevToolsV2Direction.md)                                 | Transmission direction of a v2 frame.                                                                     |
-| [DevToolsV2Message](type-aliases/DevToolsV2Message.md)                                     | Discriminated union of all v2 messages.                                                                   |
-| [DevToolsV2MessageType](type-aliases/DevToolsV2MessageType.md)                             | v2 message types.                                                                                         |
-| [DevToolsWireValue](type-aliases/DevToolsWireValue.md)                                     | Versioned non-JSON values supported by the DevTools wire protocol.                                        |
-| [DisconnectMessage](type-aliases/DisconnectMessage.md)                                     | Communication-disconnect message initiated by the page or DevTools.                                       |
-| [DisconnectStatus](type-aliases/DisconnectStatus.md)                                       | RxDB disconnect result status.                                                                            |
-| [GetEntityMetadataFn](type-aliases/GetEntityMetadataFn.md)                                 | Entity metadata reader function.                                                                          |
-| [MessageDirection](type-aliases/MessageDirection.md)                                       | RxDB DevTools message directions.                                                                         |
-| [MessageOfType](type-aliases/MessageOfType.md)                                             | Resolves the message definition for a given message type.                                                 |
-| [MessageType](type-aliases/MessageType.md)                                                 | RxDB DevTools message types.                                                                              |
+| Type Alias                                                                                                  | Description                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [AnyDevToolsMessage](/api/rx-devtools/type-aliases/AnyDevToolsMessage.md)                                   | 所有合法 RxDB DevTools 消息。                                                                            |
+| [DevToolsAuthorization](/api/rx-devtools/type-aliases/DevToolsAuthorization.md)                             | 授权结论。                                                                                               |
+| [DevToolsCancelTimer](/api/rx-devtools/type-aliases/DevToolsCancelTimer.md)                                 | 取消一个已登记的定时任务。                                                                               |
+| [DevToolsCapability](/api/rx-devtools/type-aliases/DevToolsCapability.md)                                   | 页面授予 DevTools 的命令能力档位。                                                                       |
+| [DevToolsCommandMessage](/api/rx-devtools/type-aliases/DevToolsCommandMessage.md)                           | 所有允许进入页面命令处理器的消息。                                                                       |
+| [DevToolsConnectorNegotiationMessage](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) | connector 协商机会发出的消息：eager legacy 握手，或 v2 帧。                                              |
+| [DevToolsConnectorNegotiationState](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationState.md)     | connector 协商机的状态。                                                                                 |
+| [DevToolsControlPlaneErrorCode](/api/rx-devtools/type-aliases/DevToolsControlPlaneErrorCode.md)             | 控制面错误码。                                                                                           |
+| [DevToolsEntityErrorCode](/api/rx-devtools/type-aliases/DevToolsEntityErrorCode.md)                         | [DEVTOOLS\_ENTITY\_ERROR\_CODES](/api/rx-devtools/variables/DEVTOOLS_ENTITY_ERROR_CODES.md) 的联合类型。 |
+| [DevToolsEntityFieldType](/api/rx-devtools/type-aliases/DevToolsEntityFieldType.md)                         | 模型字段类型；只允许表格展示所需的稳定字符串。                                                           |
+| [DevToolsErrorCode](/api/rx-devtools/type-aliases/DevToolsErrorCode.md)                                     | v2 对外可见的全部错误码。                                                                                |
+| [DevToolsErrorOrigin](/api/rx-devtools/type-aliases/DevToolsErrorOrigin.md)                                 | 错误的来源平台。                                                                                         |
+| [DevToolsMutationPolicy](/api/rx-devtools/type-aliases/DevToolsMutationPolicy.md)                           | owner 是否为写操作单独开口。                                                                             |
+| [DevToolsOpfsEntry](/api/rx-devtools/type-aliases/DevToolsOpfsEntry.md)                                     | 一条目录项；`entries` 只在目录上出现。                                                                   |
+| [DevToolsPanelDownloadResult](/api/rx-devtools/type-aliases/DevToolsPanelDownloadResult.md)                 | 一次下载的结果。                                                                                         |
+| [DevToolsPanelNegotiationMessage](/api/rx-devtools/type-aliases/DevToolsPanelNegotiationMessage.md)         | panel 协商机会发出的消息：v2 帧，或 v1 facade 里的 legacy ACK。                                          |
+| [DevToolsPanelNegotiationState](/api/rx-devtools/type-aliases/DevToolsPanelNegotiationState.md)             | panel 协商机的状态。                                                                                     |
+| [DevToolsPanelRequestResult](/api/rx-devtools/type-aliases/DevToolsPanelRequestResult.md)                   | 一次请求的结果；**永不 reject**——错误是值，调用方不需要 try/catch。                                      |
+| [DevToolsPanelUploadResult](/api/rx-devtools/type-aliases/DevToolsPanelUploadResult.md)                     | 一次上传的结果。                                                                                         |
+| [DevToolsProviderDomain](/api/rx-devtools/type-aliases/DevToolsProviderDomain.md)                           | provider 领域。                                                                                          |
+| [DevToolsProviderErrorCode](/api/rx-devtools/type-aliases/DevToolsProviderErrorCode.md)                     | provider 数据面错误码。                                                                                  |
+| [DevToolsProviderKind](/api/rx-devtools/type-aliases/DevToolsProviderKind.md)                               | 领域到语义 kind 的映射。                                                                                 |
+| [DevToolsProviderOperation](/api/rx-devtools/type-aliases/DevToolsProviderOperation.md)                     | 领域到操作名的映射。                                                                                     |
+| [DevToolsProviderResult](/api/rx-devtools/type-aliases/DevToolsProviderResult.md)                           | 一次 provider 调用的结果。                                                                               |
+| [DevToolsProviderRuntime](/api/rx-devtools/type-aliases/DevToolsProviderRuntime.md)                         | provider 运行时。                                                                                        |
+| [DevToolsRxDB](/api/rx-devtools/type-aliases/DevToolsRxDB.md)                                               | DevTools 实际使用的 RxDB 能力子集。                                                                      |
+| [DevToolsSnapshotCaptureResult](/api/rx-devtools/type-aliases/DevToolsSnapshotCaptureResult.md)             | 一次快照物化的结果。                                                                                     |
+| [DevToolsSnapshotLockResult](/api/rx-devtools/type-aliases/DevToolsSnapshotLockResult.md)                   | 一次锁内任务的结果。                                                                                     |
+| [DevToolsSnapshotRecord](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md)                           | 快照的规范记录：`[side, logicalPath, id, size, contentVersion]`。                                        |
+| [DevToolsSnapshotResult](/api/rx-devtools/type-aliases/DevToolsSnapshotResult.md)                           | 一次快照请求的结果。                                                                                     |
+| [DevToolsSnapshotSide](/api/rx-devtools/type-aliases/DevToolsSnapshotSide.md)                               | 一条快照记录来自元数据还是文件本体。                                                                     |
+| [DevToolsUnavailableReason](/api/rx-devtools/type-aliases/DevToolsUnavailableReason.md)                     | provider 不可用的原因。                                                                                  |
+| [DevToolsV2Direction](/api/rx-devtools/type-aliases/DevToolsV2Direction.md)                                 | v2 帧的传输方向。                                                                                        |
+| [DevToolsV2Message](/api/rx-devtools/type-aliases/DevToolsV2Message.md)                                     | 全部 v2 消息的判别联合。                                                                                 |
+| [DevToolsV2MessageType](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md)                             | v2 消息类型。                                                                                            |
+| [DevToolsWireValue](/api/rx-devtools/type-aliases/DevToolsWireValue.md)                                     | DevTools wire protocol 支持的带版本非 JSON 值。                                                          |
+| [DisconnectMessage](/api/rx-devtools/type-aliases/DisconnectMessage.md)                                     | 页面或 DevTools 发起的通信断开消息。                                                                     |
+| [DisconnectStatus](/api/rx-devtools/type-aliases/DisconnectStatus.md)                                       | RxDB 断开结果状态。                                                                                      |
+| [GetEntityMetadataFn](/api/rx-devtools/type-aliases/GetEntityMetadataFn.md)                                 | 实体元数据读取函数。                                                                                     |
+| [MessageDirection](/api/rx-devtools/type-aliases/MessageDirection.md)                                       | RxDB DevTools 消息方向。                                                                                 |
+| [MessageOfType](/api/rx-devtools/type-aliases/MessageOfType.md)                                             | 按消息类型取出对应的消息定义。                                                                           |
+| [MessageType](/api/rx-devtools/type-aliases/MessageType.md)                                                 | RxDB DevTools 消息类型。                                                                                 |
 
 ## Variables
 
-| Variable                                                                                               | Description                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| [CONNECTOR\_MUTATION\_POLICY](variables/CONNECTOR_MUTATION_POLICY.md)                                  | Default write switch for the in-page connector.                                                                                       |
-| [DEVTOOLS\_BROWSER\_OPFS\_MAX\_TRANSFER\_BYTES](variables/DEVTOOLS_BROWSER_OPFS_MAX_TRANSFER_BYTES.md) | The fixed `maxTransferBytes` for browser OPFS (50 MiB).                                                                               |
-| [DEVTOOLS\_BROWSER\_SETTINGS\_DESCRIPTOR](variables/DEVTOOLS_BROWSER_SETTINGS_DESCRIPTOR.md)           | Descriptor of the browser settings provider.                                                                                          |
-| [DEVTOOLS\_CAPABILITIES](variables/DEVTOOLS_CAPABILITIES.md)                                           | All capability tiers, ordered from narrowest to widest permissions.                                                                   |
-| [DEVTOOLS\_CONTROL\_PLANE\_ERROR\_CODES](variables/DEVTOOLS_CONTROL_PLANE_ERROR_CODES.md)              | Control-plane error codes (exactly 12).                                                                                               |
-| [DEVTOOLS\_DEFAULT\_PAGE\_SIZE](variables/DEVTOOLS_DEFAULT_PAGE_SIZE.md)                               | Default pagination page size.                                                                                                         |
-| [DEVTOOLS\_ENTITY\_ERROR\_CODES](variables/DEVTOOLS_ENTITY_ERROR_CODES.md)                             | Structured error codes of `ENTITY_DATA`.                                                                                              |
-| [DEVTOOLS\_MAX\_CHUNK\_BYTES](variables/DEVTOOLS_MAX_CHUNK_BYTES.md)                                   | Maximum decoded bytes of a single chunk (256 KiB). Measured in **decoded** bytes, not base64 string length.                           |
-| [DEVTOOLS\_MAX\_ERROR\_MESSAGE\_LENGTH](variables/DEVTOOLS_MAX_ERROR_MESSAGE_LENGTH.md)                | Maximum characters of an outward error message.                                                                                       |
-| [DEVTOOLS\_MAX\_IDENTIFIER\_LENGTH](variables/DEVTOOLS_MAX_IDENTIFIER_LENGTH.md)                       | Maximum characters of `requestId` / `transferId`.                                                                                     |
-| [DEVTOOLS\_MAX\_INFLIGHT\_REQUESTS](variables/DEVTOOLS_MAX_INFLIGHT_REQUESTS.md)                       | Per-session cap on in-flight requests.                                                                                                |
-| [DEVTOOLS\_MAX\_INFLIGHT\_TRANSFERS](variables/DEVTOOLS_MAX_INFLIGHT_TRANSFERS.md)                     | Per-session cap on in-flight transfers.                                                                                               |
-| [DEVTOOLS\_MAX\_PAGE\_SIZE](variables/DEVTOOLS_MAX_PAGE_SIZE.md)                                       | Maximum pagination page size.                                                                                                         |
-| [DEVTOOLS\_MAX\_PROTOCOL\_VERSION](variables/DEVTOOLS_MAX_PROTOCOL_VERSION.md)                         | Upper bound of the protocol version number.                                                                                           |
-| [DEVTOOLS\_MAX\_REQUEST\_TOMBSTONES](variables/DEVTOOLS_MAX_REQUEST_TOMBSTONES.md)                     | Per-session cap on terminal request ID tombstones.                                                                                    |
-| [DEVTOOLS\_MAX\_SNAPSHOT\_BYTES](variables/DEVTOOLS_MAX_SNAPSHOT_BYTES.md)                             | Maximum canonical record bytes of a single snapshot (32 MiB); excludes the transport envelope.                                        |
-| [DEVTOOLS\_MAX\_SNAPSHOT\_EPOCH\_RETRIES](variables/DEVTOOLS_MAX_SNAPSHOT_EPOCH_RETRIES.md)            | Maximum retries of a snapshot whose capture epoch changed.                                                                            |
-| [DEVTOOLS\_MAX\_SNAPSHOT\_RECORDS](variables/DEVTOOLS_MAX_SNAPSHOT_RECORDS.md)                         | Maximum record count of a single snapshot; exceeding it errors immediately and **never truncates**.                                   |
-| [DEVTOOLS\_MAX\_SUPPORTED\_VERSIONS](variables/DEVTOOLS_MAX_SUPPORTED_VERSIONS.md)                     | Maximum length of `PROTOCOL_HELLO.supportedVersions`.                                                                                 |
-| [DEVTOOLS\_MAX\_TRANSFER\_BYTES\_LIMIT](variables/DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT.md)                | Absolute upper bound of `maxTransferBytes` (1 GiB).                                                                                   |
-| [DEVTOOLS\_MAX\_TRANSFER\_TOMBSTONES](variables/DEVTOOLS_MAX_TRANSFER_TOMBSTONES.md)                   | Per-session cap on terminal transfer ID tombstones.                                                                                   |
-| [DEVTOOLS\_MESSAGE\_REQUIRED\_CAPABILITY](variables/DEVTOOLS_MESSAGE_REQUIRED_CAPABILITY.md)           | Minimum tier required for each message type.                                                                                          |
-| [DEVTOOLS\_MIN\_CHUNK\_BYTES](variables/DEVTOOLS_MIN_CHUNK_BYTES.md)                                   | Minimum decoded bytes of a single chunk; an empty chunk is always illegal.                                                            |
-| [DEVTOOLS\_MIN\_PROTOCOL\_VERSION](variables/DEVTOOLS_MIN_PROTOCOL_VERSION.md)                         | Lower bound of the protocol version number.                                                                                           |
-| [DEVTOOLS\_NEGOTIATION\_WINDOW\_MS](variables/DEVTOOLS_NEGOTIATION_WINDOW_MS.md)                       | Version decision window, in milliseconds.                                                                                             |
-| [DEVTOOLS\_OPERATION\_REQUIRED\_CAPABILITY](variables/DEVTOOLS_OPERATION_REQUIRED_CAPABILITY.md)       | Minimum tier required for each operation.                                                                                             |
-| [DEVTOOLS\_PLATFORM\_ERROR\_KEYS](variables/DEVTOOLS_PLATFORM_ERROR_KEYS.md)                           | All platform error codes registered by this module, grouped by origin.                                                                |
-| [DEVTOOLS\_PROTOCOL\_VERSION](variables/DEVTOOLS_PROTOCOL_VERSION.md)                                  | DevTools page protocol version, incremented on incompatible envelope/payload changes.                                                 |
-| [DEVTOOLS\_PROTOCOL\_VERSION\_V2](variables/DEVTOOLS_PROTOCOL_VERSION_V2.md)                           | v2 protocol version number.                                                                                                           |
-| [DEVTOOLS\_PROVIDER\_DOMAINS](variables/DEVTOOLS_PROVIDER_DOMAINS.md)                                  | Provider domains.                                                                                                                     |
-| [DEVTOOLS\_PROVIDER\_ERROR\_CODES](variables/DEVTOOLS_PROVIDER_ERROR_CODES.md)                         | Provider data-plane error codes (exactly 18).                                                                                         |
-| [DEVTOOLS\_PROVIDER\_ERROR\_RETRYABLE](variables/DEVTOOLS_PROVIDER_ERROR_RETRYABLE.md)                 | Whether each provider error code is worth retrying by the peer.                                                                       |
-| [DEVTOOLS\_PROVIDER\_KINDS](variables/DEVTOOLS_PROVIDER_KINDS.md)                                      | Semantic kinds allowed for each domain.                                                                                               |
-| [DEVTOOLS\_PROVIDER\_OPERATIONS](variables/DEVTOOLS_PROVIDER_OPERATIONS.md)                            | Operations each domain may declare; **the order is the protocol definition order**.                                                   |
-| [DEVTOOLS\_PROVIDER\_RUNTIMES](variables/DEVTOOLS_PROVIDER_RUNTIMES.md)                                | Provider runtimes; **display only**, must never affect behavior decisions.                                                            |
-| [DEVTOOLS\_REQUEST\_TIMEOUT\_MS](variables/DEVTOOLS_REQUEST_TIMEOUT_MS.md)                             | End-to-end time limit for non-streaming requests, in milliseconds; starts when the request passes the guard.                          |
-| [DEVTOOLS\_SNAPSHOT\_CURSOR\_IDLE\_MS](variables/DEVTOOLS_SNAPSHOT_CURSOR_IDLE_MS.md)                  | Inactivity release time limit of a snapshot cursor, in milliseconds.                                                                  |
-| [DEVTOOLS\_SNAPSHOT\_TIMEOUT\_MS](variables/DEVTOOLS_SNAPSHOT_TIMEOUT_MS.md)                           | End-to-end time limit of a snapshot, in milliseconds; covers lock waiting, materialization, epoch retries, and resource registration. |
-| [DEVTOOLS\_TRANSFER\_IDLE\_TIMEOUT\_MS](variables/DEVTOOLS_TRANSFER_IDLE_TIMEOUT_MS.md)                | Idle time limit of a transfer, in milliseconds.                                                                                       |
-| [DEVTOOLS\_TRANSFER\_TOTAL\_TIMEOUT\_MS](variables/DEVTOOLS_TRANSFER_TOTAL_TIMEOUT_MS.md)              | Total duration cap of a transfer, in milliseconds; starts when START passes the guard.                                                |
-| [DEVTOOLS\_UNAVAILABLE\_REASONS](variables/DEVTOOLS_UNAVAILABLE_REASONS.md)                            | Shared reason codes required when `kind: 'unavailable'`.                                                                              |
-| [DEVTOOLS\_V2\_MESSAGE\_DIRECTIONS](variables/DEVTOOLS_V2_MESSAGE_DIRECTIONS.md)                       | Directions allowed for each message; `'both'` means bidirectional.                                                                    |
-| [DEVTOOLS\_V2\_MESSAGE\_TYPES](variables/DEVTOOLS_V2_MESSAGE_TYPES.md)                                 | v2 message types.                                                                                                                     |
-| [DEVTOOLS\_WIRE\_VERSION](variables/DEVTOOLS_WIRE_VERSION.md)                                          | Version of the DevTools wire value contract.                                                                                          |
-| [RX\_DEVTOOLS\_MESSAGE](variables/RX_DEVTOOLS_MESSAGE.md)                                              | Source identifier of RxDB DevTools messages.                                                                                          |
-| [RX\_EVENT\_TYPES](variables/RX_EVENT_TYPES.md)                                                        | The event types actually subscribed to (keys whose value is `true` in RX\_EVENT\_SUBSCRIPTIONS).                                      |
+| Variable                                                                                                                | Description                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [CONNECTOR\_MUTATION\_POLICY](/api/rx-devtools/variables/CONNECTOR_MUTATION_POLICY.md)                                  | 页内 connector 的默认写入开关。                                                      |
+| [DEVTOOLS\_BROWSER\_OPFS\_MAX\_TRANSFER\_BYTES](/api/rx-devtools/variables/DEVTOOLS_BROWSER_OPFS_MAX_TRANSFER_BYTES.md) | 浏览器 OPFS 固定的 `maxTransferBytes`（50 MiB）。                                    |
+| [DEVTOOLS\_BROWSER\_SETTINGS\_DESCRIPTOR](/api/rx-devtools/variables/DEVTOOLS_BROWSER_SETTINGS_DESCRIPTOR.md)           | 浏览器 settings provider 的 descriptor。                                             |
+| [DEVTOOLS\_CAPABILITIES](/api/rx-devtools/variables/DEVTOOLS_CAPABILITIES.md)                                           | 全部 capability 档位，按权限从窄到宽。                                               |
+| [DEVTOOLS\_CONTROL\_PLANE\_ERROR\_CODES](/api/rx-devtools/variables/DEVTOOLS_CONTROL_PLANE_ERROR_CODES.md)              | 控制面错误码（恰好 12 个）。                                                         |
+| [DEVTOOLS\_DEFAULT\_PAGE\_SIZE](/api/rx-devtools/variables/DEVTOOLS_DEFAULT_PAGE_SIZE.md)                               | 分页默认页大小。                                                                     |
+| [DEVTOOLS\_ENTITY\_ERROR\_CODES](/api/rx-devtools/variables/DEVTOOLS_ENTITY_ERROR_CODES.md)                             | `ENTITY_DATA` 的结构化错误码。                                                       |
+| [DEVTOOLS\_MAX\_CHUNK\_BYTES](/api/rx-devtools/variables/DEVTOOLS_MAX_CHUNK_BYTES.md)                                   | 单个 chunk 解码后的最大字节数（256 KiB）。按**解码后**字节数计算，不是 base64 串长。 |
+| [DEVTOOLS\_MAX\_ERROR\_MESSAGE\_LENGTH](/api/rx-devtools/variables/DEVTOOLS_MAX_ERROR_MESSAGE_LENGTH.md)                | 对外错误 message 的最大字符数。                                                      |
+| [DEVTOOLS\_MAX\_IDENTIFIER\_LENGTH](/api/rx-devtools/variables/DEVTOOLS_MAX_IDENTIFIER_LENGTH.md)                       | `requestId` / `transferId` 的最大字符数。                                            |
+| [DEVTOOLS\_MAX\_INFLIGHT\_REQUESTS](/api/rx-devtools/variables/DEVTOOLS_MAX_INFLIGHT_REQUESTS.md)                       | 单 session 在途 request 上限。                                                       |
+| [DEVTOOLS\_MAX\_INFLIGHT\_TRANSFERS](/api/rx-devtools/variables/DEVTOOLS_MAX_INFLIGHT_TRANSFERS.md)                     | 单 session 在途 transfer 上限。                                                      |
+| [DEVTOOLS\_MAX\_PAGE\_SIZE](/api/rx-devtools/variables/DEVTOOLS_MAX_PAGE_SIZE.md)                                       | 分页最大页大小。                                                                     |
+| [DEVTOOLS\_MAX\_PROTOCOL\_VERSION](/api/rx-devtools/variables/DEVTOOLS_MAX_PROTOCOL_VERSION.md)                         | 协议版本号上界。                                                                     |
+| [DEVTOOLS\_MAX\_REQUEST\_TOMBSTONES](/api/rx-devtools/variables/DEVTOOLS_MAX_REQUEST_TOMBSTONES.md)                     | 单 session 终态 request ID 墓碑上限。                                                |
+| [DEVTOOLS\_MAX\_SNAPSHOT\_BYTES](/api/rx-devtools/variables/DEVTOOLS_MAX_SNAPSHOT_BYTES.md)                             | 单个 snapshot 的最大规范记录字节数（32 MiB）；不计 transport envelope。              |
+| [DEVTOOLS\_MAX\_SNAPSHOT\_EPOCH\_RETRIES](/api/rx-devtools/variables/DEVTOOLS_MAX_SNAPSHOT_EPOCH_RETRIES.md)            | snapshot 因 capture epoch 变化而重试的最大次数。                                     |
+| [DEVTOOLS\_MAX\_SNAPSHOT\_RECORDS](/api/rx-devtools/variables/DEVTOOLS_MAX_SNAPSHOT_RECORDS.md)                         | 单个 snapshot 的最大记录条数；超过立即报错，**不截断**。                             |
+| [DEVTOOLS\_MAX\_SUPPORTED\_VERSIONS](/api/rx-devtools/variables/DEVTOOLS_MAX_SUPPORTED_VERSIONS.md)                     | `PROTOCOL_HELLO.supportedVersions` 的最大长度。                                      |
+| [DEVTOOLS\_MAX\_TRANSFER\_BYTES\_LIMIT](/api/rx-devtools/variables/DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT.md)                | `maxTransferBytes` 的绝对上界（1 GiB）。                                             |
+| [DEVTOOLS\_MAX\_TRANSFER\_TOMBSTONES](/api/rx-devtools/variables/DEVTOOLS_MAX_TRANSFER_TOMBSTONES.md)                   | 单 session 终态 transfer ID 墓碑上限。                                               |
+| [DEVTOOLS\_MESSAGE\_REQUIRED\_CAPABILITY](/api/rx-devtools/variables/DEVTOOLS_MESSAGE_REQUIRED_CAPABILITY.md)           | 每种消息类型所需的最低档位。                                                         |
+| [DEVTOOLS\_MIN\_CHUNK\_BYTES](/api/rx-devtools/variables/DEVTOOLS_MIN_CHUNK_BYTES.md)                                   | 单个 chunk 解码后的最小字节数；空 chunk 一律非法。                                   |
+| [DEVTOOLS\_MIN\_PROTOCOL\_VERSION](/api/rx-devtools/variables/DEVTOOLS_MIN_PROTOCOL_VERSION.md)                         | 协议版本号下界。                                                                     |
+| [DEVTOOLS\_NEGOTIATION\_WINDOW\_MS](/api/rx-devtools/variables/DEVTOOLS_NEGOTIATION_WINDOW_MS.md)                       | 版本决策窗口，单位毫秒。                                                             |
+| [DEVTOOLS\_OPERATION\_REQUIRED\_CAPABILITY](/api/rx-devtools/variables/DEVTOOLS_OPERATION_REQUIRED_CAPABILITY.md)       | 每个操作所需的最低档位。                                                             |
+| [DEVTOOLS\_PLATFORM\_ERROR\_KEYS](/api/rx-devtools/variables/DEVTOOLS_PLATFORM_ERROR_KEYS.md)                           | 本模块登记的全部平台错误码，按来源分组。                                             |
+| [DEVTOOLS\_PROTOCOL\_VERSION](/api/rx-devtools/variables/DEVTOOLS_PROTOCOL_VERSION.md)                                  | DevTools 页面协议版本，随不兼容的 envelope/载荷变更递增。                            |
+| [DEVTOOLS\_PROTOCOL\_VERSION\_V2](/api/rx-devtools/variables/DEVTOOLS_PROTOCOL_VERSION_V2.md)                           | v2 协议版本号。                                                                      |
+| [DEVTOOLS\_PROVIDER\_DOMAINS](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_DOMAINS.md)                                  | provider 领域。                                                                      |
+| [DEVTOOLS\_PROVIDER\_ERROR\_CODES](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_ERROR_CODES.md)                         | provider 数据面错误码（恰好 18 个）。                                                |
+| [DEVTOOLS\_PROVIDER\_ERROR\_RETRYABLE](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_ERROR_RETRYABLE.md)                 | 每个 provider 错误码是否值得对端重试。                                               |
+| [DEVTOOLS\_PROVIDER\_KINDS](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_KINDS.md)                                      | 每个领域允许的语义 kind。                                                            |
+| [DEVTOOLS\_PROVIDER\_OPERATIONS](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_OPERATIONS.md)                            | 每个领域可声明的操作，**顺序即协议定义顺序**。                                       |
+| [DEVTOOLS\_PROVIDER\_RUNTIMES](/api/rx-devtools/variables/DEVTOOLS_PROVIDER_RUNTIMES.md)                                | provider 运行时；**只用于显示**，不得参与行为判定。                                  |
+| [DEVTOOLS\_REQUEST\_TIMEOUT\_MS](/api/rx-devtools/variables/DEVTOOLS_REQUEST_TIMEOUT_MS.md)                             | 非流式 request 的端到端时限，单位毫秒；从通过 guard 起算。                           |
+| [DEVTOOLS\_SNAPSHOT\_CURSOR\_IDLE\_MS](/api/rx-devtools/variables/DEVTOOLS_SNAPSHOT_CURSOR_IDLE_MS.md)                  | snapshot cursor 的无活动释放时限，单位毫秒。                                         |
+| [DEVTOOLS\_SNAPSHOT\_TIMEOUT\_MS](/api/rx-devtools/variables/DEVTOOLS_SNAPSHOT_TIMEOUT_MS.md)                           | snapshot 端到端时限，单位毫秒；覆盖等锁、物化、epoch 重试与资源登记。                |
+| [DEVTOOLS\_TRANSFER\_IDLE\_TIMEOUT\_MS](/api/rx-devtools/variables/DEVTOOLS_TRANSFER_IDLE_TIMEOUT_MS.md)                | transfer 的 idle 时限，单位毫秒。                                                    |
+| [DEVTOOLS\_TRANSFER\_TOTAL\_TIMEOUT\_MS](/api/rx-devtools/variables/DEVTOOLS_TRANSFER_TOTAL_TIMEOUT_MS.md)              | transfer 的总时长上限，单位毫秒；从 START 通过 guard 起算。                          |
+| [DEVTOOLS\_UNAVAILABLE\_REASONS](/api/rx-devtools/variables/DEVTOOLS_UNAVAILABLE_REASONS.md)                            | `kind: 'unavailable'` 时必须携带的共享 reason code。                                 |
+| [DEVTOOLS\_V2\_MESSAGE\_DIRECTIONS](/api/rx-devtools/variables/DEVTOOLS_V2_MESSAGE_DIRECTIONS.md)                       | 每种消息允许的方向；`'both'` 表示双向。                                              |
+| [DEVTOOLS\_V2\_MESSAGE\_TYPES](/api/rx-devtools/variables/DEVTOOLS_V2_MESSAGE_TYPES.md)                                 | v2 消息类型。                                                                        |
+| [DEVTOOLS\_WIRE\_VERSION](/api/rx-devtools/variables/DEVTOOLS_WIRE_VERSION.md)                                          | DevTools wire value 契约版本。                                                       |
+| [RX\_DEVTOOLS\_MESSAGE](/api/rx-devtools/variables/RX_DEVTOOLS_MESSAGE.md)                                              | RxDB DevTools 消息来源标识符。                                                       |
+| [RX\_EVENT\_TYPES](/api/rx-devtools/variables/RX_EVENT_TYPES.md)                                                        | 实际订阅的事件类型（RX\_EVENT\_SUBSCRIPTIONS 中值为 `true` 的键）。                  |
 
 ## Functions
 
-| Function                                                                                        | Description                                                                                                     |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [authorizeMessage](functions/authorizeMessage.md)                                               | Decides whether a message type may be sent or received at a given tier.                                         |
-| [authorizeOperation](functions/authorizeOperation.md)                                           | Performs three-layer authorization for an operation request.                                                    |
-| [createConnectorNegotiation](functions/createConnectorNegotiation.md)                           | Creates the connector-side negotiation state machine.                                                           |
-| [createConnectorProviders](functions/createConnectorProviders.md)                               | Assembles provider seams according to the capabilities this page actually has.                                  |
-| [createDevToolsBrowserSettingsProvider](functions/createDevToolsBrowserSettingsProvider.md)     | Creates a browser `settings` provider.                                                                          |
-| [createDevToolsConnectorEndpoint](functions/createDevToolsConnectorEndpoint.md)                 | Creates the connector-side v2 endpoint.                                                                         |
-| [createDevToolsDesktopSettingsDescriptor](functions/createDevToolsDesktopSettingsDescriptor.md) | Descriptor of the desktop settings provider.                                                                    |
-| [createDevToolsDesktopSettingsProvider](functions/createDevToolsDesktopSettingsProvider.md)     | Creates a desktop `settings` provider.                                                                          |
-| [createDevToolsError](functions/createDevToolsError.md)                                         | Creates an outward error envelope.                                                                              |
-| [createDevToolsNativeFilesProvider](functions/createDevToolsNativeFilesProvider.md)             | Creates a `files` provider backed by the native filesystem.                                                     |
-| [createDevToolsNativeSnapshotSource](functions/createDevToolsNativeSnapshotSource.md)           | Creates a snapshot materialization source for a native host.                                                    |
-| [createDevToolsOpfsFilesProvider](functions/createDevToolsOpfsFilesProvider.md)                 | Creates a browser OPFS `files` provider.                                                                        |
-| [createDevToolsPanelEndpoint](functions/createDevToolsPanelEndpoint.md)                         | Creates the panel-side data-plane client.                                                                       |
-| [createDevToolsReadOnlySettingsProvider](functions/createDevToolsReadOnlySettingsProvider.md)   | Creates a read-only `settings` provider from the given descriptor.                                              |
-| [createDevToolsRxdbDatabaseProvider](functions/createDevToolsRxdbDatabaseProvider.md)           | Creates an RxDB `database` provider.                                                                            |
-| [createDevToolsSnapshotStore](functions/createDevToolsSnapshotStore.md)                         | Creates a session-level snapshot repository.                                                                    |
-| [createDevToolsV2Message](functions/createDevToolsV2Message.md)                                 | Constructs a v2 message.                                                                                        |
-| [createMessage](functions/createMessage.md)                                                     | Creates an RxDB DevTools message.                                                                               |
-| [createPanelNegotiation](functions/createPanelNegotiation.md)                                   | Creates the panel-side negotiation state machine.                                                               |
-| [createProviderError](functions/createProviderError.md)                                         | Constructs a provider error according to the shared retryability table.                                         |
-| [createSessionId](functions/createSessionId.md)                                                 | Generates a canonical UUID v4 as the `sessionId`.                                                               |
-| [createSystemClock](functions/createSystemClock.md)                                             | A real clock based on the host `Date.now` / `setTimeout`.                                                       |
-| [createWindowConnectorTransport](functions/createWindowConnectorTransport.md)                   | Browser implementation: window bus + MessageChannel private port.                                               |
-| [decodeCanonicalBase64](functions/decodeCanonicalBase64.md)                                     | Decodes standard RFC 4648 base64 and requires the input to be the **canonical** encoding of that byte sequence. |
-| [encodeCanonicalBase64](functions/encodeCanonicalBase64.md)                                     | Encodes a byte sequence as standard RFC 4648 base64 (with canonical padding).                                   |
-| [getDevToolsConnector](functions/getDevToolsConnector.md)                                       | Gets or creates the global RxDB DevTools connector.                                                             |
-| [isCanonicalUuidV4](functions/isCanonicalUuidV4.md)                                             | Checks whether a value is a canonical (lowercase, hyphenated) UUID v4.                                          |
-| [isControlPlaneErrorCode](functions/isControlPlaneErrorCode.md)                                 | Checks whether a value is a control-plane error code.                                                           |
-| [isDevToolsCapability](functions/isDevToolsCapability.md)                                       | Checks whether a value is a legal capability tier.                                                              |
-| [isDevToolsCommandMessage](functions/isDevToolsCommandMessage.md)                               | Checks whether a legal message is a command allowed into the page handler.                                      |
-| [isDevToolsErrorPayload](functions/isDevToolsErrorPayload.md)                                   | Checks whether a value is a legal outward error envelope.                                                       |
-| [isDevToolsI18nSnapshot](functions/isDevToolsI18nSnapshot.md)                                   | Validates an internationalization snapshot from the debug channel.                                              |
-| [isDevToolsIdentifier](functions/isDevToolsIdentifier.md)                                       | Checks whether a value is a legal `requestId` / `transferId`.                                                   |
-| [isDevToolsMessage](functions/isDevToolsMessage.md)                                             | Strictly validates the message envelope, direction, known type, and command payload.                            |
-| [isDevToolsProviderDescriptor](functions/isDevToolsProviderDescriptor.md)                       | Checks whether a value is a legal provider descriptor.                                                          |
-| [isDevToolsProviderDescriptorSet](functions/isDevToolsProviderDescriptorSet.md)                 | Checks whether a value is a legal descriptor set: at most one per domain.                                       |
-| [isDevToolsProviderDomain](functions/isDevToolsProviderDomain.md)                               | Checks whether a value is a known provider domain.                                                              |
-| [isDevToolsV2Envelope](functions/isDevToolsV2Envelope.md)                                       | Wide outer guard: checks whether a value is the shell of a v2 message, **without validating the payload**.      |
-| [isDevToolsV2Message](functions/isDevToolsV2Message.md)                                         | Strict inner guard: checks whether a value is a fully legal v2 message.                                         |
-| [isMaxTransferBytes](functions/isMaxTransferBytes.md)                                           | Checks whether a value is a legal `maxTransferBytes` (a non-negative safe integer from 0 to 1 GiB).             |
-| [isMutatingOperation](functions/isMutatingOperation.md)                                         | Checks whether an operation changes persistent state.                                                           |
-| [isPageSize](functions/isPageSize.md)                                                           | Checks whether a value is a legal `pageSize` (1 to 500).                                                        |
-| [isProviderErrorCode](functions/isProviderErrorCode.md)                                         | Checks whether a value is a provider error code.                                                                |
-| [isRedactedErrorMessage](functions/isRedactedErrorMessage.md)                                   | Checks whether a value is an error description that meets the redaction requirements.                           |
-| [isSupportedVersionList](functions/isSupportedVersionList.md)                                   | Checks whether a value is a legal `PROTOCOL_HELLO.supportedVersions`.                                           |
-| [isValidPathSegment](functions/isValidPathSegment.md)                                           | Checks whether a path segment is legal.                                                                         |
-| [isWithinTransferLimit](functions/isWithinTransferLimit.md)                                     | Checks whether the declared total byte count is within the negotiated limit.                                    |
-| [joinLogicalPath](functions/joinLogicalPath.md)                                                 | Joins validated segments back into a logical path.                                                              |
-| [mapPlatformError](functions/mapPlatformError.md)                                               | Maps a platform exception into a provider error payload.                                                        |
-| [parseLogicalPath](functions/parseLogicalPath.md)                                               | Splits a wire path into validated segments.                                                                     |
-| [resetDevToolsConnector](functions/resetDevToolsConnector.md)                                   | Resets the global RxDB DevTools connector.                                                                      |
-| [resolveBrowserOpfsRoot](functions/resolveBrowserOpfsRoot.md)                                   | Probes whether this page has OPFS available.                                                                    |
-| [resolveNegotiatedTransferLimit](functions/resolveNegotiatedTransferLimit.md)                   | Negotiates the transfer limit that actually takes effect.                                                       |
-| [satisfiesCapability](functions/satisfiesCapability.md)                                         | Checks whether the actual tier reaches the required tier.                                                       |
-| [saveFileThroughPage](functions/saveFileThroughPage.md)                                         | Saves a file through the page's own download path.                                                              |
-| [serialize](functions/serialize.md)                                                             | Serializes RxDB events                                                                                          |
-| [serializeDevToolsValue](functions/serializeDevToolsValue.md)                                   | Converts a runtime value into a DevTools wire value that is detached from the original object and JSON-safe.    |
-| [snapshotRecordBytes](functions/snapshotRecordBytes.md)                                         | Byte count of one canonical record.                                                                             |
-| [splitLogicalPath](functions/splitLogicalPath.md)                                               | Splits a path into "parent directory segments + final segment".                                                 |
-| [totalSnapshotBytes](functions/totalSnapshotBytes.md)                                           | Total byte count of a batch of canonical records.                                                               |
+| Function                                                                                                         | Description                                                             |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [authorizeMessage](/api/rx-devtools/functions/authorizeMessage.md)                                               | 判断一条消息类型在给定档位下是否可以收发。                              |
+| [authorizeOperation](/api/rx-devtools/functions/authorizeOperation.md)                                           | 对一次操作请求做三层授权。                                              |
+| [createConnectorNegotiation](/api/rx-devtools/functions/createConnectorNegotiation.md)                           | 创建 connector 侧协商机。                                               |
+| [createConnectorProviders](/api/rx-devtools/functions/createConnectorProviders.md)                               | 按本页实际具备的能力装配 provider 接缝。                                |
+| [createDevToolsBrowserSettingsProvider](/api/rx-devtools/functions/createDevToolsBrowserSettingsProvider.md)     | 建一个浏览器 `settings` provider。                                      |
+| [createDevToolsConnectorEndpoint](/api/rx-devtools/functions/createDevToolsConnectorEndpoint.md)                 | 创建 connector 侧 v2 端点。                                             |
+| [createDevToolsDesktopSettingsDescriptor](/api/rx-devtools/functions/createDevToolsDesktopSettingsDescriptor.md) | 桌面 settings provider 的 descriptor。                                  |
+| [createDevToolsDesktopSettingsProvider](/api/rx-devtools/functions/createDevToolsDesktopSettingsProvider.md)     | 建一个桌面 `settings` provider。                                        |
+| [createDevToolsError](/api/rx-devtools/functions/createDevToolsError.md)                                         | 创建对外错误 envelope。                                                 |
+| [createDevToolsNativeFilesProvider](/api/rx-devtools/functions/createDevToolsNativeFilesProvider.md)             | 建一个原生文件后端的 `files` provider。                                 |
+| [createDevToolsNativeSnapshotSource](/api/rx-devtools/functions/createDevToolsNativeSnapshotSource.md)           | 建一个原生宿主的快照物化来源。                                          |
+| [createDevToolsOpfsFilesProvider](/api/rx-devtools/functions/createDevToolsOpfsFilesProvider.md)                 | 建一个浏览器 OPFS 的 `files` provider。                                 |
+| [createDevToolsPanelEndpoint](/api/rx-devtools/functions/createDevToolsPanelEndpoint.md)                         | 创建 panel 侧数据面客户端。                                             |
+| [createDevToolsReadOnlySettingsProvider](/api/rx-devtools/functions/createDevToolsReadOnlySettingsProvider.md)   | 用给定 descriptor 建一个只读 `settings` provider。                      |
+| [createDevToolsRxdbDatabaseProvider](/api/rx-devtools/functions/createDevToolsRxdbDatabaseProvider.md)           | 建一个 RxDB `database` provider。                                       |
+| [createDevToolsSnapshotStore](/api/rx-devtools/functions/createDevToolsSnapshotStore.md)                         | 创建一个 session 级快照仓库。                                           |
+| [createDevToolsV2Message](/api/rx-devtools/functions/createDevToolsV2Message.md)                                 | 构造一条 v2 消息。                                                      |
+| [createMessage](/api/rx-devtools/functions/createMessage.md)                                                     | 创建 RxDB DevTools 消息。                                               |
+| [createPanelNegotiation](/api/rx-devtools/functions/createPanelNegotiation.md)                                   | 创建 panel 侧协商机。                                                   |
+| [createProviderError](/api/rx-devtools/functions/createProviderError.md)                                         | 按共享的可重试性表构造一个 provider 错误。                              |
+| [createSessionId](/api/rx-devtools/functions/createSessionId.md)                                                 | 生成 canonical UUID v4 作为 `sessionId`。                               |
+| [createSystemClock](/api/rx-devtools/functions/createSystemClock.md)                                             | 基于宿主 `Date.now` / `setTimeout` 的真实时钟。                         |
+| [createWindowConnectorTransport](/api/rx-devtools/functions/createWindowConnectorTransport.md)                   | 浏览器实现：window 总线 + MessageChannel 私有端口。                     |
+| [decodeCanonicalBase64](/api/rx-devtools/functions/decodeCanonicalBase64.md)                                     | 解码 RFC 4648 标准 base64，并要求输入是该字节序列的**规范**编码。       |
+| [encodeCanonicalBase64](/api/rx-devtools/functions/encodeCanonicalBase64.md)                                     | 把字节序列编码为 RFC 4648 标准 base64（带规范 padding）。               |
+| [getDevToolsConnector](/api/rx-devtools/functions/getDevToolsConnector.md)                                       | 获取或创建全局 RxDB DevTools 连接器。                                   |
+| [isCanonicalUuidV4](/api/rx-devtools/functions/isCanonicalUuidV4.md)                                             | 判断值是否为 canonical（小写、带连字符）UUID v4。                       |
+| [isControlPlaneErrorCode](/api/rx-devtools/functions/isControlPlaneErrorCode.md)                                 | 判断值是否为控制面错误码。                                              |
+| [isDevToolsCapability](/api/rx-devtools/functions/isDevToolsCapability.md)                                       | 判断值是否为合法的 capability 档位。                                    |
+| [isDevToolsCommandMessage](/api/rx-devtools/functions/isDevToolsCommandMessage.md)                               | 判断合法消息是否为允许进入页面处理器的命令。                            |
+| [isDevToolsErrorPayload](/api/rx-devtools/functions/isDevToolsErrorPayload.md)                                   | 判断值是否为合法的对外错误 envelope。                                   |
+| [isDevToolsI18nSnapshot](/api/rx-devtools/functions/isDevToolsI18nSnapshot.md)                                   | 校验来自调试信道的国际化快照。                                          |
+| [isDevToolsIdentifier](/api/rx-devtools/functions/isDevToolsIdentifier.md)                                       | 判断值是否为合法的 `requestId` / `transferId`。                         |
+| [isDevToolsMessage](/api/rx-devtools/functions/isDevToolsMessage.md)                                             | 严格校验消息 envelope、方向、已知类型和命令 payload。                   |
+| [isDevToolsProviderDescriptor](/api/rx-devtools/functions/isDevToolsProviderDescriptor.md)                       | 判断值是否为合法的 provider descriptor。                                |
+| [isDevToolsProviderDescriptorSet](/api/rx-devtools/functions/isDevToolsProviderDescriptorSet.md)                 | 判断值是否为合法的 descriptor 集合：每个领域最多一份。                  |
+| [isDevToolsProviderDomain](/api/rx-devtools/functions/isDevToolsProviderDomain.md)                               | 判断值是否为已知的 provider 领域。                                      |
+| [isDevToolsV2Envelope](/api/rx-devtools/functions/isDevToolsV2Envelope.md)                                       | 宽外层 guard：判断值是否为一条 v2 消息的外壳，**不校验 payload**。      |
+| [isDevToolsV2Message](/api/rx-devtools/functions/isDevToolsV2Message.md)                                         | 严内层 guard：判断值是否为一条完全合法的 v2 消息。                      |
+| [isMaxTransferBytes](/api/rx-devtools/functions/isMaxTransferBytes.md)                                           | 判断值是否为合法的 `maxTransferBytes`（0～1 GiB 的非负 safe integer）。 |
+| [isMutatingOperation](/api/rx-devtools/functions/isMutatingOperation.md)                                         | 判断一个操作是否会改变持久状态。                                        |
+| [isPageSize](/api/rx-devtools/functions/isPageSize.md)                                                           | 判断值是否为合法的 `pageSize`（1～500）。                               |
+| [isProviderErrorCode](/api/rx-devtools/functions/isProviderErrorCode.md)                                         | 判断值是否为 provider 错误码。                                          |
+| [isRedactedErrorMessage](/api/rx-devtools/functions/isRedactedErrorMessage.md)                                   | 判断值是否为符合脱敏要求的错误说明。                                    |
+| [isSupportedVersionList](/api/rx-devtools/functions/isSupportedVersionList.md)                                   | 判断值是否为合法的 `PROTOCOL_HELLO.supportedVersions`。                 |
+| [isValidPathSegment](/api/rx-devtools/functions/isValidPathSegment.md)                                           | 判断一个路径段是否合法。                                                |
+| [isWithinTransferLimit](/api/rx-devtools/functions/isWithinTransferLimit.md)                                     | 判断声明的总字节数是否在协商上限之内。                                  |
+| [joinLogicalPath](/api/rx-devtools/functions/joinLogicalPath.md)                                                 | 把已校验的段拼回逻辑路径。                                              |
+| [mapPlatformError](/api/rx-devtools/functions/mapPlatformError.md)                                               | 把一个平台异常映射成 provider 错误载荷。                                |
+| [parseLogicalPath](/api/rx-devtools/functions/parseLogicalPath.md)                                               | 把 wire 上的路径切成已校验的段。                                        |
+| [resetDevToolsConnector](/api/rx-devtools/functions/resetDevToolsConnector.md)                                   | 重置全局 RxDB DevTools 连接器。                                         |
+| [resolveBrowserOpfsRoot](/api/rx-devtools/functions/resolveBrowserOpfsRoot.md)                                   | 探测本页是否具备 OPFS。                                                 |
+| [resolveNegotiatedTransferLimit](/api/rx-devtools/functions/resolveNegotiatedTransferLimit.md)                   | 协商出实际生效的 transfer 上限。                                        |
+| [satisfiesCapability](/api/rx-devtools/functions/satisfiesCapability.md)                                         | 判断实际档位是否达到所需档位。                                          |
+| [saveFileThroughPage](/api/rx-devtools/functions/saveFileThroughPage.md)                                         | 用页面自己的下载路径保存一个文件。                                      |
+| [serialize](/api/rx-devtools/functions/serialize.md)                                                             | 序列化 RxDB 事件                                                        |
+| [serializeDevToolsValue](/api/rx-devtools/functions/serializeDevToolsValue.md)                                   | 将运行时值转换为脱离原对象且 JSON 安全的 DevTools wire 值。             |
+| [snapshotRecordBytes](/api/rx-devtools/functions/snapshotRecordBytes.md)                                         | 一条规范记录的字节数。                                                  |
+| [splitLogicalPath](/api/rx-devtools/functions/splitLogicalPath.md)                                               | 把路径拆成「父目录段 + 末段」。                                         |
+| [totalSnapshotBytes](/api/rx-devtools/functions/totalSnapshotBytes.md)                                           | 一批规范记录的字节总量。                                                |

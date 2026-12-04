@@ -1,13 +1,13 @@
 # RelationEditor
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:13
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L13)
 
-Relation field search dropdown editor (oneToOne / manyToOne)
+关系字段搜索下拉编辑器（oneToOne / manyToOne）
 
-- Top search box: filters the selectable entity list in real time
-- Keyboard navigation: ↑ ↓ moves the focus, Enter / click confirms, Escape cancels
-- Null support: when nullable=true, the first list item is "(empty)"
-- Stores the foreign key ID, displays the related entity's displayName
+- 顶部搜索框：实时过滤可选实体列表
+- 键盘导航：↑ ↓ 移动焦点，Enter / 点击确认，Escape 取消
+- 空值支持：nullable=true 时列表首项为"(空)"
+- 存储外键 ID，显示关联实体的 displayName
 
 ## Implements
 
@@ -21,16 +21,16 @@ Relation field search dropdown editor (oneToOne / manyToOne)
 new RelationEditor(items?, nullable?): RelationEditor;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:23
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L23)
 
-Creates a relation dropdown editor
+创建关系下拉编辑器
 
 #### Parameters
 
-| Parameter   | Type                                                                                                                                  | Description                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `items?`    | \| [`RelatedEntityItem`](../interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](../interfaces/RelatedEntityItem.md)[]) | Candidate entity list, or a factory re-evaluated each time the editor opens |
-| `nullable?` | `boolean`                                                                                                                             | Whether null is allowed; when true the first list item is "(empty)"         |
+| Parameter   | Type                                                                                                                                                                        | Description                                  |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `items?`    | \| [`RelatedEntityItem`](/api/rx-model-angular/interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](/api/rx-model-angular/interfaces/RelatedEntityItem.md)[]) | 候选实体列表，或每次打开时重新求值的工厂函数 |
+| `nullable?` | `boolean`                                                                                                                                                                   | 是否允许空值，为 true 时列表首项为“(空)”     |
 
 #### Returns
 
@@ -44,9 +44,9 @@ Creates a relation dropdown editor
 readonly editorType: "relation-editor" = "relation-editor";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:16
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L16)
 
-VTable editor type identifier (the editor name registered with VTable)
+VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 ## Methods
 
@@ -56,9 +56,9 @@ VTable editor type identifier (the editor name registered with VTable)
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:33
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L33)
 
-Repositions the overlay according to the new cell rectangle
+按新的单元格矩形重新定位浮层
 
 #### Parameters
 
@@ -82,9 +82,9 @@ Repositions the overlay according to the new cell rectangle
 getValue(): string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:29
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L29)
 
-Returns the currently selected related entity ID (empty string when none is selected)
+返回当前选中的关联实体 ID（未选中为空字符串）
 
 #### Returns
 
@@ -102,9 +102,9 @@ Returns the currently selected related entity ID (empty string when none is sele
 isEditorElement(target): boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:31
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L31)
 
-Determines whether the target element is inside this editor overlay
+判断目标元素是否位于本编辑器浮层内
 
 #### Parameters
 
@@ -128,9 +128,9 @@ Determines whether the target element is inside this editor overlay
 onEnd(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:27
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L27)
 
-Removes the overlay and unbinds the global events
+移除浮层并解绑全局事件
 
 #### Returns
 
@@ -148,9 +148,9 @@ Removes the overlay and unbinds the global events
 onStart(ctx): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:25
+Defined in: [rx-model/dist/entity-table/editors/relation-editor.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/relation-editor.d.ts#L25)
 
-Pops up the search overlay, parses the candidate list, and binds keyboard and click events
+弹出搜索浮层，解析候选列表并绑定键盘与点击事件
 
 #### Parameters
 

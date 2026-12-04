@@ -1,8 +1,8 @@
 # SqliteOfficialOptions
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L51)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L51)
 
-Full options for the official sqlite-wasm adapter.
+官方 sqlite-wasm 适配器的完整选项。
 
 ## Extends
 
@@ -16,12 +16,12 @@ Full options for the official sqlite-wasm adapter.
 batchTimeout?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L31)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L31)
 
 #### Default
 
 ```ts
-16 (BALANCED) @see BATCH_TIMEOUT
+16（BALANCED）@see BATCH_TIMEOUT
 ```
 
 #### Inherited from
@@ -36,7 +36,7 @@ Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:31](htt
 cacheSizeKb?: number;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L29)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L29)
 
 #### See
 
@@ -60,9 +60,9 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 locateFile?: (name) => string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L23)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L23)
 
-Custom Emscripten resource location function; cannot be passed to a worker.
+自定义 Emscripten 资源定位函数；不能传给 worker。
 
 #### Parameters
 
@@ -76,9 +76,9 @@ Custom Emscripten resource location function; cannot be passed to a worker.
 
 #### Remarks
 
-Function identity participates in module cache determination: `sqliteLoad`'s module-level WASM cache compares `locateFile`
-by reference, and only the same reference reuses the loaded module. Pass a stable module-level reference; a newly created
-inline closure each time (even with identical source) is treated as a different configuration and reinitializes the WASM.
+函数身份参与模块缓存判定：`sqliteLoad` 的模块级 WASM 缓存按引用比较 `locateFile`，
+传同一个引用才复用已加载的模块。请传模块级的稳定引用；每次新建内联闭包（哪怕源码相同）
+都会被当成另一份配置，重新初始化一遍 WASM。
 
 #### Inherited from
 
@@ -92,9 +92,9 @@ inline closure each time (even with identical source) is treated as a different 
 opfs?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L10)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L10)
 
-Whether to use OPFS to persist the database.
+是否使用 OPFS 持久化数据库。
 
 #### Inherited from
 
@@ -108,9 +108,9 @@ Whether to use OPFS to persist the database.
 opfsFallback?: OpfsFallback;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L33)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L33)
 
-Behavior when the OPFS database fails to open. @default 'throw'
+OPFS 数据库打开失败时的行为。@default 'throw'
 
 #### See
 
@@ -128,9 +128,9 @@ Oo1ClientBase
 opfsProxyPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L14)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L14)
 
-Explicit URL of the OPFS proxy worker file.
+OPFS proxy worker 文件的显式 URL。
 
 #### Inherited from
 
@@ -144,9 +144,9 @@ Explicit URL of the OPFS proxy worker file.
 print?: (msg) => void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L25)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L25)
 
-Handler for sqlite standard output; cannot be passed to a worker.
+sqlite 标准输出处理函数；不能传给 worker。
 
 #### Parameters
 
@@ -170,9 +170,9 @@ Handler for sqlite standard output; cannot be passed to a worker.
 printErr?: (msg) => void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L27)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L27)
 
-Handler for sqlite standard error output; cannot be passed to a worker.
+sqlite 标准错误处理函数；不能传给 worker。
 
 #### Parameters
 
@@ -196,9 +196,9 @@ Handler for sqlite standard error output; cannot be passed to a worker.
 repositories?: Record<string, SqliteOfficialRepositoryConstructor<RepositoryBase<AnyEntityType>>>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L53)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L53)
 
-Overrides the default Repository / TreeRepository constructors by entity name.
+按实体名覆盖默认 Repository / TreeRepository 的构造器。
 
 ---
 
@@ -208,9 +208,9 @@ Overrides the default Repository / TreeRepository constructors by entity name.
 sharedWorker?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L39)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L39)
 
-Whether to run the client in a shared worker.
+是否在 shared worker 中运行客户端。
 
 #### Inherited from
 
@@ -224,9 +224,9 @@ Whether to run the client in a shared worker.
 sharedWorkerInstance?: SharedWorker;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L41)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L41)
 
-A shared worker created and owned by the caller.
+由调用方创建并持有的 shared worker。
 
 #### Inherited from
 
@@ -240,9 +240,9 @@ A shared worker created and owned by the caller.
 wasmPath?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L12)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L12)
 
-Explicit URL of the sqlite WASM file.
+sqlite WASM 文件的显式 URL。
 
 #### Inherited from
 
@@ -256,9 +256,9 @@ Explicit URL of the sqlite WASM file.
 worker?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L35)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L35)
 
-Whether to run the client in a dedicated worker.
+是否在专用 worker 中运行客户端。
 
 #### Inherited from
 
@@ -272,9 +272,9 @@ Whether to run the client in a dedicated worker.
 workerInstance?: Worker;
 ```
 
-Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L37)
+Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L37)
 
-A dedicated worker created and owned by the caller; the adapter does not terminate it on the caller's behalf when disconnecting.
+由调用方创建并持有的专用 worker；适配器断开时不会代替调用方终止它。
 
 #### Inherited from
 

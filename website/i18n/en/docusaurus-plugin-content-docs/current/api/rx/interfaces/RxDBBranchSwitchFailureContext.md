@@ -1,8 +1,8 @@
 # RxDBBranchSwitchFailureContext
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L190)
+Defined in: [rx/src/rx-plugin-system.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L190)
 
-The context passed to [RxDBSystemContribution.settleBranchSwitchFailure](RxDBSystemContribution.md#settlebranchswitchfailure)
+[RxDBSystemContribution.settleBranchSwitchFailure](/api/rx/interfaces/RxDBSystemContribution.md#settlebranchswitchfailure) 拿到的上下文
 
 ## Properties
 
@@ -12,9 +12,9 @@ The context passed to [RxDBSystemContribution.settleBranchSwitchFailure](RxDBSys
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L192)
+Defined in: [rx/src/rx-plugin-system.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L192)
 
-The current branch id; this failure did not switch away, so it is still the active one
+当前分支 id；这次失败没有切走，它仍然是 active 的那一条
 
 ---
 
@@ -24,9 +24,9 @@ The current branch id; this failure did not switch away, so it is still the acti
 readonly error: unknown;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L198)
+Defined in: [rx/src/rx-plugin-system.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L198)
 
-The error that made this switch fail; contributors recognize it by the types they know and do nothing when they cannot
+让这次切换失败的那个错误；贡献方按自己认识的类型去认，认不出就什么都不做
 
 ---
 
@@ -36,6 +36,6 @@ The error that made this switch fail; contributors recognize it by the types the
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L195)
+Defined in: [rx/src/rx-plugin-system.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L195)
 
-The id of the target branch this switch failed to reach
+这次没切成的目标分支 id

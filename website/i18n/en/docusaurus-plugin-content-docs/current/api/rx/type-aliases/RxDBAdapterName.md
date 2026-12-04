@@ -4,12 +4,11 @@
 type RxDBAdapterName = keyof RxDBAdapters | (string & object);
 ```
 
-Defined in: [packages/rx/src/rxdb-adapter.ts:1173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1173)
+Defined in: [rx/src/rx-adapter.ts:1252](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L1252)
 
-Adapter name
+适配器名称
 
 ## Remarks
 
-The `(string & {})` branch lets any string through (adapters of unregistered types work fine), while keeping
-autocompletion for the keys already registered in [RxDBAdapters](../interfaces/RxDBAdapters.md) — a plain `string` would
-swallow autocompletion entirely.
+`(string & {})` 那一支让任意字符串都能传（未注册类型的适配器照样可用），
+同时保留 [RxDBAdapters](/api/rx/interfaces/RxDBAdapters.md) 已注册键的自动补全 —— 直接写 `string` 会把补全全吃掉。

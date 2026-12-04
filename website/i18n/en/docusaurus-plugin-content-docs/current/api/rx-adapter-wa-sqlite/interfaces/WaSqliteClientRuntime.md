@@ -4,9 +4,9 @@ sidebar_label: 'WaSqliteClientRuntime⟨TOptions⟩'
 
 # WaSqliteClientRuntime`<TOptions>`
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L47)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L47)
 
-Platform runtime of the wa-sqlite client.
+wa-sqlite 客户端的平台运行时。
 
 ## Type Parameters
 
@@ -22,7 +22,7 @@ Platform runtime of the wa-sqlite client.
 readonly clientName: string;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L48)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L48)
 
 ## Methods
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:48](https:/
 initializationSql ? cacheSizeKb : string;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L53)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L53)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:53](https:/
 load(dbName, options): Promise<LoadedWaSqliteClientRuntime>;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L49)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L49)
 
 #### Parameters
 
@@ -77,9 +77,9 @@ open<T>(
 ): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L66)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L66)
 
-Performs the open and decides whether to start over entirely after a failed open.
+执行打开，并决定打开失败后要不要整个重来。
 
 #### Type Parameters
 
@@ -89,22 +89,22 @@ Performs the open and decides whether to start over entirely after a failed open
 
 #### Parameters
 
-| Parameter | Type                       | Description                                                                                                                            |
-| --------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `attempt` | () => `Promise`&lt;`T`&gt; | One complete open: `load` creates the module and VFS → `open_v2` → initialization SQL; this attempt's VFS is already closed on failure |
-| `dbName`  | `string`                   | Database name                                                                                                                          |
-| `options` | `TOptions`                 | Platform loading configuration                                                                                                         |
+| Parameter | Type                       | Description                                                                              |
+| --------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `attempt` | () => `Promise`&lt;`T`&gt; | 一次完整的打开：`load` 新建模块与 VFS → `open_v2` → 初始化 SQL；失败时已关掉这一次的 VFS |
+| `dbName`  | `string`                   | 库名                                                                                     |
+| `options` | `TOptions`                 | 平台加载配置                                                                             |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
-Result of `attempt`
+`attempt` 的结果
 
 #### Remarks
 
-Starting over calls `attempt` again, without reusing the failed attempt's module and VFS. Browsers retry `OPFSCoopSyncVFS` with backoff (US-221: on a full page refresh
-the previous page still holds the database file's sync access handle); platforms that need no retry simply call `attempt()`.
+重来就再调一次 `attempt`，不复用失败那次的模块与 VFS。浏览器对 `OPFSCoopSyncVFS` 按退避重试（US-221：整页刷新时
+上一个页面还占着库文件的同步访问句柄）；不需要重试的平台直接 `attempt()`。
 
 ---
 
@@ -114,15 +114,15 @@ the previous page still holds the database file's sync access handle); platforms
 releaseListener?(listener): void;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L52)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L52)
 
-Releases the runtime's remote listener proxy; platforms using local callbacks do not need to provide it.
+释放运行时的远端监听代理；使用本地回调的平台无需提供。
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listener` | [`EventListener`](../../utils/type-aliases/EventListener.md)&lt;[`SqliteChangeEvent`](../../rx-adapter-sqlite-core/interfaces/SqliteChangeEvent.md)&gt; |
+| Parameter  | Type                                                                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`SqliteChangeEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeEvent.md)&gt; |
 
 #### Returns
 
@@ -136,7 +136,7 @@ Releases the runtime's remote listener proxy; platforms using local callbacks do
 resolve(dbName, options): ResolvedWaSqliteClientOptions;
 ```
 
-Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L50)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L50)
 
 #### Parameters
 
@@ -147,4 +147,4 @@ Defined in: [packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:50](https:/
 
 #### Returns
 
-[`ResolvedWaSqliteClientOptions`](ResolvedWaSqliteClientOptions.md)
+[`ResolvedWaSqliteClientOptions`](/api/rx-adapter-wa-sqlite/interfaces/ResolvedWaSqliteClientOptions.md)

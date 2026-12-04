@@ -1,12 +1,13 @@
 # DbInfoPayload
 
-Defined in: [types.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L220)
+Defined in: [types.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L220)
 
-The database info response payload.
+数据库信息响应载荷。
 
 ## Remarks
 
-`null` means the connector has not obtained the entity metadata yet (`getEntityMetadata` was not passed at `init` time), which is a different thing from "the database is empty" — do not merge the two cases.
+`null` 表示连接器还没拿到实体元数据（`init` 时未传 `getEntityMetadata`），
+与「数据库为空」是两件事，不要合并处理。
 
 ## Properties
 
@@ -16,9 +17,9 @@ The database info response payload.
 capabilities: DevToolsCapability;
 ```
 
-Defined in: [types.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L226)
+Defined in: [types.ts:226](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L226)
 
-The capability tier this page grants to DevTools; the panel disables out-of-scope buttons accordingly.
+本页授予 DevTools 的能力档；面板据此禁用越权按钮。
 
 ---
 
@@ -28,9 +29,9 @@ The capability tier this page grants to DevTools; the panel disables out-of-scop
 dbName: string;
 ```
 
-Defined in: [types.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L224)
+Defined in: [types.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L224)
 
-The name of the observed database.
+被观测数据库名。
 
 ---
 
@@ -40,9 +41,9 @@ The name of the observed database.
 entities: DbInfoEntity[];
 ```
 
-Defined in: [types.ts:228](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L228)
+Defined in: [types.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L228)
 
-The list of entities that are registered and have usable metadata.
+已注册且带可用元数据的实体列表。
 
 ---
 
@@ -52,6 +53,6 @@ The list of entities that are registered and have usable metadata.
 version: string;
 ```
 
-Defined in: [types.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L222)
+Defined in: [types.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L222)
 
-The version number of the observed RxDB instance.
+被观测 RxDB 实例的版本号。

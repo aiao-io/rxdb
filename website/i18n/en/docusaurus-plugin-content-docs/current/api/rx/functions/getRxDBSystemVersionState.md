@@ -4,28 +4,30 @@
 function getRxDBSystemVersionState(migrationNames): RxDBSystemVersionState;
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:284](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L284)
+Defined in: [rx/src/system/migration.ts:283](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L283)
 
-Extracts the two version numbers from a set of migration names.
+从迁移名集合里解出两个版本号。
 
 ## Parameters
 
-| Parameter        | Type                       | Description                                                              |
-| ---------------- | -------------------------- | ------------------------------------------------------------------------ |
-| `migrationNames` | `Iterable`&lt;`string`&gt; | The `name` column of the whole `rxdb_migration` table, order-independent |
+| Parameter        | Type                       | Description                                 |
+| ---------------- | -------------------------- | ------------------------------------------- |
+| `migrationNames` | `Iterable`&lt;`string`&gt; | `rxdb_migration` 全表的 `name` 列，顺序无关 |
 
 ## Returns
 
-[`RxDBSystemVersionState`](../interfaces/RxDBSystemVersionState.md)
+[`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md)
 
-The maximum of each number; `0` when there is no corresponding watermark row
+两个号各自的最大值；没有对应水位行时为 `0`
 
 ## Throws
 
-[UnsupportedRxDBSystemVersionError](../classes/UnsupportedRxDBSystemVersionError.md) when the version segment of any watermark row is malformed
+[UnsupportedRxDBSystemVersionError](/api/rx/classes/UnsupportedRxDBSystemVersionError.md) 任一水位行的版本段畸形时
 
 ## Remarks
 
-Takes `max` rather than the "last row": watermark rows accumulate across migrations — in a database migrated up to 6, the `__rxdb_system_schema__:4` row is still there (migration records are never deleted; deleting them would discard the execution history), and the read order of the migration table is not guaranteed.
+取 `max` 而不是「最后一条」：水位行是历次迁移累积下来的，一个升到 6 的库里
+`__rxdb_system_schema__:4` 那行仍在（迁移记录不删，删了等于丢掉执行历史），
+而迁移表的读取顺序不保证。
 
-The user's own migration names are always skipped (no prefix match yields `undefined`), so they are never misjudged as watermarks.
+用户自己的迁移名一律被跳过（前缀不匹配即 `undefined`），不会误判成水位。

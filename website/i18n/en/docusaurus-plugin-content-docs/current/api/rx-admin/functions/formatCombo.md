@@ -4,19 +4,19 @@
 function formatCombo(combo, platform): FormattedCombo;
 ```
 
-Defined in: [shortcuts/combo.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L136)
+Defined in: [shortcuts/combo.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L136)
 
-Formats a key combo into key caps.
+把组合键格式化成键帽。
 
 ## Parameters
 
-| Parameter  | Type                                                      | Description           |
-| ---------- | --------------------------------------------------------- | --------------------- |
-| `combo`    | [`ParsedCombo`](../interfaces/ParsedCombo.md)             | The parsed key combo. |
-| `platform` | [`ShortcutPlatform`](../type-aliases/ShortcutPlatform.md) | The running platform. |
+| Parameter  | Type                                                                 | Description      |
+| ---------- | -------------------------------------------------------------------- | ---------------- |
+| `combo`    | [`ParsedCombo`](/api/rx-admin/interfaces/ParsedCombo.md)             | 解析后的组合键。 |
+| `platform` | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md) | 运行平台。       |
 
 ## Returns
 
-[`FormattedCombo`](../interfaces/FormattedCombo.md)
+[`FormattedCombo`](/api/rx-admin/interfaces/FormattedCombo.md)
 
-The list of key caps and the joined text.
+键帽列表与连接后的文本。

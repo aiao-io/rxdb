@@ -4,18 +4,18 @@
 function repositoryKey(repository): string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L42)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L42)
 
-Renders a repository identifier as `namespace:entity` (the key format shared by the dependency graph and error messages).
+把仓库标识渲染成 `namespace:entity`（依赖图与错误消息共用的键格式）
 
 ## Parameters
 
-| Parameter    | Type                                                            | Description               |
-| ------------ | --------------------------------------------------------------- | ------------------------- |
-| `repository` | [`RepositoryIdentifier`](../interfaces/RepositoryIdentifier.md) | The repository identifier |
+| Parameter    | Type                                                                 | Description |
+| ------------ | -------------------------------------------------------------------- | ----------- |
+| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 仓库标识    |
 
 ## Returns
 
 `string`
 
-A key of the form `namespace:entity`.
+`namespace:entity` 形式的键

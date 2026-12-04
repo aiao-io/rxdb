@@ -1,12 +1,13 @@
 # WorkingTreePatchTarget
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L42)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L42)
 
-The two columns used to locate the target entity on a working tree entry / commit change set row.
+一行工作树条目 / 提交变更集上用来定位目标实体的两列。
 
 ## Remarks
 
-Collected as a structural type rather than a union of `WorkingTreeEntry | CommitChangeSet`: the two tables' columns share the name and the meaning, and the codec only needs these two columns. Narrowing the input also lets the write path encode the patch **before** the entity object exists.
+收成结构类型而不是 `WorkingTreeEntry | CommitChangeSet` 的联合：两张表的这两列同名同义，
+而 codec 只需要这两列。收窄入参也让写路径可以在实体对象**建好之前**先编码 patch。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Collected as a structural type rather than a union of `WorkingTreeEntry | Commit
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L46)
 
-The target entity name
+目标实体名
 
 ---
 
@@ -28,6 +29,6 @@ The target entity name
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L44)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L44)
 
-The target entity's namespace
+目标实体的命名空间

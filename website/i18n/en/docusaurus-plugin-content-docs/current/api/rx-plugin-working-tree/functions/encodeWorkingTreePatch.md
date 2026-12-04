@@ -4,28 +4,29 @@
 function encodeWorkingTreePatch(context, target, patch): Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L121)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L121)
 
-Encodes a patch into the shape that can land in the `patch` / `inversePatch` json columns.
+把一份 patch 编码成可落进 `patch` / `inversePatch` json 列的形态。
 
 ## Parameters
 
-| Parameter | Type                                                                            | Description                                                      |
-| --------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `context` | [`WorkingTreePatchCodecContext`](../interfaces/WorkingTreePatchCodecContext.md) | The metadata resolution context                                  |
-| `target`  | [`WorkingTreePatchTarget`](../interfaces/WorkingTreePatchTarget.md)             | The row's `namespace` / `entity` columns                         |
-| `patch`   | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`  | The field-level change; `null` / `undefined` normalize to `null` |
+| Parameter | Type                                                                                                     | Description                                    |
+| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文                               |
+| `target`  | [`WorkingTreePatchTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchTarget.md)             | 行上的 `namespace` / `entity` 两列             |
+| `patch`   | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                           | 字段级变更；`null` / `undefined` 归一成 `null` |
 
 ## Returns
 
 `Record`&lt;`string`, `unknown`&gt; \| `null`
 
-The shallow-copied encoded result; the input is not mutated
+浅拷贝后的编码结果；入参不被改动
 
 ## Throws
 
-[UnknownWorkingTreePatchEntityError](../classes/UnknownWorkingTreePatchEntityError.md) when the target entity is not registered in this process
+[UnknownWorkingTreePatchEntityError](/api/rx-plugin-working-tree/classes/UnknownWorkingTreePatchEntityError.md) 目标实体未在本进程注册
 
 ## Remarks
 
-The actual encoding is done entirely by [encodeRxDBChangePatch](../../rx/functions/encodeRxDBChangePatch.md), including "columns with `encrypted: true` are always skipped" — the encryption package carries its own envelope, and wrapping again would make the read side decode a blob of bytes without reporting an error.
+实际编码全部由 [encodeRxDBChangePatch](/api/rx/functions/encodeRxDBChangePatch.md) 完成，包括「`encrypted: true` 的列一律跳过」
+这一条——加密包自带 envelope，再包一层会让读端解出一坨字节流且不报错。

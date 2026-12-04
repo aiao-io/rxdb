@@ -4,27 +4,27 @@
 function getSyncType(metadata, globalSync?): RepositorySyncType;
 ```
 
-Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L84)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L84)
 
-Gets the sync type from EntityMetadata.
+从 EntityMetadata 获取同步类型
 
 ## Parameters
 
-| Parameter     | Type                                                                                                              | Description                                                                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata`    | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                                                             | The entity metadata                                                                                                                                                   |
-| `globalSync?` | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) | Global sync configuration (optional, used as fallback); when an instance resolver `rxdb.entitySync` is passed, instance-level overrides are resolved together with it |
+| Parameter     | Type                                                                                                                        | Description                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | 实体元数据                                                                            |
+| `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选，作为回退）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析 |
 
 ## Returns
 
-[`RepositorySyncType`](../type-aliases/RepositorySyncType.md)
+[`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md)
 
-The sync type
+同步类型
 
 ## Example
 
 ```ts
-// Full sync (bidirectional)
+// Full sync (双向同步)
 const metadata = {
   sync: {
     type: SyncType.Full,
@@ -34,7 +34,7 @@ const metadata = {
 };
 getSyncType(metadata); // 'full'
 
-// Remote only (read-only remote)
+// Remote only (只读远程)
 const metadata = {
   sync: {
     type: SyncType.None,
@@ -43,7 +43,7 @@ const metadata = {
 };
 getSyncType(metadata); // 'remote'
 
-// Local only
+// Local only (只本地)
 const metadata = {
   sync: {
     type: SyncType.None,
@@ -52,11 +52,11 @@ const metadata = {
 };
 getSyncType(metadata); // 'local'
 
-// No sync (system tables)
+// No sync (系统表)
 const metadata = { sync: undefined };
 getSyncType(metadata); // 'none'
 
-// Using the global configuration as fallback
+// 使用全局配置回退
 const metadata = { sync: undefined };
 const globalSync = { type: SyncType.Full, local: {...}, remote: {...} };
 getSyncType(metadata, globalSync); // 'full'

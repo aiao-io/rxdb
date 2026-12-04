@@ -4,24 +4,26 @@
 function trustedCallsiteKey(callsite): string;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L269)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L299)
 
-Registry key: file + symbol + intent.
+登记键：文件 + 符号 + 意图
 
 ## Parameters
 
-| Parameter  | Type                                                                                                      | Description                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `callsite` | `Pick`&lt;[`TrustedCallsite`](../interfaces/TrustedCallsite.md), `"file"` \| `"symbol"` \| `"intent"`&gt; | A row of the registry, or any declaration that self-reports these three parts |
+| Parameter  | Type                                                                                                           | Description                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `callsite` | `Pick`&lt;[`TrustedCallsite`](/api/rx/interfaces/TrustedCallsite.md), `"file"` \| `"symbol"` \| `"intent"`&gt; | 登记表的一行，或任何自报了这三段的声明 |
 
 ## Returns
 
 `string`
 
-A stable key joining the three parts with `·`.
+三段以 `·` 连接的稳定键
 
 ## Remarks
 
-The parameter deliberately takes only the three parts rather than the whole row: when a trusted callsite self-reports its intent, it does not have `entrance` in hand yet (that is the registry's answer, not the callsite's input); requiring it to assemble a whole row would make it copy the answer, and a copy error would go unnoticed.
+形参刻意只要三段而不是整行：受信调用点自报意图时手上还没有 `entrance`（那是登记表的答案，
+不是调用点的输入），要求它凑齐一整行就等于让它把答案抄一遍，抄错也没人发现。
 
-The line number is not in the key — it changes on every formatting pass, and the registry must survive reformatting. The write primitive is not in the key either: #5 and #6 are already distinguished by intent alone, and adding the primitive would make "the same strategy called from a different host" a false positive for a new callsite.
+行号不在键里——它每次格式化都在变，而登记表要能跨格式化存活。写原语也不在键里：#5 与 #6 靠意图
+就已经分开了，把原语加进去只会让「同一条策略换个宿主调用」被误报成新增调用点。

@@ -4,18 +4,18 @@
 function totalSnapshotBytes(records): number;
 ```
 
-Defined in: [provider/snapshot.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L177)
+Defined in: [provider/snapshot.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L177)
 
-The total byte count of a batch of canonical records.
+一批规范记录的字节总量。
 
 ## Parameters
 
-| Parameter | Type                                                                             | Description            |
-| --------- | -------------------------------------------------------------------------------- | ---------------------- |
-| `records` | readonly [`DevToolsSnapshotRecord`](../type-aliases/DevToolsSnapshotRecord.md)[] | The canonical records. |
+| Parameter | Type                                                                                           | Description |
+| --------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| `records` | readonly [`DevToolsSnapshotRecord`](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md)[] | 规范记录。  |
 
 ## Returns
 
 `number`
 
-The sum of [snapshotRecordBytes](snapshotRecordBytes.md) over each record.
+逐条 [snapshotRecordBytes](/api/rx-devtools/functions/snapshotRecordBytes.md) 之和。

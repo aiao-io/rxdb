@@ -1,13 +1,13 @@
 # RichTextFormat
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L39)
+Defined in: [rx/src/entity/cascade-options.interface.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L39)
 
-Rich text.
+富文本。
 
 ## Remarks
 
-The communication format must be `text/markdown` or `text/html`; an editor's private JSON must not be used as a
-public protocol. This layer only passes it through losslessly — no sanitization and no content-safety guarantee.
+通信格式必须是 `text/markdown` 或 `text/html`；禁止把编辑器私有 JSON 当作公共协议。
+本层只做无损透传，不做净化，也不承诺内容安全。
 
 ## Properties
 
@@ -17,7 +17,7 @@ public protocol. This layer only passes it through losslessly — no sanitizatio
 contentType: 'text/html' | 'text/markdown';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L41)
+Defined in: [rx/src/entity/cascade-options.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L41)
 
 ---
 
@@ -27,4 +27,4 @@ Defined in: [packages/rx/src/entity/cascade-options.interface.ts:41](https://git
 kind: 'richText';
 ```
 
-Defined in: [packages/rx/src/entity/cascade-options.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L40)
+Defined in: [rx/src/entity/cascade-options.interface.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L40)

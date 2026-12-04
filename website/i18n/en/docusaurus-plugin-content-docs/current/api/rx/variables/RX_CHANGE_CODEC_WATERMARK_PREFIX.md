@@ -4,10 +4,13 @@
 const RX_CHANGE_CODEC_WATERMARK_PREFIX: '__rxdb_change_codec__:';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L88)
+Defined in: [rx/src/system/migration.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L88)
 
-Name prefix of the watermark row for the change codec version.
+变更编解码版本水位行的名字前缀
 
 ## Remarks
 
-Same mechanism and the same "never change after release" constraint as [RX\_SYSTEM\_SCHEMA\_WATERMARK\_PREFIX](RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.md), but the two numbers **must each occupy their own row**: the codec version governs how already-persisted payloads in `rxdb_change` are decoded, and has no migration ladder (an old client cannot read a new payload — it can only upgrade); the schema version governs the table structure, which can catch up when behind. Merging them into one row would leave [UnsupportedRxDBSystemVersionError](../classes/UnsupportedRxDBSystemVersionError.md) unable to answer "upgrade the client or run a migration".
+与 [RX\_SYSTEM\_SCHEMA\_WATERMARK\_PREFIX](/api/rx/variables/RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.md) 同一套机制、同一条「发布后不可改」的约束，
+但两个号**必须各占一行**：codec 版本管的是 `rxdb_change` 里已落盘负载的解码方式，
+没有迁移阶梯（旧客户端读不懂新负载，只能升客户端）；schema 版本管的是表结构，落后可补。
+合成一行就没法让 [UnsupportedRxDBSystemVersionError](/api/rx/classes/UnsupportedRxDBSystemVersionError.md) 回答「该升客户端还是该跑迁移」。

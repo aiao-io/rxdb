@@ -1,8 +1,8 @@
 # QueryDragDropState
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L22)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L22)
 
-Drag and drop state
+拖拽状态
 
 ## Properties
 
@@ -12,7 +12,7 @@ Drag and drop state
 depth?: number;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L27)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L27)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 draggedItemId: string | null;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L23)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L23)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 dropMode: QueryDropMode | null;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L25)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L25)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 isValidTarget: boolean;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L26)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L26)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop
 targetItemId: string | null;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L24)
+Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L24)

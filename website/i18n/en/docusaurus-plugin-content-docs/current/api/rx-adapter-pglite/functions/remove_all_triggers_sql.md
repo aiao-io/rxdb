@@ -4,24 +4,24 @@
 function remove_all_triggers_sql(adapter, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L62)
+Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L62)
 
-Generates the SQL that drops all entity triggers
+生成删除所有实体触发器的 SQL
 
-Iterates all entities with logging enabled (log !== false) and generates the SQL that drops their triggers
+遍历所有启用日志的实体(log !== false)，生成删除触发器的 SQL
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description             |
-| ---------- | ---------------------------------------------------------- | ----------------------- |
-| `adapter`  | [`RxDBAdapterPGlite`](../classes/RxDBAdapterPGlite.md)     | PGlite adapter instance |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | -                       |
+| Parameter  | Type                                                                       | Description       |
+| ---------- | -------------------------------------------------------------------------- | ----------------- |
+| `adapter`  | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                 |
 
 ## Returns
 
 `string`
 
-SQL statements that drop all triggers (each entity's statements separated by ---STATEMENT_SEPARATOR---)
+删除所有触发器的 SQL 语句(每个实体的语句用 ---STATEMENT_SEPARATOR--- 分隔)
 
 ## Example
 

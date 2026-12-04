@@ -4,24 +4,24 @@
 function toEntitySyncResolver(source): EntitySyncResolver;
 ```
 
-Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L123)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L150)
 
-Normalizes the legacy `databaseSync` parameter into a resolver.
+把历史签名里的 `databaseSync` 参数归一成解析器。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                             | Description                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `source`  | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) \| `undefined` | A resolver, or the database-level `sync` passed by old call sites |
+| Parameter | Type                                                                                                                                       | Description                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `source`  | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) \| `undefined` | 解析器，或旧调用点传入的数据库级 `sync` |
 
 ## Returns
 
-[`EntitySyncResolver`](../interfaces/EntitySyncResolver.md)
+[`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md)
 
-The resolver; when a `SyncOptions` is passed, constructs a resolver with no instance overrides
+解析器；传入的是 `SyncOptions` 时构造一个没有实例覆盖的解析器
 
 ## Remarks
 
-Public functions (`validateEntityMetadata`, `buildPushableRepositoryRules`, etc.) previously accepted
-`databaseSync: SyncOptions`. The parameter type is widened to either one; old calls compile as before with behavior unchanged character for character;
-new calls pass `rxdb.entitySync` to use instance overrides.
+公开函数（`validateEntityMetadata`、`buildPushableRepositoryRules` 等）原来收
+`databaseSync: SyncOptions`。参数类型放宽成两者之一，旧调用照常编译、行为逐字不变；
+新调用传 `rxdb.entitySync` 就用上实例覆盖。

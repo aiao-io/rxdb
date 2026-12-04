@@ -12,15 +12,15 @@ type P2PSessionCloseCode =
   | 'transport_failed';
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/errors.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/errors.ts#L18)
+Defined in: [rx-plugin-p2p/src/session/errors.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/errors.ts#L18)
 
-The reason a session ended.
+会话结束的原因。
 
-- `closed`: closed locally
-- `peer_closed`: the peer sent bye; see [P2PSessionClosedError.peerReason](../classes/P2PSessionClosedError.md#peerreason) for the reason
-- `peer_lost`: hello or heartbeat timed out
-- `unauthorized`: the peer's credential failed authentication
-- `incompatible`: session protocol versions differ
-- `protocol_violation`: the peer violated the protocol (malformed frame, limit exceeded, out-of-order hello, duplicate request number)
-- `duplicate`: a session with the same peer already exists; this one was closed during deduplication
-- `transport_failed`: the underlying transport failed to send or receive
+- `closed`：本端主动关闭
+- `peer_closed`：对端发来 bye，原因见 [P2PSessionClosedError.peerReason](/api/rx-plugin-p2p/classes/P2PSessionClosedError.md#peerreason)
+- `peer_lost`：hello 或心跳超时
+- `unauthorized`：对端凭据未通过认证
+- `incompatible`：会话协议版本不一致
+- `protocol_violation`：对端违反协议（畸形帧、超限、乱序 hello、重复请求号）
+- `duplicate`：同一对端已有一条会话，本条在去重时被关闭
+- `transport_failed`：底层收发失败

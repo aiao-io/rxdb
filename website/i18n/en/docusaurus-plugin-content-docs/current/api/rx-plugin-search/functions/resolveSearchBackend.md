@@ -4,22 +4,22 @@
 function resolveSearchBackend(adapter): SearchBackend;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/backend-registry.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/backend-registry.ts#L125)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L125)
 
-Resolves the search backend for the current adapter; throws when unavailable.
+解析当前 adapter 对应的搜索后端；不可用即抛。
 
 ## Parameters
 
-| Parameter | Type                    | Description                                            |
-| --------- | ----------------------- | ------------------------------------------------------ |
-| `adapter` | `string` \| `undefined` | adapter key read from `rxdb.config.sync.local.adapter` |
+| Parameter | Type                    | Description                                         |
+| --------- | ----------------------- | --------------------------------------------------- |
+| `adapter` | `string` \| `undefined` | `rxdb.config.sync.local.adapter` 读出的 adapter key |
 
 ## Returns
 
-[`SearchBackend`](../interfaces/SearchBackend.md)
+[`SearchBackend`](/api/rx-plugin-search/interfaces/SearchBackend.md)
 
-Backend instance
+后端实例
 
 ## Throws
 
-When the adapter is unregistered or registered as `unverified`
+adapter 未登记或登记为 `unverified`

@@ -4,20 +4,20 @@ sidebar_label: 'EdgeInfoFull⟨EdgeProperties⟩'
 
 # EdgeInfoFull`<EdgeProperties>`
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L95)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L95)
 
-Edge information (weight + properties)
+边信息（权重 + 属性）
 
 ## Extends
 
-- [`EdgeInfoWithWeight`](EdgeInfoWithWeight.md)
-- [`EdgeInfoWithProperties`](EdgeInfoWithProperties.md)&lt;`EdgeProperties`&gt;
+- [`EdgeInfoWithWeight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md)
+- [`EdgeInfoWithProperties`](/api/rx-plugin-graph/interfaces/EdgeInfoWithProperties.md)&lt;`EdgeProperties`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                              | Default type                                                                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------- |
-| <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](../type-aliases/GraphEdgePropertiesRecord.md) |
+| Type Parameter                                              | Default type                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties
 
@@ -27,11 +27,11 @@ Edge information (weight + properties)
 direction: 'in' | 'out';
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L75)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L75)
 
 #### Inherited from
 
-[`EdgeInfoWithWeight`](EdgeInfoWithWeight.md).[`direction`](EdgeInfoWithWeight.md#direction)
+[`EdgeInfoWithWeight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md).[`direction`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md#direction)
 
 ---
 
@@ -41,11 +41,11 @@ Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:75](https://git
 properties: EdgeProperties | null;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L89)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L89)
 
 #### Inherited from
 
-[`EdgeInfoWithProperties`](EdgeInfoWithProperties.md).[`properties`](EdgeInfoWithProperties.md#properties)
+[`EdgeInfoWithProperties`](/api/rx-plugin-graph/interfaces/EdgeInfoWithProperties.md).[`properties`](/api/rx-plugin-graph/interfaces/EdgeInfoWithProperties.md#properties)
 
 ---
 
@@ -55,11 +55,11 @@ Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:89](https://git
 sourceId: string;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L73)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L73)
 
 #### Inherited from
 
-[`EdgeInfoWithWeight`](EdgeInfoWithWeight.md).[`sourceId`](EdgeInfoWithWeight.md#sourceid)
+[`EdgeInfoWithWeight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md).[`sourceId`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md#sourceid)
 
 ---
 
@@ -69,11 +69,11 @@ Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:73](https://git
 targetId: string;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L74)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L74)
 
 #### Inherited from
 
-[`EdgeInfoWithWeight`](EdgeInfoWithWeight.md).[`targetId`](EdgeInfoWithWeight.md#targetid)
+[`EdgeInfoWithWeight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md).[`targetId`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md#targetid)
 
 ---
 
@@ -83,8 +83,8 @@ Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:74](https://git
 weight: number | null;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L82)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L82)
 
 #### Inherited from
 
-[`EdgeInfoWithWeight`](EdgeInfoWithWeight.md).[`weight`](EdgeInfoWithWeight.md#weight)
+[`EdgeInfoWithWeight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md).[`weight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md#weight)

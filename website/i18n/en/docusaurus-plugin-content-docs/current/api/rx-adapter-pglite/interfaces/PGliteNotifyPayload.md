@@ -1,9 +1,9 @@
 # PGliteNotifyPayload
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L23)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L23)
 
-PGlite notification payload structure
-Data parsed from a NOTIFY message
+PGlite 通知 payload 结构
+从 NOTIFY 消息中解析的数据
 
 ## Properties
 
@@ -13,9 +13,9 @@ Data parsed from a NOTIFY message
 ids: (string | number)[];
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L29)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L29)
 
-Array of affected row IDs
+受影响的行 ID 数组
 
 ---
 
@@ -25,9 +25,9 @@ Array of affected row IDs
 operation: PGliteChangeType;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L25)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L25)
 
-Operation type
+操作类型
 
 ---
 
@@ -37,6 +37,6 @@ Operation type
 table: string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.interface.ts#L27)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L27)
 
-Table name
+表名

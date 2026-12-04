@@ -4,22 +4,22 @@
 function createDefaultFormData(fields): EntityFormData;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:26
+Defined in: [rx-model/dist/entity-form/form-data.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-data.d.ts#L26)
 
-Creates default form data based on the field configuration
+根据字段配置创建默认表单数据
 
 ## Parameters
 
-| Parameter | Type                                                    | Description              |
-| --------- | ------------------------------------------------------- | ------------------------ |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field configuration |
+| Parameter | Type                                                                       | Description  |
+| --------- | -------------------------------------------------------------------------- | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 
-[`EntityFormData`](../interfaces/EntityFormData.md)
+[`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md)
 
-The default form data
+默认表单数据
 
 ## Remarks
 
-Readonly fields do not participate; boolean fields default to false, string / number arrays default to empty arrays, and all other fields default to null
+只读字段不参与；布尔字段默认为 false，字符串 / 数字数组默认为空数组，其余字段默认为 null

@@ -1,12 +1,14 @@
 # IsTableExistedHandler
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L223)
+Defined in: [rx-adapter-http/src/http.interface.ts:223](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L223)
 
-Protocol mapping for `isTableExisted()`.
+`isTableExisted()` 的协议 mapping。
 
 ## Remarks
 
-Only needs to produce the probe request: the verdict is made entirely by the adapter from the HTTP status code (2xx → `true`, 404 → `false`, anything else and transport failures → throw). **The handler never sees the status**, which is why there's no `parse` here — "unknown" and "does not exist" must stay distinct, and only the transport layer can see the status code.
+只需给出探测请求：判定完全由适配器按 HTTP 状态码做（2xx → `true`、404 → `false`、
+其余与传输失败 → 抛错）。**handler 拿不到 status**，所以这里没有 `parse`——
+「不知道」和「不存在」必须区分，而只有 transport 那一层看得见状态码。
 
 ## Methods
 
@@ -16,7 +18,7 @@ Only needs to produce the probe request: the verdict is made entirely by the ada
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L224)
+Defined in: [rx-adapter-http/src/http.interface.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L224)
 
 #### Parameters
 
@@ -27,4 +29,4 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:224](https://github.
 
 #### Returns
 
-[`HttpRequestSpec`](HttpRequestSpec.md)
+[`HttpRequestSpec`](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)

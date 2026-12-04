@@ -1,12 +1,13 @@
 # RowMoveEvent
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L18)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L18)
 
-Result of a single-row drag-and-drop: the dragged row and its neighbors before and after the drop point
+单行拖放的结果：被拖行与它落点前后的邻居
 
 ## Remarks
 
-The shape matches `Repository.reorder(id, { prevId, nextId })`; `prevId` is `null` when dropped at the head and `nextId` is `null` when dropped at the tail. It only describes the position seen in the table; whether the commit to storage is allowed is up to the caller.
+形状对齐 `Repository.reorder(id, { prevId, nextId })`；落到首部时 `prevId` 为 `null`，
+落到尾部时 `nextId` 为 `null`。只描述表格里看到的位置，是否允许落库由调用方决定。
 
 ## Properties
 
@@ -16,9 +17,9 @@ The shape matches `Repository.reorder(id, { prevId, nextId })`; `prevId` is `nul
 readonly id: string;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L20)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L20)
 
-Primary key of the dragged row
+被拖动行的主键
 
 ---
 
@@ -28,9 +29,9 @@ Primary key of the dragged row
 readonly nextId: string | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L24)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L24)
 
-Primary key of the row after the drop point; `null` when dropped at the tail
+落点之后那一行的主键；落到尾部为 `null`
 
 ---
 
@@ -40,6 +41,6 @@ Primary key of the row after the drop point; `null` when dropped at the tail
 readonly prevId: string | null;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L22)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L22)
 
-Primary key of the row before the drop point; `null` when dropped at the head
+落点之前那一行的主键；落到首部为 `null`

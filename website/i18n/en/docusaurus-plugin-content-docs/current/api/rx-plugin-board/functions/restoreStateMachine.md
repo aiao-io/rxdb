@@ -4,29 +4,29 @@
 function restoreStateMachine(snapshot, input): RestoreSnapshot;
 ```
 
-Defined in: [packages/rx-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/restore-machine.ts#L66)
+Defined in: [rx-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L66)
 
-Pure function state machine: `(snapshot, input) → new snapshot`.
+纯函数状态机：`(快照, 输入) → 新快照`。
 
-State transitions (the "switch uses full page reload" table in the US-537 tech notes):
+状态转换（US-537 技术笔记「切换用整页重载」表）：
 
-- Startup selection: with no active position record, choose create new, load demo data or restore; only create new and load connect;
-  after a failed / cancelled restore, return here or to the original board (decided by the host based on whether an active position exists).
-- Selecting archive: the file selection itself does not write to the database; restoring over an existing database confirms first, and cancel does not start a restore.
-- Restoring: writes the "restoring" marker; disconnects this page's connection, generates a new database name and
-  `restore()`s on an unconnected adapter. On failure or cancel → cleans up this restore's target, clears the marker; the original active position is unchanged.
-- Switching: after restore completes, writes the "pending switch position" and reloads the whole page; on startup, connects to the new database and reads back,
-  writing the active position and clearing the marker only on success; read-back failure → disconnects the new database and cleans up this restore's target.
-- Restored: opens the board from the backup; subsequent operations follow the normal board flow.
-- Failed: shows retry / free up space / cleanup entries according to the error category; an incomplete target never becomes the active position.
+- 启动选择：无活动位置记录时选择新建、装载演示数据或恢复；只有新建与装载才连接；
+  恢复失败 / 取消后回到这里或原看板（由宿主按是否有活动位置决定）。
+- 选择备份：文件选择本身不写库；已有库恢复先确认，取消不启动恢复。
+- 恢复中：写「恢复中」标记；断开本页连接、生成新库名、在未连接的 adapter 上
+  `restore()`。失败或取消 → 清理本次目标、清除标记，原活动位置不变。
+- 切换中：恢复完成后写「待切换位置」并整页重载；启动时连接新库并读回，
+  成功才写成活动位置并清除标记；读回失败 → 断开新库、清理本次目标。
+- 已恢复：打开备份中的看板，后续操作沿正常看板流程。
+- 失败：按错误类别展示重试 / 释放空间 / 清理入口，未完成目标不作为活动位置。
 
 ## Parameters
 
-| Parameter  | Type                                                  |
-| ---------- | ----------------------------------------------------- |
-| `snapshot` | [`RestoreSnapshot`](../interfaces/RestoreSnapshot.md) |
-| `input`    | [`RestoreInput`](../type-aliases/RestoreInput.md)     |
+| Parameter  | Type                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `snapshot` | [`RestoreSnapshot`](/api/rx-plugin-board/interfaces/RestoreSnapshot.md) |
+| `input`    | [`RestoreInput`](/api/rx-plugin-board/type-aliases/RestoreInput.md)     |
 
 ## Returns
 
-[`RestoreSnapshot`](../interfaces/RestoreSnapshot.md)
+[`RestoreSnapshot`](/api/rx-plugin-board/interfaces/RestoreSnapshot.md)

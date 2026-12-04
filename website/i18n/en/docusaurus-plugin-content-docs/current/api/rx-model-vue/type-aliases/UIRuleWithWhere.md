@@ -4,12 +4,12 @@
 type UIRuleWithWhere = UIRule & object;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/query-rule/query-rule-types.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/query-rule/query-rule-types.ts#L9)
+Defined in: [rx-model-vue/src/query-builder/query-rule/query-rule-types.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-rule/query-rule-types.ts#L9)
 
-UI rule with a where subquery (the shape of exists / notExists rules).
+带 where 子查询的 UI 规则（exists / notExists 规则的形状）。
 
-SFCs cannot export symbols, so this was split into its own module (aligned with the React-side `query-rule.tsx`
-`export type UIRuleWithWhere` / the Angular-side `QueryRuleComponent` same-named export).
+SFC 无法导出符号，拆到本模块（对齐 React 侧 `query-rule.tsx` 的
+`export type UIRuleWithWhere` / Angular 侧 `QueryRuleComponent` 同名导出）。
 
 ## Type Declaration
 

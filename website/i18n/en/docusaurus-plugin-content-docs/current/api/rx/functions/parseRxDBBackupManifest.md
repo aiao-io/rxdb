@@ -4,25 +4,26 @@
 function parseRxDBBackupManifest(value): RxDBBackupManifest;
 ```
 
-Defined in: [packages/rx/src/backup/backup-manifest.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-manifest.ts#L76)
+Defined in: [rx/src/backup/backup-manifest.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-manifest.ts#L76)
 
-Validates and normalizes a backup manifest.
+校验并规范化归档 manifest。
 
 ## Parameters
 
-| Parameter | Type      | Description                |
-| --------- | --------- | -------------------------- |
-| `value`   | `unknown` | The result of `JSON.parse` |
+| Parameter | Type      | Description         |
+| --------- | --------- | ------------------- |
+| `value`   | `unknown` | `JSON.parse` 的结果 |
 
 ## Returns
 
-[`RxDBBackupManifest`](../interfaces/RxDBBackupManifest.md)
+[`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)
 
-A structurally valid manifest.
+结构合格的 manifest
 
 ## Remarks
 
-Checks types and values field by field; any missing field, unknown semantic, or unrecognized format version reports `incompatible_archive`, with `details.field` pointing (via a dot path) at the first field that failed. The return value is a new object and does not reference the input.
+逐字段检查类型与取值；任何缺失、多出语义或格式版本不认识都报 `incompatible_archive`，
+`details.field` 用点路径指出第一个出问题的字段。返回值是新对象，不引用输入。
 
 ## Throws
 

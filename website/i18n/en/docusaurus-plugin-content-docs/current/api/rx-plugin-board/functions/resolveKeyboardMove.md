@@ -4,24 +4,24 @@
 function resolveKeyboardMove(columns, movedId, direction): CardDropTarget | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/keyboard.ts#L84)
+Defined in: [rx-plugin-board/src/keyboard.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L84)
 
-Alt + arrow key move target: up/down skips adjacent visible cards in the same column, left/right moves to the same row of the adjacent column (an adjacent empty column appends directly).
+Alt + 方向键移动目标：上下越过同列相邻的可见卡片，左右移到相邻列的同一行（相邻空列直接追加）。
 
 ## Parameters
 
-| Parameter   | Type                                                                     |
-| ----------- | ------------------------------------------------------------------------ |
-| `columns`   | readonly [`BoardKeyboardColumn`](../interfaces/BoardKeyboardColumn.md)[] |
-| `movedId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                |
-| `direction` | [`BoardMoveDirection`](../type-aliases/BoardMoveDirection.md)            |
+| Parameter   | Type                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `columns`   | readonly [`BoardKeyboardColumn`](/api/rx-plugin-board/interfaces/BoardKeyboardColumn.md)[] |
+| `movedId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                                  |
+| `direction` | [`BoardMoveDirection`](/api/rx-plugin-board/type-aliases/BoardMoveDirection.md)            |
 
 ## Returns
 
-[`CardDropTarget`](../type-aliases/CardDropTarget.md) \| `null`
+[`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) \| `null`
 
-The move target; `null` (caller writes nothing) at the edges, in place, or when the moved card itself is invisible (there is no "same row" to speak of)
+移动目标；边界、原位或被移动卡片自身不可见（没有「同一行」可言）返回 `null`（调用方零写）
 
 ## Remarks
 
-Neighbors come from the complete task sequence (same semantics as `resolveCardDrop`); siblings hidden by the filter are never sandwiched between two neighbors.
+邻居取自完整任务序列（与 `resolveCardDrop` 同一语义），筛选隐藏的兄弟不会被夹在两个邻居之间。

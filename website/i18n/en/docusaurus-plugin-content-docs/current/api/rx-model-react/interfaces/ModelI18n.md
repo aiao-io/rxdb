@@ -1,8 +1,8 @@
 # ModelI18n
 
-Defined in: packages/rx-model/dist/i18n.d.ts:4
+Defined in: [rx-model/dist/i18n.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L4)
 
-Translation runtime consumed by the components.
+组件消费的翻译运行时。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Translation runtime consumed by the components.
 readonly changes$?: Observable<unknown>;
 ```
 
-Defined in: packages/rx-model/dist/i18n.d.ts:12
+Defined in: [rx-model/dist/i18n.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L12)
 
-Catalog and language change notifications.
+目录和语言变化通知。
 
 ## Methods
 
@@ -24,9 +24,9 @@ Catalog and language change notifications.
 formatDate?(value, options?): string;
 ```
 
-Defined in: packages/rx-model/dist/i18n.d.ts:14
+Defined in: [rx-model/dist/i18n.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L14)
 
-Formats a date using the current language.
+使用当前语言格式化日期。
 
 #### Parameters
 
@@ -47,9 +47,9 @@ Formats a date using the current language.
 formatNumber?(value, options?): string;
 ```
 
-Defined in: packages/rx-model/dist/i18n.d.ts:16
+Defined in: [rx-model/dist/i18n.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L16)
 
-Formats a number using the current language.
+使用当前语言格式化数字。
 
 #### Parameters
 
@@ -70,9 +70,9 @@ Formats a number using the current language.
 resolve?(key, namespace?): object;
 ```
 
-Defined in: packages/rx-model/dist/i18n.d.ts:8
+Defined in: [rx-model/dist/i18n.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L8)
 
-Checks whether the message exists in the catalog without recording missing diagnostics.
+检查目录中是否存在文案，不记录缺失诊断。
 
 #### Parameters
 
@@ -103,9 +103,9 @@ t(
 ): string;
 ```
 
-Defined in: packages/rx-model/dist/i18n.d.ts:6
+Defined in: [rx-model/dist/i18n.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L6)
 
-Resolves a message in a namespace.
+解析命名空间中的消息。
 
 #### Parameters
 

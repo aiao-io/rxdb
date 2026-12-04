@@ -4,35 +4,41 @@
 function discardWorkingTree(executor, options): Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/discard-command.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L108)
+Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L108)
 
-Resets the current branch's whole working tree back to the current HEAD (FR-016).
+把当前分支的工作树整体退回当前 HEAD（FR-016）。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                                                                                                             |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's write-transaction executor; this function does **not open its own transaction**                            |
-| `options`  | [`WorkingTreeCredentials`](../interfaces/WorkingTreeCredentials.md) | See [WorkingTreeDiscardOptions](../type-aliases/WorkingTreeDiscardOptions.md); all three capture positions are required |
+| Parameter  | Type                                                                                         | Description                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                          |
+| `options`  | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeDiscardOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardOptions.md)；三个捕获位全部必填 |
 
 ## Returns
 
-`Promise`&lt;[`WorkingTreeDiscardResult`](../type-aliases/WorkingTreeDiscardResult.md)&gt;
+`Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
-See [WorkingTreeDiscardResult](../type-aliases/WorkingTreeDiscardResult.md)
-
-## Throws
-
-CommitGraphCorruptedError when the current branch's commit graph is corrupted (FR-051)
+见 [WorkingTreeDiscardResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)
 
 ## Throws
 
-NoActiveBranchError when there are zero active branches
+CommitGraphCorruptedError 当前分支的提交图已损坏时（FR-051）
+
+## Throws
+
+NoActiveBranchError 零 active 分支时
 
 ## Remarks
 
-On a corrupted branch, **refuse first**: "the branch is broken anyway, cleaning it out is a favor" costs the user the uncommitted portion of their data at the only moment diagnostics can still be exported.
+损坏分支上**先拒绝再说**：「反正这个分支坏了，顺手清干净」会让用户在唯一还能导出
+诊断的时刻失去未提交的那部分数据。
 
-The no-op criterion uses the **actual entry row count** rather than the redundant `entryCount` column: if the two have already diverged, judging by the redundant column permanently strands a batch of real entries in the table (while `status()` reports clean), whereas judging by row count also converges the redundant column back to the real value. Actually discovering divergence is [assertWorkingTreeEntryCountIntact](assertWorkingTreeEntryCountIntact.md)'s job.
+no-op 的判据取**实际条目行数**而不是 `entryCount` 冗余列：两者万一已经分岔，按冗余列
+判会把一批真实存在的条目永久留在表里（而 `status()` 报干净），按行数判则顺带把冗余列
+收敛回真实值。真正发现分岔是 [assertWorkingTreeEntryCountIntact](/api/rx-plugin-working-tree/functions/assertWorkingTreeEntryCountIntact.md) 的职责。
 
-The restore session is cleared **together with the entries** (US-307 AC5): what was discarded is exactly everything that restore wrote into the working tree; leaving the session makes `status()` keep reporting `restoring` while the changes it points to are no longer in the database. discardActiveRestoreSession runs after the status row UPDATE, and only on the non-no-op path — point 2 above requires a clean discard to issue not a single write statement.
+恢复会话与条目**一并清除**（US-307 AC5）：丢弃掉的正是那次恢复写进工作树的全部内容，
+留着会话会让 `status()` 继续报 `restoring`，而它指向的那批变更已经不在库里了。
+discardActiveRestoreSession 排在状态行 UPDATE 之后，且只在非 no-op 路径上——
+上面第 2 条要求 clean 丢弃一条写语句都不发。

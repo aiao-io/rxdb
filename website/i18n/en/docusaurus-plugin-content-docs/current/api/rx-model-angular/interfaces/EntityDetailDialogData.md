@@ -1,8 +1,8 @@
 # EntityDetailDialogData
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L45)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L45)
 
-The data structure passed into the CDK Dialog
+CDK Dialog 传入的数据结构
 
 ## Properties
 
@@ -12,9 +12,9 @@ The data structure passed into the CDK Dialog
 creationChain?: string[];
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L60)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L60)
 
-Entity types in the creation chain (namespace:name), used to break circular creation
+创建链路中的实体类型（namespace:name），用于阻断循环创建
 
 ---
 
@@ -24,9 +24,9 @@ Entity types in the creation chain (namespace:name), used to break circular crea
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L58)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L58)
 
-Delegated save: no draft entity is created; only emit formSubmitted and let the caller handle it
+委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
 ---
 
@@ -36,9 +36,9 @@ Delegated save: no draft entity is created; only emit formSubmitted and let the 
 editChain?: string[];
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L53)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L53)
 
-Stack of record ids of the detail dialogs already open (including the current record); the relation tab list uses it to prevent infinite nesting
+已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
 ---
 
@@ -48,9 +48,9 @@ Stack of record ids of the detail dialogs already open (including the current re
 entityId?: string;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L51)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L51)
 
-Edit mode: loads the entity instance from the Repository by id; when omitted, the form data is passed through as-is
+编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
 ---
 
@@ -60,9 +60,9 @@ Edit mode: loads the entity instance from the Repository by id; when omitted, th
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L56)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L56)
 
-Pre-filled foreign key data (not editable), for cascading create scenarios
+预填充的外键数据（不可编辑），用于级联新增场景
 
 ---
 
@@ -72,7 +72,7 @@ Pre-filled foreign key data (not editable), for cascading create scenarios
 formData: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L48)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L48)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:48](ht
 formFields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L47)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L47)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:47](ht
 formMode: FormMode;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L49)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L49)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:49](ht
 metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L46)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L46)
 
 ---
 
@@ -112,4 +112,4 @@ Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:46](ht
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L54)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L54)

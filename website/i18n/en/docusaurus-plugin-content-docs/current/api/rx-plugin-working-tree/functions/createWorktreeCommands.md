@@ -4,23 +4,23 @@
 function createWorktreeCommands(database, patch): WorktreeCommands;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L151)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L151)
 
-Builds a set of worktree commands.
+造一份检出位命令。
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description       |
-| ---------- | ------------------------------------------------------------- | ----------------- |
-| `database` | [`RxDB`](../../rx/classes/RxDB.md)                            | The main instance |
-| `patch`    | [`WorktreeStatePatch`](../type-aliases/WorktreeStatePatch.md) | Where state lands |
+| Parameter  | Type                                                                                   | Description |
+| ---------- | -------------------------------------------------------------------------------------- | ----------- |
+| `database` | [`RxDB`](/api/rx/classes/RxDB.md)                                                      | 主实例      |
+| `patch`    | [`WorktreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorktreeStatePatch.md) | 状态落点    |
 
 ## Returns
 
-[`WorktreeCommands`](../interfaces/WorktreeCommands.md)
+[`WorktreeCommands`](/api/rx-plugin-working-tree/interfaces/WorktreeCommands.md)
 
-The commands
+命令
 
 ## Throws
 
-RxDBError when the working tree plugin is not installed
+RxDBError 没装工作树插件

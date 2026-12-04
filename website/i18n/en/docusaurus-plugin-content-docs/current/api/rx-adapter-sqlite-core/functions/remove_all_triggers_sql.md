@@ -4,23 +4,23 @@
 function remove_all_triggers_sql(adapter, tableSet): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table/remove\_trigger\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table/remove_trigger_sql.ts#L24)
+Defined in: [rx-adapter-sqlite-core/src/table/remove\_trigger\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table/remove_trigger_sql.ts#L24)
 
-Drops all change triggers of a table set.
+删掉一套表的全部变更触发器。
 
 ## Parameters
 
-| Parameter  | Type                                                           | Description                        |
-| ---------- | -------------------------------------------------------------- | ---------------------------------- |
-| `adapter`  | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md) | The SQLite adapter                 |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)     | Which table set's triggers to drop |
+| Parameter  | Type                                                                                    | Description        |
+| ---------- | --------------------------------------------------------------------------------------- | ------------------ |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器      |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | 删哪一套表的触发器 |
 
 ## Returns
 
 `string`
 
-`DROP TRIGGER IF EXISTS` statements; the empty string when this table set has no logging entities
+`DROP TRIGGER IF EXISTS` 语句；这套表里没有记日志的实体时为空串
 
 ## Remarks
 
-Entities are narrowed by table\_set\_logged\_metadata: a shadow table set drops only its own members' triggers and never touches the main table set's.
+实体按 table\_set\_logged\_metadata 收窄：影子表集只删成员自己的触发器，主表集的一个都不碰。

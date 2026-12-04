@@ -1,24 +1,24 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: [packages/rx/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L37)
+Defined in: [rx/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L37)
 
-The signature identity of a write primitive
+一个写原语的签名身份
 
 ## Remarks
 
-The parameter **name sequence** participates in the identity so the discrimination works for overloads: `mergeChanges` has the same name on the local and remote base classes,
-one writes local business projections (must be captured), one pushes to the remote (capturing it would record one push as a batch of uncommitted changes —
-the user commits once and the working tree gets dirty instead). A function-name-based discriminator would hook both.
+形参**名序列**参与身份，是为了让判别对重载有效：`mergeChanges` 在本地与远端基类上同名，
+一个写本地业务投影（必须捕获），一个推送到远端（捕获它会把一次 push 记成一批未提交变更，
+用户提交一次、工作树反而变脏）。按函数名判别的实现两个都会挂上。
 
-Parameter name drift (someone renaming `disableTriggers` to `silent`) is therefore **judged as not a mount point**, with no fuzzy matching:
-fuzzy matching would let capture keep "holding" after a rename, while the spot where the hook attaches has actually already mismatched.
+形参名漂移（有人把 `disableTriggers` 改名成 `silent`）因此**判为不是挂载点**，不做模糊匹配：
+模糊匹配会让捕获在改名后继续「成立」，而挂钩子的那一处其实已经失配了。
 
-`method` here is a bare `string` — the signatures to discriminate come from source text, and method names that are **not** mount points,
-like `rawQuery`, must also be askable. The registry side narrows it to [WorkingTreeCaptureMountPoint.method](WorkingTreeCaptureMountPoint.md#method).
+`method` 在这里是裸 `string`——待判定的签名来自源码文本，`rawQuery` 这类**不是**挂载点的
+方法名也要能被问。注册表那一侧窄成 [WorkingTreeCaptureMountPoint.method](/api/rx/interfaces/WorkingTreeCaptureMountPoint.md#method)。
 
 ## Extended by
 
-- [`WorkingTreeCaptureMountPoint`](WorkingTreeCaptureMountPoint.md)
+- [`WorkingTreeCaptureMountPoint`](/api/rx/interfaces/WorkingTreeCaptureMountPoint.md)
 
 ## Properties
 
@@ -28,9 +28,9 @@ like `rawQuery`, must also be askable. The registry side narrows it to [WorkingT
 readonly host: string;
 ```
 
-Defined in: [packages/rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L39)
+Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L39)
 
-The name of the abstract base class declaring the method
+声明该方法的抽象基类名
 
 ---
 
@@ -40,9 +40,9 @@ The name of the abstract base class declaring the method
 readonly method: string;
 ```
 
-Defined in: [packages/rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L42)
+Defined in: [rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L42)
 
-Method name
+方法名
 
 ---
 
@@ -52,6 +52,6 @@ Method name
 readonly parameters: readonly string[];
 ```
 
-Defined in: [packages/rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L45)
+Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L45)
 
-Parameter names, in declaration order; optional markers and types are not involved
+形参名，按声明顺序；可选标记与类型不参与

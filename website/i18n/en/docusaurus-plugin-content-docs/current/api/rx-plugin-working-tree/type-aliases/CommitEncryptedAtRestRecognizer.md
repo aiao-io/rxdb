@@ -4,24 +4,23 @@
 type CommitEncryptedAtRestRecognizer = (value) => boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L85)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L85)
 
-Judges whether a value is already in its "encrypted at-rest form".
+判定一个值是否已处于「加密后的落库形态」。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                                 |
-| --------- | --------- | ------------------------------------------------------------------------------------------- |
-| `value`   | `unknown` | The value in the at-rest column; the caller guarantees it is neither `null` nor `undefined` |
+| Parameter | Type      | Description                                            |
+| --------- | --------- | ------------------------------------------------------ |
+| `value`   | `unknown` | 落库列里的值；调用方保证它既非 `null` 也非 `undefined` |
 
 ## Returns
 
 `boolean`
 
-Returns `true` when it is in at-rest form
+是落库形态返回 `true`
 
 ## Remarks
 
-The real implementation is `@aiao/rx-adapter-encrypted`'s `isEnvelope`. For why the shape is accepted as a
-callback rather than recognized inside this package, see this file's fileoverview "the recognizer is injected
-by the caller".
+真实实现是 `@aiao/rx-adapter-encrypted` 的 `isEnvelope`。收成回调而不是在本包里
+认形状的理由见本文件 fileoverview「判定器由调用方注入」。

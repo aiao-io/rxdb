@@ -4,22 +4,22 @@
 function createSchemaFromEntities(metadataMap, options?): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/utils/schema-factory.d.ts:59
+Defined in: [rx-model/dist/query-builder/utils/schema-factory.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/schema-factory.d.ts#L59)
 
-Batch-creates field metadata from multiple EntityMetadata
+从多个 EntityMetadata 批量创建字段元数据
 
 ## Parameters
 
-| Parameter     | Type                                                                                                       | Description                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;&gt; | Map of entity names to metadata |
-| `options?`    | [`SchemaParserOptions`](../interfaces/SchemaParserOptions.md)                                              | Parser options                  |
+| Parameter     | Type                                                                                                      | Description            |
+| ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;&gt; | 实体名称到元数据的映射 |
+| `options?`    | [`SchemaParserOptions`](/api/rx-model-vue/interfaces/SchemaParserOptions.md)                              | 解析器选项             |
 
 ## Returns
 
-`Map`&lt;`string`, [`FieldMetadata`](../interfaces/FieldMetadata.md)[]&gt;
+`Map`&lt;`string`, [`FieldMetadata`](/api/rx-model-vue/interfaces/FieldMetadata.md)[]&gt;
 
-Map of entity names to field arrays
+实体名称到字段数组的映射
 
 ## Example
 
@@ -34,7 +34,7 @@ const schemas = createSchemaFromEntities(entities, {
   includeForeignKeys: true
 });
 
-// Use the result
+// 使用结果
 const userFields = schemas.get('User');
 const postFields = schemas.get('Post');
 ```

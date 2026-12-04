@@ -4,10 +4,10 @@
 function eq<F, V>(field, value): object;
 ```
 
-Defined in: [packages/rx-plugin-board/src/query.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/query.ts#L16)
+Defined in: [rx-plugin-board/src/query.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/query.ts#L16)
 
-`field = value` rule (generics narrow the field and value types).
-Values only accept strings: the fields filtered by column on boards are all UUID / text; relax this when callers query numeric, boolean or date columns.
+`field = value` 规则（泛型收窄字段与值类型）。
+值只收字符串：看板按列过滤的字段全是 UUID / 文本，出现按数字、布尔或日期列查询的调用方时再放宽。
 
 ## Type Parameters
 

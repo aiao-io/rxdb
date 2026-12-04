@@ -14,6 +14,6 @@ type CardDropTarget =
     };
 ```
 
-Defined in: packages/rx-plugin-board/dist/drop-resolution.d.ts:11
+Defined in: [rx-plugin-board/dist/drop-resolution.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/drop-resolution.d.ts#L11)
 
-Card drop target: between two neighbors (head with `prevId=null`, tail with `nextId=null`) or append to an empty column.
+卡片落点：两邻之间（首部 `prevId=null`、尾部 `nextId=null`）或空列追加。

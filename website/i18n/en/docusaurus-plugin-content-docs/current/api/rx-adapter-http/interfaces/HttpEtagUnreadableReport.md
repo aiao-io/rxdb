@@ -1,12 +1,15 @@
 # HttpEtagUnreadableReport
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L281)
+Defined in: [rx-adapter-http/src/http.interface.ts:281](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L281)
 
-The **fact** at the moment "conditional requests are on, yet no `ETag` can be read" (US-215).
+「条件请求开着，却读不到 `ETag`」这一刻的**事实**（US-215）。
 
 ## Remarks
 
-All fields are observations, no conclusions: the client **cannot tell apart** the two causes of an unreadable `ETag` — the remote never sent one, or it did but the cross-origin response didn't list it in `Access-Control-Expose-Headers` — the two completely overlap on `response.headers.get('etag') === null`. Guessing one for the caller would, in the half of cases where the guess is wrong, send them to change a server that was already correct.
+字段全是观测值，没有结论：客户端**分不清**读不到 `ETag` 的两种成因——远端根本没发，
+或远端发了而跨源响应没把它列进 `Access-Control-Expose-Headers`——二者在
+`response.headers.get('etag') === null` 上完全重合。替调用方猜一个，在猜错的那一半
+情况下会把人送去改一个本来就对的服务端。
 
 ## Properties
 
@@ -16,13 +19,14 @@ All fields are observations, no conclusions: the client **cannot tell apart** th
 entityName?: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:291](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L291)
+Defined in: [rx-adapter-http/src/http.interface.ts:291](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L291)
 
-The entity name.
+实体名。
 
 #### Remarks
 
-Optional only because transport's `sendJson` shares one signature across all operations, and operations like `version` have no entity. **The two operations that actually trigger this callback are both entity-driven, so this is always set in practice.**
+可选只是因为 transport 的 `sendJson` 对所有操作共用一个签名，而 `version` 这类
+操作没有实体。**实际触发本回调的两个操作都由实体驱动，所以这里恒有值。**
 
 ---
 
@@ -32,9 +36,9 @@ Optional only because transport's `sendJson` shares one signature across all ope
 message: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:303](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L303)
+Defined in: [rx-adapter-http/src/http.interface.ts:303](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L303)
 
-A ready-made explanation message: mentions both causes without taking sides
+现成的说明文案：两种成因都点到，且不选边
 
 ---
 
@@ -44,9 +48,9 @@ A ready-made explanation message: mentions both causes without taking sides
 operation: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L283)
+Defined in: [rx-adapter-http/src/http.interface.ts:283](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L283)
 
-The name of the triggering operation; only `fetchMetadata` / `findByIds` participate in the conditional cache
+触发的操作名；参与条件缓存的只有 `fetchMetadata` / `findByIds` 两个
 
 ---
 
@@ -56,13 +60,14 @@ The name of the triggering operation; only `fetchMetadata` / `findByIds` partici
 responseType: HttpResponseType;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:301](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L301)
+Defined in: [rx-adapter-http/src/http.interface.ts:301](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L301)
 
-Passed through as-is from `Response.type`, **no verdict drawn**.
+`Response.type` 原样透出，**不作判定**。
 
 #### Remarks
 
-In browsers, cross-origin responses are `'cors'` and same-origin ones `'basic'`, which can serve as a clue. Under Node (undici) a hand-constructed `Response` is always `'default'`, so this is a **clue, not a verdict** — the judgment belongs to callers who can see the deployment topology.
+浏览器里跨源响应是 `'cors'`、同源是 `'basic'`，可作线索。Node（undici）下手工构造的
+`Response` 恒为 `'default'`，所以这是**线索而非判据**——判断留给拿得到部署拓扑的调用方。
 
 ---
 
@@ -72,6 +77,6 @@ In browsers, cross-origin responses are `'cors'` and same-origin ones `'basic'`,
 url: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:293](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L293)
+Defined in: [rx-adapter-http/src/http.interface.ts:293](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L293)
 
-The absolute URL the request was sent to
+发出该请求的绝对 URL

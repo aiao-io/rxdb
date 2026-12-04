@@ -1,12 +1,12 @@
 # ColdReplayIdentity
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L31)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L31)
 
-One business data row's identity, matching the working tree unit's unique index minus `branchId`.
+一行业务数据的身份，与工作树单元的唯一索引除 `branchId` 外的部分一致。
 
 ## Extended by
 
-- [`ColdReplayRow`](ColdReplayRow.md)
+- [`ColdReplayRow`](/api/rx-plugin-working-tree/interfaces/ColdReplayRow.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ One business data row's identity, matching the working tree unit's unique index 
 readonly entity: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L36)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L36)
 
-The entity name
+实体名
 
 ---
 
@@ -28,9 +28,9 @@ The entity name
 readonly entityId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L39)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L39)
 
-The entity primary key
+实体主键
 
 ---
 
@@ -40,6 +40,6 @@ The entity primary key
 readonly namespace: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L33)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L33)
 
-The namespace the entity belongs to
+实体所属命名空间

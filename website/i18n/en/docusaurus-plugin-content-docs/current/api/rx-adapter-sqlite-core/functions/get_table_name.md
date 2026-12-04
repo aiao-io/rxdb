@@ -4,24 +4,24 @@
 function get_table_name(name, namespace): string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/table-name-resolver.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L40)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L40)
 
-Builds the physical name of a main table set: `<namespace>$<logical name>`.
+拼主表集的物理名：`<命名空间>$<逻辑名>`。
 
 ## Parameters
 
-| Parameter   | Type     | Description  |
-| ----------- | -------- | ------------ |
-| `name`      | `string` | Logical name |
-| `namespace` | `string` | Namespace    |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `name`      | `string` | 逻辑名      |
+| `namespace` | `string` | 命名空间    |
 
 ## Returns
 
 `string`
 
-Unquoted physical name
+未加引号的物理名
 
 ## Remarks
 
-Only assembles the string and does not decide the table set. Business entities always go through [get\_table\_name\_by\_metadata](get_table_name_by_metadata.md);
-what is given here is only the main table set's name.
+只拼字符串、不判表集。业务实体一律走 [get\_table\_name\_by\_metadata](/api/rx-adapter-sqlite-core/functions/get_table_name_by_metadata.md)；
+这里给的只是主表集那一套的名字。

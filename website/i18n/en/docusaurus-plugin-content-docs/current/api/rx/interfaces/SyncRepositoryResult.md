@@ -1,12 +1,12 @@
 # SyncRepositoryResult
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:625](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L625)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:637](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L637)
 
-Sync repository result.
+同步仓库结果
 
 ## Extends
 
-- [`SyncProgress`](SyncProgress.md)
+- [`SyncProgress`](/api/rx/interfaces/SyncProgress.md)
 
 ## Properties
 
@@ -16,15 +16,15 @@ Sync repository result.
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
-Whether remote changes rewrote local entity data.
+是否有远端变更改写了本地实体数据
 
-When true, the undo/redo history boundary is no longer valid and the undo history must be cleared.
+为 true 表示 undo/redo 的历史边界已经失效，必须清空撤销历史。
 
 #### Inherited from
 
-[`SyncProgress`](SyncProgress.md).[`historyInvalidated`](SyncProgress.md#historyinvalidated)
+[`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`historyInvalidated`](/api/rx/interfaces/SyncProgress.md#historyinvalidated)
 
 ---
 
@@ -34,16 +34,15 @@ When true, the undo/redo history boundary is no longer valid and the undo histor
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
-Whether any write has been persisted (watermark advance / `remoteId` backfill / change application —
-any one of them).
+是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 
-When true, part of this sync's results will **not** be rolled back, and a retry continues from the current watermark.
+为 true 表示本次同步的部分成果**不会**被回滚，重试要从当前水位线继续。
 
 #### Inherited from
 
-[`SyncProgress`](SyncProgress.md).[`persistedProgress`](SyncProgress.md#persistedprogress)
+[`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`persistedProgress`](/api/rx/interfaces/SyncProgress.md#persistedprogress)
 
 ---
 
@@ -53,9 +52,9 @@ When true, part of this sync's results will **not** be rolled back, and a retry 
 pullResult: PullRepositoryResult;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:629](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L629)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:641](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L641)
 
-Pull result.
+拉取结果
 
 ---
 
@@ -65,6 +64,6 @@ Pull result.
 pushResult: PushRepositoryResult;
 ```
 
-Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:634](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L634)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:646](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L646)
 
-Push result.
+推送结果

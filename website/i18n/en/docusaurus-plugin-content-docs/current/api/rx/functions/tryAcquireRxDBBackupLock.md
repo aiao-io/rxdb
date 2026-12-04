@@ -4,25 +4,27 @@
 function tryAcquireRxDBBackupLock(name, mode): Promise<RxDBBackupHeldLock | null>;
 ```
 
-Defined in: [packages/rx/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-lock.ts#L34)
+Defined in: [rx/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L34)
 
-Tries to acquire the lock immediately; returns `null` when unavailable, without queueing.
+立即尝试获取锁，拿不到就返回 `null`，不排队。
 
 ## Parameters
 
-| Parameter | Type       | Description                                              |
-| --------- | ---------- | -------------------------------------------------------- |
-| `name`    | `string`   | The lock name                                            |
-| `mode`    | `LockMode` | `exclusive` for restore, `shared` for normal connections |
+| Parameter | Type       | Description                             |
+| --------- | ---------- | --------------------------------------- |
+| `name`    | `string`   | 锁名                                    |
+| `mode`    | `LockMode` | `exclusive` 给恢复，`shared` 给正常连接 |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBackupHeldLock`](../interfaces/RxDBBackupHeldLock.md) \| `null`&gt;
+`Promise`&lt;[`RxDBBackupHeldLock`](/api/rx/interfaces/RxDBBackupHeldLock.md) \| `null`&gt;
 
-The held lock, or `null`.
+持有的锁，或 `null`
 
 ## Remarks
 
-Cross-context mutual exclusion between restore and normal connections uses it: queueing would mean the restore waits behind a connection that may never disconnect, or a connection waits behind a restore that has nothing to do with it — both should fail immediately and let the caller decide.
+恢复与正常连接之间的跨上下文互斥用它：排队意味着恢复要等一个可能永远不断开的连接，
+或者连接要等一次与它无关的恢复，两者都应当立刻报错交给调用方决定。
 
-Web Locks release when the promise returned by the callback settles, so this hands out a promise that never settles by itself, resolved manually by `release()`.
+Web Locks 的锁在回调返回的 promise settle 时释放，所以这里交出去一个不会自己结束的 promise，
+由 `release()` 手动 resolve。

@@ -4,13 +4,15 @@ sidebar_label: 'WorkingTreeEmptyState⟨T⟩'
 
 # WorkingTreeEmptyState`<T>`
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L74)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L74)
 
-The call succeeded, and the result is a **semantically meaningful empty**.
+调用成功，且结果是**有语义的空**。
 
 ## Remarks
 
-`value` is still there: empty is a refinement of success, not a replacement. Dropping the value makes the three revisions inside an empty `status()` unreadable, forcing the caller to query again just to get them — and what the second query returns may no longer be the same moment of the database.
+`value` 照样在：empty 是 success 的细化，不是替代。丢掉值的话，一次空的 `status()`
+里那三个 revision 就读不到了，调用方为了拿它们必须再查一次——而那一次拿到的可能已经
+不是同一时刻的库。
 
 ## Type Parameters
 
@@ -26,9 +28,9 @@ The call succeeded, and the result is a **semantically meaningful empty**.
 readonly phase: "empty";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L76)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L76)
 
-The discriminant
+判别位
 
 ---
 
@@ -38,6 +40,6 @@ The discriminant
 readonly value: T;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L79)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L79)
 
-The return value as-is, except it is empty
+原样的返回值，只是它是空的

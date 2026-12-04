@@ -1,8 +1,8 @@
 # P2PChunkSource
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L20)
+Defined in: [rx-plugin-p2p/src/transfer.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L20)
 
-The minimal channel for requesting file chunks from an authenticated peer.
+能从一个已认证 peer 请求文件块的最小通道。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The minimal channel for requesting file chunks from an authenticated peer.
 readonly id: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L22)
+Defined in: [rx-plugin-p2p/src/transfer.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L22)
 
-Peer identifier, used to isolate bad peers and report `sourcesUsed`.
+peer 标识，用于隔离坏 peer 与汇报 `sourcesUsed`。
 
 ---
 
@@ -24,16 +24,16 @@ Peer identifier, used to isolate bad peers and report `sourcesUsed`.
 readonly requestChunk: (request, signal) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L24)
+Defined in: [rx-plugin-p2p/src/transfer.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L24)
 
-Requests a byte range; `signal` aborts on timeout, cancellation or transfer failure.
+请求一个字节区间；`signal` 在超时、取消或传输失败时中止。
 
 #### Parameters
 
-| Parameter | Type                                    |
-| --------- | --------------------------------------- |
-| `request` | [`P2PChunkRequest`](P2PChunkRequest.md) |
-| `signal`  | `AbortSignal`                           |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `request` | [`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md) |
+| `signal`  | `AbortSignal`                                                         |
 
 #### Returns
 

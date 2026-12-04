@@ -4,22 +4,22 @@
 function useQueryTable<T>(options?): UseQueryTableResult<T>;
 ```
 
-Defined in: [packages/rx-model-vue/src/headless.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L185)
+Defined in: [rx-model-vue/src/headless.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L185)
 
-Vue query table state binding; the input sync rules are the same as `useEntityList`.
+Vue 查询表格状态绑定；输入同步规则与 `useEntityList` 相同。
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                          |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](../type-aliases/EntityInstance.md) | [`EntityInstance`](../type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                   | Default type                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `options?` | [`QueryTableControllerOptions`](../interfaces/QueryTableControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `options?` | [`QueryTableControllerOptions`](/api/rx-model-vue/interfaces/QueryTableControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns
 
-[`UseQueryTableResult`](../interfaces/UseQueryTableResult.md)&lt;`T`&gt;
+[`UseQueryTableResult`](/api/rx-model-vue/interfaces/UseQueryTableResult.md)&lt;`T`&gt;

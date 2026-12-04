@@ -4,27 +4,26 @@
 function isWorkingTreeCaptureMountPoint(signature): boolean;
 ```
 
-Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:72
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L72)
 
-Judges whether a write primitive signature is a capture mount point
+判定一个写原语签名是否为捕获挂载点
 
 ## Parameters
 
-| Parameter   | Type                                                                                        | Description                            |
-| ----------- | ------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `signature` | [`WorkingTreeWritePrimitiveSignature`](../interfaces/WorkingTreeWritePrimitiveSignature.md) | The write primitive signature to judge |
+| Parameter   | Type                                                                                                                 | Description        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `signature` | [`WorkingTreeWritePrimitiveSignature`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md) | 待判定的写原语签名 |
 
 ## Returns
 
 `boolean`
 
-`true` when it hits [WORKING\_TREE\_CAPTURE\_MOUNT\_POINTS](../variables/WORKING_TREE_CAPTURE_MOUNT_POINTS.md)
+命中 [WORKING\_TREE\_CAPTURE\_MOUNT\_POINTS](/api/rx-plugin-working-tree/variables/WORKING_TREE_CAPTURE_MOUNT_POINTS.md) 时为 `true`
 
 ## Remarks
 
-All three parts must be **identical** to count as a hit: host base class, method name, and parameter name
-sequence. Omitting any one comparison would judge a remote `mergeChanges`, or a renamed local overload, as a
-mount point.
+三项**全等**才算命中：宿主基类、方法名、形参名序列。少比对任何一项都会把远端 `mergeChanges`
+或改名后的本地重载判成挂载点。
 
 ## Example
 
@@ -33,5 +32,5 @@ isWorkingTreeCaptureMountPoint({
   host: 'RxDBAdapterLocalBase',
   method: 'mergeChanges',
   parameters: ['actions', 'localChanges', 'disableTriggers']
-}); // true — the local overload
+}); // true —— 本地重载
 ```

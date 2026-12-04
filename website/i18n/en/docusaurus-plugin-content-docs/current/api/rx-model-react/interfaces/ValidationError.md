@@ -1,8 +1,8 @@
 # ValidationError
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:59
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L59)
 
-Validation error item
+验证错误项
 
 ## Properties
 
@@ -12,9 +12,9 @@ Validation error item
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:63
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L63)
 
-Field name
+字段名
 
 ---
 
@@ -24,9 +24,9 @@ Field name
 message: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:71
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L71)
 
-Error message
+错误消息
 
 ---
 
@@ -36,6 +36,6 @@ Error message
 rule: string;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:67
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L67)
 
-Rule name
+规则名

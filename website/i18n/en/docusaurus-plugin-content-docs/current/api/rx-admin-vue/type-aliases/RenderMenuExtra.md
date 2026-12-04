@@ -4,17 +4,17 @@
 type RenderMenuExtra = (props) => unknown;
 ```
 
-Defined in: [types.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-vue/src/types.ts#L28)
+Defined in: [types.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L28)
 
-Scoped slot signature for extra content on the right of menu items (badges, counts), corresponding to React's `renderMenuExtra`.
-On [AdminLayout](../variables/AdminShellProvider.md) / [Sidebar](../variables/AdminShellProvider.md) the slot is named `menu-extra`; on [MenuTree](../variables/AdminShellProvider.md) it is `extra`.
+菜单项右侧附加内容（徽标、计数）的作用域插槽签名，对应 React 的 `renderMenuExtra`。
+在 [AdminLayout](/api/rx-admin-vue/variables/AdminShellProvider.md) / [Sidebar](/api/rx-admin-vue/variables/AdminShellProvider.md) 上插槽名是 `menu-extra`，在 [MenuTree](/api/rx-admin-vue/variables/AdminShellProvider.md) 上是 `extra`。
 
 ## Parameters
 
-| Parameter    | Type                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `props`      | \{ `node`: [`MenuNode`](../../rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;; \} |
-| `props.node` | [`MenuNode`](../../rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;                |
+| Parameter    | Type                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `props`      | \{ `node`: [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;; \} |
+| `props.node` | [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;                |
 
 ## Returns
 

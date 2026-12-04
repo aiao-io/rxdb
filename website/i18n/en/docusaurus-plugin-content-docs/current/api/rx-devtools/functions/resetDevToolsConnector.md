@@ -4,9 +4,9 @@
 function resetDevToolsConnector(): void;
 ```
 
-Defined in: [connector.ts:1104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L1104)
+Defined in: [connector.ts:1098](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L1098)
 
-Resets the global RxDB DevTools connector.
+重置全局 RxDB DevTools 连接器。
 
 ## Returns
 

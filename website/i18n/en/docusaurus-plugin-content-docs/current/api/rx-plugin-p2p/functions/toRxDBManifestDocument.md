@@ -4,18 +4,18 @@
 function toRxDBManifestDocument(record): Record<string, unknown>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/discovery.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/discovery.ts#L93)
+Defined in: [rx-plugin-p2p/src/discovery.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L93)
 
-Maps a wire manifest onto an RxDB entity row.
+将 wire 清单映射成 RxDB 实体行。
 
-`EntityBase.updatedAt` is a Date; the transport protocol's updatedAt is epoch milliseconds.
-The two shapes must be converted explicitly, avoiding putting a number straight into the entity's date field.
+`EntityBase.updatedAt` 是 Date；传输协议里的 updatedAt 是 epoch milliseconds。
+两种形状必须显式转换，避免把 number 直接塞进实体的日期字段。
 
 ## Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `record`  | [`P2PManifestRecord`](../interfaces/P2PManifestRecord.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 ## Returns
 

@@ -1,8 +1,8 @@
 # BoardShellRuntime
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L74)
+Defined in: [rx-plugin-board/src/board-shell.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L75)
 
-Browser capabilities the shell depends on; defaults to [browserBoardShellRuntime](../functions/browserBoardShellRuntime.md), tests inject an in-memory implementation.
+外壳依赖的浏览器能力；默认 [browserBoardShellRuntime](/api/rx-plugin-board/functions/browserBoardShellRuntime.md)，测试注入内存实现。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Browser capabilities the shell depends on; defaults to [browserBoardShellRuntime
 readonly storage: BoardStorage;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L76)
+Defined in: [rx-plugin-board/src/board-shell.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L77)
 
-Storage for the active position / pending switch / restore target / restoring marker (`localStorage` in the browser).
+活动位置 / 待切换 / 恢复目标 / 恢复中标记的存储（浏览器为 `localStorage`）。
 
 ## Methods
 
@@ -24,9 +24,9 @@ Storage for the active position / pending switch / restore target / restoring ma
 download(archive, fileName): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L89)
+Defined in: [rx-plugin-board/src/board-shell.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L90)
 
-Hands the archive to the browser for download.
+把归档交给浏览器下载。
 
 #### Parameters
 
@@ -47,9 +47,9 @@ Hands the archive to the browser for download.
 listDatabases(): Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L83)
+Defined in: [rx-plugin-board/src/board-shell.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L84)
 
-The logical database names of existing databases: for avoiding new names and checking whether a restore target exists.
+现存库的逻辑库名：新库名避让、恢复目标是否存在。
 
 #### Returns
 
@@ -63,9 +63,9 @@ The logical database names of existing databases: for avoiding new names and che
 reload(): void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L87)
+Defined in: [rx-plugin-board/src/board-shell.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L88)
 
-Full page reload (switching databases only ever goes through a full page reload, US-537 tech notes).
+整页重载（切库只走整页重载，US-537 技术笔记）。
 
 #### Returns
 
@@ -79,9 +79,9 @@ Full page reload (switching databases only ever goes through a full page reload,
 watchStorage(listener): () => void;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L85)
+Defined in: [rx-plugin-board/src/board-shell.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L86)
 
-Callback when another page rewrites the storage (browser `storage` event); returns an unsubscribe function.
+其他页面改写存储时回调（浏览器 `storage` 事件）；返回退订函数。
 
 #### Parameters
 
@@ -101,10 +101,10 @@ Callback when another page rewrites the storage (browser `storage` event); retur
 withLock<T>(operation, wait): Promise<T>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/board-shell.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/board-shell.ts#L81)
+Defined in: [rx-plugin-board/src/board-shell.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L82)
 
-Cross-page mutual exclusion: restore, startup read-back and residue cleanup share one lock.
-When `wait` is `false`, failing to get the lock fails immediately (another page is preparing or restoring).
+跨页面互斥：恢复、启动读回与残留清理共用一把锁。
+`wait` 为 `false` 时拿不到锁立即报错（另一页面正在准备或恢复）。
 
 #### Type Parameters
 

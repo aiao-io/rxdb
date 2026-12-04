@@ -1,12 +1,12 @@
 # SqliteRestoreOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L62)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L62)
 
-SQLite restore options.
+SQLite 恢复选项。
 
 ## Extends
 
-- [`RxDBRestoreOptions`](../../rx/interfaces/RxDBRestoreOptions.md)
+- [`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md)
 
 ## Properties
 
@@ -16,15 +16,15 @@ SQLite restore options.
 readonly onStage?: (stage) => void | Promise<void>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L69)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L69)
 
-Stage callback; will be `await`-ed.
+阶段回调，会被 `await`。
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `stage`   | [`SqliteRestoreStage`](../type-aliases/SqliteRestoreStage.md) |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `stage`   | [`SqliteRestoreStage`](/api/rx-adapter-sqlite-core/type-aliases/SqliteRestoreStage.md) |
 
 #### Returns
 
@@ -32,7 +32,7 @@ Stage callback; will be `await`-ed.
 
 #### Remarks
 
-Used for progress display and crash-injection tests; a callback throwing is equivalent to a restore failure and goes through the full failure cleanup.
+用于进度展示与崩溃注入测试；回调抛错等同恢复失败，会走完整的失败清理。
 
 ---
 
@@ -42,10 +42,10 @@ Used for progress display and crash-injection tests; a callback throwing is equi
 readonly signal?: AbortSignal;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:137
+Defined in: [rx/dist/backup/backup.interface.d.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L137)
 
-Cancels before the successful commit boundary.
+在成功提交边界之前取消。
 
 #### Inherited from
 
-[`RxDBRestoreOptions`](../../rx/interfaces/RxDBRestoreOptions.md).[`signal`](../../rx/interfaces/RxDBRestoreOptions.md#signal)
+[`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md).[`signal`](/api/rx/interfaces/RxDBRestoreOptions.md#signal)

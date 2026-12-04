@@ -1,8 +1,8 @@
 # DevToolsSnapshotPorts
 
-Defined in: [provider/snapshot.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L80)
+Defined in: [provider/snapshot.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L80)
 
-External dependencies required to construct the snapshot repository.
+构造快照仓库所需的外部依赖。
 
 ## Properties
 
@@ -12,10 +12,9 @@ External dependencies required to construct the snapshot repository.
 readonly clock: DevToolsClock;
 ```
 
-Defined in: [provider/snapshot.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L82)
+Defined in: [provider/snapshot.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L82)
 
-The time port; both the 15-second end-to-end deadline and the 60-second cursor expiry go
-through it.
+时间端口；15 秒端到端 deadline 与 60 秒 cursor 过期都走它。
 
 ---
 
@@ -25,6 +24,6 @@ through it.
 readonly source: DevToolsSnapshotSource;
 ```
 
-Defined in: [provider/snapshot.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L84)
+Defined in: [provider/snapshot.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L84)
 
-The materialization source, provided by whoever holds the storage-wide exclusive lock.
+物化来源，由持有 storage 全局独占锁的一方提供。

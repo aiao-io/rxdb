@@ -1,8 +1,8 @@
 # TransactionBeginEvent
 
-Defined in: [packages/rx/src/rxdb-events.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L380)
+Defined in: [rx/src/rx-events.ts:385](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L385)
 
-Transaction begin event
+事务开始事件
 
 ## Constructors
 
@@ -12,13 +12,13 @@ Transaction begin event
 new TransactionBeginEvent(transactionId?): TransactionBeginEvent;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L391)
+Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L396)
 
 #### Parameters
 
-| Parameter        | Type     | Description                      |
-| ---------------- | -------- | -------------------------------- |
-| `transactionId?` | `string` | The identity of this transaction |
+| Parameter        | Type     | Description    |
+| ---------------- | -------- | -------------- |
+| `transactionId?` | `string` | 本次事务的身份 |
 
 #### Returns
 
@@ -26,9 +26,9 @@ Defined in: [packages/rx/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb
 
 #### Remarks
 
-With an identity, only a second BEGIN of the **same identity** counts as savepoint nesting; different identities form their own queues.
-When omitted, all anonymous transactions share one context — this is exactly the old behavior this finding describes, kept so that
-dispatchers not yet upgraded (and deployments with a single dispatcher) behave unchanged.
+带身份时，只有**同一身份**的再次 BEGIN 才算 savepoint 嵌套，不同身份各自成队；
+省略时所有匿名事务共用一个上下文——这正是本 finding 描述的旧行为，保留它是为了
+让尚未升级的派发方（以及只有单个派发者的部署）行为不变。
 
 ## Properties
 
@@ -38,9 +38,9 @@ dispatchers not yet upgraded (and deployments with a single dispatcher) behave u
 readonly transactionId?: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L391)
+Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L396)
 
-The identity of this transaction
+本次事务的身份
 
 ---
 
@@ -50,4 +50,4 @@ The identity of this transaction
 type: 'TRANSACTION_BEGIN' = TRANSACTION_BEGIN;
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L381)
+Defined in: [rx/src/rx-events.ts:386](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L386)

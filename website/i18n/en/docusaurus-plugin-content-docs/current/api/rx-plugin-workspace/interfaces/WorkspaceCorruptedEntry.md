@@ -1,8 +1,8 @@
 # WorkspaceCorruptedEntry
 
-Defined in: [packages/rx-plugin-workspace/src/workspace-entry.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/workspace-entry.ts#L38)
+Defined in: [rx-plugin-workspace/src/workspace-entry.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/workspace-entry.ts#L38)
 
-A record that could not be decoded; `key` is preserved as-is so callers can locate and clean it up.
+无法解码的记录；`key` 原样保留，便于调用方定位并清理。
 
 ## Properties
 
@@ -12,7 +12,7 @@ A record that could not be decoded; `key` is preserved as-is so callers can loca
 readonly key: unknown;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/workspace-entry.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/workspace-entry.ts#L39)
+Defined in: [rx-plugin-workspace/src/workspace-entry.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/workspace-entry.ts#L39)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-plugin-workspace/src/workspace-entry.ts:39](https://git
 readonly reason: string;
 ```
 
-Defined in: [packages/rx-plugin-workspace/src/workspace-entry.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-workspace/src/workspace-entry.ts#L40)
+Defined in: [rx-plugin-workspace/src/workspace-entry.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-workspace/src/workspace-entry.ts#L40)

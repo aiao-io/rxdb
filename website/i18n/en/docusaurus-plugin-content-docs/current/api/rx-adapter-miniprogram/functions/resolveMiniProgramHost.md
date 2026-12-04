@@ -4,18 +4,18 @@
 function resolveMiniProgramHost(options): MiniProgramHost;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/host.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/host.ts#L181)
+Defined in: [rx-adapter-miniprogram/src/host.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/host.ts#L181)
 
-Resolves the single host from `{ wechat }` or `{ host }`, and validates the platform id.
+从 `{ wechat }` 或 `{ host }` 解析出唯一的宿主，并校验平台 id。
 
-Passing both or neither is rejected outright: picking one to use would be hiding a configuration error.
+两者都给或都不给都直接拒绝：挑一个用等于把配置错误藏起来。
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `options` | [`MiniProgramHostSelection`](../type-aliases/MiniProgramHostSelection.md) |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `options` | [`MiniProgramHostSelection`](/api/rx-adapter-miniprogram/type-aliases/MiniProgramHostSelection.md) |
 
 ## Returns
 
-[`MiniProgramHost`](../interfaces/MiniProgramHost.md)
+[`MiniProgramHost`](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)

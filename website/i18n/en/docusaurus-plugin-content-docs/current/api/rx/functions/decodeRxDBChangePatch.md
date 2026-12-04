@@ -4,20 +4,20 @@
 function decodeRxDBChangePatch(metadata, patch, resolveEntityMetadata?): Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L324)
+Defined in: [rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L324)
 
-The inverse of [encodeRxDBChangePatch](encodeRxDBChangePatch.md); semantics and column filtering rules are exactly symmetric.
+[encodeRxDBChangePatch](/api/rx/functions/encodeRxDBChangePatch.md) 的逆运算；语义、列过滤规则完全对称。
 
-An absent envelope goes through the "legacy" branch: old RxDB stored `bigint` / `binary` directly as JSON,
-and the reading side restores them by reflecting on the JS types.
+不存在的 envelope 走"legacy"分支：老 RxDB 把 `bigint` / `binary` 直接落 JSON，
+读端按 JS 类型反射还原。
 
 ## Parameters
 
-| Parameter                | Type                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `metadata`               | [`EntityMetadata`](../type-aliases/EntityMetadata.md)                                     |
-| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`            |
-| `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](../type-aliases/RxDBChangeEntityMetadataResolver.md) |
+| Parameter                | Type                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `metadata`               | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                     |
+| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                 |
+| `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](/api/rx/type-aliases/RxDBChangeEntityMetadataResolver.md) |
 
 ## Returns
 

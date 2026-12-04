@@ -4,16 +4,16 @@
 const DEVTOOLS_ENTITY_ERROR_CODES: readonly ['ENTITY_NOT_FOUND', 'ENTITY_AMBIGUOUS', 'RX_NOT_READY', 'KEYRING_LOCKED'];
 ```
 
-Defined in: [types.ts:333](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L333)
+Defined in: [types.ts:333](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L333)
 
-Structured error codes of `ENTITY_DATA`.
+`ENTITY_DATA` 的结构化错误码。
 
 ## Remarks
 
-The panel branches on these and does not match the `error` copy (copy is for humans and may change at any time).
-`ENTITY_NOT_FOUND` in particular means **the peer did not register this entity** (e.g. the page does not have the corresponding plugin installed),
-which is an explainable normal state and must not be rendered as a query failure.
+面板据此分支处理，不匹配 `error` 文案（文案是给人看的，随时会改）。
+尤其是 `ENTITY_NOT_FOUND`：它意味着**对端没有注册这个实体**（例如页面没装对应插件），
+那是一个可解释的正常状态，不该按查询失败渲染。
 
-Strict on the production side, lenient on the consumption side: the connector only ever sends codes listed here, but
-[isDevToolsMessage](../functions/isDevToolsMessage.md) still validates `errorCode` only as a "non-empty string",
-keeping old and new connectors / panels bidirectionally compatible.
+生产端严、消费端宽：连接器只发这里列出的码，但
+[isDevToolsMessage](/api/rx-devtools/functions/isDevToolsMessage.md) 对 `errorCode` 仍只校验「非空字符串」，
+新旧连接器 / 面板因此双向兼容。

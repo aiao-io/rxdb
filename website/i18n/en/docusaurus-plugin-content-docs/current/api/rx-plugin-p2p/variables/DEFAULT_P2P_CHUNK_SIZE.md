@@ -4,6 +4,6 @@
 const DEFAULT_P2P_CHUNK_SIZE: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L39)
+Defined in: [rx-plugin-p2p/src/chunking.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L39)
 
-Defaults to 48 KiB: one chunk plus frame metadata fits into a single 64 KiB DataChannel message without fragmentation.
+默认 48 KiB：一块加帧元数据放得进一条 64 KiB 的 DataChannel 消息，不必分片。

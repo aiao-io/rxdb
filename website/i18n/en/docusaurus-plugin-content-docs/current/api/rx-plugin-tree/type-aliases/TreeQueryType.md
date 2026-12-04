@@ -4,6 +4,6 @@
 type TreeQueryType = (typeof TREE_QUERY_TYPE_LIST)[number];
 ```
 
-Defined in: [rxdb-plugin-tree/src/constants.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/constants.ts#L24)
+Defined in: [rx-plugin-tree/src/constants.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/constants.ts#L24)
 
-Union of tree query task types, derived from [TREE\_QUERY\_TYPE\_LIST](../variables/TREE_QUERY_TYPE_LIST.md).
+树查询任务类型的联合，由 [TREE\_QUERY\_TYPE\_LIST](/api/rx-plugin-tree/variables/TREE_QUERY_TYPE_LIST.md) 派生。

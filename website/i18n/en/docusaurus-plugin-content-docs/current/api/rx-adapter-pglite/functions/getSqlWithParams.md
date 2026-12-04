@@ -4,10 +4,10 @@
 function getSqlWithParams(sql, params?): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:573](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L573)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:573](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L573)
 
-Replaces PostgreSQL parameter placeholders ($1, $2, etc.) with actual values
-Used for bulk operations where parameterized queries cannot be used
+将 PostgreSQL 参数占位符（$1、$2 等）替换为实际值
+用于批量操作中无法使用参数化查询的情况
 
 ## Parameters
 

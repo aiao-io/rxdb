@@ -4,15 +4,12 @@
 const WRITE_TARGET_CLASSES: readonly ['versioned', 'untracked', 'system'];
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L34)
 
-The table categories a write can target
+一次写所针对的表类别
 
 ## Remarks
 
-The three classes exhaust the database's tables, and **only `versioned` needs protection**: `untracked`
-covers business tables the versioned domain judges as unversioned (QueryCache entities' contents are
-rebuildable from the remote; entities with change logging disabled are outside branches and history to begin
-with), and `system` is the database's own bookkeeping. The judgment can therefore short-circuit two classes
-by target class before even looking at the entrance, and every remaining branch is "who is writing this
-versioned business table".
+三类穷尽了库里的表，且**只有 `versioned` 需要保护**：`untracked` 是版本化域判为未版本化的业务表
+（QueryCache 实体的内容可从远端重建；关闭变更日志的实体本就在分支与历史之外），`system` 是库自己的簿记。
+判定因此可以在看入口之前先按目标类短路两类，剩下的分支全是「谁在写这张版本化业务表」。

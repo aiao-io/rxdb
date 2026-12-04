@@ -4,25 +4,25 @@
 function build_rule_group_join(adapter, entityMetadata, ruleGroup, orderBy?, options?): object;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:512](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L512)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:512](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L512)
 
-Computes the JOIN string needed by a query
+计算查询需要的 JOIN 字符串
 
 ## Parameters
 
-| Parameter        | Type                                                            | Description                                                                  |
-| ---------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `adapter`        | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)  | Adapter                                                                      |
-| `entityMetadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)     | Metadata of the entity to query                                              |
-| `ruleGroup`      | [`RuleGroup`](../../rx/type-aliases/RuleGroup.md)               | Query conditions                                                             |
-| `orderBy?`       | [`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[]   | Ordering conditions; dotted fields in them also participate in JOIN planning |
-| `options?`       | [`RuleGroupJoinOptions`](../interfaces/RuleGroupJoinOptions.md) | Planning context rewrite for subquery / recursive member scenarios           |
+| Parameter        | Type                                                                                     | Description                                |
+| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)  | 适配器                                     |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                               | 要查询的 Entity 的 metadata                |
+| `ruleGroup`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)                                         | 查询条件                                   |
+| `orderBy?`       | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                             | 排序条件，其中的点号字段同样参与 JOIN 规划 |
+| `options?`       | [`RuleGroupJoinOptions`](/api/rx-adapter-sqlite-core/interfaces/RuleGroupJoinOptions.md) | 子查询 / 递归成员场景下的规划上下文改写    |
 
 ## Returns
 
 `object`
 
-JOIN SQL, the field alias map, and the orderBy after foreign key normalization
+JOIN SQL、字段别名映射，以及外键归一化后的 orderBy
 
 ### fieldAliasMap
 
@@ -44,7 +44,7 @@ orderBy: object[] | undefined = normalizedOrderBy;
 
 ## Remarks
 
-where and orderBy must share the same JoinContext (SQLC-025): only then do the two sides referencing the same relation reuse the same table alias;
-otherwise the same table gets LEFT JOINed twice and the row count doubles. After orderBy is passed in, take the normalized result from the returned `orderBy` field —
-`_process_dotted_field` rewrites foreign key paths into local table column names in place (`owner.id` → `ownerId`);
-this does a shallow copy before iterating, to avoid polluting the caller's orderBy array.
+where 与 orderBy 必须共享同一个 JoinContext（SQLC-025）：两侧引用同一关系时才会复用同一个表别名，
+否则同一张表被 LEFT JOIN 两次，行数翻倍。orderBy 传入后由返回的 `orderBy` 字段取回归一化结果 ——
+`_process_dotted_field` 会就地把外键路径改写成本表列名（`owner.id` → `ownerId`），
+这里先浅拷贝再遍历，避免污染调用方传入的 orderBy 数组。

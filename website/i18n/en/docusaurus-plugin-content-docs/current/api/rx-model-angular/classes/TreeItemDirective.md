@@ -1,11 +1,11 @@
 # TreeItemDirective
 
-Defined in: [packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L59)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L59)
 
-Tree node directive implementing the CDK Highlightable interface
+树节点 Directive，实现 CDK Highlightable 接口
 
-Used for the active styles when ActiveDescendantKeyManager drives keyboard navigation.
-`exportAs: 'rxdbTreeItem'` allows templates to access the instance via `#ref="rxdbTreeItem"`.
+用于 ActiveDescendantKeyManager 管理键盘导航时的激活样式。
+`exportAs: 'rxdbTreeItem'` 允许模板中通过 `#ref="rxdbTreeItem"` 访问实例。
 
 ## Implements
 
@@ -31,7 +31,7 @@ new TreeItemDirective(): TreeItemDirective;
 readonly isActive: Signal<boolean>;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L61)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L61)
 
 ## Methods
 
@@ -41,7 +41,7 @@ Defined in: [packages/rx-model-angular/src/query-builder/tree-select/tree-select
 setActiveStyles(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L63)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L63)
 
 Applies the styles for an active item to this item.
 
@@ -61,7 +61,7 @@ Applies the styles for an active item to this item.
 setInactiveStyles(): void;
 ```
 
-Defined in: [packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L67)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L67)
 
 Applies the styles for an inactive item to this item.
 

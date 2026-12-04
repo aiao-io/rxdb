@@ -4,26 +4,26 @@
 function rankItems<T>(query, items, limit): Ranked<T>[];
 ```
 
-Defined in: [palette/fuzzy.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/palette/fuzzy.ts#L139)
+Defined in: [palette/fuzzy.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/fuzzy.ts#L139)
 
-Ranks candidates against a query: hits in the primary text weigh more than hits in secondary text and keywords; ties keep the original order.
+按查询对候选排序：主文本命中权重高于次要文本与关键词，同分保持原顺序。
 
 ## Type Parameters
 
-| Type Parameter                                                                      |
-| ----------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`Rankable`](../interfaces/Rankable.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`Rankable`](/api/rx-admin/interfaces/Rankable.md) |
 
 ## Parameters
 
-| Parameter | Type           | Description                    |
-| --------- | -------------- | ------------------------------ |
-| `query`   | `string`       | The query text.                |
-| `items`   | readonly `T`[] | The candidates.                |
-| `limit`   | `number`       | The maximum number of results. |
+| Parameter | Type           | Description |
+| --------- | -------------- | ----------- |
+| `query`   | `string`       | 查询文本。  |
+| `items`   | readonly `T`[] | 候选。      |
+| `limit`   | `number`       | 返回上限。  |
 
 ## Returns
 
-[`Ranked`](../interfaces/Ranked.md)&lt;`T`&gt;[]
+[`Ranked`](/api/rx-admin/interfaces/Ranked.md)&lt;`T`&gt;[]
 
-The matched candidates, ordered by score from high to low.
+命中的候选，分数从高到低。

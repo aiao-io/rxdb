@@ -4,10 +4,10 @@
 function createListViewState(): ListViewState;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:27
+Defined in: [rx-model/dist/entity-list/list-view.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view.d.ts#L27)
 
-Creates independent initial state for the list view.
+创建独立的列表视图初始状态。
 
 ## Returns
 
-[`ListViewState`](../interfaces/ListViewState.md)
+[`ListViewState`](/api/rx-model-react/interfaces/ListViewState.md)

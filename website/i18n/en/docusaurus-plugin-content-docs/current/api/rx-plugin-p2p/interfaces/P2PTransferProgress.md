@@ -1,8 +1,8 @@
 # P2PTransferProgress
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L58)
+Defined in: [rx-plugin-p2p/src/transfer.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L58)
 
-A local progress event; never written into a synced entity.
+本地进度事件；不写入同步实体。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A local progress event; never written into a synced entity.
 readonly bytesTransferred: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L64)
+Defined in: [rx-plugin-p2p/src/transfer.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L64)
 
-Bytes written to disk.
+已落盘的字节数。
 
 ---
 
@@ -24,9 +24,9 @@ Bytes written to disk.
 readonly completedChunks: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L60)
+Defined in: [rx-plugin-p2p/src/transfer.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L60)
 
-Chunks written to disk.
+已落盘的块数。
 
 ---
 
@@ -36,9 +36,9 @@ Chunks written to disk.
 readonly totalBytes: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L66)
+Defined in: [rx-plugin-p2p/src/transfer.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L66)
 
-Total bytes of the file.
+文件总字节数。
 
 ---
 
@@ -48,6 +48,6 @@ Total bytes of the file.
 readonly totalChunks: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L62)
+Defined in: [rx-plugin-p2p/src/transfer.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L62)
 
-Total chunks of the file.
+文件总块数。

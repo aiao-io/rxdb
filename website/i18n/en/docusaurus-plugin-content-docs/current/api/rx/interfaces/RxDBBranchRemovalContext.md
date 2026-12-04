@@ -1,22 +1,19 @@
 # RxDBBranchRemovalContext
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L93)
+Defined in: [rx/src/rx-plugin-system.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L93)
 
-The context a contributor needs to clean up its own rows when a branch is removed.
+移除一条分支时，贡献方清自己那几行所需的上下文
 
 ## Remarks
 
-Has only two fields, word-for-word identical in shape to [RxDBBranchCreationContext](RxDBBranchCreationContext.md) — the two are
-the birth and death of the same branch. Different shapes would mean row creation and row deletion each recognize
-a different "which branch this is", and the day they drift apart, the rows of a different branch get deleted.
+只有两个字段，与 [RxDBBranchCreationContext](/api/rx/interfaces/RxDBBranchCreationContext.md) 逐字同形——两者是同一条分支的一生一死，
+形状不同就意味着建行与删行各认一套「这条分支是谁」，而漂移的那一天，删掉的是另一条分支的行。
 
-**No `entityManager`.** Creating a branch needs `instantiate()` to build row objects, while deleting one only needs to
-read the rows first and then hand them to `executor.removeMany()`; carrying an extra unused parameter would be
-an invitation for contributors to create new rows on the cleanup path.
+**没有 `entityManager`。** 建行要 `instantiate()` 造行对象，删行只需要先读出来再交给
+`executor.removeMany()`；多带一个用不上的入参，等于邀请贡献方在清理路径上造新行。
 
-The call happens **before the branch row itself is deleted**: the "find child branches → find change → delete" part of
-`remove_branch` is a piece of ordered validation, and if a contributor deletes `rxdb_branch` first, that validation
-would read a branch that no longer exists.
+调用时点排在**分支行自己被删之前**：`remove_branch` 的「查子分支 → 查 change → 删」是一段
+有顺序的校验，贡献方抢在前面把 `rxdb_branch` 删掉的话，那段校验读到的就是一条不存在的分支。
 
 ## Properties
 
@@ -26,9 +23,9 @@ would read a branch that no longer exists.
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L98)
+Defined in: [rx/src/rx-plugin-system.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L98)
 
-The id of the branch that is about to be deleted and is still in the database at this moment.
+即将被删、此刻仍在库里的分支 id
 
 ---
 
@@ -38,6 +35,6 @@ The id of the branch that is about to be deleted and is still in the database at
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L95)
+Defined in: [rx/src/rx-plugin-system.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L95)
 
-The transaction executor that is deleting this branch.
+正在删这条分支的事务执行器

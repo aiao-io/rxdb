@@ -1,13 +1,13 @@
 # EdgeInfo
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L72)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L72)
 
-Edge information (basic)
+边信息（基础）
 
 ## Extended by
 
-- [`EdgeInfoWithWeight`](EdgeInfoWithWeight.md)
-- [`EdgeInfoWithProperties`](EdgeInfoWithProperties.md)
+- [`EdgeInfoWithWeight`](/api/rx-plugin-graph/interfaces/EdgeInfoWithWeight.md)
+- [`EdgeInfoWithProperties`](/api/rx-plugin-graph/interfaces/EdgeInfoWithProperties.md)
 
 ## Properties
 
@@ -17,7 +17,7 @@ Edge information (basic)
 direction: 'in' | 'out';
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L75)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L75)
 
 ---
 
@@ -27,7 +27,7 @@ Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:75](https://git
 sourceId: string;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L73)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L73)
 
 ---
 
@@ -37,4 +37,4 @@ Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:73](https://git
 targetId: string;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L74)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L74)

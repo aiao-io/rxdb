@@ -1,8 +1,8 @@
 # EntityFormSnapshot
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:5
+Defined in: [rx-model/dist/entity-form/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L5)
 
-Form state snapshot; consumers can map it directly to their own controls.
+表单状态快照，消费方可以直接映射到自己的控件。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Form state snapshot; consumers can map it directly to their own controls.
 readonly data: EntityFormData;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:13
+Defined in: [rx-model/dist/entity-form/headless.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L13)
 
-Current form values.
+当前表单值。
 
 ---
 
@@ -24,9 +24,9 @@ Current form values.
 readonly dirty: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:21
+Defined in: [rx-model/dist/entity-form/headless.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L21)
 
-Whether the data has changed relative to the most recent input.
+数据是否相对最近一次输入发生变化。
 
 ---
 
@@ -36,9 +36,9 @@ Whether the data has changed relative to the most recent input.
 readonly errors: readonly FormFieldValidationError[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:17
+Defined in: [rx-model/dist/entity-form/headless.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L17)
 
-Current field errors.
+当前字段错误。
 
 ---
 
@@ -48,9 +48,9 @@ Current field errors.
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:9
+Defined in: [rx-model/dist/entity-form/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L9)
 
-Full field configuration.
+完整字段配置。
 
 ---
 
@@ -60,9 +60,9 @@ Full field configuration.
 readonly fieldStates: readonly EntityFormFieldSnapshot[];
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:11
+Defined in: [rx-model/dist/entity-form/headless.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L11)
 
-Current value, error, read-only state, and default display text of each field.
+每个字段当前值、错误、只读状态和默认展示文本。
 
 ---
 
@@ -72,9 +72,9 @@ Current value, error, read-only state, and default display text of each field.
 readonly initialData: EntityFormData;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:15
+Defined in: [rx-model/dist/entity-form/headless.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L15)
 
-The most recent input data, used for cancel.
+最近一次输入数据，用于取消。
 
 ---
 
@@ -84,9 +84,9 @@ The most recent input data, used for cancel.
 readonly mode: FormMode;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:7
+Defined in: [rx-model/dist/entity-form/headless.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L7)
 
-Current mode.
+当前模式。
 
 ---
 
@@ -96,9 +96,9 @@ Current mode.
 readonly readonly: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:23
+Defined in: [rx-model/dist/entity-form/headless.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L23)
 
-true in view mode or when the fields are read-only.
+view 模式或字段只读时为 true。
 
 ---
 
@@ -108,6 +108,6 @@ true in view mode or when the fields are read-only.
 readonly valid: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/headless.d.ts:19
+Defined in: [rx-model/dist/entity-form/headless.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L19)
 
-Whether the current data passes validation.
+当前数据是否通过校验。

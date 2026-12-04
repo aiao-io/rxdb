@@ -4,9 +4,9 @@
 const QUERY_BUILDER_THEME: InjectionKey<QueryBuilderTheme>;
 ```
 
-Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L26)
+Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L26)
 
-QueryBuilder theme injection key (aligned with the Angular-side `QUERY_BUILDER_THEME` DI token).
+QueryBuilder 主题注入键（对齐 Angular 侧的 `QUERY_BUILDER_THEME` DI 令牌）。
 
-The app layer provides a custom theme via [provideQueryBuilderTheme](../functions/provideQueryBuilderTheme.md); when none is provided,
-the components fall back to [DEFAULT\_QUERY\_BUILDER\_THEME](DEFAULT_QUERY_BUILDER_THEME.md).
+应用层通过 [provideQueryBuilderTheme](/api/rx-model-vue/functions/provideQueryBuilderTheme.md) 提供自定义主题；未提供时
+组件回退到 [DEFAULT\_QUERY\_BUILDER\_THEME](/api/rx-model-vue/variables/DEFAULT_QUERY_BUILDER_THEME.md)。

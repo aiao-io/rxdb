@@ -4,16 +4,16 @@ sidebar_label: 'CountAncestorsQuery⟨T⟩'
 
 # CountAncestorsQuery`<T>`
 
-Defined in: [rxdb-plugin-tree/src/query/tree-query.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L43)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L43)
 
-CountAncestors query task
-Counts the ancestor nodes of the given entity
+CountAncestors 查询任务
+统计指定实体的祖先节点数量
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,7 +23,7 @@ Counts the ancestor nodes of the given entity
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rxdb-plugin-tree/src/query/tree-query.interface.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L45)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L45)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rxdb-plugin-tree/src/query/tree-query.interface.ts:45](https://gith
 type: 'countAncestors';
 ```
 
-Defined in: [rxdb-plugin-tree/src/query/tree-query.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L44)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L44)

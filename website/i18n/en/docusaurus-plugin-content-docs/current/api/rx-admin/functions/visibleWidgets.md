@@ -4,20 +4,20 @@
 function visibleWidgets(widget): WidgetKey[];
 ```
 
-Defined in: [widgets/widget-order.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/widget-order.ts#L9)
+Defined in: [widgets/widget-order.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/widget-order.ts#L9)
 
-The widgets visible on the top bar, in the order arranged by the user.
+顶栏上可见的部件，按用户排定的顺序。
 
 ## Parameters
 
-| Parameter       | Type                                                                                                                   | Description                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `widget`        | \{ `hidden`: [`WidgetKey`](../type-aliases/WidgetKey.md)[]; `order`: [`WidgetKey`](../type-aliases/WidgetKey.md)[]; \} | The widget configuration in the preferences.                                         |
-| `widget.hidden` | [`WidgetKey`](../type-aliases/WidgetKey.md)[]                                                                          | The hidden widgets; `preferences` cannot be hidden.                                  |
-| `widget.order`  | [`WidgetKey`](../type-aliases/WidgetKey.md)[]                                                                          | The widget order, always a permutation of [WidgetKey](../type-aliases/WidgetKey.md). |
+| Parameter       | Type                                                                                                                                         | Description                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `widget`        | \{ `hidden`: [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[]; `order`: [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[]; \} | 偏好里的部件配置。                                                                 |
+| `widget.hidden` | [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[]                                                                                     | 被隐藏的部件；`preferences` 不可隐藏。                                             |
+| `widget.order`  | [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[]                                                                                     | 部件顺序，始终是 [WidgetKey](/api/rx-admin/type-aliases/WidgetKey.md) 的一个排列。 |
 
 ## Returns
 
-[`WidgetKey`](../type-aliases/WidgetKey.md)[]
+[`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[]
 
-The visible widgets.
+可见部件。

@@ -4,12 +4,15 @@
 type HttpResponseType = 'basic' | 'cors' | 'default' | 'error' | 'opaque' | 'opaqueredirect';
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L270)
+Defined in: [rx-adapter-http/src/http.interface.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L270)
 
-The set of values of `Response.type`.
+`Response.type` 的取值集合。
 
 ## Remarks
 
-Character-for-character synonymous with DOM's `ResponseType`, but **declared on our own**: the DOM one is a global name that only exists when `lib` includes `dom`. Once written into a public interface, pure-Node consumers (`lib: ["es2025"]`) compiling our `.d.ts` would fail with `TS2304: Cannot find name 'ResponseType'` — and this repo's base tsconfig includes `dom`, so we'd never see that red ourselves. The guard lives in `__tests__/public-types.spec.ts`.
+与 DOM 的 `ResponseType` 逐字同义，但**自己声明一份**：DOM 的那个是全局名，只在
+`lib` 含 `dom` 时存在。写进公开接口后，纯 Node 消费方（`lib: ["es2025"]`）编我们的
+`.d.ts` 会以 `TS2304: Cannot find name 'ResponseType'` 失败——而本仓库的 base tsconfig
+带着 `dom`，这个红我们自己永远看不见。守卫在 `__tests__/public-types.spec.ts`。
 
-Not imported from `undici-types`: that's a Node-side **module** export which browser consumers don't have.
+不从 `undici-types` 引：那是 Node 侧的**模块**导出，浏览器消费方没有它。

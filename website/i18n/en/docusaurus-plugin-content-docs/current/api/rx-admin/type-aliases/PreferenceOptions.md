@@ -8,6 +8,6 @@ type PreferenceOptions =
     };
 ```
 
-Defined in: [preferences/schema/types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L23)
+Defined in: [preferences/schema/types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L23)
 
-Options: a static list, or a reference to a runtime source.
+选项：静态列表，或指向运行时来源。

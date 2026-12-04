@@ -4,17 +4,17 @@
 function assertQueryCacheRowContract(entityName, rows, metadata): void;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L266)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L266)
 
-Validates the column set of remote rows before writing them; fails fast when the contract is violated.
+落地前校验远端行的列集，不合契约就 fail-fast。
 
 ## Parameters
 
-| Parameter    | Type                                                                                                  | Description                                                                                                                                             |
-| ------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entityName` | `string`                                                                                              | The logical entity name passed in by `QueryCacheEngine`; appears verbatim in error messages                                                             |
-| `rows`       | readonly `object`[]                                                                                   | The remote rows about to be written                                                                                                                     |
-| `metadata`   | \| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` | Entity metadata; when not found, the first two criteria are skipped (the local table's NOT NULL column set cannot be computed), the third still applies |
+| Parameter    | Type                                                                                                 | Description                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `entityName` | `string`                                                                                             | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                         |
+| `rows`       | readonly `object`[]                                                                                  | 待落地的远端行                                                              |
+| `metadata`   | \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` | 实体元数据；查不到时跳过前两条判据（本地表的非空列集无从算起），第 3 条照旧 |
 
 ## Returns
 
@@ -22,16 +22,26 @@ Validates the column set of remote rows before writing them; fails fast when the
 
 ## Remarks
 
-Three criteria, with different causes and different fixes, so they are written separately in the message:
+三条判据，成因不同、修法也不同，因此消息里分开写：
 
-1. **Missing NOT NULL column** — the local table is created NOT NULL with no SQL default, so the write is bound to be rejected by SQLite. Today this surfaces as `NOT NULL constraint failed: public$recipes.createdAt`: the table name is the namespace-prefixed **local** table name, the column name does not even exist in the **remote** schema, and the call stack lands inside the adapter rather than at that `find()` — three layers of misdirection that make the reader's first reaction "the local table is wrong".
-2. **NOT NULL column present as a key but with a null value** — `{ createdAt: null }` passes criterion 1 with its key, only to be rejected by the database with the **same** NOT NULL error. When the remote column is nullable, or a `select` carries a join that missed, this is exactly the shape `select('*')` returns — not a theoretical shape. The fix differs from criterion 1 (investigate why the remote side has null in this column), so it gets its own section.
-3. **Heterogeneous batch** — `upsertMany` takes its column list from `data[0]`, and subsequent rows are read with the same set of keys. A missing key binds `undefined`, which lands as NULL in SQLite: a nullable column gets **silently wiped**, without even an error.
+1. **缺非空列** —— 本地表建成 NOT NULL 且无 SQL 默认值，写下去必被 SQLite 拒。
+   今天的表现是一条 `NOT NULL constraint failed: public$recipes.createdAt`：表名是加了
+   命名空间前缀的**本地**表名、列名在**远端**的 schema 里根本不存在、调用栈落在适配器内部
+   而不是那次 `find()` —— 三重误导，读者第一反应是「本地表建错了」。
+2. **非空列带了键但值是空** —— `{ createdAt: null }` 会带着键通过第 1 条，再被数据库以
+   **同一条** NOT NULL 报错拒掉。远端那一列可空、或 `select` 带了没命中的 join 时，
+   `select('*')` 返回的正是这个形状，不是理论形态。修法与第 1 条不同（要去查远端为什么
+   这一列是 null），因此单列一栏。
+3. **批内异构** —— `upsertMany` 的列清单取自 `data[0]`，后续行按同一批键取值。缺哪个键
+   就绑 `undefined`，落到 SQLite 上是 NULL：可空列会被**静默清空**，连报错都没有。
 
-Judging before the write, rather than catching and translating SQLite errors: translation requires matching driver strings, and wa-sqlite / sqlite-wasm / node:sqlite word things differently — a regex table that has to be maintained together with driver versions. Computing "which columns must exist" from metadata and comparing is driver-independent.
+判在落地前，而不是捕获 SQLite 错误再翻译：翻译要匹配驱动的字符串，而
+wa-sqlite / sqlite-wasm / node:sqlite 的措辞各不相同，那是一张要跟着驱动版本一起维护的
+正则表。按元数据算出「必须有哪些列」再比对，与驱动无关。
 
-It also does **not** fill missing columns with local defaults: a backfilled `createdAt` would be the moment of the local fetch rather than the moment the record was created; different devices pulling the same row would get different values, and this pollution would only surface in cross-device comparison.
+也**不**给缺列补本地默认值：补出来的 `createdAt` 是本机拉取的时刻而非记录创建的时刻，
+不同设备拉同一行会得到不同的值，且这个污染要到跨设备对比时才暴露。
 
 ## Throws
 
-When rows violating the contract exist
+存在不满足契约的行

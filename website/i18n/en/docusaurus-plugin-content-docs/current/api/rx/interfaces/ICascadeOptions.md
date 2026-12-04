@@ -1,16 +1,16 @@
 # ICascadeOptions
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L163)
+Defined in: [rx/src/entity/relation-types.interface.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L163)
 
-Foreign key cascade options interface.
-Defines the foreign key constraint configuration for a relation.
+外键级联选项接口
+定义关系的外键约束配置
 
-SQLite foreign key constraints are enforced automatically at the database level.
-When a parent table record changes, the database automatically handles the child table records according to the configuration.
+SQLite 外键约束是在数据库层面自动执行的
+当父表记录发生变化时，数据库会根据配置自动处理子表记录
 
 ## Extended by
 
-- [`EntityForeignKeyMetadataOptions`](EntityForeignKeyMetadataOptions.md)
+- [`EntityForeignKeyMetadataOptions`](/api/rx/interfaces/EntityForeignKeyMetadataOptions.md)
 
 ## Properties
 
@@ -26,28 +26,28 @@ onDelete?:
   | OnDeleteAction;
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L182)
+Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L182)
 
-Cascade behavior on delete.
-Defines how the child table's foreign key is handled when the parent table record is deleted.
+删除时的级联行为
+定义删除父表记录时如何处理子表的外键
 
 #### Example
 
 ```typescript
-// Cascade-delete orders when the user is deleted
+// 删除用户时级联删除订单
 onDelete: OnDeleteAction.CASCADE;
 
-// Set the product's category ID to NULL when the category is deleted
+// 删除分类时将产品的分类ID设为NULL
 onDelete: OnDeleteAction.SET_NULL;
 
-// Do not allow deleting a user who still has orders
+// 如果有订单则不允许删除用户
 onDelete: OnDeleteAction.RESTRICT;
 ```
 
 #### Default
 
 ```ts
-Inferred automatically from the relation type
+根据关系类型自动推断;
 ```
 
 ---
@@ -64,23 +64,23 @@ onUpdate?:
   | OnUpdateAction;
 ```
 
-Defined in: [packages/rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L205)
+Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L205)
 
-Cascade behavior on update.
-Defines how the child table's foreign key is handled when the parent table's primary key is updated.
+更新时的级联行为
+定义更新父表主键时如何处理子表的外键
 
 #### Example
 
 ```typescript
-// Cascade-update the order's user_id when the user ID is updated
+// 更新用户ID时级联更新订单的user_id
 onUpdate: OnUpdateAction.CASCADE;
 
-// Do not allow updating the primary key (recommended)
+// 不允许更新主键（推荐）
 onUpdate: OnUpdateAction.RESTRICT;
 ```
 
 #### Default
 
 ```ts
-OnUpdateAction.RESTRICT (updating the primary key is not recommended)
+OnUpdateAction.RESTRICT（推荐不更新主键）
 ```

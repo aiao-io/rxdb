@@ -1,15 +1,14 @@
 # DesktopHostTransport
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:16
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L16)
 
-Transport layer between the renderer and the host.
+renderer 与 host 之间的传输层。
 
 ## Remarks
 
-Deliberately kept extremely narrow: under Electron the preload exposes these two methods through
-`contextBridge`, so the renderer never gets the raw `ipcRenderer` and cannot send messages to
-arbitrary channels. Swapping in a `MessagePort` or `worker_threads` only requires satisfying the
-same two methods; the client needs no changes.
+刻意收得极窄：Electron 下由 preload 通过 `contextBridge` 暴露这两个方法，
+renderer 因此拿不到原始 `ipcRenderer`，也就无法向任意频道发消息。
+换成 `MessagePort` 或 `worker_threads` 时只要满足同样的两个方法即可，客户端无需改动。
 
 ## Methods
 
@@ -19,27 +18,26 @@ same two methods; the client needs no changes.
 request(payload): Promise<unknown>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:27
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L27)
 
-Sends a request and waits for the response.
+发一条请求并等待应答。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                | Description      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `payload` | \| [`DesktopHostRequest`](../type-aliases/DesktopHostRequest.md) \| [`DesktopHostFileRequest`](../type-aliases/DesktopHostFileRequest.md) \| `DesktopPgliteRequest` | Protocol request |
+| Parameter | Type                                                                                                                                                                                                      | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `payload` | \| [`DesktopHostRequest`](/api/rx-adapter-tauri/type-aliases/DesktopHostRequest.md) \| [`DesktopHostFileRequest`](/api/rx-adapter-tauri/type-aliases/DesktopHostFileRequest.md) \| `DesktopPgliteRequest` | 协议请求    |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-The host's unvalidated response payload
+host 的未校验应答负载
 
 #### Remarks
 
-The SQLite, file, and PGlite request families share one channel: the method name exposed by the
-preload is frozen by the e2e `bridgeKeys` assertion, and opening another one means adding a method.
-Dispatch is done by the host-side router on `kind`.
+SQLite、文件与 PGlite 三族请求共用同一条通道：preload 暴露的方法名已被 e2e 的
+`bridgeKeys` 断言冻结，另开一条等于新增方法。分派由 host 侧的路由按 `kind` 完成。
 
 ---
 
@@ -49,19 +47,19 @@ Dispatch is done by the host-side router on `kind`.
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:34
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L34)
 
-Subscribes to messages the host pushes proactively.
+订阅 host 主动推送的消息。
 
 #### Parameters
 
-| Parameter  | Type                  | Description      |
-| ---------- | --------------------- | ---------------- |
-| `listener` | (`message`) => `void` | Message callback |
+| Parameter  | Type                  | Description |
+| ---------- | --------------------- | ----------- |
+| `listener` | (`message`) => `void` | 消息回调    |
 
 #### Returns
 
-Function to unsubscribe
+取消订阅的函数
 
 () => `void`
 
@@ -73,26 +71,24 @@ Function to unsubscribe
 subscriptionReady?(): Promise<void>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:51
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L51)
 
-Whether the channel registration triggered by the last [DesktopHostTransport.subscribe](#subscribe) has taken effect.
+上一次 [DesktopHostTransport.subscribe](#subscribe) 触发的通道注册是否已经生效。
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-Fulfills when the channel is ready; rejects with the original reason when registration fails
+通道就绪时兑现；注册失败时以原始原因 reject
 
 #### Remarks
 
-`subscribe()` must return the unsubscribe function **synchronously**, so it cannot hand out the
-"channel is up" moment. And Tauri's `listen` is asynchronous: change events the host `emit`s before
-the registration settles reach no one. The caller starts writing to the database as soon as
-`connect()` returns, and what gets lost is exactly the first batch of changes after database
-creation — visible as "the first screen never refreshes". So readiness must be awaitable instead of
-being gambled on with a delay.
+`subscribe()` 必须**同步**返回退订函数，所以它交不出「通道已经建好」这个时刻。
+而 Tauri 的 `listen` 是异步的：注册落定之前 host 那边 `emit` 出去的变更事件
+不会送到任何人手里。`connect()` 一返回调用方就开始写库，丢的恰好是建库后的第一批
+变更，表现为「首屏不刷新」——所以就绪状态必须能被等待，而不是靠延时去赌。
 
-Omission means **the subscription is effective when `subscribe()` returns**: Electron's
-`ipcRenderer.on` is synchronous with no awaitable intermediate state, so it is left empty as-is here
-(the preload's bridge key set is frozen by the e2e `bridgeKeys` assertion, so it cannot be added
-either). A transport that builds its channel asynchronously **must** implement it.
+省略即表示**订阅在 `subscribe()` 返回时就已生效**：Electron 侧的
+`ipcRenderer.on` 是同步的，没有可等待的中间态，此处如实留空即可
+（preload 的桥接键集被 e2e 的 `bridgeKeys` 断言冻结，也加不进来）。
+传输层若是异步建通道，就**必须**实现它。

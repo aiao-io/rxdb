@@ -4,9 +4,9 @@
 type DevToolsCancelTimer = () => void;
 ```
 
-Defined in: [v2/clock.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/clock.ts#L24)
+Defined in: [v2/clock.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L24)
 
-Cancels a registered timer task.
+取消一个已登记的定时任务。
 
 ## Returns
 
@@ -14,5 +14,5 @@ Cancels a registered timer task.
 
 ## Remarks
 
-Must be idempotent: calling it repeatedly, or after the callback has already fired, must neither throw nor produce side effects.
-The protocol is full of "cancel first, then enter a terminal state" patterns, and idempotence is the precondition of those paths.
+必须幂等：重复调用、或在回调已经触发之后调用，都不得抛错或产生副作用。
+协议里到处是「先取消再进入终态」的写法，幂等是那些路径的前提。

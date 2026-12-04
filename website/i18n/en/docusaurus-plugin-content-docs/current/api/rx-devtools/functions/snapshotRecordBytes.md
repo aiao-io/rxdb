@@ -4,22 +4,24 @@
 function snapshotRecordBytes(record): number;
 ```
 
-Defined in: [provider/snapshot.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L167)
+Defined in: [provider/snapshot.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L167)
 
-The byte count of one canonical record.
+一条规范记录的字节数。
 
 ## Parameters
 
-| Parameter | Type                                                                  | Description                 |
-| --------- | --------------------------------------------------------------------- | --------------------------- |
-| `record`  | [`DevToolsSnapshotRecord`](../type-aliases/DevToolsSnapshotRecord.md) | The canonical record tuple. |
+| Parameter | Type                                                                                | Description    |
+| --------- | ----------------------------------------------------------------------------------- | -------------- |
+| `record`  | [`DevToolsSnapshotRecord`](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md) | 规范记录元组。 |
 
 ## Returns
 
 `number`
 
-The canonical JSON byte count of the record.
+该记录的规范 JSON 字节数。
 
 ## Remarks
 
-Fixed as `TextEncoder().encode(JSON.stringify(tuple)).byteLength`, **excluding** the transport envelope. Bytes are used instead of `String.length`: the latter counts UTF-16 code units, so the same data containing non-ASCII paths would compute different values on the two ends.
+固定为 `TextEncoder().encode(JSON.stringify(tuple)).byteLength`，**不含** transport
+envelope。用字节而不是 `String.length`：后者数的是 UTF-16 码元，含非 ASCII 路径的
+同一份数据在两端会算出不同的值。

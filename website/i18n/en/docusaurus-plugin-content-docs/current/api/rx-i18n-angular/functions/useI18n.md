@@ -4,22 +4,22 @@
 function useI18n(runtime?): I18nBinding;
 ```
 
-Defined in: [rxdb-i18n-angular/src/use-i18n.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-angular/src/use-i18n.ts#L39)
+Defined in: [rx-i18n-angular/src/use-i18n.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-angular/src/use-i18n.ts#L39)
 
-Subscribes to the current i18n runtime; the subscription is cleaned up when the component is destroyed.
+订阅当前国际化运行时，随组件销毁清理订阅。
 
 ## Parameters
 
-| Parameter  | Type                                    | Description                                                        |
-| ---------- | --------------------------------------- | ------------------------------------------------------------------ |
-| `runtime?` | [`I18n`](../../rx-i18n/classes/I18n.md) | An optional explicit runtime, taking precedence over the provider. |
+| Parameter  | Type                                   | Description                         |
+| ---------- | -------------------------------------- | ----------------------------------- |
+| `runtime?` | [`I18n`](/api/rx-i18n/classes/I18n.md) | 可选的显式运行时，优先于 provider。 |
 
 ## Returns
 
-[`I18nBinding`](../interfaces/I18nBinding.md)
+[`I18nBinding`](/api/rx-i18n-angular/interfaces/I18nBinding.md)
 
-The language signals, translation and formatting functions.
+语言 signal、翻译和格式化函数。
 
 ## Throws
 
-Throws when no provider exists and no runtime was passed.
+缺少 provider 且未传入运行时时抛错。

@@ -4,6 +4,6 @@
 type BoardGridDirection = 'up' | 'down' | 'left' | 'right' | 'first' | 'last';
 ```
 
-Defined in: [packages/rx-plugin-board/src/keyboard.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/keyboard.ts#L13)
+Defined in: [rx-plugin-board/src/keyboard.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L13)
 
-Focus movement direction: up/down within the same column, left/right across columns, first/last (Home / End).
+焦点移动方向：上下同列、左右跨列、首尾（Home / End）。

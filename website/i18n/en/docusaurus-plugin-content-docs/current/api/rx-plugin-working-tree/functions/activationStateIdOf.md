@@ -4,22 +4,25 @@
 function activationStateIdOf(tableSet): string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L65)
 
-The primary key of a table set's activation state row: WORKING\_TREE\_ACTIVATION\_STATE\_ID for the main checkout, its held key for a writable checkout (US-314 B2.2).
+一套表的激活态行的主键：主检出位是 WORKING\_TREE\_ACTIVATION\_STATE\_ID，可写检出位是它的持有键（US-314 B2.2）。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                               |
-| ---------- | ---------------------------------------------------------- | ----------------------------------------- |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | The table set this instance is mounted on |
+| Parameter  | Type                                                      | Description      |
+| ---------- | --------------------------------------------------------- | ---------------- |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 本实例挂的那套表 |
 
 ## Returns
 
 `string`
 
-The primary key of that table set's activation state row
+这套表的激活态行的主键
 
 ## Remarks
 
-Each table set has its own `activationRevision`: switching branches inside a checkout only advances its own row, and the commit credentials held by the main checkout and other checkouts are unaffected. With only one row, any switch anywhere invalidates everyone's credentials; not advancing it lets stale credentials through after an `A → B → A` round trip. The branch generation (`branchGenerationSeq`) is a database-wide monotonic source, issued only on the main checkout's row. A writable checkout's row is created on open and deleted on close (`checkout/worktree-manager.ts`).
+每套表各有一份 `activationRevision`：检出位里切分支只推进自己那一行，主检出位与别的检出位手上的提交凭据不受影响。
+只有一份的话，任何一处切分支都让所有人的凭据失效；不推进又放过了 `A → B → A` 之后的旧凭据。
+分支代际（`branchGenerationSeq`）是全库一份的单调源，只在主检出位那一行上发放。
+可写检出位的那一行随打开建、随关闭删（`checkout/worktree-manager.ts`）。

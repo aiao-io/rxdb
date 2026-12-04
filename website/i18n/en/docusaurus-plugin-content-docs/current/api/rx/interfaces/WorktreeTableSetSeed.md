@@ -1,14 +1,12 @@
 # WorktreeTableSetSeed
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L26)
+Defined in: [rx/src/system/worktree-table-set.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L26)
 
-The data laid in when creating a writable checkout's table set (US-314 B1.5); see the adapter's
-`createWorktreeTableSet`.
+建一套可写检出位的表时铺进去的数据（US-314 B1.5），见适配器的 `createWorktreeTableSet`。
 
 ## Remarks
 
-The primary table set's rows are copied over as-is, then [WorktreeTableSetSeed.actions](#actions) are layered
-on top; finally the member tables' change triggers are attached to [WorktreeTableSetSeed.branchId](#branchid).
+主表集的行原样复制过去，再叠上 [WorktreeTableSetSeed.actions](#actions)；最后成员表的变更触发器挂到 [WorktreeTableSetSeed.branchId](#branchid)。
 
 ## Properties
 
@@ -18,14 +16,13 @@ on top; finally the member tables' change triggers are attached to [WorktreeTabl
 readonly actions: SwitchVersionActions;
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L35)
+Defined in: [rx/src/system/worktree-table-set.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L35)
 
-The increments along the path from the primary checkout's branch to the holding branch.
+主检出位所在分支走到持有分支的增量。
 
 #### Remarks
 
-Patches are in the change log's storage form, and encrypted columns are envelopes; only member entities of
-this table set are included, and a key falling outside the table set rejects the whole entry.
+补丁是变更日志里的存储形态，加密列是信封；只含这套表的成员实体，落在表集之外的键整笔拒绝。
 
 ---
 
@@ -35,6 +32,6 @@ this table set are included, and a key falling outside the table set rejects the
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L28)
+Defined in: [rx/src/system/worktree-table-set.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L28)
 
-The holding branch: writes on this table set are recorded under its name from now on.
+持有分支：此后这套表上的写记在它名下

@@ -4,17 +4,17 @@
 function buildListViewRecords(records, state): EntityTableRecord[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L97)
+Defined in: [rx-model/src/entity-list/list-view.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L97)
 
-Normalizes unfilled grouping fields to null, preventing VTable from dropping undefined grouped records.
+将未填写的分组字段规范为 null，避免 VTable 丢弃 undefined 分组记录。
 
 ## Parameters
 
-| Parameter | Type                                                        |
-| --------- | ----------------------------------------------------------- |
-| `records` | [`EntityTableRecord`](../interfaces/EntityTableRecord.md)[] |
-| `state`   | [`ListViewState`](../interfaces/ListViewState.md)           |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `records` | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] |
+| `state`   | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md)           |
 
 ## Returns
 
-[`EntityTableRecord`](../interfaces/EntityTableRecord.md)[]
+[`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[]

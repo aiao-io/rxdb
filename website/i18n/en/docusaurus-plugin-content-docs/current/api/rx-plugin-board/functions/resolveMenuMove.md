@@ -4,25 +4,25 @@
 function resolveMenuMove(columns, movedId, targetColumnId, position): CardDropTarget | null;
 ```
 
-Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/drop-resolution.ts#L151)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L151)
 
-Menu-based move target (US-539 AC#6 keyboard-equivalent path): insertion index within the target column → between target.
+菜单式移动目标（US-539 AC#6 键盘等价路径）：目标列内插入下标 → between 目标。
 
 ## Parameters
 
-| Parameter        | Type                                                                   |
-| ---------------- | ---------------------------------------------------------------------- |
-| `columns`        | readonly [`MenuMoveColumnView`](../interfaces/MenuMoveColumnView.md)[] |
-| `movedId`        | `` `${string}-${string}-${string}-${string}-${string}` ``              |
-| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` ``              |
-| `position`       | `number`                                                               |
+| Parameter        | Type                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `columns`        | readonly [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md)[] |
+| `movedId`        | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
+| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
+| `position`       | `number`                                                                                 |
 
 ## Returns
 
-[`CardDropTarget`](../type-aliases/CardDropTarget.md) \| `null`
+[`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) \| `null`
 
 ## Remarks
 
-`position` is the insertion index within the target column's sequence after removing the dragged row (0 = column head, length = column tail);
-returns `null` when it matches the original position (caller writes nothing) and when the target column does not exist.
-Shares the same neighbor semantics as [resolveCardDrop](resolveCardDrop.md): neighbors come from the complete sequence, not just the visible rows.
+`position` 是「去掉被拖行后的目标列序列」里的插入下标（0 = 列首，长度 = 列尾）；
+与原位一致时返回 `null`（调用方零写），目标列不存在时返回 `null`。
+与 [resolveCardDrop](/api/rx-plugin-board/functions/resolveCardDrop.md) 共用同一份邻居语义：完整序列取邻居，不把可见行当全部。

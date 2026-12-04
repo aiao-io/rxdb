@@ -1,16 +1,16 @@
 # EdgeFilterOptionsWithWeight
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L41)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L41)
 
-Edge filter conditions (with weight)
+边过滤条件（带权重）
 
 ## Extends
 
-- [`EdgeFilterOptions`](../type-aliases/EdgeFilterOptions.md)
+- [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md)
 
 ## Extended by
 
-- [`EdgeFilterOptionsFull`](EdgeFilterOptionsFull.md)
+- [`EdgeFilterOptionsFull`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsFull.md)
 
 ## Properties
 
@@ -20,9 +20,9 @@ Edge filter conditions (with weight)
 weight?: object;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L46)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L46)
 
-Weight range filter
+权重范围过滤
 
 #### max?
 

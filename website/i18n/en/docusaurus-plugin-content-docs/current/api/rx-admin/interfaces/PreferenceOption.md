@@ -1,8 +1,8 @@
 # PreferenceOption
 
-Defined in: [preferences/schema/types.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L10)
+Defined in: [preferences/schema/types.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L10)
 
-An option. `labelKey` goes through translation, `label` is a literal (dynamic options such as timezone, language).
+选项。`labelKey` 走翻译，`label` 是字面量（动态选项如时区、语言）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ An option. `labelKey` goes through translation, `label` is a literal (dynamic op
 readonly label?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L16)
+Defined in: [preferences/schema/types.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L16)
 
-The literal copy, used when there is no `labelKey`.
+字面量文案，无 `labelKey` 时使用。
 
 ---
 
@@ -24,9 +24,9 @@ The literal copy, used when there is no `labelKey`.
 readonly labelKey?: string;
 ```
 
-Defined in: [preferences/schema/types.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L14)
+Defined in: [preferences/schema/types.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L14)
 
-The translation key.
+翻译键。
 
 ---
 
@@ -36,6 +36,6 @@ The translation key.
 readonly value: string;
 ```
 
-Defined in: [preferences/schema/types.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/schema/types.ts#L12)
+Defined in: [preferences/schema/types.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L12)
 
-The option value.
+选项值。

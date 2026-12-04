@@ -4,9 +4,9 @@ sidebar_label: 'QueryBuilderSnapshot⟨T⟩'
 
 # QueryBuilderSnapshot`<T>`
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:6
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L6)
 
-Query builder snapshot.
+查询构建器快照。
 
 ## Type Parameters
 
@@ -22,7 +22,7 @@ Query builder snapshot.
 readonly fields: readonly FieldMetadata[];
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:8
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L8)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:8
 readonly query: RuleGroup<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:9
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L9)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:9
 readonly readonly: boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:12
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L12)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:12
 readonly state: QueryBuilderState<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:7
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L7)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:7
 readonly valid: boolean;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:11
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L11)
 
 ---
 
@@ -72,4 +72,4 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:11
 readonly validation: ValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:10
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L10)

@@ -4,15 +4,15 @@ sidebar_label: 'PersistedState⟨T⟩'
 
 # PersistedState`<T>`
 
-Defined in: [rxdb-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-persisted-state.ts#L55)
+Defined in: [rx-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-persisted-state.ts#L55)
 
-The persisted state of a given `namespace + name`.
+某个 `namespace + name` 的持久化状态。
 
 ## Type Parameters
 
-| Type Parameter                    | Description      |
-| --------------------------------- | ---------------- |
-| <a id="type-parameter-t"></a> `T` | State value type |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Properties
 
@@ -22,13 +22,14 @@ The persisted state of a given `namespace + name`.
 readonly persistError: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rxdb-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-persisted-state.ts#L71)
+Defined in: [rx-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-persisted-state.ts#L71)
 
-The most recent persistence failure; cleared automatically after a successful write.
+最近一次持久化失败；写盘成功后自动清空。
 
 #### Remarks
 
-Quota exceeded, circular references, `BigInt` and the like all make the write fail while the in-memory value updates normally — only this field lets the caller know the data was not persisted.
+配额超限、循环引用、`BigInt` 等都会让写盘失败而内存值照常更新 ——
+只有这个字段能让调用方知道数据没落盘。
 
 ---
 
@@ -38,10 +39,11 @@ Quota exceeded, circular references, `BigInt` and the like all make the write fa
 readonly value: Ref<T>;
 ```
 
-Defined in: [rxdb-vue/src/use-persisted-state.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-persisted-state.ts#L63)
+Defined in: [rx-vue/src/use-persisted-state.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-persisted-state.ts#L63)
 
-Read-write state reference; always the **same** `Ref` for the same `namespace + name`.
+可读写的状态引用；同 `namespace + name` 始终是**同一个** `Ref`。
 
 #### Remarks
 
-Writing persists synchronously and notifies all holders of the same key. It has `shallowRef` semantics: mutating fields of an object in place triggers **neither** reactivity **nor** persistence; you must assign a new value as a whole.
+写入即落盘（同步），并通知同 key 的所有持有者。
+是 `shallowRef` 语义：对象**原地改字段不会**触发响应式，也不会落盘，必须整体赋新值。

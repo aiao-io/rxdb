@@ -4,24 +4,28 @@
 function getSwitchUpdatedAt(known): Date;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L106)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L106)
 
-Computes the `updatedAt` to write for the UPDATE of a branch switch (undo / redo).
+计算分支切换（undo / redo）UPDATE 应写入的 `updatedAt`。
 
-undo/redo is itself **a write**; `updatedAt` records the write moment, not the user's logical state, so the old value from the historical patch cannot be reused: once it goes backwards, LWW sync would treat undo as a stale write and drop it, and the query cache that deduplicates by `id@updatedAt` fingerprints would swallow this emission too.
+undo/redo 本身**就是一次写入**，`updatedAt` 记录的是写入时刻而非用户的逻辑状态，
+因此不能沿用历史 patch 里的旧值：一旦倒退，LWW 同步会把 undo 判成旧写而丢弃，
+依赖 `id@updatedAt` 指纹去重的查询缓存也会把本次发射吞掉。
 
-Returns `max(now, ...known + 1ms, watermark + 1ms)`:
+返回 `max(now, ...known + 1ms, watermark + 1ms)`：
 
-- `known` comes from the patch / inversePatch of this change and covers the case where "the previous write was a normal save" (`getMonotonicUpdatedAt` allows `updatedAt` to lead the wall clock, so taking only `now` is not enough);
-- `watermark` covers the case where "the previous write was itself an undo/redo step" — that write never entered history, and only the in-process watermark knows about it.
+- `known` 取自本次 change 的 patch / inversePatch，覆盖「上一次写入是普通 save」的情形
+  （`getMonotonicUpdatedAt` 允许 `updatedAt` 领先墙上时钟，所以只取 `now` 不够）；
+- `watermark` 覆盖「上一次写入正是前一步 undo/redo」的情形——那次写入没有进历史，
+  只有进程内水位知道它。
 
-Kept symmetric with the function of the same name in `@aiao/rx-adapter-sqlite-core`.
+与 `@aiao/rx-adapter-sqlite-core` 的同名函数保持对称。
 
 ## Parameters
 
-| Parameter | Type                 | Description                                                                                         |
-| --------- | -------------------- | --------------------------------------------------------------------------------------------------- |
-| `known`   | readonly `unknown`[] | Candidate `updatedAt` values for the row known from history (Date / ISO string / millisecond count) |
+| Parameter | Type                 | Description                                                           |
+| --------- | -------------------- | --------------------------------------------------------------------- |
+| `known`   | readonly `unknown`[] | 历史记录中已知的该行 `updatedAt` 候选值（Date / ISO 字符串 / 毫秒数） |
 
 ## Returns
 

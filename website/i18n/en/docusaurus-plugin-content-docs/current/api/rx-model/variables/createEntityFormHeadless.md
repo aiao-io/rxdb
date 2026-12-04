@@ -4,18 +4,18 @@
 const createEntityFormHeadless: (options) => EntityFormController = createEntityFormController;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/headless.ts:388](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L388)
+Defined in: [rx-model/src/entity-form/headless.ts:388](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/headless.ts#L388)
 
-Factory alias aligned with the other framework bindings.
+与其他框架绑定对齐的工厂别名。
 
-Factory entry for creating the form state machine.
+创建表单状态机的工厂入口。
 
 ## Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `options` | [`EntityFormControllerOptions`](../interfaces/EntityFormControllerOptions.md) |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `options` | [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns
 
-[`EntityFormController`](../classes/EntityFormController.md)
+[`EntityFormController`](/api/rx-model/classes/EntityFormController.md)

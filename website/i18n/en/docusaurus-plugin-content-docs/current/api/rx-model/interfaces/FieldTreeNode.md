@@ -1,12 +1,13 @@
 # FieldTreeNode
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L30)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L30)
 
-Field tree node (used by CascadeSelect)
+字段树节点（用于 CascadeSelect）
 
 ## Description
 
-Converts the flat FieldMetadata[] into a tree structure so that the CascadeSelect component can display nested fields in a cascade.
+将扁平的 FieldMetadata[] 转换为树形结构，
+以便 CascadeSelect 组件级联展示嵌套字段。
 
 ## Properties
 
@@ -16,9 +17,9 @@ Converts the flat FieldMetadata[] into a tree structure so that the CascadeSelec
 children?: FieldTreeNode[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L42)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L42)
 
-Child nodes
+子节点
 
 ---
 
@@ -28,9 +29,9 @@ Child nodes
 description?: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L44)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L44)
 
-Field description
+字段描述
 
 ---
 
@@ -40,9 +41,9 @@ Field description
 displayName: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L36)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L36)
 
-Display name
+显示名称
 
 ---
 
@@ -52,9 +53,9 @@ Display name
 enum?: unknown[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L48)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L48)
 
-Enum values
+枚举值
 
 ---
 
@@ -64,9 +65,9 @@ Enum values
 isExistsOption?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L52)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L52)
 
-Whether it is an existence-check option (used to resolve duplicate key issues)
+是否是存在性检查选项（用于解决重复 key 问题）
 
 ---
 
@@ -76,9 +77,9 @@ Whether it is an existence-check option (used to resolve duplicate key issues)
 isNullCheckOption?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L54)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L54)
 
-Whether it is a null-check option (whole-value null query of keyValue fields)
+是否是空值检查选项（keyValue 字段的整体空值查询）
 
 ---
 
@@ -88,9 +89,9 @@ Whether it is a null-check option (whole-value null query of keyValue fields)
 isRelation: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L40)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L40)
 
-Whether it is a relation field
+是否是关系字段
 
 ---
 
@@ -100,9 +101,9 @@ Whether it is a relation field
 label: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L32)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L32)
 
-Field name at the current level
+当前层的字段名
 
 ---
 
@@ -112,9 +113,9 @@ Field name at the current level
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L50)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L50)
 
-Field list of the relation target entity (used for EXISTS subqueries)
+关系目标实体的字段列表（用于 EXISTS 子查询）
 
 ---
 
@@ -124,9 +125,9 @@ Field list of the relation target entity (used for EXISTS subqueries)
 required?: boolean;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L46)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L46)
 
-Whether it is required
+是否必填
 
 ---
 
@@ -136,9 +137,9 @@ Whether it is required
 type: PropertyType;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L38)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L38)
 
-Field type
+字段类型
 
 ---
 
@@ -148,6 +149,6 @@ Field type
 value: string;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L34)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L34)
 
-Full path (used as the selected value)
+完整路径（作为选中值）

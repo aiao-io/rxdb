@@ -1,8 +1,8 @@
 # RootBinding
 
-Defined in: [shell/root-binding.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L34)
+Defined in: [shell/root-binding.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L34)
 
-A binding that incrementally writes root element attributes and styles.
+增量写入根节点属性与样式的绑定。
 
 ## Methods
 
@@ -12,16 +12,16 @@ A binding that incrementally writes root element attributes and styles.
 apply(attributes, style): void;
 ```
 
-Defined in: [shell/root-binding.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L40)
+Defined in: [shell/root-binding.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L40)
 
-Writes attributes and styles; anything written before but absent this time is removed.
+写入属性与样式；上一次写过而这次没有的会被移除。
 
 #### Parameters
 
-| Parameter    | Type                                                 | Description                                                    |
-| ------------ | ---------------------------------------------------- | -------------------------------------------------------------- |
-| `attributes` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | The attributes.                                                |
-| `style`      | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | The styles (custom properties or ordinary CSS property names). |
+| Parameter    | Type                                                 | Description                           |
+| ------------ | ---------------------------------------------------- | ------------------------------------- |
+| `attributes` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 属性。                                |
+| `style`      | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 样式（自定义属性或普通 CSS 属性名）。 |
 
 #### Returns
 
@@ -35,9 +35,9 @@ Writes attributes and styles; anything written before but absent this time is re
 clear(): void;
 ```
 
-Defined in: [shell/root-binding.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/root-binding.ts#L42)
+Defined in: [shell/root-binding.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L42)
 
-Removes all attributes and styles written so far.
+移除写入过的全部属性与样式。
 
 #### Returns
 

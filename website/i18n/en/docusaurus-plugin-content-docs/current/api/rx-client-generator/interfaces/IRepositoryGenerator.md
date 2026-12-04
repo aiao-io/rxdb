@@ -1,51 +1,51 @@
 # IRepositoryGenerator
 
-Defined in: [generators/RepositoryGenerator.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L125)
+Defined in: [generators/RepositoryGenerator.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L125)
 
-Repository generator interface
+Repository 生成器接口
 
-Used to generate specific properties, type definitions, and static method signatures for different Repository types
-Follows the open/closed principle: open for extension, closed for modification
+用于为不同类型的 Repository 生成特定的属性、类型定义和静态方法签名
+遵循开闭原则：对扩展开放，对修改封闭
 
 ## Remarks
 
-The generator uses two-phase generation:
+生成器采用两阶段生成：
 
-1. **generateProperties()**: generates Repository-specific computed properties, cache properties, and so on (optional)
-2. **generateMethods()**: generates Repository-specific query methods (required)
+1. **generateProperties()**: 生成 Repository 特有的计算属性、缓存属性等（可选）
+2. **generateMethods()**: 生成 Repository 特有的查询方法（必需）
 
-The base class [RepositoryMethodsGenerator](../classes/RepositoryMethodsGenerator.md) provides the generateProperties() hook,
-which subclasses may optionally override.
+基类 [RepositoryMethodsGenerator](/api/rx-client-generator/classes/RepositoryMethodsGenerator.md) 提供了 generateProperties() 钩子，
+子类可选择性覆盖此方法。
 
 ## Example
 
 ```typescript
-// Implement a custom GeoRepository generator
+// 实现自定义 GeoRepository 生成器
 export class GeoRepositoryGenerator extends RepositoryMethodsGenerator {
   readonly name = 'GeoRepository';
 
-  // [Optional] generate Geo-specific properties
+  // 【可选】生成 Geo 特有属性
   protected generateProperties(context: GeneratorContext): void {
     context.classProperties.push({
       name: 'spatialIndex',
       type: 'SpatialIndex',
       isReadonly: true,
-      docs: ['Spatial index instance, used for geographic location queries']
+      docs: ['空间索引实例，用于地理位置查询']
     });
   }
 
-  // [Required] generate Geo-specific methods
+  // 【必需】生成 Geo 特有方法
   protected generateMethods(context: GeneratorContext): void {
     this.addStaticMethod(context, {
       method: 'findNearby',
       options: 'FindNearbyOptions<typeof Entity>',
       returnType: 'Entity[]',
-      metHodDoc: 'Queries nearby entities'
+      metHodDoc: '查询附近的实体'
     });
   }
 }
 
-// Register with the generator
+// 注册到生成器
 const generator = new RxDBClientGenerator();
 generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 ```
@@ -58,20 +58,20 @@ generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 readonly abstractEntityMetadata?: ReadonlyMap<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L149)
+Defined in: [generators/RepositoryGenerator.interface.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L149)
 
-Metadata of the abstract entity base classes this generator is responsible for, keyed by base class name, with values ordered "self → ancestors".
+本生成器负责的抽象实体基类元数据，键为基类名，值按「自身 → 祖先」顺序排列。
 
 #### Remarks
 
-The decorator argument of an abstract base class is usually a constant identifier (`@Entity(GRAPH_ENTITY_BASE_OPTIONS)`),
-which the CLI's static evaluation cannot resolve; yet the base class metadata must be in place while entity sources are analyzed, otherwise
-an entity with `extends GraphEntityBase` immediately reports "cannot be statically evaluated".
+抽象基类的装饰器实参通常是一个常量标识符（`@Entity(GRAPH_ENTITY_BASE_OPTIONS)`），
+CLI 的静态求值取不到它的值；而基类元数据又必须在分析实体源码时就位，否则
+`extends GraphEntityBase` 的实体直接报「无法静态求值」。
 
-Once the generator carries this data along, the analyzer backfills it from the package name pointed to by [entityBaseModuleSpecifier](#entitybasemodulespecifier)
-plus the base class name — the generator package therefore does not need to reverse-depend on that plugin for every plugin base class.
-A generator that declares only this field but no [entityBaseModuleSpecifier](#entitybasemodulespecifier) is not adopted by the analyzer:
-without the package name matching can only be done by class name, and a user-written class with the same name would be replaced.
+由生成器随身携带这份数据后，分析器按 [entityBaseModuleSpecifier](#entitybasemodulespecifier) 指向的包名
+加基类名回填——生成器包因此不必为每个插件的基类反向依赖该插件。
+只声明了本字段而没有 [entityBaseModuleSpecifier](#entitybasemodulespecifier) 的生成器不会被分析器采纳：
+少了包名就只能按类名匹配，用户自己写的同名类会被顶替。
 
 ---
 
@@ -81,9 +81,9 @@ without the package name matching can only be done by class name, and a user-wri
 readonly entityBaseModuleSpecifier?: string;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L134)
+Defined in: [generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L134)
 
-Source module of the entity runtime base classes; @aiao/rx is used when unset.
+实体运行时基类的来源模块；未设置时使用 @aiao/rx。
 
 ---
 
@@ -93,10 +93,10 @@ Source module of the entity runtime base classes; @aiao/rx is used when unset.
 readonly name: string;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L131)
+Defined in: [generators/RepositoryGenerator.interface.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L131)
 
-Generator name
-Must match the EntityMetadata.repository field
+Generator 名称
+必须与 EntityMetadata.repository 字段匹配
 
 #### Example
 
@@ -112,27 +112,27 @@ Must match the EntityMetadata.repository field
 declareSymbols ? metadata : RepositoryGeneratorSymbols;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L162)
+Defined in: [generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L162)
 
-Self-reports the symbols this generator will write, used for the pre-generation conflict check and entity declarations.
+自报本生成器将写入的符号，供生成前的冲突预检与实体声明使用。
 
 #### Parameters
 
-| Parameter  | Type                                                        | Description                    |
-| ---------- | ----------------------------------------------------------- | ------------------------------ |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Metadata of the current entity |
+| Parameter  | Type                                                       | Description      |
+| ---------- | ---------------------------------------------------------- | ---------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 当前实体的元数据 |
 
 #### Returns
 
-[`RepositoryGeneratorSymbols`](RepositoryGeneratorSymbols.md)
+[`RepositoryGeneratorSymbols`](/api/rx-client-generator/interfaces/RepositoryGeneratorSymbols.md)
 
-The symbols this generator writes for the entity
+本生成器为该实体写入的符号
 
 #### Remarks
 
-The pre-check must finish before the ts-morph Project is created, when no artifact text exists to scan yet,
-so only the generator itself can declare its symbols. A generator that does not implement this method claims no names — the symbols it writes therefore
-do not participate in the pre-check, and conflicts only surface in the member validation during the [generate](#generate) write-out phase.
+预检必须在建 ts-morph Project 之前跑完，那时还没有任何产物文本可供扫描，
+只能由生成器自己申报。不实现本方法的生成器不占任何名字——它写出的符号因此
+不参与预检，冲突要等到 [generate](#generate) 落盘阶段的成员校验才暴露。
 
 ---
 
@@ -142,15 +142,15 @@ do not participate in the pre-check, and conflicts only surface in the member va
 generate(context): void;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L168)
+Defined in: [generators/RepositoryGenerator.interface.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L168)
 
-Generates the properties and methods specific to the Repository
+生成 Repository 特有的属性和方法
 
 #### Parameters
 
-| Parameter | Type                                      | Description        |
-| --------- | ----------------------------------------- | ------------------ |
-| `context` | [`GeneratorContext`](GeneratorContext.md) | Generation context |
+| Parameter | Type                                                                          | Description |
+| --------- | ----------------------------------------------------------------------------- | ----------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
 
 #### Returns
 

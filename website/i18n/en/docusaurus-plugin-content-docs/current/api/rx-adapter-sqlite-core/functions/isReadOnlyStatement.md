@@ -4,9 +4,9 @@
 function isReadOnlyStatement(sql): boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L48)
+Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L48)
 
-Determines whether a statement is read-only (SELECT / EXPLAIN).
+判断语句是否为纯读（SELECT / EXPLAIN）。
 
 ## Parameters
 
@@ -20,6 +20,6 @@ Determines whether a statement is read-only (SELECT / EXPLAIN).
 
 ## Remarks
 
-SQLite's `db.changes()` is only meaningful after INSERT/UPDATE/DELETE; calling it on a SELECT yields the count
-left over from the **previous write statement**. Returning that number as the SELECT's `rowsAffected` would give callers a number
-that has nothing to do with this query (SQLC-030). DML with `RETURNING` does not count as read-only — it really did change rows.
+SQLite 的 `db.changes()` 只在 INSERT/UPDATE/DELETE 之后有意义；对 SELECT 调用它拿到的是
+**上一条写语句**遗留的计数。把这个数当成 SELECT 的 `rowsAffected` 返回，调用方会读到一个
+与本次查询毫无关系的数字（SQLC-030）。带 `RETURNING` 的 DML 不算纯读——它确实改了行。

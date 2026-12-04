@@ -4,6 +4,6 @@
 type ManualOrderListMetadata = Pick<EntityMetadata, 'manualOrder' | 'propertyMap'>;
 ```
 
-Defined in: [packages/rx-model/src/entity-list/manual-order-list.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/manual-order-list.ts#L19)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L19)
 
-Entity metadata needed to decide list ordering
+列表排序判定需要的实体元数据

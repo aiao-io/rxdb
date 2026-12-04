@@ -1,8 +1,8 @@
 # ParsedExclusionViolation
 
-Defined in: [packages/rx/src/system/exclusion-violation.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-violation.ts#L33)
+Defined in: [rx/src/system/exclusion-violation.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-violation.ts#L33)
 
-A recognized exclusion-range violation: the constraint name, plus whatever raw text of the conflicting key could be obtained.
+识别出的区间排他违约：约束名，加上能拿到的冲突键原文。
 
 ## Properties
 
@@ -12,9 +12,9 @@ A recognized exclusion-range violation: the constraint name, plus whatever raw t
 readonly constraintName: string;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-violation.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-violation.ts#L35)
+Defined in: [rx/src/system/exclusion-violation.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-violation.ts#L35)
 
-The constraint name (only ones starting with `ex_` can be metadata-declared)
+约束名（`ex_` 起头才可能是元数据声明的）
 
 ---
 
@@ -24,9 +24,9 @@ The constraint name (only ones starting with `ex_` can be metadata-declared)
 readonly detail?: string;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-violation.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-violation.ts#L37)
+Defined in: [rx/src/system/exclusion-violation.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-violation.ts#L37)
 
-PG's raw `DETAIL` (`Key (…)=(…) conflicts with existing key (…)=(…).`)
+PG 的 `DETAIL` 原文（`Key (…)=(…) conflicts with existing key (…)=(…).`）
 
 ---
 
@@ -36,6 +36,6 @@ PG's raw `DETAIL` (`Key (…)=(…) conflicts with existing key (…)=(…).`)
 readonly payload?: string;
 ```
 
-Defined in: [packages/rx/src/system/exclusion-violation.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-violation.ts#L39)
+Defined in: [rx/src/system/exclusion-violation.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-violation.ts#L39)
 
-The JSON payload in the SQLite trigger message (per dimension `[this row's start, this row's end, existing row's start, existing row's end]`)
+SQLite 触发器消息里的 JSON 载荷（逐维 `[本行起点, 本行终点, 已有行起点, 已有行终点]`）

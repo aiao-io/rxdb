@@ -1,24 +1,21 @@
 # DevToolsVersionManager
 
-Defined in: [connector-types.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L53)
+Defined in: [connector-types.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L53)
 
-The subset of branch write operations that DevTools actually calls.
+DevTools 实际调用的分支写操作子集。
 
 ## Remarks
 
-This must be **hand-written** rather than `Pick`ed from upstream like
-[DevToolsRxDB](../type-aliases/DevToolsRxDB.md): `VersionManager` lives in
-`@aiao/rx-plugin-history`, and this package must not even have a peerDependency on it —
-whether to install the history plugin is the host's choice, and devtools cannot decide the
-installation topology on the host's behalf.
+这里**只能**手写而不能像 [DevToolsRxDB](/api/rx-devtools/type-aliases/DevToolsRxDB.md) 那样从上游 `Pick`：
+`VersionManager` 住在 `@aiao/rx-plugin-history` 里，而本包对它连 peerDependency
+都不该有 —— 装不装历史插件是宿主的自由，devtools 不能替宿主决定安装拓扑。
 
-The drift risk of hand-writing is guarded by the compile-time assertions in
-`__tests__/rxdb-contract.spec.ts`: the real `VersionManager` is assigned to this type there,
-so a signature change upstream fails to compile.
+手写带来的漂移风险由 `__tests__/rx-contract.spec.ts` 的编译期断言守住：
+那里把真实 `VersionManager` 赋给本类型，上游改签名即编译失败。
 
-All return values are collected as `Promise<unknown>`: the three methods' real return types
-differ (`createBranch` returns `Promise<RxDBBranch>`, the other two return `Promise<void>`),
-and the connector only `await`s them without reading the result.
+返回值一律收成 `Promise<unknown>`：三个方法的真实返回类型并不一致
+（`createBranch` 回 `Promise<RxDBBranch>`，另两个回 `Promise<void>`），
+而连接器只 `await`、不读返回值。
 
 ## Methods
 
@@ -28,9 +25,9 @@ and the connector only `await`s them without reading the result.
 createBranch(name): Promise<unknown>;
 ```
 
-Defined in: [connector-types.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L57)
+Defined in: [connector-types.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L57)
 
-Creates a branch by name.
+按名字建分支。
 
 #### Parameters
 
@@ -50,9 +47,9 @@ Creates a branch by name.
 removeBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [connector-types.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L59)
+Defined in: [connector-types.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L59)
 
-Removes the specified branch.
+删除指定分支。
 
 #### Parameters
 
@@ -72,9 +69,9 @@ Removes the specified branch.
 switchBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [connector-types.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-types.ts#L55)
+Defined in: [connector-types.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L55)
 
-Switches to the specified branch.
+切到指定分支。
 
 #### Parameters
 

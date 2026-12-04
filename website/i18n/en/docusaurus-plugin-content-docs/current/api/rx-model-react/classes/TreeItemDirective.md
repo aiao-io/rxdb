@@ -1,13 +1,13 @@
 # TreeItemDirective
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L52)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L52)
 
-Tree node highlight directive (the React equivalent of the Angular side's `TreeItemDirective`).
+树节点高亮指令（Angular 侧 `TreeItemDirective` 的 React 等价物）。
 
 ## Remarks
 
-The active state of React's tree select is managed by the component's internal index; this class preserves symmetry of the public API surface.
-Use it when a custom theme needs to interact with tree nodes per the `Highlightable` contract.
+React 树形选择的激活态由组件内部索引管理，本类保留公开 API 面的对称性；
+自定义主题需要按 `Highlightable` 约定与树节点交互时使用。
 
 ## Constructors
 
@@ -31,9 +31,9 @@ new TreeItemDirective(): TreeItemDirective;
 get isActive(): boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L56)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L56)
 
-Whether the current node is in the active (highlighted) state.
+当前节点是否处于激活（高亮）状态。
 
 ##### Returns
 
@@ -47,9 +47,9 @@ Whether the current node is in the active (highlighted) state.
 setActiveStyles(): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L61)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L61)
 
-Sets the active styles (when keyboard navigation hits it).
+设置激活样式（键盘导航命中时）。
 
 #### Returns
 
@@ -63,9 +63,9 @@ Sets the active styles (when keyboard navigation hits it).
 setInactiveStyles(): void;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L66)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L66)
 
-Clears the active styles.
+清除激活样式。
 
 #### Returns
 

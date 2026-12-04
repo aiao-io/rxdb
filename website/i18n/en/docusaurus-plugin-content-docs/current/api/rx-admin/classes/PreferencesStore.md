@@ -1,18 +1,17 @@
 # PreferencesStore
 
-Defined in: [preferences/store.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L82)
+Defined in: [preferences/store.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L82)
 
-Preferences state tree: deep-merge updates, constraint-based sanitization, debounced diff persistence, cross-tab sync.
+偏好状态树：深合并更新、按约束清洗、防抖持久化差异、跨标签同步。
 
 ## Remarks
 
-Only the diff against the defaults is stored, so when a later release adjusts defaults,
-users who never changed a value follow automatically.
-All writes (UI, imports, other tabs) go through the same sanitization, so the state tree is always valid.
+存储里只有相对默认值的差异，因此后续版本调整默认值时未改动过的用户自动跟随。
+所有写入（界面、导入、其他标签）都经过同一套清洗，状态树始终合法。
 
 ## Implements
 
-- [`ReadableStore`](../interfaces/ReadableStore.md)&lt;[`AdminPreferences`](../interfaces/AdminPreferences.md)&gt;
+- [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
 
 ## Constructors
 
@@ -22,15 +21,15 @@ All writes (UI, imports, other tabs) go through the same sanitization, so the st
 new PreferencesStore(options): PreferencesStore;
 ```
 
-Defined in: [preferences/store.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L113)
+Defined in: [preferences/store.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L113)
 
-Creates the preferences store and synchronously loads saved preferences.
+创建偏好存储并同步加载已保存的偏好。
 
 #### Parameters
 
-| Parameter | Type                                                                  | Description                                     |
-| --------- | --------------------------------------------------------------------- | ----------------------------------------------- |
-| `options` | [`PreferencesStoreOptions`](../interfaces/PreferencesStoreOptions.md) | Storage, defaults, constraints, and extensions. |
+| Parameter | Type                                                                             | Description                |
+| --------- | -------------------------------------------------------------------------------- | -------------------------- |
+| `options` | [`PreferencesStoreOptions`](/api/rx-admin/interfaces/PreferencesStoreOptions.md) | 存储、默认值、约束与扩展。 |
 
 #### Returns
 
@@ -38,7 +37,7 @@ Creates the preferences store and synchronously loads saved preferences.
 
 #### Throws
 
-Throws when an extension declaration is invalid or a key is duplicated.
+扩展声明非法或键重复时抛错。
 
 ## Properties
 
@@ -48,9 +47,9 @@ Throws when an extension declaration is invalid or a key is duplicated.
 readonly defaults: AdminPreferences;
 ```
 
-Defined in: [preferences/store.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L94)
+Defined in: [preferences/store.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L94)
 
-The effective default tree (app defaults + extension defaults).
+生效的默认树（应用默认值 + 扩展默认值）。
 
 ---
 
@@ -60,9 +59,9 @@ The effective default tree (app defaults + extension defaults).
 readonly hasDiff: ReadableStore<boolean>;
 ```
 
-Defined in: [preferences/store.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L96)
+Defined in: [preferences/store.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L96)
 
-Whether there are changes relative to the defaults; drives the "Reset" red dot.
+是否存在相对默认值的改动，驱动「重置」红点。
 
 ## Accessors
 
@@ -74,19 +73,19 @@ Whether there are changes relative to the defaults; drives the "Reset" red dot.
 get changes$(): Observable<AdminPreferences>;
 ```
 
-Defined in: [preferences/store.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L104)
+Defined in: [preferences/store.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L104)
 
-Replays the current preferences and pushes subsequent changes.
+回放当前偏好并推送后续变更。
 
 ##### Returns
 
-`Observable`&lt;[`AdminPreferences`](../interfaces/AdminPreferences.md)&gt;
+`Observable`&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
 
-An observable that replays the current value and pushes subsequent changes.
+回放当前值并推送后续变更的可观察对象。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`changes$`](../interfaces/ReadableStore.md#changes)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
 ---
 
@@ -98,19 +97,19 @@ An observable that replays the current value and pushes subsequent changes.
 get value(): AdminPreferences;
 ```
 
-Defined in: [preferences/store.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L99)
+Defined in: [preferences/store.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L99)
 
-Synchronous snapshot of the current preferences.
+当前偏好的同步快照。
 
 ##### Returns
 
-[`AdminPreferences`](../interfaces/AdminPreferences.md)
+[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)
 
-Synchronous snapshot of the current value.
+当前值的同步快照。
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`value`](../interfaces/ReadableStore.md#value)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`value`](/api/rx-admin/interfaces/ReadableStore.md#value)
 
 ## Methods
 
@@ -120,9 +119,9 @@ Synchronous snapshot of the current value.
 destroy(): void;
 ```
 
-Defined in: [preferences/store.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L207)
+Defined in: [preferences/store.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L207)
 
-Flushes to storage and removes host listeners.
+落盘并移除宿主监听。
 
 #### Returns
 
@@ -138,16 +137,16 @@ diff():
   | null;
 ```
 
-Defined in: [preferences/store.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L170)
+Defined in: [preferences/store.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L170)
 
-The diff against the defaults.
+相对默认值的差异。
 
 #### Returns
 
-\| [`DeepPartial`](../type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](../interfaces/AdminPreferences.md)&gt;
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
 \| `null`
 
-The diff; `null` when there is no diff.
+差异；无差异返回 `null`。
 
 ---
 
@@ -157,15 +156,15 @@ The diff; `null` when there is no diff.
 exportJson(): string;
 ```
 
-Defined in: [preferences/store.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L178)
+Defined in: [preferences/store.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L178)
 
-Exports a copyable / shareable preferences config.
+导出可复制 / 分享的偏好配置。
 
 #### Returns
 
 `string`
 
-The diff JSON against the defaults; `{}` when there is no diff.
+相对默认值的差异 JSON，无差异为 `{}`。
 
 ---
 
@@ -175,9 +174,9 @@ The diff JSON against the defaults; `{}` when there is no diff.
 flush(): void;
 ```
 
-Defined in: [preferences/store.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L196)
+Defined in: [preferences/store.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L196)
 
-Immediately flushes pending writes to storage; writes nothing when this instance has no unsaved changes (so a stale state never overwrites values another tab just wrote).
+立即把待定的写入落盘；本实例没有未保存的改动时什么都不写（不会用旧状态覆盖其他标签刚写入的值）。
 
 #### Returns
 
@@ -191,21 +190,21 @@ Immediately flushes pending writes to storage; writes nothing when this instance
 importJson(json): ImportResult;
 ```
 
-Defined in: [preferences/store.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L187)
+Defined in: [preferences/store.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L187)
 
-Imports a preferences config: replaces the current preferences (relative to the defaults) wholesale with the exported content; invalid values fall back to defaults through sanitization.
+导入偏好配置：以导出内容整体替换当前偏好（相对默认值），非法取值经清洗回到默认。
 
 #### Parameters
 
-| Parameter | Type     | Description                                 |
-| --------- | -------- | ------------------------------------------- |
-| `json`    | `string` | Text produced by [exportJson](#exportjson). |
+| Parameter | Type     | Description                            |
+| --------- | -------- | -------------------------------------- |
+| `json`    | `string` | [exportJson](#exportjson) 产出的文本。 |
 
 #### Returns
 
-[`ImportResult`](../type-aliases/ImportResult.md)
+[`ImportResult`](/api/rx-admin/type-aliases/ImportResult.md)
 
-Success, or the failure reason; on failure the current preferences are unchanged.
+成功，或失败原因；失败时当前偏好保持不变。
 
 ---
 
@@ -215,9 +214,9 @@ Success, or the failure reason; on failure the current preferences are unchanged
 reset(): void;
 ```
 
-Defined in: [preferences/store.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L162)
+Defined in: [preferences/store.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L162)
 
-Returns to the default tree and clears the saved diff.
+回到默认树并清除已保存的差异。
 
 #### Returns
 
@@ -231,16 +230,16 @@ Returns to the default tree and clears the saved diff.
 setPath(path, value): void;
 ```
 
-Defined in: [preferences/store.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L157)
+Defined in: [preferences/store.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L157)
 
-Writes a single value at a dot-separated path.
+按点分路径写入单个值。
 
 #### Parameters
 
-| Parameter | Type      | Description                                 |
-| --------- | --------- | ------------------------------------------- |
-| `path`    | `string`  | Preference path, e.g. `theme.colorPrimary`. |
-| `value`   | `unknown` | The new value.                              |
+| Parameter | Type      | Description                         |
+| --------- | --------- | ----------------------------------- |
+| `path`    | `string`  | 偏好路径，如 `theme.colorPrimary`。 |
+| `value`   | `unknown` | 新值。                              |
 
 #### Returns
 
@@ -254,25 +253,25 @@ Writes a single value at a dot-separated path.
 subscribe(listener): () => void;
 ```
 
-Defined in: [preferences/store.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L140)
+Defined in: [preferences/store.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L140)
 
-Subscribes to subsequent changes.
+订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description      |
-| ---------- | ------------------- | ---------------- |
-| `listener` | (`value`) => `void` | Change callback. |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
-An unsubscribe function.
+退订函数。
 
 () => `void`
 
 #### Implementation of
 
-[`ReadableStore`](../interfaces/ReadableStore.md).[`subscribe`](../interfaces/ReadableStore.md#subscribe)
+[`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
 ---
 
@@ -282,15 +281,15 @@ An unsubscribe function.
 update(patch): void;
 ```
 
-Defined in: [preferences/store.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/preferences/store.ts#L148)
+Defined in: [preferences/store.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L148)
 
-Deep-merge patch, committed after sanitization and persisted with debouncing.
+深合并补丁，清洗后提交并防抖持久化。
 
 #### Parameters
 
-| Parameter | Type                                                                                                           | Description                                      |
-| --------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `patch`   | [`DeepPartial`](../type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](../interfaces/AdminPreferences.md)&gt; | Preference patch; arrays are replaced wholesale. |
+| Parameter | Type                                                                                                                                 | Description              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `patch`   | [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt; | 偏好补丁，数组整体替换。 |
 
 #### Returns
 

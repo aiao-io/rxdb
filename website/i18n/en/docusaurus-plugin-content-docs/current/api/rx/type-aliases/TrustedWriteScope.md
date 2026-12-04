@@ -4,12 +4,11 @@
 type TrustedWriteScope = object;
 ```
 
-Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L69)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L69)
 
-The scope object: an adapter instance or a transaction executor.
+作用域对象：适配器实例或事务执行器。
 
 ## Remarks
 
-Deliberately widened to `object`: the core package should not import adapter types just for a WeakMap key, which
-would turn the `rxdb-adapter.ts → working-tree → rxdb-adapter.ts` cycle from one that "disappears after type erasure"
-into a real cycle.
+故意宽到 `object`：核心包不该为了一个 WeakMap 的键去 import 适配器类型，那会把
+`rx-adapter.ts → working-tree → rx-adapter.ts` 的环从「类型擦除后消失」变成真环。

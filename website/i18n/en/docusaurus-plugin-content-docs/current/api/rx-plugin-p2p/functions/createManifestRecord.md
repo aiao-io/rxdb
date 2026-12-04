@@ -4,27 +4,27 @@
 function createManifestRecord(manifest, options): P2PManifestRecord;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/manifest.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/manifest.ts#L112)
+Defined in: [rx-plugin-p2p/src/manifest.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L112)
 
-Generates a holder record from an authenticated identity; callers cannot claim another holderId.
+由认证身份生成持有声明，调用方不能自报其它 holderId。
 
 ## Parameters
 
-| Parameter           | Type                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `manifest`          | [`P2PFileManifest`](../interfaces/P2PFileManifest.md)                                 |
-| `options`           | \{ `now?`: `number`; `principal`: [`P2PPrincipal`](../interfaces/P2PPrincipal.md); \} |
-| `options.now?`      | `number`                                                                              |
-| `options.principal` | [`P2PPrincipal`](../interfaces/P2PPrincipal.md)                                       |
+| Parameter           | Type                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `manifest`          | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)                                 |
+| `options`           | \{ `now?`: `number`; `principal`: [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md); \} |
+| `options.now?`      | `number`                                                                                              |
+| `options.principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md)                                       |
 
 ## Returns
 
-[`P2PManifestRecord`](../interfaces/P2PManifestRecord.md)
+[`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)
 
 ## Throws
 
-RangeError `now` is not a non-negative safe integer
+RangeError `now` 不是非负安全整数
 
 ## Throws
 
-TypeError The manifest does not satisfy the content-addressing rules
+TypeError 清单不符合内容寻址规则

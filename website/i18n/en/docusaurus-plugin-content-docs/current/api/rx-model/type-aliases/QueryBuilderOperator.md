@@ -4,6 +4,6 @@
 type QueryBuilderOperator = OperatorName;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L42)
+Defined in: [rx-model/src/query-builder/models/operator.interface.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/operator.interface.ts#L42)
 
-Operator type (reuses the RxDB definition directly)
+操作符类型（直接复用 RxDB 定义）

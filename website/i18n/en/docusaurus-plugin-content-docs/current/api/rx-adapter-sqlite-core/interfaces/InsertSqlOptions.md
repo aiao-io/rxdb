@@ -1,12 +1,12 @@
 # InsertSqlOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
 
-Options for generating insert SQL.
+生成插入 SQL 时的选项。
 
 ## Extends
 
-- [`IMutationContext`](../../rx/interfaces/IMutationContext.md)
+- [`IMutationContext`](/api/rx/interfaces/IMutationContext.md)
 
 ## Properties
 
@@ -16,17 +16,20 @@ Options for generating insert SQL.
 clientId?: string;
 ```
 
-Defined in: packages/rx/dist/rxdb.interface.d.ts:69
+Defined in: [rx/dist/rx.interface.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx.interface.d.ts#L70)
 
-Unique client ID
+客户端唯一 ID
 
 #### Remarks
 
-**Business code is strongly discouraged from writing this manually**: when `clientId` is omitted, `RxDB.init()` generates a UUID automatically and fixes it as part of the singleton lifecycle. If a manually assigned string collides with another tab, pull/push "self-message filtering" breaks, causing this tab to misjudge the changes it just pushed as someone else's and pull them back.
+**强烈不建议业务方手动写入**：`RxDB.init()` 在 `clientId` 缺省时
+自动生成 UUID 并固化为单例生命周期的一部分。手动赋值的字符串若与他
+tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自己刚推送
+的变更误判成他人变更再拉回来。
 
 #### Inherited from
 
-[`IMutationContext`](../../rx/interfaces/IMutationContext.md).[`clientId`](../../rx/interfaces/IMutationContext.md#clientid)
+[`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`clientId`](/api/rx/interfaces/IMutationContext.md#clientid)
 
 ---
 
@@ -36,11 +39,11 @@ Unique client ID
 createdAt?: Date;
 ```
 
-Defined in: packages/rx/dist/repository/query.interface.d.ts:109
+Defined in: [rx/dist/repository/query.interface.d.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L109)
 
 #### Inherited from
 
-[`IMutationContext`](../../rx/interfaces/IMutationContext.md).[`createdAt`](../../rx/interfaces/IMutationContext.md#createdat)
+[`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`createdAt`](/api/rx/interfaces/IMutationContext.md#createdat)
 
 ---
 
@@ -50,7 +53,7 @@ Defined in: packages/rx/dist/repository/query.interface.d.ts:109
 encryption?: EncryptionContext;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
 
 ---
 
@@ -60,13 +63,13 @@ Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https
 returning?: false;
 ```
 
-Defined in: packages/rx/dist/repository/query.interface.d.ts:104
+Defined in: [rx/dist/repository/query.interface.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L104)
 
-Whether to return data
+是否返回数据
 
 #### Inherited from
 
-[`IMutationContext`](../../rx/interfaces/IMutationContext.md).[`returning`](../../rx/interfaces/IMutationContext.md#returning)
+[`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`returning`](/api/rx/interfaces/IMutationContext.md#returning)
 
 ---
 
@@ -76,13 +79,13 @@ Whether to return data
 updatedAt?: Date;
 ```
 
-Defined in: packages/rx/dist/repository/query.interface.d.ts:108
+Defined in: [rx/dist/repository/query.interface.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L108)
 
-Custom update time
+自定义更新时间
 
 #### Inherited from
 
-[`IMutationContext`](../../rx/interfaces/IMutationContext.md).[`updatedAt`](../../rx/interfaces/IMutationContext.md#updatedat)
+[`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`updatedAt`](/api/rx/interfaces/IMutationContext.md#updatedat)
 
 ---
 
@@ -92,7 +95,7 @@ Custom update time
 useReplace?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
 
 ---
 
@@ -102,12 +105,13 @@ Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https
 userId?: string;
 ```
 
-Defined in: packages/rx/dist/rxdb.interface.d.ts:59
+Defined in: [rx/dist/rx.interface.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx.interface.d.ts#L60)
 
-Currently logged-in user ID
+当前登录用户 ID
 
-When the adapter writes entity rows, it uses this to fill the `createdBy` / `updatedBy` audit fields (written only when the entity declares those two columns). Sync does not use it for row-level filtering; to sync only part of the rows, use `remote.filter()` of `SyncType.Filter`.
+适配器写实体行时用它填 `createdBy` / `updatedBy` 审计字段（实体声明了这两列才写）。
+同步不按它做行级过滤；只同步一部分行要用 `SyncType.Filter` 的 `remote.filter()`。
 
 #### Inherited from
 
-[`IMutationContext`](../../rx/interfaces/IMutationContext.md).[`userId`](../../rx/interfaces/IMutationContext.md#userid)
+[`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`userId`](/api/rx/interfaces/IMutationContext.md#userid)

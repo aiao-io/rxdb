@@ -1,14 +1,20 @@
 # ExpectedActiveBranch
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:289](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L289)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:289](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L289)
 
-The active branch assertion the caller **stated** (the type of [StaleActiveBranchError.expected](../classes/StaleActiveBranchError.md#expected))
+调用方**提出的**那份 active 分支断言（[StaleActiveBranchError.expected](/api/rx-plugin-working-tree/classes/StaleActiveBranchError.md#expected) 的类型）
 
 ## Remarks
 
-One notch looser than [ActiveBranchToken](ActiveBranchToken.md), and what is loosened is precisely `branchId`: write-path callers hand in the full captured value (an `ActiveBranchToken` is directly assignable here), while `switchBranch(branchId, options)` callers can only hand in the single number `expectedActivationRevision` through the public entry `RxDBBranchSwitchPreconditions` — a shape pinned by a "exactly these two fields, no more" type assertion, with no slot for the branch inside.
+比 [ActiveBranchToken](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md) 松一格，松的正是 `branchId`：写路径的调用方交的是完整捕获值
+（`ActiveBranchToken` 直接可赋值过来），而 `switchBranch(branchId, options)` 的调用方
+经公开入口 `RxDBBranchSwitchPreconditions` 只交得出 `expectedActivationRevision`
+一个数——那个形状被一条「不多不少就这两个字段」的类型断言钉住，里面没有分支这一格。
 
-**`null` says "no statement", not "don't know".** An earlier version backfilled it with the database's **current** branchId, producing a token that never existed (`B@3`: the caller is really at A@3, the database at B@7), and consumers would look up B by `expected.branchId`. The judgment itself doesn't need this slot: `activationRevision` is a **database-level singleton row** (`working-tree-activation-state`, +1 per switch), and the generation number alone pins the activation state down.
+**`null` 写的是「没表态」，不是「不知道」。** 此前那一处拿库里**当前**的 branchId 去补，
+补出来的是一个从未存在过的 token（`B@3`：调用方其实在 A@3，库里是 B@7），而消费者会照着
+`expected.branchId` 去查 B。判定本身不需要这一格：`activationRevision` 是**库级单行**
+（`working-tree-activation-state`，每次切换 +1），单凭代际号就把激活态钉死了。
 
 ## Properties
 
@@ -18,9 +24,9 @@ One notch looser than [ActiveBranchToken](ActiveBranchToken.md), and what is loo
 readonly activationRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:294](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L294)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:294](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L294)
 
-The activation revision the caller captured or asserted
+调用方捕获或断言的 activation revision
 
 ---
 
@@ -30,6 +36,6 @@ The activation revision the caller captured or asserted
 readonly branchId: string | null;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:291](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L291)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:291](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L291)
 
-The active branch ID the caller captured; `null` = the caller only asserted the generation, and stated nothing about the branch
+调用方捕获的 active 分支 ID；`null` = 调用方只断言了代际，没对分支表态

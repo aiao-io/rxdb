@@ -4,14 +4,17 @@
 const ACTIVE_BRANCH_KEY: '*active*' = '*active*';
 ```
 
-Defined in: [packages/rx/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L54)
+Defined in: [rx/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L54)
 
-Sentinel value written into the `activeKey` column of the active branch.
+写进 active 分支 `activeKey` 列的哨兵值。
 
 ## Remarks
 
-It is a **constant**, not a branch id. Storing the id would give "who is active" two separate spellings (data-model.md §2.2 explicitly forbids duplicating the active branch ID), and the unique constraint would immediately degrade into "each branch can be activated at most once" — two branches active at the same time would still be writable, making the constraint worthless.
+它是**常量**，不是分支 id。存 id 会让「谁是 active」有两份写法（data-model.md §2.2
+明确禁止复制第二份 active branch ID），而且唯一约束会当场退化成「每个分支至多激活
+一次」——两个分支同时 active 照样写得进去，约束等于没加。
 
-The value has a shape that can never collide with a branch id: branch ids are user-named, and `*` is not a legal naming character.
+值取一个不可能与分支 id 撞上的形状：分支 id 由用户命名，而 `*` 不是合法的命名字符。
 
-Other non-null values in this column are hold keys of writable checkouts, not sentinels (see [WorktreeBranchHeldError](../classes/WorktreeBranchHeldError.md)). So "clear the old sentinel" must clear by value (`activeKey = sentinel`), not by "non-null" — the latter would wipe hold keys along with it.
+这一列上的其它非空值是可写检出位的持有键，不是哨兵（见 [WorktreeBranchHeldError](/api/rx/classes/WorktreeBranchHeldError.md)）。
+所以「清掉旧哨兵」只能按值清（`activeKey = 哨兵`），不能按「非空」清——后者连持有键一起抹掉。

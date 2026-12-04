@@ -1,12 +1,12 @@
 # EntityDetailProps
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L117)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L117)
 
-Props of [EntityDetail](../functions/EntityDetail.md) (dialog data + route input + event callbacks).
+[EntityDetail](/api/rx-model-react/functions/EntityDetail.md) 的 props（对话框数据 + 路由输入 + 事件回调）。
 
 ## Extends
 
-- `Partial`&lt;[`EntityDetailDialogData`](EntityDetailDialogData.md)&gt;
+- `Partial`&lt;[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md)&gt;
 
 ## Properties
 
@@ -16,13 +16,13 @@ Props of [EntityDetail](../functions/EntityDetail.md) (dialog data + route input
 creationChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L113)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L113)
 
-Entity types in the creation chain (namespace:name), used to block circular creation
+创建链路中的实体类型（namespace:name），用于阻断循环创建
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`creationChain`](EntityDetailDialogData.md#creationchain)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`creationChain`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#creationchain)
 
 ---
 
@@ -32,13 +32,13 @@ Entity types in the creation chain (namespace:name), used to block circular crea
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L111)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L111)
 
-Delegate saving: no draft entity is created, only emit formSubmitted for the caller to handle
+委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`delegateSave`](EntityDetailDialogData.md#delegatesave)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`delegateSave`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#delegatesave)
 
 ---
 
@@ -48,13 +48,13 @@ Delegate saving: no draft entity is created, only emit formSubmitted for the cal
 editChain?: string[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L105)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L105)
 
-Stack of record ids with detail dialogs already open (including the current record); the relation tab list blocks infinite nesting based on this
+已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`editChain`](EntityDetailDialogData.md#editchain)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`editChain`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#editchain)
 
 ---
 
@@ -64,13 +64,13 @@ Stack of record ids with detail dialogs already open (including the current reco
 entityId?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L103)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L103)
 
-Edit mode: loads the entity instance from the Repository by id; when absent, the form data is passed through as-is
+编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`entityId`](EntityDetailDialogData.md#entityid)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`entityId`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#entityid)
 
 ---
 
@@ -80,13 +80,13 @@ Edit mode: loads the entity instance from the Repository by id; when absent, the
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L109)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L109)
 
-Pre-filled foreign-key data (not editable), for cascade-create scenarios
+预填充的外键数据（不可编辑），用于级联新增场景
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`fixedFormData`](EntityDetailDialogData.md#fixedformdata)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`fixedFormData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#fixedformdata)
 
 ---
 
@@ -96,11 +96,11 @@ Pre-filled foreign-key data (not editable), for cascade-create scenarios
 formData?: EntityFormData;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`formData`](EntityDetailDialogData.md#formdata)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`formData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#formdata)
 
 ---
 
@@ -110,11 +110,11 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](ht
 formFields?: FormFieldConfig[];
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L99)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L99)
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`formFields`](EntityDetailDialogData.md#formfields)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`formFields`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#formfields)
 
 ---
 
@@ -124,11 +124,11 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:99](htt
 formMode?: FormMode;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L101)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L101)
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`formMode`](EntityDetailDialogData.md#formmode)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`formMode`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#formmode)
 
 ---
 
@@ -138,11 +138,11 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:101](ht
 metadata?: Readonly<EntityMetadataType>;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`metadata`](EntityDetailDialogData.md#metadata)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`metadata`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#metadata)
 
 ---
 
@@ -152,9 +152,9 @@ Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](htt
 name?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L121)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L121)
 
-Entity name (route input channel).
+实体名（路由输入通道）。
 
 ---
 
@@ -164,9 +164,9 @@ Entity name (route input channel).
 namespace?: string;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L119)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L119)
 
-Entity namespace (route input channel; mutually exclusive with metadata).
+实体命名空间（路由输入通道；与 metadata 二选一）。
 
 ---
 
@@ -176,15 +176,15 @@ Entity namespace (route input channel; mutually exclusive with metadata).
 onFieldChanged?: (event) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L127)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L127)
 
-Field changed.
+字段变更。
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `event`   | [`FormFieldChangeEvent`](FormFieldChangeEvent.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `event`   | [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
 
@@ -198,9 +198,9 @@ Field changed.
 onFormCancelled?: () => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L125)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L125)
 
-Form cancelled.
+表单取消。
 
 #### Returns
 
@@ -214,15 +214,15 @@ Form cancelled.
 onFormSubmitted?: (data) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L123)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L123)
 
-Form submitted.
+表单提交。
 
 #### Parameters
 
-| Parameter | Type                                  |
-| --------- | ------------------------------------- |
-| `data`    | [`EntityFormData`](EntityFormData.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `data`    | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) |
 
 #### Returns
 
@@ -236,15 +236,15 @@ Form submitted.
 onValidationErrors?: (result) => void;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L129)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L129)
 
-Validation failed.
+校验失败。
 
 #### Parameters
 
-| Parameter | Type                                              |
-| --------- | ------------------------------------------------- |
-| `result`  | [`FormValidationResult`](FormValidationResult.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `result`  | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) |
 
 #### Returns
 
@@ -258,10 +258,10 @@ Validation failed.
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L107)
+Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L107)
 
-Candidate source for the relation-field dropdown; candidates are recomputed only when a new provider is passed in (see the prop of the same name on `EntityForm`)
+关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop）
 
 #### Inherited from
 
-[`EntityDetailDialogData`](EntityDetailDialogData.md).[`relatedEntityProvider`](EntityDetailDialogData.md#relatedentityprovider)
+[`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`relatedEntityProvider`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#relatedentityprovider)

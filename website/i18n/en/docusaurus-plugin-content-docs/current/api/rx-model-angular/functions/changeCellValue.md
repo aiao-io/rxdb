@@ -4,18 +4,18 @@
 function changeCellValue(table, col, row, value): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts:51
+Defined in: [rx-model/dist/entity-table/vtable/vtable-compat.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts#L51)
 
-Writes a cell value back (without triggering edit events)
+回写单元格值（不触发编辑事件）
 
 ## Parameters
 
-| Parameter | Type           | Description               |
-| --------- | -------------- | ------------------------- |
-| `table`   | `ListTableAll` | The target table instance |
-| `col`     | `number`       | Column index              |
-| `row`     | `number`       | Row index                 |
-| `value`   | `unknown`      | The value to write        |
+| Parameter | Type           | Description  |
+| --------- | -------------- | ------------ |
+| `table`   | `ListTableAll` | 目标表格实例 |
+| `col`     | `number`       | 列索引       |
+| `row`     | `number`       | 行索引       |
+| `value`   | `unknown`      | 写入的值     |
 
 ## Returns
 

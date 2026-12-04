@@ -1,8 +1,8 @@
 # UseSearchReturn
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L31)
+Defined in: [rx-plugin-search-react/src/use-search.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L31)
 
-Return value of [useSearch](../functions/useSearch.md).
+[useSearch](/api/rx-plugin-search-react/functions/useSearch.md) 返回值。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Return value of [useSearch](../functions/useSearch.md).
 clear: () => void;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L47)
+Defined in: [rx-plugin-search-react/src/use-search.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L47)
 
-Clears the query and results and returns to idle
+清空查询与结果并回到 idle
 
 #### Returns
 
@@ -30,9 +30,9 @@ error:
   | undefined;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L41)
+Defined in: [rx-plugin-search-react/src/use-search.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L41)
 
-The most recent execution error
+最近一次执行错误
 
 ---
 
@@ -42,9 +42,9 @@ The most recent execution error
 hasMore: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L43)
+Defined in: [rx-plugin-search-react/src/use-search.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L43)
 
-Whether there is another page
+是否还有下一页
 
 ---
 
@@ -54,9 +54,9 @@ Whether there is another page
 loadMore: () => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L45)
+Defined in: [rx-plugin-search-react/src/use-search.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L45)
 
-Loads the next page; no-op when there is no more
+加载下一页；无更多时 no-op
 
 #### Returns
 
@@ -70,9 +70,9 @@ Loads the next page; no-op when there is no more
 query: string;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L33)
+Defined in: [rx-plugin-search-react/src/use-search.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L33)
 
-The current query term
+当前查询词
 
 ---
 
@@ -82,9 +82,9 @@ The current query term
 results: readonly SearchResult[];
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L37)
+Defined in: [rx-plugin-search-react/src/use-search.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L37)
 
-The current results
+当前结果
 
 ---
 
@@ -94,9 +94,9 @@ The current results
 retry: () => void;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L49)
+Defined in: [rx-plugin-search-react/src/use-search.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L49)
 
-Retries in the error state
+在 error 状态下重试
 
 #### Returns
 
@@ -110,9 +110,9 @@ Retries in the error state
 setQuery: (q) => void;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L35)
+Defined in: [rx-plugin-search-react/src/use-search.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L35)
 
-Writes the query term; triggers the plugin debounce
+写入查询词；触发插件防抖
 
 #### Parameters
 
@@ -132,6 +132,6 @@ Writes the query term; triggers the plugin debounce
 state: SearchState;
 ```
 
-Defined in: [packages/rx-plugin-search-react/src/use-search.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search-react/src/use-search.ts#L39)
+Defined in: [rx-plugin-search-react/src/use-search.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-react/src/use-search.ts#L39)
 
-The current state
+当前状态

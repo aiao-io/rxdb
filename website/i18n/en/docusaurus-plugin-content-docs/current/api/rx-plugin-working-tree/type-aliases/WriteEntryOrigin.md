@@ -4,13 +4,12 @@
 type WriteEntryOrigin = 'local' | 'remote_sync';
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L109)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L109)
 
-A unit's origin
+单元的来源
 
 ## Remarks
 
-This is a different question from "should it enter the changelog", even if today the answers line up
-one-to-one. The failure shape FR-046 calls out by name is pull-written entities being treated as local edits
-and pushed back (push echo); merged into one field, "should a `remote_sync` unit be pushed" would have no
-code location left to change.
+与「要不要进 changelog」是两个问题，即使今天答案一一对应。FR-046 点名的失败形态是 pull
+写进来的实体被当成本地编辑再 push 回去（push echo）；两者合成一个字段之后，「`remote_sync`
+的单元要不要 push」就没有代码位置可改了。

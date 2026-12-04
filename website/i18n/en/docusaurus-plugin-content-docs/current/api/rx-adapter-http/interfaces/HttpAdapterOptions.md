@@ -1,12 +1,12 @@
 # HttpAdapterOptions
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L516)
+Defined in: [rx-adapter-http/src/http.interface.ts:516](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L516)
 
-Configuration for `new RxDBAdapterHttp(rxdb, options)`.
+`new RxDBAdapterHttp(rxdb, options)` 的配置。
 
 ## Extends
 
-- `Partial`&lt;[`HttpNumericConfig`](HttpNumericConfig.md)&gt;
+- `Partial`&lt;[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md)&gt;
 
 ## Properties
 
@@ -16,7 +16,7 @@ Configuration for `new RxDBAdapterHttp(rxdb, options)`.
 auth?: HttpAuthHook;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L520)
+Defined in: [rx-adapter-http/src/http.interface.ts:520](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L520)
 
 ---
 
@@ -26,9 +26,9 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:520](https://github.
 baseUrl: string;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:518](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L518)
+Defined in: [rx-adapter-http/src/http.interface.ts:518](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L518)
 
-Base address for relative URLs; ignored when the handler returns an absolute URL
+相对 URL 的基地址；handler 返回绝对 URL 时忽略
 
 ---
 
@@ -38,21 +38,27 @@ Base address for relative URLs; ignored when the handler returns an absolute URL
 changeFeed?: HttpChangeFeedOptions;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:608](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L608)
+Defined in: [rx-adapter-http/src/http.interface.ts:608](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L608)
 
 **`Experimental`**
 
-Enables the change-notification channel (US-023 AC#12). **Absent means off**.
+启用变更通知通道（US-023 AC#12）。**缺席即关闭**。
 
 #### Remarks
 
-When off, behavior is character-for-character identical to before this story: zero extra requests, zero connections, and remote changes are discovered when the next `find()` revalidates against the remote. When on, a remote change immediately reruns the live queries subscribed to the same entity.
+关着时行为与本故事之前逐字相同：零新增请求、零连接，远端变更靠下一次 `find()`
+回远端校验发现。开着时远端一变，订阅同一实体的活查询立刻重跑。
 
-For the same reason as `conditionalRequests`, it must be explicitly enabled: not every backend can implement push, and the adapter can't probe it — a backend that doesn't implement the endpoint shows up as a refused connection, not as "no changes".
+与 `conditionalRequests` 同一条理由必须显式开启：不是所有后端都实现得了推送，
+而适配器无从探测——一个不实现该端点的后端，表现是连接被拒，不是「没有变更」。
 
-**When it can't connect, it doesn't degrade to polling.** Silently switching to a second-class "ask every N seconds" channel would hand the integrator a realtime with an unstatable latency bound, and when something goes wrong you couldn't tell which path it took. Not connected means not connected: back off and reconnect, reporting through [HttpChangeFeedOptions.onUnavailable](HttpChangeFeedOptions.md#onunavailable).
+**连不上时不降级成轮询。** 偷偷切一条「每 N 秒问一次」的二等通道，会让接入方拿到一个
+说不清延迟上界的实时性，出问题还查不出走的是哪条路。连不上就是连不上，按退避重连并
+通过 [HttpChangeFeedOptions.onUnavailable](/api/rx-adapter-http/interfaces/HttpChangeFeedOptions.md#onunavailable) 报出来。
 
-**A successful connection (including every reconnect) reports one invalidation per entity that goes through this adapter.** That's a correctness requirement, not an optimization: nobody re-delivers changes that happened while disconnected, and without an active invalidation the client would mistake "received no message" for "nothing changed" — and that misjudgment could persist indefinitely. The cost is one metadata round trip; with no changes, zero rows are fetched.
+**连接成功（含每次重连）会对所有走本适配器的实体各上报一次失效。** 这是正确性要求
+不是优化：断开期间发生的变更没有任何人会补发，不主动失效一次，客户端会把「没收到消息」
+当成「没有变化」，而这次误判可能一直持续下去。代价是一次 metadata 往返，无变化则零行拉取。
 
 #### Example
 
@@ -64,8 +70,8 @@ new RxDBAdapterHttp(rxdb, {
 });
 ```
 
-Outside the 1.0 compatibility promise: the protocol currently has only one implementation — the reference backend — and the wire shape may adjust with a second implementation.
-For the tiering basis see `requirements/versioning-policy.md` "experimental tier".
+不在 1.0 兼容承诺内：协议目前只有参考后端一个实现，wire 形态可能随第二个实现调整。
+层级口径见 `requirements/versioning-policy.md`「实验性层级」。
 
 ---
 
@@ -75,17 +81,18 @@ For the tiering basis see `requirements/versioning-policy.md` "experimental tier
 conditionalCacheSize?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:512](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L512)
+Defined in: [rx-adapter-http/src/http.interface.ts:512](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L512)
 
-Entry cap for the conditional-request response cache. Default `256`; only in effect when `conditionalRequests` is `true`.
+条件请求响应缓存的条目上限。默认 `256`；仅在 `conditionalRequests` 为 `true` 时生效。
 
 #### Remarks
 
-One page / one chunk each takes one entry, so the cap should be sized by the **total pages of concurrently active queries**, not by the number of entities. Too small and the hottest first pages get evicted repeatedly during pagination, degrading to no cache at all (never producing wrong results).
+一页 / 一块各占一个条目，所以上限要按**并发活跃查询的总页数**估，不是按实体数。
+取太小会让翻页里最热的首页被反复挤出，退化成没有缓存（不产生错误结果）。
 
 #### Inherited from
 
-[`HttpNumericConfig`](HttpNumericConfig.md).[`conditionalCacheSize`](HttpNumericConfig.md#conditionalcachesize)
+[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`conditionalCacheSize`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#conditionalcachesize)
 
 ---
 
@@ -95,19 +102,27 @@ One page / one chunk each takes one entry, so the cap should be sized by the **t
 conditionalRequests?: boolean;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:543](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L543)
+Defined in: [rx-adapter-http/src/http.interface.ts:543](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L543)
 
-Enables ETag / If-None-Match conditional requests (US-212 AC#28). Default `false`.
+启用 ETag / If-None-Match 条件请求（US-212 AC#28）。默认 `false`。
 
 #### Remarks
 
-**Must be explicitly enabled**, because it only pays off when the remote actually sends `ETag` and honors `If-None-Match`, which the adapter can't probe. When off, `fetchMetadata` / `findByIds` behave character-for-character as in phase A: no conditional headers, no deduplication of concurrency, 304 still treated as an error.
+**必须显式开启**，因为它只在远端真的发 `ETag` 并认 `If-None-Match` 时才有收益，
+而这一点适配器无从探测。关闭时 `fetchMetadata` / `findByIds` 的行为与阶段 A 逐字相同：
+不带条件头、不去重并发、304 照旧当错误。
 
-When on, what's cached is the **response** (the JSON body of the last 200), not rows — the row cache belongs to core via the local adapter, and this package doesn't touch it (AC#19). The cache lives per adapter instance, is bounded ([HttpNumericConfig.conditionalCacheSize](HttpNumericConfig.md#conditionalcachesize)), and is cleared on `disconnect()`.
+开启后缓存的是**响应**（上次 200 的 JSON body），不是行——行缓存归 core 经本地适配器
+落盘，本包按 AC#19 不碰。缓存按适配器实例存活、有界（[HttpNumericConfig.conditionalCacheSize](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#conditionalcachesize)）、
+`disconnect()` 时清空。
 
-Of the three header groups, only one enters the request fingerprint. [HttpRequestSpec.headers](HttpRequestSpec.md#headers) (what the handler supplies per request) **enters** — it's the only group that distinguishes projections on the same URL; leaving it out would let two tenants share one entry. [HttpAdapterOptions.headers](#headers) (constant per instance) and what the auth hook produces **do not**: the former would just prefix every key with the same segment, the latter would invalidate everything on every token rotation.
+三组 header 只有一组进请求指纹。[HttpRequestSpec.headers](/api/rx-adapter-http/interfaces/HttpRequestSpec.md#headers)（handler 逐请求给的）
+**进**——它是唯一会在同一条 URL 上区分投影的一组，不进就是两个租户共用一个条目。
+[HttpAdapterOptions.headers](#headers)（本实例恒定）与 auth hook 产出的**不进**：
+前者进去只是给每条键加同一段前缀，后者进去会让每次 token 轮换都全量失效。
 
-**Switching users must go through `disconnect()` / `connect()`**: that's the price of auth headers not entering the fingerprint — swapping the token directly on the same instance will read responses from the previous identity.
+**换用户必须走 `disconnect()` / `connect()`**：这是 auth header 不进指纹的代价——
+同一实例上直接换 token 会读到上一个身份的响应。
 
 ---
 
@@ -117,7 +132,7 @@ Of the three header groups, only one enters the request fingerprint. [HttpReques
 handlers: HttpHandlers;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L519)
+Defined in: [rx-adapter-http/src/http.interface.ts:519](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L519)
 
 ---
 
@@ -127,9 +142,9 @@ Defined in: [packages/rx-adapter-http/src/http.interface.ts:519](https://github.
 headers?: Record<string, string>;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:522](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L522)
+Defined in: [rx-adapter-http/src/http.interface.ts:522](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L522)
 
-Headers attached to all requests; on conflict with the auth hook, the auth hook wins
+附加到所有请求的 header；与 auth hook 冲突时 auth hook 优先
 
 ---
 
@@ -139,13 +154,13 @@ Headers attached to all requests; on conflict with the auth hook, the auth hook 
 idChunkSize?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:498](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L498)
+Defined in: [rx-adapter-http/src/http.interface.ts:498](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L498)
 
-ids per `findByIds` chunk. Default `100` (matches `SUPABASE_IN_CHUNK_SIZE`)
+`findByIds` 单块 id 数。默认 `100`（对标 `SUPABASE_IN_CHUNK_SIZE`）
 
 #### Inherited from
 
-[`HttpNumericConfig`](HttpNumericConfig.md).[`idChunkSize`](HttpNumericConfig.md#idchunksize)
+[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`idChunkSize`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#idchunksize)
 
 ---
 
@@ -155,13 +170,13 @@ ids per `findByIds` chunk. Default `100` (matches `SUPABASE_IN_CHUNK_SIZE`)
 maxEmptyPages?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L500)
+Defined in: [rx-adapter-http/src/http.interface.ts:500](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L500)
 
-Tolerance for consecutive empty pages in token mode. Default `3`; `0` = no tolerance for empty pages
+token 形态下连续空页容忍上限。默认 `3`；`0` = 不容忍空页
 
 #### Inherited from
 
-[`HttpNumericConfig`](HttpNumericConfig.md).[`maxEmptyPages`](HttpNumericConfig.md#maxemptypages)
+[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`maxEmptyPages`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#maxemptypages)
 
 ---
 
@@ -171,13 +186,13 @@ Tolerance for consecutive empty pages in token mode. Default `3`; `0` = no toler
 maxPages?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:502](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L502)
+Defined in: [rx-adapter-http/src/http.interface.ts:502](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L502)
 
-Total page cap for a single `fetchMetadata`. Default `1000`; hitting the cap **throws rather than truncates**
+单次 `fetchMetadata` 总页数上限。默认 `1000`；触顶是**抛错不是截断**
 
 #### Inherited from
 
-[`HttpNumericConfig`](HttpNumericConfig.md).[`maxPages`](HttpNumericConfig.md#maxpages)
+[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`maxPages`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#maxpages)
 
 ---
 
@@ -187,23 +202,30 @@ Total page cap for a single `fetchMetadata`. Default `1000`; hitting the cap **t
 onEtagUnreadable?: HttpEtagUnreadableHook;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:577](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L577)
+Defined in: [rx-adapter-http/src/http.interface.ts:577](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L577)
 
-Called when conditional requests are on, the response is 200, yet no `ETag` can be read (US-215).
+条件请求开着、响应是 200、却读不到 `ETag` 时被调用（US-215）。
 
 #### Remarks
 
-Why it exists: before `conditionalRequests` is turned on, whether the remote honors `If-None-Match` is genuinely unprobeable, but after it's on, "never took effect once" is hard evidence the adapter holds in its hands — a 200 response, conditional requests on, yet no `ETag` readable. Without this callback it knows, but has no mouth: requests keep going out, the bill keeps getting paid, cache hits are zero, and there's not a single log line on the client side.
+存在的理由：`conditionalRequests` 开启**前**远端认不认 `If-None-Match` 确实无从探测，
+但开启**后**「一次都没生效」是适配器手上就有的铁证——一个 200 响应，条件请求开着，
+却读不到 `ETag`。没有这个回调时它知道，只是没有嘴：请求照发、账单照付、缓存零命中，
+而客户端侧一行日志都没有。
 
-Three boundaries; miss one and this callback becomes a new problem:
+三条边界，缺一条这个回调就会变成新的麻烦：
 
-- **It doesn't change the data path.** Behavior without it is character-for-character the same as before US-215 (drop the entry, return normally); with it, the same — the callback is just one extra call.
-- **It doesn't guess the cause**, only reports facts (see [HttpEtagUnreadableReport](HttpEtagUnreadableReport.md)).
-- **It deduplicates per cache key**, reporting each key once; `disconnect()` clears the records together with the cache, so after reconnecting with a changed backend configuration it reports again.
+- **它不改数据路径。** 不配它时的行为与 US-215 之前逐字相同（丢弃该条目、正常返回）；
+  配了它也一样，回调只是多一次调用。
+- **它不臆断成因**，只给事实（见 [HttpEtagUnreadableReport](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md)）。
+- **它按缓存 key 去重**，一个 key 只报一次；`disconnect()` 清缓存时一并清掉记录，
+  所以换了后端配置重连后会重新报。
 
-**Errors thrown by the callback are discarded** — not because "another channel has it covered", but because there is genuinely nowhere to go: what's being reported at that moment is precisely "this package has no output channel". A diagnostic channel must not become a new failure source, so it's better to drop. If you need to know that your own reporting failed, handle it inside the callback.
+**回调抛出的错误被丢弃**——不是「有别的通道兜着」，是真的没地方去：此刻正在报告的
+就是「本包没有输出通道」这件事本身。诊断通道不该成为新的故障源，所以宁可丢。
+需要知道自己的上报失败了，请在回调内部自行处理。
 
-With `conditionalRequests` off it **never fires**: an off switch shouldn't make noise.
+`conditionalRequests` 关着时**永不触发**：关着的开关不该产生噪音。
 
 #### Example
 
@@ -224,13 +246,13 @@ new RxDBAdapterHttp(rxdb, {
 pageSize?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:496](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L496)
+Defined in: [rx-adapter-http/src/http.interface.ts:496](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L496)
 
-Rows per page, passed through as the handler's `ctx.limit`. Default `1000` (matches `SUPABASE_PAGE_SIZE`)
+单页条数，透传为 handler 的 `ctx.limit`。默认 `1000`（对标 `SUPABASE_PAGE_SIZE`）
 
 #### Inherited from
 
-[`HttpNumericConfig`](HttpNumericConfig.md).[`pageSize`](HttpNumericConfig.md#pagesize)
+[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`pageSize`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#pagesize)
 
 ---
 
@@ -240,10 +262,10 @@ Rows per page, passed through as the handler's `ctx.limit`. Default `1000` (matc
 requestTimeoutMs?: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L504)
+Defined in: [rx-adapter-http/src/http.interface.ts:504](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L504)
 
-Timeout cap for a **single** HTTP request (milliseconds). Default `30000`
+**单个** HTTP 请求的超时上限（毫秒）。默认 `30000`
 
 #### Inherited from
 
-[`HttpNumericConfig`](HttpNumericConfig.md).[`requestTimeoutMs`](HttpNumericConfig.md#requesttimeoutms)
+[`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`requestTimeoutMs`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#requesttimeoutms)

@@ -1,8 +1,8 @@
 # Oo1Static
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L73)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L73)
 
-Minimal contract of the sqlite-wasm module's exported object: the capi and oo1 namespaces plus version information.
+sqlite-wasm 模块导出对象的最小契约：capi、oo1 命名空间与版本信息。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Minimal contract of the sqlite-wasm module's exported object: the capi and oo1 n
 capi: Oo1Capi;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L74)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L74)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:74](https://github
 config?: object;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L75)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L75)
 
 #### error
 
@@ -64,7 +64,7 @@ warn: (...args) => void;
 oo1: object;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L80)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L80)
 
 #### DB
 
@@ -82,7 +82,7 @@ DB: new (filename?, flags?, vfs?) => Oo1Database;
 
 ##### Returns
 
-[`Oo1Database`](Oo1Database.md)
+[`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md)
 
 #### OpfsDb?
 
@@ -99,7 +99,7 @@ OpfsDb?: new (filename?, flags?) => Oo1Database;
 
 ##### Returns
 
-[`Oo1Database`](Oo1Database.md)
+[`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md)
 
 ---
 
@@ -109,7 +109,7 @@ OpfsDb?: new (filename?, flags?) => Oo1Database;
 opfs?: unknown;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L79)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L79)
 
 ---
 
@@ -119,7 +119,7 @@ Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:79](https://github
 version: object;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L84)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L84)
 
 #### downloadVersion
 

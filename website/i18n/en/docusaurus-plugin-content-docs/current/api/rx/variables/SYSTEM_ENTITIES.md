@@ -4,23 +4,21 @@
 const SYSTEM_ENTITIES: readonly EntityType[] = SYSTEM_ENTITY_REGISTRY;
 ```
 
-Defined in: [packages/rx/src/system/system-entities.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-entities.ts#L48)
+Defined in: [rx/src/system/system-entities.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L55)
 
-The identity of every system table this process has seen
+本进程见过的全部系统表身份
 
 ## Remarks
 
-This is a list for **judgment**, not for injection: it answers "is this class one of the system tables", not "which
-tables should be created for which database". The latter is per-instance; see [CORE\_SYSTEM\_ENTITIES](CORE_SYSTEM_ENTITIES.md).
+这是一份**判定**用的清单，不是注入用的：它回答「这个类是不是某个系统表」，
+不回答「哪个库该建哪些表」。后者按实例算，见 [CORE\_SYSTEM\_ENTITIES](/api/rx/variables/CORE_SYSTEM_ENTITIES.md)。
 
-**The core only ships four.** The ten tables of epic-006 "local working tree and commit history" follow
-`@aiao/rx-plugin-working-tree` and are appended via [registerSystemEntities](../functions/registerSystemEntities.md) only when
-that package is installed.
+**核心只自带五张。** epic-006「本地工作树与提交历史」的十张表随
+`@aiao/rx-plugin-working-tree` 走，装了那个包才经 [registerSystemEntities](/api/rx/functions/registerSystemEntities.md) 追加进来。
 
-There is only this one judgment list. Previously every place that needed to "exclude system tables" copied the class
-names itself, and the cost of missing one was not a compile error but a runtime misjudgment.
+判定清单只此一份。此前每个需要「排除系统表」的地方都自己抄一遍类名，
+抄漏一个的代价不是编译错误而是运行期的错判。
 
-**This is a live view, not a snapshot.** Tables appended by plugins via
-[registerSystemEntities](../functions/registerSystemEntities.md) appear here directly. Do not `map` it into a derived constant at
-module load time — that would permanently exclude plugin tables from the derived set, and the symptom is not a compile
-error (see [getSystemEntityNames](../functions/getSystemEntityNames.md)).
+**这是一份活视图，不是快照。** 插件经 [registerSystemEntities](/api/rx/functions/registerSystemEntities.md) 追加的表会直接出现在
+这里。不要在模块加载期把它 `map` 成一份派生常量——那会把插件的表永久排除在派生集合之外，
+而症状不是编译错误（见 [getSystemEntityNames](/api/rx/functions/getSystemEntityNames.md)）。

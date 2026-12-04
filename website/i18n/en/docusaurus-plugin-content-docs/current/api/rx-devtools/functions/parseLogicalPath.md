@@ -4,24 +4,24 @@
 function parseLogicalPath(path): readonly string[] | undefined;
 ```
 
-Defined in: [provider/logical-path.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/logical-path.ts#L46)
+Defined in: [provider/logical-path.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L46)
 
-Splits a wire path into validated segments.
+把 wire 上的路径切成已校验的段。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                    |
-| --------- | --------- | ------------------------------------------------------------------------------ |
-| `path`    | `unknown` | The path value from the wire; anything that is not a string is judged illegal. |
+| Parameter | Type      | Description                           |
+| --------- | --------- | ------------------------------------- |
+| `path`    | `unknown` | wire 上的路径值；非字符串一律判非法。 |
 
 ## Returns
 
 readonly `string`[] \| `undefined`
 
-The sequence of validated segments, or `undefined` when illegal.
+校验通过的段序列，非法时为 `undefined`。
 
 ## Remarks
 
-An empty path is legal and denotes the root directory. If any segment is illegal, the whole path is illegal — there is no
-"skip the bad segment and keep going" leniency, which would silently resolve `a/../b` into `a/b`. Empty segments produced by
-consecutive slashes are dropped (`a//b` is equivalent to `a/b`), because they describe the same location rather than an extra anonymous level.
+空路径合法，表示根目录。任何一段非法即整条非法——不做「跳过坏段继续走」的容错，
+那会让 `a/../b` 悄悄解析成 `a/b`。连续斜杠产生的空段被丢弃（`a//b` 等价于 `a/b`），
+因为它描述的是同一个位置，而不是一个额外的匿名层级。

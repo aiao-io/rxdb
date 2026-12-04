@@ -1,8 +1,8 @@
 # InjectEntityDetailReturn
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L136)
+Defined in: [rx-model-angular/src/headless/bindings.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L136)
 
-The controller and reactive snapshot of InjectEntityDetailReturn.
+InjectEntityDetailReturn 的控制器与响应式快照。
 
 ## Properties
 
@@ -12,7 +12,7 @@ The controller and reactive snapshot of InjectEntityDetailReturn.
 readonly controller: EntityDetailController;
 ```
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L137)
+Defined in: [rx-model-angular/src/headless/bindings.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L137)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-model-angular/src/headless/bindings.ts:137](https://git
 readonly snapshot: Signal<EntityDetailSnapshot>;
 ```
 
-Defined in: [packages/rx-model-angular/src/headless/bindings.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L138)
+Defined in: [rx-model-angular/src/headless/bindings.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L138)

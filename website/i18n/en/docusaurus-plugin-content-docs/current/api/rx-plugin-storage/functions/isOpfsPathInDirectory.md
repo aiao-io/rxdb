@@ -4,9 +4,9 @@
 function isOpfsPathInDirectory(opfsPath, directoryPath?): boolean;
 ```
 
-Defined in: [packages/rx-plugin-storage/src/paths.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-storage/src/paths.ts#L145)
+Defined in: [rx-plugin-storage/src/paths.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L145)
 
-Checks whether a file belongs directly to a directory.
+判断文件是否直属于指定目录。
 
 ## Parameters
 

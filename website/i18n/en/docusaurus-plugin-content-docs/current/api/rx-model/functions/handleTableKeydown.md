@@ -4,17 +4,17 @@
 function handleTableKeydown(ctx, e): void;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/vtable/table-keyboard.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L50)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L50)
 
-Table container keydown event handler — clipboard shortcuts + boolean toggling + deletion.
-While editing, clipboard shortcuts and the delete key are not intercepted.
+表格容器 keydown 事件处理 — 剪贴板快捷键 + 布尔切换 + 删除。
+编辑状态下不拦截剪贴板快捷键与删除键。
 
 ## Parameters
 
-| Parameter | Type                                                                | Description                   |
-| --------- | ------------------------------------------------------------------- | ----------------------------- |
-| `ctx`     | [`KeyboardHandlerContext`](../interfaces/KeyboardHandlerContext.md) | The keyboard handling context |
-| `e`       | `KeyboardEvent`                                                     | The keyboard event            |
+| Parameter | Type                                                                           | Description    |
+| --------- | ------------------------------------------------------------------------------ | -------------- |
+| `ctx`     | [`KeyboardHandlerContext`](/api/rx-model/interfaces/KeyboardHandlerContext.md) | 键盘处理上下文 |
+| `e`       | `KeyboardEvent`                                                                | 键盘事件       |
 
 ## Returns
 

@@ -1,8 +1,8 @@
 # FormattedCombo
 
-Defined in: [shortcuts/combo.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L123)
+Defined in: [shortcuts/combo.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L123)
 
-The formatted key caps.
+格式化后的键帽。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The formatted key caps.
 readonly keys: string[];
 ```
 
-Defined in: [shortcuts/combo.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L125)
+Defined in: [shortcuts/combo.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L125)
 
-The individual key caps, for the UI to render one by one.
+逐个键帽，供界面逐个渲染。
 
 ---
 
@@ -24,6 +24,6 @@ The individual key caps, for the UI to render one by one.
 readonly text: string;
 ```
 
-Defined in: [shortcuts/combo.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L127)
+Defined in: [shortcuts/combo.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L127)
 
-The text joined on one line: joined with spaces on mac, with plus signs on other platforms.
+连成一行的文本：mac 以空格连接，其他平台以加号连接。

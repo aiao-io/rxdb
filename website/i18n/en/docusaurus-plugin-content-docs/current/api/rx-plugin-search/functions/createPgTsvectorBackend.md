@@ -4,12 +4,12 @@
 function createPgTsvectorBackend(): SearchBackend;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/pg/pg-backend.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/pg/pg-backend.ts#L70)
+Defined in: [rx-plugin-search/src/backend/pg/pg-backend.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/pg/pg-backend.ts#L70)
 
-Constructs the PostgreSQL tsvector backend.
+构造 PostgreSQL tsvector 后端。
 
 ## Returns
 
-[`SearchBackend`](../interfaces/SearchBackend.md)
+[`SearchBackend`](/api/rx-plugin-search/interfaces/SearchBackend.md)
 
-The pg-tsvector backend instance
+pg-tsvector 后端实例

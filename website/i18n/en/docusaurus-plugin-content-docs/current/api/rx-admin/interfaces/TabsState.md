@@ -1,8 +1,8 @@
 # TabsState
 
-Defined in: [tabs/tabs-ops.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L14)
+Defined in: [tabs/tabs-ops.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L14)
 
-The tab state.
+页签状态。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The tab state.
 readonly activeKey: string | null;
 ```
 
-Defined in: [tabs/tabs-ops.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L18)
+Defined in: [tabs/tabs-ops.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L18)
 
-The current tab key.
+当前页签键。
 
 ---
 
@@ -24,9 +24,9 @@ The current tab key.
 readonly history: readonly string[];
 ```
 
-Defined in: [tabs/tabs-ops.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L20)
+Defined in: [tabs/tabs-ops.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L20)
 
-The visit history, most recently visited first.
+访问历史，最近访问的在前。
 
 ---
 
@@ -36,6 +36,6 @@ The visit history, most recently visited first.
 readonly tabs: readonly TabItem[];
 ```
 
-Defined in: [tabs/tabs-ops.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/tabs/tabs-ops.ts#L16)
+Defined in: [tabs/tabs-ops.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L16)
 
-The tabs, pinned ones first.
+页签，固定的在前。

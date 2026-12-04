@@ -11,6 +11,6 @@ const DEFAULT_COLUMN_SIZES: Record<
 >;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L194)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:194](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L194)
 
-Default column width and min/max width per property type
+各属性类型的默认列宽及最小/最大宽度

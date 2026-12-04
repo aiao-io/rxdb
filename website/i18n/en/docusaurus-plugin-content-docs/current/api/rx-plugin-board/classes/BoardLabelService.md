@@ -1,8 +1,8 @@
 # BoardLabelService
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L31)
+Defined in: [rx-plugin-board/src/label-service.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L31)
 
-Board label service: create / rename / recolor and deletion that "confirms outside the transaction, re-verifies inside" (see file header).
+板级标签服务：创建 / 改名 / 改色与「确认在事务外、复核在事务内」的删除（见文件头）。
 
 ## Constructors
 
@@ -12,14 +12,14 @@ Board label service: create / rename / recolor and deletion that "confirms outsi
 new BoardLabelService(rxdb, ctx): BoardLabelService;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L32)
+Defined in: [rx-plugin-board/src/label-service.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L32)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                            |
-| `ctx`     | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -33,7 +33,7 @@ Defined in: [packages/rx-plugin-board/src/label-service.ts:32](https://github.co
 createLabel(input): Promise<BoardLabel>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L37)
+Defined in: [rx-plugin-board/src/label-service.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L37)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [packages/rx-plugin-board/src/label-service.ts:37](https://github.co
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)&gt;
 
 ---
 
@@ -55,15 +55,15 @@ Defined in: [packages/rx-plugin-board/src/label-service.ts:37](https://github.co
 executeLabelDelete(plan): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L79)
+Defined in: [rx-plugin-board/src/label-service.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L79)
 
-Re-verifies inside the transaction and deletes: exits with zero writes when the sets changed; clears relations before deleting the definition, rolling back the whole batch on failure.
+事务内复核并删除：集合变化零写退出；先清关联再删定义，失败整批回滚。
 
 #### Parameters
 
-| Parameter | Type                                                  |
-| --------- | ----------------------------------------------------- |
-| `plan`    | [`LabelDeletePlan`](../interfaces/LabelDeletePlan.md) |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `plan`    | [`LabelDeletePlan`](/api/rx-plugin-board/interfaces/LabelDeletePlan.md) |
 
 #### Returns
 
@@ -77,13 +77,13 @@ Re-verifies inside the transaction and deletes: exits with zero writes when the 
 listLabels(): Promise<BoardLabel[]>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L100)
+Defined in: [rx-plugin-board/src/label-service.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L100)
 
-All labels of the current board (ascending by creation time, by id within the same instant — the US-536 cross-framework comparison order).
+当前板全部标签（创建时间升序、同时刻按 id，US-536 三端对拍顺序）。
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)[]&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)[]&gt;
 
 ---
 
@@ -93,9 +93,9 @@ All labels of the current board (ascending by creation time, by id within the sa
 planLabelDelete(labelId): Promise<LabelDeletePlan>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L69)
+Defined in: [rx-plugin-board/src/label-service.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L69)
 
-Deletion plan: the label and all its relation rows (read outside the transaction).
+删除清单：标签与全部关联行（事务外读取）。
 
 #### Parameters
 
@@ -105,7 +105,7 @@ Deletion plan: the label and all its relation rows (read outside the transaction
 
 #### Returns
 
-`Promise`&lt;[`LabelDeletePlan`](../interfaces/LabelDeletePlan.md)&gt;
+`Promise`&lt;[`LabelDeletePlan`](/api/rx-plugin-board/interfaces/LabelDeletePlan.md)&gt;
 
 ---
 
@@ -115,7 +115,7 @@ Deletion plan: the label and all its relation rows (read outside the transaction
 recolorLabel(labelId, color): Promise<BoardLabel>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L61)
+Defined in: [rx-plugin-board/src/label-service.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L61)
 
 #### Parameters
 
@@ -126,7 +126,7 @@ Defined in: [packages/rx-plugin-board/src/label-service.ts:61](https://github.co
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)&gt;
 
 ---
 
@@ -136,7 +136,7 @@ Defined in: [packages/rx-plugin-board/src/label-service.ts:61](https://github.co
 renameLabel(labelId, name): Promise<BoardLabel>;
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-service.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-service.ts#L53)
+Defined in: [rx-plugin-board/src/label-service.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-service.ts#L53)
 
 #### Parameters
 
@@ -147,4 +147,4 @@ Defined in: [packages/rx-plugin-board/src/label-service.ts:53](https://github.co
 
 #### Returns
 
-`Promise`&lt;[`BoardLabel`](BoardLabel.md)&gt;
+`Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)&gt;

@@ -4,7 +4,7 @@
 function isInt(value): value is number;
 ```
 
-Defined in: [packages/utils/src/types/isInt.ts:1](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/types/isInt.ts#L1)
+Defined in: [utils/src/types/isInt.ts:1](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isInt.ts#L1)
 
 ## Parameters
 

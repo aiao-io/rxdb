@@ -1,8 +1,8 @@
 # SearchPage
 
-Defined in: [packages/rx-plugin-search/src/core/search-handle.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-handle.ts#L34)
+Defined in: [rx-plugin-search/src/core/search-handle.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-handle.ts#L34)
 
-Single-page query results + whether there is a next page.
+单页查询结果 + 是否还有下一页。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Single-page query results + whether there is a next page.
 readonly hasMore: boolean;
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-handle.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-handle.ts#L36)
+Defined in: [rx-plugin-search/src/core/search-handle.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-handle.ts#L36)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rx-plugin-search/src/core/search-handle.ts:36](https://git
 readonly results: readonly SearchResult[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/core/search-handle.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/core/search-handle.ts#L35)
+Defined in: [rx-plugin-search/src/core/search-handle.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-handle.ts#L35)

@@ -1,8 +1,8 @@
 # PendingWrite
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:51
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L51)
 
-Pending operation of clipboard/batch writes
+剪贴板/批量写入的待提交操作
 
 ## Properties
 
@@ -12,9 +12,9 @@ Pending operation of clipboard/batch writes
 col: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:53
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L53)
 
-Target column index
+目标列索引
 
 ---
 
@@ -24,9 +24,9 @@ Target column index
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:59
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L59)
 
-Field name of the target column
+目标列字段名
 
 ---
 
@@ -36,9 +36,9 @@ Field name of the target column
 record: EntityTableRecord;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:61
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L61)
 
-Snapshot of the target row record (at write time)
+目标行记录快照（写入时刻）
 
 ---
 
@@ -48,9 +48,9 @@ Snapshot of the target row record (at write time)
 row: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:55
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L55)
 
-Target row index
+目标行索引
 
 ---
 
@@ -60,6 +60,6 @@ Target row index
 value: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:57
+Defined in: [rx-model/dist/entity-table/interfaces.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/interfaces.d.ts#L57)
 
-Value to write
+待写入的值

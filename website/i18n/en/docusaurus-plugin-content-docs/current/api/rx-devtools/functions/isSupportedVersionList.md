@@ -4,22 +4,24 @@
 function isSupportedVersionList(value): value is number[];
 ```
 
-Defined in: [v2/guards.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/guards.ts#L65)
+Defined in: [v2/guards.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/guards.ts#L65)
 
-Checks whether a value is a valid `PROTOCOL_HELLO.supportedVersions`.
+判断值是否为合法的 `PROTOCOL_HELLO.supportedVersions`。
 
 ## Parameters
 
-| Parameter | Type      | Description         |
-| --------- | --------- | ------------------- |
-| `value`   | `unknown` | The value to check. |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 
 `value is number[]`
 
-`true` when the list is non-empty, strictly descending, of length ≤ 8, and every item is within 1–255.
+非空、严格降序、长度 ≤ 8 且每项都在 1～255 内时为 `true`。
 
 ## Remarks
 
-It requires **strictly descending** rather than "descending + a separate deduplication": strict descending order guarantees both ordering and no duplicates in one step, eliminating an independent deduplication implementation that could disagree with the ordering check. The descending order itself is part of the protocol — version selection takes the first commonly supported item directly, and an out-of-order list would make the selection depend on the peer's writing order.
+要求**严格降序**而不是「降序 + 另做去重」：严格降序一步同时保证了有序与无重复，
+少一个可能与排序检查结果不一致的独立去重实现。降序本身是协议的一部分——
+版本选择直接取首个共同支持项，乱序会让选择结果依赖对端的书写顺序。

@@ -4,15 +4,15 @@
 function OperatorSelector(__namedParameters): Element;
 ```
 
-Defined in: [packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L30)
+Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selector.tsx:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/operator-selector/operator-selector.tsx#L30)
 
-Operator selector component: derives the available options from the operator registry based on field metadata / type.
+操作符选择器组件：按字段元数据 / 类型从操作符注册表推导可选项。
 
 ## Parameters
 
-| Parameter           | Type                                                              |
-| ------------------- | ----------------------------------------------------------------- |
-| `__namedParameters` | [`OperatorSelectorProps`](../interfaces/OperatorSelectorProps.md) |
+| Parameter           | Type                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `__namedParameters` | [`OperatorSelectorProps`](/api/rx-model-react/interfaces/OperatorSelectorProps.md) |
 
 ## Returns
 

@@ -1,8 +1,8 @@
 # DesktopHostFileStat
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:323
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:323](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L323)
 
-Metadata of a single path; expressed as `null` when the target does not exist, not as an error.
+单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Metadata of a single path; expressed as `null` when the target does not exist, n
 readonly kind: "file" | "directory";
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:324
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L324)
 
 ---
 
@@ -22,9 +22,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 readonly lastModified: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:328
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:328](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L328)
 
-Last modified time (epoch milliseconds).
+最后修改时间（epoch 毫秒）。
 
 ---
 
@@ -34,6 +34,6 @@ Last modified time (epoch milliseconds).
 readonly size: number;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:326
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L326)
 
-File size in bytes; always 0 for directories.
+文件字节数；目录恒为 0。

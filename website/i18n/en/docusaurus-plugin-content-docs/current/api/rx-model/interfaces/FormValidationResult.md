@@ -1,8 +1,8 @@
 # FormValidationResult
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L82)
+Defined in: [rx-model/src/entity-form/interfaces.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L82)
 
-Form validation result
+表单校验结果
 
 ## Properties
 
@@ -12,9 +12,9 @@ Form validation result
 errors: FormFieldValidationError[];
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L86)
+Defined in: [rx-model/src/entity-form/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L86)
 
-List of errors
+错误列表
 
 ---
 
@@ -24,6 +24,6 @@ List of errors
 valid: boolean;
 ```
 
-Defined in: [packages/rx-model/src/entity-form/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L84)
+Defined in: [rx-model/src/entity-form/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L84)
 
-Whether validation passed
+是否通过校验

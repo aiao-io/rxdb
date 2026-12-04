@@ -4,28 +4,28 @@
 function sqlTimestampLiteral(value): string;
 ```
 
-Defined in: [packages/rx/src/system/sql-literal.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sql-literal.ts#L116)
+Defined in: [rx/src/system/sql-literal.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L116)
 
-Formats a moment in time as an SQL string literal (ISO 8601, UTC).
+把时刻拼成 SQL 字符串字面量（ISO 8601，UTC）。
 
 ## Parameters
 
-| Parameter | Type   | Description        |
-| --------- | ------ | ------------------ |
-| `value`   | `Date` | The moment in time |
+| Parameter | Type   | Description |
+| --------- | ------ | ----------- |
+| `value`   | `Date` | 时刻        |
 
 ## Returns
 
 `string`
 
-The ISO 8601 string literal
+ISO 8601 字符串字面量
 
 ## Remarks
 
-Consistent with the date column storage shape on both sides: PGlite's `timestamptz` accepts ISO text through assignment casts,
-and the SQLite family already stores `PropertyType.date` as ISO TEXT.
+与两边的日期列存储形态一致：PGlite 的 `timestamptz` 接受 ISO 文本的赋值转换，
+SQLite 家族本就把 `PropertyType.date` 存成 ISO TEXT。
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when the value is an Invalid Date — it would format the string `'Invalid Date'`,
-which lands silently in SQLite and only explodes at execution time on PGlite
+[RxDBError](/api/rx/classes/RxDBError.md) 值是 Invalid Date 时——它会拼出 `'Invalid Date'` 这个字符串，
+在 SQLite 上安静落库，在 PGlite 上要到执行时才炸

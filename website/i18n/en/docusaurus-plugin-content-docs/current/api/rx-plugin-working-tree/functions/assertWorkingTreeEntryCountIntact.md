@@ -4,16 +4,16 @@
 function assertWorkingTreeEntryCountIntact(executor, branchId): Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L256)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L256)
 
-Validates that the redundant column matches the actual entry row count (data-model.md §2.6).
+校验冗余列与实际条目行数一致（data-model.md §2.6）。
 
 ## Parameters
 
-| Parameter  | Type                                                                | Description                       |
-| ---------- | ------------------------------------------------------------------- | --------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's transaction executor |
-| `branchId` | `string`                                                            | The branch to validate            |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
+| `branchId` | `string`                                                           | 要校验的分支           |
 
 ## Returns
 
@@ -21,10 +21,12 @@ Validates that the redundant column matches the actual entry row count (data-mod
 
 ## Throws
 
-[WorkingTreeEntryCountMismatchError](../classes/WorkingTreeEntryCountMismatchError.md) when the two disagree (**throws in both directions**)
+[WorkingTreeEntryCountMismatchError](/api/rx-plugin-working-tree/classes/WorkingTreeEntryCountMismatchError.md) 两者对不上时（**两个方向都抛**）
 
 ## Remarks
 
-**Counts only this branch.** Without `branchId`, the neighboring branch's uncommitted entries blow up this branch's count, and the assertion starts raising false alarms on a perfectly healthy database — and an invariant assertion that false-alarms gets turned off quickly.
+**只数本分支。** 不带 `branchId` 的话，隔壁分支的未提交条目会把本分支的计数撑爆，
+于是这条断言会在一个完全健康的库上开始误报——而误报的不变量断言很快就会被人关掉。
 
-It throws in both directions: the redundant column being smaller than the row count is a second kind of truth too, its symptom being `status()` reporting clean while `commit()` commits a batch of units.
+两个方向都抛：冗余列比行数小同样是第二份真相，症状是 `status()` 报干净、
+`commit()` 却提交出一批单元。

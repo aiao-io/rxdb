@@ -4,6 +4,6 @@
 const MERGE_BRANCH_BEGIN: 'MERGE_BRANCH_BEGIN';
 ```
 
-Defined in: [packages/rx/src/rxdb-events.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L77)
+Defined in: [rx/src/rx-events.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L81)
 
-Branch merge started.
+分支合并开始

@@ -4,18 +4,18 @@
 function createDevToolsRxdbDatabaseProvider(ports): DevToolsRxdbDatabaseProvider;
 ```
 
-Defined in: [rxdb/database-provider.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/rxdb/database-provider.ts#L164)
+Defined in: [rx/database-provider.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L164)
 
-Creates an RxDB `database` provider.
+建一个 RxDB `database` provider。
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description                                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `ports`   | [`DevToolsRxdbDatabaseProviderPorts`](../interfaces/DevToolsRxdbDatabaseProviderPorts.md) | The RxDB instance entry point, the metadata reading functions, the runtime used for display, and the event push port. |
+| Parameter | Type                                                                                                    | Description                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `ports`   | [`DevToolsRxdbDatabaseProviderPorts`](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProviderPorts.md) | RxDB 实例入口、元数据读取函数、显示用 runtime 与事件推送口。 |
 
 ## Returns
 
-[`DevToolsRxdbDatabaseProvider`](../interfaces/DevToolsRxdbDatabaseProvider.md)
+[`DevToolsRxdbDatabaseProvider`](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProvider.md)
 
-A provider that can be installed directly into the `DevToolsProviderRegistry`.
+可直接装进 `DevToolsProviderRegistry` 的 provider。

@@ -4,22 +4,23 @@
 function decodeCanonicalBase64(value): Uint8Array<ArrayBufferLike> | undefined;
 ```
 
-Defined in: [v2/base64.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/v2/base64.ts#L85)
+Defined in: [v2/base64.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/base64.ts#L85)
 
-Decodes RFC 4648 standard base64 and requires the input to be the **canonical** encoding of that byte sequence.
+解码 RFC 4648 标准 base64，并要求输入是该字节序列的**规范**编码。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                               |
-| --------- | --------- | ------------------------------------------------------------------------- |
-| `value`   | `unknown` | The value to decode; anything that is not a string is treated as invalid. |
+| Parameter | Type      | Description                      |
+| --------- | --------- | -------------------------------- |
+| `value`   | `unknown` | 待解码值；非字符串一律视为非法。 |
 
 ## Returns
 
 `Uint8Array`&lt;`ArrayBufferLike`&gt; \| `undefined`
 
-The decoded bytes; `undefined` when the input is non-canonical.
+解码后的字节；输入非规范时为 `undefined`。
 
 ## Remarks
 
-Returns `undefined` instead of throwing: the caller (the transfer state machine) must translate it into `payload_encoding_invalid` and return it **before refreshing the idle deadline**, and an exception path would make that ordering harder to guarantee.
+返回 `undefined` 而不是抛异常：调用方（transfer 状态机）要把它翻译成
+`payload_encoding_invalid` 并**在刷新 idle deadline 之前**返回，异常路径会让这个顺序更难保证。

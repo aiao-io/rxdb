@@ -4,41 +4,43 @@
 function create_tables_sql<T>(adapter, tableSet, EntityTypes, entities?): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/create\_tables\_sql.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L193)
+Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L193)
 
-Generates the creation SQL for multiple tables (a multi-statement string)
+生成多张表的创建 SQL（多语句串）
 
-It is the concatenated form of [create\_tables\_statements](create_tables_statements.md); statements are separated by semicolons and follow the same order: "all tables → all triggers → initial data".
+是 [create\_tables\_statements](/api/rx-adapter-pglite/functions/create_tables_statements.md) 的拼接形式，语句间以分号分隔，
+顺序同样是「全部建表 → 全部触发器 → 初始数据」。
 
-The return value must go through the **simple query protocol** (multi-statement) and cannot use the single-statement interface of the extended protocol. Previously the return value kept statement separator sentinels, and executing it per the documented example inevitably raised 42601 (PGL-014).
+返回值必须走**简单查询协议**（多语句），不能用扩展协议的单语句接口。
+此前返回值里保留着语句分隔哨兵，按文档示例执行必然报 42601（PGL-014）。
 
 ## Type Parameters
 
-| Type Parameter                                                                                  |
-| ----------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter     | Type                                                       | Description                             |
-| ------------- | ---------------------------------------------------------- | --------------------------------------- |
-| `adapter`     | [`RxDBAdapterPGlite`](../classes/RxDBAdapterPGlite.md)     | PGlite adapter instance                 |
-| `tableSet`    | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | -                                       |
-| `EntityTypes` | `T`[]                                                      | Array of entity types                   |
-| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                | Optional array of initial data entities |
+| Parameter     | Type                                                                       | Description            |
+| ------------- | -------------------------------------------------------------------------- | ---------------------- |
+| `adapter`     | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例      |
+| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                      |
+| `EntityTypes` | `T`[]                                                                      | 实体类型数组           |
+| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                | 可选的初始数据实体数组 |
 
 ## Returns
 
 `Promise`&lt;`string`&gt;
 
-Semicolon-separated multi-statement SQL
+以分号分隔的多语句 SQL
 
 ## Example
 
 ```typescript
-// Multi-statement: must use exec (simple query protocol)
+// 多语句：必须用 exec（简单查询协议）
 const sql = await create_tables_sql(adapter, [User, Todo]);
 await client.exec(sql);
 
-// Use create_tables_statements when executing one by one
+// 想逐条执行时用 create_tables_statements
 ```

@@ -4,26 +4,26 @@
 function getCurrentBranch(rxdb, tableSet?): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rx/src/system/system-repositories.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-repositories.ts#L136)
+Defined in: [rx/src/system/system-repositories.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-repositories.ts#L154)
 
-Gets the current branch: the branch held by the table set this instance is attached to; when the main table set has no active branch, activates (or creates) `main`.
+取当前分支：本实例挂的那套表持有的分支；主表集没有激活分支时激活（或新建）`main`。
 
 ## Parameters
 
-| Parameter   | Type                                                 | Default value           | Description                                                                                                                                                                                                                                                                                                                    |
-| ----------- | ---------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `rxdb`      | [`RxDB`](../classes/RxDB.md)                         | `undefined`             | The RxDB instance                                                                                                                                                                                                                                                                                                              |
-| `tableSet?` | [`WorktreeTableSet`](../classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | Which table set's held branch to read; defaults to the set this instance is attached to. Entities of QueryCache sync exist only in the main table set, and their changes are recorded under the main checkout's branch name: an outbound queue attached to a writable checkout also reads via the main table set (US-314 B2.1) |
+| Parameter   | Type                                                      | Default value           | Description                                                                                                                                                       |
+| ----------- | --------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md)                         | `undefined`             | RxDB 实例                                                                                                                                                         |
+| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | 读哪一套表持有的分支，缺省是本实例挂的那套。QueryCache 同步的实体只在主表集， 它的变更记在主检出位的分支名下：出站队列挂在可写检出位上也按主表集读（US-314 B2.1） |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](../classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
 ## Throws
 
-[RxDBError](../classes/RxDBError.md) when attached to a writable checkout whose table set's held branch is gone
+[RxDBError](/api/rx/classes/RxDBError.md) 挂在可写检出位上、而那套表持有的分支已经不见了时
 
 ## Remarks
 
-The lookup takes `WorktreeTableSet.heldBranchWhere` (US-314 B1.4): the main table set still queries by `activated` as before.
-A shadow table set has no notion of "recovery" — a missing held branch means the checkout is already closed; picking a branch for it would mean moving the writes under another branch's name.
+查法取 `WorktreeTableSet.heldBranchWhere`（US-314 B1.4）：主表集照旧按 `activated` 查。
+影子表集没有「恢复」一说——持有分支不见了就是检出位已经关掉，替它挑一条分支等于把写入挪到别的分支名下。

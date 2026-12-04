@@ -1,32 +1,32 @@
 # ReachabilityMonitor
 
-Defined in: [packages/rx/src/network/reachability.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L118)
+Defined in: [rx/src/network/reachability.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L118)
 
-Remote reachability monitor
+远端可达性监视器
 
 ## Remarks
 
-**Flips only on evidence.** A successful remote call is evidence of being online, a failure matching [isNetworkError](../functions/isNetworkError.md)
-is evidence of being offline; anything else leaves the state untouched — including the backoff beat itself. The backoff beat only means "you may try once more now",
-not "already recovered"; optimistically treating the beat as recovery would make the state jitter repeatedly during an outage, showing up in the UI as
-the pending push count flashing back to 0.
+**只在看到证据时翻转**。成功的远端调用是在线的证据，[isNetworkError](/api/rx/functions/isNetworkError.md) 命中的失败
+是离线的证据；除此之外一律不动状态 —— 包括退避节拍本身。退避节拍只是「现在可以再试一次」，
+不是「已经恢复了」；乐观地把节拍当成恢复会让状态在断网期间反复抖动，UI 上表现为
+待推计数不断闪回 0。
 
-`navigator.onLine` is asymmetric in both directions: `false` can be trusted as "definitely offline" (the NIC has no link at all),
-`true` only says there is a link, not that the backend is reachable, so it is only used to prompt one attempt.
+`navigator.onLine` 的两个方向不对称：`false` 可信为「一定离线」（网卡都没链路），
+`true` 只说明有链路、不说明后端可达，所以只用来催一次尝试。
 
-**Host listeners are mounted on demand**: construction has zero side effects on the host; receiving `online` / `offline` events requires
-[ReachabilityMonitor.watch](#watch) first. The only consumer of these two events is the sync pipeline, and sync ships with
-`@aiao/rx-plugin-sync` (US-025 D2) — a database that only configures a local adapter and never syncs should not leave
-a pair of listeners outliving the instance on `globalThis` just because of `new RxDB()`. The `report()` main criterion does not depend on it;
-the backoff beat is only scheduled for its subscribers (see [ReachabilityMonitor.watch](#watch)) — when nobody has called watch(), being offline is just a state,
-and no self-renewing timer is left on the host.
+**宿主监听是按需挂的**：构造本身对宿主零副作用，要收 `online` / `offline` 事件得先
+[ReachabilityMonitor.watch](#watch)。这两个事件唯一的消费者是同步链路，而同步随
+`@aiao/rx-plugin-sync` 走（US-025 D2）—— 一个只配本地适配器、根本不同步的库不该因为
+`new RxDB()` 就在 `globalThis` 上留下一对活过实例的监听器。`report()` 这条主判据不依赖它；
+退避节拍只排给它的订阅方（见 [ReachabilityMonitor.watch](#watch)）—— 没人 watch() 时离线只是一个状态，
+不会在宿主上留一个每轮自续期的定时器。
 
 ## Example
 
 ```typescript
 const monitor = new ReachabilityMonitor();
 
-// report uniformly at the remote call exits
+// 远端调用出口统一上报
 try {
   const rows = await remote.findByIds('Recipe', ids);
   monitor.report(null);
@@ -35,7 +35,7 @@ try {
   throw error;
 }
 
-// the sync driver subscribes to the beat and recovers on success. watch() must come first for the backoff beat and the browser's online / offline
+// 同步驱动订阅节拍，成功即恢复。先 watch() 才有退避节拍与浏览器的 online / offline
 const unwatch = monitor.watch();
 monitor.wakeup$.pipe(exhaustMap(() => flushPendingWrites())).subscribe();
 ```
@@ -48,13 +48,13 @@ monitor.wakeup$.pipe(exhaustMap(() => flushPendingWrites())).subscribe();
 new ReachabilityMonitor(options?): ReachabilityMonitor;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L152)
+Defined in: [rx/src/network/reachability.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L152)
 
 #### Parameters
 
-| Parameter  | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `options?` | [`ReachabilityOptions`](../interfaces/ReachabilityOptions.md) |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
+| `options?` | [`ReachabilityOptions`](/api/rx/interfaces/ReachabilityOptions.md) |
 
 #### Returns
 
@@ -68,9 +68,9 @@ Defined in: [packages/rx/src/network/reachability.ts:152](https://github.com/aia
 readonly online$: Observable<boolean>;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L135)
+Defined in: [rx/src/network/reachability.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L135)
 
-The change stream of the current reachability judgment (deduplicated, subscribing yields the current value immediately)
+当前可达性判断的变化流（已去重，订阅即得当前值）
 
 ---
 
@@ -80,15 +80,15 @@ The change stream of the current reachability judgment (deduplicated, subscribin
 readonly wakeup$: Observable<void>;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L145)
+Defined in: [rx/src/network/reachability.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L145)
 
-The "you may retry a sync now" beat
+「现在可以再试一次同步」的节拍
 
 #### Remarks
 
-Emitted with backoff `base * 2 ** (attempt - 1)` (capped at `maxDelayMs`) while offline with [ReachabilityMonitor.watch](#watch) subscribers,
-and the browser `online` event also prompts one. Subscribers should consume it with single-flight operators like `exhaustMap`
-— the beat may overlap with other trigger sources.
+离线且有 [ReachabilityMonitor.watch](#watch) 订阅方期间按 `base * 2 ** (attempt - 1)` 退避发出
+（封顶 `maxDelayMs`），浏览器 `online` 事件也会催发一次。订阅方应当用 `exhaustMap` 等单飞算子
+消费 —— 节拍可能与其它触发源叠加。
 
 ## Accessors
 
@@ -100,9 +100,9 @@ and the browser `online` event also prompts one. Subscribers should consume it w
 get online(): boolean;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L148)
+Defined in: [rx/src/network/reachability.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L148)
 
-Whether it is currently judged reachable
+当前是否判为可达
 
 ##### Returns
 
@@ -116,9 +116,9 @@ Whether it is currently judged reachable
 destroy(): void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L231)
+Defined in: [rx/src/network/reachability.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L231)
 
-Stops monitoring: removes the event listeners and cancels the pending beat
+停止监视：摘掉事件监听、取消待发的节拍
 
 #### Returns
 
@@ -126,7 +126,7 @@ Stops monitoring: removes the event listeners and cancels the pending beat
 
 #### Remarks
 
-Idempotent. After `destroy()`, [ReachabilityMonitor.report](#report) no longer changes the state.
+幂等。`destroy()` 之后 [ReachabilityMonitor.report](#report) 不再改变状态。
 
 ---
 
@@ -136,15 +136,15 @@ Idempotent. After `destroy()`, [ReachabilityMonitor.report](#report) no longer c
 report(error): void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L214)
+Defined in: [rx/src/network/reachability.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L214)
 
-Reports the result of one remote call
+上报一次远端调用的结果
 
 #### Parameters
 
-| Parameter | Type      | Description                                                       |
-| --------- | --------- | ----------------------------------------------------------------- |
-| `error`   | `unknown` | The error thrown by the call; pass `null` when the call succeeded |
+| Parameter | Type      | Description                         |
+| --------- | --------- | ----------------------------------- |
+| `error`   | `unknown` | 调用抛出的错误；调用成功时传 `null` |
 
 #### Returns
 
@@ -152,8 +152,8 @@ Reports the result of one remote call
 
 #### Remarks
 
-Unrecognized errors (including all HTTP responses with a numeric `status`) **do not change the state**: getting a status code
-means the connection works, 401 / 422 / 503 are all answers given by the remote, not a broken cable.
+认不出的错误（含所有带数字 `status` 的 HTTP 响应）**不改变状态**：拿到了状态码
+就说明连接是通的，401 / 422 / 503 都是远端给出的回答，不是网线断了。
 
 ---
 
@@ -163,32 +163,32 @@ means the connection works, 401 / 422 / 503 are all answers given by the remote,
 watch(): () => void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L187)
+Defined in: [rx/src/network/reachability.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L187)
 
-Starts receiving the host's `online` / `offline` events
+开始收宿主的 `online` / `offline` 事件
 
 #### Returns
 
-The function that undoes this subscription; idempotent, repeated calls count once
+撤销本次订阅的函数；幂等，重复调用只算一次
 
 () => `void`
 
 #### Remarks
 
-Reference counted: the first subscriber mounts the listeners, and they are only removed when the last one leaves. There may be multiple
-consumers on the same host, and none should stop receiving events because another one left.
+引用计数：第一位订阅者挂上监听，最后一位撤走才摘掉。同一个宿主上可能同时有多个
+消费者，谁都不该因为另一个撤了就收不到事件。
 
-Every 0-to-1 transition **re-reads** `navigator.onLine`: the listening mounts later than construction (plugins install inside
-`connect()`), the cable may have been unplugged in between, and nobody was listening at the moment it was unplugged.
+每次从 0 变 1 都**重读一次** `navigator.onLine`：挂监听的时机晚于构造（插件装在
+`connect()` 里），这中间网线可能已经拔了，而拔掉那一刻没人在听。
 
-The backoff beat lives and dies with the reference count: at 0 the beat stops, back at 1 and currently offline it keeps scheduling. The beat only
-matters to subscribers of `wakeup$`; self-renewing with nobody listening just wastes the host's timer.
+退避节拍与引用计数同生共死：撤到 0 停拍，回到 1 且此刻离线就接着排。节拍只对
+`wakeup$` 的订阅方有意义，没人听还自我续期只是白占宿主的定时器。
 
-A call after `destroy()` is a no-op, returning an undo function that does nothing.
+`destroy()` 之后调用是空操作，返回一个什么都不做的撤销函数。
 
 #### Example
 
 ```typescript
-// plugin scope: start listening on install, auto-remove on teardown
+// 插件作用域：装上时开始听，拆卸时自动摘掉
 scope.acquire(() => rxdb.reachability.watch(), 'sync:reachability');
 ```

@@ -1,12 +1,12 @@
 # ShortcutKeyboardEvent
 
-Defined in: [shortcuts/registry.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L20)
+Defined in: [shortcuts/registry.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L20)
 
-A keyboard event that, in addition to the key information, must be able to prevent the default behavior.
+键盘事件，除按键信息外还需要能阻止默认行为。
 
 ## Extends
 
-- [`KeyEventLike`](KeyEventLike.md)
+- [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ A keyboard event that, in addition to the key information, must be able to preve
 readonly altKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L17)
+Defined in: [shortcuts/combo.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L17)
 
-Whether Alt (Option) is pressed.
+Alt（Option）是否按下。
 
 #### Inherited from
 
-[`KeyEventLike`](KeyEventLike.md).[`altKey`](KeyEventLike.md#altkey)
+[`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`altKey`](/api/rx-admin/interfaces/KeyEventLike.md#altkey)
 
 ---
 
@@ -32,13 +32,13 @@ Whether Alt (Option) is pressed.
 readonly code: string;
 ```
 
-Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L11)
+Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L11)
 
-The physical key position.
+物理键位。
 
 #### Inherited from
 
-[`KeyEventLike`](KeyEventLike.md).[`code`](KeyEventLike.md#code)
+[`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`code`](/api/rx-admin/interfaces/KeyEventLike.md#code)
 
 ---
 
@@ -48,13 +48,13 @@ The physical key position.
 readonly ctrlKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L13)
+Defined in: [shortcuts/combo.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L13)
 
-Whether Ctrl is pressed.
+Ctrl 是否按下。
 
 #### Inherited from
 
-[`KeyEventLike`](KeyEventLike.md).[`ctrlKey`](KeyEventLike.md#ctrlkey)
+[`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`ctrlKey`](/api/rx-admin/interfaces/KeyEventLike.md#ctrlkey)
 
 ---
 
@@ -64,9 +64,9 @@ Whether Ctrl is pressed.
 readonly isComposing?: boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L24)
+Defined in: [shortcuts/registry.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L24)
 
-An input-method composition is in progress.
+输入法组合中。
 
 ---
 
@@ -76,13 +76,13 @@ An input-method composition is in progress.
 readonly key: string;
 ```
 
-Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L9)
+Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L9)
 
-The produced character value.
+产生的字符值。
 
 #### Inherited from
 
-[`KeyEventLike`](KeyEventLike.md).[`key`](KeyEventLike.md#key)
+[`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`key`](/api/rx-admin/interfaces/KeyEventLike.md#key)
 
 ---
 
@@ -92,13 +92,13 @@ The produced character value.
 readonly metaKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L15)
+Defined in: [shortcuts/combo.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L15)
 
-Whether Meta (Command / Windows) is pressed.
+Meta（Command / Windows）是否按下。
 
 #### Inherited from
 
-[`KeyEventLike`](KeyEventLike.md).[`metaKey`](KeyEventLike.md#metakey)
+[`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`metaKey`](/api/rx-admin/interfaces/KeyEventLike.md#metakey)
 
 ---
 
@@ -108,9 +108,9 @@ Whether Meta (Command / Windows) is pressed.
 readonly repeat?: boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L26)
+Defined in: [shortcuts/registry.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L26)
 
-Triggers repeatedly while the key is held down.
+长按重复触发。
 
 ---
 
@@ -120,13 +120,13 @@ Triggers repeatedly while the key is held down.
 readonly shiftKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/combo.ts#L19)
+Defined in: [shortcuts/combo.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L19)
 
-Whether Shift is pressed.
+Shift 是否按下。
 
 #### Inherited from
 
-[`KeyEventLike`](KeyEventLike.md).[`shiftKey`](KeyEventLike.md#shiftkey)
+[`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`shiftKey`](/api/rx-admin/interfaces/KeyEventLike.md#shiftkey)
 
 ---
 
@@ -136,9 +136,9 @@ Whether Shift is pressed.
 readonly target?: unknown;
 ```
 
-Defined in: [shortcuts/registry.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L22)
+Defined in: [shortcuts/registry.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L22)
 
-The event target, used to determine whether the user is currently typing.
+事件目标，用于判断是否正在输入。
 
 ## Methods
 
@@ -148,9 +148,9 @@ The event target, used to determine whether the user is currently typing.
 preventDefault(): void;
 ```
 
-Defined in: [shortcuts/registry.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shortcuts/registry.ts#L28)
+Defined in: [shortcuts/registry.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L28)
 
-Prevents the browser's default behavior.
+阻止浏览器默认行为。
 
 #### Returns
 

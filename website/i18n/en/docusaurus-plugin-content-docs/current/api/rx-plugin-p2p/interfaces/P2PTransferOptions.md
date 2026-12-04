@@ -1,8 +1,8 @@
 # P2PTransferOptions
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L28)
+Defined in: [rx-plugin-p2p/src/transfer.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L28)
 
-Transfer write-to-disk and progress callbacks.
+传输落盘与进度回调。
 
 ## Properties
 
@@ -12,9 +12,9 @@ Transfer write-to-disk and progress callbacks.
 readonly completedChunks?: Iterable<number, any, any>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L42)
+Defined in: [rx-plugin-p2p/src/transfer.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L42)
 
-Chunks completed in a previous attempt; requires `readChunk` to be provided, and chunks that cannot be read back or fail verification are re-fetched.
+上次已完成的块；要求提供 `readChunk`，读不出或校验不过的块会重新拉取。
 
 ---
 
@@ -24,9 +24,9 @@ Chunks completed in a previous attempt; requires `readChunk` to be provided, and
 readonly concurrency?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L44)
+Defined in: [rx-plugin-p2p/src/transfer.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L44)
 
-Number of chunk requests in flight at once, 1-8; defaults to the larger of 2 and the number of holding peers.
+同时在途的块请求数，1～8；默认取 2 与持有 peer 数中的较大者。
 
 ---
 
@@ -36,9 +36,9 @@ Number of chunk requests in flight at once, 1-8; defaults to the larger of 2 and
 readonly manifest: P2PFileManifest;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L30)
+Defined in: [rx-plugin-p2p/src/transfer.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L30)
 
-The manifest the requester trusts: chunking and verification both follow it.
+请求方信任的清单：块划分与校验都以它为准。
 
 ---
 
@@ -48,9 +48,9 @@ The manifest the requester trusts: chunking and verification both follow it.
 readonly maxAttemptsPerChunk?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L46)
+Defined in: [rx-plugin-p2p/src/transfer.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L46)
 
-Maximum attempts for a single chunk; defaults to twice the peer count, at least 2.
+单个块最多尝试次数；默认为 peer 数的两倍且不少于 2。
 
 ---
 
@@ -60,9 +60,9 @@ Maximum attempts for a single chunk; defaults to twice the peer count, at least 
 readonly maxPeerFailures?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L48)
+Defined in: [rx-plugin-p2p/src/transfer.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L48)
 
-How many consecutive failures quarantine a peer, default 3; delivering one valid chunk resets the count.
+peer 连续失败多少次后被隔离，默认 3；送达一个有效块即清零。
 
 ---
 
@@ -72,15 +72,15 @@ How many consecutive failures quarantine a peer, default 3; delivering one valid
 readonly onProgress?: (progress) => void;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L54)
+Defined in: [rx-plugin-p2p/src/transfer.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L54)
 
-Called once per chunk written to disk; an error thrown by the callback aborts the transfer.
+每落盘一个块回调一次；回调抛错会中止传输。
 
 #### Parameters
 
-| Parameter  | Type                                            |
-| ---------- | ----------------------------------------------- |
-| `progress` | [`P2PTransferProgress`](P2PTransferProgress.md) |
+| Parameter  | Type                                                                          |
+| ---------- | ----------------------------------------------------------------------------- |
+| `progress` | [`P2PTransferProgress`](/api/rx-plugin-p2p/interfaces/P2PTransferProgress.md) |
 
 #### Returns
 
@@ -94,11 +94,11 @@ Called once per chunk written to disk; an error thrown by the callback aborts th
 readonly readChunk?: (index) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L40)
+Defined in: [rx-plugin-p2p/src/transfer.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L40)
 
-Reads back an on-disk chunk: verifies completed chunks before resuming, and after completion re-verifies the on-disk result chunk by chunk and checks the whole-file hash.
+读回已落盘的块：续传前校验已完成块，传完后逐块复核落盘结果并核对整文件哈希。
 
-When omitted, writes stream in chunk order and the receiver buffers at most 8 chunks.
+省略时按块序流式写入，接收端至多缓冲 8 个块。
 
 #### Parameters
 
@@ -118,9 +118,9 @@ When omitted, writes stream in chunk order and the receiver buffers at most 8 ch
 readonly requestTimeoutMs?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L50)
+Defined in: [rx-plugin-p2p/src/transfer.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L50)
 
-Timeout of a single chunk request (milliseconds), 1-2147483647, default 30000; a source that ignores the cancellation signal is still given up on time.
+单次块请求超时（毫秒），1～2147483647，默认 30000；不理会取消信号的 source 也会按时放弃。
 
 ---
 
@@ -130,9 +130,9 @@ Timeout of a single chunk request (milliseconds), 1-2147483647, default 30000; a
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L52)
+Defined in: [rx-plugin-p2p/src/transfer.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L52)
 
-Cancels the whole transfer; the reason is passed through as-is to the caller.
+取消整个传输；原因原样透传给调用方。
 
 ---
 
@@ -142,9 +142,9 @@ Cancels the whole transfer; the reason is passed through as-is to the caller.
 readonly sources: readonly P2PChunkSource[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L32)
+Defined in: [rx-plugin-p2p/src/transfer.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L32)
 
-Authenticated holding peers; chunks are assigned by load, and peers with consecutive failures are quarantined.
+已认证的持有 peer；按负载分配块，连续失败的 peer 被隔离。
 
 ---
 
@@ -154,9 +154,9 @@ Authenticated holding peers; chunks are assigned by load, and peers with consecu
 readonly writeChunk: (index, bytes) => Promise<void>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/transfer.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/transfer.ts#L34)
+Defined in: [rx-plugin-p2p/src/transfer.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L34)
 
-Writes a verified chunk to disk; a write failure is treated as a storage failure and is not retryable.
+落盘一个已校验的块；写入失败按存储故障处理，不可重试。
 
 #### Parameters
 

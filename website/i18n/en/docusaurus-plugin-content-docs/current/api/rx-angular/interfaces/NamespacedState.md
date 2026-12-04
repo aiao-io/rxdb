@@ -1,8 +1,8 @@
 # NamespacedState
 
-Defined in: [rxdb-angular/src/use-state.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L237)
+Defined in: [rx-angular/src/use-state.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-state.ts#L237)
 
-The state entry of a given `namespace + name`.
+某个 `namespace + name` 的状态入口。
 
 ## Properties
 
@@ -12,13 +12,14 @@ The state entry of a given `namespace + name`.
 readonly persistError: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/use-state.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L253)
+Defined in: [rx-angular/src/use-state.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-state.ts#L253)
 
-The most recent persistence failure; cleared automatically after a successful write to disk.
+最近一次持久化失败；写盘成功后自动清空。
 
 #### Remarks
 
-Quota exceeded, circular references, BigInt, etc. all make the disk write fail while the signal value still updates — this field is the only way callers can tell that the data did not reach disk (RAN-010).
+配额超限、循环引用、BigInt 等都会让写盘失败而 signal 值照常更新 ——
+只有这个字段能让调用方知道数据没落盘（RAN-010）。
 
 ---
 
@@ -28,9 +29,9 @@ Quota exceeded, circular references, BigInt, etc. all make the disk write fail w
 readonly signal: <T>(initialValue, options?) => WritableSignal<T>;
 ```
 
-Defined in: [rxdb-angular/src/use-state.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L245)
+Defined in: [rx-angular/src/use-state.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-state.ts#L245)
 
-Obtains the signal for this key; always returns the same one for the same key.
+取得该键的 signal；同键始终返回同一个。
 
 #### Type Parameters
 
@@ -40,10 +41,10 @@ Obtains the signal for this key; always returns the same one for the same key.
 
 #### Parameters
 
-| Parameter      | Type                             | Description                                                                                      |
-| -------------- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `initialValue` | `T`                              | Initial value on first registration; when a value already exists on disk, the on-disk value wins |
-| `options?`     | `CreateSignalOptions`&lt;`T`&gt; | Options passed to Angular `signal()`, effective only on first registration                       |
+| Parameter      | Type                             | Description                                    |
+| -------------- | -------------------------------- | ---------------------------------------------- |
+| `initialValue` | `T`                              | 首次注册时的初值；盘上已有值时以盘上值为准     |
+| `options?`     | `CreateSignalOptions`&lt;`T`&gt; | 传给 Angular `signal()` 的选项，仅首次注册生效 |
 
 #### Returns
 
@@ -51,4 +52,4 @@ Obtains the signal for this key; always returns the same one for the same key.
 
 #### Throws
 
-Thrown when the same key was previously registered with a different **value type** (RAN-010)
+同键此前以不同**值类型**注册过时抛出（RAN-010）

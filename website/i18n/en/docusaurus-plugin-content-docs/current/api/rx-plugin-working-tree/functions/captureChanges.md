@@ -4,39 +4,37 @@
 function captureChanges(executor, host, options): Promise<number>;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
 
-Captures a batch of change log rows into working tree units (**the whole batch shares one `unitId`**)
+把一批变更日志捕获成工作树单元（**整批共享一个 `unitId`**）
 
 ## Parameters
 
-| Parameter               | Type                                                                                                                                                                                                                                                                                              | Description                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `executor`              | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)                                                                                                                                                                                                                               | The transaction the business write is in                                                    |
-| `host`                  | [`WorkingTreeCaptureHost`](../interfaces/WorkingTreeCaptureHost.md)                                                                                                                                                                                                                               | The entity manager host used to build instances                                             |
-| `options`               | \{ `changes`: readonly [`ChangeCaptureSource`](../interfaces/ChangeCaptureSource.md)[]; `origin`: [`WriteEntryOrigin`](../type-aliases/WriteEntryOrigin.md); `shouldCapture`: (`change`) => `boolean`; `token`: [`ActiveBranchToken`](../interfaces/ActiveBranchToken.md); `unitId`: `string`; \} | The token, origin, and change list                                                          |
-| `options.changes`       | readonly [`ChangeCaptureSource`](../interfaces/ChangeCaptureSource.md)[]                                                                                                                                                                                                                          | The change log rows to capture                                                              |
-| `options.origin`        | [`WriteEntryOrigin`](../type-aliases/WriteEntryOrigin.md)                                                                                                                                                                                                                                         | The units' origin                                                                           |
-| `options.shouldCapture` | (`change`) => `boolean`                                                                                                                                                                                                                                                                           | Whether the entity should enter the working tree; the untracked domain is filtered out here |
-| `options.token`         | [`ActiveBranchToken`](../interfaces/ActiveBranchToken.md)                                                                                                                                                                                                                                         | The active branch token this write holds                                                    |
-| `options.unitId`        | `string`                                                                                                                                                                                                                                                                                          | The unit id shared by the whole batch                                                       |
+| Parameter               | Type                                                                                                                                                                                                                                                                                                                                                                         | Description                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `executor`              | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                                                                                                                                                                                                                                                                                                           | 业务写所在的那个事务                           |
+| `host`                  | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md)                                                                                                                                                                                                                                                                                 | 造实例用的实体管理器宿主                       |
+| `options`               | \{ `changes`: readonly [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)[]; `origin`: [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md); `shouldCapture`: (`change`) => `boolean`; `token`: [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md); `unitId`: `string`; \} | 令牌、来源与变更列表                           |
+| `options.changes`       | readonly [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)[]                                                                                                                                                                                                                                                                            | 待捕获的变更日志                               |
+| `options.origin`        | [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md)                                                                                                                                                                                                                                                                                           | 单元来源                                       |
+| `options.shouldCapture` | (`change`) => `boolean`                                                                                                                                                                                                                                                                                                                                                      | 该实体要不要进工作树；untracked 域在这里被挡掉 |
+| `options.token`         | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)                                                                                                                                                                                                                                                                                           | 本次写持有的 active 分支令牌                   |
+| `options.unitId`        | `string`                                                                                                                                                                                                                                                                                                                                                                     | 整批共享的单元 id                              |
 
 ## Returns
 
 `Promise`&lt;`number`&gt;
 
-The number of units actually landed (those filtered out by CaptureFilter do not count)
+实际落成单元的条数（被 CaptureFilter 挡掉的不计）
 
 ## Remarks
 
-One `unitId` per write primitive (adapter-contract.md §5 "all entities of a complete transaction share one
-unitId"): issuing one per row would let a partial restore split one atomic operation in half.
+一次写原语一个 `unitId`（adapter-contract.md §5「完整事务的全部实体共享同一个 unitId」）：
+每行各发一个的话，部分恢复会把一个原子操作劈成两半。
 
-Rows are awaited one by one, not `Promise.all`: folding needs to read existing rows of the same table, and
-running concurrently would let two changes to the same entity each read "there is no such row yet" and then
-both `create`, colliding on the unique index.
+逐行 `await`，不 `Promise.all`：折叠要读同一张表的既有行，并发跑会让两条写同一实体的变更
+各自读到「还没有这一行」，然后双双 `create` 撞唯一索引。
 
-The whole batch shares one [WorkingTreeCaptureBatch](../interfaces/WorkingTreeCaptureBatch.md): the token and
-state row are thus read once each, instead of once per change. A batch of M changes goes from `7M` queries
-down to `2M + 3` — this is the only stretch of the whole plugin that runs at the **user's write frequency**,
-and a bulk import of 500 rows multiplies that coefficient by 500 directly.
+整批共用一个 [WorkingTreeCaptureBatch](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureBatch.md)：令牌与状态行于是各读一次，而不是每条变更各读一次。
+一批 M 条变更的查询数因此从 `7M` 落到 `2M + 3`——这是整个插件里唯一按**用户写入频率**跑的一段，
+一次批量导入 500 行时那个系数直接乘在 500 上。

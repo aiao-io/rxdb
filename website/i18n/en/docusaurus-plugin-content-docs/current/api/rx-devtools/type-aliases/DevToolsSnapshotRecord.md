@@ -10,12 +10,12 @@ type DevToolsSnapshotRecord = readonly [
 ];
 ```
 
-Defined in: [provider/types.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L41)
+Defined in: [provider/types.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L41)
 
-Canonical snapshot record: `[side, logicalPath, id, size, contentVersion]`.
+快照的规范记录：`[side, logicalPath, id, size, contentVersion]`。
 
 ## Remarks
 
-Defined as a **tuple** rather than an object so byte accounting is unaffected by key order — different implementations may
-`JSON.stringify` object keys in different orders, in which case "32 MiB" would be a different quantity on each side.
-Missing scalars are always written as `null`; fields must not be omitted: omission shortens the tuple and likewise breaks the consistency of the accounting.
+定成**元组**而不是对象，是为了让字节计量不受键序影响——对象在不同实现里
+`JSON.stringify` 出的键序可能不同，那样「32 MiB」在各端就是不同的量。
+缺失的标量一律写 `null`，不得省略字段：省略会让元组变短，同样破坏计量的一致性。

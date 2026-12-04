@@ -1,21 +1,18 @@
 # DevToolsChunkSource
 
-Defined in: [provider/types.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L134)
+Defined in: [provider/types.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L134)
 
-The byte source of a chunked transfer; the inverse of [DevToolsChunkSink](DevToolsChunkSink.md).
+分块传输的字节来源；[DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md) 的反向。
 
 ## Remarks
 
-The shape is `read(offset, length)` rather than `Promise<Uint8Array>` or an async iterator, for
-reasons symmetric to the sink side and equally structural: handing over a whole array asks the
-implementation to read the entire file into memory first, and the constraint of "never caching
-a whole file in the renderer or main process" would quietly disappear in some refactor if it
-rested on discipline alone. Reading on demand keeps the sender holding only one chunk at any
-moment.
+形状是 `read(offset, length)` 而不是 `Promise<Uint8Array>` 或异步迭代器，理由与 sink 那条
+对称且同样是结构性的：交出整个数组等于要求实现先把整个文件读进内存，而「不在 renderer 或
+main 整体缓存文件」这条约束一旦只靠纪律维持，就会在某次重构里安静地消失。按需读则让
+发送端在任意时刻只持有一块。
 
-`length` is supplied by the state machine, always ≤ 256 KiB, and `offset` always equals the
-number of bytes read so far — the implementation does not need to track progress itself, nor
-should it assume the caller will re-read a range.
+`length` 由状态机给，恒 ≤ 256 KiB，且 `offset` 恒等于此前已读出的字节数——实现不需要
+自己记进度，也不该假设调用方会重读某一段。
 
 ## Properties
 
@@ -25,9 +22,9 @@ should it assume the caller will re-read a range.
 readonly totalBytes: number;
 ```
 
-Defined in: [provider/types.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L136)
+Defined in: [provider/types.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L136)
 
-Total byte count; used for the `totalBytes` of `TRANSFER_START` and for quota pre-checks.
+总字节数；用于 `TRANSFER_START` 的 `totalBytes` 与限额预检。
 
 ## Methods
 
@@ -37,23 +34,21 @@ Total byte count; used for the `totalBytes` of `TRANSFER_START` and for quota pr
 close(): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L158)
+Defined in: [provider/types.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L158)
 
-Releases the handles held by this read.
+释放这次读取占用的句柄。
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-Resolves once the release completes; rejections are swallowed by the caller (there is no second
-recovery path).
+释放完成后 resolve；reject 会被调用方吞掉（没有第二条补救路径）。
 
 #### Remarks
 
-Must be idempotent: normal completion, cancellation, timeout, and dispose all trigger it. The
-sink side distinguishes terminal states with `commit` / `discard` because it has the decision
-of whether temporary artifacts should be promoted; the read side has nothing to promote, so
-there is only one exit and no terminal path can be missed.
+必须幂等：正常读完、取消、超时与 dispose 都会触发它。sink 那侧用 `commit` / `discard`
+区分终态，是因为它有「临时产物要不要转正」这个决定；读侧没有任何东西需要转正，
+因此只有一个出口，也就不存在漏掉某一条终态路径的可能。
 
 ---
 
@@ -63,21 +58,20 @@ there is only one exit and no terminal path can be missed.
 read(offset, length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [provider/types.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/types.ts#L146)
+Defined in: [provider/types.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L146)
 
-Reads `[offset, offset + length)`.
+读取 `[offset, offset + length)`。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                 |
-| --------- | -------- | ----------------------------------------------------------- |
-| `offset`  | `number` | Starting offset, equal to the number of bytes already read. |
-| `length`  | `number` | Number of bytes requested, always ≤ 256 KiB and \> 0.       |
+| Parameter | Type     | Description                          |
+| --------- | -------- | ------------------------------------ |
+| `offset`  | `number` | 起始偏移，等于此前已读出的字节数。   |
+| `length`  | `number` | 需要的字节数，恒 ≤ 256 KiB 且 \> 0。 |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
-Exactly `length` bytes. A length mismatch is treated as an implementation error and the
-transfer ends with `operation_failed` — if a short read were accepted as a normal result, the
-peer would receive a silently truncated file.
+恰好 `length` 个字节。长度不符视为实现错误，本次传输以 `operation_failed`
+终结——短读被当成正常结果的话，对端收到的是一个静默截断的文件。

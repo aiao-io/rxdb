@@ -4,9 +4,9 @@
 type RelatedItemsProviderFactory = (fkField, relatedEntityName) => (() => RelatedEntityItem[]) | undefined;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/build-editable-columns.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L27)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L28)
 
-Factory for related-entity candidate providers: returns a provider function from the foreign key field and related entity name
+关联实体候选 provider 工厂：根据外键字段和关联实体名返回 provider 函数
 
 ## Parameters
 
@@ -17,5 +17,5 @@ Factory for related-entity candidate providers: returns a provider function from
 
 ## Returns
 
-\| (() => [`RelatedEntityItem`](../interfaces/RelatedEntityItem.md)[])
+\| (() => [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[])
 \| `undefined`

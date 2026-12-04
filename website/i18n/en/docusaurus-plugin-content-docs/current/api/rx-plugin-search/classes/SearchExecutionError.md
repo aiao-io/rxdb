@@ -1,16 +1,16 @@
 # SearchExecutionError
 
-Defined in: [packages/rx-plugin-search/src/types.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L164)
+Defined in: [rx-plugin-search/src/types.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L164)
 
-Runtime execution error (SQL failure / storage unavailable); recoverable via [SearchHandle.retry](../interfaces/SearchHandle.md#retry).
+运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rx-plugin-search/interfaces/SearchHandle.md#retry) 恢复。
 
 ## Extends
 
-- [`SearchError`](SearchError.md)
+- [`SearchError`](/api/rx-plugin-search/classes/SearchError.md)
 
 ## Extended by
 
-- [`SearchQueryLimitError`](SearchQueryLimitError.md)
+- [`SearchQueryLimitError`](/api/rx-plugin-search/classes/SearchQueryLimitError.md)
 
 ## Constructors
 
@@ -24,15 +24,15 @@ new SearchExecutionError(
 ): SearchExecutionError;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L165)
+Defined in: [rx-plugin-search/src/types.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L165)
 
 #### Parameters
 
-| Parameter | Type      | Default value            | Description                                     |
-| --------- | --------- | ------------------------ | ----------------------------------------------- |
-| `message` | `string`  | `undefined`              | -                                               |
-| `cause?`  | `unknown` | `undefined`              | The original exception that triggered the error |
-| `name?`   | `string`  | `'SearchExecutionError'` | -                                               |
+| Parameter | Type      | Default value            | Description        |
+| --------- | --------- | ------------------------ | ------------------ |
+| `message` | `string`  | `undefined`              | -                  |
+| `cause?`  | `unknown` | `undefined`              | 触发错误的原始异常 |
+| `name?`   | `string`  | `'SearchExecutionError'` | -                  |
 
 #### Returns
 
@@ -40,7 +40,7 @@ Defined in: [packages/rx-plugin-search/src/types.ts:165](https://github.com/aiao
 
 #### Overrides
 
-[`SearchError`](SearchError.md).[`constructor`](SearchError.md#constructor)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`constructor`](/api/rx-plugin-search/classes/SearchError.md#constructor)
 
 ## Properties
 
@@ -50,13 +50,13 @@ Defined in: [packages/rx-plugin-search/src/types.ts:165](https://github.com/aiao
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/types.ts#L168)
+Defined in: [rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/types.ts#L168)
 
-The original exception that triggered the error
+触发错误的原始异常
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`cause`](SearchError.md#cause)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
 ---
 
@@ -66,11 +66,11 @@ The original exception that triggered the error
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`message`](SearchError.md#message)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
 ---
 
@@ -80,11 +80,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`name`](SearchError.md#name)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
 ---
 
@@ -94,11 +94,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stack`](SearchError.md#stack)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stack`](/api/rx-plugin-search/classes/SearchError.md#stack)
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -122,7 +122,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`stackTraceLimit`](SearchError.md#stacktracelimit)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stackTraceLimit`](/api/rx-plugin-search/classes/SearchError.md#stacktracelimit)
 
 ## Methods
 
@@ -132,7 +132,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -191,7 +191,7 @@ a();
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`captureStackTrace`](SearchError.md#capturestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchError.md#capturestacktrace)
 
 ---
 
@@ -201,7 +201,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -220,4 +220,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`SearchError`](SearchError.md).[`prepareStackTrace`](SearchError.md#preparestacktrace)
+[`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`prepareStackTrace`](/api/rx-plugin-search/classes/SearchError.md#preparestacktrace)

@@ -4,13 +4,15 @@
 function withPatchedOpfsProxyWorker<T>(options, run): Promise<T>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L189)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L189)
 
-Temporarily replaces `globalThis.Worker` with a Proxy that rewrites the OPFS proxy worker script URL to `opfsProxyPath`.
+用 Proxy 临时替换 `globalThis.Worker`，把 OPFS proxy worker 的脚本 URL 重写到 `opfsProxyPath`。
 
-Only takes effect when `options.opfs && options.opfsProxyPath` and the environment supports Worker; restores the original `Worker` constructor (including property descriptors) after `run` completes.
+仅在 `options.opfs && options.opfsProxyPath` 且环境支持 Worker 时生效；
+`run` 完成后恢复原 `Worker` 构造器（包括属性描述符）。
 
-Concurrency safety: patching/restoring the global `Worker` is not reentrant; it must be serialized by the outer [withGlobalOo1LoadLock](withGlobalOo1LoadLock.md) (all load entry points already wrap it uniformly). Calling this concurrently outside that lock is still unsafe.
+并发安全：本函数对全局 `Worker` 的 patch/恢复不可重入，必须由外层的 [withGlobalOo1LoadLock](/api/rx-adapter-sqlite-core/functions/withGlobalOo1LoadLock.md)
+串行覆盖（加载入口已统一包裹）；脱离该锁单独并发调用仍不安全。
 
 ## Type Parameters
 
@@ -20,13 +22,13 @@ Concurrency safety: patching/restoring the global `Worker` is not reentrant; it 
 
 ## Parameters
 
-| Parameter | Type                                                               | Description                                                              |
-| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `options` | [`Oo1LoadOptions`](../interfaces/Oo1LoadOptions.md) \| `undefined` | Load options; passes through to `run` when opfs/opfsProxyPath is missing |
-| `run`     | () => `Promise`&lt;`T`&gt;                                         | Async load function executed while Worker is patched                     |
+| Parameter | Type                                                                                        | Description                                    |
+| --------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `options` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) \| `undefined` | 加载选项；缺失 opfs/opfsProxyPath 时直通 `run` |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                  | 在 Worker 被 patch 期间执行的异步加载函数      |
 
 ## Returns
 
 `Promise`&lt;`T`&gt;
 
-The return value of `run`
+`run` 的返回值

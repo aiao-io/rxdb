@@ -8,9 +8,9 @@ sidebar_label: 'GraphQueryResult⟨T⟩'
 type GraphQueryResult<T> = T[] & object;
 ```
 
-Defined in: [rxdb-plugin-graph/src/graph-repository.interface.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-graph/src/graph-repository.interface.ts#L145)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L145)
 
-Graph query array with resource truncation state.
+带资源截断状态的图查询数组。
 
 ## Type Parameters
 
@@ -26,4 +26,4 @@ Graph query array with resource truncation state.
 readonly truncated?: boolean;
 ```
 
-True when the real result exceeds this limit, or the path search hits the internal resource cap.
+真实结果超过本次 limit，或路径搜索触及内部资源上限时为 true。

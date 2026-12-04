@@ -4,18 +4,18 @@
 function createSchemaParser(options?): SchemaParser;
 ```
 
-Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L312)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L312)
 
-Factory function that creates a SchemaParser instance.
+创建 SchemaParser 实例的工厂函数
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                      |
-| ---------- | ------------------------------------------------------------- | -------------------------------- |
-| `options?` | [`SchemaParserOptions`](../interfaces/SchemaParserOptions.md) | The parser configuration options |
+| Parameter  | Type                                                                     | Description    |
+| ---------- | ------------------------------------------------------------------------ | -------------- |
+| `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器配置选项 |
 
 ## Returns
 
-[`SchemaParser`](../classes/SchemaParser.md)
+[`SchemaParser`](/api/rx-model/classes/SchemaParser.md)
 
-A new SchemaParser instance
+新的 SchemaParser 实例

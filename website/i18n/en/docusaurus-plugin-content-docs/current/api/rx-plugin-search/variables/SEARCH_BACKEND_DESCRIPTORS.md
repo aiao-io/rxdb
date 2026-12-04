@@ -4,10 +4,15 @@
 const SEARCH_BACKEND_DESCRIPTORS: readonly SearchBackendDescriptor[];
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/backend-registry.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/backend-registry.ts#L64)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L64)
 
-All registry entries.
+全部登记项。
 
-Within the SQLite family, `sqlite-wasm` / `sqlite` / `sqliteai` can be allowed because the custom function `rxdb_fts_bigram` that CJK indexing relies on is registered in the shared base class (`Oo1ClientBase` covers `sqlite` + `sqliteai`, `SqliteClient` covers `sqlite-wasm`), rather than each adapter writing its own. `wa-sqlite`'s registration function also lives in `WaSqliteClientBase`, but its npm precompiled wasm does not include the FTS5 module, so it is registered as `unverified` (see below).
+SQLite 家族里 `sqlite-wasm` / `sqlite` / `sqliteai` 能放行，是因为 CJK 索引依赖的
+自定义函数 `rxdb_fts_bigram` 注册在共享基类里（`Oo1ClientBase` 覆盖 `sqlite` + `sqliteai`，
+`SqliteClient` 覆盖 `sqlite-wasm`），而不是各适配器各写一份。`wa-sqlite` 的注册函数
+虽也落在 `WaSqliteClientBase`，但其 npm 预编译 wasm 未编入 FTS5 模块，登记为
+`unverified`（见下）。
 
-Desktop hosts (`sqlite-electron` / `sqlite-tauri`) go through a cross-process protocol where SQL executes on the host side, and the host does not register this function — they are not in the registry, and this is exactly the reason given when they are rejected.
+桌面宿主（`sqlite-electron` / `sqlite-tauri`）走的是跨进程协议，SQL 在宿主侧执行，
+宿主并未注册该函数——它们不在表里，被拒时给出的原因也正是这一条。

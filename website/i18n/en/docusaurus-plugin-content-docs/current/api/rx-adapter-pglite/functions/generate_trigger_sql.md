@@ -4,26 +4,28 @@
 function generate_trigger_sql(entityMetadata, options): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/table/trigger\_sql.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/table/trigger_sql.ts#L94)
+Defined in: [rx-adapter-pglite/src/table/trigger\_sql.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/trigger_sql.ts#L94)
 
-Generates PostgreSQL trigger SQL
+生成 PostgreSQL 触发器 SQL
 
-Generates INSERT/UPDATE/DELETE triggers for the entity table, automatically recording all data changes into the RxDBChange table. PostgreSQL triggers require the trigger function to be created first, then the trigger itself.
+为实体表生成 INSERT/UPDATE/DELETE 触发器,自动记录所有数据变更到 RxDBChange 表
+PostgreSQL 触发器需要先创建触发器函数,然后创建触发器本身
 
-transactionId preferentially reads the transaction-local setting, which expires automatically when the transaction commits or rolls back. The generation-time transactionId is kept only as a fallback for compatibility with legacy callers.
+transactionId 优先读取事务局部 setting，事务提交或回滚后自动失效。
+生成期 transactionId 仅保留为兼容旧调用方的 fallback。
 
 ## Parameters
 
-| Parameter        | Type                                                        | Description     |
-| ---------------- | ----------------------------------------------------------- | --------------- |
-| `entityMetadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
-| `options`        | `TriggerOptions`                                            | Trigger options |
+| Parameter        | Type                                                       | Description |
+| ---------------- | ---------------------------------------------------------- | ----------- |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `options`        | `TriggerOptions`                                           | 触发器选项  |
 
 ## Returns
 
 `string`
 
-The complete trigger SQL statement
+完整的触发器 SQL 语句
 
 ## Example
 
@@ -31,7 +33,7 @@ The complete trigger SQL statement
 const sql = generate_trigger_sql(todoMetadata, { branchId: 'main' });
 await adapter.exec(sql);
 
-// Kept for legacy callers: generation-time transactionId fallback
+// 为旧调用方保留生成期 transactionId fallback
 const sqlWithTx = generate_trigger_sql(todoMetadata, { branchId: 'main', transactionId: 'tx-123' });
 await adapter.exec(sqlWithTx);
 ```

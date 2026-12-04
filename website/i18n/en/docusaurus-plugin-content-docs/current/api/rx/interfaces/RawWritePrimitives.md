@@ -1,14 +1,17 @@
 # RawWritePrimitives
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L73)
+Defined in: [rx/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L73)
 
-The five write primitives before interception
+未经拦截的五个写原语
 
 ## Remarks
 
-Captured as-is at install time, for two kinds of callers: **the bootstrap phase** (`bootstrapTransaction` — table creation and migrations are not user changes; capturing them would make whole-database rows sprout out of nowhere in the working tree), and **the capture runtime itself** (the hook wraps a layer around the primitives, and must be able to obtain the layer that does not contain itself, otherwise it recurses).
+安装时原样留存，供两类调用方使用：**引导期**（`bootstrapTransaction` —— 建表与迁移不属于
+任何用户变更，捕获它们会在工作树里凭空长出整库的行），以及**捕获运行时自己**
+（钩子要在原语外面加一层，必须能拿到不含自己的那一层，否则递归）。
 
-All five functions here are **bound to the host they were installed on**. The one that needs rebinding per calling host (`mergeChanges`) is provided separately by [MergeChangesNext](../type-aliases/MergeChangesNext.md) and does not go through here.
+这里的五个函数都**绑死在安装宿主上**。需要按调用宿主重新绑定的那一个（`mergeChanges`）由
+[MergeChangesNext](/api/rx/type-aliases/MergeChangesNext.md) 单独提供，不走这里。
 
 ## Methods
 
@@ -18,9 +21,9 @@ All five functions here are **bound to the host they were installed on**. The on
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L91)
+Defined in: [rx/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L91)
 
-Unintercepted `deleteByIds`
+未拦截的 `deleteByIds`
 
 #### Parameters
 
@@ -45,17 +48,17 @@ mergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L78)
+Defined in: [rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L78)
 
-Unintercepted local `mergeChanges` overload
+未拦截的本地 `mergeChanges` 重载
 
 #### Parameters
 
-| Parameter          | Type                                                             |
-| ------------------ | ---------------------------------------------------------------- |
-| `actions`          | [`SwitchVersionActions`](SwitchVersionActions.md)                |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                        |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 #### Returns
 
@@ -69,15 +72,15 @@ Unintercepted local `mergeChanges` overload
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L85)
+Defined in: [rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L85)
 
-Unintercepted `switchBranch`
+未拦截的 `switchBranch`
 
 #### Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
-| `options` | [`SwitchBranchOptions`](SwitchBranchOptions.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
 
@@ -91,16 +94,16 @@ Unintercepted `switchBranch`
 transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L75)
+Defined in: [rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L75)
 
-Unintercepted [RxDBAdapterLocalBase.transaction](../classes/RxDBAdapterLocalBase.md#transaction)
+未拦截的 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)
 
 #### Parameters
 
-| Parameter         | Type                                                  |
-| ----------------- | ----------------------------------------------------- |
-| `fun`             | [`TransactionFun`](../type-aliases/TransactionFun.md) |
-| `transactionLog?` | `boolean`                                             |
+| Parameter         | Type                                                       |
+| ----------------- | ---------------------------------------------------------- |
+| `fun`             | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
+| `transactionLog?` | `boolean`                                                  |
 
 #### Returns
 
@@ -114,9 +117,9 @@ Unintercepted [RxDBAdapterLocalBase.transaction](../classes/RxDBAdapterLocalBase
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [packages/rx/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L88)
+Defined in: [rx/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L88)
 
-Unintercepted `upsertMany`
+未拦截的 `upsertMany`
 
 #### Type Parameters
 

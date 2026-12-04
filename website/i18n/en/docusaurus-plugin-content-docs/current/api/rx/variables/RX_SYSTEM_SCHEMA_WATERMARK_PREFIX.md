@@ -4,12 +4,18 @@
 const RX_SYSTEM_SCHEMA_WATERMARK_PREFIX: '__rxdb_system_schema__:';
 ```
 
-Defined in: [packages/rx/src/system/migration.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L77)
+Defined in: [rx/src/system/migration.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L77)
 
-Name prefix of the watermark row for the system table structure version.
+系统表结构水位行的名字前缀
 
 ## Remarks
 
-The watermark does not get its own table; it **borrows one row of `rxdb_migration`**: the name looks like `__rxdb_system_schema__:6`, with the version number encoded after the prefix. This way "read the version" and "record the version" naturally reuse the existing unique index and transaction semantics of the migration table — the version bump and the DDL batch that produces it land in the same transaction, so there is no intermediate state where "the DDL succeeded but the version was not recorded".
+水位不单开一张表，而是**借 `rxdb_migration` 的一行**记录：名字形如
+`__rxdb_system_schema__:6`，版本号编码在前缀之后。这样「读版本」和「记版本」天然复用
+迁移表已有的唯一索引与事务语义——版本推进和产生它的那批 DDL 在同一个事务里落盘，
+不存在「DDL 成功但版本没记上」的中间态。
 
-The cost is that this prefix sits inside the user migration namespace: the double underscores exist to avoid colliding with user migration names. [getRxDBSystemVersionState](../functions/getRxDBSystemVersionState.md) recognizes it via `startsWith`, so **the prefix must never change once released** — changing it would make the watermark rows of existing databases disappear en masse, and [isCurrentRxDBSystemVersion](../functions/isCurrentRxDBSystemVersion.md) would judge an already-up-to-date database as needing a migration, then hit the unique index while backfilling.
+代价是这个前缀落在了用户迁移的命名空间里：双下划线包裹是为了不与用户迁移名相撞。
+[getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 按 `startsWith` 认它，所以**前缀一旦发布就不能改**——
+改了等于既有库的水位行集体失踪，[isCurrentRxDBSystemVersion](/api/rx/functions/isCurrentRxDBSystemVersion.md) 会把一个已经是最新的库
+判成需要迁移，并在补记时撞上唯一索引。

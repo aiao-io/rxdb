@@ -4,25 +4,26 @@
 function computeRxDBSchemaFingerprint(entities): string;
 ```
 
-Defined in: [packages/rx/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/schema-fingerprint.ts#L42)
+Defined in: [rx/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/schema-fingerprint.ts#L42)
 
-Computes the entity structure fingerprint.
+计算实体结构指纹。
 
 ## Parameters
 
-| Parameter  | Type                                                     | Description                                          |
-| ---------- | -------------------------------------------------------- | ---------------------------------------------------- |
-| `entities` | readonly [`EntityType`](../type-aliases/EntityType.md)[] | The entity classes (system entities may be mixed in) |
+| Parameter  | Type                                                          | Description              |
+| ---------- | ------------------------------------------------------------- | ------------------------ |
+| `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 实体类（可混入系统实体） |
 
 ## Returns
 
 `string`
 
-A 64-digit hexadecimal SHA-256.
+64 位十六进制 SHA-256
 
 ## Remarks
 
-System entities do not take part: the system table structure is gated separately by `RX_SYSTEM_SCHEMA_VERSION`. Independent of entity declaration order; changes to field constraints, literal defaults, relations, indexes, foreign keys, or feature switches alter the fingerprint, while display text and function defaults do not.
+系统实体不参与：系统表结构由 `RX_SYSTEM_SCHEMA_VERSION` 单独把关。与实体声明顺序无关；
+字段约束、字面默认值、关系、索引、外键、特性开关变化都会改变指纹，展示文案和函数默认值不会。
 
 ## Example
 

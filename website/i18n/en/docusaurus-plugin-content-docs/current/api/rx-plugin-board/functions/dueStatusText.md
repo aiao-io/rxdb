@@ -4,9 +4,9 @@
 function dueStatusText(dueDate, today): string;
 ```
 
-Defined in: [packages/rx-plugin-board/src/due-status.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/due-status.ts#L25)
+Defined in: [rx-plugin-board/src/due-status.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/due-status.ts#L21)
 
-Due date text: overdue / today use words, color is only auxiliary (US-539 interaction convention "card" row).
+截止日文字：逾期 / 今天用文字说明，颜色只作辅助（US-539 交互约定「卡片」行）。
 
 ## Parameters
 

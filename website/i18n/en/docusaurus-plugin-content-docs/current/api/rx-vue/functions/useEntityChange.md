@@ -4,32 +4,32 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L101)
+Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/use-entity-change.ts#L101)
 
-Bridges the entity's patch stream into Vue's reactivity system so in-place mutations are reflected in the view in real time.
+把实体的 patch 流桥接到 Vue 响应式系统，让原地修改能实时反映到视图。
 
 ## Type Parameters
 
-| Type Parameter                                        | Description          |
-| ----------------------------------------------------- | -------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | Entity instance type |
+| Type Parameter                                        | Description  |
+| ----------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | 实体实例类型 |
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                                                                                                                  |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `entity`   | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt;                  | The entity instance to watch; may be a constant, a `Ref` or a getter. No subscription is established while it is `undefined` |
-| `options?` | [`EntityChangeOptions`](../interfaces/EntityChangeOptions.md) | See [EntityChangeOptions](../interfaces/EntityChangeOptions.md)                                                              |
+| Parameter  | Type                                                                   | Description                                                              |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `entity`   | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt;                           | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅 |
+| `options?` | [`EntityChangeOptions`](/api/rx-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-vue/interfaces/EntityChangeOptions.md)  |
 
 ## Returns
 
-[`EntityChangeResource`](../interfaces/EntityChangeResource.md)&lt;`T`&gt;
+[`EntityChangeResource`](/api/rx-vue/interfaces/EntityChangeResource.md)&lt;`T`&gt;
 
-See [EntityChangeResource](../interfaces/EntityChangeResource.md)
+见 [EntityChangeResource](/api/rx-vue/interfaces/EntityChangeResource.md)
 
 ## Throws
 
-An RxDBError thrown by `getEntityStatus` when what was passed in is not a mounted RxDB entity instance
+RxDBError 传入的不是已挂载的 RxDB 实体实例时，由 `getEntityStatus` 抛出
 
 ## Example
 
@@ -38,7 +38,7 @@ An RxDBError thrown by `getEntityStatus` when what was passed in is not a mounte
 import { useEntityChange } from '@aiao/rx-vue';
 
 const props = defineProps<{ todo: Todo }>();
-// Re-renders only after input pauses for 200ms; destructure value into a top-level Ref so the template auto-unwraps it
+// 输入停止 200ms 后才重渲染；把 value 解构成顶层 Ref，模板才会自动解包
 const { value: todo } = useEntityChange(() => props.todo, { debounceTime: 200 });
 </script>
 
@@ -49,10 +49,14 @@ const { value: todo } = useEntityChange(() => props.todo, { debounceTime: 200 })
 
 ## Remarks
 
-Entities are mutable-in-place class instances, so Vue's reactivity system cannot see their field changes. When an entity being edited needs live previews in multiple places, use this hook to connect `patches$` into the render dependencies.
+实体是原地可变的类实例，Vue 的响应式系统看不到它们的字段变化。编辑中的实体需要
+在多处实时预览时，用这个 hook 把 `patches$` 接进渲染依赖。
 
-`patches$` carries `shareReplay(1)`: if the entity already had patches before subscription, a replay is received **immediately**, so `revision` may become `1` right after the subscription is established.
+`patches$` 带 `shareReplay(1)`：订阅时如果该实体此前已有 patch，会**立即**收到一次
+重放，因此 `revision` 可能在建立订阅后马上变成 `1`。
 
-The subscription is cleaned up automatically when the scope is destroyed; when the entity or time window changes, the old subscription is unsubscribed first and then rebuilt.
+订阅随作用域销毁自动清理；实体或时间窗变化时先退订旧订阅再重建。
 
-Equivalent implementations on the other two frameworks: Angular's `RxDBEntityChangeDirective` (OnPush views use `markForCheck`), React's `useEntityChange` (snapshot + revision). Time-window logic is shared via `@aiao/utils`'s `withTimeWindows`, with identical semantics across all three frameworks.
+三端等价实现：Angular 的 `RxDBEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
+React 的 `useEntityChange`（快照 + revision）。时间窗判定共用
+`@aiao/utils` 的 `withTimeWindows`，三端语义完全一致。

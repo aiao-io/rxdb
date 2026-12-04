@@ -4,35 +4,35 @@
 function readCurrentBranchId(tx, tableSet): Promise<string>;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L38)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L38)
 
-Reads the current branch id (activated takes precedence, otherwise main), for rebuilding triggers.
+读当前分支 id（activated 优先，否则 main），供重建触发器使用。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                                                                                                              |
-| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `tx`       | [`SqlExecutor`](../type-aliases/SqlExecutor.md)            | Executor of the current transaction                                                                                                      |
-| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | The table set this instance is mounted on: when mounted on a writable checkout, it reads the branch held by that table set (US-314 B1.4) |
+| Parameter  | Type                                                                     | Description                                                             |
+| ---------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `tx`       | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md) | 当前事务的执行器                                                        |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                | 本实例挂的表集：挂在可写检出位上时读的是那套表持有的分支（US-314 B1.4） |
 
 ## Returns
 
 `Promise`&lt;`string`&gt;
 
-The current active branch id
+当前活跃分支 id
 
 ## Throws
 
-[RxDBAdapterSqliteError](../classes/RxDBAdapterSqliteError.md) when the metadata is missing columns or no branch can be read at all, causing the transaction to roll back
+[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 元数据缺列或读不到任何分支时抛出，让事务回滚
 
 ## Remarks
 
-It must **not** go through `versionManager.getCurrentBranch()`:
-under C2, repository reads and writes through the real adapter enqueue again (concurrency 1). When `pullRepository` calls
-`executor.mergeChanges(..., disableTriggers=true)` inside an outer `adapter.transaction`,
-the queue slot is still held by the outer transaction; enqueueing again to read the branch queues behind itself and hangs forever.
-Here SQL is issued directly through the current transaction's executor.
+**不能**走 `versionManager.getCurrentBranch()`：
+C2 下仓库读写经真实适配器会重新入队（并发度 1）。`pullRepository` 在外层
+`adapter.transaction` 里调 `executor.mergeChanges(..., disableTriggers=true)` 时，
+队列槽位仍被外层事务占用；再入队读分支会排在自己身后永久挂起。
+这里经当前事务 executor 直发 SQL。
 
-The judgment itself lives in `read_current_branch_id.ts`; this function only flattens the shape of `execute`'s result
-(wrapped in `results[0]`) into the flat shape that one wants: when the two were written separately, the `?? 'id'` fallback
-deletion only landed in one of them.
+判定本身在 `read_current_branch_id.ts`，本函数只把 `execute` 的结果形状
+（包在 `results[0]` 里）摊成那一份要的扁平形状：两份各写一遍的时候，`?? 'id'` 兜底的
+那次删除只落在了其中一份上。

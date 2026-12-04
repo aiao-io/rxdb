@@ -1,8 +1,8 @@
 # RxDBCapabilityClaim
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L31)
+Defined in: [rx/src/system/capability-watermark.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L31)
 
-One capability claim: who (`packageSpecifier`) enabled which version of which capability (`capability`) on this database.
+一次能力认领：谁（`packageSpecifier`）在这个库上启用了哪个能力（`capability`）的哪一版。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One capability claim: who (`packageSpecifier`) enabled which version of which ca
 readonly capability: string;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L33)
+Defined in: [rx/src/system/capability-watermark.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L33)
 
-The capability name, same value as the `IRxDBPlugin.name` of the plugin that contributes it
+能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值
 
 ---
 
@@ -24,9 +24,9 @@ The capability name, same value as the `IRxDBPlugin.name` of the plugin that con
 readonly packageSpecifier: string;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L39)
+Defined in: [rx/src/system/capability-watermark.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L39)
 
-The package specifier, e.g. `@aiao/rx-plugin-working-tree`; reported to the user as-is when unclaimed
+包说明符，如 `@aiao/rx-plugin-working-tree`；未认领时原样报给用户
 
 ---
 
@@ -36,6 +36,6 @@ The package specifier, e.g. `@aiao/rx-plugin-working-tree`; reported to the user
 readonly version: number;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L36)
+Defined in: [rx/src/system/capability-watermark.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L36)
 
-The capability version, a positive integer; comparison is the claimer's own responsibility (core only tracks "whether someone claimed it")
+能力版本，正整数；比对由认领方自己负责（核心只管「有没有人认领」）

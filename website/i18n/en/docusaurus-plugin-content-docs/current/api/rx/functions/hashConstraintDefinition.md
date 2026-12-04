@@ -4,9 +4,9 @@
 function hashConstraintDefinition(definition): string;
 ```
 
-Defined in: [packages/rx/src/entity/constraint-name.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/constraint-name.ts#L30)
+Defined in: [rx/src/entity/constraint-name.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/constraint-name.ts#L30)
 
-The 8-character hash of the normalized definition (FNV-1a 32-bit, lowercase hex).
+规范化定义的 8 位哈希（FNV-1a 32 位，hex 小写）。
 
 ## Parameters
 

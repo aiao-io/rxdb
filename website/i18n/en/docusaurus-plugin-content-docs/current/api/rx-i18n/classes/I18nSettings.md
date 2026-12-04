@@ -1,8 +1,8 @@
 # I18nSettings
 
-Defined in: [entities.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L19)
+Defined in: [entities.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L19)
 
-Language state of the current device; not synced across devices.
+当前设备的语言状态；不参与跨设备同步。
 
 ## Constructors
 
@@ -24,9 +24,9 @@ new I18nSettings(): I18nSettings;
 defaultLocale: string;
 ```
 
-Defined in: [entities.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L27)
+Defined in: [entities.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L27)
 
-Application default locale.
+应用默认语言。
 
 ---
 
@@ -36,9 +36,9 @@ Application default locale.
 deviceLocale: string;
 ```
 
-Defined in: [entities.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L23)
+Defined in: [entities.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L23)
 
-Host-probed locale.
+宿主探测语言。
 
 ---
 
@@ -48,9 +48,9 @@ Host-probed locale.
 devicePreferredLocale: string | null;
 ```
 
-Defined in: [entities.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L25)
+Defined in: [entities.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L25)
 
-Locale explicitly chosen by the user on this device.
+用户在本设备显式选择的语言。
 
 ---
 
@@ -60,9 +60,9 @@ Locale explicitly chosen by the user on this device.
 id: string;
 ```
 
-Defined in: [entities.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L21)
+Defined in: [entities.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L21)
 
-Fixed to singleton.
+固定为 singleton。
 
 ---
 
@@ -72,6 +72,6 @@ Fixed to singleton.
 updatedAt: Date;
 ```
 
-Defined in: [entities.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n/src/entities.ts#L29)
+Defined in: [entities.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L29)
 
-Monotonically increasing local revision time, so reactive queries can detect preference changes.
+单调递增的本地修订时间，供响应式查询识别偏好变更。

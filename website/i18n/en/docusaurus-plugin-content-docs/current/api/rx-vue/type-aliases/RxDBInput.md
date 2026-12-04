@@ -8,22 +8,22 @@ sidebar_label: 'RxDBInput⟨T⟩'
 type RxDBInput<T> = RxDBSource<T> | Ref<T | undefined> | undefined;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L33)
+Defined in: [rx-vue/src/rx-vue.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L33)
 
-Database forms accepted by `provideRxDB` (Vue superset).
+`provideRxDB` 接受的数据库形态（Vue 超集）。
 
 ## Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](../../rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Remarks
 
-Two more forms are accepted beyond the cross-framework [RxDBSource](RxDBSource.md):
+在三端共享的 [RxDBSource](/api/rx-vue/type-aliases/RxDBSource.md) 之外多收两种：
 
-- `Ref<T | undefined>` — a reactive reference held by the caller, who decides when to fill it in.
-  This is a Vue-specific form, and the reason it supported async readiness before the other two frameworks.
-- `undefined` — a not-ready-yet placeholder.
+- `Ref<T | undefined>` —— 调用方自己持有的响应式引用，由调用方决定何时填上。
+  这是 Vue 独有的形态，也是它先于另外两端就支持异步就绪的原因。
+- `undefined` —— 尚未就绪的占位。
 
-Both belong to the **caller**; the provider does not take over their lifecycle. See [provideRxDB](../variables/provideRxDB.md).
+这两种都归**调用方**所有，provider 不接管它们的生命周期，见 [provideRxDB](/api/rx-vue/variables/provideRxDB.md)。

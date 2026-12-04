@@ -1,8 +1,8 @@
 # EntityComputedFieldDescriptor
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L244)
+Defined in: [rx/src/entity/entity-field.utils.ts:244](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L244)
 
-Descriptor for a computed property: exposes the real `valueType` and is always read-only.
+计算属性的描述：输出真实 `valueType`，永远只读。
 
 ## Extends
 
@@ -16,7 +16,7 @@ Descriptor for a computed property: exposes the real `valueType` and is always r
 cardinality: FieldCardinality;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L221)
+Defined in: [rx/src/entity/entity-field.utils.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L221)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:221](https://github.co
 displayName: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L220)
+Defined in: [rx/src/entity/entity-field.utils.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L220)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:220](https://github.co
 encrypted: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:228](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L228)
+Defined in: [rx/src/entity/entity-field.utils.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L228)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:228](https://github.co
 enum?: readonly string[];
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L232)
+Defined in: [rx/src/entity/entity-field.utils.ts:232](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L232)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:232](https://github.co
 field: string;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L219)
+Defined in: [rx/src/entity/entity-field.utils.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L219)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:219](https://github.co
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L223)
+Defined in: [rx/src/entity/entity-field.utils.ts:223](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L223)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:223](https://github.co
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L234)
+Defined in: [rx/src/entity/entity-field.utils.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L234)
 
 #### Inherited from
 
@@ -114,7 +114,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:234](https://github.co
 nullable: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L225)
+Defined in: [rx/src/entity/entity-field.utils.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L225)
 
 #### Inherited from
 
@@ -128,7 +128,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:225](https://github.co
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L233)
+Defined in: [rx/src/entity/entity-field.utils.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L233)
 
 #### Inherited from
 
@@ -142,7 +142,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:233](https://github.co
 primary?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L231)
+Defined in: [rx/src/entity/entity-field.utils.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L231)
 
 #### Inherited from
 
@@ -156,7 +156,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:231](https://github.co
 readonly: true;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L246)
+Defined in: [rx/src/entity/entity-field.utils.ts:246](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L246)
 
 #### Overrides
 
@@ -170,7 +170,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:246](https://github.co
 relation?: undefined;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L247)
+Defined in: [rx/src/entity/entity-field.utils.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L247)
 
 ---
 
@@ -180,7 +180,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:247](https://github.co
 required: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L226)
+Defined in: [rx/src/entity/entity-field.utils.ts:226](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L226)
 
 #### Inherited from
 
@@ -194,7 +194,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:226](https://github.co
 searchable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L230)
+Defined in: [rx/src/entity/entity-field.utils.ts:230](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L230)
 
 #### Inherited from
 
@@ -208,7 +208,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:230](https://github.co
 sortable?: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L229)
+Defined in: [rx/src/entity/entity-field.utils.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L229)
 
 #### Inherited from
 
@@ -222,7 +222,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:229](https://github.co
 source: 'computed';
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L245)
+Defined in: [rx/src/entity/entity-field.utils.ts:245](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L245)
 
 ---
 
@@ -232,7 +232,7 @@ Defined in: [packages/rx/src/entity/entity-field.utils.ts:245](https://github.co
 unique: boolean;
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:227](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L227)
+Defined in: [rx/src/entity/entity-field.utils.ts:227](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L227)
 
 #### Inherited from
 
@@ -259,7 +259,7 @@ valueType:
   | "json";
 ```
 
-Defined in: [packages/rx/src/entity/entity-field.utils.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L222)
+Defined in: [rx/src/entity/entity-field.utils.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L222)
 
 #### Inherited from
 

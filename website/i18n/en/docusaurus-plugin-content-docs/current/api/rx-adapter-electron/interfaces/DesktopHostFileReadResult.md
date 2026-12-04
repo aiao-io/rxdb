@@ -1,8 +1,8 @@
 # DesktopHostFileReadResult
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:331
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L331)
 
-One frame of a `file.read` result.
+`file.read` 的一帧结果。
 
 ## Properties
 
@@ -12,9 +12,9 @@ One frame of a `file.read` result.
 readonly chunk: Uint8Array<ArrayBuffer>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:333
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:333](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L333)
 
-This frame's content; when `length` reaches the end of the file it may be shorter than requested. The host buffer must be a plain `ArrayBuffer` (same as above).
+本帧内容；`length` 覆盖到文件尾时可能短于请求长度。宿主缓冲区必为普通 `ArrayBuffer`（同上）。
 
 ---
 
@@ -24,6 +24,6 @@ This frame's content; when `length` reaches the end of the file it may be shorte
 readonly eof: boolean;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:335
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:335](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L335)
 
-`true` when this frame read to the end of the file.
+本帧读到文件尾时为 `true`。

@@ -4,29 +4,29 @@
 function buildPropertyColumn(config): ColumnDefine;
 ```
 
-Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L241)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L241)
 
-Builds a VTable ColumnDefine based on the property type configuration.
+根据属性类型配置构建 VTable ColumnDefine
 
-Handles all 11 PropertyType kinds:
+处理全部 11 种 PropertyType：
 
-- uuid / string / number / integer → text display + input-editor (when not read-only)
-- enum → text display + list-editor dropdown (when not read-only)
+- uuid / string / number / integer → 文本显示 + input-editor（非只读时）
+- enum → 文本显示 + list-editor 下拉框（非只读时）
 - boolean → switch cellType
-- date → local time formatting + date-editor datetime picker (when not read-only)
-- stringArray → comma-separated display + tags-editor tag input (when not read-only)
-- numberArray → comma-separated display + number-tags-editor numeric tag input (when not read-only)
-- keyValue → JSON string display + key-value-editor key/value editor (when not read-only)
-- json → JSON string display + json-editor text area (when not read-only)
+- date → 本地时间格式化 + date-editor 日期时间选择器（非只读时）
+- stringArray → 逗号分隔显示 + tags-editor 标签输入（非只读时）
+- numberArray → 逗号分隔显示 + number-tags-editor 数字标签输入（非只读时）
+- keyValue → JSON 字符串显示 + key-value-editor 键值对编辑器（非只读时）
+- json → JSON 字符串显示 + json-editor 文本区域（非只读时）
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                       |
-| --------- | --------------------------------------------------------------- | --------------------------------- |
-| `config`  | [`PropertyColumnConfig`](../interfaces/PropertyColumnConfig.md) | The property column configuration |
+| Parameter | Type                                                                       | Description |
+| --------- | -------------------------------------------------------------------------- | ----------- |
+| `config`  | [`PropertyColumnConfig`](/api/rx-model/interfaces/PropertyColumnConfig.md) | 属性列配置  |
 
 ## Returns
 
 `ColumnDefine`
 
-The built VTable ColumnDefine
+构建好的 VTable ColumnDefine

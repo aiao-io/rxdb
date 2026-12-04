@@ -4,16 +4,16 @@
 function assertClaimedCapabilities(migrationNames, claimedCapabilities): void;
 ```
 
-Defined in: [packages/rx/src/system/capability-watermark.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L127)
+Defined in: [rx/src/system/capability-watermark.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/capability-watermark.ts#L127)
 
-Guard for unclaimed capabilities.
+未认领能力守卫
 
 ## Parameters
 
-| Parameter             | Type                          | Description                                      |
-| --------------------- | ----------------------------- | ------------------------------------------------ |
-| `migrationNames`      | readonly `string`[]           | All row names in the database's `rxdb_migration` |
-| `claimedCapabilities` | `ReadonlySet`&lt;`string`&gt; | Names of capabilities registered in this process |
+| Parameter             | Type                          | Description                      |
+| --------------------- | ----------------------------- | -------------------------------- |
+| `migrationNames`      | readonly `string`[]           | 库里 `rxdb_migration` 的全部行名 |
+| `claimedCapabilities` | `ReadonlySet`&lt;`string`&gt; | 本进程已注册的能力名             |
 
 ## Returns
 
@@ -21,10 +21,12 @@ Guard for unclaimed capabilities.
 
 ## Throws
 
-[UnclaimedRxDBCapabilityError](../classes/UnclaimedRxDBCapabilityError.md) When an unclaimed capability exists.
+[UnclaimedRxDBCapabilityError](/api/rx/classes/UnclaimedRxDBCapabilityError.md) 存在无人认领的能力时
 
 ## Remarks
 
-Claiming is judged by **capability name** only; version mismatches belong to the claimer's own fail-closed behavior (a plugin knows better than the core whether it can read an older version's tables). If the core also did version comparison, every plugin version bump would have to wait for the core to let it through.
+只按**能力名**判定认领与否；版本不等归认领方自己的 fail-closed（插件比核心更清楚自己
+能不能读旧版的表）。核心若也插一脚版本比对，插件每加一版就要等核心跟着放行。
 
-When multiple version rows exist for the same capability, only the highest one is reported: an upgraded database keeps both v1 and v2 rows, and reporting each row would make the user think two packages are missing.
+同一能力的多条版本行只报最高的那一条：升级过的库会留下 v1、v2 两行，逐行报会让用户
+以为缺两个包。

@@ -1,12 +1,12 @@
 # P2PFileManifest
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L7)
+Defined in: [rx-plugin-p2p/src/chunking.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L7)
 
-A file manifest; once a manifest is published, `chunkSize` and `chunkHashes` must never be rewritten.
+文件清单；清单一旦发布，`chunkSize` 与 `chunkHashes` 不得再改写。
 
 ## Extended by
 
-- [`P2PManifestRecord`](P2PManifestRecord.md)
+- [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ A file manifest; once a manifest is published, `chunkSize` and `chunkHashes` mus
 readonly chunkHashes: readonly string[];
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L17)
+Defined in: [rx-plugin-p2p/src/chunking.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L17)
 
-SHA-256 of each chunk (lowercase hex), in chunk order.
+每块的 SHA-256（小写 hex），按块序排列。
 
 ---
 
@@ -28,9 +28,9 @@ SHA-256 of each chunk (lowercase hex), in chunk order.
 readonly chunkSize: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L15)
+Defined in: [rx-plugin-p2p/src/chunking.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L15)
 
-Fixed chunk size (the last chunk may be shorter); the chunking follows the requester's manifest.
+定长块大小（末块可更短）；块划分以请求方清单为准。
 
 ---
 
@@ -40,9 +40,9 @@ Fixed chunk size (the last chunk may be shorter); the chunking follows the reque
 readonly contentHash: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L9)
+Defined in: [rx-plugin-p2p/src/chunking.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L9)
 
-SHA-256 of the whole file (lowercase hex), the content-addressing primary key.
+整个文件的 SHA-256（小写 hex），内容寻址的主键。
 
 ---
 
@@ -52,9 +52,9 @@ SHA-256 of the whole file (lowercase hex), the content-addressing primary key.
 readonly fileName: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L11)
+Defined in: [rx-plugin-p2p/src/chunking.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L11)
 
-File name for display; not part of content verification.
+展示用文件名；不参与内容校验。
 
 ---
 
@@ -64,9 +64,9 @@ File name for display; not part of content verification.
 readonly holderId?: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L21)
+Defined in: [rx-plugin-p2p/src/chunking.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L21)
 
-The holder is derived from the authenticated identity; the base chunking API may leave it unset for now, but it must exist when publishing a sync manifest.
+持有者由认证身份派生；基础分块 API 可暂不设置，发布同步清单时必须存在。
 
 ---
 
@@ -76,9 +76,9 @@ The holder is derived from the authenticated identity; the base chunking API may
 readonly size: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L13)
+Defined in: [rx-plugin-p2p/src/chunking.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L13)
 
-File size in bytes.
+文件字节数。
 
 ---
 
@@ -88,9 +88,9 @@ File size in bytes.
 readonly sourceUrl?: string;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L19)
+Defined in: [rx-plugin-p2p/src/chunking.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L19)
 
-Server fallback download URL.
+服务器回退下载地址。
 
 ---
 
@@ -100,6 +100,6 @@ Server fallback download URL.
 readonly updatedAt?: number;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L23)
+Defined in: [rx-plugin-p2p/src/chunking.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L23)
 
-The moment the manifest's holder record was last updated.
+清单最后一次持有声明更新时间。

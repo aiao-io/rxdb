@@ -1,8 +1,8 @@
 # ResolvedReplayOptions
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L54)
+Defined in: [rx-plugin-replay/src/options.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L54)
 
-Options with defaults filled in and validated.
+补齐默认值、校验过的选项。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Options with defaults filled in and validated.
 readonly createRecordingDb: ReplayRecordingDbFactory;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L55)
+Defined in: [rx-plugin-replay/src/options.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L55)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rx-plugin-replay/src/options.ts:55](https://github.com/aia
 readonly flush: object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L57)
+Defined in: [rx-plugin-replay/src/options.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L57)
 
 #### intervalMs
 
@@ -44,7 +44,7 @@ readonly maxEvents: number;
 readonly limits: object;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L56)
+Defined in: [rx-plugin-replay/src/options.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L56)
 
 #### sessionBytes
 
@@ -66,4 +66,4 @@ readonly storeBytes: number;
 readonly record: RxDBReplayRecordOptions;
 ```
 
-Defined in: [packages/rx-plugin-replay/src/options.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-replay/src/options.ts#L58)
+Defined in: [rx-plugin-replay/src/options.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L58)

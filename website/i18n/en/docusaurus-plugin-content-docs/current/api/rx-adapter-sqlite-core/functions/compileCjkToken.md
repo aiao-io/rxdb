@@ -4,24 +4,24 @@
 function compileCjkToken(token): string | undefined;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L88)
+Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L88)
 
-Query-side transform: compiles a query token into an FTS5 MATCH fragment.
+查询侧变换：把一个查询 token 编译成 FTS5 MATCH 片段。
 
 ## Parameters
 
-| Parameter | Type     | Description                                            |
-| --------- | -------- | ------------------------------------------------------ |
-| `token`   | `string` | Cleaned query token (without FTS5 reserved characters) |
+| Parameter | Type     | Description                              |
+| --------- | -------- | ---------------------------------------- |
+| `token`   | `string` | 已清洗的查询 token（不含 FTS5 保留字符） |
 
 ## Returns
 
 `string` \| `undefined`
 
-MATCH fragment; returns `undefined` for non-CJK tokens, leaving the caller to compile them with the original rules
+MATCH 片段；非 CJK token 返回 `undefined`，交由调用方按原有规则编译
 
 ## Remarks
 
-- CJK runs of ≥2 characters are cut into bigrams joined with `AND`, giving "approximate contiguous substring" semantics:
-  `数据库优化` does not hit `数据库索引优化` (missing `库优`), which matches intuition.
-- A single character cannot form a bigram, so it degrades to `("X" OR "X"*)` prefix matching, hitting bigrams that start with that character.
+- ≥2 字的 CJK 段切成 bigram 后用 `AND` 连接，得到「近似连续子串」语义：
+  `数据库优化` 不会命中 `数据库索引优化`（缺 `库优`），符合直觉。
+- 单字无法构成 bigram，退化为 `("X" OR "X"*)` 前缀匹配，命中以该字开头的 bigram。

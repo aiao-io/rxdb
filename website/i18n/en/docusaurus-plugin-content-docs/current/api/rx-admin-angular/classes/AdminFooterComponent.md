@@ -1,8 +1,8 @@
 # AdminFooterComponent
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L13)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L13)
 
-Footer: copyright information and ICP filing number. Not rendered when the layout does not show the footer.
+页脚：版权信息与备案号。布局不显示页脚时不渲染。
 
 ## Constructors
 
@@ -31,7 +31,7 @@ protected readonly copyright: Signal<{
 }>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L19)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L19)
 
 ---
 
@@ -41,7 +41,7 @@ Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:19](https://githu
 protected readonly copyrightText: Signal<string>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L20)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L20)
 
 ---
 
@@ -51,7 +51,7 @@ Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:20](https://githu
 protected readonly icpHref: Signal<string | undefined>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L24)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L24)
 
 ---
 
@@ -61,7 +61,7 @@ Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:24](https://githu
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L17)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L17)
 
 ---
 
@@ -71,7 +71,7 @@ Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:17](https://githu
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L18)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L18)
 
 ---
 
@@ -81,16 +81,16 @@ Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:18](https://githu
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxdb-admin-angular/src/layout/footer.component.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin-angular/src/layout/footer.component.ts#L16)
+Defined in: [rx-admin-angular/src/layout/footer.component.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/footer.component.ts#L16)
 
-Translates shell text.
+翻译外壳文案。
 
 #### Parameters
 
-| Parameter | Type                                | Description     |
-| --------- | ----------------------------------- | --------------- |
-| `key`     | `string`                            | Text key.       |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU parameters. |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 

@@ -4,37 +4,37 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L102)
+Defined in: [rx-react/src/use-entity-change.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/use-entity-change.ts#L102)
 
-Bridges an entity's patch stream into React rendering so in-place mutations reflect in the view in real time.
+把实体的 patch 流桥接到 React 渲染，让原地修改能实时反映到视图。
 
 ## Type Parameters
 
-| Type Parameter                                        | Description          |
-| ----------------------------------------------------- | -------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | Entity instance type |
+| Type Parameter                                        | Description  |
+| ----------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | 实体实例类型 |
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                                                                        |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `entity`   | `T` \| `undefined`                                            | The entity instance to observe; no subscription is created while it is `undefined` |
-| `options?` | [`EntityChangeOptions`](../interfaces/EntityChangeOptions.md) | See [EntityChangeOptions](../interfaces/EntityChangeOptions.md)                    |
+| Parameter  | Type                                                                     | Description                                                               |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `entity`   | `T` \| `undefined`                                                       | 要监听的实体实例；为 `undefined` 时不建立订阅                             |
+| `options?` | [`EntityChangeOptions`](/api/rx-react/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-react/interfaces/EntityChangeOptions.md) |
 
 ## Returns
 
-[`EntityChangeResource`](../interfaces/EntityChangeResource.md)&lt;`T`&gt;
+[`EntityChangeResource`](/api/rx-react/interfaces/EntityChangeResource.md)&lt;`T`&gt;
 
-See [EntityChangeResource](../interfaces/EntityChangeResource.md)
+见 [EntityChangeResource](/api/rx-react/interfaces/EntityChangeResource.md)
 
 ## Throws
 
-RxDBError thrown by `getEntityStatus` when the input is not a mounted RxDB entity instance
+RxDBError 传入的不是已挂载的 RxDB 实体实例时，由 `getEntityStatus` 抛出
 
 ## Example
 
 ```tsx
-// Re-renders only after input has been quiet for 200ms
+// 输入停止 200ms 后才重渲染
 const live = useEntityChange(todo, { debounceTime: 200 });
 
 return <div>{live.value?.title}</div>;
@@ -42,10 +42,15 @@ return <div>{live.value?.title}</div>;
 
 ## Remarks
 
-Entities are in-place mutable class instances, so React cannot see their field changes. Use this hook to wire `patches$` into the render dependencies when an entity being edited needs live previews in multiple places.
+实体是原地可变的类实例，React 看不到它们的字段变化。编辑中的实体需要在多处实时预览时，
+用这个 hook 把 `patches$` 接进渲染依赖。
 
-`patches$` carries `shareReplay(1)`: if the entity already had patches before subscription, one replay is received **immediately**, so `revision` may become `1` right after mount.
+`patches$` 带 `shareReplay(1)`：订阅时如果该实体此前已有 patch，会**立即**收到一次
+重放，因此 `revision` 可能在挂载后马上变成 `1`。
 
-The subscription is cleaned up automatically on component unmount; when the entity or the time window changes, the old subscription is unsubscribed before a new one is built. `revision` **keeps incrementing** across entity switches (consistent with the Vue side); only `error` is reset.
+订阅随组件卸载自动清理；实体或时间窗变化时先退订旧订阅再重建。
+`revision` 跨实体切换**继续累加**（与 Vue 侧一致），只有 `error` 会复位。
 
-Equivalent implementations across all three frameworks: Angular's `RxDBEntityChangeDirective` (uses `markForCheck` for OnPush views), Vue's `useEntityChange` (`shallowRef` + `triggerRef`). Time window decisions share `@aiao/utils` `withTimeWindows`; the semantics are identical across all three frameworks.
+三端等价实现：Angular 的 `RxDBEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
+Vue 的 `useEntityChange`（`shallowRef` + `triggerRef`）。时间窗判定共用
+`@aiao/utils` 的 `withTimeWindows`，三端语义完全一致。

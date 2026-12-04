@@ -4,9 +4,9 @@
 function createQueryBuilderController<T>(options?): QueryBuilderController<T>;
 ```
 
-Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:67
+Defined in: [rx-model/dist/query-builder/services/headless.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/headless.d.ts#L67)
 
-Creates a headless controller that reuses the existing query services.
+创建复用现有查询服务的 headless 控制器。
 
 ## Type Parameters
 
@@ -16,10 +16,10 @@ Creates a headless controller that reuses the existing query services.
 
 ## Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `options?` | [`QueryBuilderControllerOptions`](../interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
+| Parameter  | Type                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`QueryBuilderControllerOptions`](/api/rx-model-angular/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns
 
-[`QueryBuilderController`](../classes/QueryBuilderController.md)&lt;`T`&gt;
+[`QueryBuilderController`](/api/rx-model-angular/classes/QueryBuilderController.md)&lt;`T`&gt;

@@ -1,10 +1,10 @@
 # DevToolsConnector
 
-Defined in: [connector.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L131)
+Defined in: [connector.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L131)
 
-RxDB DevTools connector.
+RxDB DevTools 连接器。
 
-The current protocol supports a single RxDB instance; re-initializing with the same instance is idempotent.
+当前协议只支持一个 RxDB 实例；同实例重复初始化是幂等操作。
 
 ## Constructors
 
@@ -14,13 +14,13 @@ The current protocol supports a single RxDB instance; re-initializing with the s
 new DevToolsConnector(options?): DevToolsConnector;
 ```
 
-Defined in: [connector.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L201)
+Defined in: [connector.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L201)
 
 #### Parameters
 
-| Parameter  | Type                                                  | Description                                                                                                                      |
-| ---------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `options?` | [`DevToolsOptions`](../interfaces/DevToolsOptions.md) | Connector configuration; for defaults see the `@defaultValue` of each [DevToolsOptions](../interfaces/DevToolsOptions.md) member |
+| Parameter  | Type                                                                | Description                                                                                                     |
+| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `options?` | [`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md) | 连接器配置，缺省项见 [DevToolsOptions](/api/rx-devtools/interfaces/DevToolsOptions.md) 各成员的 `@defaultValue` |
 
 #### Returns
 
@@ -28,7 +28,7 @@ Defined in: [connector.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240c
 
 #### Throws
 
-RangeError when `options.maxBufferSize` is not a positive safe integer (thrown by `EventBuffer`)
+RangeError 当 `options.maxBufferSize` 不是正安全整数时（由 `EventBuffer` 抛出）
 
 ## Accessors
 
@@ -40,17 +40,17 @@ RangeError when `options.maxBufferSize` is not a positive safe integer (thrown b
 get capabilities(): DevToolsCapability;
 ```
 
-Defined in: [connector.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L193)
+Defined in: [connector.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L193)
 
-The command capability tier granted to DevTools by this page.
+本页授予 DevTools 的命令能力档。
 
 ##### Remarks
 
-For semantics see [DevToolsCapability](../type-aliases/DevToolsCapability.md); it is announced to DevTools together with the payload during the handshake.
+语义见 [DevToolsCapability](/api/rx-devtools/type-aliases/DevToolsCapability.md)；握手时随 payload 一并告知 DevTools。
 
 ##### Returns
 
-[`DevToolsCapability`](../type-aliases/DevToolsCapability.md)
+[`DevToolsCapability`](/api/rx-devtools/type-aliases/DevToolsCapability.md)
 
 ---
 
@@ -62,14 +62,14 @@ For semantics see [DevToolsCapability](../type-aliases/DevToolsCapability.md); i
 get connected(): boolean;
 ```
 
-Defined in: [connector.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L172)
+Defined in: [connector.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L172)
 
-Whether DevTools has confirmed the handshake.
+DevTools 是否已确认握手。
 
 ##### Remarks
 
-When `false`, events go into the buffer instead of onto the message bus; once `HANDSHAKE_ACK` is received,
-the buffer is flushed all at once. Both [disconnect](#disconnect) and the `DISCONNECT` command set it back to `false`.
+`false` 时事件进 buffer 而不是发到消息总线；收到 `HANDSHAKE_ACK` 后
+buffer 会一次性冲出。[disconnect](#disconnect) 与 `DISCONNECT` 命令都会把它置回 `false`。
 
 ##### Returns
 
@@ -85,14 +85,14 @@ the buffer is flushed all at once. Both [disconnect](#disconnect) and the `DISCO
 get enabled(): boolean;
 ```
 
-Defined in: [connector.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L183)
+Defined in: [connector.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L183)
 
-Whether the connector is enabled.
+连接器是否启用。
 
 ##### Remarks
 
-Decided at construction by [DevToolsOptions.enabled](../interfaces/DevToolsOptions.md#enabled); under an opaque origin, when
-[DevToolsOptions.allowOpaqueOrigin](../interfaces/DevToolsOptions.md#allowopaqueorigin) is not explicitly enabled, [init](#init) demotes it to `false`.
+构造时由 [DevToolsOptions.enabled](/api/rx-devtools/interfaces/DevToolsOptions.md#enabled) 决定；opaque origin 下未显式开启
+[DevToolsOptions.allowOpaqueOrigin](/api/rx-devtools/interfaces/DevToolsOptions.md#allowopaqueorigin) 时，[init](#init) 会把它降为 `false`。
 
 ##### Returns
 
@@ -106,9 +106,9 @@ Decided at construction by [DevToolsOptions.enabled](../interfaces/DevToolsOptio
 disconnect(): void;
 ```
 
-Defined in: [connector.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L270)
+Defined in: [connector.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L270)
 
-Disconnects the connector channel and cleans up local listeners.
+断开 connector 通信并清理本地监听。
 
 #### Returns
 
@@ -116,13 +116,13 @@ Disconnects the connector channel and cleans up local listeners.
 
 #### Remarks
 
-**Does not** call `RxDB.disconnectAll()` — that is the responsibility of the `DISCONNECT_RXDB` command.
-This method only reverses the side effects of [init](#init): sends a `DISCONNECT`, removes the message listener and
-all event listeners, cancels in-flight query subscriptions, deletes the global helper, empties the buffer, and resets the sequence to zero.
-After the call, [init](#init) can be invoked again (the sequence restarts from 0, forming a new session).
+**不会**调用 `RxDB.disconnectAll()` —— 那是 `DISCONNECT_RXDB` 命令的职责。
+本方法只撤销 [init](#init) 的副作用：发一条 `DISCONNECT`、摘掉 message 监听与
+全部事件监听、取消在途查询订阅、删掉全局 helper、清空 buffer 并把 sequence 归零。
+调用后可以再次 [init](#init)（sequence 从 0 重新开始，属于新会话）。
 
-`DISCONNECT` is sent **before** the port closes, and deliberately over the current channel (the private port if still shaken hands) —
-closing the port first would drop this farewell message into a closed channel, and the peer could only wait for a timeout.
+`DISCONNECT` 在关端口**之前**发，且刻意走当前信道（还握着手就走私有端口）——
+先关端口的话这条告别消息会被丢进已关闭的信道，对端只能等超时。
 
 ---
 
@@ -136,17 +136,17 @@ init(
 ): void;
 ```
 
-Defined in: [connector.ts:228](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector.ts#L228)
+Defined in: [connector.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L228)
 
-Initializes the connector and registers the sole RxDB instance.
+初始化连接器并注册唯一的 RxDB 实例。
 
 #### Parameters
 
-| Parameter            | Type                                                                                                | Description                                                                                                                                                                                                                                                                                        |
-| -------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rxdb`               | [`DevToolsRxDB`](../type-aliases/DevToolsRxDB.md)                                                   | The RxDB instance to observe; the `RxDB` of `@aiao/rx` can be passed directly, no assertion needed                                                                                                                                                                                                 |
-| `getEntityMetadata?` | [`GetEntityMetadataFn`](../type-aliases/GetEntityMetadataFn.md)                                     | Entity metadata reader function (usually `getEntityMetadata` from `@aiao/rx`). When omitted the connector knows no entities: `INSPECT_DB` returns `null`, `QUERY_ENTITY` returns "entity not found", and **encrypted fields are not masked** (there is no way to know which fields are ciphertext) |
-| `options?`           | `Pick`&lt;[`DevToolsOptions`](../interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | Can supplement the i18n port and write policy at runtime after construction; changing them rebuilds the debug session.                                                                                                                                                                             |
+| Parameter            | Type                                                                                                              | Description                                                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rxdb`               | [`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md)                                                   | 要观测的 RxDB 实例；`@aiao/rx` 的 `RxDB` 可直接传入，无需断言                                                                                                                                          |
+| `getEntityMetadata?` | [`GetEntityMetadataFn`](/api/rx-devtools/type-aliases/GetEntityMetadataFn.md)                                     | 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、 `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文） |
+| `options?`           | `Pick`&lt;[`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。                                                                                                                                           |
 
 #### Returns
 
@@ -154,18 +154,18 @@ Initializes the connector and registers the sole RxDB instance.
 
 #### Throws
 
-Error when another RxDB instance is already registered; repeated calls with the same instance are idempotent
+Error 当已注册了另一个 RxDB 实例时；同实例重复调用是幂等的
 
 #### Throws
 
-Passed through from `getEntityMetadata` — the upstream `getEntityMetadata` fail-fast on undecorated classes
+由 `getEntityMetadata` 透传 —— 上游 `getEntityMetadata` 对未装饰的类 fail-fast
 
 #### Remarks
 
-When `enabled === false` or in a non-browser environment (`window === undefined`), returns immediately
-without registering any listeners. Under an opaque origin without [DevToolsOptions.allowOpaqueOrigin](../interfaces/DevToolsOptions.md#allowopaqueorigin),
-logs a warning once and demotes the connector to disabled — see [DevToolsOptions.allowOpaqueOrigin](../interfaces/DevToolsOptions.md#allowopaqueorigin) for details.
+`enabled === false`、非浏览器环境（`window === undefined`）时直接返回，
+不注册任何监听。opaque origin 且未开启 [DevToolsOptions.allowOpaqueOrigin](/api/rx-devtools/interfaces/DevToolsOptions.md#allowopaqueorigin)
+时打一次 warning 并把连接器降为停用 —— 详见 [DevToolsOptions.allowOpaqueOrigin](/api/rx-devtools/interfaces/DevToolsOptions.md#allowopaqueorigin)。
 
-Side effects: registers the `window` message listener, subscribes to all [RX\_EVENT\_TYPES](../variables/RX_EVENT_TYPES.md) events,
-mounts the disconnect helper on `window.__AIAO_RX_DEVTOOLS__`, and immediately sends one handshake.
-All of it is reversed by [disconnect](#disconnect).
+副作用：注册 `window` 的 message 监听、订阅 [RX\_EVENT\_TYPES](/api/rx-devtools/variables/RX_EVENT_TYPES.md) 全部事件、
+在 `window.__AIAO_RX_DEVTOOLS__` 上挂断开 helper、并立刻发出一次握手。
+全部由 [disconnect](#disconnect) 撤销。

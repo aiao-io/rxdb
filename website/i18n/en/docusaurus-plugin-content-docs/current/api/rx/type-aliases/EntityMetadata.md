@@ -4,7 +4,7 @@
 type EntityMetadata = Readonly<EntityMetadataType>;
 ```
 
-Defined in: [packages/rx/src/entity/metadata.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata.interface.ts#L134)
+Defined in: [rx/src/entity/metadata.interface.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata.interface.ts#L134)
 
-Entity metadata (readonly version)
-A readonly deep copy of entity metadata, preventing the metadata from being modified
+实体元数据（只读版本）
+实体元数据的只读深度副本，防止元数据被修改

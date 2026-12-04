@@ -4,23 +4,23 @@
 const useEntityFormHeadless: (options) => UseEntityFormResult = useEntityForm;
 ```
 
-Defined in: [packages/rx-model-react/src/entity-form/headless.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/headless.ts#L60)
+Defined in: [rx-model-react/src/entity-form/headless.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/headless.ts#L60)
 
-Named alias for convenience with composition-style APIs.
+便于组合式 API 使用的命名别名。
 
-Binds the shared form state to the React lifecycle.
+将共享表单状态绑定到 React 生命周期。
 
 ## Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `options` | [`EntityFormControllerOptions`](../interfaces/EntityFormControllerOptions.md) |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `options` | [`EntityFormControllerOptions`](/api/rx-model-react/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns
 
-[`UseEntityFormResult`](../interfaces/UseEntityFormResult.md)
+[`UseEntityFormResult`](/api/rx-model-react/interfaces/UseEntityFormResult.md)
 
 ## Remarks
 
-Field and mode changes preserve the draft; only a semantic change of the host data resets it. The controller is kept in component state,
-and StrictMode replay and re-display after `<Activity>` hiding reuse the same instance.
+字段和模式变化保留草稿；宿主数据语义变化才重置。控制器随组件 state 保留，
+StrictMode 回放与 `<Activity>` 隐藏后重显都沿用同一实例。

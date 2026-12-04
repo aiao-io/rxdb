@@ -14,9 +14,9 @@ type WriteColumns =
     };
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L50)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L50)
 
-Which columns this write touched
+这次写碰了哪些列
 
 ## Union Members
 
@@ -28,7 +28,7 @@ Which columns this write touched
 }
 ```
 
-The whole row is replaced: the shape of batch write primitives and upserts — **never** an untracked subset
+整行被替换：批量写原语与 upsert 的形态，**永远**不是 untracked 子集
 
 #### kind
 
@@ -36,7 +36,7 @@ The whole row is replaced: the shape of batch write primitives and upserts — *
 readonly kind: "whole_row";
 ```
 
-The discriminator: whole-row replacement
+判别位：整行替换
 
 ---
 
@@ -48,7 +48,7 @@ The discriminator: whole-row replacement
 }
 ```
 
-The written columns cannot be resolved: treated as "not an untracked subset" (fail-closed)
+解析不出被写列：按「不是 untracked 子集」处理（fail-closed）
 
 #### kind
 
@@ -56,7 +56,7 @@ The written columns cannot be resolved: treated as "not an untracked subset" (fa
 readonly kind: "unknown";
 ```
 
-The discriminator: the written columns cannot be resolved
+判别位：被写列解析不出
 
 ---
 
@@ -69,7 +69,7 @@ The discriminator: the written columns cannot be resolved
 }
 ```
 
-An explicit set of written column names; an empty array is a semantic no-op
+明确的被写列名集合；空数组即语义 no-op
 
 #### kind
 
@@ -77,7 +77,7 @@ An explicit set of written column names; an empty array is a semantic no-op
 readonly kind: "columns";
 ```
 
-The discriminator: the written columns are known
+判别位：被写列已知
 
 #### names
 
@@ -85,11 +85,10 @@ The discriminator: the written columns are known
 readonly names: readonly string[];
 ```
 
-The written column names; an empty array is a semantic no-op, the opposite conclusion of `whole_row`
+被写的列名；空数组即语义 no-op，与 `whole_row` 的结论相反
 
 ## Remarks
 
-Three states rather than "an array that may be empty": `whole_row` (the whole row is replaced) and
-`columns: []` (not a single column was written) are semantically opposite, and `unknown` (cannot be resolved)
-differs from both. Compressed into an array, `[]` would have to express three things at once, two of which
-have opposite correct conclusions.
+三态而不是「一个可能为空的数组」：`whole_row`（整行替换）与 `columns: []`（一列都没写）
+语义相反，`unknown`（解析不出）与两者都不同。压成数组之后 `[]` 要同时表达三件事，
+而其中两件的正确结论相反。

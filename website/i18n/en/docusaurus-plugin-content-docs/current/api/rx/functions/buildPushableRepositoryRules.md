@@ -11,28 +11,28 @@ function buildPushableRepositoryRules(
 )[];
 ```
 
-Defined in: [packages/rx/src/sync-contract/pushable-repository-rules.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/pushable-repository-rules.ts#L23)
+Defined in: [rx/src/sync-contract/pushable-repository-rules.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/pushable-repository-rules.ts#L23)
 
-Builds an OR group from "the repositories that are push-eligible under the current configuration"; sync records only provide the watermark.
+按「当前配置里有推送资格的仓库」构造 OR 组，同步记录只提供水位线。
 
 ## Parameters
 
-| Parameter    | Type                                                                                                              | Description                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities`   | readonly [`EntityType`](../type-aliases/EntityType.md)[]                                                          | `config.entities`, the single source of truth for the repository set                                                                                                |
-| `syncConfig` | \| [`SyncOptions`](../type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](../interfaces/EntitySyncResolver.md) | The instance resolver `rxdb.entitySync` (including instance overrides); when `config.sync` is passed, resolution goes by entity declaration \> global fallback only |
-| `repoSyncs`  | [`RxDBSync`](../classes/RxDBSync.md)[]                                                                            | The sync records that already exist on the current branch                                                                                                           |
+| Parameter    | Type                                                                                                                        | Description                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `entities`   | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]                                                               | `config.entities`，仓库集合真源                                                             |
+| `syncConfig` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传 `config.sync` 时只按实体声明 \> 全局回退解析 |
+| `repoSyncs`  | [`RxDBSync`](/api/rx/classes/RxDBSync.md)[]                                                                                 | 当前分支上已存在的同步记录                                                                  |
 
 ## Returns
 
 (
-\| [`Rule`](../type-aliases/Rule.md)&lt;[`RxDBChange`](../classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](../classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;
-\| [`RuleGroupBase`](../interfaces/RuleGroupBase.md)&lt;[`RxDBChange`](../classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](../classes/RxDBChange.md)&gt;, [`Rule`](../type-aliases/Rule.md)&lt;[`RxDBChange`](../classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](../classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;&gt;)[]
+\| [`Rule`](/api/rx/type-aliases/Rule.md)&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;
+\| [`RuleGroupBase`](/api/rx/interfaces/RuleGroupBase.md)&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md)&gt;, [`Rule`](/api/rx/type-aliases/Rule.md)&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `StringKey`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md)&gt;, `RuleValueDefault`&gt;&gt;)[]
 
-One AND rule per pushable repository; an empty array when no repository can push
+每个可推送仓库一条 AND 规则；没有仓库可推送时返回空数组
 
 ## Remarks
 
-The single source of truth for the repository set is `config.entities × syncType` (definition per [getSyncCapability](getSyncCapability.md)),
-not "repositories that already have an RxDBSync record". Records only answer where the watermark is and whether the switch is off.
-`enabled = false` vetoes. No record ⇒ that repository has never pushed ⇒ no upper bound is set.
+仓库集合的唯一真源是 `config.entities × syncType`（口径见 [getSyncCapability](/api/rx/functions/getSyncCapability.md)），
+不是「已经有 RxDBSync 记录的仓库」。记录只回答水位线在哪、开关关没关。
+`enabled = false` 一票否决。没有记录 ⇒ 该仓库一次都没推过 ⇒ 不设上界。

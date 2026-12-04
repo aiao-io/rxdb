@@ -4,23 +4,23 @@
 function entityToFormData(entity, fields): EntityFormData;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:9
+Defined in: [rx-model/dist/entity-form/form-data.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-data.d.ts#L9)
 
-Converts an entity object to form data
+将实体对象转换为表单数据
 
 ## Parameters
 
-| Parameter | Type                                                    | Description              |
-| --------- | ------------------------------------------------------- | ------------------------ |
-| `entity`  | `Record`&lt;`string`, `unknown`&gt;                     | The source entity object |
-| `fields`  | [`FormFieldConfig`](../interfaces/FormFieldConfig.md)[] | Form field configuration |
+| Parameter | Type                                                                       | Description  |
+| --------- | -------------------------------------------------------------------------- | ------------ |
+| `entity`  | `Record`&lt;`string`, `unknown`&gt;                                        | 源实体对象   |
+| `fields`  | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 
-[`EntityFormData`](../interfaces/EntityFormData.md)
+[`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md)
 
-Form data containing only the fields declared in the field configuration
+仅包含字段配置中声明字段的表单数据
 
 ## Remarks
 
-Fields that do not exist on the entity are filled with null
+实体上不存在的字段以 null 填充

@@ -4,16 +4,16 @@
 const unenvelopePlaintextPatches: (args) => Promise<Record<string, unknown>>;
 ```
 
-Defined in: packages/rx-adapter-encrypted/dist/encrypt-patch.d.ts:19
+Defined in: [rx-adapter-encrypted/dist/encrypt-patch.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/dist/encrypt-patch.d.ts#L19)
 
-Inverse of `envelopePlaintextPatches`: decrypts top-level envelope strings back to plaintext.
-Used when applying the `inversePatch` of undo/redo.
+`envelopePlaintextPatches` 的逆操作：将顶层信封字符串解密回明文。
+应用于 undo/redo 的 `inversePatch` 时使用。
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `args`    | [`PatchWalkArgs`](../../rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `args`    | [`PatchWalkArgs`](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
 
 ## Returns
 

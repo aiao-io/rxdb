@@ -4,8 +4,9 @@
 const DEFAULT_FTS_REGCONFIG: 'simple' = 'simple';
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/fts/types.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/fts/types.ts#L61)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L61)
 
-The default PostgreSQL `regconfig` for FTS, which determines the tokenizer / stopwords / stemmer.
+FTS 默认 PostgreSQL `regconfig`，决定 tokenizer / stopwords / stemmer。
 
-`simple` does no stemming and is the safest for mixed-language content; for dedicated Chinese/English handling, override it at the call site (`buildCreateFtsTableSql(..., { regconfig: 'english' })`).
+`simple` 不做 stemming，对多语言混合内容最安全；如需中文/英文专门处理，
+在调用方覆盖（`buildCreateFtsTableSql(..., { regconfig: 'english' })`）。

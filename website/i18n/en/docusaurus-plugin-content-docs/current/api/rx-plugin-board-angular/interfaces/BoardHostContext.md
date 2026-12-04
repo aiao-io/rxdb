@@ -1,14 +1,14 @@
 # BoardHostContext
 
-Defined in: packages/rx-plugin-board/dist/host-context.d.ts:10
+Defined in: [rx-plugin-board/dist/host-context.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L10)
 
-Board host context ("restoring" in the US-534 tech note is the shared write gate).
+看板宿主上下文（US-534 技术笔记「恢复中」是共同写门禁）。
 
 ## Remarks
 
-The host injects the current board and "whether a restore is in progress"; the state is injected by the host rather than held by the service,
-so service-layer cases can be accepted without depending on the UI (US-534 AC#10). The single-user edition has no read-only host;
-read-only, login, and membership are folded into the same check by US-541.
+宿主注入当前板与「是否正处于恢复」；状态由宿主注入而不是服务自持，
+服务层用例不依赖 UI 即可验收（US-534 AC#10）。单人版没有只读宿主，
+只读、登录与成员资格由 US-541 加入同一判定。
 
 ## Properties
 
@@ -18,9 +18,9 @@ read-only, login, and membership are folded into the same check by US-541.
 readonly boardId: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rx-plugin-board/dist/host-context.d.ts:12
+Defined in: [rx-plugin-board/dist/host-context.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L12)
 
-Current board id; `null` when no board is selected yet (startup selection phase).
+当前板 id；尚未选板（启动选择阶段）为 `null`。
 
 ---
 
@@ -30,6 +30,6 @@ Current board id; `null` when no board is selected yet (startup selection phase)
 readonly restoring: boolean;
 ```
 
-Defined in: packages/rx-plugin-board/dist/host-context.d.ts:14
+Defined in: [rx-plugin-board/dist/host-context.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L14)
 
-Entered as soon as any page starts a restore; writable again once the restore failure is cleared.
+任一页面开始恢复即进入；恢复失败解除后恢复可写。

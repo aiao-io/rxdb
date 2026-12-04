@@ -4,25 +4,25 @@
 function validateEncryptedQuery(metadata, args, resolveEntity?, normalizeField?): void;
 ```
 
-Defined in: [packages/rx-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-encrypted/src/validate-encrypted-query.ts#L17)
+Defined in: [rx-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/validate-encrypted-query.ts#L17)
 
-Maps RxDB query parameters to the generic encrypted-query validator.
+把 RxDB 查询参数映射到通用加密查询校验器。
 
-`resolveEntity` is used for relation paths, `normalizeField` for field aliases introduced by the adapter itself.
-Dotted paths that cannot be resolved fail-closed; plain unencrypted fields are unaffected.
+`resolveEntity` 用于关系路径，`normalizeField` 用于 adapter 自己引入的字段别名。
+无法解析的带点路径会 fail-closed；普通未加密字段不受影响。
 
 ## Parameters
 
-| Parameter          | Type                                                                                                                                                                                                                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata`         | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)                                                                                                                                                                 |
-| `args`             | \{ `groupBy?`: readonly `string`[]; `orderBy?`: readonly [`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[]; `projection?`: readonly `string`[]; `where?`: [`RuleGroup`](../../rx/type-aliases/RuleGroup.md); \} |
-| `args.groupBy?`    | readonly `string`[]                                                                                                                                                                                                         |
-| `args.orderBy?`    | readonly [`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                                                                                                                                                      |
-| `args.projection?` | readonly `string`[]                                                                                                                                                                                                         |
-| `args.where?`      | [`RuleGroup`](../../rx/type-aliases/RuleGroup.md)                                                                                                                                                                           |
-| `resolveEntity?`   | [`EncryptedEntityResolver`](../type-aliases/EncryptedEntityResolver.md)                                                                                                                                                     |
-| `normalizeField?`  | `EncryptedFieldPathNormalizer`                                                                                                                                                                                              |
+| Parameter          | Type                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`         | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                                                                                                                |
+| `args`             | \{ `groupBy?`: readonly `string`[]; `orderBy?`: readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]; `projection?`: readonly `string`[]; `where?`: [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md); \} |
+| `args.groupBy?`    | readonly `string`[]                                                                                                                                                                                                       |
+| `args.orderBy?`    | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                                                                                                                                                     |
+| `args.projection?` | readonly `string`[]                                                                                                                                                                                                       |
+| `args.where?`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)                                                                                                                                                                          |
+| `resolveEntity?`   | [`EncryptedEntityResolver`](/api/rx-adapter-encrypted/type-aliases/EncryptedEntityResolver.md)                                                                                                                            |
+| `normalizeField?`  | `EncryptedFieldPathNormalizer`                                                                                                                                                                                            |
 
 ## Returns
 
@@ -30,4 +30,4 @@ Dotted paths that cannot be resolved fail-closed; plain unencrypted fields are u
 
 ## Throws
 
-[EncryptedQueryError](../classes/EncryptedQueryError.md) The query hits encrypted columns or a cross-layer path cannot be resolved reliably
+[EncryptedQueryError](/api/rx-adapter-encrypted/classes/EncryptedQueryError.md) 查询命中加密列或跨层路径无法可靠解析

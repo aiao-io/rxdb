@@ -1,8 +1,8 @@
 # P2PHandlerResult
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L37)
+Defined in: [rx-plugin-p2p/src/session/session.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L37)
 
-The return value of a protocol handler; the default result is `null` with an empty payload.
+协议处理函数的返回值；缺省的结果为 `null`、负载为空。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The return value of a protocol handler; the default result is `null` with an emp
 readonly payload?: Uint8Array<ArrayBufferLike>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L41)
+Defined in: [rx-plugin-p2p/src/session/session.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L41)
 
-Binary payload; replies with payloads are queued as bulk frames and yield to control frames.
+二进制负载；带负载的应答按批量帧排队，让位于控制帧。
 
 ---
 
@@ -24,6 +24,6 @@ Binary payload; replies with payloads are queued as bulk frames and yield to con
 readonly result?: P2PJsonValue;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/session/session.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/session/session.ts#L39)
+Defined in: [rx-plugin-p2p/src/session/session.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L39)
 
-JSON result.
+JSON 结果。

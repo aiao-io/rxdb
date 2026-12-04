@@ -1,8 +1,8 @@
 # ListViewSettingsControllerOptions
 
-Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:2
+Defined in: [rx-model/dist/entity-list/list-view-settings.d.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view-settings.d.ts#L2)
 
-The field order and reorder callback used by the list settings interaction controller.
+列表配置交互控制器使用的字段顺序与重排回调。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The field order and reorder callback used by the list settings interaction contr
 fields: () => readonly string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:4
+Defined in: [rx-model/dist/entity-list/list-view-settings.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view-settings.d.ts#L4)
 
-The current field sequence, in the same order as the field rows in the panel.
+当前字段序列，顺序与面板中的字段行一致。
 
 #### Returns
 
@@ -28,9 +28,9 @@ readonly `string`[]
 onReorder: (fields) => void;
 ```
 
-Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:6
+Defined in: [rx-model/dist/entity-list/list-view-settings.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/list-view-settings.d.ts#L6)
 
-Commits the new field order.
+提交字段的新顺序。
 
 #### Parameters
 

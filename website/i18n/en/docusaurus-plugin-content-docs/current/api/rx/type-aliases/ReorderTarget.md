@@ -8,12 +8,12 @@ sidebar_label: 'ReorderTarget⟨Id⟩'
 type ReorderTarget<Id> = ReorderBetween<Id> | ReorderToGroupEnd;
 ```
 
-Defined in: [packages/rx/src/sortable/sortable.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L101)
+Defined in: [rx/src/sortable/sortable.interface.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L101)
 
-Reorder target position
+重排目标位置
 
 ## Type Parameters
 
-| Type Parameter                      | Description                 |
-| ----------------------------------- | --------------------------- |
-| <a id="type-parameter-id"></a> `Id` | The entity primary key type |
+| Type Parameter                      | Description  |
+| ----------------------------------- | ------------ |
+| <a id="type-parameter-id"></a> `Id` | 实体主键类型 |

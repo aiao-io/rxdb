@@ -4,9 +4,9 @@
 function landingRoute<T>(node): string | undefined;
 ```
 
-Defined in: [layout/menu.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/layout/menu.ts#L106)
+Defined in: [layout/menu.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L106)
 
-The node's landing route: its own route, otherwise the first descendant's route.
+节点的落地路由：自身路由，否则第一个后代的路由。
 
 ## Type Parameters
 
@@ -16,12 +16,12 @@ The node's landing route: its own route, otherwise the first descendant's route.
 
 ## Parameters
 
-| Parameter | Type                                               | Description    |
-| --------- | -------------------------------------------------- | -------------- |
-| `node`    | [`MenuNode`](../interfaces/MenuNode.md)&lt;`T`&gt; | The menu node. |
+| Parameter | Type                                                          | Description |
+| --------- | ------------------------------------------------------------- | ----------- |
+| `node`    | [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt; | 菜单节点。  |
 
 ## Returns
 
 `string` \| `undefined`
 
-The route; `undefined` when the whole subtree has no route.
+路由；整棵子树都没有路由时为 `undefined`。

@@ -4,25 +4,25 @@
 function positionOverlayPanel(panel, rect, container, estimatedHeight, options?): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:37
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L37)
 
-Positions the overlay panel below the cell (flips above when there is not enough space)
+将浮层面板定位到单元格下方（空间不足时翻转到上方）
 
 ## Parameters
 
-| Parameter           | Type                                                                              | Description                                                                                           |
-| ------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `panel`             | `HTMLElement`                                                                     | The overlay panel element                                                                             |
-| `rect`              | \{ `height?`: `number`; `left`: `number`; `top`: `number`; `width?`: `number`; \} | The cell's position rectangle relative to the VTable container                                        |
-| `rect.height?`      | `number`                                                                          | -                                                                                                     |
-| `rect.left`         | `number`                                                                          | -                                                                                                     |
-| `rect.top`          | `number`                                                                          | -                                                                                                     |
-| `rect.width?`       | `number`                                                                          | -                                                                                                     |
-| `container`         | `HTMLElement` \| `null` \| `undefined`                                            | The VTable container (used to convert to absolute page coordinates)                                   |
-| `estimatedHeight`   | `number`                                                                          | The panel's estimated height (used to decide whether to flip above)                                   |
-| `options?`          | \{ `maxRight?`: `number`; `minWidth?`: `number`; \}                               | Optional layout options (maxRight the panel's maximum right edge, minWidth the panel's minimum width) |
-| `options.maxRight?` | `number`                                                                          | -                                                                                                     |
-| `options.minWidth?` | `number`                                                                          | -                                                                                                     |
+| Parameter           | Type                                                                              | Description                                                    |
+| ------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `panel`             | `HTMLElement`                                                                     | 浮层面板元素                                                   |
+| `rect`              | \{ `height?`: `number`; `left`: `number`; `top`: `number`; `width?`: `number`; \} | 单元格相对 VTable 容器的位置矩形                               |
+| `rect.height?`      | `number`                                                                          | -                                                              |
+| `rect.left`         | `number`                                                                          | -                                                              |
+| `rect.top`          | `number`                                                                          | -                                                              |
+| `rect.width?`       | `number`                                                                          | -                                                              |
+| `container`         | `HTMLElement` \| `null` \| `undefined`                                            | VTable 容器（用于换算页面绝对坐标）                            |
+| `estimatedHeight`   | `number`                                                                          | 面板估算高度（用于判断是否翻转到上方）                         |
+| `options?`          | \{ `maxRight?`: `number`; `minWidth?`: `number`; \}                               | 可选布局选项（maxRight 面板最大右边界、minWidth 面板最小宽度） |
+| `options.maxRight?` | `number`                                                                          | -                                                              |
+| `options.minWidth?` | `number`                                                                          | -                                                              |
 
 ## Returns
 

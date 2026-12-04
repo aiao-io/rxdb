@@ -4,15 +4,15 @@
 type HttpEtagUnreadableHook = (report) => void;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L314)
+Defined in: [rx-adapter-http/src/http.interface.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L314)
 
-Diagnostic callback: invoked when conditional requests are on but no `ETag` can be read.
+诊断回调：条件请求开着却读不到 `ETag` 时被调用。
 
 ## Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
-| `report`  | [`HttpEtagUnreadableReport`](../interfaces/HttpEtagUnreadableReport.md) |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `report`  | [`HttpEtagUnreadableReport`](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) |
 
 ## Returns
 
@@ -20,4 +20,6 @@ Diagnostic callback: invoked when conditional requests are on but no `ETag` can 
 
 ## Remarks
 
-**Called synchronously, return value ignored, thrown errors discarded** (see `HttpAdapterOptions.onEtagUnreadable`). Implementations that want asynchronous reporting must `catch` themselves: this callback is the package's only output channel, and when it fails there is no second channel to report that failure.
+**同步调用、返回值忽略、抛错被丢弃**（见 `HttpAdapterOptions.onEtagUnreadable`）。
+想做异步上报的实现要自己 `catch`：本回调是包内唯一的输出通道，
+它自己失败时没有第二条通道可以报告这次失败。

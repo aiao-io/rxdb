@@ -8,7 +8,7 @@ sidebar_label: 'EventListener⟨T⟩'
 type EventListener<T> = (event) => void;
 ```
 
-Defined in: [packages/rx/src/rxdb.types.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.types.ts#L8)
+Defined in: [rx/src/rx.types.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.types.ts#L8)
 
 ## Type Parameters
 

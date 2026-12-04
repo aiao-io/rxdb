@@ -4,9 +4,9 @@
 function verifyContentHash(chunks, expectedHash): Promise<boolean>;
 ```
 
-Defined in: [packages/rx-plugin-p2p/src/chunking.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-p2p/src/chunking.ts#L124)
+Defined in: [rx-plugin-p2p/src/chunking.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L124)
 
-Verifies the content hash of the complete file.
+校验完整文件的内容哈希。
 
 ## Parameters
 

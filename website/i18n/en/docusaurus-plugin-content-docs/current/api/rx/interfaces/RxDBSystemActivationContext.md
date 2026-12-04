@@ -1,12 +1,14 @@
 # RxDBSystemActivationContext
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L48)
+Defined in: [rx/src/rx-plugin-system.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L48)
 
-The context after an existing database's bootstrap completes, before the connection is handed back to the caller
+既有库引导跑完、连接交还给调用方之前的上下文
 
 ## Remarks
 
-Carries only the adapter, because contributors **can already get everything else** at this point: they hold the `RxDB` instance that created them, and `entityManager` / `config` are public members. The adapter cannot be gotten — it is the instance resolved on-site by this `connect()`, and since one database can have multiple adapters, asking `RxDB` would yield a different one.
+只带适配器一件东西，因为贡献方在这个时点**已经能拿到别的一切**：它握着造它的那个 `RxDB`
+实例，`entityManager` / `config` 都是公开成员。适配器拿不到——它是本次 `connect()` 现场
+解析出来的那一个实例，而同一个库可以有多个适配器，问 `RxDB` 要会问出另一个。
 
 ## Properties
 
@@ -16,6 +18,6 @@ Carries only the adapter, because contributors **can already get everything else
 readonly adapter: RxDBAdapterLocalBase;
 ```
 
-Defined in: [packages/rx/src/rxdb-plugin-system.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L50)
+Defined in: [rx/src/rx-plugin-system.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L50)
 
-The local adapter of this bootstrap; tables created, migrated, and `completeBootstrap()` already called
+本次引导的本地适配器；已建表、已迁移、已 `completeBootstrap()`

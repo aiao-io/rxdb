@@ -1,11 +1,11 @@
 # QueryCacheEntityMetadata
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L173)
+Defined in: [rx/src/entity/sync-options.interface.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L173)
 
-Entity metadata, used for QueryCache freshness comparison.
+实体元数据，用于 QueryCache 新鲜度比较
 
-This is a runtime type and does not correspond to a physical table. Used for metadata query results,
-comparing the local and remote `updatedAt` to decide whether the data needs updating.
+这是运行时类型，不对应物理表。用于元数据查询结果，
+通过比较本地和远程的 `updatedAt` 来判断数据是否需要更新。
 
 ## Example
 
@@ -24,9 +24,9 @@ const remoteMetadata: QueryCacheEntityMetadata[] = [
 id: string;
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L175)
+Defined in: [rx/src/entity/sync-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L175)
 
-Unique identifier of the entity.
+实体唯一标识
 
 ---
 
@@ -36,6 +36,6 @@ Unique identifier of the entity.
 updatedAt: string;
 ```
 
-Defined in: [packages/rx/src/entity/sync-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L177)
+Defined in: [rx/src/entity/sync-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/sync-options.interface.ts#L177)
 
-Last update time (ISO 8601 string).
+最后更新时间 (ISO 8601 字符串)

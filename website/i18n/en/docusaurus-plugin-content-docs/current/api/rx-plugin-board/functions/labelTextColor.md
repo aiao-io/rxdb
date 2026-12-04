@@ -4,22 +4,22 @@
 function labelTextColor(color): '#000000' | '#ffffff';
 ```
 
-Defined in: [packages/rx-plugin-board/src/label-text-color.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/label-text-color.ts#L34)
+Defined in: [rx-plugin-board/src/label-text-color.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/label-text-color.ts#L34)
 
-Chooses the text color (black or white) based on the label background color.
+按标签底色选择文字色（黑或白）。
 
 ## Parameters
 
-| Parameter | Type     | Description                          |
-| --------- | -------- | ------------------------------------ |
-| `color`   | `string` | The label color, `#rgb` or `#rrggbb` |
+| Parameter | Type     | Description                   |
+| --------- | -------- | ----------------------------- |
+| `color`   | `string` | 标签颜色，`#rgb` 或 `#rrggbb` |
 
 ## Returns
 
 `"#000000"` \| `"#ffffff"`
 
-`#000000` (black text on a light background) or `#ffffff` (white text on a dark background)
+`#000000`（浅底黑字）或 `#ffffff`（深底白字）
 
 ## Throws
 
-When the color format is invalid (`invalid_color`)
+颜色格式不合法时（`invalid_color`）

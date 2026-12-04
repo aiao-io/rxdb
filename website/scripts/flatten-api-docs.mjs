@@ -171,6 +171,75 @@ export function rewriteRelativeApiLinks(content, relFilePath) {
   });
 }
 
+/**
+ * 修复 `_media` 内复制的站点文档之间的互链。
+ *
+ * @remarks
+ * typedoc 把 README 链接到的站点文档（migration 指南等）复制进 `docs/api/_media/`，
+ * 但复制是平铺的、只复制被直连的那几个文件，源文档里指向兄弟文档的相对链接复制后
+ * 仍按相对位置解析，落到不存在的 `/api/_media/<name>.md` 或 `/api/<name>.md`，构建
+ * 判坏链。这里按每个 media 文件在 `website/docs` 里的原件位置把这类链接解析回真实
+ * 站点页；解析不到目标的降级为纯文本（与 `MEDIA_FILE_LINK_MAP` 的先例一致）。
+ *
+ * @param apiDir `docs/api/` 目录
+ * @param docsDir `website/docs/` 目录
+ */
+export async function fixMediaFileInternalLinks(apiDir, docsDir) {
+  const mediaDir = join(apiDir, '_media');
+  if (!existsSync(mediaDir)) return;
+
+  /** 递归收集 website/docs 下（api/ 除外）所有 .md 文件的相对路径。 */
+  async function collectDocs(dir, base) {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (entry.name === 'api') continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await collectDocs(full, base)));
+      else if (/\.mdx?$/.test(entry.name)) out.push(relative(base, full).replaceAll('\\', '/'));
+    }
+    return out;
+  }
+  const docsFiles = await collectDocs(docsDir, docsDir);
+  const byBasename = new Map();
+  for (const path of docsFiles) {
+    const basename = posix.basename(path);
+    const list = byBasename.get(basename) ?? [];
+    list.push(path);
+    byBasename.set(basename, list);
+  }
+  /** 按 basename 找原件：唯一命中才可用，重名时无法判定归属。 */
+  const originOf = name => {
+    const list = byBasename.get(posix.basename(name));
+    return list?.length === 1 ? list[0] : null;
+  };
+
+  for (const entry of await readdir(mediaDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !/\.mdx?$/.test(entry.name)) continue;
+    const filePath = join(mediaDir, entry.name);
+    const origin = originOf(entry.name);
+    const content = await readFile(filePath, 'utf-8');
+
+    const fixed = content.replace(
+      /\[([^\]]+)\]\(\/(api\/(?:[^)\s#]+)\.mdx?)(#[^)\s]*)?\)/g,
+      (match, text, apiPath, fragment = '') => {
+        const rest = apiPath.replace(/^api\//, '');
+        const siteCandidate = rest.replace(/^_media\//, '');
+        if (origin) {
+          const resolved = posix.normalize(posix.join(posix.dirname(origin), siteCandidate));
+          if (docsFiles.includes(resolved)) return `[${text}](/${resolved}${fragment})`;
+        }
+        if (docsFiles.includes(siteCandidate)) return `[${text}](/${siteCandidate}${fragment})`;
+        return text;
+      }
+    );
+
+    if (fixed !== content) {
+      await writeFile(filePath, fixed, 'utf-8');
+      console.log(`  ✓ _media/${entry.name} 互链修复`);
+    }
+  }
+}
+
 async function postProcessRootDocs() {
   const candidates = ['README.md', 'index.md'];
 
@@ -290,6 +359,7 @@ async function flattenApiDocs() {
         .filter(name => !packageNames.includes(name))
     : [];
   await fixHtmlEntities(apiDir, packageNames, mediaPackageNames);
+  await fixMediaFileInternalLinks(apiDir, dirname(apiDir));
 
   console.log('✅ API 文档结构扁平化完成！');
 }

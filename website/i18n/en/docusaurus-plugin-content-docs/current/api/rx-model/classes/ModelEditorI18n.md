@@ -1,8 +1,8 @@
 # ModelEditorI18n
 
-Defined in: [packages/rx-model/src/i18n.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L39)
+Defined in: [rx-model/src/i18n.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L39)
 
-Manages translation and subscriptions of open DOM editors.
+管理已打开 DOM 编辑器的翻译与订阅。
 
 ## Constructors
 
@@ -28,9 +28,9 @@ bind(
 ): void;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L65)
+Defined in: [rx-model/src/i18n.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L65)
 
-Binds a DOM property that must update immediately when the language changes.
+绑定需要随语言立即更新的 DOM 属性。
 
 #### Parameters
 
@@ -56,9 +56,9 @@ bindValue(
 ): void;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L73)
+Defined in: [rx-model/src/i18n.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L73)
 
-Binds an already-formatted text back to the message key, preserving the semantics of the current error.
+将已格式化的文案绑定回消息键，保留当前错误的语义。
 
 #### Parameters
 
@@ -80,9 +80,9 @@ Binds an already-formatted text back to the message key, preserving the semantic
 clear(): void;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L79)
+Defined in: [rx-model/src/i18n.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L79)
 
-Unsubscribes and releases DOM references when the editor closes.
+关闭编辑器时解除订阅与 DOM 引用。
 
 #### Returns
 
@@ -96,9 +96,9 @@ Unsubscribes and releases DOM references when the editor closes.
 start(table): void;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L46)
+Defined in: [rx-model/src/i18n.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L46)
 
-Subscribes to the owning table's runtime when the editor opens.
+打开编辑器时订阅所属表格运行时。
 
 #### Parameters
 
@@ -118,9 +118,9 @@ Subscribes to the owning table's runtime when the editor opens.
 t(key, params?): string;
 ```
 
-Defined in: [packages/rx-model/src/i18n.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L58)
+Defined in: [rx-model/src/i18n.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L58)
 
-Reads the text in the current editor language.
+读取当前编辑器语言的文案。
 
 #### Parameters
 

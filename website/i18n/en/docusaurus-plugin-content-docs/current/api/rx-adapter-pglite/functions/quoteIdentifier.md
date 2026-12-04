@@ -4,26 +4,28 @@
 function quoteIdentifier(value): string;
 ```
 
-Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-pglite/src/pglite.utils.ts#L173)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L173)
 
-Wraps an identifier (schema name, table name, column name) in double quotes.
+把标识符（schema 名、表名、列名）包成双引号形式。
 
 ## Parameters
 
-| Parameter | Type     | Description         |
-| --------- | -------- | ------------------- |
-| `value`   | `string` | The identifier text |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `value`   | `string` | 标识符原文  |
 
 ## Returns
 
 `string`
 
-The identifier wrapped in double quotes with inner double quotes doubled
+双引号包裹、内部双引号已加倍的标识符
 
 ## Throws
 
-RxDBError when the identifier is empty or contains NUL
+RxDBError 标识符为空或含 NUL 时
 
 ## Remarks
 
-Directly reuses the core [quoteSqlIdentifier](../../rx/functions/quoteSqlIdentifier.md) instead of maintaining a second copy: if two escaping rules ever diverge, what diverges is necessarily **which inputs are rejected** rather than the quoting itself — this adapter's own version previously let empty strings and NUL through unconditionally, while PostgreSQL rejects an entire statement because of one NUL, and the error points at the statement rather than at that value.
+直接复用核心的 [quoteSqlIdentifier](/api/rx/functions/quoteSqlIdentifier.md)，不另写一份：两份转义规则一旦分叉，
+分叉的必然是**拒绝哪些输入**而不是加引号的写法——本适配器这份原先对空串与 NUL
+一律放行，而 PostgreSQL 会因为一个 NUL 拒绝整条语句，错误指向的是语句而不是那个值。

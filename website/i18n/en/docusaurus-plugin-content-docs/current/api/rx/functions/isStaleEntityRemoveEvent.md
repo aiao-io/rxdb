@@ -4,26 +4,28 @@
 function isStaleEntityRemoveEvent<T>(rxdb, event): boolean;
 ```
 
-Defined in: [packages/rx/src/query/stale-event.utils.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/stale-event.utils.ts#L83)
+Defined in: [rx/src/query/stale-event.utils.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/stale-event.utils.ts#L83)
 
-Judges whether a DELETE event is stale relative to the entity cache.
+判断一条 DELETE 事件相对实体缓存是否陈旧。
 
-A DELETE event has no `patch`, but its `inversePatch` is the full snapshot from before the deletion (including `updatedAt`), which is enough for the same monotonicity comparison: if the entity in the cache is newer than this delete event (meaning an update event landed first after the deletion, or the delete itself is an old event replayed out of order), it must not be allowed to wipe the newer cached entity.
+DELETE 事件没有 `patch`，但 `inversePatch` 是删除前的完整快照（含 `updatedAt`），
+足以做同样的单调性比较：如果缓存里的实体比这条删除事件更新（说明删除之后又有更新
+事件先一步落地、或删除本身是乱序重放的旧事件），就不能让它把较新的缓存实体清掉。
 
-Returns `false` when the entity is not in the cache — nothing to compare against, so the deletion passes normally.
+缓存里没有该实体时返回 `false`——无从比较，正常放行删除。
 
 ## Type Parameters
 
-| Type Parameter                                                                            |
-| ----------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                             | Description                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../classes/RxDB.md)                                                                     | The RxDB instance, used to resolve the entity type and read the entity cache |
-| `event`   | [`RxDBEntityLocalRemovedEventData`](../interfaces/RxDBEntityLocalRemovedEventData.md)&lt;`T`&gt; | The local entity deletion event                                              |
+| Parameter | Type                                                                                                  | Description                               |
+| --------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                                                     | RxDB 实例，用于解析实体类型与读取实体缓存 |
+| `event`   | [`RxDBEntityLocalRemovedEventData`](/api/rx/interfaces/RxDBEntityLocalRemovedEventData.md)&lt;`T`&gt; | 本地实体删除事件                          |
 
 ## Returns
 

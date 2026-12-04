@@ -4,17 +4,17 @@
 function buildListViewOrderBy(state, metadata): OrderBy<string>[];
 ```
 
-Defined in: [packages/rx-model/src/entity-list/list-view.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L84)
+Defined in: [rx-model/src/entity-list/list-view.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L84)
 
-Builds the database cursor ordering, with the grouping field first and a unique key responsible for stable pagination.
+构造数据库游标排序，分组字段优先，唯一键负责稳定分页。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                  |
-| ---------- | ----------------------------------------------------------------------------------------------------- |
-| `state`    | [`ListViewState`](../interfaces/ListViewState.md)                                                     |
-| `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` |
+| Parameter  | Type                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `state`    | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md)                                         |
+| `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` |
 
 ## Returns
 
-[`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[]
+[`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]

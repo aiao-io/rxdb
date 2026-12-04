@@ -4,22 +4,21 @@ sidebar_label: 'RxDBPartialSyncError⟨T⟩'
 
 # RxDBPartialSyncError`<T>`
 
-Defined in: [packages/rx/src/RxDBError.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L37)
+Defined in: [rx/src/RxDBError.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L37)
 
-Partial sync error — the sync failed partway, but **the part already applied will not be rolled back**.
+部分同步错误 —— 同步在中途失败，但**已经应用的部分不会被撤销**。
 
 ## Remarks
 
-Pull applies changes repository by repository and advances the watermark one by one; when it fails partway, the preceding repositories
-have already landed and the watermark has moved forward. Previously this situation threw the raw error directly, so callers
-**had no way of knowing how much had been applied**,
-a retry would continue from the new watermark, and the span in between was neither replayed nor warned about.
+pull 按仓库逐个应用变更并逐个推进水位线，中途失败时前面若干仓库已落库、
+水位线也已前移。此前这种情况直接上抛原始错误，调用方**无从得知已应用了多少**，
+重试会从新水位线继续，中间那段既不重放也不告警。
 
-On receiving this error:
+收到本错误时：
 
-- `result` is the real statistics of the part completed before the failure, directly usable for display/accounting;
-- `cause` is the original error that interrupted the sync;
-- do **not** assume the data is back to the pre-sync state.
+- `result` 是失败前已完成部分的真实统计，可直接用于展示/记账；
+- `cause` 是中断同步的原始错误；
+- **不要**假设数据回到了同步前的状态。
 
 ## Example
 
@@ -28,7 +27,7 @@ try {
   await rxdb.syncManager.pull({ fetchAll: true });
 } catch (error) {
   if (error instanceof RxDBPartialSyncError) {
-    console.warn(`interrupted after applying ${error.result.applied} items`, error.cause);
+    console.warn(`已应用 ${error.result.applied} 条后中断`, error.cause);
   } else {
     throw error;
   }
@@ -37,13 +36,13 @@ try {
 
 ## Extends
 
-- [`RxDBError`](RxDBError.md)
+- [`RxDBError`](/api/rx/classes/RxDBError.md)
 
 ## Type Parameters
 
-| Type Parameter                    | Default type | Description                                      |
-| --------------------------------- | ------------ | ------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` | `unknown`    | The result type of that sync (e.g. `PullResult`) |
+| Type Parameter                    | Default type | Description                           |
+| --------------------------------- | ------------ | ------------------------------------- |
+| <a id="type-parameter-t"></a> `T` | `unknown`    | 该次同步的结果类型（如 `PullResult`） |
 
 ## Constructors
 
@@ -53,14 +52,14 @@ try {
 new RxDBPartialSyncError<T>(result, cause): RxDBPartialSyncError<T>;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L38)
+Defined in: [rx/src/RxDBError.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L40)
 
 #### Parameters
 
-| Parameter | Type    | Description                                             |
-| --------- | ------- | ------------------------------------------------------- |
-| `result`  | `T`     | The statistics of the part completed before the failure |
-| `cause`   | `Error` | The original error that interrupted the sync            |
+| Parameter | Type    | Description            |
+| --------- | ------- | ---------------------- |
+| `result`  | `T`     | 失败前已完成部分的统计 |
+| `cause`   | `Error` | 中断同步的原始错误     |
 
 #### Returns
 
@@ -68,7 +67,7 @@ Defined in: [packages/rx/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/bl
 
 #### Overrides
 
-[`RxDBError`](RxDBError.md).[`constructor`](RxDBError.md#constructor)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -78,13 +77,23 @@ Defined in: [packages/rx/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/bl
 readonly cause: Error;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L42)
+Defined in: [rx/src/RxDBError.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L44)
 
-The original error that interrupted the sync
+中断同步的原始错误
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`cause`](RxDBError.md#cause)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### code \{#code\}
+
+```ts
+readonly code: "RX_PARTIAL_SYNC";
+```
+
+Defined in: [rx/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L38)
 
 ---
 
@@ -94,11 +103,11 @@ The original error that interrupted the sync
 message: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`message`](RxDBError.md#message)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
 ---
 
@@ -108,11 +117,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 name: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`name`](RxDBError.md#name)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
 ---
 
@@ -122,9 +131,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly result: T;
 ```
 
-Defined in: [packages/rx/src/RxDBError.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L40)
+Defined in: [rx/src/RxDBError.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L42)
 
-The statistics of the part completed before the failure
+失败前已完成部分的统计
 
 ---
 
@@ -134,11 +143,11 @@ The statistics of the part completed before the failure
 stack?: string;
 ```
 
-Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stack`](RxDBError.md#stack)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -148,7 +157,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 static stackTraceLimit: number;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:67
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -162,7 +171,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`stackTraceLimit`](RxDBError.md#stacktracelimit)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -172,7 +181,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:51
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -231,7 +240,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`captureStackTrace`](RxDBError.md#capturestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -241,7 +250,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: node\_modules/.pnpm/@types+node@26.6.6/node\_modules/@types/node/globals.d.ts:55
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 
@@ -260,4 +269,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](RxDBError.md).[`prepareStackTrace`](RxDBError.md#preparestacktrace)
+[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)

@@ -4,12 +4,12 @@
 function useI18nRuntime(): I18n | undefined;
 ```
 
-Defined in: [rxdb-i18n-react/src/use-i18n.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-i18n-react/src/use-i18n.tsx#L39)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L39)
 
-Optionally reads the current provider's runtime.
+可选读取当前 provider 的运行时。
 
 ## Returns
 
-[`I18n`](../../rx-i18n/classes/I18n.md) \| `undefined`
+[`I18n`](/api/rx-i18n/classes/I18n.md) \| `undefined`
 
-The runtime; `undefined` when no provider exists.
+运行时；缺少 provider 时为 `undefined`。

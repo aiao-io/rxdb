@@ -11,6 +11,6 @@ type SaveTaskDraftResult =
     };
 ```
 
-Defined in: [packages/rx-plugin-board/src/detail-service.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-board/src/detail-service.ts#L43)
+Defined in: [rx-plugin-board/src/detail-service.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L43)
 
-Save result: written (with the re-queried task) or zero writes because the content did not change.
+保存结果：已写入（带重查后的任务）或内容未变零写。

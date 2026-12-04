@@ -4,7 +4,7 @@ sidebar_label: 'RxDBResource⟨T⟩'
 
 # RxDBResource`<T>`
 
-Defined in: [rxdb-angular/src/hooks.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L23)
+Defined in: [rx-angular/src/hooks.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L23)
 
 ## Type Parameters
 
@@ -20,9 +20,9 @@ Defined in: [rxdb-angular/src/hooks.ts:23](https://github.com/aiao-io/rxdb/blob/
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L27)
+Defined in: [rx-angular/src/hooks.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L27)
 
-Error of the resource
+资源的错误
 
 ---
 
@@ -32,9 +32,9 @@ Error of the resource
 readonly hasValue: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L33)
+Defined in: [rx-angular/src/hooks.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L33)
 
-Whether the resource has a value
+资源是否有值
 
 ---
 
@@ -44,9 +44,9 @@ Whether the resource has a value
 readonly isEmpty: Signal<boolean | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L31)
+Defined in: [rx-angular/src/hooks.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L31)
 
-Whether the resource is empty
+资源是否为空
 
 ---
 
@@ -56,9 +56,9 @@ Whether the resource is empty
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L29)
+Defined in: [rx-angular/src/hooks.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L29)
 
-Loading state of the resource
+资源的加载状态
 
 ---
 
@@ -68,6 +68,6 @@ Loading state of the resource
 readonly value: Signal<T>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L25)
+Defined in: [rx-angular/src/hooks.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L25)
 
-Value of the resource
+资源的值

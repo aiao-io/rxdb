@@ -1,8 +1,8 @@
 # FtsTriggerOptions
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L15)
+Defined in: [rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L15)
 
-Optional parameters of [buildFtsTriggersSql](../functions/buildFtsTriggersSql.md).
+[buildFtsTriggersSql](/api/rx-adapter-sqlite-core/functions/buildFtsTriggersSql.md) 的可选项。
 
 ## Properties
 
@@ -12,12 +12,14 @@ Optional parameters of [buildFtsTriggersSql](../functions/buildFtsTriggersSql.md
 readonly valueWrapper?: string;
 ```
 
-Defined in: [packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L26)
 
-The SQL function name applied before writing to the FTS index (e.g. `rxdb_fts_bigram`).
+写入 FTS 索引前套用的 SQL 函数名（如 `rxdb_fts_bigram`）。
 
 #### Remarks
 
-By default nothing is applied, keeping behavior fully consistent with historical versions — other adapters do not need to register any custom function. Once specified, **backfill must apply the same function**, otherwise existing and incremental data would be tokenized inconsistently. The function only rewrites the text going into the index and never touches the source table; snippets are still cut from the source-table text by the query layer.
+缺省不套用，行为与历史版本完全一致——其余适配器无需注册任何自定义函数。
+一旦指定，**backfill 必须套用同一个函数**，否则存量与增量数据的分词方式不一致。
+该函数只改写进索引的文本，不动源表；摘要仍由查询层从源表原文截取。
 
-Must be a **bare SQL identifier** (`[A-Za-z_][A-Za-z0-9_]*`), otherwise it throws; see [buildFtsTriggersSql](../functions/buildFtsTriggersSql.md).
+必须是**裸 SQL 标识符**（`[A-Za-z_][A-Za-z0-9_]*`），否则抛错，见 [buildFtsTriggersSql](/api/rx-adapter-sqlite-core/functions/buildFtsTriggersSql.md)。

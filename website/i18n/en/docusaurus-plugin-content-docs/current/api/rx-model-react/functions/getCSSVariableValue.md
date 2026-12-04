@@ -4,20 +4,20 @@
 function getCSSVariableValue(name, fallback, style?): string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:41
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L41)
 
-Reads a single CSS variable value, falling back to the default value when empty
+读取单个 CSS 变量值，为空时回退到默认值
 
 ## Parameters
 
-| Parameter  | Type                                                      | Description                                                              |
-| ---------- | --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `name`     | `string`                                                  | CSS variable name                                                        |
-| `fallback` | `string`                                                  | The fallback value when the variable is missing or empty                 |
-| `style?`   | `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; | The style source; defaults to the document root element's computed style |
+| Parameter  | Type                                                      | Description                        |
+| ---------- | --------------------------------------------------------- | ---------------------------------- |
+| `name`     | `string`                                                  | CSS 变量名                         |
+| `fallback` | `string`                                                  | 变量缺失或为空时的回退值           |
+| `style?`   | `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; | 样式来源，默认取文档根元素计算样式 |
 
 ## Returns
 
 `string`
 
-The variable value (with surrounding whitespace removed); returns fallback when invalid or empty
+变量值（已去除首尾空白）；无效或为空时返回 fallback

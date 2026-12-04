@@ -24,13 +24,11 @@ type WorktreeHeldBranchWhere =
     };
 ```
 
-Defined in: [packages/rx/src/system/worktree-table-set.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L67)
+Defined in: [rx/src/system/worktree-table-set.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L67)
 
-The shape of [WorktreeTableSet.heldBranchWhere](../classes/WorktreeTableSet.md#heldbranchwhere): a condition group with
-exactly one rule
+[WorktreeTableSet.heldBranchWhere](/api/rx/classes/WorktreeTableSet.md#heldbranchwhere) 的形状：只有一条规则的条件组
 
 ## Remarks
 
-Written as a concrete literal shape, not as the branch table's rule-group type: it must be handed to both the
-system-table repository (`RxDBBranchRuleGroup`) and the generic repository (`RuleGroup<RxDBBranch>`), and those two
-types are not mutually assignable, while the concrete shape is assignable to both sides.
+写成具体的字面量形状，不写成分支表的规则组类型：它要同时交给系统表仓储（`RxDBBranchRuleGroup`）与通用仓储
+（`RuleGroup<RxDBBranch>`），这两个类型互不可赋值，具体形状对两边都可赋值。

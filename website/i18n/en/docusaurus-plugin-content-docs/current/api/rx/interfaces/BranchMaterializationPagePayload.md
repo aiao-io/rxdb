@@ -1,12 +1,12 @@
 # BranchMaterializationPagePayload
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L33)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L33)
 
-One page of snapshot handed over by the source side: the payload persisted as-is plus its fingerprint.
+来源方交出的一页快照：原样落库的 payload 与它的指纹。
 
 ## Extended by
 
-- [`BranchMaterializationPage`](BranchMaterializationPage.md)
+- [`BranchMaterializationPage`](/api/rx/interfaces/BranchMaterializationPage.md)
 
 ## Properties
 
@@ -16,9 +16,9 @@ One page of snapshot handed over by the source side: the payload persisted as-is
 readonly fingerprint: string;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L38)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L38)
 
-The value computed from `payload` by [branchMaterializationPageFingerprint](../functions/branchMaterializationPageFingerprint.md).
+[branchMaterializationPageFingerprint](/api/rx/functions/branchMaterializationPageFingerprint.md) 对 `payload` 算出的值
 
 ---
 
@@ -28,6 +28,6 @@ The value computed from `payload` by [branchMaterializationPageFingerprint](../f
 readonly payload: Record<string, unknown>;
 ```
 
-Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L35)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L35)
 
-The content of this page; may only contain JSON-expressible values and is read back exactly as persisted.
+这一页的内容；只能含 JSON 可表达的值，落库后原样读回

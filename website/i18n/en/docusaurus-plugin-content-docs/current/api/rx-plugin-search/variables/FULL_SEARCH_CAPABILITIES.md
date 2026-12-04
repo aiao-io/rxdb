@@ -4,8 +4,8 @@
 const FULL_SEARCH_CAPABILITIES: SearchBackendCapabilities;
 ```
 
-Defined in: [packages/rx-plugin-search/src/backend/search-backend.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-search/src/backend/search-backend.ts#L143)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L143)
 
 **`Internal`**
 
-Both backends currently implement the full capability set; extracted into a constant to avoid repeated literals drifting apart.
+两套后端当前均已实现全部能力；抽成常量避免各自重复字面量导致漂移。

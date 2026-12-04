@@ -1,25 +1,23 @@
 # RxDBPluginWorkingTree
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L221)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L221)
 
-The plugin lifecycle object that installs the working tree and commit history onto a single RxDB instance.
+把工作树与提交历史装到单个 RxDB 实例上的插件生命周期对象。
 
 ## Remarks
 
-Every shape difference from plugins like `@aiao/rx-plugin-storage` comes down to **timing**: storage's
-services are connection-scoped resources (it holds OPFS handles), so all three of its concerns are registered
-in the scope and torn down in reverse order on disconnect; the entry point this plugin mounts is a property of
-the in-process library version, and the contributed tables must be in place before the moment of table creation —
-both precede `install()`, and neither carries a symmetric teardown obligation. The only thing that really lives
-in the scope is the cross-connection capability-enable listener (see [RxDBPluginWorkingTree.install](#install)).
+与 `@aiao/rx-plugin-storage` 那类插件的形状差别，全部来自**时点**：storage 的服务是连接期
+资源（它握着 OPFS 句柄），所以三件事都登记在作用域里、断连时逆序退回；本插件挂的入口是
+进程内库版本的属性，贡献的表要赶在建表那一刻之前就位——两者都早于 `install()`，也都没有
+对称的拆卸义务。真正落在作用域里的只有那个跨连接的能力启用监听器（见 [RxDBPluginWorkingTree.install](#install)）。
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -29,16 +27,16 @@ in the scope is the cross-connection capability-enable listener (see [RxDBPlugin
 new RxDBPluginWorkingTree(rxdb, options?): RxDBPluginWorkingTree;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L265)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L265)
 
-Builds the plugin object and mounts `rxdb.workingTree` onto it.
+建插件对象，并把 `rxdb.workingTree` 挂上去。
 
 #### Parameters
 
-| Parameter  | Type                                                                            | Description                                                |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                              | The host instance                                          |
-| `options?` | [`RxDBPluginWorkingTreeOptions`](../interfaces/RxDBPluginWorkingTreeOptions.md) | The plugin options; `worktrees` is for read-only worktrees |
+| Parameter  | Type                                                                                                     | Description                          |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                                        | 宿主实例                             |
+| `options?` | [`RxDBPluginWorkingTreeOptions`](/api/rx-plugin-working-tree/interfaces/RxDBPluginWorkingTreeOptions.md) | 插件选项；`worktrees` 给只读检出位用 |
 
 #### Returns
 
@@ -46,22 +44,19 @@ Builds the plugin object and mounts `rxdb.workingTree` onto it.
 
 #### Remarks
 
-Mounting happens in the **constructor** rather than `install()`: inside `use()` the plugin factory is
-evaluated synchronously, so the entry point exists from the moment of `use()`, earlier than `init()` /
-`connect()`. `install()` runs inside `init()`, and mounting there would make "does the entry point exist"
-a function of the connection epoch — while contracts/core-api.md §1 requires it to be a property of the
-**in-process library version**. [WorkingTreeManager](WorkingTreeManager.md) itself holds no epoch resources
-(the adapter is fetched fresh on every call), so the entry point is not torn down during the connection;
-worktree claim locks are returned all at once by `instanceLifecycle` when the instance is disposed.
+挂载放在**构造器**而不是 `install()`：`use()` 里插件工厂是同步求值的，于是入口从 `use()`
+那一刻起就在，早于 `init()` / `connect()`。`install()` 跑在 `init()` 内部，用它挂就会让
+「入口存不存在」变成连接纪元的函数——而 contracts/core-api.md §1 要它是**进程内库版本**
+的属性。[WorkingTreeManager](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md) 自己不持有任何纪元资源（适配器每次调用现取），
+连接期不拆卸入口；检出位认领锁由 `instanceLifecycle` 在实例销毁时统一归还。
 
-`configurable: false` / `writable: false`: subscriptions like `status$()` rely on the entry point's
-**stable identity**; a redefinable property would let a second plugin instance swap it out from under the
-subscribers. If the same instance already has one mounted, it is returned as-is — whoever installed it owns
-it — the same rationale as the storage plugin's `hasOwnProperty` guard.
+`configurable: false` / `writable: false`：`status$()` 一类订阅依赖入口的**稳定身份**，
+可重定义的属性允许第二个插件实例在订阅者背后把它换掉。同一实例上已经挂过就直接返回，
+谁装的就是谁的——与 storage 插件的 `hasOwnProperty` 守卫同一条理由。
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`constructor`](/api/rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -71,9 +66,9 @@ it — the same rationale as the storage plugin's `hasOwnProperty` guard.
 readonly instanceLifecycle: object;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L232)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:232](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L232)
 
-Claim locks are kept across connections; on instance disposal they are returned after local transactions drain.
+认领锁跨连接保留，实例销毁时等本地事务退出后归还。
 
 #### dispose
 
@@ -97,7 +92,7 @@ stop: () => void;
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`instanceLifecycle`](../../rx/interfaces/IRxDBPlugin.md#instancelifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`instanceLifecycle`](/api/rx/interfaces/IRxDBPlugin.md#instancelifecycle)
 
 ---
 
@@ -107,13 +102,13 @@ stop: () => void;
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L229)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L229)
 
-Migrated to scope teardown; the host no longer calls `destroy()`.
+已迁移到作用域拆卸，宿主不再调用 `destroy()`。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -123,13 +118,13 @@ Migrated to scope teardown; the host no longer calls `destroy()`.
 readonly name: "workingTree" = WORKING_TREE_CAPABILITY;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L238)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L238)
 
-The plugin's unique name within RxDB.
+RxDB 插件唯一名称。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -139,11 +134,11 @@ The plugin's unique name within RxDB.
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
 ---
 
@@ -153,14 +148,13 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 readonly system: RxDBSystemContribution;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L241)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L241)
 
-The system-layer contribution; the host reads this field **synchronously** inside `use()`,
-see [RxDBSystemContribution](../../rx/interfaces/RxDBSystemContribution.md).
+系统层贡献；宿主在 `use()` 里**同步读**这个字段，见 [RxDBSystemContribution](/api/rx/interfaces/RxDBSystemContribution.md)。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`system`](../../rx/interfaces/IRxDBPlugin.md#system)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`system`](/api/rx/interfaces/IRxDBPlugin.md#system)
 
 ## Methods
 
@@ -170,15 +164,15 @@ see [RxDBSystemContribution](../../rx/interfaces/RxDBSystemContribution.md).
 install(scope): void;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/plugin.ts#L299)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L299)
 
-Registers exactly one thing: the cross-connection capability-enable notification (FR-037).
+只登记一件事：跨连接的能力启用通知（FR-037）。
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                   |
-| --------- | --------------------------------------------------------- | --------------------------------------------- |
-| `scope`   | [`LifecycleScope`](../../utils/classes/LifecycleScope.md) | The activation scope of this connection epoch |
+| Parameter | Type                                                     | Description              |
+| --------- | -------------------------------------------------------- | ------------------------ |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的激活作用域 |
 
 #### Returns
 
@@ -186,25 +180,22 @@ Registers exactly one thing: the cross-connection capability-enable notification
 
 #### Remarks
 
-The other three concerns are **not** here; each has its own timing:
+另外三件事都**不**在这里，各有自己的时点：
 
-- `rxdb.workingTree` is mounted **at construction** (see the constructor) and must precede `init()`;
-- the 12 tables, initial rows, and bootstrap migration are declared via [RxDBPluginWorkingTree.system](#system)
-  and orchestrated by the host at the moment of table creation — a contribution going through `install()`
-  can never make it in time for its own tables (see [RxDBSystemContribution](../../rx/interfaces/RxDBSystemContribution.md));
-- this connection's own bring-up is done by `bootstrapExisting()` (reading the capability bit on an existing
-  database) and [WorkingTreeManager.enable](WorkingTreeManager.md#enable) (this connection just enabled it).
+- `rxdb.workingTree` 在**构造时**挂上（见构造器），必须早于 `init()`；
+- 12 张表、初始行与引导迁移经 [RxDBPluginWorkingTree.system](#system) 声明，由宿主在建表
+  那一刻编排——走 `install()` 的贡献永远赶不上自己的表（见 [RxDBSystemContribution](/api/rx/interfaces/RxDBSystemContribution.md)）；
+- 本连接自己的接通由 `bootstrapExisting()`（既有库读能力位）与
+  [WorkingTreeManager.enable](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#enable)（本连接刚启用）完成。
 
-What is left for here is only the fourth permutation: **another connection enabled it, while this connection
-was already up**. It lives here rather than in `bootstrapExisting()`, even though the adapter is right at hand
-over there — because that hook **only runs on an existing database** (see the @remarks of
-[RxDBSystemContribution.bootstrapExisting](../../rx/interfaces/RxDBSystemContribution.md#bootstrapexisting)).
-Hanging the listener there would mean the client that created the database never receives it, and "A creates
-the database, B connects, B enables" is exactly the permutation this channel exists to save.
+留给这里的只有第四种排列：**别的连接启用了，而本连接早已连上**。它落在这里而不是
+`bootstrapExisting()` 里，尽管那边手边就有 adapter——因为那个钩子**只在既有库上调**
+（见 [RxDBSystemContribution.bootstrapExisting](/api/rx/interfaces/RxDBSystemContribution.md#bootstrapexisting) 的 @remarks）。把监听器挂在那里，
+建库的那个客户端就一次都收不到，而「A 建库、B 连上、B 启用」正是这条通道最该救的排列。
 
-Registered in the scope rather than hung bare: the listener points at **this epoch's** adapter resolution
-path; if it leaked, the next epoch would have two listeners, each installing hooks onto its own generation.
+登记在作用域里而不是裸挂：监听器指着**本纪元**的适配器解析路径，漏摘的话下一纪元会有
+两个监听器，各自把钩子往自己那一代上装。
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)

@@ -4,16 +4,18 @@
 function useRxDBOptional(): RxDB | undefined;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L249)
+Defined in: [rx-vue/src/rx-vue.ts:249](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L249)
 
-Gets the current ready RxDB instance, returning `undefined` when unavailable.
+获取当前已就绪的 RxDB 实例，取不到时返回 `undefined`。
 
 ## Returns
 
-[`RxDB`](../../rx/classes/RxDB.md) \| `undefined`
+[`RxDB`](/api/rx/classes/RxDB.md) \| `undefined`
 
-The ready instance; `undefined` when there is no provider or the database is not ready yet
+已就绪的实例；没有 provider 或数据库尚未就绪时为 `undefined`
 
 ## Remarks
 
-The only difference from [useRxDB](useRxDB.md) is "what to do when absent": this one does not throw, and is used for rendering loading states under an async source. Semantics match [injectRxDB](../variables/injectRxDB.md), the only difference being that it does **not** emit Vue's injection warning when the provider is missing — an optional read may legitimately have no provider. The name is aligned with Angular / React's `useRxDBOptional`.
+与 [useRxDB](/api/rx-vue/functions/useRxDB.md) 的区别只有「没有时怎么办」：这个不抛错，用于异步 source 下渲染 loading 态。
+语义与 [injectRxDB](/api/rx-vue/variables/injectRxDB.md) 相同，区别只有缺 provider 时**不发** Vue 的 injection 告警 ——
+可选读取本就允许没有 provider。名字与 Angular / React 的 `useRxDBOptional` 对齐。

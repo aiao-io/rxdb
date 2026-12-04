@@ -1,8 +1,8 @@
 # DevToolsSnapshotStore
 
-Defined in: [provider/snapshot.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L88)
+Defined in: [provider/snapshot.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L88)
 
-The snapshot store of a session; **holds at most one active snapshot at a time**.
+一个 session 的快照仓库；**同时最多持有一份**活跃快照。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The snapshot store of a session; **holds at most one active snapshot at a time**
 readonly active: boolean;
 ```
 
-Defined in: [provider/snapshot.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L90)
+Defined in: [provider/snapshot.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L90)
 
-Whether a pageable snapshot is currently held.
+当前是否持有一份可分页的快照。
 
 ## Methods
 
@@ -24,9 +24,9 @@ Whether a pageable snapshot is currently held.
 cancel(): void;
 ```
 
-Defined in: [provider/snapshot.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L116)
+Defined in: [provider/snapshot.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L116)
 
-Aborts the in-flight materialization and releases the active snapshot. Idempotent.
+中止在途物化并释放活跃快照。幂等。
 
 #### Returns
 
@@ -40,9 +40,9 @@ Aborts the in-flight materialization and releases the active snapshot. Idempoten
 dispose(): void;
 ```
 
-Defined in: [provider/snapshot.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L119)
+Defined in: [provider/snapshot.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L119)
 
-Tears down the store: aborts the in-flight materialization, releases the snapshot, and from then on [open](#open) always returns `snapshot_expired`.
+拆除仓库：中止在途物化、释放快照，此后 [open](#open) 恒返回 `snapshot_expired`。
 
 #### Returns
 
@@ -56,25 +56,26 @@ Tears down the store: aborts the in-flight materialization, releases the snapsho
 open(pageSize?): Promise<DevToolsSnapshotResult>;
 ```
 
-Defined in: [provider/snapshot.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L102)
+Defined in: [provider/snapshot.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L102)
 
-Materializes a new snapshot and returns its first page.
+物化一份新快照并返回它的第一页。
 
 #### Parameters
 
-| Parameter   | Type     | Description                                         |
-| ----------- | -------- | --------------------------------------------------- |
-| `pageSize?` | `number` | The number of records per page, 1–500, default 100. |
+| Parameter   | Type     | Description                   |
+| ----------- | -------- | ----------------------------- |
+| `pageSize?` | `number` | 每页记录数，1–500，默认 100。 |
 
 #### Returns
 
-`Promise`&lt;[`DevToolsSnapshotResult`](../type-aliases/DevToolsSnapshotResult.md)&gt;
+`Promise`&lt;[`DevToolsSnapshotResult`](/api/rx-devtools/type-aliases/DevToolsSnapshotResult.md)&gt;
 
-The first page, a cancellation, or `invalid_message` / `snapshot_busy` / `snapshot_too_large`.
+第一页、取消，或 `invalid_message` / `snapshot_busy` / `snapshot_too_large`。
 
 #### Remarks
 
-An existing active snapshot is released first — its cursor will only get `snapshot_expired` afterwards, never data of the new snapshot.
+已有的活跃快照会先被释放——它的 cursor 之后只会得到 `snapshot_expired`，
+而不会读到新快照的数据。
 
 ---
 
@@ -84,21 +85,21 @@ An existing active snapshot is released first — its cursor will only get `snap
 page(cursor): DevToolsSnapshotResult;
 ```
 
-Defined in: [provider/snapshot.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L110)
+Defined in: [provider/snapshot.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L110)
 
-Reads a subsequent page of the active snapshot.
+读取活跃快照的后续页。
 
 #### Parameters
 
-| Parameter | Type                                                  | Description                                                        |
-| --------- | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| `cursor`  | [`DevToolsSnapshotCursor`](DevToolsSnapshotCursor.md) | Must be bound to the current snapshot and fall on a page boundary. |
+| Parameter | Type                                                                              | Description                      |
+| --------- | --------------------------------------------------------------------------------- | -------------------------------- |
+| `cursor`  | [`DevToolsSnapshotCursor`](/api/rx-devtools/interfaces/DevToolsSnapshotCursor.md) | 必须绑定当前快照且落在页边界上。 |
 
 #### Returns
 
-[`DevToolsSnapshotResult`](../type-aliases/DevToolsSnapshotResult.md)
+[`DevToolsSnapshotResult`](/api/rx-devtools/type-aliases/DevToolsSnapshotResult.md)
 
-That page, or `snapshot_expired` / `invalid_message`. When rejected, the idle timer is **not** refreshed.
+该页，或 `snapshot_expired` / `invalid_message`。被拒时**不**刷新 idle。
 
 ---
 
@@ -108,9 +109,9 @@ That page, or `snapshot_expired` / `invalid_message`. When rejected, the idle ti
 release(): void;
 ```
 
-Defined in: [provider/snapshot.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/provider/snapshot.ts#L113)
+Defined in: [provider/snapshot.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L113)
 
-Releases the active snapshot and its idle timer. Idempotent.
+释放活跃快照与它的 idle 计时器。幂等。
 
 #### Returns
 

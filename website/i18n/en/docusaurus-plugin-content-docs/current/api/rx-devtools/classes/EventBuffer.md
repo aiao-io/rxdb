@@ -1,11 +1,11 @@
 # EventBuffer
 
-Defined in: [buffer.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L12)
+Defined in: [buffer.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L12)
 
-Event buffer
-Caches events while DevTools is disconnected, flushes after reconnect
+事件缓冲区
+在 DevTools 断开连接时缓存事件，重连后 flush
 
-FIFO policy: when the buffer is full, the oldest event is removed
+FIFO 策略：当缓冲区满时，移除最旧的事件
 
 ## Constructors
 
@@ -15,7 +15,7 @@ FIFO policy: when the buffer is full, the oldest event is removed
 new EventBuffer(maxSize?): EventBuffer;
 ```
 
-Defined in: [buffer.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L36)
+Defined in: [buffer.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L36)
 
 #### Parameters
 
@@ -37,9 +37,9 @@ Defined in: [buffer.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1cc
 get isEmpty(): boolean;
 ```
 
-Defined in: [buffer.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L27)
+Defined in: [buffer.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L27)
 
-Whether the buffer is empty
+缓冲区是否为空
 
 ##### Returns
 
@@ -55,9 +55,9 @@ Whether the buffer is empty
 get isFull(): boolean;
 ```
 
-Defined in: [buffer.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L32)
+Defined in: [buffer.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L32)
 
-Whether the buffer is full
+缓冲区是否已满
 
 ##### Returns
 
@@ -73,9 +73,9 @@ Whether the buffer is full
 get length(): number;
 ```
 
-Defined in: [buffer.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L17)
+Defined in: [buffer.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L17)
 
-Current buffer size
+当前缓冲区大小
 
 ##### Returns
 
@@ -91,9 +91,9 @@ Current buffer size
 get maxSize(): number;
 ```
 
-Defined in: [buffer.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L22)
+Defined in: [buffer.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L22)
 
-Maximum buffer size
+最大缓冲区大小
 
 ##### Returns
 
@@ -107,9 +107,9 @@ Maximum buffer size
 clear(): void;
 ```
 
-Defined in: [buffer.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L59)
+Defined in: [buffer.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L59)
 
-Empties the buffer
+清空缓冲区
 
 #### Returns
 
@@ -123,13 +123,13 @@ Empties the buffer
 flush(): SerializedEvent[];
 ```
 
-Defined in: [buffer.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L52)
+Defined in: [buffer.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L52)
 
-Empties and returns all buffered events
+清空并返回所有缓冲的事件
 
 #### Returns
 
-[`SerializedEvent`](../interfaces/SerializedEvent.md)[]
+[`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md)[]
 
 ---
 
@@ -139,15 +139,15 @@ Empties and returns all buffered events
 push(event): void;
 ```
 
-Defined in: [buffer.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/buffer.ts#L44)
+Defined in: [buffer.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L44)
 
-Adds an event to the buffer
+添加事件到缓冲区
 
 #### Parameters
 
-| Parameter | Type                                                  |
-| --------- | ----------------------------------------------------- |
-| `event`   | [`SerializedEvent`](../interfaces/SerializedEvent.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `event`   | [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md) |
 
 #### Returns
 

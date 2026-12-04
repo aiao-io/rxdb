@@ -1,14 +1,15 @@
 # WorkingTreeStatus
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L49)
 
-Everything one `status()` answers (contracts/core-api.md §3).
+一次 `status()` 的全部回答（contracts/core-api.md §3）。
 
 ## Remarks
 
-The three revision fields ([WorkingTreeStatus.activationRevision](#activationrevision) /
-[WorkingTreeStatus.headRevision](#headrevision) / [WorkingTreeStatus.workingTreeRevision](#workingtreerevision))
-are indispensable: they are exactly the three positions `commit()` / `discard()` require the caller to capture. Leave one out and the caller can never construct a commit that won't hit `CommitConflict`.
+三个 revision 字段（[WorkingTreeStatus.activationRevision](#activationrevision) /
+[WorkingTreeStatus.headRevision](#headrevision) / [WorkingTreeStatus.workingTreeRevision](#workingtreerevision)）
+缺一不可：它们恰好是 `commit()` / `discard()` 要求调用方捕获的那三个位。少给一个，
+调用方就永远构造不出一次不会撞 `CommitConflict` 的提交。
 
 ## Properties
 
@@ -18,9 +19,9 @@ are indispensable: they are exactly the three positions `commit()` / `discard()`
 readonly activationRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L69)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L69)
 
-One of the capture positions: the branch activation revision
+捕获位之一：分支激活 revision
 
 ---
 
@@ -30,9 +31,9 @@ One of the capture positions: the branch activation revision
 readonly branchId: string;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L51)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L51)
 
-The current active branch id
+当前 active 分支 id
 
 ---
 
@@ -42,9 +43,9 @@ The current active branch id
 readonly byOrigin: WorkingTreeOriginBreakdown;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L66)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L66)
 
-The distribution of uncommitted entries by origin; `remote_sync` is **not exempt** (hard ruling 6)
+未提交条目按来源的分布；`remote_sync` **不豁免**（硬裁决 6）
 
 ---
 
@@ -54,9 +55,9 @@ The distribution of uncommitted entries by origin; `remote_sync` is **not exempt
 readonly clean: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L57)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L57)
 
-There are no uncommitted entries
+没有未提交条目
 
 ---
 
@@ -66,9 +67,9 @@ There are no uncommitted entries
 readonly conflicted: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L63)
 
-There is an unfinished restore session, but the revision it captured has already diverged
+有未结束的恢复会话，但它捕获的 revision 已经分叉
 
 ---
 
@@ -78,9 +79,9 @@ There is an unfinished restore session, but the revision it captured has already
 readonly entryCount: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L54)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L54)
 
-The number of uncommitted entries, taken from the redundant column
+未提交条目数，取自冗余列
 
 ---
 
@@ -90,9 +91,9 @@ The number of uncommitted entries, taken from the redundant column
 readonly headRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L72)
 
-One of the capture positions: the HEAD advance revision
+捕获位之一：HEAD 推进 revision
 
 ---
 
@@ -102,9 +103,9 @@ One of the capture positions: the HEAD advance revision
 readonly restoring: boolean;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L60)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L60)
 
-There is an unfinished restore session, and the two revisions it captured still match
+有未结束的恢复会话，且它捕获的两个 revision 仍然对得上
 
 ---
 
@@ -114,6 +115,6 @@ There is an unfinished restore session, and the two revisions it captured still 
 readonly workingTreeRevision: number;
 ```
 
-Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/status.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L75)
 
-One of the capture positions: the working tree revision
+捕获位之一：工作树 revision

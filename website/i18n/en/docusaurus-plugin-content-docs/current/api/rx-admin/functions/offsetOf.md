@@ -4,19 +4,19 @@
 function offsetOf(zone, date): string;
 ```
 
-Defined in: [widgets/timezone.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/widgets/timezone.ts#L93)
+Defined in: [widgets/timezone.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L93)
 
-The offset from UTC for a given instant in a given time zone (including daylight saving time).
+给定时刻、给定时区相对 UTC 的偏移（含夏令时）。
 
 ## Parameters
 
-| Parameter | Type     | Description    |
-| --------- | -------- | -------------- |
-| `zone`    | `string` | The IANA name. |
-| `date`    | `Date`   | The instant.   |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `zone`    | `string` | IANA 名。   |
+| `date`    | `Date`   | 时刻。      |
 
 ## Returns
 
 `string`
 
-In the form `GMT+8`, `GMT+5:30`, `GMT`; different ICU versions spell the zero offset inconsistently (`GMT` / `GMT+0`), so it is normalized to `GMT`.
+形如 `GMT+8`、`GMT+5:30`、`GMT`；不同 ICU 版本对零偏移的写法不一致（`GMT` / `GMT+0`），统一为 `GMT`。

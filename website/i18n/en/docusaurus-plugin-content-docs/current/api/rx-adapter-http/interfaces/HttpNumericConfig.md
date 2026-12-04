@@ -1,8 +1,8 @@
 # HttpNumericConfig
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:494](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L494)
+Defined in: [rx-adapter-http/src/http.interface.ts:494](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L494)
 
-The six numeric options — all overridable, all defaulted.
+六个数值配置，全部可覆盖、全部有默认。
 
 ## Properties
 
@@ -12,13 +12,14 @@ The six numeric options — all overridable, all defaulted.
 conditionalCacheSize: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:512](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L512)
+Defined in: [rx-adapter-http/src/http.interface.ts:512](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L512)
 
-Entry cap for the conditional-request response cache. Default `256`; only in effect when `conditionalRequests` is `true`.
+条件请求响应缓存的条目上限。默认 `256`；仅在 `conditionalRequests` 为 `true` 时生效。
 
 #### Remarks
 
-One page / one chunk each takes one entry, so the cap should be sized by the **total pages of concurrently active queries**, not by the number of entities. Too small and the hottest first pages get evicted repeatedly during pagination, degrading to no cache at all (never producing wrong results).
+一页 / 一块各占一个条目，所以上限要按**并发活跃查询的总页数**估，不是按实体数。
+取太小会让翻页里最热的首页被反复挤出，退化成没有缓存（不产生错误结果）。
 
 ---
 
@@ -28,9 +29,9 @@ One page / one chunk each takes one entry, so the cap should be sized by the **t
 idChunkSize: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:498](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L498)
+Defined in: [rx-adapter-http/src/http.interface.ts:498](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L498)
 
-ids per `findByIds` chunk. Default `100` (matches `SUPABASE_IN_CHUNK_SIZE`)
+`findByIds` 单块 id 数。默认 `100`（对标 `SUPABASE_IN_CHUNK_SIZE`）
 
 ---
 
@@ -40,9 +41,9 @@ ids per `findByIds` chunk. Default `100` (matches `SUPABASE_IN_CHUNK_SIZE`)
 maxEmptyPages: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L500)
+Defined in: [rx-adapter-http/src/http.interface.ts:500](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L500)
 
-Tolerance for consecutive empty pages in token mode. Default `3`; `0` = no tolerance for empty pages
+token 形态下连续空页容忍上限。默认 `3`；`0` = 不容忍空页
 
 ---
 
@@ -52,9 +53,9 @@ Tolerance for consecutive empty pages in token mode. Default `3`; `0` = no toler
 maxPages: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:502](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L502)
+Defined in: [rx-adapter-http/src/http.interface.ts:502](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L502)
 
-Total page cap for a single `fetchMetadata`. Default `1000`; hitting the cap **throws rather than truncates**
+单次 `fetchMetadata` 总页数上限。默认 `1000`；触顶是**抛错不是截断**
 
 ---
 
@@ -64,9 +65,9 @@ Total page cap for a single `fetchMetadata`. Default `1000`; hitting the cap **t
 pageSize: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:496](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L496)
+Defined in: [rx-adapter-http/src/http.interface.ts:496](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L496)
 
-Rows per page, passed through as the handler's `ctx.limit`. Default `1000` (matches `SUPABASE_PAGE_SIZE`)
+单页条数，透传为 handler 的 `ctx.limit`。默认 `1000`（对标 `SUPABASE_PAGE_SIZE`）
 
 ---
 
@@ -76,6 +77,6 @@ Rows per page, passed through as the handler's `ctx.limit`. Default `1000` (matc
 requestTimeoutMs: number;
 ```
 
-Defined in: [packages/rx-adapter-http/src/http.interface.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-http/src/http.interface.ts#L504)
+Defined in: [rx-adapter-http/src/http.interface.ts:504](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L504)
 
-Timeout cap for a **single** HTTP request (milliseconds). Default `30000`
+**单个** HTTP 请求的超时上限（毫秒）。默认 `30000`

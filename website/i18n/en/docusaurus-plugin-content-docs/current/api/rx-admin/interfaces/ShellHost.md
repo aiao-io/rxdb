@@ -1,8 +1,8 @@
 # ShellHost
 
-Defined in: [shell/types.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L19)
+Defined in: [shell/types.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L19)
 
-The browser host the shell depends on, defaulting to the global object; SSR and tests may omit it.
+外壳依赖的浏览器宿主，缺省取全局对象；SSR 与测试可以不提供。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The browser host the shell depends on, defaulting to the global object; SSR and 
 readonly document?: Document;
 ```
 
-Defined in: [shell/types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L23)
+Defined in: [shell/types.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L23)
 
-The document: root element styles, title, fullscreen.
+文档：根节点样式、标题、全屏。
 
 ---
 
@@ -24,6 +24,6 @@ The document: root element styles, title, fullscreen.
 readonly window?: Window;
 ```
 
-Defined in: [shell/types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-admin/src/shell/types.ts#L21)
+Defined in: [shell/types.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L21)
 
-The window: keyboard, storage events, media queries, `navigator`.
+窗口：键盘、存储事件、媒体查询、`navigator`。

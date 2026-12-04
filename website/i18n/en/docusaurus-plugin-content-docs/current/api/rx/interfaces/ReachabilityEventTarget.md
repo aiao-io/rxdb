@@ -1,13 +1,13 @@
 # ReachabilityEventTarget
 
-Defined in: [packages/rx/src/network/reachability.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L33)
+Defined in: [rx/src/network/reachability.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L33)
 
-The shape of an event source for listening to `online` / `offline`
+监听 `online` / `offline` 的事件源形状
 
 ## Remarks
 
-Declares only the two methods actually used, rather than taking a whole `Window`: Node / the Electron main process / workers
-have no `window`, and narrowing to these two methods is what allows tests to pass a fake implementation directly.
+只声明用得到的两个方法，而不是收整个 `Window`：Node / Electron 主进程 / worker 里
+没有 `window`，收窄到这两个方法才能在测试里直接传一个假实现。
 
 ## Methods
 
@@ -17,7 +17,7 @@ have no `window`, and narrowing to these two methods is what allows tests to pas
 addEventListener(type, listener): void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L34)
+Defined in: [rx/src/network/reachability.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L34)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [packages/rx/src/network/reachability.ts:34](https://github.com/aiao
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [packages/rx/src/network/reachability.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L35)
+Defined in: [rx/src/network/reachability.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L35)
 
 #### Parameters
 

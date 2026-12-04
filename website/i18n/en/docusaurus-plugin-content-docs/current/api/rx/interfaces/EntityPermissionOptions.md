@@ -1,23 +1,25 @@
 # EntityPermissionOptions
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L78)
+Defined in: [rx/src/entity/entity-options.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L153)
 
-An entity's write-operation permission declaration.
+实体的写操作权限声明
 
 ## Remarks
 
-This is **fail-fast**, not a security boundary: it reports errors early at the entries where users write, and
-lets the UI hide create / edit / delete accordingly, but it cannot block writes that bypass the facade.
+这是**快速失败**，不是安全边界：它在用户写入的入口处早报错，并让 UI 据此隐藏新增 / 编辑 / 删除，
+但它挡不住绕过门面的写入。
 
-- Checkpoints: `create()` / `update()` / `remove()` of the facade `Repository`, the whole-batch precheck of
-  `EntityManager.mutations()`, and `Repository.reorder()` (reading neighbors and writing go through the
-  executor, so it judges by `update` itself before opening the transaction);
-- Not checked: the adapter and executor layers (sync pull, migrations, history replay, working-tree
-  materialization all go through here) — this is the channel for system writes.
+- 检查点：门面 `Repository` 的 `create()` / `update()` / `remove()`，
+  `EntityManager.mutations()` 整批预检，以及 `Repository.reorder()`（读邻居与写入走执行器，
+  所以在开事务前自己按 `update` 判定）；
+- 不检查：适配器与执行器层（同步拉取、迁移、历史回放、工作树物化都走这里），这是系统写入的通道。
 
-Inherited nearest-first per operation: when a subclass writes only `{ delete: 'system' }`, a tightened
-`update` from the parent is still passed down; operations declared nowhere on the whole prototype chain take
-`'both'`.
+规则形式（[EntityOperationRule](/api/rx/interfaces/EntityOperationRule.md)）按行判定：create 看新行的作用域，update 看持久化前像与写后的行
+（改了作用域属性就两边都要有权限），delete 看持久化前像；前像与写入在本地主适配器的同一个事务里。
+授权快照还没取到时一律拒绝。只支持本地主端：remote-only 与 QueryCache 的写不经本地事务。
+
+按操作就近继承：子类只写 `{ delete: 'system' }` 时，父类收紧的 `update` 照样传下来；
+整条原型链都没声明的操作取 `'both'`。
 
 ## Example
 
@@ -34,9 +36,9 @@ class ExchangeRate extends EntityBase {}
 create?: EntityOperationPermission;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L80)
+Defined in: [rx/src/entity/entity-options.interface.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L155)
 
-Create.
+新增
 
 ---
 
@@ -46,9 +48,9 @@ Create.
 delete?: EntityOperationPermission;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L84)
+Defined in: [rx/src/entity/entity-options.interface.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L159)
 
-Delete.
+删除
 
 ---
 
@@ -58,6 +60,6 @@ Delete.
 update?: EntityOperationPermission;
 ```
 
-Defined in: [packages/rx/src/entity/entity-options.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L82)
+Defined in: [rx/src/entity/entity-options.interface.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L157)
 
-Update.
+修改

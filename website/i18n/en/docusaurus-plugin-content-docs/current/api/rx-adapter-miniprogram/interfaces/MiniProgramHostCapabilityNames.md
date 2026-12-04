@@ -1,8 +1,8 @@
 # MiniProgramHostCapabilityNames
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L58)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L58)
 
-The names host capabilities are shown under in prechecks and errors, with a platform prefix (e.g. `wx.getFileSystemManager`).
+host 能力在预检与报错里显示的名称，带平台前缀（如 `wx.getFileSystemManager`）。
 
 ## Properties
 
@@ -12,9 +12,9 @@ The names host capabilities are shown under in prechecks and errors, with a plat
 readonly fileSystem: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L60)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L60)
 
-The synchronous file system entry.
+同步文件系统入口。
 
 ---
 
@@ -24,6 +24,6 @@ The synchronous file system entry.
 readonly userDataPath: string;
 ```
 
-Defined in: [packages/rx-adapter-miniprogram/src/mini-program.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L62)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L62)
 
-The user data directory constant.
+用户数据目录常量。
