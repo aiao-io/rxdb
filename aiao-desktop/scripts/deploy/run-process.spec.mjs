@@ -59,7 +59,8 @@ function alive(pid) {
   }
 }
 
-async function dies(pid, timeoutMs = 3000) {
+/* 窗口要覆盖 killGrace 的 SIGTERM→SIGKILL 升级；高负载 CI 上 3 秒不够（第 10 轮门禁实测假红，单跑 326ms 即过）。 */
+async function dies(pid, timeoutMs = 10_000) {
   for (const deadline = Date.now() + timeoutMs; Date.now() < deadline; await sleep(20)) if (!alive(pid)) return true;
   return !alive(pid);
 }

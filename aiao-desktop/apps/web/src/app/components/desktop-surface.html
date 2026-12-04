@@ -10,10 +10,45 @@
   tabindex="-1"
 >
   <div id="dwidgets">
-    <app-calendar-widget />
-    <app-weather-widget />
-    <app-stocks-widget />
+    @for (def of widgets.list(); track def.id) {
+      <div
+        class="wgt-slot"
+        [attr.data-widget]="def.id"
+        [class.editing]="widgets.editing()"
+        [class.dragging]="widgetDrag()?.id === def.id"
+        [style.transform]="widgetDragFollow(def.id)"
+        [attr.tabindex]="widgets.editing() ? 0 : null"
+        role="group"
+        [attr.aria-label]="i18n.t(def.labelKey)"
+        (contextmenu)="widgetMenu($event, def)"
+        (keydown)="widgetSlotKey($event, def)"
+      >
+        @switch (def.id) {
+          @case ('calendar') {
+            <app-calendar-widget />
+          }
+          @case ('weather') {
+            <app-weather-widget />
+          }
+          @case ('stocks') {
+            <app-stocks-widget />
+          }
+        }
+        @if (widgets.editing()) {
+          <button
+            class="wgt-remove"
+            type="button"
+            [attr.aria-label]="i18n.t('shell.widgets.removeAria', { name: i18n.t(def.labelKey) })"
+            (click)="widgets.remove(def.id)"
+          ></button>
+          <div class="wgt-veil" aria-hidden="true" (pointerdown)="grabWidget($event, def.id)"></div>
+        }
+      </div>
+    }
   </div>
+  @if (widgets.editing()) {
+    <app-widget-gallery />
+  }
   <div id="marquee" #marquee aria-hidden="true"></div>
   @if (renaming() && renameBox(); as box) {
     <input

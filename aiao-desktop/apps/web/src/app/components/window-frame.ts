@@ -133,7 +133,10 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
     windowHidden({ focused: this.focused(), minimized: this.win().minimized(), closing: this.win().closing() })
   );
   protected readonly contentInjector = computed(() =>
-    Injector.create({ providers: [{ provide: DesktopWindow, useValue: this.win() }], parent: this.injector })
+    Injector.create({
+      providers: [{ provide: DesktopWindow, useValue: this.win() }, ...(this.win().app.windowProviders?.() ?? [])],
+      parent: this.injector
+    })
   );
   /** 双击标题栏的动作；偏好里没有或值不合法时按 macOS 默认 Zoom。 */
   protected readonly titleDoubleClickAction = computed(

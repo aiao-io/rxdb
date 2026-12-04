@@ -562,7 +562,7 @@
     </div>
   </div>
 
-  @if (activeRecord(); as record) {
+  @if (workspaceRecord(); as record) {
     <div
       class="gh-workspace"
       [attr.aria-label]="i18n.t('apps.github.repositoryWorkspace')"
@@ -1336,6 +1336,37 @@
         }
       </main>
     </div>
+  } @else if (missingRecord(); as missing) {
+    <div class="gh-missing" [inert]="repositoryModalOpen()" data-github-missing>
+      <div class="gh-missing-mark"><svg [lucideIcon]="Folder" aria-hidden="true" size="40"></svg></div>
+      <h2>{{ i18n.t('apps.github.missingRepositoryTitle', { name: missing.name }) }}</h2>
+      <p class="gh-missing-details">
+        {{ i18n.t('apps.github.missingRepositoryDetails', { path: vmPathOf(missing) }) }}
+        <button class="gh-missing-check" [disabled]="busy()" (click)="checkMissingAgain()" type="button">
+          {{ i18n.t('apps.github.checkAgain') }}
+        </button>
+      </p>
+      <div class="gh-missing-actions">
+        <button
+          class="gd-btn-primary"
+          [disabled]="busy()"
+          (click)="openLocateRepository()"
+          data-github-locate
+          type="button"
+        >
+          {{ i18n.t('apps.github.locate') }}
+        </button>
+        <button
+          class="gd-btn-secondary"
+          [disabled]="busy()"
+          (click)="openRemoveMissing()"
+          data-github-remove
+          type="button"
+        >
+          {{ i18n.t('apps.github.remove') }}
+        </button>
+      </div>
+    </div>
   } @else {
     <div class="gh-empty" [inert]="repositoryModalOpen()" data-github-empty>
       <div class="gh-mark"><img alt="" data-github-system-icon src="icons/desktop/app-github.png" /></div>
@@ -1432,12 +1463,14 @@
       [authBusy]="authBusy()"
       [authError]="authError()"
       [idPrefix]="settingsId"
+      [language]="settingsLanguage()"
       [oauthPending]="oauthAttempt() !== null"
       [saveError]="settingsError()"
       [saving]="settingsSaving()"
       (appearanceChange)="settingsDraft.set($event)"
       (cancelSignIn)="cancelOAuth()"
       (dismissed)="cancelSettings()"
+      (languageChange)="languageDraft.set($event)"
       (save)="saveSettings()"
       (signIn)="loginWithOAuth()"
       (signInWithToken)="loginWithPat($event)"
@@ -1531,11 +1564,18 @@
         role="dialog"
       >
         <header class="gh-repository-dialog-header">
-          <h2 [id]="localRepositoryTitleId">{{ i18n.t('apps.github.addLocalRepositoryTitle') }}</h2>
+          <h2 [id]="localRepositoryTitleId">
+            {{
+              relocating() ? i18n.t('apps.github.locateRepositoryTitle') : i18n.t('apps.github.addLocalRepositoryTitle')
+            }}
+          </h2>
         </header>
         <form (submit)="addLocalRepository($event)">
           <div class="gh-menu-section">
             <label [for]="localRepositoryPathId">{{ i18n.t('apps.github.localPath') }}</label>
+            @if (relocating()) {
+              <p class="gh-local-locate-hint">{{ i18n.t('apps.github.locateRepositoryHint') }}</p>
+            }
             <div class="gh-local-path-row">
               <input
                 #localPath
@@ -1549,16 +1589,18 @@
                 placeholder="~/Documents/project"
                 type="text"
               />
-              <button
-                class="gd-btn-secondary"
-                [disabled]="busy()"
-                (click)="openLocalRepositoryPicker()"
-                data-github-add-local
-                tabindex="0"
-                type="button"
-              >
-                {{ i18n.t('apps.github.choose') }}
-              </button>
+              @if (!relocating()) {
+                <button
+                  class="gd-btn-secondary"
+                  [disabled]="busy()"
+                  (click)="openLocalRepositoryPicker()"
+                  data-github-add-local
+                  tabindex="0"
+                  type="button"
+                >
+                  {{ i18n.t('apps.github.choose') }}
+                </button>
+              }
               <input
                 #localRepositoryInput
                 [attr.aria-label]="i18n.t('apps.github.chooseLocalRepositoryDirectory')"
@@ -1589,7 +1631,7 @@
               <p class="gh-local-repository-error" [id]="localRepositoryErrorId" data-github-error role="alert">
                 {{ failure }}
               </p>
-              @if (canInitializeLocalRepository()) {
+              @if (canInitializeLocalRepository() && !relocating()) {
                 <button
                   class="gd-btn-secondary gh-local-path-action"
                   [disabled]="busy()"
@@ -1618,12 +1660,16 @@
               tabindex="0"
               type="submit"
             >
-              {{ busy() ? i18n.t('apps.github.adding') : i18n.t('apps.github.addRepository') }}
+              {{
+                busy() ? i18n.t('apps.github.adding')
+                : relocating() ? i18n.t('apps.github.locateRepositoryAction')
+                : i18n.t('apps.github.addRepository')
+              }}
             </button>
           </footer>
         </form>
 
-        @if (!localSystemFolder()) {
+        @if (!localSystemFolder() && !relocating()) {
           <section
             class="gh-menu-section gh-local-options"
             [attr.aria-label]="i18n.t('apps.github.localRepositoryActions')"
@@ -1663,6 +1709,47 @@
             </div>
           </section>
         }
+      </section>
+    </div>
+  }
+
+  @if (removeMissingOpen()) {
+    <div class="gh-modal-layer" data-nodrag>
+      <section
+        class="gh-remove-repository-dialog"
+        [attr.aria-labelledby]="removeMissingTitleId"
+        (keydown.escape)="cancelRemoveMissing()"
+        appFocusTrap
+        aria-modal="true"
+        role="dialog"
+      >
+        <header class="gh-repository-dialog-header">
+          <h2 [id]="removeMissingTitleId">{{ i18n.t('apps.github.removeRepositoryDialogTitle') }}</h2>
+        </header>
+        <p class="gh-remove-repository-body">
+          {{ i18n.t('apps.github.removeRepositoryDialogBody', { name: missingRecord()?.name ?? '' }) }}
+        </p>
+        <footer class="gh-local-footer">
+          <button
+            class="gd-btn-secondary"
+            [disabled]="busy()"
+            (click)="cancelRemoveMissing()"
+            tabindex="0"
+            type="button"
+          >
+            {{ i18n.t('apps.github.cancel') }}
+          </button>
+          <button
+            class="gd-btn-primary"
+            [disabled]="busy()"
+            (click)="confirmRemoveMissing()"
+            data-github-remove-confirm
+            tabindex="0"
+            type="button"
+          >
+            {{ i18n.t('apps.github.removeRepositoryConfirm') }}
+          </button>
+        </footer>
       </section>
     </div>
   }

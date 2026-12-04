@@ -7,9 +7,11 @@ import { isNativeDesktop } from './app/data/desktop-runtime';
 import { prepareBrowserInitialWorkspace } from './app/data/desktop-starter-browser';
 import { INITIAL_WORKSPACE_SHA256 } from './app/data/desktop-starter-version';
 import { destroyDesktopI18n, shouldAwaitZhCatalog, warmDesktopZhCatalog } from './app/i18n/desktop-i18n';
+import { destroyGithubAppI18n } from './app/i18n/github-app-i18n';
 import { DESKTOP_LAYOUT_SESSION_ID } from './app/services/browser-session-restore';
 import { NATIVE_EXIT_HOST } from './app/services/native-exit';
 import { NATIVE_UPDATE_HOST } from './app/services/native-update';
+import { startNgswPrefetch } from './app/services/ngsw-prefetch';
 
 const native = isNativeDesktop(location.href);
 const zhCatalog = shouldAwaitZhCatalog(navigator.language) ? warmDesktopZhCatalog() : undefined;
@@ -39,7 +41,12 @@ try {
   const nonce = document.querySelector<HTMLStyleElement>('head > style#boot-splash-style')?.nonce;
   if (nonce) config.providers.push({ provide: CSP_NONCE, useValue: nonce });
   const appRef = await bootstrapApplication(App, config);
-  appRef.onDestroy(destroyDesktopI18n);
+  // 网页版：普通 tab 只暖首屏缓存；安装版（「在应用中打开」/安装事件）再按 ngsw.json 全量预取。
+  if (!native && !import.meta.env.DEV) startNgswPrefetch();
+  appRef.onDestroy(() => {
+    destroyGithubAppI18n();
+    destroyDesktopI18n();
+  });
 } catch (error) {
   console.error(error);
 }

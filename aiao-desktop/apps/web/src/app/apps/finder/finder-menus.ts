@@ -56,7 +56,7 @@ export function finderSortCommands(
   ];
 }
 
-/** Open With 子菜单：候选应用直接打开，Other… 走「打开方式」对话框（含 Always Open With）。 */
+/** Open With 子菜单：候选应用带图标直接打开，Other… 走「打开方式」对话框（含 Always Open With）。 */
 export function openWithCommands(
   choices: readonly OpenWithChoice[],
   openWith: (id: DesktopAppId) => void,
@@ -67,10 +67,11 @@ export function openWithCommands(
     ...choices.map(choice => ({
       id: `open-with-${choice.id}`,
       label: choice.nameKey ? t(choice.nameKey) : choice.name,
+      icon: choice.icon,
       run: () => openWith(choice.id)
     })),
     ...(choices.length ? (['-'] as const) : []),
-    { id: 'open-with-other', label: t('apps.finder.openWithOther'), run: other }
+    { id: 'open-with-other', label: t('apps.finder.openWithOther'), icon: 'g-apps', run: other }
   ];
 }
 

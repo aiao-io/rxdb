@@ -103,6 +103,35 @@ export async function runGroup(group, { browser, origin, serve, distRoot, engine
 }
 
 /**
+ * 带重试地跑一个检查组：失败（有任何 problems）就整组重跑，共 `1 + retries` 次尝试，
+ * 以最后一次结果为准，`outcome.attempts` 记录实际尝试次数。
+ *
+ * @remarks
+ * 慢机上的时序漂移呈轮换式（每轮挂在不同的组），2026-11 验收轮经用户拍板：整组失败
+ * 自动重试两次（共 3 次尝试），与 CI 的整 job 重试语义一致。真实回归会在三次尝试里
+ * 稳定失败，不会被重试掩盖。每次尝试都是全新的浏览器上下文（`runGroup` 内部创建会话），
+ * 不共享任何状态。
+ *
+ * @param {object} options
+ * @param {object} options.group 检查组
+ * @param {object} options.environment 传给 `runGroup` 的环境参数
+ * @param {number} [options.retries] 失败后最多重试几次，默认 0（只跑一次）
+ * @param {(outcome: object) => void} [options.onFinish] 每次尝试结束时回调
+ * @param {(group: object, environment: object) => Promise<object>} [options.runOnce] 注入用：单次执行函数，默认 `runGroup`
+ * @returns {Promise<object>} 最后一次尝试的结果，带 `attempts` 字段
+ */
+export async function runGroupWithRetry({ group, environment, retries = 0, onFinish, runOnce = runGroup }) {
+  let outcome;
+  for (let attempt = 1; attempt <= retries + 1; attempt++) {
+    outcome = await runOnce(group, environment);
+    outcome.attempts = attempt;
+    onFinish?.(outcome);
+    if (outcome.problems.length === 0 || attempt > retries) break;
+  }
+  return outcome;
+}
+
+/**
  * 依次或并行跑一批检查组。并行时每个检查组仍是各自的浏览器上下文，互不共享状态；
  * 耗时长的检查组（`weight` 大）先开始，缩短总时长。合并后的输出按检查组声明的顺序排列，与执行顺序无关。
  *
@@ -117,17 +146,32 @@ export async function runGroup(group, { browser, origin, serve, distRoot, engine
  * @param {string} [options.distRoot] 被测产物的目录
  * @param {string} [options.engine]
  * @param {number} [options.parallel] 同时跑几个检查组，默认 1
- * @param {(outcome: object) => void} [options.onFinish] 每个检查组结束时回调
+ * @param {number} [options.retries] 每组失败后最多重试几次，默认 0（见 {@link runGroupWithRetry}）
+ * @param {(outcome: object) => void} [options.onFinish] 每个检查组每次尝试结束时回调
  */
-export async function runGroups({ groups, browser, origin, serve, distRoot, engine, parallel = 1, onFinish }) {
+export async function runGroups({
+  groups,
+  browser,
+  origin,
+  serve,
+  distRoot,
+  engine,
+  parallel = 1,
+  retries = 0,
+  onFinish
+}) {
   const outcomes = new Array(groups.length);
   const byWeight = (a, b) => (groups[b].weight ?? 0) - (groups[a].weight ?? 0);
   const indexes = groups.map((_, index) => index);
   const shared = indexes.filter(index => !groups[index].exclusive).sort(byWeight);
   const exclusive = indexes.filter(index => groups[index].exclusive).sort(byWeight);
   const execute = async index => {
-    outcomes[index] = await runGroup(groups[index], { browser, origin, serve, distRoot, engine });
-    onFinish?.(outcomes[index]);
+    outcomes[index] = await runGroupWithRetry({
+      group: groups[index],
+      environment: { browser, origin, serve, distRoot, engine },
+      retries,
+      onFinish
+    });
   };
   const pool = async (queue, size) => {
     let cursor = 0;

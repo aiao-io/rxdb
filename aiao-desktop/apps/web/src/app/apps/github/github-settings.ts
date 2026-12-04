@@ -2,6 +2,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, input, model, output, signal } from '@angular/core';
 import { LucideDynamicIcon, LucideHome, LucidePaintbrush, LucideUserRound } from '@lucide/angular';
 
+import { GITHUB_APP_LANGUAGES, type GithubAppLanguage } from '../../i18n/github-app-i18n';
 import type { GitHubSession } from '../../services/github/github-types';
 import { FocusTrap } from '../../shared/focus-trap';
 import {
@@ -42,6 +43,15 @@ export class GithubSettings {
     { id: 'appearance', label: 'apps.github.settingsTabAppearance', icon: LucidePaintbrush }
   ] as const;
   protected readonly themes = THEMES;
+  /** 应用独立语言选项：跟随桌面（标签走目录），其余按语言自身的名称展示（macOS 惯例）。 */
+  protected readonly languages: ReadonlyArray<{ readonly value: GithubAppLanguage; readonly label: string }> =
+    GITHUB_APP_LANGUAGES.map(value => ({
+      value,
+      label:
+        value === 'desktop' ? 'apps.github.languageDesktop'
+        : value === 'en' ? 'English'
+        : '简体中文'
+    }));
   protected readonly tabSizes = TAB_SIZES;
   protected readonly dateFormats = DATE_FORMATS.map(value => ({
     value,
@@ -58,6 +68,7 @@ export class GithubSettings {
 
   readonly idPrefix = input.required<string>();
   readonly appearance = model.required<GithubAppearance>();
+  readonly language = model.required<GithubAppLanguage>();
   readonly account = input.required<GitHubSession | null>();
   readonly authBusy = input.required<boolean>();
   readonly oauthPending = input.required<boolean>();
@@ -79,6 +90,10 @@ export class GithubSettings {
       system: 'apps.github.themeSystem'
     };
     return this.i18n.t(labels[theme]);
+  }
+
+  protected languageLabel(item: { readonly value: GithubAppLanguage; readonly label: string }): string {
+    return item.value === 'desktop' ? this.i18n.t(item.label) : item.label;
   }
 
   protected navigateTabs(event: KeyboardEvent, list: HTMLElement): void {

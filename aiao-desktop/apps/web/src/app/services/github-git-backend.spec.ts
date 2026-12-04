@@ -326,6 +326,10 @@ describe('GitHub Git Worker backend', () => {
     current.reply(20, snapshot);
     await expect(imported).resolves.toMatchObject({ projectId: 'project' });
 
+    const deleted = backend.deleteProject('project');
+    current.reply(21, null);
+    await expect(deleted).resolves.toBeUndefined();
+
     expect(current.messages).toEqual(
       expect.arrayContaining([
         {
@@ -335,7 +339,8 @@ describe('GitHub Git Worker backend', () => {
         },
         { id: 10, action: 'unstage', payload: { projectId: 'project', paths: ['README.md'] } },
         { id: 16, action: 'checkout', payload: { projectId: 'project', branch: 'feature', force: true } },
-        { id: 20, action: 'import', payload: { projectId: 'project', archive: [0, 255] } }
+        { id: 20, action: 'import', payload: { projectId: 'project', archive: [0, 255] } },
+        { id: 21, action: 'deleteProject', payload: { projectId: 'project' } }
       ])
     );
   });

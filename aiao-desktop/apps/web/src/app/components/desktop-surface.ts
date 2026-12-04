@@ -31,6 +31,7 @@ import {
   gridMetrics,
   rangeSelectIds
 } from '../services/desktop-items';
+import { DesktopWidgetDef, DesktopWidgetId, DesktopWidgets, widgetInsertionIndex } from '../services/desktop-widgets';
 import { DockState } from '../services/dock-state';
 import { FileOpener } from '../services/file-opener';
 import { FileSystem, describeDiskError } from '../services/file-system';
@@ -47,6 +48,7 @@ import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
 import { showInfoPanel } from './overlays/info-panel-launcher';
 import { showQuickLook } from './overlays/quick-look-launcher';
+import { WidgetGallery } from './widgets/widget-gallery';
 import { CalendarWidget, StocksWidget, WeatherWidget } from './widgets/widgets';
 
 /** 网格到屏幕右边缘与顶缘的留白；列宽行高由「Show View Options」换算（gridMetrics）。 */
@@ -55,6 +57,14 @@ const GRID = { padTop: 8, padRight: 12 } as const;
 interface Point {
   readonly left: number;
   readonly top: number;
+}
+
+/** 小组件拖拽期间一个槽位的几何：高度不变，`top`/`bottom` 随重排按解析法重算。 */
+interface WidgetRect {
+  readonly id: DesktopWidgetId;
+  readonly height: number;
+  top: number;
+  bottom: number;
 }
 
 /**
@@ -68,7 +78,7 @@ interface Point {
  */
 @Component({
   selector: 'app-desktop-surface',
-  imports: [Icon, FileThumbnail, CalendarWidget, WeatherWidget, StocksWidget, FileDrop, FileOperationDialog],
+  imports: [Icon, FileThumbnail, CalendarWidget, WeatherWidget, StocksWidget, FileDrop, FileOperationDialog, WidgetGallery],
   templateUrl: './desktop-surface.html',
   styleUrl: './desktop-surface.scss',
   encapsulation: ViewEncapsulation.None,
@@ -102,8 +112,11 @@ export class DesktopSurface {
   private menuKeyboard = false;
   /** Shift 连选的锚点：最近一次普通点选/全选重置。 */
   private selectionAnchor: string | null = null;
+  /** 小组件拖拽期间各槽位的几何（高度不变，top/bottom 随重排按解析法重算）。 */
+  private widgetRects: WidgetRect[] | null = null;
 
   protected readonly desktop = inject(DesktopItems);
+  protected readonly widgets = inject(DesktopWidgets);
   protected readonly i18n = useI18n();
   protected readonly desktopPath = DESKTOP;
   protected readonly fileOperation = signal<FileOperationRequest | null>(null);
@@ -118,6 +131,9 @@ export class DesktopSurface {
   protected readonly settling = signal<string | null>(null);
   protected readonly movingToDirectory = signal<ReadonlySet<string>>(new Set());
   protected readonly folderHover = signal<string | null>(null);
+  protected readonly widgetDrag = signal<{ readonly id: DesktopWidgetId; readonly startTop: number; readonly dy: number } | null>(
+    null
+  );
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearDropTargets());
@@ -435,15 +451,19 @@ export class DesktopSurface {
     void animation.finished.then(event.animationComplete, event.animationComplete);
   }
 
-  /** 空白处按下：取消选择并开始框选；Shift+按下保留现有选择，框到的做并集。 */
+  /** 空白处按下：取消选择并开始框选；Shift+按下保留现有选择，框到的做并集。编辑小组件时不框选，左键点空白退出。 */
   protected pressSurface(event: PointerEvent): void {
-    if ((event.target as Element).closest('.dicon, .wgt, input') || event.button !== 0) return;
+    if (this.widgets.editing()) {
+      if (event.button === 0 && !(event.target as Element).closest('.wg-gallery, .wgt-slot')) this.widgets.stopEditing();
+      return;
+    }
+    if ((event.target as Element).closest('.dicon, .wgt, .wgt-slot, input') || event.button !== 0) return;
     if (!event.shiftKey) this.select(null);
     this.marquee(event);
   }
 
   protected surfaceMenu(event: MouseEvent): void {
-    if ((event.target as Element).closest('.dicon, .wgt, input')) return;
+    if ((event.target as Element).closest('.dicon, .wgt, .wgt-slot, input')) return;
     this.menuPoint = { x: event.clientX, y: event.clientY };
     this.menuKeyboard = false;
     this.popover.contextMenu(event, [
@@ -464,8 +484,10 @@ export class DesktopSurface {
       },
       {
         id: 'ew',
-        label: this.i18n.t('shell.desktop.editWidgets'),
-        run: () => this.toast.show('shell.toast.widgetsOnDesktop')
+        label: this.widgets.editing() ?
+          this.i18n.t('shell.desktop.editWidgetsDone')
+        : this.i18n.t('shell.desktop.editWidgets'),
+        run: () => this.widgets.toggleEditing()
       },
       '-',
       {
@@ -485,6 +507,89 @@ export class DesktopSurface {
         run: () => this.openViewOptions()
       }
     ]);
+  }
+
+  /** 右键小组件：移除与进入编辑模式的菜单（macOS 同款）。 */
+  protected widgetMenu(event: MouseEvent, def: DesktopWidgetDef): void {
+    this.popover.contextMenu(
+      event,
+      [
+        { id: 'rw', label: this.i18n.t('shell.desktop.removeWidget'), run: () => this.widgets.remove(def.id) },
+        '-',
+        { id: 'ew', label: this.i18n.t('shell.desktop.editWidgets'), run: () => this.widgets.startEditing() }
+      ],
+      this.i18n.t(def.labelKey)
+    );
+  }
+
+  /** 编辑模式下 Tab 到小组件后按 ↑/↓ 换位（拖拽的键盘等效）。 */
+  protected widgetSlotKey(event: KeyboardEvent, def: DesktopWidgetDef): void {
+    const delta = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const index = this.widgets.ids().indexOf(def.id);
+    if (index < 0) return;
+    this.widgets.move(def.id, index + delta);
+    this.widgets.save();
+  }
+
+  /** 编辑模式下从小组件盖层起拖：实时换位，松手落定并写库；pointercancel 回退。 */
+  protected grabWidget(event: PointerEvent, id: DesktopWidgetId): void {
+    if (event.button !== 0 || this.widgetDrag()) return;
+    const node = event.currentTarget as HTMLElement;
+    const slots = [...this.surface().nativeElement.querySelectorAll<HTMLElement>('.wgt-slot')];
+    const rects: WidgetRect[] = slots.map(slot => {
+      const rect = slot.getBoundingClientRect();
+      return { id: slot.dataset['widget'] as DesktopWidgetId, height: rect.bottom - rect.top, top: rect.top, bottom: rect.bottom };
+    });
+    const baseTop = rects[0]?.top ?? 0;
+    const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 14;
+    const dragged = rects.find(rect => rect.id === id);
+    if (!dragged) return;
+    const startTop = dragged.top;
+    const startIndex = this.widgets.ids().indexOf(id);
+    const sy = event.clientY;
+    let moved = false;
+    this.widgetRects = rects;
+    node.setPointerCapture(event.pointerId);
+    const move = (ev: PointerEvent): void => {
+      const dy = ev.clientY - sy;
+      if (!moved && Math.abs(dy) < 3) return;
+      moved = true;
+      const others = this.widgetRects!.filter(rect => rect.id !== id);
+      const index = widgetInsertionIndex(ev.clientY, others);
+      this.widgets.move(id, index);
+      const reordered = [...others.slice(0, index), dragged, ...others.slice(index)];
+      this.reflowWidgetRects(reordered, baseTop, gap);
+      this.widgetDrag.set({ id, startTop, dy });
+    };
+    const up = (): void => {
+      node.removeEventListener('pointermove', move);
+      node.removeEventListener('pointerup', up);
+      node.removeEventListener('pointercancel', cancel);
+      if (this.widgetDrag()) this.widgets.save();
+      this.widgetDrag.set(null);
+      this.widgetRects = null;
+    };
+    const cancel = (): void => {
+      node.removeEventListener('pointermove', move);
+      node.removeEventListener('pointerup', up);
+      node.removeEventListener('pointercancel', cancel);
+      if (this.widgetDrag()) this.widgets.move(id, startIndex);
+      this.widgetDrag.set(null);
+      this.widgetRects = null;
+    };
+    node.addEventListener('pointermove', move);
+    node.addEventListener('pointerup', up);
+    node.addEventListener('pointercancel', cancel);
+  }
+
+  /** 拖拽中被拖槽位跟手的位移：补偿 live 重排带来的布局位移。 */
+  protected widgetDragFollow(id: DesktopWidgetId): string | null {
+    const drag = this.widgetDrag();
+    if (!drag || drag.id !== id || !this.widgetRects) return null;
+    const rect = this.widgetRects.find(entry => entry.id === id);
+    return rect ? `translateY(${drag.dy - (rect.top - drag.startTop)}px)` : null;
   }
 
   protected finishFileOperation(): void {
@@ -520,6 +625,16 @@ export class DesktopSurface {
     if (key === '0' && event.metaKey && event.ctrlKey) {
       event.preventDefault();
       if (!event.repeat) this.desktop.toggleStacks();
+    }
+  }
+
+  /** 按当前顺序用解析法重算各槽位的 top/bottom（高度与 gap 不变，不依赖 DOM 重排后的测量）。 */
+  private reflowWidgetRects(order: readonly WidgetRect[], baseTop: number, gap: number): void {
+    let top = baseTop;
+    for (const rect of order) {
+      rect.top = top;
+      rect.bottom = top + rect.height;
+      top = rect.bottom + gap;
     }
   }
 

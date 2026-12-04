@@ -906,6 +906,18 @@ describe('Git workspace operation contract', () => {
     expect(unsafe.length).toBeGreaterThan(0);
   });
 
+  it('deletes the whole project folder and tolerates an already missing project', async () => {
+    await runtime.initialize('project', [file('main.ts', 'hello')]);
+    expect(fixture.disk.analyzePath('/aiao-browser-workbench/projects/project').exists).toBe(true);
+    await runtime.deleteProject('project');
+    expect(fixture.disk.analyzePath('/aiao-browser-workbench/projects/project').exists).toBe(false);
+    await runtime.deleteProject('project');
+    await expect(runtime.open('project')).rejects.toMatchObject({ code: 'project_missing' });
+    expect(fixture.commands.filter(command => command[0] === 'init')).toHaveLength(1);
+    fixture.disk.nodes.delete('/aiao-browser-workbench/projects');
+    await runtime.deleteProject('any-project');
+  });
+
   it.each(['create', 'write', 'close'])(
     'keeps the original project openable and exportable when initial journal %s fails',
     async phase => {

@@ -157,6 +157,23 @@
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>{{ i18n.t('apps.github.language') }}</legend>
+          <div class="gh-preferences-language">
+            @for (item of languages; track item.value) {
+              <label class="gh-preferences-language-option">
+                <input
+                  [checked]="item.value === language()"
+                  [name]="idPrefix() + '-language'"
+                  (change)="language.set(item.value)"
+                  type="radio"
+                />
+                {{ languageLabel(item) }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
         <h3>{{ i18n.t('apps.github.formatting') }}</h3>
         <div class="gh-preferences-formats">
           <label>

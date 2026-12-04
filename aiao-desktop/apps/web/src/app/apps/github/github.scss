@@ -988,6 +988,18 @@
   gap: 6px;
 }
 
+.gh-preferences-language {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gh-preferences-language-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .gh-preferences-theme-caption {
   padding: 4px 6px;
   text-transform: capitalize;
@@ -2597,4 +2609,81 @@
     flex-direction: column;
     gap: 14px;
   }
+}
+
+/* 找不到仓库（卷内目录被删除或移走）：对齐 GitHub Desktop 的 Missing Repository 视图。 */
+.gh-missing {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 32px;
+  color: var(--gd-muted);
+  text-align: center;
+}
+
+.gh-missing-mark {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--gd-toolbar);
+  box-shadow: var(--gd-shadow);
+}
+
+.gh-missing h2,
+.gh-missing p {
+  margin: 0;
+}
+
+.gh-missing h2 {
+  color: var(--gd-fg);
+  font-size: 20px;
+}
+
+.gh-missing-details {
+  max-width: 460px;
+}
+
+.gh-missing-check {
+  margin-left: 2px;
+  border: 0;
+  background: none;
+  color: var(--gd-accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.gh-missing-check:hover {
+  color: var(--gd-accent-hover);
+}
+
+.gh-missing-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gh-local-locate-hint {
+  margin: 0 0 6px;
+  color: var(--gd-muted);
+  font-size: 12px;
+}
+
+.gh-remove-repository-dialog {
+  width: min(440px, 100%);
+  font-size: 13px;
+}
+
+.gh-remove-repository-dialog .gh-repository-dialog-header {
+  min-height: 50px;
+  padding-inline: 16px;
+}
+
+.gh-remove-repository-body {
+  margin: 0;
+  padding: 12px 16px;
 }

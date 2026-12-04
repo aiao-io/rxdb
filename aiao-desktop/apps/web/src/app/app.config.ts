@@ -8,6 +8,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { getDesktopDatabase, type BrowserSqliteStartup, type DesktopNativeBackend } from './data/desktop-database';
 import { tolerantStorage } from './data/desktop-erase';
 import { getDesktopI18n } from './i18n/desktop-i18n';
+import { WebUpdate } from './services/web-update';
 
 export function desktopAppConfig(
   native?: DesktopNativeBackend,
@@ -26,6 +27,7 @@ export function desktopAppConfig(
         enabled: !native && !isDevMode(),
         registrationStrategy: 'registerWhenStable:30000'
       }),
+      WebUpdate,
       provideRxDB(database),
       provideI18n(() => getDesktopI18n(database()))
     ]

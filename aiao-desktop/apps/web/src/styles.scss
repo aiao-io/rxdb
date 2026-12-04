@@ -627,6 +627,131 @@ svg {
   width: 196px;
 }
 
+/* Desktop widget management (ADESK-US-216): slot wrapper, edit-mode veil/remove, gallery */
+.wgt-slot {
+  position: relative;
+  flex: none;
+  /* 小组件宿主是自定义元素（默认 inline）：slot 做纵向 flex 容器，恢复直接做 #dwidgets 子项时的块化拉伸。 */
+  display: flex;
+  flex-direction: column;
+}
+.wgt-slot.editing {
+  animation: wg-jiggle 0.22s ease-in-out infinite alternate;
+}
+.wgt-slot.dragging {
+  animation: none;
+  z-index: 3;
+}
+.wgt-slot.dragging .wgt {
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.42);
+}
+@keyframes wg-jiggle {
+  from {
+    transform: rotate(-0.7deg);
+  }
+  to {
+    transform: rotate(0.7deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wgt-slot.editing {
+    animation: none;
+  }
+}
+.wgt-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.wgt-veil:active {
+  cursor: grabbing;
+}
+.wgt-remove {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(80, 80, 85, 0.75);
+}
+.wgt-remove::before,
+.wgt-remove::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: #fff;
+}
+.wgt-remove::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.wgt-remove::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+[data-theme='dark'] .wgt-remove {
+  background: rgba(190, 190, 196, 0.85);
+}
+.wg-gallery {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--dock-size) + 14px + var(--dock-bottom) + 28px);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--menu);
+  -webkit-backdrop-filter: blur(42px) var(--vib);
+  backdrop-filter: blur(42px) var(--vib);
+  border: 0.5px solid var(--menu-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+  /* 不能复用 popIn：它结尾把 transform 归 none，会抹掉居中用的 translateX。 */
+  animation: wg-pop 0.13s var(--e-out) both;
+}
+@keyframes wg-pop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.wg-gallery .wg-card {
+  width: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+}
+.wg-gallery .wg-card svg {
+  width: 44px;
+  height: 44px;
+}
+.wg-gallery .wg-name {
+  font-size: 12.5px;
+  color: var(--txt);
+}
+.wg-gallery .wg-add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wg-gallery .wg-done {
+  margin-left: 4px;
+}
+
 /* ==========================================================================
    4. MENU BAR
    ========================================================================== */

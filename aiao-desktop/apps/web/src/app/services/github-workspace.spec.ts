@@ -61,6 +61,9 @@ describe('桌面共享 Git 仓库', () => {
     find: (key: string) => rows.get(key),
     put: vi.fn(async (row: GithubRepositoryRecord) => {
       rows.set(row.projectId, row);
+    }),
+    remove: vi.fn(async (key: string) => {
+      rows.delete(key);
     })
   };
   let workspace: GithubWorkspace;
@@ -204,6 +207,47 @@ describe('桌面共享 Git 仓库', () => {
     await expect(workspace.call({ projectId: 'missing', operation: 'status' })).rejects.toThrow('未登记');
     await disk.write([...root, '.git'], original.bytes);
     await expect(workspace.open(id)).rejects.toThrow('另一个仓库');
+  });
+
+  it('卷内目录缺失时以 project_missing 拒绝读写，volumePresent 只认完好标记', async () => {
+    expect(await workspace.volumePresent(id)).toBe(true);
+    await disk.remove(root);
+    expect(await workspace.volumePresent(id)).toBe(false);
+    await expect(workspace.open(id)).rejects.toMatchObject({ code: 'project_missing' });
+    await expect(workspace.status(id)).rejects.toMatchObject({ code: 'project_missing' });
+    await disk.mkdir(root);
+    expect(await workspace.volumePresent(id)).toBe(false);
+    await disk.write([...root, '.git'], new TextEncoder().encode(gitfile(id)));
+    expect(await workspace.volumePresent(id)).toBe(true);
+    rows.set(id, { ...initial, rootPath: undefined });
+    expect(await workspace.volumePresent(id)).toBe(true);
+  });
+
+  it('relocate 只接受仍指向本项目标记的目录，并回写新的根路径', async () => {
+    const moved = [...HOME, 'Desktop', 'moved-repo'];
+    await disk.mkdir(moved);
+    await disk.write([...moved, 'a'], original.bytes);
+    await disk.write([...moved, '.git'], new TextEncoder().encode(gitfile(id)));
+    await workspace.relocate(id, moved);
+    expect(rows.get(id)?.rootPath).toEqual(moved);
+    await expect(workspace.open(id)).resolves.toBeDefined();
+    await disk.remove([...moved, '.git']);
+    await expect(workspace.relocate(id, moved)).rejects.toThrow('标记');
+    await disk.write([...moved, '.git'], original.bytes);
+    await expect(workspace.relocate(id, moved)).rejects.toThrow('另一个仓库');
+    await disk.remove(moved);
+    await expect(workspace.relocate(id, moved)).rejects.toThrow('找不到项目文件夹');
+    expect(rows.get(id)?.rootPath).toEqual(moved);
+  });
+
+  it('removeRepository 删除记录与工作台项目，OPFS 项目删除失败时保留记录', async () => {
+    await workspace.removeRepository(id);
+    expect(git.deleteProject).toHaveBeenCalledWith(id);
+    expect(rows.has(id)).toBe(false);
+    git.deleteProject.mockRejectedValueOnce(new DOMException('missing project', 'NotFoundError'));
+    rows.set(id, initial);
+    await expect(workspace.removeRepository(id)).rejects.toThrow('missing project');
+    expect(rows.has(id)).toBe(true);
   });
 
   it('离线添加、移除、回滚 origin，fetch 单独记观察值，pull 后才推进基线', async () => {

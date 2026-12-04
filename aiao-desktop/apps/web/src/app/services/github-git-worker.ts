@@ -172,6 +172,9 @@ async function run({ action, payload }: WorkerRequest): Promise<unknown> {
       return git.exportArchive(projectId);
     case 'import':
       return git.importArchive(projectId, new Uint8Array(payload.archive ?? []));
+    case 'deleteProject':
+      await git.deleteProject(projectId);
+      return null;
     default:
       throw new Error(`Unknown Git action: ${action}`);
   }

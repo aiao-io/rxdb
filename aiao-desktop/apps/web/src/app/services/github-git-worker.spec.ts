@@ -27,7 +27,8 @@ const fixture = vi.hoisted(() => ({
   history: vi.fn(),
   restore: vi.fn(),
   exportArchive: vi.fn(),
-  importArchive: vi.fn()
+  importArchive: vi.fn(),
+  deleteProject: vi.fn()
 }));
 vi.mock('./git/git-runtime.js', () => ({ GitWorkbenchRuntime: { create: vi.fn(async () => fixture) } }));
 
@@ -120,6 +121,12 @@ describe('GitHub Git Worker protocol', () => {
     if (action === 'createBranch') expect(fixture.createBranch).toHaveBeenCalledWith('project', 'feature');
     if (action === 'deleteBranch') expect(fixture.deleteBranch).toHaveBeenCalledWith('project', 'feature');
     if (action === 'checkout') expect(fixture.checkout).toHaveBeenCalledWith('project', 'feature', false);
+  });
+
+  it('dispatches deleteProject and answers with an explicit null result', async () => {
+    request({ id: 7, action: 'deleteProject', payload });
+    await vi.waitFor(() => expect(scope.postMessage).toHaveBeenCalledWith({ id: 7, result: null }));
+    expect(fixture.deleteProject).toHaveBeenCalledWith('project');
   });
 
   it('serializes snapshots and binary exports without losing bytes', async () => {

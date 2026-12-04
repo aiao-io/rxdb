@@ -21,13 +21,15 @@ export const DESKTOP_CATALOGS_EN: readonly MessageCatalog[] = [
  * BCP 47 父链 zh-CN→zh 推不出 zh-Hans，只注册 zh-Hans 会让中文系统首启显示英文（zh-CN/zh-TW/zh-HK
  * 经父链命中 zh）；直接上报 zh-Hans 的设备命中第二份。Language & Region 面板把两者归并展示。
  */
-const zhCatalogs: Promise<readonly MessageCatalog[]> = import('./messages-zh').then(({ DESKTOP_MESSAGES_ZH }) => [
-  { locale: 'zh', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH },
-  { locale: 'zh-Hans', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH }
-]);
+export const DESKTOP_ZH_CATALOGS: Promise<readonly MessageCatalog[]> = import('./messages-zh').then(
+  ({ DESKTOP_MESSAGES_ZH }) => [
+    { locale: 'zh', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH },
+    { locale: 'zh-Hans', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH }
+  ]
+);
 
 /** 预热 zh 目录 chunk：zh 系设备由 `main.ts` 在 bootstrap 前 await（见 `shouldAwaitZhCatalog`），注册即刻生效（首屏中文）。 */
-export const warmDesktopZhCatalog = (): Promise<void> => zhCatalogs.then(() => undefined);
+export const warmDesktopZhCatalog = (): Promise<void> => DESKTOP_ZH_CATALOGS.then(() => undefined);
 
 /**
  * 设备语言是否需要 bootstrap 前阻塞等 zh 目录（ADESK-US-132 AC6）：仅 zh 系 BCP47 语言首屏即中文，
@@ -49,7 +51,7 @@ export function createDesktopI18n(rxdb: RxDB): I18n {
     namespace: DESKTOP_I18N_NAMESPACE,
     catalogs: DESKTOP_CATALOGS_EN
   });
-  void zhCatalogs.then(catalogs => {
+  void DESKTOP_ZH_CATALOGS.then(catalogs => {
     for (const catalog of catalogs) i18n.registerCatalog(catalog);
   });
   return i18n;

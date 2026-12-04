@@ -5,7 +5,7 @@ import { parseArguments, selectGroups } from './cli.mjs';
 
 const groups = [{ name: 'shell' }, { name: 'game' }, { name: 'fixtures', default: false }];
 
-test('默认参数：全部默认检查组、chromium、并行 3', () => {
+test('默认参数：全部默认检查组、chromium、并行 3、重试 2', () => {
   const options = parseArguments([]);
   assert.deepEqual(options, {
     list: false,
@@ -13,6 +13,7 @@ test('默认参数：全部默认检查组、chromium、并行 3', () => {
     groups: null,
     engine: 'chromium',
     parallel: 3,
+    retries: 2,
     dist: undefined,
     headed: false,
     report: undefined
@@ -31,12 +32,20 @@ test('--group 可以逗号分隔也可以重复给出，并能选中默认不跑
   );
 });
 
-test('未知的检查组、引擎和非法的并行数直接报错', () => {
+test('未知的检查组、引擎和非法的并行数、重试数直接报错', () => {
   assert.throws(() => selectGroups(groups, ['nope']), /未知的检查组：nope/);
   assert.throws(() => parseArguments(['--engine=ie']), /未知的浏览器引擎/);
   assert.throws(() => parseArguments(['--parallel=0']), /--parallel/);
   assert.throws(() => parseArguments(['--parallel=x']), /--parallel/);
+  assert.throws(() => parseArguments(['--retries=-1']), /--retries/);
+  assert.throws(() => parseArguments(['--retries=9']), /--retries/);
+  assert.throws(() => parseArguments(['--retries=x']), /--retries/);
   assert.throws(() => parseArguments(['--mystery']));
+});
+
+test('--retries=0 关闭整组重试', () => {
+  assert.equal(parseArguments(['--retries=0']).retries, 0);
+  assert.equal(parseArguments([]).retries, 2);
 });
 
 test('引擎、并行数与产物目录', () => {

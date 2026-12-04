@@ -1,4 +1,14 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  OnDestroy,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal
+} from '@angular/core';
 
 import { MenuItemAria, menuItemAria } from '../services/aria';
 import { typeaheadIndex } from '../services/focus-order';
@@ -21,6 +31,46 @@ const toRow = (entry: MenuEntry): MenuRow => {
 
 /** 子菜单大致宽度：只用来决定往右还是往左展开，不参与精确布局。 */
 const FLYOUT_WIDTH = 200;
+
+/** 悬停多久才展开子菜单（与 macOS 的悬停延迟一致）：指针路过子菜单项时不会一闪而过。 */
+export const SUBMENU_HOVER_DELAY = 180;
+
+/**
+ * 悬停展开子菜单的时序闸：进入子菜单项延迟片刻才展开，延迟结束前离开就取消；
+ * 取消（普通项悬停、宿主 pointerleave、销毁）都走 `cancel`。
+ */
+export class HoverOpen {
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private target: MenuCommand | null = null;
+
+  constructor(
+    private readonly open: (command: MenuCommand, row: HTMLElement) => void,
+    private readonly delay = SUBMENU_HOVER_DELAY
+  ) {}
+
+  enter(command: MenuCommand, row: HTMLElement): void {
+    this.cancel();
+    this.target = command;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.target = null;
+      this.open(command, row);
+    }, this.delay);
+  }
+
+  /** 指针在延迟结束前离开这一行：取消这次展开；已经在等别的行则不动。 */
+  leave(command: MenuCommand): void {
+    if (this.target === command) this.cancel();
+  }
+
+  cancel(): void {
+    if (this.timer !== null) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    this.target = null;
+  }
+}
 
 /**
  * 方向键、Home、End 在 `count` 个可用项里要去的下标；不是导航键时为 `null`。
@@ -141,6 +191,7 @@ interface MenuGroup {
               (keydown.space)="activateByKey($event, row.command)"
               (mousedown)="hold($event, row.command)"
               (pointerenter)="hover(row.command, group.key === 'fly', $event)"
+              (pointerleave)="rowLeave(row.command)"
               tabindex="-1"
             >
               @if (group.checks) {
@@ -162,11 +213,12 @@ interface MenuGroup {
     }
   `
 })
-export class MenuList {
+export class MenuList implements OnDestroy {
   private readonly popover = inject(PopoverService);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly flyoutState = signal<Flyout | null>(null);
+  private readonly hoverOpen = new HoverOpen((command, row) => this.openSubmenu(command, row, false));
 
   protected readonly rows = computed(() => this.items().map(toRow));
   /** 任一项声明了 `checked` 时，整份菜单留出勾选列。 */
@@ -211,6 +263,10 @@ export class MenuList {
   /** 菜单的无障碍名称（菜单栏标题、应用名）。 */
   readonly label = input('');
 
+  ngOnDestroy(): void {
+    this.hoverOpen.cancel();
+  }
+
   protected hold(event: MouseEvent, command: MenuCommand): void {
     if (!command.disabled) event.stopPropagation();
   }
@@ -249,18 +305,25 @@ export class MenuList {
     this.run(command);
   }
 
-  /** 鼠标悬停：子菜单项展开；悬停普通项收起已展开的那一层。 */
+  /** 鼠标悬停：子菜单项延迟片刻展开（像 macOS，路过不闪）；悬停普通项收起已展开的那一层。 */
   protected hover(command: MenuCommand, inSubmenu: boolean, event: PointerEvent): void {
     if (command.disabled) return;
     if (command.submenu?.length) {
       const row = event.currentTarget as HTMLElement | null;
-      if (row) this.openSubmenu(command, row, false);
+      if (row) this.hoverOpen.enter(command, row);
       return;
     }
+    this.hoverOpen.cancel();
     if (!inSubmenu) this.closeSubmenu();
   }
 
+  /** 指针在延迟结束前离开这一行：收起尚未展开的悬停（已经展开的子菜单不在这里关，由宿主 pointerleave 管）。 */
+  protected rowLeave(command: MenuCommand): void {
+    this.hoverOpen.leave(command);
+  }
+
   protected closeSubmenu(focusParent = false): void {
+    this.hoverOpen.cancel();
     const current = this.flyout();
     if (!current) return;
     this.flyoutState.set(null);

@@ -23,6 +23,7 @@ import { DESKTOP_APPS } from '../services/desktop-apps';
 import { DesktopBackup } from '../services/desktop-backup';
 import { DesktopItems } from '../services/desktop-items';
 import { DesktopMenus } from '../services/desktop-menus';
+import { DesktopWidgets } from '../services/desktop-widgets';
 import { DockDragController } from '../services/dock-drag';
 import { DockLayoutStore } from '../services/dock-layout';
 import { DockState } from '../services/dock-state';
@@ -110,6 +111,7 @@ const NATIVE_MENU = 'input,textarea,[contenteditable="true"],.tm-body';
     FinderPreferences,
     FinderSidebarOrder,
     DesktopItems,
+    DesktopWidgets,
     CalendarStore,
     WeatherStore,
     DesktopMenus,
@@ -142,6 +144,7 @@ export class DesktopPage {
   private readonly session = inject(Session);
   private readonly menuBarMenus = inject(MenuBarMenus);
   private readonly fs = inject(FileSystem);
+  private readonly widgets = inject(DesktopWidgets);
   private readonly nativeExit = inject(NATIVE_EXIT_HOST, { optional: true });
 
   protected readonly wm = inject(WindowManager);
@@ -311,13 +314,14 @@ export class DesktopPage {
     this.toast.show(this.i18n.t('shell.toast.unableToClose', { reason }));
   }
 
-  /** Esc 依次关闭弹出菜单、聚焦搜索、启动台、Mission Control、通知中心。 */
+  /** Esc 依次关闭弹出菜单、聚焦搜索、启动台、Mission Control、通知中心、小组件编辑模式。 */
   private dismissOverlay(): boolean {
     if (this.popover.isOpen()) this.popover.close(false, 'escape');
     else if (this.overlays.spotlight() !== 'closed') this.overlays.closeSpotlight();
     else if (this.overlays.launchpad() !== 'closed') this.overlays.closeLaunchpad();
     else if (this.overlays.mission() !== 'closed') this.overlays.closeMission();
     else if (this.overlays.notifications() === 'open') this.overlays.closeNotifications();
+    else if (this.widgets.editing()) this.widgets.stopEditing();
     else return false;
     return true;
   }

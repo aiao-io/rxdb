@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-04T05:27:00.615Z",
+  "recordedAt": "2026-12-04T10:10:12.195Z",
   "browser": "158.0.8127.18",
   "node": "v26.12.0",
   "platform": "darwin",
@@ -30,659 +30,659 @@
   "measurements": [
     {
       "action": "init",
-      "milliseconds": 158.06674999999996
+      "milliseconds": 246.32245800000237
     },
     {
       "action": "stage",
-      "milliseconds": 49.861291000001074
+      "milliseconds": 50.53895900000134
     },
     {
       "action": "status",
-      "milliseconds": 26.946083000000726
+      "milliseconds": 23.611667000001034
     },
     {
       "action": "commit",
-      "milliseconds": 56.32166599999982
+      "milliseconds": 51.73491700000159
     },
     {
       "action": "save",
-      "milliseconds": 43.538957999999184
+      "milliseconds": 32.26587499999732
     },
     {
       "action": "stage",
-      "milliseconds": 52.683750000000146
+      "milliseconds": 45.223957999998674
     },
     {
       "action": "save",
-      "milliseconds": 50.1122919999998
+      "milliseconds": 35.23033299999952
     },
     {
       "action": "remove",
-      "milliseconds": 46.88775000000169
+      "milliseconds": 32.35099999999875
     },
     {
       "action": "snapshot",
-      "milliseconds": 36.3900420000009
+      "milliseconds": 30.29279200000019
     },
     {
       "action": "status",
-      "milliseconds": 43.49016699999993
+      "milliseconds": 32.20233300000109
     },
     {
       "action": "snapshot",
-      "milliseconds": 63.84062500000073
+      "milliseconds": 53.903000000002066
     },
     {
       "action": "status",
-      "milliseconds": 53.84895800000049
+      "milliseconds": 45.375624999996944
     },
     {
       "action": "export",
-      "milliseconds": 125.0480830000015
+      "milliseconds": 109.44012500000099
     },
     {
       "action": "import",
-      "milliseconds": 156.45045799999934
+      "milliseconds": 143.05787500000224
     },
     {
       "action": "snapshot",
-      "milliseconds": 42.03037500000028
+      "milliseconds": 35.768082999999024
     },
     {
       "action": "status",
-      "milliseconds": 40.08783299999959
+      "milliseconds": 67.82225000000108
     },
     {
       "action": "stage",
-      "milliseconds": 60.8755000000001
+      "milliseconds": 75.97387499999968
     },
     {
       "action": "commit",
-      "milliseconds": 77.78283399999964
+      "milliseconds": 93.57704199999716
     },
     {
       "action": "status",
-      "milliseconds": 53.92279100000087
+      "milliseconds": 47.28395900000032
     },
     {
       "action": "init",
-      "milliseconds": 55.01195800000096
+      "milliseconds": 66.15375000000131
     },
     {
       "action": "stage",
-      "milliseconds": 31.769500000000335
+      "milliseconds": 58.22845899999811
     },
     {
       "action": "commit",
-      "milliseconds": 55.683375000000524
+      "milliseconds": 64.3259169999983
     },
     {
       "action": "save",
-      "milliseconds": 40.76220799999828
+      "milliseconds": 39.725124999997206
     },
     {
       "action": "stage",
-      "milliseconds": 56.25837499999943
+      "milliseconds": 52.10350000000108
     },
     {
       "action": "commit",
-      "milliseconds": 69.66729200000009
+      "milliseconds": 59.67112500000076
     },
     {
       "action": "export",
-      "milliseconds": 116.35616599999958
+      "milliseconds": 114.015542000001
     },
     {
       "action": "restore",
-      "milliseconds": 57.0224589999998
+      "milliseconds": 43.191500000000815
     },
     {
       "action": "status",
-      "milliseconds": 36.19945899999948
+      "milliseconds": 42.78383300000132
     },
     {
       "action": "export",
-      "milliseconds": 112.73766599999908
+      "milliseconds": 129.89174999999886
     },
     {
       "action": "init",
-      "milliseconds": 48.6591669999998
+      "milliseconds": 52.533292000000074
     },
     {
       "action": "rename",
-      "milliseconds": 21.560292000000118
+      "milliseconds": 19.8303330000017
     },
     {
       "action": "snapshot",
-      "milliseconds": 20.83600000000297
+      "milliseconds": 14.972958000002109
     },
     {
       "action": "save",
-      "milliseconds": 41.31762499999968
+      "milliseconds": 43.007792000000336
     },
     {
       "action": "save",
-      "milliseconds": 60.51841699999932
+      "milliseconds": 64.11191699999836
     },
     {
       "action": "snapshot",
-      "milliseconds": 22.61079200000313
+      "milliseconds": 20.48295799999687
     },
     {
       "action": "init",
-      "milliseconds": 62.78350000000137
+      "milliseconds": 55.86179099999936
     },
     {
       "action": "snapshot",
-      "milliseconds": 15.504124999999476
+      "milliseconds": 19.699749999999767
     },
     {
       "action": "snapshot",
-      "milliseconds": 16.532374999998865
+      "milliseconds": 17.332875000000058
     },
     {
       "action": "snapshot",
-      "milliseconds": 101.23675000000003
+      "milliseconds": 74.60570899999948
     },
     {
       "action": "save",
-      "milliseconds": 20.457291999999143
+      "milliseconds": 16.90400000000227
     },
     {
       "action": "snapshot",
-      "milliseconds": 18.752666999997018
+      "milliseconds": 13.089665999999852
     },
     {
       "action": "init",
-      "milliseconds": 67.87345799999821
+      "milliseconds": 43.238540999998804
     },
     {
       "action": "history",
-      "milliseconds": 20.538416999999754
+      "milliseconds": 17.225500000000466
     },
     {
       "action": "stage",
-      "milliseconds": 28.011583999999857
+      "milliseconds": 29.228124999997817
     },
     {
       "action": "commit",
-      "milliseconds": 50.59833300000173
+      "milliseconds": 40.34479099999953
     },
     {
       "action": "history",
-      "milliseconds": 33.63224999999875
+      "milliseconds": 33.6315829999985
     },
     {
       "action": "status",
-      "milliseconds": 31.368624999999156
+      "milliseconds": 25.763166000000638
     },
     {
       "action": "init",
-      "milliseconds": 49.894374999999854
+      "milliseconds": 39.4619160000002
     },
     {
       "action": "snapshot",
-      "milliseconds": 15.485042000000249
+      "milliseconds": 13.090875000001688
     },
     {
       "action": "open",
-      "milliseconds": 33.7902920000015
+      "milliseconds": 40.52716599999985
     },
     {
       "action": "export",
-      "milliseconds": 43.42645799999809
+      "milliseconds": 41.02399999999761
     },
     {
       "action": "open",
-      "milliseconds": 38.26533399999971
+      "milliseconds": 39.74566699999923
     },
     {
       "action": "export",
-      "milliseconds": 44.238665999997465
+      "milliseconds": 56.9486250000009
     },
     {
       "action": "open",
-      "milliseconds": 38.771583000001556
+      "milliseconds": 39.095375000000786
     },
     {
       "action": "export",
-      "milliseconds": 43.69729200000074
+      "milliseconds": 44.039333000000624
     },
     {
       "action": "open",
-      "milliseconds": 36.311666999998124
+      "milliseconds": 40.029499999996915
     },
     {
       "action": "export",
-      "milliseconds": 43.37783300000228
+      "milliseconds": 44.03633300000001
     },
     {
       "action": "init",
-      "milliseconds": 62.256124999999884
+      "milliseconds": 70.48187500000131
     },
     {
       "action": "stage",
-      "milliseconds": 39.744166999997105
+      "milliseconds": 44.02387499999895
     },
     {
       "action": "commit",
-      "milliseconds": 59.486957999997685
+      "milliseconds": 83.23216700000194
     },
     {
       "action": "save",
-      "milliseconds": 45.119041000001744
+      "milliseconds": 44.24829199999658
     },
     {
       "action": "stage",
-      "milliseconds": 53.368249999999534
+      "milliseconds": 67.03862500000105
     },
     {
       "action": "commit",
-      "milliseconds": 64.13966599999912
+      "milliseconds": 74.42800000000352
     },
     {
       "action": "status",
-      "milliseconds": 47.47270800000115
+      "milliseconds": 48.357499999998254
     },
     {
       "action": "restore",
-      "milliseconds": 52.05058399999689
+      "milliseconds": 59.079125000000204
     },
     {
       "action": "init",
-      "milliseconds": 58.61295800000153
+      "milliseconds": 84.56550000000061
     },
     {
       "action": "stage",
-      "milliseconds": 40.53008400000181
+      "milliseconds": 41.46516700000211
     },
     {
       "action": "commit",
-      "milliseconds": 55.586458000001585
+      "milliseconds": 71.2289579999997
     },
     {
       "action": "remove",
-      "milliseconds": 37.77104099999997
+      "milliseconds": 41.80741599999965
     },
     {
       "action": "save",
-      "milliseconds": 37.09566700000141
+      "milliseconds": 42.47812499999782
     },
     {
       "action": "stage",
-      "milliseconds": 47.97737500000221
+      "milliseconds": 71.55791599999793
     },
     {
       "action": "commit",
-      "milliseconds": 59.62516699999833
+      "milliseconds": 77.35295799999949
     },
     {
       "action": "save",
-      "milliseconds": 37.70970800000214
+      "milliseconds": 54.19620899999791
     },
     {
       "action": "snapshot",
-      "milliseconds": 45.38995799999975
+      "milliseconds": 52.40587500000038
     },
     {
       "action": "snapshot",
-      "milliseconds": 43.6573750000025
+      "milliseconds": 51.64091700000063
     },
     {
       "action": "init",
-      "milliseconds": 59.188750000001164
+      "milliseconds": 66.32254099999773
     },
     {
       "action": "stage",
-      "milliseconds": 33.521833000002516
+      "milliseconds": 59.56850000000122
     },
     {
       "action": "commit",
-      "milliseconds": 48.680458999999246
+      "milliseconds": 90.11904199999844
     },
     {
       "action": "rename",
-      "milliseconds": 38.98116700000173
+      "milliseconds": 49.224458999997296
     },
     {
       "action": "stage",
-      "milliseconds": 42.90779199999815
+      "milliseconds": 51.879250000001775
     },
     {
       "action": "status",
-      "milliseconds": 27.878499999998894
+      "milliseconds": 42.905249999999796
     },
     {
       "action": "save",
-      "milliseconds": 36.401458000000275
+      "milliseconds": 42.86745799999699
     },
     {
       "action": "status",
-      "milliseconds": 35.331874999999854
+      "milliseconds": 45.546542000000045
     },
     {
       "action": "stage",
-      "milliseconds": 40.29283299999952
+      "milliseconds": 74.99400000000242
     },
     {
       "action": "commit",
-      "milliseconds": 58.18291599999793
+      "milliseconds": 95.02529100000174
     },
     {
       "action": "status",
-      "milliseconds": 34.070708999999624
+      "milliseconds": 64.81208400000105
     },
     {
       "action": "init",
-      "milliseconds": 50.36491699999897
+      "milliseconds": 64.43008299999929
     },
     {
       "action": "stage",
-      "milliseconds": 40.31608300000153
+      "milliseconds": 68.38329199999862
     },
     {
       "action": "status",
-      "milliseconds": 29.208832999996957
+      "milliseconds": 33.96608399999968
     },
     {
       "action": "init",
-      "milliseconds": 59.36041599999953
+      "milliseconds": 65.16320799999812
     },
     {
       "action": "stage",
-      "milliseconds": 35.55304199999955
+      "milliseconds": 39.65120800000295
     },
     {
       "action": "commit",
-      "milliseconds": 54.558374999996886
+      "milliseconds": 82.38104200000089
     },
     {
       "action": "save",
-      "milliseconds": 33.23262500000055
+      "milliseconds": 51.903792000000976
     },
     {
       "action": "stage",
-      "milliseconds": 41.01245800000106
+      "milliseconds": 91.6507500000007
     },
     {
       "action": "save",
-      "milliseconds": 49.82745799999975
+      "milliseconds": 66.72024999999849
     },
     {
       "action": "snapshot",
-      "milliseconds": 31.712416999998823
+      "milliseconds": 51.15820900000108
     },
     {
       "action": "export",
-      "milliseconds": 93.84174999999959
+      "milliseconds": 116.4085840000007
     },
     {
       "action": "readDiff",
-      "milliseconds": 38.268457999998645
+      "milliseconds": 51.61554099999921
     },
     {
       "action": "readDiff",
-      "milliseconds": 55.268292000000656
+      "milliseconds": 50.973541000003024
     },
     {
       "action": "readDiff",
-      "milliseconds": 40.23829199999818
+      "milliseconds": 52.39154200000121
     },
     {
       "action": "snapshot",
-      "milliseconds": 33.774083000000246
+      "milliseconds": 55.468165999998746
     },
     {
       "action": "export",
-      "milliseconds": 94.86283399999957
+      "milliseconds": 112.3559580000001
     },
     {
       "action": "init",
-      "milliseconds": 62.11079199999949
+      "milliseconds": 76.26704199999949
     },
     {
       "action": "stage",
-      "milliseconds": 39.71629199999734
+      "milliseconds": 49.488124999999854
     },
     {
       "action": "commit",
-      "milliseconds": 59.79454199999964
+      "milliseconds": 62.16600000000108
     },
     {
       "action": "save",
-      "milliseconds": 42.935833999999886
+      "milliseconds": 41.88904200000252
     },
     {
       "action": "stage",
-      "milliseconds": 61.899499999999534
+      "milliseconds": 56.257957999998325
     },
     {
       "action": "save",
-      "milliseconds": 47.96333400000003
+      "milliseconds": 56.883458000000246
     },
     {
       "action": "snapshot",
-      "milliseconds": 43.47600000000239
+      "milliseconds": 45.596041000000696
     },
     {
       "action": "unstage",
-      "milliseconds": 54.28858300000138
+      "milliseconds": 53.433374999996886
     },
     {
       "action": "snapshot",
-      "milliseconds": 37.1160830000008
+      "milliseconds": 47.13287500000297
     },
     {
       "action": "status",
-      "milliseconds": 43.8148340000007
+      "milliseconds": 61.37550000000192
     },
     {
       "action": "export",
-      "milliseconds": 109.80049999999756
+      "milliseconds": 140.61029199999757
     },
     {
       "action": "init",
-      "milliseconds": 53.8416670000006
+      "milliseconds": 64.94987500000207
     },
     {
       "action": "stage",
-      "milliseconds": 34.66212499999892
+      "milliseconds": 41.353125000001455
     },
     {
       "action": "unstage",
-      "milliseconds": 28.040249999998196
+      "milliseconds": 33.29758299999958
     },
     {
       "action": "status",
-      "milliseconds": 19.70508400000108
+      "milliseconds": 27.920666999998502
     },
     {
       "action": "init",
-      "milliseconds": 49.61358399999881
+      "milliseconds": 67.2467919999981
     },
     {
       "action": "stage",
-      "milliseconds": 36.8894169999985
+      "milliseconds": 63.49983400000201
     },
     {
       "action": "commit",
-      "milliseconds": 47.63379200000054
+      "milliseconds": 83.89529200000106
     },
     {
       "action": "save",
-      "milliseconds": 40.340917000001355
+      "milliseconds": 65.99779200000194
     },
     {
       "action": "stage",
-      "milliseconds": 48.936666999998124
+      "milliseconds": 64.39333299999998
     },
     {
       "action": "save",
-      "milliseconds": 50.44574999999895
+      "milliseconds": 64.43041699999958
     },
     {
       "action": "export",
-      "milliseconds": 108.87370899999951
+      "milliseconds": 121.98462500000096
     },
     {
       "action": "discardWorking",
-      "milliseconds": 45.889500000001135
+      "milliseconds": 56.5523749999993
     },
     {
       "action": "discardWorking",
-      "milliseconds": 45.51304199999868
+      "milliseconds": 59.31333299999824
     },
     {
       "action": "discardWorking",
-      "milliseconds": 43.012541999996756
+      "milliseconds": 68.17445900000166
     },
     {
       "action": "snapshot",
-      "milliseconds": 38.74554100000023
+      "milliseconds": 45.17229099999895
     },
     {
       "action": "export",
-      "milliseconds": 106.78429099999994
+      "milliseconds": 109.84454100000221
     },
     {
       "action": "init",
-      "milliseconds": 55.456583999999566
+      "milliseconds": 76.48904100000073
     },
     {
       "action": "stage",
-      "milliseconds": 30.416583000001992
+      "milliseconds": 46.16820900000312
     },
     {
       "action": "commit",
-      "milliseconds": 47.82454100000177
+      "milliseconds": 75.0258329999997
     },
     {
       "action": "rename",
-      "milliseconds": 36.27862499999901
+      "milliseconds": 60.156582999999955
     },
     {
       "action": "stage",
-      "milliseconds": 42.660124999998516
+      "milliseconds": 78.65295799999876
     },
     {
       "action": "readDiff",
-      "milliseconds": 34.74975000000268
+      "milliseconds": 61.718291999997746
     },
     {
       "action": "save",
-      "milliseconds": 37.34925000000294
+      "milliseconds": 63.39649999999892
     },
     {
       "action": "unstage",
-      "milliseconds": 75.52829099999872
+      "milliseconds": 56.32012499999837
     },
     {
       "action": "status",
-      "milliseconds": 30.010666000001947
+      "milliseconds": 43.04999999999927
     },
     {
       "action": "init",
-      "milliseconds": 65.90883300000132
+      "milliseconds": 61.70966699999917
     },
     {
       "action": "stage",
-      "milliseconds": 40.332125000000815
+      "milliseconds": 34.7766249999986
     },
     {
       "action": "commit",
-      "milliseconds": 52.76700000000346
+      "milliseconds": 54.94695900000079
     },
     {
       "action": "save",
-      "milliseconds": 33.74383400000079
+      "milliseconds": 42.86604200000147
     },
     {
       "action": "stage",
-      "milliseconds": 40.400416000000405
+      "milliseconds": 50.613499999999476
     },
     {
       "action": "save",
-      "milliseconds": 33.537875000001804
+      "milliseconds": 40.67608300000211
     },
     {
       "action": "snapshot",
-      "milliseconds": 33.85770799999955
+      "milliseconds": 40.32733300000109
     },
     {
       "action": "status",
-      "milliseconds": 33.70624999999927
+      "milliseconds": 41.552332999999635
     },
     {
       "action": "export",
-      "milliseconds": 91.90316699999676
+      "milliseconds": 97.93945800000074
     },
     {
       "action": "snapshot",
-      "milliseconds": 165.65808299999844
+      "milliseconds": 165.71966600000087
     },
     {
       "action": "status",
-      "milliseconds": 38.088292000000365
+      "milliseconds": 55.98374999999942
     },
     {
       "action": "snapshot",
-      "milliseconds": 57.51479100000142
+      "milliseconds": 72.19758300000103
     },
     {
       "action": "status",
-      "milliseconds": 39.27308400000038
+      "milliseconds": 50.85595799999646
     },
     {
       "action": "export",
-      "milliseconds": 116.39541699999972
+      "milliseconds": 122.00920800000313
     },
     {
       "action": "init",
-      "milliseconds": 148.19408300000214
+      "milliseconds": 231.32724999999846
     },
     {
       "action": "stage",
-      "milliseconds": 320.8964159999996
+      "milliseconds": 572.0604579999999
     },
     {
       "action": "commit",
-      "milliseconds": 223.5699999999997
+      "milliseconds": 246.90750000000116
     },
     {
       "action": "sourceWriteCounts",
-      "milliseconds": 1.6077499999992142
+      "milliseconds": 2.3600829999995767
     },
     {
       "action": "save",
-      "milliseconds": 294.8852910000023
+      "milliseconds": 286.99658400000044
     },
     {
       "action": "sourceWriteCounts",
-      "milliseconds": 1.9174579999998969
+      "milliseconds": 2.4725409999991825
     },
     {
       "action": "status",
-      "milliseconds": 206.78179100000125
+      "milliseconds": 268.4017079999976
     },
     {
       "action": "save",
-      "milliseconds": 211.69283300000097
+      "milliseconds": 277.6670830000003
     },
     {
       "action": "sourceWriteCounts",
-      "milliseconds": 1.9857499999998254
+      "milliseconds": 2.092000000000553
     },
     {
       "action": "metrics",
-      "milliseconds": 1.3879170000000158
+      "milliseconds": 1.8122919999987062
     }
   ],
   "wasmLinearMemoryBytes": 17039360,
   "storage": {
-    "quota": 10737578909,
-    "usage": 160669,
+    "quota": 10737578760,
+    "usage": 160520,
     "usageDetails": {
-      "fileSystem": 160669
+      "fileSystem": 160520
     }
   },
   "caveats": [

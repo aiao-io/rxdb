@@ -1,5 +1,5 @@
 import type { DesktopCapability } from '@aiao/orbit/desktop';
-import { InjectionToken, Type } from '@angular/core';
+import { InjectionToken, type Provider, Type } from '@angular/core';
 import type { DiskPath } from '../disk/disk-path';
 
 import type { FsNode } from './file-system';
@@ -176,7 +176,14 @@ export type DesktopAppManifests = Readonly<Record<DesktopAppId, DesktopAppManife
 export type AppLoader = () => Promise<Type<unknown>>;
 
 /** 登记表的一项：清单加上装载应用组件的函数；系统入口没有。 */
-export type DesktopAppDefinition = DesktopAppManifest & { readonly load?: AppLoader };
+export type DesktopAppDefinition = DesktopAppManifest & {
+  readonly load?: AppLoader;
+  /**
+   * 窗口内容注入器的附加 provider 工厂：每个窗口创建内容注入器时求值一次，
+   * 父注入器是窗口帧所在的注入器（壳层）。用于应用级覆盖（如独立 i18n 运行时）。
+   */
+  readonly windowProviders?: () => readonly Provider[];
+};
 
 export type DesktopAppRegistry = Readonly<Record<DesktopAppId, DesktopAppDefinition>>;
 

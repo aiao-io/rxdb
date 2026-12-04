@@ -1,6 +1,6 @@
 # Aiao Desktop 产品需求
 
-当前交付：[51/59 已交付]。3 条进行中、1 条待评审、4 条待开发。状态真相源为 `stories/<domain>/ADESK-US-*.md` 的 YAML `status`，其余视图由故事派生。
+当前交付：[52/60 已交付]。3 条进行中、1 条待评审、4 条待开发。状态真相源为 `stories/<domain>/ADESK-US-*.md` 的 YAML `status`，其余视图由故事派生。
 
 ## 产品定位
 

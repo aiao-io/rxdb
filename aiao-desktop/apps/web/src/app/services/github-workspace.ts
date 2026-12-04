@@ -200,6 +200,55 @@ export class GithubWorkspace {
     });
   }
 
+  /** 记录的卷内目录是否完好且 .git 标记仍指向本项目；没有卷内目录的记录视为完好。 */
+  async volumePresent(id: string): Promise<boolean> {
+    const root = this.records.find(id)?.rootPath;
+    if (!root) return true;
+    return this.files.run(async store => {
+      if ((await store.kindOf(root)) !== 'directory') return false;
+      if ((await store.kindOf([...root, '.git'])) !== 'file') return false;
+      try {
+        return new TextDecoder().decode(await store.read([...root, '.git'])) === gitfile(id);
+      } catch {
+        return false;
+      }
+    });
+  }
+
+  /** 把记录重新绑定到移动后的卷内目录：目录必须存在且 .git 标记仍指向本项目。 */
+  async relocate(id: string, root: DiskPath): Promise<void> {
+    requireRoot(root);
+    await this.lock(id, async () => {
+      const record = await this.registered(id);
+      await this.files.run(async store => {
+        if ((await store.kindOf(root)) !== 'directory') throw new Error(`找不到项目文件夹：${toVmPath(root)}`);
+        const marker = [...root, '.git'];
+        if ((await store.kindOf(marker)) !== 'file')
+          throw new Error('所选目录没有指向该仓库的 .git 标记，请选择原文件夹');
+        const linked = new TextDecoder().decode(await store.read(marker));
+        if (linked !== gitfile(id)) throw new Error('所选目录的 .git 标记指向另一个仓库');
+      });
+      await this.records.put({
+        ...record,
+        rootPath: root,
+        name: record.owner === null ? root.at(-1)! : record.name,
+        updatedAt: Date.now()
+      });
+    });
+    this.files.notifyChanges([root]);
+    this.changes.next(id);
+  }
+
+  /** 从仓库列表移除记录并删除工作台里的 OPFS 项目；项目数据删除失败时保留记录。 */
+  async removeRepository(id: string): Promise<void> {
+    await this.lock(id, async () => {
+      await this.registered(id);
+      await this.git.deleteProject(id);
+      await this.records.remove(id);
+    });
+    this.changes.next(id);
+  }
+
   inspect(id: string) {
     return this.use(id, 'read', async () => {
       const [snapshot, status, branches, history] = await Promise.all([
@@ -569,8 +618,13 @@ export class GithubWorkspace {
     const result =
       root ?
         await this.files.run(async store => {
+          if ((await store.kindOf(root)) !== 'directory')
+            throw new GitWorkbenchError('project_missing', '卷内仓库文件夹已不存在');
+          if ((await store.kindOf([...root, '.git'])) !== 'file')
+            throw new GitWorkbenchError('project_missing', '卷内仓库的 .git 标记已丢失');
           const linked = new TextDecoder().decode(await store.read([...root, '.git']));
-          if (linked !== gitfile(id)) throw new Error('卷内目录已移动或已指向另一个仓库');
+          if (linked !== gitfile(id))
+            throw new GitWorkbenchError('project_missing', '卷内目录已移动或已指向另一个仓库');
           let disk = await worktreeFiles(store, root);
           const current = await this.git.snapshot(id);
           const journal = await volumeJournal(id);

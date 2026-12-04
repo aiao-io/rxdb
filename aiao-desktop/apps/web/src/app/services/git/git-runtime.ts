@@ -256,6 +256,26 @@ export class GitWorkbenchRuntime {
     return this.snapshot(projectId);
   }
 
+  /** 删除整个项目目录；项目本来就不存在时静默成功。 */
+  async deleteProject(projectId: string): Promise<void> {
+    assertProjectId(projectId);
+    await navigator.locks.request(`aiao-browser-workbench:${projectId}`, async () => {
+      const root = await navigator.storage.getDirectory();
+      let parent: FileSystemDirectoryHandle;
+      try {
+        parent = await root.getDirectoryHandle(GIT_WORKBENCH_ROOT);
+      } catch (cause) {
+        if (cause instanceof DOMException && cause.name === 'NotFoundError') return;
+        throw cause;
+      }
+      try {
+        await parent.removeEntry(projectId, { recursive: true });
+      } catch (cause) {
+        if (!(cause instanceof DOMException && cause.name === 'NotFoundError')) throw cause;
+      }
+    });
+  }
+
   async snapshot(projectId: string): Promise<GitSnapshot> {
     return this.lock(projectId, true, context => this.snapshotContext(context));
   }

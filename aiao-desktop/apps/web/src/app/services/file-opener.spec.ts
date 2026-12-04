@@ -217,12 +217,12 @@ describe('FileOpener.openApp 按应用 id 打开（终端的 open -a / -b）', (
 describe('Open With 应用选择', () => {
   it('只列出能够接收当前文件的应用，默认应用排第一；不把文件夹和程序包伪装成文档', () => {
     const { opener } = setup();
-    expect(opener.choices(fileNode('note.txt'))).toEqual([{ id: 'textedit', name: 'TextEdit' }]);
+    expect(opener.choices(fileNode('note.txt'))).toEqual([{ id: 'textedit', name: 'TextEdit', icon: 'app-textedit' }]);
     expect(opener.choices(fileNode('page.html'))).toEqual([
-      { id: 'safari', name: 'Safari' },
-      { id: 'textedit', name: 'TextEdit' }
+      { id: 'safari', name: 'Safari', icon: 'app-safari' },
+      { id: 'textedit', name: 'TextEdit', icon: 'app-textedit' }
     ]);
-    expect(opener.choices(fileNode('image.png'))).toEqual([{ id: 'preview', name: 'Preview' }]);
+    expect(opener.choices(fileNode('image.png'))).toEqual([{ id: 'preview', name: 'Preview', icon: 'app-preview' }]);
     expect(opener.choices(fileNode('archive.zip'))).toEqual([]);
     expect(opener.choices(folderNode('project', []))).toEqual([]);
     expect(opener.choices(fileNode('Safari.app'))).toEqual([]);
@@ -231,8 +231,8 @@ describe('Open With 应用选择', () => {
   it('存过关联后默认应用排第一：html 关联到 TextEdit', () => {
     const { opener } = setup({ kind: 'unknown' }, { html: 'textedit' });
     expect(opener.choices(fileNode('page.html'))).toEqual([
-      { id: 'textedit', name: 'TextEdit' },
-      { id: 'safari', name: 'Safari' }
+      { id: 'textedit', name: 'TextEdit', icon: 'app-textedit' },
+      { id: 'safari', name: 'Safari', icon: 'app-safari' }
     ]);
   });
 });

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect as playwrightExpect } from 'playwright/test';
 
 import { installGitHubOAuth } from '../fixtures/github-oauth.mjs';
-import { traced } from '../harness/host-calls.mjs';
+import { diskRow, traced } from '../harness/host-calls.mjs';
 
 const OAUTH_ORIGIN = 'https://vscode.aiao.io';
 const TOKEN = 'test-oauth-token';
@@ -45,13 +45,19 @@ async function verifyAppearance(page, view) {
   await expect(app).toHaveAttribute('data-github-theme', chosenTheme);
   await expect(app).toHaveCSS('--gh-diff-tab-size', '8');
   await expect(page.locator('html')).toHaveAttribute('data-theme', systemTheme);
-  await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
+  // 语言即时预览：草稿切到简体中文，取消后回到已保存的桌面语言
+  await settings.getByRole('radio', { name: '简体中文' }).check();
+  const zhSettingsPreview = view.getByRole('dialog', { name: '设置', exact: true });
+  await expect(zhSettingsPreview).toBeVisible();
+  await zhSettingsPreview.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(settings).toHaveCount(0);
   await expect(app).toHaveAttribute('data-github-theme', systemTheme);
   await expect(app).toHaveCSS('--gh-diff-tab-size', '4');
 
   await page.keyboard.press('Meta+,');
   await expect(settings).toBeVisible();
   await settings.getByRole('tab', { name: 'Appearance' }).click();
+  await expect(settings.getByRole('radio', { name: 'Use desktop language' })).toBeChecked();
   await settings.getByRole('radio', { name: chosenTheme, exact: true }).check();
   await settings.getByRole('combobox', { name: 'Diff Tab Size' }).selectOption('8');
   await settings.getByRole('combobox', { name: 'Date Format' }).selectOption('yyyy-MM-dd');
@@ -64,6 +70,33 @@ async function verifyAppearance(page, view) {
   await expect(app).toHaveAttribute('data-github-theme', chosenTheme);
   await expect(page.locator('html')).toHaveAttribute('data-theme', systemTheme);
   await expect(page.locator('[data-app="settings"].win')).toHaveCount(0);
+
+  // 应用独立语言：保存后应用窗口与菜单栏切到简体中文，桌面其余应用保持英文
+  await page.keyboard.press('Meta+,');
+  await expect(settings).toBeVisible();
+  await settings.getByRole('tab', { name: 'Appearance' }).click();
+  await settings.getByRole('radio', { name: '简体中文' }).check();
+  const zhSettings = view.getByRole('dialog', { name: '设置', exact: true });
+  await expect(zhSettings).toBeVisible();
+  await zhSettings.getByRole('button', { name: '存储', exact: true }).click();
+  await expect(zhSettings).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: '仓库', exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'File', exact: true })).toHaveCount(0);
+  await page.locator('#dock .di[data-app="finder"]').click();
+  await expect(page.getByRole('menuitem', { name: 'File', exact: true })).toBeVisible();
+  // 应用菜单已是中文：经它重开设置并恢复跟随桌面
+  await view.locator('.gh-titlebar').click({ position: { x: 110, y: 10 } });
+  await page.getByRole('menuitem', { name: 'GitHub Desktop', exact: true }).click();
+  await page
+    .getByRole('menu', { name: 'GitHub Desktop', exact: true })
+    .getByRole('menuitem', { name: '设置…', exact: true })
+    .click();
+  await expect(zhSettings).toBeVisible();
+  await zhSettings.getByRole('tab', { name: '外观', exact: true }).click();
+  await zhSettings.getByRole('radio', { name: '跟随桌面' }).check();
+  await zhSettings.getByRole('button', { name: '存储', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: 'Repository', exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: '仓库', exact: true })).toHaveCount(0);
 }
 
 function repositoryFixture({ privateRepository, head, tree }) {
@@ -593,6 +626,7 @@ export const githubApp = {
     'github.repositorySurvivesReload',
     'github.archiveRoundTrip',
     'github.droppedRepository',
+    'github.missingRepository',
     'github.publicRepositoryOpens',
     'github.syncToolbar',
     'github.remotePullClean',
@@ -1058,6 +1092,59 @@ export const githubApp = {
     await restoredGithub.locator('[data-github-repository-menu]').click();
     await droppedRepository(session, restoredGithub);
     result.droppedRepository = true;
+
+    /* 原文件夹被移走/删除：缺失视图、再次检查、定位与移除（对齐 GitHub Desktop 的 MissingRepository）。 */
+    const missingOutput = terminalOutput(session);
+    const chooseRepository = async (view, name) => {
+      await view.locator('[data-github-repository-menu]').click();
+      await view.locator('.gh-repository-menu-row').filter({ hasText: name }).click();
+    };
+    await chooseRepository(restoredGithub, 'Local Fixture');
+    await expect(restoredGithub.locator('[data-github-repository-name]')).toHaveText('Local Fixture');
+    /* Vivari 的 sh 词法器不认识反斜杠转义（空格必分词），带空格的路径用双引号 + $HOME。 */
+    expect(await missingOutput('mv "$HOME/Documents/GitHub/Local Fixture" "$HOME/Desktop/Local Fixture"')).toBe('');
+    await expect.poll(async () => (await diskRow(session, 'Local Fixture'))?.folder).toBe('Desktop');
+    await session.reloadDesktop();
+    await launch('GitHub Desktop');
+    const missingGithub = win('github');
+    await missingGithub.waitFor();
+    await chooseRepository(missingGithub, 'Local Fixture');
+    const missingView = missingGithub.locator('[data-github-missing]');
+    await missingView.waitFor();
+    await expect(missingView).toContainText('Can\'t find "Local Fixture"');
+    await expect(missingView).toContainText('/Documents/GitHub/Local Fixture');
+    await expect(missingGithub.locator('[data-github-error]')).toHaveCount(0);
+    await missingView.getByRole('button', { name: 'Check again.' }).click();
+    await expect(missingView).toBeVisible();
+    await missingView.getByRole('button', { name: 'Locate…' }).click();
+    const locateDialog = missingGithub.getByRole('dialog', { name: 'Locate Repository', exact: true });
+    await locateDialog.getByRole('textbox', { name: 'Local Path', exact: true }).fill('~/Desktop/Local Fixture');
+    await locateDialog.getByRole('button', { name: 'Locate', exact: true }).click();
+    await expect(locateDialog).toHaveCount(0);
+    await expect(missingGithub.locator('[data-github-missing]')).toHaveCount(0);
+    await expect(missingGithub.locator('[data-github-repository-name]')).toHaveText('Local Fixture');
+    await expect(missingGithub.locator('[data-file-path="README.md"]')).toBeVisible();
+    await session.helpers.openTerminal();
+    expect(await missingOutput('rm -rf "$HOME/Desktop/Local Fixture"')).toBe('');
+    await expect.poll(async () => (await diskRow(session, 'Local Fixture')) === undefined).toBe(true);
+    await session.reloadDesktop();
+    await launch('GitHub Desktop');
+    const goneGithub = win('github');
+    await goneGithub.waitFor();
+    await chooseRepository(goneGithub, 'Local Fixture');
+    await goneGithub.locator('[data-github-missing]').waitFor();
+    await expect(goneGithub.locator('[data-github-error]')).toHaveCount(0);
+    await goneGithub.locator('[data-github-missing]').getByRole('button', { name: 'Remove', exact: true }).click();
+    const removeDialog = goneGithub.getByRole('dialog', { name: 'Remove Repository', exact: true });
+    await removeDialog.getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(goneGithub.locator('[data-github-missing]')).toHaveCount(0);
+    /* 移除后回到无仓库视图（对齐原版 GitHub Desktop），不自动打开别的仓库。 */
+    await expect(goneGithub.locator('[data-github-empty]')).toBeVisible();
+    await goneGithub.locator('[data-github-repository-menu]').click();
+    await expect(goneGithub.locator('.gh-repository-menu-row').filter({ hasText: 'Local Fixture' })).toHaveCount(0);
+    await expect(goneGithub.locator('[data-github-error]')).toHaveCount(0);
+    result.missingRepository = true;
+
     await closeAll();
     await launch('GitHub Desktop');
     const remoteGithub = win('github');

@@ -57,6 +57,9 @@ export const WALLPAPERS: Readonly<Record<WallpaperKey, WallpaperInfo>> = {
 
 export const WALLPAPER_KEYS = Object.keys(WALLPAPERS) as WallpaperKey[];
 
+/** `medium` 源图的宽度档位：铺满视口所需的设备像素不超过它就用小图，超过才取原图。 */
+const MEDIUM_WIDTH = 1600;
+
 /** 同一张图的小尺寸版本：设置面板也用它，所以通常已在缓存里。 */
 export const wallpaperThumb = (info: WallpaperInfo): string => info.thumbnail;
 
@@ -82,6 +85,11 @@ export class WallpaperService {
   private seq = 0;
   private want: WallpaperKey | null = null;
   private keep: WallpaperLayer | null = null;
+  /** 还没下载完的请求：换选择时中止，旧票的下载不再浪费流量。 */
+  private readonly inflight = new Set<AbortController>();
+
+  /** 锁屏截走的那张：它还在被引用时不能放掉 blob 地址，下一次取走时才轮到它。 */
+  private shared: WallpaperLayer | null = null;
 
   readonly layers = this.layersState.asReadonly();
 
@@ -92,6 +100,9 @@ export class WallpaperService {
     if (this.want === key && current?.key === key) return;
     this.want = key;
     const ticket = ++this.gen;
+    /* 旧选择还没下载完的部分不再需要：中止请求，只留新票的加载。 */
+    for (const controller of this.inflight) controller.abort();
+    this.inflight.clear();
     this.root.dataset['mbInk'] = info.ink;
 
     let done = false;
@@ -114,15 +125,18 @@ export class WallpaperService {
     setTimeout(() => {
       if (done || ticket !== this.gen) return;
       const thumb = wallpaperThumb(info);
-      this.load(thumb, () => {
-        if (!done) this.paint(ticket, key, thumb, false);
+      this.load(thumb, image => {
+        if (!done) this.paint(ticket, key, image.currentSrc, false);
       });
     }, 140);
   }
 
-  /** 锁屏沿用桌面当前显示的图片，包括程序化渐变的兜底。 */
+  /** 锁屏沿用桌面此刻显示的图片（最上层可见的那张），包括程序化渐变的兜底。 */
   liveImage(): string {
-    const live = this.layersState().find(layer => layer.on());
+    const live = [...this.layersState()].reverse().find(layer => layer.on());
+    const previous = this.shared;
+    if (live) this.shared = live;
+    if (previous && previous !== live && !this.layersState().includes(previous)) this.discard(previous);
     return `url("${live?.src ?? WALLPAPERS[this.system.wallpaper()].url}")`;
   }
 
@@ -141,31 +155,66 @@ export class WallpaperService {
       return;
     }
     layer.on.set(true);
-    setTimeout(() => this.layersState.update(layers => layers.filter(item => item === this.keep)), 800);
+    setTimeout(() => {
+      const stale = this.layersState().filter(item => item !== this.keep);
+      for (const item of stale) this.discard(item);
+      this.layersState.update(layers => layers.filter(item => item === this.keep));
+    }, 800);
   }
 
   private drop(layer: WallpaperLayer): void {
     this.layersState.update(layers => layers.filter(item => item !== layer));
+    this.discard(layer);
   }
 
+  /** 图层用完后放掉它的 blob 地址，避免切换壁纸慢慢堆积内存；锁屏还截着的除外。 */
+  private discard(layer: WallpaperLayer): void {
+    if (layer === this.shared || !layer.src.startsWith('blob:')) return;
+    URL.revokeObjectURL(layer.src);
+  }
+
+  /**
+   * 下载一张壁纸并解码。用 `fetch` 而不是 `Image.src`，因为换选择时才能经中止信号真正取消旧请求
+   * （`Image` 的加载停不下来）；下载完把字节转成 blob 地址再交给 `Image` 解码，展示与取样用的还是同一个元素。
+   * 带 `medium` 时按铺满视口所需的设备像素挑小图或原图，与 `<img srcset>` 的选择一致。
+   */
   private load(
     src: string,
     ok: (image: HTMLImageElement) => void,
     fail: () => void = () => undefined,
     medium?: string
   ): void {
-    const image = new Image();
-    image.decoding = 'async';
-    image.onerror = fail;
-    image.onload = () => {
-      const ready = () => ok(image);
-      void image.decode().then(ready, ready);
-    };
-    if (medium) {
-      image.sizes = 'max(100vw, 150vh)';
-      image.srcset = `${medium} 1600w, ${src} 3200w`;
-    }
-    image.src = src;
+    const chosen = medium ? this.pickVariant(src, medium) : src;
+    const controller = new AbortController();
+    this.inflight.add(controller);
+    void fetch(chosen, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.blob();
+      })
+      .then(blob => {
+        if (controller.signal.aborted) return;
+        const address = URL.createObjectURL(blob);
+        const image = new Image();
+        image.decoding = 'async';
+        image.onerror = fail;
+        image.onload = () => {
+          const ready = () => ok(image);
+          void image.decode().then(ready, ready);
+        };
+        image.src = address;
+      })
+      .catch(() => {
+        /* 中止是换选择，不是加载失败：不提示。 */
+        if (!controller.signal.aborted) fail();
+      })
+      .finally(() => this.inflight.delete(controller));
+  }
+
+  /** 按铺满视口所需的设备像素挑源图：1600w 小图够用就取小图，视网膜屏取原图。 */
+  private pickVariant(src: string, medium: string): string {
+    const needed = Math.max(innerWidth, innerHeight * 1.5) * (devicePixelRatio || 1);
+    return needed <= MEDIUM_WIDTH ? medium : src;
   }
 
   /* AppKit 按菜单栏下方的像素挑墨色：把图缩小，平均菜单栏覆盖那一条的亮度。 */

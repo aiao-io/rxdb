@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { isMenuKey } from '../services/focus-order';
-import { nextIndex, submenuPlacement } from './menu-list';
+import { HoverOpen, nextIndex, submenuPlacement } from './menu-list';
 
 const key = (init: Partial<KeyboardEvent>) => init as KeyboardEvent;
 
@@ -64,5 +64,72 @@ describe('submenuPlacement 子菜单展开位置', () => {
     expect(
       submenuPlacement(host, { offsetLeft: 10, offsetTop: 0, offsetWidth: 180, right: 300 }, 100, viewport)
     ).toMatchObject({ top: 0 });
+  });
+});
+
+describe('HoverOpen 子菜单悬停时序', () => {
+  const parent = { id: 'parent', label: 'Open With' };
+  const row = { connected: true } as unknown as HTMLElement;
+
+  it('悬停子菜单项片刻后才展开，展开时带上项与行元素', () => {
+    vi.useFakeTimers();
+    try {
+      const open = vi.fn();
+      const gate = new HoverOpen(open);
+      gate.enter(parent, row);
+      expect(open).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(180);
+      expect(open).toHaveBeenCalledExactlyOnceWith(parent, row);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('延迟结束前指针离开该行就不展开', () => {
+    vi.useFakeTimers();
+    try {
+      const open = vi.fn();
+      const gate = new HoverOpen(open);
+      gate.enter(parent, row);
+      gate.leave(parent);
+      vi.advanceTimersByTime(500);
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('悬停下一行取消上一行未展开的悬停，只展开最后停住的行', () => {
+    vi.useFakeTimers();
+    try {
+      const open = vi.fn();
+      const gate = new HoverOpen(open);
+      const other = { id: 'other', label: 'Open With' };
+      const otherRow = { connected: true } as unknown as HTMLElement;
+      gate.enter(parent, row);
+      gate.enter(other, otherRow);
+      vi.advanceTimersByTime(180);
+      expect(open).toHaveBeenCalledExactlyOnceWith(other, otherRow);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('离开别行不影响当前等待的这一行，cancel 总是取消未决展开', () => {
+    vi.useFakeTimers();
+    try {
+      const open = vi.fn();
+      const gate = new HoverOpen(open);
+      gate.enter(parent, row);
+      gate.leave({ id: 'unrelated', label: 'Open With' });
+      vi.advanceTimersByTime(180);
+      expect(open).toHaveBeenCalledTimes(1);
+      gate.enter(parent, row);
+      gate.cancel();
+      vi.advanceTimersByTime(500);
+      expect(open).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

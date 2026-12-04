@@ -10,6 +10,7 @@ import { NotificationBanner } from './overlays/notification-banner';
 import { NotificationCentre } from './overlays/notification-centre';
 import { PopoverEntryView } from './overlays/popover-entry';
 import { Spotlight } from './overlays/spotlight';
+import { UpdateBanner } from './overlays/update-banner';
 
 /**
  * 浮层：启动台、聚焦搜索、通知中心、Mission Control、菜单弹出层、通知横幅栈，以及屏幕亮度遮罩。
@@ -18,7 +19,16 @@ import { Spotlight } from './overlays/spotlight';
  */
 @Component({
   selector: 'app-overlay-layer',
-  imports: [FocusTrap, Launchpad, MissionControl, Spotlight, NotificationCentre, NotificationBanner, PopoverEntryView],
+  imports: [
+    FocusTrap,
+    Launchpad,
+    MissionControl,
+    Spotlight,
+    NotificationCentre,
+    NotificationBanner,
+    PopoverEntryView,
+    UpdateBanner
+  ],
   templateUrl: './overlay-layer.html',
   styleUrl: './overlay-layer.scss',
   encapsulation: ViewEncapsulation.None,

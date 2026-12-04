@@ -2,7 +2,7 @@
 
 状态只见[状态总览](status-overview.md)，原始结果见[验收台账](verification-report.md)与证据索引；未立项方向留在[后续方向](future-requirements.md)。本文件只写顺序与依赖，不复制故事状态与阈值。
 
-## 当前顺序（2026-12-02）
+## 当前顺序（2026-12-04）
 
 [ADESK-US-132 界面多语言](stories/desktop/ADESK-US-132-desktop-i18n.md)与 [ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md)已按 AC 关闭，结果见[状态总览](status-overview.md)与[验收台账](verification-report.md)。往后按下面的顺序推进，前一项不阻塞后一项的地方单独写明：
 
@@ -11,6 +11,7 @@
 3. **A06 内置应用验收**已完成 B03～B08。A07 冷启动门槛 2026-12-04 达成（独立复测 P95 2988 ms）；A08 全仓门禁与 A09 证据复核继续。[逐应用台账](plans/2026-11-17-builtin-workflows.md) · [自动完成计划](plans/2026-11-17-autonomous-completion.md)
 4. **[远程编码](epics/ADESK-EPIC-006.md)**：US-213 阶段 A 已完成。下一步在真实授权设备上验收 US-210 的连接和 US-213 的恢复及延迟。
 5. **[Tauri 安装版](epics/ADESK-EPIC-005.md)**：引擎矩阵、签名渠道和设备证据来源待定，再按 US-010 → US-011 → US-012 推进。
+6. **[桌面小组件管理](stories/desktop/ADESK-US-216-desktop-widgets.md)**：右键移除小组件、「编辑小组件…」编辑模式（抖动、移除按钮、小组件库、拖拽换序）与配置持久化，随本次改动一并实现，不阻塞其他条目。
 
 首屏 initial 预算（1.3 MB 告警线）只剩约 2 KB 余量：之后往首屏加代码，要在同一个改动里挪出等量（做法见 US-132 技术笔记「首屏体积」），否则构建重新告警。
 

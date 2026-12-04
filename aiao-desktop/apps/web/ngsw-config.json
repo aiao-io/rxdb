@@ -2,20 +2,19 @@
   "$schema": "../../../node_modules/@angular/service-worker/config/schema.json",
   "assetGroups": [
     {
-      "name": "desktop",
+      "name": "shell",
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": [
-          "/index.html",
-          "/favicon.ico",
-          "/manifest.webmanifest",
-          "/icons/**",
-          "/profile/steve-jobs.jpg",
-          "/*.css$",
-          "/*.js$",
-          "/sqlite-wasm/*.wasm$"
-        ]
+        "files": ["/index.html", "/favicon.ico", "/manifest.webmanifest", "/profile/steve-jobs.jpg"]
+      }
+    },
+    {
+      "name": "desktop",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": ["/*.css$", "/*.js$", "/sqlite-wasm/*.wasm$", "/icons/**"]
       }
     },
     {

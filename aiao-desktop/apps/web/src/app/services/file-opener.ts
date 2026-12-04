@@ -26,11 +26,13 @@ const isAssociations = (value: unknown): value is Record<string, string> =>
 /** 没有关联键时的固定空对象：别在 computed 里现造（每次重算换新引用会拖累下游重算）。 */
 const NO_ASSOCIATIONS: Readonly<Record<string, string>> = Object.freeze({});
 
-/** 「打开方式」候选：能真正接收这类文件的应用，id 加显示名；`nameKey` 让渲染端按当前语言取显示名（AC12）。 */
+/** 「打开方式」候选：能真正接收这类文件的应用，id 加显示名与图标；`nameKey` 让渲染端按当前语言取显示名（AC12）。 */
 export interface OpenWithChoice {
   readonly id: DesktopAppId;
   readonly name: string;
   readonly nameKey?: string;
+  /** 应用图标资源名，Open With 子菜单像 macOS 一样逐行显示。 */
+  readonly icon: string;
 }
 
 /**
@@ -65,7 +67,10 @@ export class FileOpener {
       associated && candidates.includes(associated as DesktopAppId) ?
         [associated as DesktopAppId, ...candidates.filter(id => id !== associated)]
       : candidates;
-    return order.map(id => ({ id, name: this.apps()[id].name, nameKey: this.apps()[id].nameKey }));
+    return order.map(id => {
+      const app = this.apps()[id];
+      return { id, name: app.name, nameKey: app.nameKey, icon: app.icon };
+    });
   }
 
   open(node: FsNode): void {

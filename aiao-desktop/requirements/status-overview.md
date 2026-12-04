@@ -1,6 +1,6 @@
 # Aiao Desktop 状态总览
 
-2026-12-03 更新。当前 51 条 Done、7 条 In Progress、1 条 In Review、0 条 Backlog。故事 YAML 记录状态，验收台账记录验证结果。浏览器范围沿用桌面 Chrome，安装版按对应平台故事验收。[浏览器范围](decisions.md#d-19只验收桌面-chrome) · [验收台账](verification-report.md)
+2026-12-04 更新。当前 52 条 Done、7 条 In Progress、1 条 In Review、0 条 Backlog。故事 YAML 记录状态，验收台账记录验证结果。浏览器范围沿用桌面 Chrome，安装版按对应平台故事验收。[浏览器范围](decisions.md#d-19只验收桌面-chrome) · [验收台账](verification-report.md)
 
 2026-11-16 新增 PWA 安装、离线桌面与版本更新的本地正式构建验收已完成（US-009），[证据](evidence/2026-11-16/pwa.md)与既有线上发布分开记录；本次没有生产发布。
 
@@ -8,12 +8,12 @@
 
 | 状态           | 数量 |
 | -------------- | ---- |
-| ✅ Done        | 51   |
+| ✅ Done        | 52   |
 | 🚧 In Progress | 7    |
 | 👀 In Review   | 1    |
 | 📝 Backlog     | 0    |
 | 🚫 Blocked     | 0    |
-| **合计**       | 59   |
+| **合计**       | 60   |
 
 ## 自动完成计划
 
@@ -101,6 +101,7 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 - ✅ [ADESK-US-131 设置里的退出与重置本地数据](stories/desktop/ADESK-US-131-settings-sign-out-data-reset.md)
 - ✅ [ADESK-US-132 界面多语言（跟随系统 + 语言与地区切换）](stories/desktop/ADESK-US-132-desktop-i18n.md)
 - ✅ [ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md)
+- ✅ [ADESK-US-216 桌面小组件管理](stories/desktop/ADESK-US-216-desktop-widgets.md)
 
 ### ADESK-EPIC-003 应用体系与集成应用
 

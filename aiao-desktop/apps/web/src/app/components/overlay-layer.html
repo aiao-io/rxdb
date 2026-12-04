@@ -21,6 +21,8 @@
   }
   <!-- [BANNER] 常驻的通知横幅栈（组件由 impl:overlays-b 提供，selector 固定 app-notification-banner-stack）。 -->
   <app-notification-banner-stack></app-notification-banner-stack>
+  <!-- [UPDATE] 网页版更新横幅：ngsw 装好新版本后显示，点「重新启动」刷新（WebUpdate）。 -->
+  <app-update-banner></app-update-banner>
 </div>
 <div id="layer-menu">
   <div id="menu-shield" [class.on]="popover.isOpen()" (contextmenu)="shield($event)" (mousedown)="shield($event)"></div>

@@ -46,6 +46,12 @@ import {
 
 import { Preferences } from '../../data/preferences';
 import { finderPathOf, HOME, isWithin, resolveVmPath, samePath, toVmPath } from '../../disk/disk-path';
+import {
+  GITHUB_APP_LANGUAGE_KEY,
+  isGithubAppLanguage,
+  setGithubAppLanguage,
+  type GithubAppLanguage
+} from '../../i18n/github-app-i18n';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import {
   DesktopMenus,
@@ -269,6 +275,11 @@ export class GithubApp {
   protected readonly records = this.store.records;
   protected readonly session = signal<GitHubSession | null>(null);
   protected readonly activeRecord = signal<GithubRepositoryRecord | null>(null);
+  protected readonly missingRecord = signal<GithubRepositoryRecord | null>(null);
+  protected readonly relocating = signal(false);
+  protected readonly removeMissingOpen = signal(false);
+  /** 缺失视图接管时工作区隐藏；activeRecord 仍保留当前选中仓库。 */
+  protected readonly workspaceRecord = computed(() => (this.missingRecord() ? null : this.activeRecord()));
   protected readonly files = signal<readonly GitFile[]>([]);
   protected readonly status = signal<GitStatus | null>(null);
   protected readonly branches = signal<readonly GitBranch[]>([]);
@@ -303,6 +314,12 @@ export class GithubApp {
   protected readonly authError = signal<string | null>(null);
   protected readonly oauthAttempt = signal<AbortController | null>(null);
   protected readonly settingsDraft = signal<GithubAppearance | null>(null);
+  protected readonly savedLanguage = computed(
+    () => this.preferences.get(GITHUB_APP_LANGUAGE_KEY, isGithubAppLanguage) ?? 'desktop'
+  );
+  protected readonly languageDraft = signal<GithubAppLanguage | null>(null);
+  /** 设置对话框打开时草稿优先（即时预览），关闭后跟随已保存偏好（别的标签页的改动也会过来）。 */
+  protected readonly settingsLanguage = computed(() => this.languageDraft() ?? this.savedLanguage());
   protected readonly settingsSaving = signal(false);
   protected readonly settingsError = signal<string | null>(null);
   protected readonly settingsId = `github-app-settings-${this.win.id}`;
@@ -337,7 +354,8 @@ export class GithubApp {
   );
   protected readonly remoteDraft = signal<string | null>('');
   protected readonly repositoryModalOpen = computed(
-    () => !!this.settingsDraft() || this.localRepositoryOpen() || !!this.repositorySettings()
+    () =>
+      !!this.settingsDraft() || this.localRepositoryOpen() || !!this.repositorySettings() || this.removeMissingOpen()
   );
   protected readonly repositorySettingsTitleId = `github-settings-title-${this.win.id}`;
   protected readonly remoteUrlId = `github-settings-remote-${this.win.id}`;
@@ -345,6 +363,7 @@ export class GithubApp {
   protected readonly localRepositoryTitleId = `github-local-title-${this.win.id}`;
   protected readonly localRepositoryPathId = `github-local-path-${this.win.id}`;
   protected readonly localRepositoryErrorId = `github-local-error-${this.win.id}`;
+  protected readonly removeMissingTitleId = `github-remove-missing-title-${this.win.id}`;
   protected readonly localRepositoryPath = signal('');
   protected readonly localSystemFolder = signal<SystemRepositoryFolder | null>(null);
   protected readonly canInitializeLocalRepository = computed(
@@ -491,6 +510,8 @@ export class GithubApp {
 
   constructor() {
     this.win.setMenus(computed(() => this.menuSections()));
+    /** 语言草稿/偏好一变化就应用到应用运行时；窗口注入器提供的 I18N 即时重渲染界面。 */
+    effect(() => setGithubAppLanguage(this.settingsLanguage()));
     const changes = this.backend.changes.subscribe(id => {
       if (this.activeRecord()?.projectId === id) this.reloadExternal();
     });
@@ -654,6 +675,12 @@ export class GithubApp {
     if (!this.ensureEditorSaved()) return;
     await this.run(async () => {
       const root = await this.backend.localDirectoryRoot(path);
+      if (this.relocating()) {
+        if (this.destroyRef.destroyed) return;
+        this.openRepositoryMenu('local');
+        this.localRepositoryPath.set(toVmPath(root));
+        return;
+      }
       const existing = await this.backend.repositoryAt(root);
       if (this.destroyRef.destroyed) return;
       if (existing?.rootPath && samePath(root, existing.rootPath)) {
@@ -678,6 +705,10 @@ export class GithubApp {
 
   protected async addLocalRepository(event?: Event, initialize = false): Promise<void> {
     event?.preventDefault();
+    if (this.relocating()) {
+      await this.relocateRepository();
+      return;
+    }
     const system = this.localSystemFolder();
     const value = this.localRepositoryPath();
     if ((!system && !value.trim()) || this.busy() || !this.ensureEditorSaved()) return;
@@ -697,6 +728,7 @@ export class GithubApp {
     event?.stopPropagation();
     if (this.busy()) return;
     this.fail(null);
+    this.relocating.set(false);
     this.closeRepositoryMenu();
   }
 
@@ -786,6 +818,8 @@ export class GithubApp {
     if (kind === 'local') {
       this.localRepositoryPath.set('');
       this.fail(null);
+    } else {
+      this.relocating.set(false);
     }
     this.worktreeMenuOpen.set(false);
     this.branchMenuOpen.set(false);
@@ -1160,8 +1194,53 @@ export class GithubApp {
   protected async openStored(record: GithubRepositoryRecord, closeMenu = true): Promise<void> {
     if (!this.ensureEditorSaved()) return;
     await this.run(async () => {
+      this.missingRecord.set(null);
+      if (!(await this.backend.volumePresent(record.projectId))) {
+        this.activateMissing(record);
+        if (closeMenu) this.closeRepositoryMenu();
+        return;
+      }
       await this.loadStoredRepository(record);
       if (closeMenu) this.closeRepositoryMenu();
+    });
+  }
+
+  protected checkMissingAgain(): void {
+    const record = this.missingRecord();
+    if (!record || this.busy()) return;
+    void this.openStored(record, false);
+  }
+
+  protected vmPathOf(record: GithubRepositoryRecord): string {
+    return toVmPath(record.rootPath ?? []);
+  }
+
+  protected openLocateRepository(): void {
+    if (!this.missingRecord() || this.busy()) return;
+    this.relocating.set(true);
+    this.openRepositoryMenu('local');
+  }
+
+  protected openRemoveMissing(): void {
+    if (this.busy()) return;
+    this.removeMissingOpen.set(true);
+  }
+
+  protected cancelRemoveMissing(): void {
+    this.removeMissingOpen.set(false);
+  }
+
+  protected async confirmRemoveMissing(): Promise<void> {
+    const record = this.missingRecord();
+    this.removeMissingOpen.set(false);
+    if (!record || this.busy()) return;
+    await this.run(async () => {
+      await this.backend.removeRepository(record.projectId);
+      this.missingRecord.set(null);
+      this.activeRecord.set(null);
+      this.resetRepositoryView();
+      this.win.restoreOptions.set({});
+      this.win.title.set(this.i18n.t('apps.github.title'));
     });
   }
 
@@ -1680,6 +1759,7 @@ export class GithubApp {
   protected cancelSettings(): void {
     this.cancelOAuth();
     this.settingsDraft.set(null);
+    this.languageDraft.set(null);
   }
 
   protected async saveSettings(): Promise<void> {
@@ -1689,6 +1769,9 @@ export class GithubApp {
     this.settingsError.set(null);
     try {
       if (draft !== this.savedAppearance()) await this.preferences.set(APPEARANCE_KEY, draft);
+      const language = this.languageDraft();
+      if (language !== null && language !== this.savedLanguage())
+        await this.preferences.set(GITHUB_APP_LANGUAGE_KEY, language);
       if (!draft.alwaysShowWorktree) this.closeWorktreeMenu();
       this.cancelSettings();
     } catch (error) {
@@ -1779,6 +1862,7 @@ export class GithubApp {
     this.authError.set(null);
     this.settingsError.set(null);
     this.settingsDraft.set(this.savedAppearance());
+    this.languageDraft.set(this.savedLanguage());
   }
 
   private async openRepositorySettings(): Promise<void> {
@@ -2018,8 +2102,12 @@ export class GithubApp {
     try {
       await task();
     } catch (error) {
-      this.fail(error);
-      if (errorCodeOf(error) === 'storage_failed') this.backend.restart();
+      if (errorCodeOf(error) === 'project_missing' && (await this.enterMissingIfVolumeGone())) {
+        // 卷内目录被删/移走：交给缺失视图，不打普通错误横幅。
+      } else {
+        this.fail(error);
+        if (errorCodeOf(error) === 'storage_failed') this.backend.restart();
+      }
     } finally {
       this.zone.run(() => {
         this.syncing.set(null);
@@ -2031,6 +2119,57 @@ export class GithubApp {
         }
       });
     }
+  }
+
+  /** 进入「找不到仓库」状态：保留记录为当前选中项，清空工作区数据，界面交给缺失视图。 */
+  private activateMissing(record: GithubRepositoryRecord): void {
+    this.missingRecord.set(record);
+    this.activeRecord.set(record);
+    this.resetRepositoryView();
+    this.win.restoreOptions.set({ projectId: record.projectId });
+    this.win.title.set(this.i18n.t('apps.github.windowTitle', { name: record.name }));
+  }
+
+  private resetRepositoryView(): void {
+    this.currentRevision = 0;
+    this.historyProjectId = null;
+    this.files.set([]);
+    this.status.set(null);
+    this.branches.set([]);
+    this.history.set([]);
+    this.historyChanges.set([]);
+    this.historyDiff.set(null);
+    this.diff.set(null);
+    this.selectedPath.set(null);
+    this.editorValue.set('');
+    this.editorDirty.set(false);
+    this.win.hasUnsavedChanges.set(false);
+    this.showCleanFiles.set(false);
+    this.resetComparison(null);
+  }
+
+  /** 运行中的操作撞上卷内目录缺失时进入缺失视图；目录其实还在就按普通错误走。 */
+  private async enterMissingIfVolumeGone(): Promise<boolean> {
+    const record = this.activeRecord();
+    if (!record || this.missingRecord()) return false;
+    if (await this.backend.volumePresent(record.projectId)) return false;
+    this.activateMissing(record);
+    return true;
+  }
+
+  private async relocateRepository(): Promise<void> {
+    const record = this.missingRecord();
+    const value = this.localRepositoryPath().trim();
+    if (!record || !value || this.busy()) return;
+    const path = value.startsWith('~/') ? resolveVmPath(HOME, value.slice(2)) : resolveVmPath([], value);
+    await this.run(async () => {
+      const root = await this.backend.localDirectoryRoot(path);
+      await this.backend.relocate(record.projectId, root);
+      this.relocating.set(false);
+      this.closeRepositoryMenu();
+      this.missingRecord.set(null);
+    });
+    if (!this.missingRecord()) void this.openStored(this.store.find(record.projectId) ?? record, false);
   }
 
   private fail(error: unknown): void {

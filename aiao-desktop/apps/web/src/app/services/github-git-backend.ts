@@ -435,6 +435,10 @@ export class GithubGitBackend {
     return this.call('import', { projectId, archive: [...bytes] }).then(snapshot);
   }
 
+  deleteProject(projectId: string): Promise<void> {
+    return this.call('deleteProject', { projectId }).then(() => undefined);
+  }
+
   dispose(): void {
     this.disposed = true;
     this.shutdown(this.storageError('Git backend is closed'));

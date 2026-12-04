@@ -64,7 +64,8 @@ it('Chromium 从 MessagePort 回显到真实 CodeMirror 和 OPFS，裁决及重�
       await page.goto(`http://127.0.0.1:${address.port}`);
       const editor = page.getByRole('textbox', { name: '项目源码' });
       const root = page.locator('html');
-      await expect.poll(() => root.getAttribute('data-watch-cursor')).toBe('snapshot-1');
+      /* 首帧游标要等真实 CodeMirror + OPFS 冷启动，慢机/并发负载下默认 1s 不够（CI 已实测超时）。 */
+      await expect.poll(() => root.getAttribute('data-watch-cursor'), { timeout: 15_000 }).toBe('snapshot-1');
       expect(await editor.innerText()).toBe('initial remote');
       expect(await page.locator('[data-tree-path="src/from-remote.ts"]').count()).toBe(1);
 
@@ -100,9 +101,9 @@ it('Chromium 从 MessagePort 回显到真实 CodeMirror 和 OPFS，裁决及重�
       expect(await editor.innerText()).toBe('local draft');
       await conflicts.click();
       await dialog.getByRole('button', { name: '采用远程版本' }).click();
-      await expect.poll(() => editor.innerText()).toBe('remote conflict');
+      await expect.poll(() => editor.innerText(), { timeout: 15_000 }).toBe('remote conflict');
       await page.reload();
-      await expect.poll(() => root.getAttribute('data-watch-cursor')).toBe('latest');
+      await expect.poll(() => root.getAttribute('data-watch-cursor'), { timeout: 15_000 }).toBe('latest');
       expect(await editor.innerText()).toBe('remote conflict');
       expect(await conflicts.count()).toBe(0);
 
@@ -113,7 +114,7 @@ it('Chromium 从 MessagePort 回显到真实 CodeMirror 和 OPFS，裁决及重�
         target.remoteWorktreeProbe.setDisconnectedChange('new remote while disconnected', 'reconnected');
       });
       await page.reload();
-      await expect.poll(() => root.getAttribute('data-watch-cursor')).toBe('reconnected');
+      await expect.poll(() => root.getAttribute('data-watch-cursor'), { timeout: 15_000 }).toBe('reconnected');
       expect(await editor.innerText()).toBe('new remote while disconnected');
       expect(await conflicts.count()).toBe(0);
       expect(errors).toEqual([]);

@@ -3,6 +3,8 @@ import { Service, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationRegistry } from './application-registry';
 
+import { githubAppLocale$, githubAppRuntime } from '../i18n/github-app-i18n';
+
 import { FinderClipboard } from '../apps/finder/finder-clipboard';
 import { showInfoPanel } from '../components/overlays/info-panel-launcher';
 import { DESKTOP, finderPathOf } from '../disk/disk-path';
@@ -94,6 +96,7 @@ export class DesktopMenus {
   private readonly clipboard = inject(FinderClipboard);
   private readonly i18nRuntime = inject(I18N);
   private readonly locale = toSignal(this.i18nRuntime.locale$, { requireSync: true });
+  private readonly githubAppLocale = toSignal(githubAppLocale$, { requireSync: true });
 
   apple(): MenuEntry[] {
     return [
@@ -142,37 +145,38 @@ export class DesktopMenus {
 
   /** GitHub Desktop 的应用菜单，应用专属命令不混入 Apple 系统菜单。 */
   githubApplication(openSettings?: () => void): MenuEntry[] {
-    const name = this.t('apps.github.name');
+    const t = this.githubT;
+    const name = t('apps.github.name');
     return [
-      { id: 'a', label: this.t('shell.menu.about', { name }), run: () => this.wm.open('about') },
+      { id: 'a', label: t('shell.menu.about', { name }), run: () => this.wm.open('about') },
       '-',
-      { id: 'p', label: this.t('shell.menu.settings'), key: '⌘,', disabled: !openSettings, run: openSettings },
-      { id: 'cli', label: this.t('apps.github.installCommandLineTool'), disabled: true },
-      { id: 'services', label: this.t('apps.github.services'), key: '▸', disabled: true },
+      { id: 'p', label: t('shell.menu.settings'), key: '⌘,', disabled: !openSettings, run: openSettings },
+      { id: 'cli', label: t('apps.github.installCommandLineTool'), disabled: true },
+      { id: 'services', label: t('apps.github.services'), key: '▸', disabled: true },
       '-',
-      { id: 'h', label: this.t('shell.menu.hide', { name }), key: '⌘H', run: () => this.wm.hideFront() },
-      { id: 'o', label: this.t('shell.menu.hideOthers'), key: '⌥⌘H', run: () => this.wm.hideOthers() },
-      { id: 's', label: this.t('shell.menu.showAll'), run: () => this.wm.showAll() },
+      { id: 'h', label: t('shell.menu.hide', { name }), key: '⌘H', run: () => this.wm.hideFront() },
+      { id: 'o', label: t('shell.menu.hideOthers'), key: '⌥⌘H', run: () => this.wm.hideOthers() },
+      { id: 's', label: t('shell.menu.showAll'), run: () => this.wm.showAll() },
       '-',
-      { id: 'q', label: this.t('shell.menu.quit', { name }), key: '⌘Q', run: () => this.wm.quitFront() }
+      { id: 'q', label: t('shell.menu.quit', { name }), key: '⌘Q', run: () => this.wm.quitFront() }
     ];
   }
 
   /** Window 菜单：窗口动作、前台应用自己的窗口列表（由窗口管理器生成），以及整组前置。 */
-  window(): MenuEntry[] {
+  window(t = this.t): MenuEntry[] {
     const front = this.wm.front();
     const windows = this.wm.windowMenuEntries();
     return [
-      { id: 'min', label: this.t('shell.menu.minimize'), key: '⌘M', run: () => this.wm.minimizeFront() },
-      { id: 'zoo', label: this.t('shell.menu.zoom'), run: () => this.wm.zoomFront() },
-      { id: 'fil', label: this.t('shell.menu.fill'), key: '⌃⌥⏎', run: () => this.wm.zoomFront() },
+      { id: 'min', label: t('shell.menu.minimize'), key: '⌘M', run: () => this.wm.minimizeFront() },
+      { id: 'zoo', label: t('shell.menu.zoom'), run: () => this.wm.zoomFront() },
+      { id: 'fil', label: t('shell.menu.fill'), key: '⌃⌥⏎', run: () => this.wm.zoomFront() },
       '-',
       ...windows,
       ...(windows.length ? (['-'] as const) : []),
-      { id: 'cyc', label: this.t('shell.menu.cycleWindows'), key: '⌘`', run: () => this.wm.cycle() },
+      { id: 'cyc', label: t('shell.menu.cycleWindows'), key: '⌘`', run: () => this.wm.cycle() },
       {
         id: 'brf',
-        label: this.t('shell.menu.bringAllToFront'),
+        label: t('shell.menu.bringAllToFront'),
         run: () => {
           const appId = front?.appId;
           if (appId) this.wm.showAppWindows(appId);
@@ -310,6 +314,7 @@ export class DesktopMenus {
   }
 
   github(target: GithubCommands): MenuSection[] {
+    const t = this.githubT;
     const disabled = (): boolean => !target.hasRepository() || target.isBusy();
     const remoteDisabled = (): boolean => !target.hasRemote() || target.isBusy();
     const external =
@@ -317,14 +322,14 @@ export class DesktopMenus {
       () =>
         target.openExternal(destination);
 
-    const appName = this.t('apps.github.name');
-    const file = this.t('shell.menu.sectionFile');
-    const edit = this.t('shell.menu.sectionEdit');
-    const view = this.t('shell.menu.sectionView');
-    const windowSection = this.t('shell.menu.sectionWindow');
-    const help = this.t('shell.menu.sectionHelp');
-    const repository = this.t('apps.github.sectionRepository');
-    const branch = this.t('apps.github.sectionBranch');
+    const appName = t('apps.github.name');
+    const file = t('shell.menu.sectionFile');
+    const edit = t('shell.menu.sectionEdit');
+    const view = t('shell.menu.sectionView');
+    const windowSection = t('shell.menu.sectionWindow');
+    const help = t('shell.menu.sectionHelp');
+    const repository = t('apps.github.sectionRepository');
+    const branch = t('apps.github.sectionBranch');
 
     return this.standard(
       'github',
@@ -333,7 +338,7 @@ export class DesktopMenus {
         [file]: [
           {
             id: 'new-repository',
-            label: this.t('apps.github.newRepository'),
+            label: t('apps.github.newRepository'),
             key: '⌘N',
             disabled: target.isBusy(),
             run: () => target.openRepositoryMenu('new')
@@ -341,33 +346,33 @@ export class DesktopMenus {
           '-',
           {
             id: 'add-local-repository',
-            label: this.t('apps.github.addLocalRepository'),
+            label: t('apps.github.addLocalRepository'),
             key: '⌘O',
             disabled: target.isBusy(),
             run: () => target.openLocalRepository()
           },
           {
             id: 'clone-repository',
-            label: this.t('apps.github.cloneRepository'),
+            label: t('apps.github.cloneRepository'),
             key: '⇧⌘O',
             disabled: target.isBusy(),
             run: () => target.openRepositoryMenu('clone')
           },
           '-',
-          { id: 'close-window', label: this.t('shell.menu.closeWindow'), key: '⌘W', run: () => this.wm.closeFront() }
+          { id: 'close-window', label: t('shell.menu.closeWindow'), key: '⌘W', run: () => this.wm.closeFront() }
         ],
         [edit]: [
-          { id: 'undo', label: this.t('shell.menu.undo'), key: '⌘Z', run: () => exec('undo') },
-          { id: 'redo', label: this.t('shell.menu.redo'), key: '⇧⌘Z', run: () => exec('redo') },
+          { id: 'undo', label: t('shell.menu.undo'), key: '⌘Z', run: () => exec('undo') },
+          { id: 'redo', label: t('shell.menu.redo'), key: '⇧⌘Z', run: () => exec('redo') },
           '-',
-          { id: 'cut', label: this.t('shell.menu.cut'), key: '⌘X', run: () => exec('cut') },
-          { id: 'copy', label: this.t('shell.menu.copy'), key: '⌘C', run: () => exec('copy') },
-          { id: 'paste', label: this.t('shell.menu.paste'), key: '⌘V', run: () => exec('paste') },
+          { id: 'cut', label: t('shell.menu.cut'), key: '⌘X', run: () => exec('cut') },
+          { id: 'copy', label: t('shell.menu.copy'), key: '⌘C', run: () => exec('copy') },
+          { id: 'paste', label: t('shell.menu.paste'), key: '⌘V', run: () => exec('paste') },
           '-',
-          { id: 'select-all', label: this.t('shell.menu.selectAll'), key: '⌘A', run: () => exec('selectAll') },
+          { id: 'select-all', label: t('shell.menu.selectAll'), key: '⌘A', run: () => exec('selectAll') },
           {
             id: 'find',
-            label: this.t('apps.github.find'),
+            label: t('apps.github.find'),
             key: '⌘F',
             disabled: disabled(),
             run: () => target.focusChangesFilter()
@@ -376,34 +381,34 @@ export class DesktopMenus {
         [view]: [
           {
             id: 'show-changes',
-            label: this.t('apps.github.showChanges'),
+            label: t('apps.github.showChanges'),
             key: '⌘1',
             checked: target.activeTab() === 'changes',
             run: () => target.setTab('changes')
           },
           {
             id: 'show-history',
-            label: this.t('apps.github.showHistory'),
+            label: t('apps.github.showHistory'),
             key: '⌘2',
             checked: target.activeTab() === 'history',
             run: () => target.setTab('history')
           },
           {
             id: 'show-changes-filter',
-            label: this.t('apps.github.showChangesFilter'),
+            label: t('apps.github.showChangesFilter'),
             disabled: disabled(),
             run: () => target.focusChangesFilter()
           },
           {
             id: 'show-repository-list',
-            label: this.t('apps.github.showRepositoryList'),
+            label: t('apps.github.showRepositoryList'),
             key: '⌘T',
             disabled: target.isBusy(),
             run: () => target.openRepositoryMenu('list')
           },
           {
             id: 'show-branches-list',
-            label: this.t('apps.github.showBranchesList'),
+            label: t('apps.github.showBranchesList'),
             key: '⌘B',
             disabled: disabled(),
             run: () => target.openBranchMenu()
@@ -411,43 +416,43 @@ export class DesktopMenus {
           '-',
           {
             id: 'full-screen',
-            label: this.t('shell.menu.enterFullScreen'),
+            label: t('shell.menu.enterFullScreen'),
             key: '⌃⌘F',
             run: () => this.wm.zoomFront()
           },
-          { id: 'toolbar', label: this.t('shell.menu.showToolbar'), key: '⌥⌘T', checked: true }
+          { id: 'toolbar', label: t('shell.menu.showToolbar'), key: '⌥⌘T', checked: true }
         ],
         [repository]: [
           {
             id: 'open-in-editor',
-            label: this.t('apps.github.openInAiaoCode'),
+            label: t('apps.github.openInAiaoCode'),
             disabled: disabled(),
             run: () => target.openInEditor()
           },
           {
             id: 'open-in-terminal',
-            label: this.t('apps.github.openInTerminal'),
+            label: t('apps.github.openInTerminal'),
             key: '⌃`',
             disabled: disabled(),
             run: () => target.openInTerminal()
           },
           {
             id: 'push',
-            label: this.t('apps.github.push'),
+            label: t('apps.github.push'),
             key: '⌘P',
             disabled: remoteDisabled() || target.hasChanges(),
             run: () => target.push()
           },
           {
             id: 'pull',
-            label: this.t('apps.github.pull'),
+            label: t('apps.github.pull'),
             key: '⇧⌘P',
             disabled: remoteDisabled(),
             run: () => target.pull()
           },
           {
             id: 'fetch',
-            label: this.t('apps.github.fetch'),
+            label: t('apps.github.fetch'),
             key: '⇧⌘T',
             disabled: disabled(),
             run: () => target.fetch()
@@ -455,14 +460,14 @@ export class DesktopMenus {
           '-',
           {
             id: 'view-repository-on-github',
-            label: this.t('apps.github.viewOnGithub'),
+            label: t('apps.github.viewOnGithub'),
             key: '⇧⌘G',
             disabled: remoteDisabled(),
             run: external('repository')
           },
           {
             id: 'create-issue-on-github',
-            label: this.t('apps.github.createIssueOnGithub'),
+            label: t('apps.github.createIssueOnGithub'),
             key: '⌘I',
             disabled: remoteDisabled(),
             run: external('issue')
@@ -470,7 +475,7 @@ export class DesktopMenus {
           '-',
           {
             id: 'show-repository-settings',
-            label: this.t('apps.github.repositorySettings'),
+            label: t('apps.github.repositorySettings'),
             disabled: disabled(),
             run: () => target.openRepositorySettings()
           }
@@ -478,7 +483,7 @@ export class DesktopMenus {
         [branch]: [
           {
             id: 'create-branch',
-            label: this.t('apps.github.newBranch'),
+            label: t('apps.github.newBranch'),
             key: '⇧⌘N',
             disabled: disabled(),
             run: () => target.openBranchMenu()
@@ -486,7 +491,7 @@ export class DesktopMenus {
           '-',
           {
             id: 'discard-all-changes',
-            label: this.t('apps.github.discardAllChanges'),
+            label: t('apps.github.discardAllChanges'),
             key: '⇧⌘⌫',
             disabled: !target.hasChanges() || target.isBusy(),
             run: () => target.discardAllChanges()
@@ -494,40 +499,40 @@ export class DesktopMenus {
           '-',
           {
             id: 'compare-on-github',
-            label: this.t('apps.github.compareOnGithub'),
+            label: t('apps.github.compareOnGithub'),
             key: '⇧⌘C',
             disabled: remoteDisabled(),
             run: external('compare')
           },
           {
             id: 'branch-on-github',
-            label: this.t('apps.github.viewBranchOnGithub'),
+            label: t('apps.github.viewBranchOnGithub'),
             key: '⌥⌘B',
             disabled: remoteDisabled(),
             run: external('branch')
           },
           {
             id: 'create-pull-request',
-            label: this.t('apps.github.createPullRequest'),
+            label: t('apps.github.createPullRequest'),
             key: '⌘R',
             disabled: remoteDisabled(),
             run: external('pull-request')
           }
         ],
         [help]: [
-          this.helpSearch(),
+          this.helpSearch(t),
           {
             id: 'report-issue',
-            label: this.t('apps.github.reportIssue'),
+            label: t('apps.github.reportIssue'),
             run: external('report-issue')
           },
           {
             id: 'contact-support',
-            label: this.t('apps.github.contactSupport'),
+            label: t('apps.github.contactSupport'),
             run: external('support')
           },
-          { id: 'user-guides', label: this.t('apps.github.userGuides'), run: external('guides') },
-          { id: 'keyboard-shortcuts', label: this.t('apps.github.keyboardShortcuts'), run: external('shortcuts') }
+          { id: 'user-guides', label: t('apps.github.userGuides'), run: external('guides') },
+          { id: 'keyboard-shortcuts', label: t('apps.github.keyboardShortcuts'), run: external('shortcuts') }
         ]
       },
       [appName, file, edit, view, repository, branch, windowSection, help]
@@ -539,37 +544,38 @@ export class DesktopMenus {
    * `order` 让应用把自己的菜单放到 AppKit 会放的位置（Terminal 用 Shell 代替 File）。
    */
   standard(appId: DesktopAppId, overrides: StandardMenuOverrides = {}, order?: readonly string[]): MenuSection[] {
+    const t = appId === 'github' ? this.githubT : this.t;
     const base: Record<string, readonly MenuEntry[] | undefined> = {
-      [this.t('shell.menu.sectionFile')]: [
-        { id: 'n', label: this.t('shell.menu.newWindow'), key: '⌘N', run: () => this.wm.open(appId, { force: true }) },
-        { id: 'w', label: this.t('shell.menu.closeWindow'), key: '⌘W', run: () => this.wm.closeFront() }
+      [t('shell.menu.sectionFile')]: [
+        { id: 'n', label: t('shell.menu.newWindow'), key: '⌘N', run: () => this.wm.open(appId, { force: true }) },
+        { id: 'w', label: t('shell.menu.closeWindow'), key: '⌘W', run: () => this.wm.closeFront() }
       ],
-      [this.t('shell.menu.sectionEdit')]: [
-        { id: 'u', label: this.t('shell.menu.undo'), key: '⌘Z', run: () => exec('undo') },
-        { id: 'r', label: this.t('shell.menu.redo'), key: '⇧⌘Z', run: () => exec('redo') },
+      [t('shell.menu.sectionEdit')]: [
+        { id: 'u', label: t('shell.menu.undo'), key: '⌘Z', run: () => exec('undo') },
+        { id: 'r', label: t('shell.menu.redo'), key: '⇧⌘Z', run: () => exec('redo') },
         '-',
-        { id: 'x', label: this.t('shell.menu.cut'), key: '⌘X', run: () => exec('cut') },
-        { id: 'c', label: this.t('shell.menu.copy'), key: '⌘C', run: () => exec('copy') },
-        { id: 'v', label: this.t('shell.menu.paste'), key: '⌘V', run: () => exec('paste') },
+        { id: 'x', label: t('shell.menu.cut'), key: '⌘X', run: () => exec('cut') },
+        { id: 'c', label: t('shell.menu.copy'), key: '⌘C', run: () => exec('copy') },
+        { id: 'v', label: t('shell.menu.paste'), key: '⌘V', run: () => exec('paste') },
         '-',
-        { id: 'a', label: this.t('shell.menu.selectAll'), key: '⌘A', run: () => exec('selectAll') }
+        { id: 'a', label: t('shell.menu.selectAll'), key: '⌘A', run: () => exec('selectAll') }
       ],
-      [this.t('shell.menu.sectionView')]: [
-        { id: 'f', label: this.t('shell.menu.enterFullScreen'), key: '⌃⌘F', run: () => this.wm.zoomFront() },
-        { id: 't', label: this.t('shell.menu.showToolbar'), key: '⌥⌘T', checked: true }
+      [t('shell.menu.sectionView')]: [
+        { id: 'f', label: t('shell.menu.enterFullScreen'), key: '⌃⌘F', run: () => this.wm.zoomFront() },
+        { id: 't', label: t('shell.menu.showToolbar'), key: '⌥⌘T', checked: true }
       ],
-      [this.t('shell.menu.sectionWindow')]: this.window(),
-      [this.t('shell.menu.sectionHelp')]: [
-        this.helpSearch(),
+      [t('shell.menu.sectionWindow')]: this.window(t),
+      [t('shell.menu.sectionHelp')]: [
+        this.helpSearch(t),
         {
           id: 'h',
-          label: this.t('shell.help.title'),
+          label: t('shell.help.title'),
           run: () => this.showHelp()
         },
         {
           id: 'k',
-          label: this.t('shell.menu.keyboardShortcuts'),
-          run: () => this.showHelp(this.t('shell.help.shortcuts.title'))
+          label: t('shell.menu.keyboardShortcuts'),
+          run: () => this.showHelp(t('shell.help.shortcuts.title'))
         }
       ],
       ...overrides
@@ -586,13 +592,22 @@ export class DesktopMenus {
   }
 
   /** 菜单标签翻译：先读 locale 信号注册依赖，语言切换时外层 computed 重建菜单。 */
-  private t(key: string, params: Record<string, unknown> = {}): string {
+  private readonly t = (key: string, params: Record<string, unknown> = {}): string => {
     this.locale();
     return this.i18nRuntime.t(key, params);
-  }
+  };
 
-  private helpSearch(): MenuSearchField {
-    return { field: this.t('shell.menu.search'), search: query => this.showHelp(query) };
+  /**
+   * GitHub 窗口菜单的语言源：应用独立运行时存在时用应用语言（`desktop` 偏好下仍跟随桌面语言），
+   * 否则回退桌面语言。读 `githubAppLocale` 信号让外层 computed 在应用切语言时重建菜单。
+   */
+  private readonly githubT = (key: string, params: Record<string, unknown> = {}): string => {
+    this.githubAppLocale();
+    return githubAppRuntime()?.runtime.t(key, params) ?? this.t(key, params);
+  };
+
+  private helpSearch(t = this.t): MenuSearchField {
+    return { field: t('shell.menu.search'), search: query => this.showHelp(query) };
   }
 
   private showHelp(initialQuery = ''): void {

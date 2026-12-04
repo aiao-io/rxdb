@@ -112,11 +112,16 @@ export const pwa = {
     assert.deepEqual(installabilityErrors, [], '浏览器判定 PWA 不可安装');
     const config = JSON.parse(await readFile(join(distRoot, 'ngsw.json'), 'utf8'));
     const paths = await cachedPaths(page);
-    const shell = config.assetGroups.find(group => group.name === 'desktop');
+    /* 安装后只预取 shell 骨架（入口、manifest、图标、头像），JS/CSS/wasm 等大资源懒加载（D-24：
+       普通网页加载最小值，standalone 打开后才全量预取），但 wasm 仍在大资源组里保持可缓存。 */
+    const shell = config.assetGroups.find(group => group.name === 'shell');
+    const desktop = config.assetGroups.find(group => group.name === 'desktop');
     result.desktopPrecached =
       shell.urls.every(url => paths.includes(url)) &&
-      paths.includes('/sqlite-wasm/wa-sqlite.wasm') &&
-      paths.includes('/sqlite-wasm/wa-sqlite-async.wasm');
+      desktop.installMode === 'lazy' &&
+      desktop.updateMode === 'lazy' &&
+      desktop.urls.includes('/sqlite-wasm/wa-sqlite.wasm') &&
+      desktop.urls.includes('/sqlite-wasm/wa-sqlite-async.wasm');
     const wallpapers = config.assetGroups.find(group => group.name === 'wallpapers');
     result.wallpapersLazy =
       wallpapers.installMode === 'lazy' &&
@@ -137,18 +142,38 @@ export const pwa = {
       await page.waitForFunction(key => {
         const layer = document.querySelector(`#wall .photo.on[data-full][data-key="${key}"]`);
         return (
-          layer &&
-          getComputedStyle(layer).opacity === '1' &&
-          getComputedStyle(layer).backgroundImage.includes(`/wallpapers/${key === 'tahoe' ? 'tahoe-medium' : key}.webp`)
+          layer && getComputedStyle(layer).opacity === '1' && getComputedStyle(layer).backgroundImage.includes('blob:')
         );
       }, key);
+      /* 图层 src 是下载后解码用的 blob 地址（壁纸加载改 fetch+blob 后不再是 webp 路径），
+         从解码宽度验证档位：tahoe 有 1600w 中档图且 1x 屏用不上原图，其余壁纸无中档、直接原图。 */
+      assert.equal(
+        await page.evaluate(async key => {
+          const layer = document.querySelector(`#wall .photo.on[data-full][data-key="${key}"]`);
+          const image = new Image();
+          image.src = getComputedStyle(layer).backgroundImage.slice(5, -2);
+          await image.decode();
+          return image.naturalWidth;
+        }, key),
+        key === 'tahoe' ? 1600 : 3200,
+        `1x 屏选中 ${key} 应渲染 ${key === 'tahoe' ? '1600w 中档' : '原图'}`
+      );
     }
     const viewport = page.viewportSize();
     await cdp.send('Emulation.setDeviceMetricsOverride', { ...viewport, deviceScaleFactor: 2, mobile: false });
     await settings.locator('[data-wp="tahoe"]').click();
-    await page.waitForFunction(() => {
-      const layer = document.querySelector('#wall .photo.on[data-full][data-key="tahoe"]');
-      return layer && getComputedStyle(layer).backgroundImage.includes('/wallpapers/tahoe.webp');
+    /* 2x 需要 2560 设备像素，超过 1600w 档位：应换原图（3200w）。同 key 的旧中档层要等 800ms 才撤，
+       所以只等「最新一层」的解码宽度，旧层的 1600 不会误判。 */
+    await page.waitForFunction(async () => {
+      const layers = [...document.querySelectorAll('#wall .photo.on[data-full][data-key="tahoe"]')];
+      const layer = layers[layers.length - 1];
+      if (!layer || getComputedStyle(layer).opacity !== '1') return false;
+      const url = getComputedStyle(layer).backgroundImage.slice(5, -2);
+      if (!url.includes('blob:')) return false;
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image.naturalWidth === 3200;
     });
     await cdp.send('Emulation.clearDeviceMetricsOverride');
     await cdp.detach();
@@ -180,6 +205,22 @@ export const pwa = {
     const onlineAsset = await page.evaluate(async url => (await fetch(url)).text(), lazyResource);
 
     await writeUserData(page, helpers);
+    /* desktop 组是懒加载组（D-24：普通网页只取最小集，装成应用才全量预取），资源只在 SW 接管后的
+       请求里进缓存，首次访问直连服务器、不经 SW。断网前先在线重载一次（首屏 JS 经 SW 缓存），
+       并把离线段要用的计算器打开一次（其 chunk 经 SW 缓存），再断网验证 cache-first。 */
+    await page.reload({ waitUntil: 'load' });
+    await helpers.restored();
+    await page.locator('#dock .di[data-app="calculator"]').click();
+    await helpers.appears(helpers.win('calculator'), 5_000);
+    await helpers.closeAll();
+    /* 图标与 JS 同属懒加载组：离线阶段会渲染默认窗格的图标（如声音面板的勾），这些图标在线阶段
+       未必被请求过，提前经 SW 缓存一遍（都是小 SVG），消除离线渲染落空。 */
+    const iconUrls = config.assetGroups
+      .find(group => group.name === 'desktop')
+      .urls.filter(url => url.startsWith('/icons/'));
+    await page.evaluate(async urls => {
+      for (const url of urls) await fetch(url);
+    }, iconUrls);
     await context.setOffline(true);
     result.lazyResourceOffline = await page.evaluate(
       async ({ url, expected }) => (await (await fetch(url)).text()) === expected,
@@ -188,14 +229,17 @@ export const pwa = {
     const offlineResponse = await page.reload({ waitUntil: 'load' });
     await helpers.restored();
     result.offlineReload = offlineResponse.fromServiceWorker() && (await page.locator('#dock').isVisible());
-    /* 离线重载后当前壁纸（在线时用过的）仍应显示：按需缓存组的 cache-first 语义。 */
-    result.wallpapersOffline = await page.evaluate(() => {
+    /* 离线重载后当前壁纸（在线时用过的）仍应显示：按需缓存组的 cache-first 语义。
+       blob 地址是页面内存产物，能解码出原图即证明 webp 本体被 SW 从缓存喂回。 */
+    result.wallpapersOffline = await page.evaluate(async () => {
       const layer = document.querySelector('#wall .photo.on[data-full]');
-      return (
-        layer !== null &&
-        getComputedStyle(layer).backgroundImage.includes('/wallpapers/') &&
-        getComputedStyle(layer).backgroundImage.includes('.webp')
-      );
+      if (!layer) return false;
+      const src = getComputedStyle(layer).backgroundImage.slice(5, -2);
+      if (!src.startsWith('blob:')) return false;
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return image.naturalWidth === 3200;
     });
     result.offlineIcons =
       (await showsIconAsset(page.locator('#dock [data-app="finder"] .art svg'), 'app-finder.png')) &&

@@ -1,3 +1,6 @@
+import type { Provider } from '@angular/core';
+
+import { githubWindowProviders } from '../i18n/github-app-i18n';
 import {
   AppLoader,
   DesktopAppDefinition,
@@ -56,10 +59,20 @@ const BUILTIN_LOADERS: Readonly<Record<BuiltinAppId, AppLoader>> = {
 /** 集成应用共用承载 Orbit 的窗口内容，打开集成应用的窗口时才装载（桌面启动不请求远程入口，也不下载 Orbit 的窗口组件）。 */
 const WEB_APP_LOADER: AppLoader = () => import('./web-app/web-app').then(m => m.WebAppWindow);
 
+/** 内置应用的窗口级附加 provider（壳层侧工厂，不打破应用 chunk 的懒加载边界）。 */
+const WINDOW_PROVIDERS: Partial<Record<BuiltinAppId, () => readonly Provider[]>> = {
+  github: githubWindowProviders
+};
+
 /** 清单加装载函数：内置应用按 id 取，集成应用共用一个，系统入口没有。 */
 function bind(app: DesktopAppManifest): DesktopAppDefinition {
   if (app.kind === 'system') return app;
-  return { ...app, load: app.kind === 'web' ? WEB_APP_LOADER : BUILTIN_LOADERS[app.id as BuiltinAppId] };
+  const windowProviders = app.kind === 'builtin' ? WINDOW_PROVIDERS[app.id as BuiltinAppId] : undefined;
+  return {
+    ...app,
+    load: app.kind === 'web' ? WEB_APP_LOADER : BUILTIN_LOADERS[app.id as BuiltinAppId],
+    ...(windowProviders ? { windowProviders } : {})
+  };
 }
 
 /** 应用登记表（D-10）：顺序与清单一致。 */

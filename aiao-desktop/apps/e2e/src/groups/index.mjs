@@ -65,6 +65,7 @@ import { upgradeLegacy } from './upgrade-legacy.mjs';
 import { upgradePrevious } from './upgrade-previous.mjs';
 import { upgradeProtection } from './upgrade-protection.mjs';
 import { voiceRecording } from './voice-recording.mjs';
+import { widgetManagement } from './widget-management.mjs';
 import { windowLayout } from './window-layout.mjs';
 import { worldClock } from './world-clock.mjs';
 
@@ -142,6 +143,7 @@ export const GROUPS = [
   { ...freeformWorkflow, weight: 30 },
   { ...fontbookWorkflow, weight: 20 },
   { ...stocksWorkflow, weight: 25 },
+  { ...widgetManagement, weight: 15 },
   { ...settingsWorkflow, weight: 20 },
   /* 界面语言矩阵只验收桌面 Chrome（D-19）；组内 zh-CN 设备场景用独立上下文覆盖。 */
   { ...language, engines: ['chromium'], weight: 30 },

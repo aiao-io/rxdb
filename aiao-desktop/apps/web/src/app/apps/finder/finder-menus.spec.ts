@@ -46,13 +46,13 @@ describe('finderSortCommands', () => {
 });
 
 describe('openWithCommands', () => {
-  it('候选应用排在前面，每个都带 run；Other… 恒在末尾，前面有候选时才加分隔线', () => {
+  it('候选应用排在前面，每个都带图标和 run；Other… 恒在末尾，前面有候选时才加分隔线', () => {
     const openWith = vi.fn();
     const other = vi.fn();
     const items = openWithCommands(
       [
-        { id: 'safari', name: 'Safari' },
-        { id: 'textedit', name: 'TextEdit' }
+        { id: 'safari', name: 'Safari', icon: 'app-safari' },
+        { id: 'textedit', name: 'TextEdit', icon: 'app-textedit' }
       ],
       openWith,
       other,
@@ -61,6 +61,7 @@ describe('openWithCommands', () => {
     expect(items).toHaveLength(4);
     const commands = items.filter(isMenuCommand);
     expect(commands.map(item => item.label)).toEqual(['Safari', 'TextEdit', 'Other…']);
+    expect(commands.map(item => item.icon)).toEqual(['app-safari', 'app-textedit', 'g-apps']);
     commands.find(item => item.id === 'open-with-safari')?.run?.();
     expect(openWith).toHaveBeenCalledExactlyOnceWith('safari');
     commands.find(item => item.id === 'open-with-other')?.run?.();
@@ -69,7 +70,7 @@ describe('openWithCommands', () => {
 
   it('没有候选应用时只有 Other…，没有分隔线', () => {
     const items = openWithCommands([], vi.fn(), vi.fn(), desktopTestTranslate);
-    expect(items).toEqual([{ id: 'open-with-other', label: 'Other…', run: expect.any(Function) }]);
+    expect(items).toEqual([{ id: 'open-with-other', label: 'Other…', icon: 'g-apps', run: expect.any(Function) }]);
   });
 });
 

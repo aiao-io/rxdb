@@ -8,6 +8,7 @@ export const USAGE = `用法：node src/smoke.mjs [选项]
   --group=<名>[,<名>]   只跑指定的检查组；可重复给出。省略时跑当前引擎的默认检查组
   --engine=<引擎>       chromium（默认）| firefox | webkit
   --parallel=<数>       同时跑几个检查组（每组各自的浏览器上下文），默认 3；独占的检查组（真游戏）总是单独跑
+  --retries=<数>        整组失败后自动重跑的次数（共 1+retries 次尝试），默认 2；慢机轮换式漂移用，真实回归会稳定失败
   --dist=<目录>         托管另一份 web 产物（默认 dist/aiao-desktop/apps/web/browser；也可用环境变量 AIAO_DESKTOP_DIST）
   --report=<文件>       保存环境、产物摘要、逐项结果与已知限制的 JSON 报告
   --headed              显示浏览器窗口
@@ -26,6 +27,7 @@ export function parseArguments(argv) {
       group: { type: 'string', multiple: true },
       engine: { type: 'string', default: 'chromium' },
       parallel: { type: 'string', default: '3' },
+      retries: { type: 'string', default: '2' },
       dist: { type: 'string' },
       report: { type: 'string' },
       headed: { type: 'boolean', default: false },
@@ -38,6 +40,9 @@ export function parseArguments(argv) {
   const parallel = Number(values.parallel);
   if (!Number.isInteger(parallel) || parallel < 1 || parallel > 8)
     throw new Error(`--parallel 必须是 1～8 的整数，收到：${values.parallel}`);
+  const retries = Number(values.retries);
+  if (!Number.isInteger(retries) || retries < 0 || retries > 5)
+    throw new Error(`--retries 必须是 0～5 的整数，收到：${values.retries}`);
   const groups = values.group?.flatMap(value => value.split(',')).filter(Boolean);
   return {
     list: values.list,
@@ -45,6 +50,7 @@ export function parseArguments(argv) {
     groups: groups?.length ? groups : null,
     engine: values.engine,
     parallel,
+    retries,
     dist: values.dist,
     headed: values.headed,
     report: values.report
