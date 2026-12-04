@@ -35,13 +35,13 @@ npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
 
 ```bash npm2yarn
 # React
-npm install @aiao/rxdb-react
+npm install @aiao/rx-react
 
 # Vue 3
-npm install @aiao/rxdb-vue
+npm install @aiao/rx-vue
 
 # Angular
-npm install @aiao/rxdb-angular
+npm install @aiao/rx-angular
 ```
 
 完整的环境要求、WASM 路径与 Vite 配置详见 [安装与初始化](./install.md)。
@@ -163,7 +163,7 @@ subscription.unsubscribe();
 ### React
 
 ```tsx
-import { RxDBProvider, useFind } from '@aiao/rxdb-react';
+import { RxDBProvider, useFind } from '@aiao/rx-react';
 
 function App() {
   return (
@@ -205,7 +205,7 @@ function TodoList() {
 
 ```vue
 <script lang="ts" setup>
-import { useFind } from '@aiao/rxdb-vue';
+import { useFind } from '@aiao/rx-vue';
 
 const {
   value: todos,
@@ -235,7 +235,7 @@ const {
 
 ```typescript
 import { Component } from '@angular/core';
-import { provideRxDB, useFind } from '@aiao/rxdb-angular';
+import { provideRxDB, useFind } from '@aiao/rx-angular';
 
 @Component({
   selector: 'app-todo-list',

@@ -34,13 +34,13 @@ npm install @aiao/rxdb-adapter-pglite @electric-sql/pglite
 
 ```bash npm2yarn
 # React
-npm install @aiao/rxdb-react
+npm install @aiao/rx-react
 
 # Vue 3
-npm install @aiao/rxdb-vue
+npm install @aiao/rx-vue
 
 # Angular
-npm install @aiao/rxdb-angular
+npm install @aiao/rx-angular
 ```
 
 验证最小链路时，无需安装测试包或示例实体包。

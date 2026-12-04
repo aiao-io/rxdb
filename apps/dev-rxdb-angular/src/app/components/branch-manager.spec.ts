@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   mounted: undefined as unknown as ReturnType<typeof signal<WorktreeTableSet>>
 }));
 
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: mocks.branches })
 }));
 

@@ -52,7 +52,7 @@ const harness = vi.hoisted(() => {
   };
 });
 
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({
     value: () => [
       { id: 'main', activated: true, activeKey: '*active*' },

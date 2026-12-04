@@ -1,6 +1,6 @@
 import { getEntityMetadata, type EntityType } from '@aiao/rx';
+import { useCount, useRxDB } from '@aiao/rx-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useCount, useRxDB } from '@aiao/rxdb-react';
 import { useEffect, useMemo } from 'react';
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 

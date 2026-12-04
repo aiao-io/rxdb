@@ -1,7 +1,7 @@
 import { useEntityDetail } from '@aiao/rx-model-react/headless';
 import type { EntityDetailControllerOptions } from '@aiao/rx-model/headless';
+import { useRxDB } from '@aiao/rx-react';
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
-import { useRxDB } from '@aiao/rxdb-react';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   buildEditFields,

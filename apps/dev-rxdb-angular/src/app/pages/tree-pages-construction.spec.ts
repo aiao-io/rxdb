@@ -12,7 +12,7 @@ const angularMocks = vi.hoisted(() => ({
   useAction: vi.fn((action: (...args: never[]) => unknown) => action)
 }));
 
-vi.mock('@aiao/rxdb-angular', () => angularMocks);
+vi.mock('@aiao/rx-angular', () => angularMocks);
 
 import FileManagerSimplePage from './file-manager/file-manager-simple/file-manager-simple.page';
 import FileManagerVirtualPage from './file-manager/file-manager-virtual/file-manager-virtual.page';

@@ -13,7 +13,7 @@ body:
     id: package
     attributes:
       label: Affected package
-      description: 'For example, `@aiao/rx`, `@aiao/rxdb-adapter-pglite`, or `@aiao/rxdb-react`.'
+      description: 'For example, `@aiao/rx`, `@aiao/rxdb-adapter-pglite`, or `@aiao/rx-react`.'
       placeholder: '@aiao/rx'
     validations:
       required: true

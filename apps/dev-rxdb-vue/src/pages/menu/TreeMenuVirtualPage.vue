@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
-import { useFindAll, useRxDB } from '@aiao/rxdb-vue';
+import { useFindAll, useRxDB } from '@aiao/rx-vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useObservable } from '@vueuse/rxjs';
 import {

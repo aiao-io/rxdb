@@ -56,9 +56,9 @@ Use PGlite when PostgreSQL-compatible SQL and types are a better fit for the app
 ## Framework packages
 
 ```bash npm2yarn
-npm install @aiao/rxdb-angular
-npm install @aiao/rxdb-react
-npm install @aiao/rxdb-vue
+npm install @aiao/rx-angular
+npm install @aiao/rx-react
+npm install @aiao/rx-vue
 ```
 
 Install only the binding used by the application. The core entity, query, and write semantics stay shared across the three bindings.

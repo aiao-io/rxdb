@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rxdb-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-sync-state.ts#L51)
+Defined in: [rxdb-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-sync-state.ts#L51)
 
 Reads the current database's sync state.
 

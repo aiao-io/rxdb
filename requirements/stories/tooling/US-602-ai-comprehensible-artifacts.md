@@ -51,7 +51,7 @@ INVEST 检查清单:
 2. **依赖声明写法分裂，消费者无从判断共享宿主约束**。同一种「需要核心包」的关系有多种写法：
 
    ```jsonc
-   // packages/rxdb-angular/package.json
+   // packages/rx-angular/package.json
    "peerDependencies": { "@aiao/rx": "^0.0.26", "@aiao/rxdb-plugin-graph": "^0.0.26", "@aiao/utils": "^0.0.26" }
    // packages/rxdb-adapter-http/package.json
    "peerDependencies": { "@aiao/rx": "workspace:*" }
@@ -65,7 +65,7 @@ INVEST 检查清单:
    这不是个别包的笔误。**源码计数**：`packages/` 下 24 个包把 `@aiao/rx` 放在 `dependencies`，17 个放在
    `peerDependencies`，后者内部又混用 `workspace:*`（3 个）、`*`（12 个）与 `^0.0.26`（`rxdb-angular`、`rxdb-model-angular`，该写法尚未随已发布产物面世）；兄弟边上还有 `>=0.0.26`
    （`code-editor-angular`）。**npm 产物计数**见技术笔记「依赖写法」。框架绑定本身就不对称，且已发布：
-   `@aiao/rxdb-angular@0.0.26`（已发布产物）对核心是 peer `*`，`@aiao/rxdb-react@0.0.26` 是 `dependencies` 精确 `0.0.26`，违反三框架对称。
+   `@aiao/rx-angular@0.0.26`（已发布产物）对核心是 peer `*`，`@aiao/rx-react@0.0.26` 是 `dependencies` 精确 `0.0.26`，违反三框架对称。
    **复验方式**：`node -e` 遍历 `packages/*/package.json`，按 `@aiao/rx` 出现在哪个字段分组计数；产物侧 `npm view <pkg>@latest dependencies peerDependencies`。
 
 3. **致命约束不在高频入口的声明旁**。
@@ -83,7 +83,7 @@ INVEST 检查清单:
      「持有它才属于本事务，未持有必须重新排队」并给了正例，缺的是 `transaction()` 入口旁的 ❌ 反例。
 
 **已经做对、本故事不重做的部分**：TSDoc 完整保留进 `.d.ts`，且带 ✅/❌ 对照的 `@example`——
-已发布的 `@aiao/rxdb-vue` 里 [`useGet`](../../../packages/rxdb-vue/src/hooks.ts) 的声明可见：
+已发布的 `@aiao/rx-vue` 里 [`useGet`](../../../packages/rx-vue/src/hooks.ts) 的声明可见：
 
 ```ts
  * const user = useGet(User, 'user-1');            // ✅ 整体持有
@@ -163,7 +163,7 @@ A2 经 [#113](https://github.com/aiao-io/rxdb/pull/113) 合入（提交 `803f633
   `ERR_PNPM_CANNOT_RESOLVE_WORKSPACE_PROTOCOL`；[`link-release-peers.mjs`](../../../scripts/audit/link-release-peers.mjs) 补兄弟包链接，
   挂在 7 个 Angular 系包 `nx-release-publish` 的前置 target 上。
 
-AC#8 的绑定消费者按 UI 应用常规用 Bundler 解析。`@aiao/rxdb-vue` 入口的 `export * from './hooks'` 不带扩展名，
+AC#8 的绑定消费者按 UI 应用常规用 Bundler 解析。`@aiao/rx-vue` 入口的 `export * from './hooks'` 不带扩展名，
 NodeNext 解析下报 `TS2305`——现存缺陷，#113 用已发布的 `0.0.26` 复现，不由 A2 引入。
 
 ## B 实施记录
@@ -234,7 +234,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
   并在 `TransactionExecutor` 与 `EntityBase.save` 加交叉提示。不新增 `RxDB.transaction()`，不改运行时行为
 - **A2 · peer 统一**：`@aiao/rx` 一律进 `peerDependencies`；`@aiao/*` 之间所有 peer 写法统一为 `workspace:^`，
   原有 `peerDependenciesMeta.optional` 语义保留；门禁加这条规则
-- **A2 · 发布链验证**：从各项目**解析后的** release packageRoot（如 `rxdb-angular` 是 `dist/packages/rxdb-angular`）真实 `pnpm pack`，
+- **A2 · 发布链验证**：从各项目**解析后的** release packageRoot（如 `rxdb-angular` 是 `dist/packages/rx-angular`）真实 `pnpm pack`，
   在工作区外的临时消费者用 npm 与 pnpm 安装同批 tgz 验证（见 AC#8）
 - **B**：文档站构建产出 `llms.txt`（分节索引，头部由事实源生成：分层选型表 + 最小可运行样例）与 `llms-full.txt`；
   链接一律取 [`docusaurus.config.ts`](../../../website/docusaurus.config.ts) 的 `url`（现为 `https://rxdb.aiao.io`），生成器不硬编码域名
@@ -327,7 +327,7 @@ backend 之间的单向依赖边真实存在且合法（`rxdb-adapter-miniprogra
   另有 `rxdb-model` 系 3 个钉在 `0.0.19`，13 个 404（含 `rxdb-taro`）。源码计数见病灶 2；与它的差额落在只在 `main` 上的包，以及源码里尚未随已发布产物面世的 `^0.0.26` peer 写法。
 - `workspace:^` 发布时改写成 `^<版本>`（pnpm 的改写规则，仅 `pnpm pack` / `pnpm publish` 生效；AC#8 用真实 pack 核对产物，不用 `npm pack --dry-run`）。
   它在 0.0.x 下等于精确版本，从 0.1 起是「同一 minor 内的 patch 都兼容」，与 [versioning-policy](../../versioning-policy.md) 的 0.x 口径（minor 可能含破坏性变更）一致。
-- 发布根以 `options.packageRoot ?? projectConfig.root` 为准：Angular 绑定发 `dist/packages/rxdb-angular`，不是源码目录。AC#8 逐项目解析，不假设都是 `packages/<name>`。
+- 发布根以 `options.packageRoot ?? projectConfig.root` 为准：Angular 绑定发 `dist/packages/rx-angular`，不是源码目录。AC#8 逐项目解析，不假设都是 `packages/<name>`。
 - 工作区内 peer 写法可行（`rxdb-adapter-encrypted` / `-http` / `-supabase` 今天就只有 peer），但本仓 `.npmrc` 开了 `auto-install-peers`、关了严格 peer 校验——
   **工作区绿不能证明外部消费者装配安全**，所以 AC#8 必须在工作区外跑。临时消费者的写法参照
   [`desktop-adapter-consumer.mjs`](../../../scripts/audit/desktop-adapter-consumer.mjs)（参数化目标表，不复制第二份脚本）。

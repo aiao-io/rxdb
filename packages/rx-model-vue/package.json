@@ -55,7 +55,7 @@
     "@aiao/rx": "workspace:^",
     "@aiao/rx-model": "workspace:^",
     "@aiao/rxdb-plugin-history": "workspace:^",
-    "@aiao/rxdb-vue": "workspace:^",
+    "@aiao/rx-vue": "workspace:^",
     "@lucide/vue": "^1.77.0",
     "@visactor/vtable": "~1.26.9",
     "rxjs": "^7.8.2",
@@ -71,7 +71,7 @@
     "@aiao/rx-model": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rx-test": "workspace:*",
-    "@aiao/rxdb-vue": "workspace:*",
+    "@aiao/rx-vue": "workspace:*",
     "vitest": "4.1.11",
     "vue": "^3.5.44"
   },

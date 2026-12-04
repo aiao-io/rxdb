@@ -4,7 +4,7 @@ sidebar_label: 'PersistedState⟨T⟩'
 
 # PersistedState`<T>`
 
-Defined in: [rxdb-angular/src/use-persisted-state.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-persisted-state.ts#L16)
+Defined in: [rxdb-angular/src/use-persisted-state.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-persisted-state.ts#L16)
 
 The persisted state for a given `namespace + name`.
 
@@ -22,7 +22,7 @@ The persisted state for a given `namespace + name`.
 readonly persistError: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/use-persisted-state.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-persisted-state.ts#L31)
+Defined in: [rxdb-angular/src/use-persisted-state.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-persisted-state.ts#L31)
 
 The most recent persistence failure; cleared automatically after a successful write to disk.
 
@@ -38,7 +38,7 @@ Quota exceeded, circular references, `BigInt`, etc. all make the disk write fail
 readonly value: WritableSignal<T>;
 ```
 
-Defined in: [rxdb-angular/src/use-persisted-state.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-persisted-state.ts#L23)
+Defined in: [rxdb-angular/src/use-persisted-state.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-persisted-state.ts#L23)
 
 Read/write state signal; always the **same** one for a given `namespace + name`.
 

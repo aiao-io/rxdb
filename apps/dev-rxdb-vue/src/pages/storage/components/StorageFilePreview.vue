@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { CodeEditor } from '@aiao/code-editor-vue';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { X } from '@lucide/vue';
 import { onUnmounted, ref, watch } from 'vue';

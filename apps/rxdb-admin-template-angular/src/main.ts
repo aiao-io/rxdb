@@ -1,5 +1,5 @@
+import { provideRxDB } from '@aiao/rx-angular';
 import { provideAdminShell } from '@aiao/rxdb-admin-angular';
-import { provideRxDB } from '@aiao/rxdb-angular';
 import { provideI18n } from '@aiao/rxdb-i18n-angular';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withEnabledBlockingInitialNavigation } from '@angular/router';

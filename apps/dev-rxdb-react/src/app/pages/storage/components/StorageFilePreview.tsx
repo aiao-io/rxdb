@@ -1,6 +1,6 @@
 import { CodeEditor } from '@aiao/code-editor-react';
+import { useRxDB } from '@aiao/rx-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useRxDB } from '@aiao/rxdb-react';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';

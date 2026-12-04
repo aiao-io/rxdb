@@ -1,10 +1,10 @@
 import type { EntityType } from '@aiao/rx';
+import { useRxDB } from '@aiao/rx-react';
 import { createLockedSeeder } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import type { SearchResult } from '@aiao/rxdb-plugin-search';
 import { useSearch } from '@aiao/rxdb-plugin-search-react';
-import { useRxDB } from '@aiao/rxdb-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
 import { seedSearchParityData } from '../../rxdb/search-parity-seed.js';

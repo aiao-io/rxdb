@@ -1,4 +1,4 @@
-import { useSyncState } from '@aiao/rxdb-angular';
+import { useSyncState } from '@aiao/rx-angular';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   LucideArrowDown as ArrowDown,

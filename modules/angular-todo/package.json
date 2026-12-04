@@ -5,7 +5,7 @@
   "name": "@modules/angular-todo",
   "peerDependencies": {
     "@aiao/rx": "workspace:*",
-    "@aiao/rxdb-angular": "workspace:*",
+    "@aiao/rx-angular": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "@aiao/utils": "workspace:*",

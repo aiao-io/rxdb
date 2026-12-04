@@ -4,7 +4,7 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rxdb-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-infinite-scroll.ts#L50)
+Defined in: [rxdb-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-infinite-scroll.ts#L50)
 
 Creates an infinite scroll resource from the current Angular injection context.
 

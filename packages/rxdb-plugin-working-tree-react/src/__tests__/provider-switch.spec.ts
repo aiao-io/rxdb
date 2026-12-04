@@ -1,4 +1,5 @@
 import type { RxDB } from '@aiao/rx';
+import { RxDBProvider } from '@aiao/rx-react';
 import {
   CREDENTIALS,
   createWorkingTreeHookStubs,
@@ -6,7 +7,6 @@ import {
   diffWith,
   statusWith
 } from '@aiao/rxdb-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rxdb-react';
 import { act, cleanup, renderHook, type RenderHookOptions } from '@testing-library/react';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';

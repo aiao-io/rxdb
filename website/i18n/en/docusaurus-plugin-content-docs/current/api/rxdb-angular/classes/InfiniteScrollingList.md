@@ -4,7 +4,7 @@ sidebar_label: 'InfiniteScrollingList⟨T⟩'
 
 # InfiniteScrollingList`<T>`
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L99)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L99)
 
 An infinite scrolling list based on cursor pagination.
 
@@ -34,7 +34,7 @@ new InfiniteScrollingList<T>(
 ): InfiniteScrollingList<T>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L138)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L138)
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:138](https://github.com/a
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L119)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L119)
 
 The most recent load error; cleared by the next successful load.
 
@@ -68,7 +68,7 @@ The most recent load error; cleared by the next successful load.
 readonly hasMore: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L123)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L123)
 
 Whether a next page may still exist; set to `false` once a page returns fewer than `limit` entries.
 
@@ -80,7 +80,7 @@ Whether a next page may still exist; set to `false` once a page returns fewer th
 readonly hasValue: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L127)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L127)
 
 Whether there is any data (unlike [isEmpty](#isempty), does not consider loading/error states).
 
@@ -92,7 +92,7 @@ Whether there is any data (unlike [isEmpty](#isempty), does not consider loading
 readonly isEmpty: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L129)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L129)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:129](https://github.com/a
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L121)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L121)
 
 Whether a new page is currently being loaded.
 
@@ -114,7 +114,7 @@ Whether a new page is currently being loaded.
 readonly value: Signal<InstanceType<T>[]>;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L125)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L125)
 
 Entities from the loaded pages merged in order.
 
@@ -126,7 +126,7 @@ Entities from the loaded pages merged in order.
 loadMore(): void;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L173)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L173)
 
 Loads the next page.
 
@@ -148,7 +148,7 @@ RAN-002: the method body is wrapped entirely in untracked. It reads `isLoading` 
 refresh(): void;
 ```
 
-Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/InfiniteScrollingList.ts#L200)
+Defined in: [rxdb-angular/src/InfiniteScrollingList.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/InfiniteScrollingList.ts#L200)
 
 Discards all loaded pages and reloads from the first page.
 

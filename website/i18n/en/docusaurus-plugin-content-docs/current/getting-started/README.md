@@ -33,13 +33,13 @@ Add a framework binding when needed.
 
 ```bash npm2yarn
 # React
-npm install @aiao/rxdb-react
+npm install @aiao/rx-react
 
 # Vue 3
-npm install @aiao/rxdb-vue
+npm install @aiao/rx-vue
 
 # Angular
-npm install @aiao/rxdb-angular
+npm install @aiao/rx-angular
 ```
 
 The full WASM and Vite setup is documented in [installation and initialization](/getting-started/install.md).

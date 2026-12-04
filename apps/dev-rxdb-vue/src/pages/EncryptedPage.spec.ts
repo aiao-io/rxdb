@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ connect: vi.fn(), findAll: vi.fn(), getRepository: vi.fn() }));
 
-vi.mock('@aiao/rxdb-vue', () => ({
+vi.mock('@aiao/rx-vue', () => ({
   injectRxDB: () => ({ connect: mocks.connect, entityManager: { getRepository: mocks.getRepository } })
 }));
 // 页面只把两个适配器包当类型用；桩掉免得测试加载 sqlite 适配器源码

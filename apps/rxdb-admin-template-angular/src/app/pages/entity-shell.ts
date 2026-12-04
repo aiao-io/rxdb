@@ -1,4 +1,4 @@
-import { useRxDB } from '@aiao/rxdb-angular';
+import { useRxDB } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';

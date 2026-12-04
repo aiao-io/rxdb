@@ -6,7 +6,7 @@ import {
   StorageOfflineError
 } from '@aiao/rxdb-plugin-storage';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { useRxDB } from '@aiao/rxdb-vue';
+import { useRxDB } from '@aiao/rx-vue';
 import { formatFileSize } from '@aiao/utils';
 import { Cloud, CloudDownload, Download, FileText, RefreshCw, Trash2, Wifi, WifiOff } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';

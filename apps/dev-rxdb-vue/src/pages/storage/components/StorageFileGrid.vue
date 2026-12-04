@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { formatFileSize } from '@modules/demo-i18n/files';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { Download, Eye, FolderOpen, Pen, Trash2 } from '@lucide/vue';
 import { onUnmounted, ref, watch } from 'vue';

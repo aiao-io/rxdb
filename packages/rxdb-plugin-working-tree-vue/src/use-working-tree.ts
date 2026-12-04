@@ -1,3 +1,4 @@
+import { useRxDB } from '@aiao/rx-vue';
 import {
   createWorkingTreeCommands,
   WORKING_TREE_INITIAL_ASYNC_STATES,
@@ -24,7 +25,6 @@ import {
   type WorkingTreeStatus,
   type WorkingTreeSwitchBranchOptions
 } from '@aiao/rxdb-plugin-working-tree';
-import { useRxDB } from '@aiao/rxdb-vue';
 import { computed, shallowRef, type ComputedRef } from 'vue';
 
 /**

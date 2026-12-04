@@ -1,4 +1,5 @@
 import type { RxDB } from '@aiao/rx';
+import { useRxDBRef, type RxDBInput } from '@aiao/rx-vue';
 import type { CommitResult, WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rxdb-plugin-working-tree';
 import {
   createWorkingTreeHookStubs,
@@ -7,7 +8,6 @@ import {
   diffWith,
   statusWith
 } from '@aiao/rxdb-plugin-working-tree/testing';
-import { useRxDBRef, type RxDBInput } from '@aiao/rxdb-vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, shallowRef, watch } from 'vue';

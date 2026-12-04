@@ -4,7 +4,7 @@
 function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L124)
+Defined in: [rxdb-vue/src/hooks.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L124)
 
 The core hook implementation for RxDB repository queries, managing reactive subscriptions and state updates.
 

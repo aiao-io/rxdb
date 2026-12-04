@@ -1,4 +1,4 @@
-import { usePersistedState } from '@aiao/rxdb-angular';
+import { usePersistedState } from '@aiao/rx-angular';
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, signal, viewChildren } from '@angular/core';
 import { ORDER_SCENARIOS, type OrderScenario } from './orders-scenarios';
 

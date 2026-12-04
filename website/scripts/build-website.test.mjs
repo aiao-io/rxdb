@@ -28,7 +28,7 @@ test('getPackageNames returns sorted nx projects under packages/', () => {
 
   assert.ok(names.length > 0);
   assert.deepEqual(names, [...names].sort());
-  assert.ok(names.includes('rxdb'));
+  assert.ok(names.includes('rx'));
   for (const name of names) {
     assert.ok(existsSync(join(repoRoot, 'packages', name, 'project.json')), `${name} is not an nx project`);
   }

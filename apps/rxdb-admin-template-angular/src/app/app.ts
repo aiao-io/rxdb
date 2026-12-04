@@ -1,6 +1,6 @@
 import type { EntityType } from '@aiao/rx';
+import { useCount, useRxDB, type RxDBResource } from '@aiao/rx-angular';
 import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rxdb-admin-angular';
-import { useCount, useRxDB, type RxDBResource } from '@aiao/rxdb-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import {
   Component,

@@ -103,7 +103,7 @@
       "functions": 83,
       "lines": 92
     },
-    "rxdb-angular": {
+    "rx-angular": {
       "statements": 100,
       "branches": 95,
       "functions": 100,
@@ -277,13 +277,13 @@
       "functions": 95,
       "lines": 94
     },
-    "rxdb-react": {
+    "rx-react": {
       "statements": 99,
       "branches": 95,
       "functions": 98,
       "lines": 100
     },
-    "rxdb-vue": {
+    "rx-vue": {
       "statements": 98,
       "branches": 93,
       "functions": 99,

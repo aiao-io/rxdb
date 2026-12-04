@@ -1,6 +1,6 @@
 import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
 import type { EntityFormData, EntityInstance, FormFieldConfig, FormMode } from '@aiao/rx-model';
-import { provideRxDB, type RxDBInput } from '@aiao/rxdb-vue';
+import { provideRxDB, type RxDBInput } from '@aiao/rx-vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { firstValueFrom, Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

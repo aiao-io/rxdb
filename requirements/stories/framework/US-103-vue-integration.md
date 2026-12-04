@@ -49,10 +49,10 @@ tags: [framework, vue]
 
 ## 实现文件
 
-- `packages/rxdb-vue/src/rxdb-vue.ts` — Vue 响应式封装
-- `packages/rxdb-vue/src/hooks.ts` — Composables 核心（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph composables）
+- `packages/rx-vue/src/rxdb-vue.ts` — Vue 响应式封装
+- `packages/rx-vue/src/hooks.ts` — Composables 核心（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph composables）
 - `packages/rxdb-plugin-tree-vue/src/use-tree.ts` — Tree composables（`useFindDescendants` 等，随 tree 插件外移）
-- `packages/rxdb-vue/src/useInfiniteScroll.ts` — 无限滚动
+- `packages/rx-vue/src/useInfiniteScroll.ts` — 无限滚动
 
 ## 参考
 

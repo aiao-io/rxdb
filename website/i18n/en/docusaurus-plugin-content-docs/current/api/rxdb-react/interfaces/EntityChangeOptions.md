@@ -1,6 +1,6 @@
 # EntityChangeOptions
 
-Defined in: [rxdb-react/src/use-entity-change.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L21)
+Defined in: [rxdb-react/src/use-entity-change.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L21)
 
 Time window configuration for [useEntityChange](../functions/useEntityChange.md).
 
@@ -20,7 +20,7 @@ Changing a window value rebuilds the pipeline and re-subscribes.
 auditTime?: number;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L25)
+Defined in: [rxdb-react/src/use-entity-change.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L25)
 
 Sampling window in milliseconds: only the last patch within the window is let through, providing a stable refresh throttle for continuous input.
 
@@ -32,6 +32,6 @@ Sampling window in milliseconds: only the last patch within the window is let th
 debounceTime?: number;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L23)
+Defined in: [rxdb-react/src/use-entity-change.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L23)
 
 Debounce window in milliseconds: patches are let through only after input has been quiet for this long; no re-render during continuous input.

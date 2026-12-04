@@ -4,7 +4,7 @@
 function useRxDBOptional(): RxDB | undefined;
 ```
 
-Defined in: [rxdb-angular/src/rxdb.provider.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb.provider.ts#L157)
+Defined in: [rxdb-angular/src/rxdb.provider.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb.provider.ts#L157)
 
 Reads the RxDB instance from the current injector, returning `undefined` when it is not ready.
 

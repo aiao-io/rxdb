@@ -4,7 +4,7 @@ sidebar_label: 'RxDBResource⟨T⟩'
 
 # RxDBResource`<T>`
 
-Defined in: [rxdb-vue/src/hooks.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L77)
+Defined in: [rxdb-vue/src/hooks.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L77)
 
 The reactive resource returned by the basic query hooks.
 
@@ -53,7 +53,7 @@ Key point: `value` **keeps the old value** during a re-query (stale-while-revali
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L86)
+Defined in: [rxdb-vue/src/hooks.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L86)
 
 The current round's error; cleared on success or when a re-query starts. Non-`Error` payloads are wrapped into real `Error`s.
 
@@ -65,7 +65,7 @@ The current round's error; cleared on success or when a re-query starts. Non-`Er
 readonly hasValue: boolean;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L99)
+Defined in: [rxdb-vue/src/hooks.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L99)
 
 Whether `value` belongs to the **current** query conditions. Drops back to `false` as soon as a re-query starts, and only becomes `true` when a next arrives.
 
@@ -77,7 +77,7 @@ Whether `value` belongs to the **current** query conditions. Drops back to `fals
 readonly isEmpty: boolean | undefined;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L95)
+Defined in: [rxdb-vue/src/hooks.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L95)
 
 Whether the result is empty: arrays by `length === 0`, single entities by `== null`. `undefined` means this round has no conclusion yet (loading, error, or completed without a next).
 
@@ -89,7 +89,7 @@ Whether the result is empty: arrays by `length === 0`, single entities by `== nu
 readonly isLoading: boolean;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L90)
+Defined in: [rxdb-vue/src/hooks.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L90)
 
 Whether a query round is in progress (from the subscription entry until the first next / error / complete).
 
@@ -101,6 +101,6 @@ Whether a query round is in progress (from the subscription entry until the firs
 readonly value: T;
 ```
 
-Defined in: [rxdb-vue/src/hooks.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/hooks.ts#L82)
+Defined in: [rxdb-vue/src/hooks.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/hooks.ts#L82)
 
 The query result; the hook's `defaultValue` before subscription and on error, and the previous round's value during a re-query (judge trustworthiness together with `hasValue`).

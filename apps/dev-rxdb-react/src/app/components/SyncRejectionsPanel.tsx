@@ -1,5 +1,5 @@
 import type { SyncRejection } from '@aiao/rx';
-import { useSyncState } from '@aiao/rxdb-react';
+import { useSyncState } from '@aiao/rx-react';
 
 /**
  * 被拒原因的展示文案。

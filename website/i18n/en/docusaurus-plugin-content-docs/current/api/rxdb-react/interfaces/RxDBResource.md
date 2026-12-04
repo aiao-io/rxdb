@@ -4,7 +4,7 @@ sidebar_label: 'RxDBResource⟨T⟩'
 
 # RxDBResource`<T>`
 
-Defined in: [rxdb-react/src/hooks.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L27)
+Defined in: [rxdb-react/src/hooks.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L27)
 
 Resource snapshot returned by the React query hooks for the current render.
 
@@ -35,7 +35,7 @@ Query criteria changes use stale-while-revalidate: `value` is kept temporarily, 
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L31)
+Defined in: [rxdb-react/src/hooks.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L31)
 
 The most recent query error.
 
@@ -47,7 +47,7 @@ The most recent query error.
 readonly hasValue: boolean;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L37)
+Defined in: [rxdb-react/src/hooks.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L37)
 
 Whether the current query has produced a successful value.
 
@@ -59,7 +59,7 @@ Whether the current query has produced a successful value.
 readonly isEmpty: boolean | undefined;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L35)
+Defined in: [rxdb-react/src/hooks.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L35)
 
 Whether the successful result is empty; `undefined` while loading or on error.
 
@@ -71,7 +71,7 @@ Whether the successful result is empty; `undefined` while loading or on error.
 readonly isLoading: boolean;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L33)
+Defined in: [rxdb-react/src/hooks.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L33)
 
 Whether the current query is still waiting for a result.
 
@@ -83,6 +83,6 @@ Whether the current query is still waiting for a result.
 readonly value: T;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L29)
+Defined in: [rxdb-react/src/hooks.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L29)
 
 Current value; the last successful value is kept when the query fails.

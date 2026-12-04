@@ -68,14 +68,14 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 
 三框架的四个树 hook 不再由 `@aiao/rxdb-{framework}` 导出：
 
-| 原来                               | 现在                             |
-| :--------------------------------- | :------------------------------- |
-| `@aiao/rxdb-angular` 的四个树 hook | `@aiao/rxdb-plugin-tree-angular` |
-| `@aiao/rxdb-react` 的四个树 hook   | `@aiao/rxdb-plugin-tree-react`   |
-| `@aiao/rxdb-vue` 的四个树 hook     | `@aiao/rxdb-plugin-tree-vue`     |
+| 原来                             | 现在                             |
+| :------------------------------- | :------------------------------- |
+| `@aiao/rx-angular` 的四个树 hook | `@aiao/rxdb-plugin-tree-angular` |
+| `@aiao/rx-react` 的四个树 hook   | `@aiao/rxdb-plugin-tree-react`   |
+| `@aiao/rx-vue` 的四个树 hook     | `@aiao/rxdb-plugin-tree-vue`     |
 
 ```diff
-- import { useFindDescendants } from '@aiao/rxdb-react';
+- import { useFindDescendants } from '@aiao/rx-react';
 + import { useFindDescendants } from '@aiao/rxdb-plugin-tree-react';
 ```
 

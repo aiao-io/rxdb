@@ -2,7 +2,7 @@
 import { getEntityStatus } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { Todo } from '@aiao/rx-test/entities';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { formatErrorMessage, useToast } from '../app/composables/useToast';
 import {
   CheckboxEditorModule,

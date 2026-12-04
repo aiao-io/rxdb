@@ -34,13 +34,13 @@
       "path": "./packages/rx-test"
     },
     {
-      "path": "./packages/rxdb-react"
+      "path": "./packages/rx-react"
     },
     {
       "path": "./packages/rxdb-devtools"
     },
     {
-      "path": "./packages/rxdb-vue"
+      "path": "./packages/rx-vue"
     },
     {
       "path": "./packages/code-editor"
@@ -82,7 +82,7 @@
       "path": "./apps/dev-rxdb-angular"
     },
     {
-      "path": "./packages/rxdb-angular"
+      "path": "./packages/rx-angular"
     },
     {
       "path": "./modules/angular-todo"

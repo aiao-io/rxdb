@@ -8,7 +8,7 @@ sidebar_label: 'RxDBInput⟨T⟩'
 type RxDBInput<T> = RxDBSource<T> | Ref<T | undefined> | undefined;
 ```
 
-Defined in: [rxdb-vue/src/rxdb-vue.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/rxdb-vue.ts#L33)
+Defined in: [rxdb-vue/src/rxdb-vue.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/rxdb-vue.ts#L33)
 
 Database forms accepted by `provideRxDB` (Vue superset).
 

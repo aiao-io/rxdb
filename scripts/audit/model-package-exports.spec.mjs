@@ -10,7 +10,7 @@ const rxdbManifest = manifestOf('rx');
 const modelManifest = manifestOf('rx-model');
 const angularManifest = manifestOf('rx-model-angular');
 
-const bindingManifest = manifestOf('rxdb-angular');
+const bindingManifest = manifestOf('rx-angular');
 
 /**
  * US-602 A2 之后 `@aiao/*` peer 统一为 `workspace:^`，发布时改写成 `^<该包工作区版本>`。
@@ -67,8 +67,8 @@ test('框架无关的 model 公开运行时入口保持为构建产物', () => {
 });
 
 test('Angular model 排除旧 binding 与旧 model，明确支持本次发布组合', () => {
-  assert.ok(semver.satisfies(bindingManifest.version, peerRange(angularManifest, '@aiao/rxdb-angular')));
-  assert.equal(semver.satisfies('0.0.26', peerRange(angularManifest, '@aiao/rxdb-angular')), false);
+  assert.ok(semver.satisfies(bindingManifest.version, peerRange(angularManifest, '@aiao/rx-angular')));
+  assert.equal(semver.satisfies('0.0.26', peerRange(angularManifest, '@aiao/rx-angular')), false);
   assert.ok(semver.satisfies(modelManifest.version, peerRange(angularManifest, '@aiao/rx-model')));
   assert.equal(semver.satisfies('0.0.19', peerRange(angularManifest, '@aiao/rx-model')), false);
   assert.ok(semver.satisfies(rxdbManifest.version, peerRange(angularManifest, '@aiao/rx')));

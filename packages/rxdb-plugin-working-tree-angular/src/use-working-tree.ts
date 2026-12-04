@@ -4,7 +4,7 @@
  * 把「这个库启没启用、现在有多少未提交变更、改了什么、提交、丢弃、历史、把某个历史版本恢复
  * 回来」这些事接成 Angular signal，供 local-first 应用直接绑到模板上
  */
-import { useRxDB } from '@aiao/rxdb-angular';
+import { useRxDB } from '@aiao/rx-angular';
 import {
   createWorkingTreeCommands,
   WORKING_TREE_INITIAL_ASYNC_STATES,

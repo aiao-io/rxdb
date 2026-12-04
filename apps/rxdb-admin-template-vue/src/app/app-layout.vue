@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AdminLayout } from '@aiao/rxdb-admin-vue';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { useRxDB } from '@aiao/rxdb-vue';
+import { useRxDB } from '@aiao/rx-vue';
 import { Database } from '@lucide/vue';
 import { computed, watchEffect } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';

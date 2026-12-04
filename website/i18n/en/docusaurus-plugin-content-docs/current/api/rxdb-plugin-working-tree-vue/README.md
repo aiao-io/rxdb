@@ -5,7 +5,7 @@ The Vue integration layer for [`@aiao/rxdb-plugin-working-tree`](../rxdb-plugin-
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rxdb-vue @aiao/rxdb-plugin-working-tree-vue vue rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rx-vue @aiao/rxdb-plugin-working-tree-vue vue rxjs
 ```
 
 ## Usage

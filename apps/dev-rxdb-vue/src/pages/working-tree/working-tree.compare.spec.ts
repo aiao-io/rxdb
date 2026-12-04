@@ -109,7 +109,7 @@ vi.mock('@aiao/rxdb-plugin-working-tree-vue', () => ({
     }
   })
 }));
-vi.mock('@aiao/rxdb-vue', () => ({
+vi.mock('@aiao/rx-vue', () => ({
   useRxDB: () => harness.database,
   useFindAll: () => ({
     value: [

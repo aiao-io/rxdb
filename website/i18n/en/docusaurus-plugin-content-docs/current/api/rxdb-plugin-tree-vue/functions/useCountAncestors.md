@@ -16,13 +16,13 @@ Counts the ancestor entities under the tree structure
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                     | Description            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| `EntityType` | `T`                                                                                                                                                                      | The entity class       |
-| `options`    | [`UseOptions`](../../rxdb-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"countAncestorsOptions"`&gt;&gt; | The tree query options |
+| Parameter    | Type                                                                                                                                                                   | Description            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `EntityType` | `T`                                                                                                                                                                    | The entity class       |
+| `options`    | [`UseOptions`](../../rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"countAncestorsOptions"`&gt;&gt; | The tree query options |
 
 ## Returns
 
-[`RxDBResource`](../../rxdb-vue/interfaces/RxDBResource.md)&lt;`number`&gt;
+[`RxDBResource`](../../rx-vue/interfaces/RxDBResource.md)&lt;`number`&gt;
 
 A reactive resource object containing the count

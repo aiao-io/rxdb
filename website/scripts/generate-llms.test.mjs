@@ -32,7 +32,7 @@ const knowledge = {
         notes: '仅 memory 存储'
       },
       {
-        name: '@aiao/rxdb-react',
+        name: '@aiao/rx-react',
         description: 'React 绑定',
         role: 'binding',
         slots: [],

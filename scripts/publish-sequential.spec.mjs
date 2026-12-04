@@ -53,12 +53,12 @@ test('topologicalOrder：依赖先于依赖者', () => {
 
 test('topologicalOrder：跨层依赖深度优先展开', () => {
   const packages = [
-    record('@aiao/rxdb-angular', { peerDependencies: { '@aiao/rx': 'workspace:^' } }),
+    record('@aiao/rx-angular', { peerDependencies: { '@aiao/rx': 'workspace:^' } }),
     record('@aiao/rx', { dependencies: { '@aiao/utils': 'workspace:^' } }),
     record('@aiao/utils', {})
   ];
   const names = topologicalOrder(packages).map(pkg => pkg.name);
-  assert.deepEqual(names, ['@aiao/utils', '@aiao/rx', '@aiao/rxdb-angular']);
+  assert.deepEqual(names, ['@aiao/utils', '@aiao/rx', '@aiao/rx-angular']);
 });
 
 test('topologicalOrder：忽略本仓库外的 @aiao/* 依赖', () => {

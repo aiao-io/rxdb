@@ -1,5 +1,5 @@
 {
-  "name": "@aiao/rxdb-react",
+  "name": "@aiao/rx-react",
   "version": "1.2.3",
   "type": "module",
   "peerDependencies": {

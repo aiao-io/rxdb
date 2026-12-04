@@ -4,7 +4,7 @@
 const useHasRxDBProvider: () => boolean = defaultProvider.useHasRxDBProvider;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L407)
+Defined in: [rxdb-react/src/rxdb-react.tsx:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L407)
 
 Whether there is a nearest [RxDBProvider](RxDBProvider.md) in the component tree.
 

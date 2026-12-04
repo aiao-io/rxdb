@@ -5,7 +5,7 @@ import type { SearchResult } from '@aiao/rxdb-plugin-search';
 import { useSearch } from '@aiao/rxdb-plugin-search-vue';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { firstValueFrom } from 'rxjs';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import SearchCreateModal from './search/components/SearchCreateModal.vue';

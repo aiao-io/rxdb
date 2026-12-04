@@ -1,4 +1,4 @@
-import { provideRxDB, useRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB, useRxDB } from '@aiao/rx-angular';
 import type { WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rxdb-plugin-working-tree';
 import { createWorkingTreeHookStubs, deferred, diffWith, statusWith } from '@aiao/rxdb-plugin-working-tree/testing';
 import {

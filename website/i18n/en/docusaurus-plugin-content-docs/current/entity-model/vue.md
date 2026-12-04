@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-vue
 ```
 
-Components read the database through `@aiao/rxdb-vue`; an ancestor component must provide the instance with `provideRxDB()` first (see [Vue integration](/frameworks/vue.md)). Pages themselves do not need to call `injectRxDB()`: it only reads the injected instance and performs no initialization.
+Components read the database through `@aiao/rx-vue`; an ancestor component must provide the instance with `provideRxDB()` first (see [Vue integration](/frameworks/vue.md)). Pages themselves do not need to call `injectRxDB()`: it only reads the injected instance and performs no initialization.
 
 ## Entity list
 

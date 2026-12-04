@@ -976,6 +976,9 @@ importers:
       '@aiao/rx-model-react':
         specifier: workspace:*
         version: link:../../packages/rx-model-react
+      '@aiao/rx-react':
+        specifier: workspace:*
+        version: link:../../packages/rx-react
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
@@ -1021,9 +1024,6 @@ importers:
       '@aiao/rxdb-plugin-workspace':
         specifier: workspace:*
         version: link:../../packages/rxdb-plugin-workspace
-      '@aiao/rxdb-react':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-react
       '@aiao/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1082,6 +1082,9 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
+      '@aiao/rx-vue':
+        specifier: workspace:*
+        version: link:../../packages/rx-vue
       '@aiao/rxdb-adapter-sqlite-wasm':
         specifier: workspace:*
         version: link:../../packages/rxdb-adapter-sqlite-wasm
@@ -1121,9 +1124,6 @@ importers:
       '@aiao/rxdb-plugin-workspace':
         specifier: workspace:*
         version: link:../../packages/rxdb-plugin-workspace
-      '@aiao/rxdb-vue':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-vue
       '@aiao/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1166,6 +1166,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
+      '@aiao/rx-angular':
+        specifier: workspace:*
+        version: link:../../packages/rx-angular
       '@aiao/rx-model':
         specifier: workspace:*
         version: link:../../packages/rx-model
@@ -1184,9 +1187,6 @@ importers:
       '@aiao/rxdb-admin-angular':
         specifier: workspace:*
         version: link:../../packages/rxdb-admin-angular
-      '@aiao/rxdb-angular':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-angular
       '@aiao/rxdb-devtools':
         specifier: workspace:*
         version: link:../../packages/rxdb-devtools
@@ -1250,6 +1250,9 @@ importers:
       '@aiao/rx-model-react':
         specifier: workspace:*
         version: link:../../packages/rx-model-react
+      '@aiao/rx-react':
+        specifier: workspace:*
+        version: link:../../packages/rx-react
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
@@ -1280,9 +1283,6 @@ importers:
       '@aiao/rxdb-plugin-search-react':
         specifier: workspace:*
         version: link:../../packages/rxdb-plugin-search-react
-      '@aiao/rxdb-react':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-react
       lucide-react:
         specifier: ^1.82.0
         version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
@@ -1316,6 +1316,9 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
+      '@aiao/rx-vue':
+        specifier: workspace:*
+        version: link:../../packages/rx-vue
       '@aiao/rxdb-adapter-sqlite-wasm':
         specifier: workspace:*
         version: link:../../packages/rxdb-adapter-sqlite-wasm
@@ -1343,9 +1346,6 @@ importers:
       '@aiao/rxdb-plugin-search-vue':
         specifier: workspace:*
         version: link:../../packages/rxdb-plugin-search-vue
-      '@aiao/rxdb-vue':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-vue
       '@lucide/vue':
         specifier: ^1.82.0
         version: 1.82.0(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
@@ -1723,6 +1723,40 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/rx-angular:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      '@angular/core':
+        specifier: 22.2.4
+        version: 22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)
+      '@angular/platform-browser':
+        specifier: 22.2.4
+        version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
+      ngxtension:
+        specifier: ^7.0.1
+        version: 7.3.1(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-graph':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-graph
+      '@angular/compiler':
+        specifier: 22.2.4
+        version: 22.2.4
+      vitest:
+        specifier: 4.1.11
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/rx-client-generator:
     dependencies:
       '@aiao/rx':
@@ -1798,15 +1832,15 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
+      '@aiao/rx-angular':
+        specifier: workspace:*
+        version: link:../rx-angular
       '@aiao/rx-model':
         specifier: workspace:*
         version: link:../rx-model
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../rx-test
-      '@aiao/rxdb-angular':
-        specifier: workspace:*
-        version: link:../rxdb-angular
       '@aiao/rxdb-i18n-angular':
         specifier: workspace:*
         version: link:../rxdb-i18n-angular
@@ -1841,15 +1875,15 @@ importers:
       '@aiao/rx-model':
         specifier: workspace:*
         version: link:../rx-model
+      '@aiao/rx-react':
+        specifier: workspace:*
+        version: link:../rx-react
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../rx-test
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
-      '@aiao/rxdb-react':
-        specifier: workspace:*
-        version: link:../rxdb-react
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -1881,18 +1915,46 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../rx-test
+      '@aiao/rx-vue':
+        specifier: workspace:*
+        version: link:../rx-vue
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
-      '@aiao/rxdb-vue':
-        specifier: workspace:*
-        version: link:../rxdb-vue
       vitest:
         specifier: 4.1.11
         version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
+
+  packages/rx-react:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      rxjs:
+        specifier: ^7.8.0
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-adapter-wa-sqlite':
+        specifier: workspace:*
+        version: link:../rxdb-adapter-wa-sqlite
+      '@aiao/rxdb-plugin-graph':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-graph
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.0
+        version: 19.3.1(react@19.3.1)
 
   packages/rx-test:
     dependencies:
@@ -1912,6 +1974,28 @@ importers:
       '@aiao/rx-client-generator':
         specifier: workspace:*
         version: link:../rx-client-generator
+
+  packages/rx-vue:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      rxjs:
+        specifier: ^7.8.0
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-graph':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-graph
+      vue:
+        specifier: ^3.5.43
+        version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
   packages/rxdb-adapter-electron:
     dependencies:
@@ -2345,40 +2429,6 @@ importers:
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
-
-  packages/rxdb-angular:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      '@angular/core':
-        specifier: 22.2.4
-        version: 22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)
-      '@angular/platform-browser':
-        specifier: 22.2.4
-        version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
-      ngxtension:
-        specifier: ^7.0.1
-        version: 7.3.1(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-graph':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-graph
-      '@angular/compiler':
-        specifier: 22.2.4
-        version: 22.2.4
-      vitest:
-        specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
   packages/rxdb-devtools:
     devDependencies:
@@ -2885,9 +2935,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-angular':
+      '@aiao/rx-angular':
         specifier: workspace:*
-        version: link:../rxdb-angular
+        version: link:../rx-angular
       '@aiao/rxdb-plugin-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-tree
@@ -2916,12 +2966,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
+      '@aiao/rx-react':
+        specifier: workspace:*
+        version: link:../rx-react
       '@aiao/rxdb-plugin-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-tree
-      '@aiao/rxdb-react':
-        specifier: workspace:*
-        version: link:../rxdb-react
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -2935,12 +2985,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
+      '@aiao/rx-vue':
+        specifier: workspace:*
+        version: link:../rx-vue
       '@aiao/rxdb-plugin-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-tree
-      '@aiao/rxdb-vue':
-        specifier: workspace:*
-        version: link:../rxdb-vue
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
@@ -2973,9 +3023,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-angular':
+      '@aiao/rx-angular':
         specifier: workspace:*
-        version: link:../rxdb-angular
+        version: link:../rx-angular
       '@aiao/rxdb-plugin-working-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-working-tree
@@ -3004,12 +3054,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
+      '@aiao/rx-react':
+        specifier: workspace:*
+        version: link:../rx-react
       '@aiao/rxdb-plugin-working-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-working-tree
-      '@aiao/rxdb-react':
-        specifier: workspace:*
-        version: link:../rxdb-react
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -3023,12 +3073,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
+      '@aiao/rx-vue':
+        specifier: workspace:*
+        version: link:../rx-vue
       '@aiao/rxdb-plugin-working-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-working-tree
-      '@aiao/rxdb-vue':
-        specifier: workspace:*
-        version: link:../rxdb-vue
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
@@ -3052,34 +3102,6 @@ importers:
         specifier: workspace:*
         version: link:../rxdb-adapter-wa-sqlite
 
-  packages/rxdb-react:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      rxjs:
-        specifier: ^7.8.0
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-adapter-wa-sqlite':
-        specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
-      '@aiao/rxdb-plugin-graph':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-graph
-      react:
-        specifier: ^19.3.0
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.0
-        version: 19.3.1(react@19.3.1)
-
   packages/rxdb-taro:
     dependencies:
       '@tarojs/cli':
@@ -3092,28 +3114,6 @@ importers:
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
-
-  packages/rxdb-vue:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      rxjs:
-        specifier: ^7.8.0
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-graph':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-graph
-      vue:
-        specifier: ^3.5.43
-        version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
   packages/utils:
     dependencies:

@@ -1,18 +1,18 @@
 # React integration
 
-`@aiao/rxdb-react` connects RxDB to React through a provider and reactive Hooks.
+`@aiao/rx-react` connects RxDB to React through a provider and reactive Hooks.
 
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-react
+npm install @aiao/rx @aiao/rx-react
 ```
 
 ## Provide the database
 
 ```tsx
 import type { RxDB } from '@aiao/rx';
-import { RxDBProvider } from '@aiao/rxdb-react';
+import { RxDBProvider } from '@aiao/rx-react';
 
 export function AppRoot({ rxdb }: { rxdb: RxDB }) {
   return (
@@ -28,7 +28,7 @@ export function AppRoot({ rxdb }: { rxdb: RxDB }) {
 Use the query Hooks from the package inside a component below the provider. The query result follows RxDB changes and is cleaned up with the component lifecycle.
 
 ```tsx
-import { useFind } from '@aiao/rxdb-react';
+import { useFind } from '@aiao/rx-react';
 
 export function TodoList() {
   const todos = useFind(Todo, {

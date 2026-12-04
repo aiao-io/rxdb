@@ -4,7 +4,7 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-entity-change.ts#L101)
+Defined in: [rxdb-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L101)
 
 Bridges the entity's patch stream into Vue's reactivity system so in-place mutations are reflected in the view in real time.
 
@@ -35,7 +35,7 @@ An RxDBError thrown by `getEntityStatus` when what was passed in is not a mounte
 
 ```vue
 <script lang="ts" setup>
-import { useEntityChange } from '@aiao/rxdb-vue';
+import { useEntityChange } from '@aiao/rx-vue';
 
 const props = defineProps<{ todo: Todo }>();
 // Re-renders only after input pauses for 200ms; destructure value into a top-level Ref so the template auto-unwraps it

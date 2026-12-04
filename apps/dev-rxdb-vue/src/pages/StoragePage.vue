@@ -9,7 +9,7 @@ import {
 } from '@modules/demo-i18n/files';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { normalizeDirectoryPath } from '@aiao/rxdb-plugin-storage';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
 import { Database, TriangleAlert, Upload } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';

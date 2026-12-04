@@ -2,7 +2,7 @@
  * 树 hooks 的 React 绑定契约。
  *
  * @remarks
- * 这四条用例原先住在 `packages/rxdb-react/src/__tests__/hooks.spec.ts` 的「dispatches every
+ * 这四条用例原先住在 `packages/rx-react/src/__tests__/hooks.spec.ts` 的「dispatches every
  * public hook」里。树能力随 US-025 阶段 E 搬到 `@aiao/rxdb-plugin-tree` 之后，断言也必须跟着走：
  * 留在 `rxdb-react` 等于让核心绑定包的测试替一个它不再依赖的插件背书。
  *

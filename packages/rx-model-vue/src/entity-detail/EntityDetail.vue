@@ -35,7 +35,7 @@ import {
   refreshFormValidationResult,
   validateForm
 } from '@aiao/rx-model';
-import { injectRxDBRef } from '@aiao/rxdb-vue';
+import { injectRxDBRef } from '@aiao/rx-vue';
 import type { Subscription } from 'rxjs';
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { ENTITY_DIALOG_CONTEXT } from '../entity-dialog/dialog-context';

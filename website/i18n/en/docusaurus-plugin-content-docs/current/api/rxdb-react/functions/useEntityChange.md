@@ -4,7 +4,7 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L102)
+Defined in: [rxdb-react/src/use-entity-change.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L102)
 
 Bridges an entity's patch stream into React rendering so in-place mutations reflect in the view in real time.
 

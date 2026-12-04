@@ -91,7 +91,7 @@ component_management:
       paths:
         - packages/code-editor-vue
 
-    - component_id: rxdb
+    - component_id: rx
       name: '@aiao/rx'
       paths:
         - packages/rx
@@ -141,12 +141,12 @@ component_management:
       paths:
         - packages/rxdb-adapter-wa-sqlite
 
-    - component_id: rxdb-angular
-      name: '@aiao/rxdb-angular'
+    - component_id: rx-angular
+      name: '@aiao/rx-angular'
       paths:
-        - packages/rxdb-angular
+        - packages/rx-angular
 
-    - component_id: rxdb-client-generator
+    - component_id: rx-client-generator
       name: '@aiao/rx-client-generator'
       paths:
         - packages/rx-client-generator
@@ -211,20 +211,20 @@ component_management:
       paths:
         - packages/rxdb-plugin-workspace
 
-    - component_id: rxdb-react
-      name: '@aiao/rxdb-react'
+    - component_id: rx-react
+      name: '@aiao/rx-react'
       paths:
-        - packages/rxdb-react
+        - packages/rx-react
 
-    - component_id: rxdb-test
+    - component_id: rx-test
       name: '@aiao/rx-test'
       paths:
         - packages/rx-test
 
-    - component_id: rxdb-vue
-      name: '@aiao/rxdb-vue'
+    - component_id: rx-vue
+      name: '@aiao/rx-vue'
       paths:
-        - packages/rxdb-vue
+        - packages/rx-vue
 
     - component_id: utils
       name: '@aiao/utils'

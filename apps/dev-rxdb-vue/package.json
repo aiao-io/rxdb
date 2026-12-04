@@ -30,7 +30,7 @@
     "@aiao/rxdb-plugin-working-tree-vue": "workspace:*",
     "@aiao/rxdb-plugin-workspace": "workspace:*",
     "@aiao/rx-test": "workspace:*",
-    "@aiao/rxdb-vue": "workspace:*",
+    "@aiao/rx-vue": "workspace:*",
     "@aiao/utils": "workspace:*",
     "@lucide/vue": "^1.82.0",
     "@modules/orbit": "workspace:*",

@@ -6,7 +6,7 @@
  * 只有容器形态不同 —— Angular 是 `Signal`。桩取自核心包的 `createWorktreeHookStubs()`。
  */
 import { WorktreeTableSet, type RxDB } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rxdb-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rxdb-plugin-working-tree/testing';
 import {

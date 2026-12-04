@@ -1,6 +1,6 @@
 # NamespacedState
 
-Defined in: [rxdb-angular/src/use-state.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-state.ts#L237)
+Defined in: [rxdb-angular/src/use-state.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L237)
 
 The state entry of a given `namespace + name`.
 
@@ -12,7 +12,7 @@ The state entry of a given `namespace + name`.
 readonly persistError: Signal<Error | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/use-state.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-state.ts#L253)
+Defined in: [rxdb-angular/src/use-state.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L253)
 
 The most recent persistence failure; cleared automatically after a successful write to disk.
 
@@ -28,7 +28,7 @@ Quota exceeded, circular references, BigInt, etc. all make the disk write fail w
 readonly signal: <T>(initialValue, options?) => WritableSignal<T>;
 ```
 
-Defined in: [rxdb-angular/src/use-state.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-state.ts#L245)
+Defined in: [rxdb-angular/src/use-state.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L245)
 
 Obtains the signal for this key; always returns the same one for the same key.
 

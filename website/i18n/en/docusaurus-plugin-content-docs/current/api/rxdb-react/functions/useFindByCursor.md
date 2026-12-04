@@ -4,7 +4,7 @@
 function useFindByCursor<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L235)
+Defined in: [rxdb-react/src/hooks.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L235)
 
 Finds entities using cursor pagination.
 

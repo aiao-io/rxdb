@@ -114,7 +114,7 @@
       }
     },
     {
-      "name": "@aiao/rxdb-angular",
+      "name": "@aiao/rx-angular",
       "description": "rxdb-angular fixture",
       "role": "binding",
       "hosts": ["node"],
@@ -122,7 +122,7 @@
       "framework": "angular"
     },
     {
-      "name": "@aiao/rxdb-react",
+      "name": "@aiao/rx-react",
       "description": "rxdb-react fixture",
       "role": "binding",
       "hosts": ["node"],
@@ -130,7 +130,7 @@
       "framework": "react"
     },
     {
-      "name": "@aiao/rxdb-vue",
+      "name": "@aiao/rx-vue",
       "description": "rxdb-vue fixture",
       "role": "binding",
       "hosts": ["node"],
@@ -243,7 +243,7 @@
     {
       "id": "binding-angular",
       "description": "angular",
-      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-angular"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rx-angular"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -253,7 +253,7 @@
     {
       "id": "binding-react",
       "description": "react",
-      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-react"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rx-react"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -263,7 +263,7 @@
     {
       "id": "binding-vue",
       "description": "vue",
-      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-vue"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rx-vue"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"

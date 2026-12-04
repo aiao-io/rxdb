@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rxdb-react @aiao/rxdb-plugin-tree-react react rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rx-react @aiao/rxdb-plugin-tree-react react rxjs
 ```
 
 ## 用法
@@ -43,7 +43,7 @@ export function CategoryTree({ rootId }: { readonly rootId: string }) {
 | `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
 | `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
 
-都是 [`useRepositoryQuery`](../rxdb-react) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅、错误与加载状态全部由 `@aiao/rxdb-react` 负责，`RxDBResource` 的状态组合与核心 hooks 完全一致。
+都是 [`useRepositoryQuery`](../rxdb-react) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅、错误与加载状态全部由 `@aiao/rx-react` 负责，`RxDBResource` 的状态组合与核心 hooks 完全一致。
 
 泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 
@@ -51,7 +51,7 @@ export function CategoryTree({ rootId }: { readonly rootId: string }) {
 
 ## 迁移
 
-这四个 hook 曾由 `@aiao/rxdb-react` 导出。改从本包取，见 [tree-split 迁移说明](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md)。
+这四个 hook 曾由 `@aiao/rx-react` 导出。改从本包取，见 [tree-split 迁移说明](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md)。
 
 ## License
 

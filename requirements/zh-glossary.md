@@ -125,7 +125,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：宿主、拦腰截断、影子表
 - 🟢 宿主、影子表保留；“拦腰截断”只在确实表达解析或字符串截断时保留。
 
-### `packages/rxdb-angular` / `react` / `vue`
+### `packages/rx-angular` / `react` / `vue`
 
 - 词：宿主（统一）、挂入管道、占位值、`shallowRef`、`markRaw`、销毁钩子
 - 🟢 全部保留（标准前端术语）

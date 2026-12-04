@@ -4,7 +4,7 @@ sidebar_label: 'PersistedState⟨T⟩'
 
 # PersistedState`<T>`
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-persisted-state.ts#L35)
+Defined in: [rxdb-react/src/use-persisted-state.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L35)
 
 The persisted state for a given `namespace + name`.
 
@@ -22,7 +22,7 @@ The persisted state for a given `namespace + name`.
 readonly persistError: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-persisted-state.ts#L58)
+Defined in: [rxdb-react/src/use-persisted-state.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L58)
 
 The most recent persistence failure; cleared automatically after a successful write to disk.
 
@@ -38,7 +38,7 @@ Quota exceeded, circular references, `BigInt`, etc. all make the disk write fail
 readonly setValue: (next) => void;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-persisted-state.ts#L50)
+Defined in: [rxdb-react/src/use-persisted-state.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L50)
 
 Writes the value and persists it to disk, then notifies all holders of the same key.
 
@@ -64,7 +64,7 @@ Function identity is stable across renders, so it can be used directly in depend
 readonly value: T;
 ```
 
-Defined in: [rxdb-react/src/use-persisted-state.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-persisted-state.ts#L42)
+Defined in: [rxdb-react/src/use-persisted-state.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-persisted-state.ts#L42)
 
 Render snapshot of the current value.
 

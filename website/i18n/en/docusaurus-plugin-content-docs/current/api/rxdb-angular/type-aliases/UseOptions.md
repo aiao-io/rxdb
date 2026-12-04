@@ -8,7 +8,7 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T);
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/hooks.ts#L19)
+Defined in: [rxdb-angular/src/hooks.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L19)
 
 Query options: a static value or a factory function called on each evaluation.
 
@@ -20,4 +20,4 @@ Query options: a static value or a factory function called on each evaluation.
 
 ## Remarks
 
-Kept same-named and same-shaped as the React side's `UseOptions` (`query-options.ts` of `@aiao/rxdb-react`) — cross-framework API symmetry requires same feature, same API; the `export` was previously missing here, so consumers could not annotate types for their own wrappers (RAN-015).
+Kept same-named and same-shaped as the React side's `UseOptions` (`query-options.ts` of `@aiao/rx-react`) — cross-framework API symmetry requires same feature, same API; the `export` was previously missing here, so consumers could not annotate types for their own wrappers (RAN-015).

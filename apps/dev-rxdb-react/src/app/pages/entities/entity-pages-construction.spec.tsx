@@ -21,7 +21,7 @@ const stubs = vi.hoisted(() => ({
   EntityDetailStub: null as unknown as React.ComponentType<Record<string, unknown>>
 }));
 
-vi.mock('@aiao/rxdb-react', () => ({
+vi.mock('@aiao/rx-react', () => ({
   useRxDB: () => rxdbHolder.current,
   useCount: () => ({ value: 0, error: undefined, isLoading: false, isEmpty: undefined, hasValue: false })
 }));

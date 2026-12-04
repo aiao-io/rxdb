@@ -25,7 +25,16 @@ const HTML_ENTITY_DECODE_MAP = {
 };
 
 const apiPackageDescriptions = {
-  rxdb: '核心 Local-first 数据库、实体模型与查询能力',
+  rx: '核心 Local-first 数据库、实体模型与查询能力',
+  'rx-model': '元数据驱动的实体模型层',
+  'rx-model-angular': '实体模型 Angular 组件层',
+  'rx-model-react': '实体模型 React 组件层',
+  'rx-model-vue': '实体模型 Vue 组件层',
+  'rx-test': '共享测试套件与夹具',
+  'rx-client-generator': '模型驱动客户端代码生成器',
+  'rx-angular': 'Angular 集成层',
+  'rx-react': 'React 集成层',
+  'rx-vue': 'Vue 集成层',
   'rxdb-adapter-pglite': '浏览器内 PGlite 适配器',
   'rxdb-adapter-wa-sqlite': '浏览器内 SQLite 适配器',
   'rxdb-adapter-supabase': 'Supabase 同步适配器',
@@ -34,9 +43,6 @@ const apiPackageDescriptions = {
   'rxdb-adapter-sqlite-wasm': 'sqlite-wasm 适配器（支持 FTS5 搜索）',
   'rxdb-adapter-sqliteai': 'sqliteai 运行时适配器',
   'rxdb-adapter-encrypted': '透明加密适配器封装',
-  'rxdb-angular': 'Angular 集成层',
-  'rxdb-react': 'React 集成层',
-  'rxdb-vue': 'Vue 集成层',
   'rxdb-plugin-graph': '图结构实体与查询插件',
   'rxdb-plugin-workspace': '工作区与协作相关插件能力',
   'rxdb-plugin-storage': '存储管理与配额插件',
@@ -56,7 +62,6 @@ const apiPackageDescriptions = {
   'code-editor-angular': '代码编辑器 Angular 集成',
   'code-editor-react': '代码编辑器 React 集成',
   'code-editor-vue': '代码编辑器 Vue 集成',
-  'rxdb-client-generator': '模型驱动客户端代码生成器',
   'rxdb-devtools': '开发者调试工具',
   utils: '浏览器能力检测与通用工具'
 };

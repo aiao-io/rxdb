@@ -10,10 +10,10 @@
 import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
 import type { EntityFormData, FormFieldConfig, FormValidationResult } from '@aiao/rx-model';
 import { modelEnMessages, modelMessages } from '@aiao/rx-model';
+import { RxDBProvider, useRxDBOptional } from '@aiao/rx-react';
 import { Account, Contract, Invoice, Todo } from '@aiao/rx-test/entities';
 import { I18n } from '@aiao/rxdb-i18n';
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
-import { RxDBProvider, useRxDBOptional } from '@aiao/rxdb-react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

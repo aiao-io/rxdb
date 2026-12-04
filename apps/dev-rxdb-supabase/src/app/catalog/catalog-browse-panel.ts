@@ -1,5 +1,5 @@
+import { useFind } from '@aiao/rx-angular';
 import { PublicCatalogItem, type PublicCatalogItemStaticTypes } from '@aiao/rx-test/entities';
-import { useFind } from '@aiao/rxdb-angular';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DemoSession } from '../demo-session';
 import { CatalogRemoteState } from './catalog-remote-state';

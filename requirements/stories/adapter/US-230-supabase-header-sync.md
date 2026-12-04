@@ -141,7 +141,7 @@ INVEST 检查清单:
 ## 技术笔记
 
 - 页面登记：`PageWorkbench.register(registration)` 在页面的注入上下文里调用，用 `DestroyRef` 注销；顶栏读当前登记的 signal，四个按钮按固定顺序排，缺哪个就不渲染哪个。快捷键（US-231）也只调登记的撤销、重做。
-- 推拉命令、进行中、最近一次结果与轮次放根级 `SyncCommands`，页面登记的是它的命令，顶栏与同步中心读它的状态；页面不再持有 `$syncing`、`$syncCount`。在线状态与被拒读 [`useSyncState`](../../../packages/rxdb-angular/src/use-sync-state.ts)。
+- 推拉命令、进行中、最近一次结果与轮次放根级 `SyncCommands`，页面登记的是它的命令，顶栏与同步中心读它的状态；页面不再持有 `$syncing`、`$syncCount`。在线状态与被拒读 [`useSyncState`](../../../packages/rx-angular/src/use-sync-state.ts)。
 - 拉取带 `fetchAll: true`：全局 [`pull()`](../../../packages/rxdb-plugin-sync/src/pull.ts) 本来就覆盖按条件与按区同步的仓库（`pullFilterRepositories`、`pullBucketedRepositories`），带上 `fetchAll` 才与原商品「同步」的一次拉到底等价。Todo 与订单原先不带，改了之后一次拉完所有页，用户不用连点。
 - 访客的全局拉取（dev 栈实测）：访客的 Todo 与订单解析为 `local`，不推不拉；批量日志拉取对 anon 发出的 `rxdb_change` 查询只涉及在线浏览实体与系统实体，返回 200；随后按区拉商品。取消关注「家居」后整块移除，重新关注后拉到它的公开商品、成本显示「无权读取」，没有失败仓库，待拉归 0。复验：以访客打开商品页，经 Angular 调试接口（`ng.ɵgetInjectorProviders`）取到 `RxDB` 实例，调 `syncManager.pull({ fetchAll: true })`，对照网络请求与本机商品；AC#3、#4 的真栈用例是正式入口。
 - 「推送」对访客天然不可点：访客的 Todo 与订单只存本地、商品写入口关闭，`pushableCount$` 为 0，不需要单独的身份判断。

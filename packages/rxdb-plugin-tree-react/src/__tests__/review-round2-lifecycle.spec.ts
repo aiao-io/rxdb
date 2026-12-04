@@ -6,7 +6,7 @@
  * provider 测试由消费方显式选择实体静态仓储，不假定 tree hook 自动读取 context。
  */
 import { ENTITY_STATIC_TYPES, RxDB, SyncType } from '@aiao/rx';
-import { RxDBProvider, useRxDB } from '@aiao/rxdb-react';
+import { RxDBProvider, useRxDB } from '@aiao/rx-react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { createElement, useLayoutEffect, type PropsWithChildren } from 'react';
 import { Observable, Subject, throwError } from 'rxjs';

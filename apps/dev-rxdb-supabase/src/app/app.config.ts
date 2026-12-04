@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 import { DOCUMENT, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import localeZhHans from '@angular/common/locales/zh-Hans';

@@ -1,5 +1,5 @@
 import type { SyncRejection } from '@aiao/rx';
-import { useSyncState } from '@aiao/rxdb-angular';
+import { useSyncState } from '@aiao/rx-angular';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**

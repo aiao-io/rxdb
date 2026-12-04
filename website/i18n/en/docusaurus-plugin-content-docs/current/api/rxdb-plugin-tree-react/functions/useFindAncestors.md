@@ -16,13 +16,13 @@ Finds all ancestors of a tree entity.
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                      | Description                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                                       | The tree entity type.                            |
-| `options`    | [`UseOptions`](../../rxdb-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"findAncestorsOptions"`&gt;&gt; | The tree query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                                    | Description                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `EntityType` | `T`                                                                                                                                                                     | The tree entity type.                            |
+| `options`    | [`UseOptions`](../../rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"findAncestorsOptions"`&gt;&gt; | The tree query options or an idempotent factory. |
 
 ## Returns
 
-[`RxDBResource`](../../rxdb-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`RxDBResource`](../../rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 The query resource of the ancestor entity array.

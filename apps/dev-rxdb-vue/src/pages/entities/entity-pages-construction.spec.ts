@@ -24,7 +24,7 @@ const stubs = vi.hoisted(() => ({
   EntityDetailStub: null as unknown as Component
 }));
 
-vi.mock('@aiao/rxdb-vue', () => ({
+vi.mock('@aiao/rx-vue', () => ({
   injectRxDB: () => rxdbHolder.current,
   useRxDB: () => rxdbHolder.current,
   useCount: () => ({

@@ -135,7 +135,7 @@ npm install @aiao/rxdb-plugin-working-tree-react
 npm install @aiao/rxdb-plugin-working-tree-vue
 ```
 
-peer dependencies：`@aiao/rx`、`rxjs`；框架绑定另需对应的 `@aiao/rxdb-angular` / `@aiao/rxdb-react` / `@aiao/rxdb-vue`。
+peer dependencies：`@aiao/rx`、`rxjs`；框架绑定另需对应的 `@aiao/rx-angular` / `@aiao/rx-react` / `@aiao/rx-vue`。
 
 :::info `switchBranch()` 还要装历史插件
 下文「切分支的前置条件」用的 `db.versionManager` **不是本包挂的**，也不在 core 里——它由

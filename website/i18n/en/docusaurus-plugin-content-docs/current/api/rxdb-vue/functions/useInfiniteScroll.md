@@ -4,7 +4,7 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rxdb-vue/src/useInfiniteScroll.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/useInfiniteScroll.ts#L134)
+Defined in: [rxdb-vue/src/useInfiniteScroll.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/useInfiniteScroll.ts#L134)
 
 Infinite scroll hook for cursor pagination.
 

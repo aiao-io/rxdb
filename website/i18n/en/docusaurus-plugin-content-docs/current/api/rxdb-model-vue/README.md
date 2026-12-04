@@ -20,7 +20,7 @@ The Vue component layer for [`@aiao/rx-model`](../rx-model/README.md): metadata-
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-vue @aiao/rx-model @aiao/rx-model-vue @aiao/rxdb-plugin-history vue rxjs @visactor/vtable @lucide/vue
+pnpm add @aiao/rx @aiao/rx-vue @aiao/rx-model @aiao/rx-model-vue @aiao/rxdb-plugin-history vue rxjs @visactor/vtable @lucide/vue
 ```
 
 ## Usage

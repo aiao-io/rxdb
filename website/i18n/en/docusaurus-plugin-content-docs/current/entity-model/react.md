@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-react
 ```
 
-Components read the database through `@aiao/rxdb-react`; the app must provide the instance with `RxDBProvider` first (see [React integration](/frameworks/react.md)). Pages themselves do not need to call `useRxDB()`: it only reads the nearest Provider and performs no initialization.
+Components read the database through `@aiao/rx-react`; the app must provide the instance with `RxDBProvider` first (see [React integration](/frameworks/react.md)). Pages themselves do not need to call `useRxDB()`: it only reads the nearest Provider and performs no initialization.
 
 ## Entity list
 

@@ -1,11 +1,11 @@
 # rxdb-react
 
-`@aiao/rxdb-react` connects the reactive repository queries of `@aiao/rx` to React 19.
+`@aiao/rx-react` connects the reactive repository queries of `@aiao/rx` to React 19.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-react react react-dom rxjs
+pnpm add @aiao/rx @aiao/rx-react react react-dom rxjs
 ```
 
 ## Provider
@@ -14,7 +14,7 @@ pnpm add @aiao/rx @aiao/rxdb-react react react-dom rxjs
 
 ```tsx
 import type { RxDB } from '@aiao/rx';
-import { RxDBProvider } from '@aiao/rxdb-react';
+import { RxDBProvider } from '@aiao/rx-react';
 
 interface AppProps {
   db: RxDB;

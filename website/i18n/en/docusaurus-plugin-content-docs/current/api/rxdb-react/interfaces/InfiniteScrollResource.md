@@ -4,7 +4,7 @@ sidebar_label: 'InfiniteScrollResource⟨T⟩'
 
 # InfiniteScrollResource`<T>`
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L88)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L88)
 
 ## Type Parameters
 
@@ -20,7 +20,7 @@ Defined in: [rxdb-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L96)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L96)
 
 The most recent load error.
 
@@ -32,7 +32,7 @@ The most recent load error.
 readonly hasMore: boolean;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L98)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L98)
 
 Whether a next page may still exist.
 
@@ -44,7 +44,7 @@ Whether a next page may still exist.
 readonly isEmpty: boolean;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L92)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L92)
 
 The first load has completed and the result is empty.
 
@@ -56,7 +56,7 @@ The first load has completed and the result is empty.
 readonly isLoading: boolean;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L94)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L94)
 
 Whether a new page is currently being loaded.
 
@@ -68,7 +68,7 @@ Whether a new page is currently being loaded.
 readonly loadMore: () => void;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L100)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L100)
 
 Loads the next page.
 
@@ -84,7 +84,7 @@ Loads the next page.
 readonly refresh: () => void;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L102)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L102)
 
 Clears the current pages and reloads the first page.
 
@@ -100,6 +100,6 @@ Clears the current pages and reloads the first page.
 readonly value: T[];
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L90)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L90)
 
 Entities from all loaded pages merged together.

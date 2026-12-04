@@ -9,7 +9,7 @@ import { useModelI18n } from '../i18n.js';
  * 手动排序实体的行拖放落库（US-028）。
  *
  * 差异：CDK Overlay / Dialog 换成包内 {@link Dialog} 与固定定位弹层（对外交互语义一致）；
- * RxDB 经 `@aiao/rxdb-react` 的 `useRxDB` 获取（Angular DI 的等价物）。
+ * RxDB 经 `@aiao/rx-react` 的 `useRxDB` 获取（Angular DI 的等价物）。
  *
  * @module entity-list
  */
@@ -56,7 +56,7 @@ import {
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rx-model';
-import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rxdb-react';
+import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rx-react';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
 import { Funnel, Redo2, Undo2, X } from 'lucide-react';

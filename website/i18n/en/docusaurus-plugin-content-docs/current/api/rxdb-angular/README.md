@@ -20,9 +20,9 @@ The Angular framework integration library, providing RxDB support for Angular ap
 ## Installation
 
 ```bash
-npm install @aiao/rx @aiao/rxdb-angular
+npm install @aiao/rx @aiao/rx-angular
 # or
-pnpm add @aiao/rx @aiao/rxdb-angular
+pnpm add @aiao/rx @aiao/rx-angular
 ```
 
 ## Usage
@@ -32,7 +32,7 @@ pnpm add @aiao/rx @aiao/rxdb-angular
 `provideRxDB` accepts an `RxDBSource`: an instance, a `Promise`, or a factory returning either. All three framework packages accept the same union type.
 
 ```typescript
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -56,7 +56,7 @@ provideRxDB(async () => {
 When reading outside the initializer (e.g. mid-bootstrap), which entry point to use depends on "what to do when not ready":
 
 ```typescript
-import { useRxDB, useRxDBOptional } from '@aiao/rxdb-angular';
+import { useRxDB, useRxDBOptional } from '@aiao/rx-angular';
 
 const database = useRxDB(); // equivalent to inject(RxDB): throws when not ready, rethrows the creation error as-is when creation failed
 const maybe = useRxDBOptional(); // returns undefined when there is no provider or it is not ready; used for rendering loading states
@@ -68,7 +68,7 @@ const maybe = useRxDBOptional(); // returns undefined when there is no provider 
 
 ```typescript
 import { Component } from '@angular/core';
-import { useGet, useFind } from '@aiao/rxdb-angular';
+import { useGet, useFind } from '@aiao/rx-angular';
 
 @Component({
   selector: 'app-todo',

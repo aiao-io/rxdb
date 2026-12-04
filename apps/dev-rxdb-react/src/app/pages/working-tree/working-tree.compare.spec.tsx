@@ -83,7 +83,7 @@ vi.mock('@aiao/rxdb-plugin-working-tree-react', () => ({
     mounted: WorktreeTableSet.MAIN
   })
 }));
-vi.mock('@aiao/rxdb-react', () => ({
+vi.mock('@aiao/rx-react', () => ({
   useRxDB: () => harness.database,
   useFindAll: () => ({
     value: [

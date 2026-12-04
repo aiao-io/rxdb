@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 import { APP_BASE_HREF, isPlatformBrowser, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import localeZh from '@angular/common/locales/zh-Hans';

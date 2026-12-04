@@ -1,5 +1,5 @@
 import { ENTITY_STATIC_TYPES, PropertyType, RxDB, RxDBError, SyncType } from '@aiao/rx';
-import { provideRxDB, useRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB, useRxDB } from '@aiao/rx-angular';
 import {
   TreeAdjacencyListEntityBase,
   TreeEntity,

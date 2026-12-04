@@ -35,7 +35,7 @@ import {
   refreshFormValidationResult,
   validateForm
 } from '@aiao/rx-model';
-import { useHasRxDBProvider, useRxDBOptional } from '@aiao/rxdb-react';
+import { useHasRxDBProvider, useRxDBOptional } from '@aiao/rx-react';
 import {
   Fragment,
   useCallback,

@@ -4,7 +4,7 @@
 function provideRxDB(source): EnvironmentProviders;
 ```
 
-Defined in: [rxdb-angular/src/rxdb.provider.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb.provider.ts#L128)
+Defined in: [rxdb-angular/src/rxdb.provider.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb.provider.ts#L128)
 
 Configures the RxDB instance used by the Angular injector.
 

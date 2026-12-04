@@ -8,7 +8,7 @@
 import type { RuleGroup } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { useEntityDialog, useEntityList } from '@aiao/rx-model-vue/headless';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { computed, reactive, watch } from 'vue';
 import ArticleForm from './ArticleForm.vue';
 import ArticleList from './ArticleList.vue';

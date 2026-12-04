@@ -32,7 +32,7 @@
       "path": "../rxdb-plugin-working-tree/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-vue/tsconfig.lib.json"
+      "path": "../rx-vue/tsconfig.lib.json"
     },
     {
       "path": "../rx/tsconfig.lib.json"

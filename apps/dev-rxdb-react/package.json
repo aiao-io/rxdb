@@ -22,7 +22,7 @@
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
     "@aiao/rxdb-plugin-working-tree-react": "workspace:*",
     "@aiao/rxdb-plugin-workspace": "workspace:*",
-    "@aiao/rxdb-react": "workspace:*",
+    "@aiao/rx-react": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "@aiao/utils": "workspace:*",
     "@modules/orbit": "workspace:*",

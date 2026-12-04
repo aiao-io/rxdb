@@ -4,7 +4,7 @@ sidebar_label: 'EntityChangeResource⟨T⟩'
 
 # EntityChangeResource`<T>`
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-entity-change.ts#L44)
+Defined in: [rxdb-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L44)
 
 The result of bridging entity patches into Vue's reactivity system.
 
@@ -22,7 +22,7 @@ The result of bridging entity patches into Vue's reactivity system.
 readonly error: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-entity-change.ts#L57)
+Defined in: [rxdb-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L57)
 
 Error of the patch stream; reset when the entity switches.
 
@@ -34,7 +34,7 @@ Error of the patch stream; reset when the entity switches.
 readonly revision: ComputedRef<number>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-entity-change.ts#L59)
+Defined in: [rxdb-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L59)
 
 Number of patches received, counting from `0`; for debugging and test assertions.
 
@@ -46,7 +46,7 @@ Number of patches received, counting from `0`; for debugging and test assertions
 readonly value: Readonly<ShallowRef<T | undefined>>;
 ```
 
-Defined in: [rxdb-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-entity-change.ts#L55)
+Defined in: [rxdb-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-entity-change.ts#L55)
 
 The **same** entity instance as the input (not a copy); every patch forces dependents to re-evaluate.
 

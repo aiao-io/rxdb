@@ -1,11 +1,11 @@
 # rxdb-vue
 
-`@aiao/rxdb-vue` connects the live queries of `@aiao/rx` to the Vue 3 Composition API. The package provides dependency injection, reactive query hooks and cursor-based infinite scroll; it contains no UI components.
+`@aiao/rx-vue` connects the live queries of `@aiao/rx` to the Vue 3 Composition API. The package provides dependency injection, reactive query hooks and cursor-based infinite scroll; it contains no UI components.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-vue rxjs vue
+pnpm add @aiao/rx @aiao/rx-vue rxjs vue
 ```
 
 `vue >= 3.5` and `rxjs ^7.8` are peer dependencies.
@@ -16,7 +16,7 @@ Call `provideRxDB` in an ancestor component that renders business components:
 
 ```vue
 <script lang="ts" setup>
-import { provideRxDB } from '@aiao/rxdb-vue';
+import { provideRxDB } from '@aiao/rx-vue';
 import { database } from './database';
 import TodoList from './TodoList.vue';
 
@@ -31,7 +31,7 @@ provideRxDB(database);
 Synchronous consumers can use:
 
 ```ts
-import { injectRxDB, useRxDB, useRxDBOptional } from '@aiao/rxdb-vue';
+import { injectRxDB, useRxDB, useRxDBOptional } from '@aiao/rx-vue';
 
 const optionalDatabase = injectRxDB(); // RxDB | undefined; with no provider there is a Vue warning in dev
 const maybe = useRxDBOptional(); // Same as above, but no warning when the provider is missing — an optional read may legitimately have no provider
@@ -55,7 +55,7 @@ The `Ref` form is Vue-specific: the caller holds it and decides when to fill it 
 
 ```ts
 import type { RxDB } from '@aiao/rx';
-import { provideRxDB, useRxDBRef } from '@aiao/rxdb-vue';
+import { provideRxDB, useRxDBRef } from '@aiao/rx-vue';
 import { shallowRef } from 'vue';
 
 const databaseRef = shallowRef<RxDB>();
@@ -74,7 +74,7 @@ const database = useRxDBRef();
 The Observables returned by the entities' static query methods drive Vue reactive resources:
 
 ```ts
-import { useCount, useFind, useGet } from '@aiao/rxdb-vue';
+import { useCount, useFind, useGet } from '@aiao/rx-vue';
 import { Todo } from './entities/Todo';
 
 const todo = useGet(Todo, 'todo-1');
@@ -133,7 +133,7 @@ Tree queries (`useFindDescendants`, `useCountDescendants`, `useFindAncestors`, `
 ## Infinite scroll
 
 ```ts
-import { useInfiniteScroll } from '@aiao/rxdb-vue';
+import { useInfiniteScroll } from '@aiao/rx-vue';
 import { Todo } from './entities/Todo';
 
 const list = useInfiniteScroll(Todo, {
@@ -165,7 +165,7 @@ The first screen loads after the component mounts; subsequent pages automaticall
 
 ```vue
 <script lang="ts" setup>
-import { useAction } from '@aiao/rxdb-vue';
+import { useAction } from '@aiao/rx-vue';
 
 const save = useAction((todo: Todo) => repository.save(todo));
 </script>
@@ -184,7 +184,7 @@ const save = useAction((todo: Todo) => repository.save(todo));
 `usePersistedState` persists a piece of state to `localStorage`; the same `namespace + name` always returns the same `Ref`:
 
 ```ts
-import { usePersistedState } from '@aiao/rxdb-vue';
+import { usePersistedState } from '@aiao/rx-vue';
 
 const theme = usePersistedState('my-app', 'theme', 'dark');
 
@@ -204,7 +204,7 @@ Entities are mutable-in-place class instances whose references never change, so 
 
 ```vue
 <script lang="ts" setup>
-import { useEntityChange } from '@aiao/rxdb-vue';
+import { useEntityChange } from '@aiao/rx-vue';
 
 const props = defineProps<{ todo: Todo }>();
 // Re-renders only after input pauses for 200ms; destructure value into a top-level Ref so the template auto-unwraps it

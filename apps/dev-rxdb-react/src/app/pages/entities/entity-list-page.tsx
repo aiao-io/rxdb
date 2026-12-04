@@ -1,5 +1,5 @@
 import { EntityList } from '@aiao/rx-model-react';
-import { useRxDB } from '@aiao/rxdb-react';
+import { useRxDB } from '@aiao/rx-react';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { findGrantDemoTarget } from './grant-demo';

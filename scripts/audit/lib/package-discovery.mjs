@@ -20,6 +20,45 @@ function packageName({ source, manifest }) {
 }
 
 /**
+ * rxdb → rx 品牌改名（2026-12-04，requirements/2026-12-04-rxdb-to-rx-rename-plan.md）：
+ * 发布标签树里的旧包名按此表映射到现名后再做 baseline 对比，否则改名会被误读为
+ * 「optional peer 被删 / 发布包未登记」。每完成一族改名追加一族，改名全部落地后此表封闭。
+ */
+const RENAMED_PACKAGE_NAMES = new Map([
+  ['@aiao/rxdb', '@aiao/rx'],
+  ['@aiao/rxdb-test', '@aiao/rx-test'],
+  ['@aiao/rxdb-model', '@aiao/rx-model'],
+  ['@aiao/rxdb-model-angular', '@aiao/rx-model-angular'],
+  ['@aiao/rxdb-model-react', '@aiao/rx-model-react'],
+  ['@aiao/rxdb-model-vue', '@aiao/rx-model-vue'],
+  ['@aiao/rxdb-client-generator', '@aiao/rx-client-generator'],
+  ['@aiao/rxdb-angular', '@aiao/rx-angular'],
+  ['@aiao/rxdb-react', '@aiao/rx-react'],
+  ['@aiao/rxdb-vue', '@aiao/rx-vue']
+]);
+
+/** 发布标签树包名 → 现名（未改名者原样）。 */
+export const toCurrentName = name => RENAMED_PACKAGE_NAMES.get(name) ?? name;
+
+const renamedEntries = entries =>
+  Object.fromEntries(Object.entries(entries ?? {}).map(([name, value]) => [toCurrentName(name), value]));
+
+/** 发布标签树记录的 manifest 依赖键与包名统一映射到现名，供 baseline 对比与渲染使用。 */
+function normalizeReleaseRecord(record) {
+  return {
+    ...record,
+    name: toCurrentName(record.manifest.name),
+    manifest: {
+      ...record.manifest,
+      dependencies: renamedEntries(record.manifest.dependencies),
+      peerDependencies: renamedEntries(record.manifest.peerDependencies),
+      optionalDependencies: renamedEntries(record.manifest.optionalDependencies),
+      peerDependenciesMeta: renamedEntries(record.manifest.peerDependenciesMeta)
+    }
+  };
+}
+
+/**
  * 扫描门禁范围：`packages/*` 下带 `package.json` 且非 private 的包。
  *
  * @param packagesRoot - `packages/` 目录（路径或 file URL）
@@ -69,6 +108,7 @@ export function discoverRelease(root, tag) {
       manifest: JSON.parse(git('show', `${tag}:${path}`))
     }))
     .filter(record => record.manifest.private !== true)
+    .map(normalizeReleaseRecord)
     .map(record => ({ name: packageName(record), ...record }))
     .sort(byName);
   return { tag, version: tag.slice(1), packages };

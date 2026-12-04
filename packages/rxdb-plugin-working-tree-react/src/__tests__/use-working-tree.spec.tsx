@@ -25,6 +25,7 @@
  * 方式。
  */
 import type { RxDB } from '@aiao/rx';
+import { RxDBProvider } from '@aiao/rx-react';
 import {
   CommitValidationError,
   WorkingTreeDirtyError,
@@ -45,7 +46,6 @@ import {
   sessionWith,
   statusWith
 } from '@aiao/rxdb-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rxdb-react';
 import { act, cleanup, renderHook, type RenderHookResult } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useWorkingTree, type WorkingTreeResource } from '../use-working-tree.js';

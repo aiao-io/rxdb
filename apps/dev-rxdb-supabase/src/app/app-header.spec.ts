@@ -13,8 +13,8 @@ import { RightPanel } from './side-panel';
 
 const angularMocks = vi.hoisted(() => ({ useSyncState: vi.fn() }));
 
-vi.mock('@aiao/rxdb-angular', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-angular')>();
+vi.mock('@aiao/rx-angular', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-angular')>();
   return { ...actual, useSyncState: angularMocks.useSyncState };
 });
 

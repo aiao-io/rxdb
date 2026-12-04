@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
+import { useAction, useFindAll } from '@aiao/rx-angular';
 import { Todo, TodoStaticTypes } from '@aiao/rx-test/entities';
-import { useAction, useFindAll } from '@aiao/rxdb-angular';
 import { nextMacroTask } from '@aiao/utils';
 import { ScrollDispatcher, ScrollingModule } from '@angular/cdk/scrolling';
 import { isPlatformBrowser } from '@angular/common';

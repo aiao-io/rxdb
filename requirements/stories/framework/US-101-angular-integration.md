@@ -50,12 +50,12 @@ tags: [framework, angular]
 
 ## 实现文件
 
-- `packages/rxdb-angular/src/rxdb.provider.ts` — DI Provider
-- `packages/rxdb-angular/src/hooks.ts` — Hooks 核心（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph hooks）
+- `packages/rx-angular/src/rxdb.provider.ts` — DI Provider
+- `packages/rx-angular/src/hooks.ts` — Hooks 核心（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph hooks）
 - `packages/rxdb-plugin-tree-angular/src/use-tree.ts` — Tree hooks（`useFindDescendants` 等，随 tree 插件外移）
-- `packages/rxdb-angular/src/use-infinite-scroll.ts` / `InfiniteScrollingList.ts` — 无限滚动
-- `packages/rxdb-angular/src/rxdb-change-detector.directive.ts` — 变更检测优化
-- `packages/rxdb-angular/src/use-action.ts` / `use-state.ts` / `use-persisted-state.ts` — localStorage 状态管理
+- `packages/rx-angular/src/use-infinite-scroll.ts` / `InfiniteScrollingList.ts` — 无限滚动
+- `packages/rx-angular/src/rxdb-change-detector.directive.ts` — 变更检测优化
+- `packages/rx-angular/src/use-action.ts` / `use-state.ts` / `use-persisted-state.ts` — localStorage 状态管理
 
 ## 参考
 

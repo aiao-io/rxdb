@@ -8,7 +8,7 @@ import { treeMenuCatalogs } from '@modules/demo-i18n/tree-menu';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // useAction 与真实实现同形（`execute` 原样冒泡错误），页面的批量入口走 `action.execute`
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useFindAll: vi.fn(() => ({ value: () => [] })),
   useAction: vi.fn((action: (...args: never[]) => unknown) => ({ execute: action, isPending: () => false }))
 }));

@@ -4,7 +4,7 @@ sidebar_label: 'EntityChangeResource⟨T⟩'
 
 # EntityChangeResource`<T>`
 
-Defined in: [rxdb-react/src/use-entity-change.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L35)
+Defined in: [rxdb-react/src/use-entity-change.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L35)
 
 Result of bridging entity patches into React rendering.
 
@@ -22,7 +22,7 @@ Result of bridging entity patches into React rendering.
 readonly error: Error | undefined;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L46)
+Defined in: [rxdb-react/src/use-entity-change.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L46)
 
 Error of the patch stream; reset when the entity or time window changes.
 
@@ -34,7 +34,7 @@ Error of the patch stream; reset when the entity or time window changes.
 readonly revision: number;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L48)
+Defined in: [rxdb-react/src/use-entity-change.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L48)
 
 Number of patches received, starting from `0`; intended for debugging and test assertions.
 
@@ -46,7 +46,7 @@ Number of patches received, starting from `0`; intended for debugging and test a
 readonly value: T | undefined;
 ```
 
-Defined in: [rxdb-react/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-entity-change.ts#L44)
+Defined in: [rxdb-react/src/use-entity-change.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-entity-change.ts#L44)
 
 The **same** entity instance that was passed in (not a copy).
 

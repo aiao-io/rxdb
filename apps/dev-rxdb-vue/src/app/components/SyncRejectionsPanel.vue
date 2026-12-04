@@ -6,7 +6,7 @@
  * 列表不被后续成功清空，下一轮有被拒时整体替换（`SyncState.lastRejections` 的语义）。
  */
 import type { SyncRejection } from '@aiao/rx';
-import { useSyncState } from '@aiao/rxdb-vue';
+import { useSyncState } from '@aiao/rx-vue';
 
 // 与 Angular `sync-rejections-panel.ts`、React `SyncRejectionsPanel.tsx` 同一份文案
 const REASON_LABELS: Readonly<Record<SyncRejection['reason'], string>> = {

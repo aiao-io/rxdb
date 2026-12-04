@@ -145,9 +145,9 @@ const COMBOS = [
       'rxdb-adapter-sqlite-core',
       'rx-client-generator',
       'rxdb-plugin-graph',
-      'rxdb-angular',
-      'rxdb-react',
-      'rxdb-vue'
+      'rx-angular',
+      'rx-react',
+      'rx-vue'
     ],
     registryDependencies: {
       rxjs: '^7.8.2',
@@ -479,9 +479,9 @@ const writeTsconfig = async (root, files, resolution = 'NodeNext') => {
 const writeBindingEntries = async (root, kind) => {
   const entriesByKind = {
     core: [
-      ['angular', "import { provideRxDB, useRxDB } from '@aiao/rxdb-angular';\nvoid provideRxDB;\nvoid useRxDB;\n"],
-      ['react', "import { useRxDB } from '@aiao/rxdb-react';\nvoid useRxDB;\n"],
-      ['vue', "import { provideRxDB, useRxDB } from '@aiao/rxdb-vue';\nvoid provideRxDB;\nvoid useRxDB;\n"]
+      ['angular', "import { provideRxDB, useRxDB } from '@aiao/rx-angular';\nvoid provideRxDB;\nvoid useRxDB;\n"],
+      ['react', "import { useRxDB } from '@aiao/rx-react';\nvoid useRxDB;\n"],
+      ['vue', "import { provideRxDB, useRxDB } from '@aiao/rx-vue';\nvoid provideRxDB;\nvoid useRxDB;\n"]
     ],
     board: [
       [
@@ -587,7 +587,7 @@ const auditConsumer = async (combo, manager, packed, bumped) => {
     if (combo.id === 'bindings' || combo.id === 'board-bindings' || combo.id === 'admin-shell') {
       const kind = { bindings: 'core', 'board-bindings': 'board', 'admin-shell': 'admin' }[combo.id];
       const files = await writeBindingEntries(root, kind);
-      // UI 绑定走 Bundler 解析（应用消费者标准姿势）；NodeNext 下 rxdb-vue 的
+      // UI 绑定走 Bundler 解析（应用消费者标准姿势）；NodeNext 下 rx-vue 的
       // 无扩展名 `export *` d.ts 链不可见（已发布 0.0.26 同样如此，预存在缺陷，见 PR 遗留）。
       await writeTsconfig(root, kind === 'core' ? files : [...files, 'binding-assets.d.ts'], 'Bundler');
       await run(process.execPath, [tscPath, '--project', 'tsconfig.json', '--pretty', 'false'], root);

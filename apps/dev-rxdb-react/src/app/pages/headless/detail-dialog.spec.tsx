@@ -9,7 +9,7 @@ import { DetailDialog } from './detail-dialog';
  * Angular 的 output 与 Vue 的 emit 在组件销毁后本就不再派发，React 的回调要自己守。
  */
 
-vi.mock('@aiao/rxdb-react', () => ({ useRxDB: () => ({ entityManager: { instantiate: () => ({}) } }) }));
+vi.mock('@aiao/rx-react', () => ({ useRxDB: () => ({ entityManager: { instantiate: () => ({}) } }) }));
 // 本 spec 只关心保存会话的生命周期，不关心文案；恒等 t 免去挂载时的 I18n provider。
 vi.mock('@aiao/rxdb-i18n-react', () => ({
   useI18n: () => ({ t: (key: string) => key }),

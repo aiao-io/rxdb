@@ -8,7 +8,7 @@ sidebar_label: 'RxDBProviderType⟨T⟩'
 type RxDBProviderType<T> = (props) => JSX.Element;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L49)
+Defined in: [rxdb-react/src/rxdb-react.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L49)
 
 RxDB Provider component type.
 

@@ -56,7 +56,7 @@
       "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-angular/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-client-generator/tsconfig.lib.json"

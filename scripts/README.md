@@ -100,7 +100,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 - **做什么**：
   1. 校验 `npm_config_user_agent` / `npm_execpath`：必须是 `pnpm`（npm/yarn/bun 一律拒绝）；
   2. 校验 `process.version` ≥ `26.0.0`，`pnpm --version` ≥ `10.0.0`；
-  3. 强制清理 `packages/code-editor-angular` 和 `packages/rxdb-angular` 的 `node_modules`，避免这些 Angular 包在不同运行时间之间形成陈旧的 link。
+  3. 强制清理 `packages/code-editor-angular` 和 `packages/rx-angular` 的 `node_modules`，避免这些 Angular 包在不同运行时间之间形成陈旧的 link。
 - **何时手动跑**：本地装错包管理器 / 装了旧 pnpm 想看具体报错；或 angular 子包的 node_modules 出现幽灵依赖想重置。
 
 ### `check-workspace.mjs`

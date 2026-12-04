@@ -5,7 +5,7 @@ The Angular integration layer for [`@aiao/rxdb-plugin-working-tree`](../rxdb-plu
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rxdb-angular @aiao/rxdb-plugin-working-tree-angular @angular/core rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rx-angular @aiao/rxdb-plugin-working-tree-angular @angular/core rxjs
 ```
 
 ## Usage

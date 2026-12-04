@@ -2,7 +2,7 @@
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityStaticType, reorderTargetForMove, type HistoryItem, type UUID } from '@aiao/rx';
 import { Task } from '@aiao/rx-test/entities';
-import { injectRxDB, useFindAll } from '@aiao/rxdb-vue';
+import { injectRxDB, useFindAll } from '@aiao/rx-vue';
 import { FixedRowDrag, type FixedRowDragState, type FixedRowDrop } from '@aiao/utils';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { ArrowDown, ArrowUp, GripVertical, History, Pen, Plus, Redo2, Undo2, X } from '@lucide/vue';

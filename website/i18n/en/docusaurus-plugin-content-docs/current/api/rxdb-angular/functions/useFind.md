@@ -4,7 +4,7 @@
 function useFind<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/hooks.ts#L193)
+Defined in: [rxdb-angular/src/hooks.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L193)
 
 Finds multiple entities matching the condition
 

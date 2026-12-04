@@ -8,7 +8,7 @@ sidebar_label: 'RxDBSource⟨T⟩'
 type RxDBSource<T> = T | Promise<T> | (() => T | Promise<T>);
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L28)
+Defined in: [rxdb-react/src/rxdb-react.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L28)
 
 Database forms accepted by `RxDBProvider`: an instance, a Promise, or a factory returning either.
 

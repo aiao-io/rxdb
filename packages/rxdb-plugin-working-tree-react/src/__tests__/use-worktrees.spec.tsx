@@ -7,9 +7,9 @@
  * `RxDB.workingTree.checkouts` 与 `RxDB.worktreeTableSet$` 那一层。
  */
 import { WorktreeTableSet, type RxDB } from '@aiao/rx';
+import { RxDBProvider } from '@aiao/rx-react';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rxdb-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rxdb-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rxdb-react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { Subject } from 'rxjs';

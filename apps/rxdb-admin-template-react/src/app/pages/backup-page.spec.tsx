@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   cleanupIncompleteRestore: vi.fn()
 }));
 
-vi.mock('@aiao/rxdb-react', () => ({ useRxDB: () => mocks }));
+vi.mock('@aiao/rx-react', () => ({ useRxDB: () => mocks }));
 vi.mock('../backup/backup-ops', async importOriginal => ({
   ...(await importOriginal<typeof import('../backup/backup-ops')>()),
   downloadBlob: vi.fn()

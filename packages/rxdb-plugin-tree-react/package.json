@@ -44,14 +44,14 @@
   "peerDependencies": {
     "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-tree": "workspace:^",
-    "@aiao/rxdb-react": "workspace:^",
+    "@aiao/rx-react": "workspace:^",
     "react": "^19.3.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@aiao/rx": "workspace:*",
     "@aiao/rxdb-plugin-tree": "workspace:*",
-    "@aiao/rxdb-react": "workspace:*",
+    "@aiao/rx-react": "workspace:*",
     "react": "^19.3.1"
   },
   "publishConfig": {

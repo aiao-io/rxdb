@@ -4,7 +4,7 @@
 
 ## 三框架 API 对照
 
-| 能力               | Angular (`@aiao/rxdb-angular`)            | React (`@aiao/rxdb-react`)                | Vue (`@aiao/rxdb-vue`)                    |
+| 能力               | Angular (`@aiao/rx-angular`)              | React (`@aiao/rx-react`)                  | Vue (`@aiao/rx-vue`)                      |
 | :----------------- | :---------------------------------------- | :---------------------------------------- | :---------------------------------------- |
 | 提供数据库实例     | `provideRxDB(source)`                     | `<RxDBProvider db={source}>`              | `provideRxDB(source)`                     |
 | 数据库形态         | `RxDBSource`                              | `RxDBSource`                              | `RxDBSource` + `Ref` / `undefined`        |
@@ -27,7 +27,7 @@
 
 ```tsx
 // React
-import { useFind } from '@aiao/rxdb-react';
+import { useFind } from '@aiao/rx-react';
 
 function TodoList() {
   const { value: todos, isLoading } = useFind(Todo, {
@@ -47,7 +47,7 @@ function TodoList() {
 ```vue
 <!-- Vue -->
 <script lang="ts" setup>
-import { useFind } from '@aiao/rxdb-vue';
+import { useFind } from '@aiao/rx-vue';
 
 const { value: todos, isLoading } = useFind(Todo, {
   where: { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: false }] }

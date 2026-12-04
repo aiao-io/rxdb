@@ -1,6 +1,6 @@
 # Aiao 包组合知识（v0.0.28）
 
-事实摘要：`f7ca207740c2e64a24fa9846da0e05fd7124cc326e8c9435248398e518fd4171`。本文件由事实源、manifest、插件源码与已验证样例生成。
+事实摘要：`77856ff56b91dfce263944fe89890bcd2f812b3f70e468915a4f1a5ba215abba`。本文件由事实源、manifest、插件源码与已验证样例生成。
 安装清单只包含此发布标签树里的包；工作区新增能力见同目录 JSON 的 development 部分。
 情景的插件组合与下方样例取自工作区源码（样例在 CI 中执行过），可能新于此发布标签。
 
@@ -9,94 +9,94 @@
 每个 local / remote 槽位分别选一个 backend；插件可以组合，框架绑定按应用框架选择。
 shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 RxDB 后端。
 
-| 包                                     | 角色        | 槽位   | 宿主                                        | 框架    |
-| -------------------------------------- | ----------- | ------ | ------------------------------------------- | ------- |
-| @aiao/code-editor                      | standalone  |        | browser                                     |         |
-| @aiao/code-editor-angular              | binding     |        | browser                                     | angular |
-| @aiao/code-editor-react                | binding     |        | browser                                     | react   |
-| @aiao/code-editor-vue                  | binding     |        | browser                                     | vue     |
-| @aiao/rx                               | core        |        | browser, node, electron, tauri, miniprogram |         |
-| @aiao/rxdb-adapter-electron            | backend     | local  | electron                                    |         |
-| @aiao/rxdb-adapter-encrypted           | capability  |        | browser, node, electron, tauri              |         |
-| @aiao/rxdb-adapter-http                | backend     | remote | browser, node                               |         |
-| @aiao/rxdb-adapter-miniprogram         | backend     | local  | miniprogram                                 |         |
-| @aiao/rxdb-adapter-pglite              | backend     | local  | browser, node                               |         |
-| @aiao/rxdb-adapter-sqlite              | backend     | local  | browser                                     |         |
-| @aiao/rxdb-adapter-sqlite-core         | shared-impl |        | browser, node, electron, tauri, miniprogram |         |
-| @aiao/rxdb-adapter-sqlite-wasm         | backend     | local  | browser                                     |         |
-| @aiao/rxdb-adapter-sqliteai            | backend     | local  | browser                                     |         |
-| @aiao/rxdb-adapter-supabase            | backend     | remote | browser, node                               |         |
-| @aiao/rxdb-adapter-tauri               | backend     | local  | tauri                                       |         |
-| @aiao/rxdb-adapter-wa-sqlite           | backend     | local  | browser                                     |         |
-| @aiao/rxdb-angular                     | binding     |        | browser                                     | angular |
-| @aiao/rx-client-generator            | tool        |        | node                                        |         |
-| @aiao/rxdb-devtools                    | tool        |        | browser                                     |         |
-| @aiao/rx-model                       | model       |        | browser, node                               |         |
-| @aiao/rx-model-angular               | binding     |        | browser                                     | angular |
-| @aiao/rx-model-react                 | binding     |        | browser                                     | react   |
-| @aiao/rx-model-vue                   | binding     |        | browser                                     | vue     |
-| @aiao/rxdb-plugin-graph                | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-history              | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-querycache           | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-replay               | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-replay-angular       | binding     |        | browser                                     | angular |
-| @aiao/rxdb-plugin-replay-react         | binding     |        | browser                                     | react   |
-| @aiao/rxdb-plugin-replay-vue           | binding     |        | browser                                     | vue     |
-| @aiao/rxdb-plugin-search               | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-search-angular       | binding     |        | browser                                     | angular |
-| @aiao/rxdb-plugin-search-react         | binding     |        | browser                                     | react   |
-| @aiao/rxdb-plugin-search-vue           | binding     |        | browser                                     | vue     |
-| @aiao/rxdb-plugin-storage              | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-sync                 | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-tree                 | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-tree-angular         | binding     |        | browser                                     | angular |
-| @aiao/rxdb-plugin-tree-react           | binding     |        | browser                                     | react   |
-| @aiao/rxdb-plugin-tree-vue             | binding     |        | browser                                     | vue     |
-| @aiao/rxdb-plugin-working-tree         | plugin      |        | browser, node                               |         |
-| @aiao/rxdb-plugin-working-tree-angular | binding     |        | browser                                     | angular |
-| @aiao/rxdb-plugin-working-tree-react   | binding     |        | browser                                     | react   |
-| @aiao/rxdb-plugin-working-tree-vue     | binding     |        | browser                                     | vue     |
-| @aiao/rxdb-plugin-workspace            | plugin      |        | browser                                     |         |
-| @aiao/rxdb-react                       | binding     |        | browser                                     | react   |
-| @aiao/rxdb-taro                        | tool        |        | node, miniprogram                           |         |
-| @aiao/rx-test                        | tool        |        | browser, node                               |         |
-| @aiao/rxdb-vue                         | binding     |        | browser                                     | vue     |
-| @aiao/utils                            | standalone  |        | browser, node, electron, tauri, miniprogram |         |
+| 包 | 角色 | 槽位 | 宿主 | 框架 |
+| --- | --- | --- | --- | --- |
+| @aiao/code-editor | standalone |  | browser |  |
+| @aiao/code-editor-angular | binding |  | browser | angular |
+| @aiao/code-editor-react | binding |  | browser | react |
+| @aiao/code-editor-vue | binding |  | browser | vue |
+| @aiao/rx | core |  | browser, node, electron, tauri, miniprogram |  |
+| @aiao/rx-angular | binding |  | browser | angular |
+| @aiao/rx-client-generator | tool |  | node |  |
+| @aiao/rx-model | model |  | browser, node |  |
+| @aiao/rx-model-angular | binding |  | browser | angular |
+| @aiao/rx-model-react | binding |  | browser | react |
+| @aiao/rx-model-vue | binding |  | browser | vue |
+| @aiao/rx-react | binding |  | browser | react |
+| @aiao/rx-test | tool |  | browser, node |  |
+| @aiao/rx-vue | binding |  | browser | vue |
+| @aiao/rxdb-adapter-electron | backend | local | electron |  |
+| @aiao/rxdb-adapter-encrypted | capability |  | browser, node, electron, tauri |  |
+| @aiao/rxdb-adapter-http | backend | remote | browser, node |  |
+| @aiao/rxdb-adapter-miniprogram | backend | local | miniprogram |  |
+| @aiao/rxdb-adapter-pglite | backend | local | browser, node |  |
+| @aiao/rxdb-adapter-sqlite | backend | local | browser |  |
+| @aiao/rxdb-adapter-sqlite-core | shared-impl |  | browser, node, electron, tauri, miniprogram |  |
+| @aiao/rxdb-adapter-sqlite-wasm | backend | local | browser |  |
+| @aiao/rxdb-adapter-sqliteai | backend | local | browser |  |
+| @aiao/rxdb-adapter-supabase | backend | remote | browser, node |  |
+| @aiao/rxdb-adapter-tauri | backend | local | tauri |  |
+| @aiao/rxdb-adapter-wa-sqlite | backend | local | browser |  |
+| @aiao/rxdb-devtools | tool |  | browser |  |
+| @aiao/rxdb-plugin-graph | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-history | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-querycache | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-replay | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-replay-angular | binding |  | browser | angular |
+| @aiao/rxdb-plugin-replay-react | binding |  | browser | react |
+| @aiao/rxdb-plugin-replay-vue | binding |  | browser | vue |
+| @aiao/rxdb-plugin-search | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-search-angular | binding |  | browser | angular |
+| @aiao/rxdb-plugin-search-react | binding |  | browser | react |
+| @aiao/rxdb-plugin-search-vue | binding |  | browser | vue |
+| @aiao/rxdb-plugin-storage | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-sync | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-tree | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-tree-angular | binding |  | browser | angular |
+| @aiao/rxdb-plugin-tree-react | binding |  | browser | react |
+| @aiao/rxdb-plugin-tree-vue | binding |  | browser | vue |
+| @aiao/rxdb-plugin-working-tree | plugin |  | browser, node |  |
+| @aiao/rxdb-plugin-working-tree-angular | binding |  | browser | angular |
+| @aiao/rxdb-plugin-working-tree-react | binding |  | browser | react |
+| @aiao/rxdb-plugin-working-tree-vue | binding |  | browser | vue |
+| @aiao/rxdb-plugin-workspace | plugin |  | browser |  |
+| @aiao/rxdb-taro | tool |  | node, miniprogram |  |
+| @aiao/utils | standalone |  | browser, node, electron, tauri, miniprogram |  |
 
 ## 组合情景
 
 ### angular
 
-必需包：@aiao/rx、@aiao/rxdb-adapter-wa-sqlite、@aiao/rxdb-angular
+必需包：@aiao/rx、@aiao/rx-angular、@aiao/rxdb-adapter-wa-sqlite
 
 插件（顺序不限）：无
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite"
+  "local": "@aiao/rxdb-adapter-wa-sqlite"
 }
 
 时序：use-before-connect
 
 ### react
 
-必需包：@aiao/rx、@aiao/rxdb-adapter-wa-sqlite、@aiao/rxdb-react
+必需包：@aiao/rx、@aiao/rx-react、@aiao/rxdb-adapter-wa-sqlite
 
 插件（顺序不限）：无
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite"
+  "local": "@aiao/rxdb-adapter-wa-sqlite"
 }
 
 时序：use-before-connect
 
 ### vue
 
-必需包：@aiao/rx、@aiao/rxdb-adapter-wa-sqlite、@aiao/rxdb-vue
+必需包：@aiao/rx、@aiao/rx-vue、@aiao/rxdb-adapter-wa-sqlite
 
 插件（顺序不限）：无
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite"
+  "local": "@aiao/rxdb-adapter-wa-sqlite"
 }
 
 时序：use-before-connect
@@ -118,7 +118,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 插件（顺序不限）：rxDBPluginGraph
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite"
+  "local": "@aiao/rxdb-adapter-wa-sqlite"
 }
 
 时序：use-before-init
@@ -130,8 +130,8 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 插件（顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite",
-"remote": "@aiao/rxdb-adapter-http"
+  "local": "@aiao/rxdb-adapter-wa-sqlite",
+  "remote": "@aiao/rxdb-adapter-http"
 }
 
 时序：use-before-connect
@@ -143,7 +143,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 插件（顺序不限）：无
 
 槽位：{
-"local": "@aiao/rxdb-adapter-pglite"
+  "local": "@aiao/rxdb-adapter-pglite"
 }
 
 时序：use-before-connect
@@ -155,8 +155,8 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 插件（顺序不限）：rxDBPluginHistory、rxDBPluginSync
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite",
-"remote": "@aiao/rxdb-adapter-supabase"
+  "local": "@aiao/rxdb-adapter-wa-sqlite",
+  "remote": "@aiao/rxdb-adapter-supabase"
 }
 
 时序：use-before-connect
@@ -168,7 +168,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 插件（顺序不限）：rxDBPluginTree
 
 槽位：{
-"local": "@aiao/rxdb-adapter-wa-sqlite"
+  "local": "@aiao/rxdb-adapter-wa-sqlite"
 }
 
 时序：use-before-init
@@ -191,7 +191,10 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
   "skipLibCheck": false,
   "strict": true,
   "target": "ES2022",
-  "types": ["node", "emscripten"]
+  "types": [
+    "node",
+    "emscripten"
+  ]
 }
 ```
 

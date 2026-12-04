@@ -1,6 +1,6 @@
 # SyncStateResource
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L24)
+Defined in: [rxdb-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L24)
 
 Return value of [useSyncState](../functions/useSyncState.md).
 
@@ -18,7 +18,7 @@ Equivalent implementations across all three frameworks: React `useSyncState` (re
 readonly lastConflict: Signal<SyncConflict | null>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L34)
+Defined in: [rxdb-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L34)
 
 The previous conflict decision; **not** cleared by later successes, it is a historical fact.
 
@@ -30,7 +30,7 @@ The previous conflict decision; **not** cleared by later successes, it is a hist
 readonly lastError: Signal<Error | null>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L32)
+Defined in: [rxdb-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L32)
 
 The previous push failure; cleared after one successful round.
 
@@ -42,7 +42,7 @@ The previous push failure; cleared after one successful round.
 readonly lastRejections: Signal<readonly SyncRejection[]>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L36)
+Defined in: [rxdb-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L36)
 
 The rejection list produced by the most recent round with rejected pushes; **not** cleared by later successes, replaced wholesale when the next round has rejections.
 
@@ -54,7 +54,7 @@ The rejection list produced by the most recent round with rejected pushes; **not
 readonly online: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L26)
+Defined in: [rxdb-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L26)
 
 Whether the remote is currently reachable.
 
@@ -66,7 +66,7 @@ Whether the remote is currently reachable.
 readonly pendingCount: Signal<number>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L28)
+Defined in: [rxdb-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L28)
 
 Changes not yet pushed to the remote, summed across both push paths (changelog pending + QueryCache outbox).
 
@@ -78,6 +78,6 @@ Changes not yet pushed to the remote, summed across both push paths (changelog p
 readonly syncing: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-sync-state.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-sync-state.ts#L30)
+Defined in: [rxdb-angular/src/use-sync-state.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-sync-state.ts#L30)
 
 Whether a push round is in progress.

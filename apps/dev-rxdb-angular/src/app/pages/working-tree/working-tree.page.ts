@@ -1,5 +1,5 @@
 import { RxDB, RxDBBranch, type MergeStrategy } from '@aiao/rx';
-import { useFindAll } from '@aiao/rxdb-angular';
+import { useFindAll } from '@aiao/rx-angular';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import type {
   CommitLogEntry,

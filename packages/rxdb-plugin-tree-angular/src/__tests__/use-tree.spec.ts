@@ -2,7 +2,7 @@
  * 树 hooks 的 Angular 绑定契约。
  *
  * @remarks
- * 这四条用例原先住在 `packages/rxdb-angular/src/__tests__/hooks.spec.ts` 的四个
+ * 这四条用例原先住在 `packages/rx-angular/src/__tests__/hooks.spec.ts` 的四个
  * `describe('useFindDescendants' …)` 里。树能力随 US-025 阶段 E 搬到
  * `@aiao/rxdb-plugin-tree` 之后，断言也必须跟着走：留在 `rxdb-angular` 等于让核心绑定包
  * 的测试替一个它不再依赖的插件背书。

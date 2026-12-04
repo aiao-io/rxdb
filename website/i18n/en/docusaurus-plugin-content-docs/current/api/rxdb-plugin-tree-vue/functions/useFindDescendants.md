@@ -16,13 +16,13 @@ Finds all descendant entities under the tree structure
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                      | Description                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `EntityType` | `T`                                                                                                                                                                       | The entity class                               |
-| `options`    | [`UseOptions`](../../rxdb-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | The tree query options (entityId, depth, etc.) |
+| Parameter    | Type                                                                                                                                                                    | Description                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `EntityType` | `T`                                                                                                                                                                     | The entity class                               |
+| `options`    | [`UseOptions`](../../rx-vue/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | The tree query options (entityId, depth, etc.) |
 
 ## Returns
 
-[`RxDBResource`](../../rxdb-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`RxDBResource`](../../rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 A reactive resource object containing the descendant entities

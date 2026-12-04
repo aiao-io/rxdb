@@ -4,7 +4,7 @@ sidebar_label: 'ProviderProps⟨T⟩'
 
 # ProviderProps`<T>`
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L41)
+Defined in: [rxdb-react/src/rxdb-react.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L41)
 
 Props of [RxDBProvider](../variables/RxDBProvider.md).
 
@@ -28,7 +28,7 @@ This still holds after async readiness support: what was relaxed is the **value*
 children?: ReactNode;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L43)
+Defined in: [rxdb-react/src/rxdb-react.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L43)
 
 Provider subtree; renders an empty node when not provided.
 
@@ -40,6 +40,6 @@ Provider subtree; renders an empty node when not provided.
 db: RxDBSource<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L45)
+Defined in: [rxdb-react/src/rxdb-react.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L45)
 
 Database instance, a Promise, or a factory returning either.

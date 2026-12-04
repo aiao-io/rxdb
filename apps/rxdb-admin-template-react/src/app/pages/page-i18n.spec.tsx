@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => ({
   }
 }));
 
-vi.mock('@aiao/rxdb-react', () => ({ useRxDB: () => mocks.database }));
+vi.mock('@aiao/rx-react', () => ({ useRxDB: () => mocks.database }));
 vi.mock('@aiao/rxdb-plugin-search-react', () => ({ useSearch: () => mocks.search }));
 vi.mock('@aiao/rxdb-admin-react', () => ({ useAdminStore: () => ({ extension: { searchPageSize: 20 } }) }));
 vi.mock('../shell/workbench-shell', () => ({

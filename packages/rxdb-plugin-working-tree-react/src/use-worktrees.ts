@@ -1,4 +1,5 @@
 import type { RxDB, WorktreeTableSet } from '@aiao/rx';
+import { useRxDB } from '@aiao/rx-react';
 import {
   createWorktreeCommands,
   readMountedWorktreeTableSet,
@@ -6,7 +7,6 @@ import {
   type WorktreeAsyncStates,
   type WorktreeCommands
 } from '@aiao/rxdb-plugin-working-tree';
-import { useRxDB } from '@aiao/rxdb-react';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 
 /**

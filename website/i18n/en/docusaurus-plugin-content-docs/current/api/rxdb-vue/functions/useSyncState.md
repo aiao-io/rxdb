@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rxdb-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-sync-state.ts#L69)
+Defined in: [rxdb-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-sync-state.ts#L69)
 
 Reads the current database's sync state.
 
@@ -22,7 +22,7 @@ No provider and database not ready each throw a distinct message; when an async 
 
 ```vue
 <script lang="ts" setup>
-import { useSyncState } from '@aiao/rxdb-vue';
+import { useSyncState } from '@aiao/rx-vue';
 
 const sync = useSyncState();
 </script>

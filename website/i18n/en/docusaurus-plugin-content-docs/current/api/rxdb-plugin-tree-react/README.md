@@ -5,7 +5,7 @@ The React integration layer for [`@aiao/rxdb-plugin-tree`](../rxdb-plugin-tree/R
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rxdb-react @aiao/rxdb-plugin-tree-react react rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rx-react @aiao/rxdb-plugin-tree-react react rxjs
 ```
 
 ## Usage
@@ -43,7 +43,7 @@ The four hooks depend on the `TreeRepository` registered by the plugin; the appl
 | `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`    |
 | `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`     |
 
-All four are thin wrappers around [`useRepositoryQuery`](../rxdb-react/README.md): they only decide "which repository method to query and what the default value is"; subscription, error and loading state are entirely handled by `@aiao/rxdb-react`, and `RxDBResource`'s state combinations are exactly the same as the core hooks.
+All four are thin wrappers around [`useRepositoryQuery`](../rx-react/README.md): they only decide "which repository method to query and what the default value is"; subscription, error and loading state are entirely handled by `@aiao/rx-react`, and `RxDBResource`'s state combinations are exactly the same as the core hooks.
 
 The generics are narrowed to `TreeEntityType`: entities whose instances do not satisfy `ITreeEntity` (missing `createdAt` / `updatedAt`) are rejected at compile time.
 
@@ -51,7 +51,7 @@ Symmetric functionality across the three frameworks: see [`@aiao/rxdb-plugin-tre
 
 ## Migration
 
-These four hooks used to be exported by `@aiao/rxdb-react`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
+These four hooks used to be exported by `@aiao/rx-react`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
 
 ## License
 

@@ -18,9 +18,9 @@ found_range: project
 created: 2026-11-08
 updated: 2026-11-10
 anchors:
-  - 'packages/rxdb-vue/src/useInfiniteScroll.ts#commitPage'
-  - 'packages/rxdb-angular/src/InfiniteScrollingList.ts#commitPage'
-  - 'packages/rxdb-react/src/useInfiniteScroll.ts#openPage'
+  - 'packages/rx-vue/src/useInfiniteScroll.ts#commitPage'
+  - 'packages/rx-angular/src/InfiniteScrollingList.ts#commitPage'
+  - 'packages/rx-react/src/useInfiniteScroll.ts#openPage'
 affected_projects:
   - rxdb-angular
   - rxdb-react
@@ -38,9 +38,9 @@ pr: null
 
 证据快照：`0ffa3c419fcc59dc3e13d695ca4658116134bfa0`。
 
-- Vue `packages/rxdb-vue/src/useInfiniteScroll.ts:239` 使用 `openPage(index + 1, tail, undefined)` 重锚；第 263 行 finishLoad 只允许非 undefined 的 loadId 结算，第 327 行 loadMore 将持续被 loading guard 拦截。
-- React `packages/rxdb-react/src/useInfiniteScroll.ts:206` 同样用 undefined 重锚，第 138 行 isLatest() 要求非 undefined 编号，commitPage/complete 因此保持原 isLoading。替代订阅创建前会退订旧页，原编号没有后续结算机会。
-- Angular `packages/rxdb-angular/src/InfiniteScrollingList.ts:305` 同样传 undefined；第 218 行 settleRequest() 要求 request 非 undefined 且等于 loadingRequest。旧页退订之后，替代页的 next/complete/error 都不会复位 loading。
+- Vue `packages/rx-vue/src/useInfiniteScroll.ts:239` 使用 `openPage(index + 1, tail, undefined)` 重锚；第 263 行 finishLoad 只允许非 undefined 的 loadId 结算，第 327 行 loadMore 将持续被 loading guard 拦截。
+- React `packages/rx-react/src/useInfiniteScroll.ts:206` 同样用 undefined 重锚，第 138 行 isLatest() 要求非 undefined 编号，commitPage/complete 因此保持原 isLoading。替代订阅创建前会退订旧页，原编号没有后续结算机会。
+- Angular `packages/rx-angular/src/InfiniteScrollingList.ts:305` 同样传 undefined；第 218 行 settleRequest() 要求 request 非 undefined 且等于 loadingRequest。旧页退订之后，替代页的 next/complete/error 都不会复位 loading。
 - 已有 live boundary 用例在两页均已同步返回后才移动第一页边界；单独的“旧页重发时不应结束新页 loading”测试保持原尾条目不变。两种用例未组合“新页等待首值时尾边界移动”的时序。
 
 本组 `repro-infinite-scroll-reanchor-loading.mjs` 使用现有 Vue 构建公共入口、真实 Vue 自定义 renderer 和 RxJS Subject，序列为：首页 [a,b] → 加载 after-b（挂起）→ 首页更新 [x,a] → 替代 after-a 返回 [b,c] 并 complete → 再次 loadMore。输出：
@@ -85,7 +85,7 @@ pr: null
 - 输出快照：工作区树 `d5fd4fd913ad3d439bb538504e32a6599ef5e0b8`（`ai-review snapshot --worktree`，基于 `1b5fb4e4`，含其他并行修复的未提交改动）
 - 状态：Open → Fixed
 - 结论：成立，P2 维持，三端都复现（不只是 Vue）。重锚统一传 `undefined` 编号，而原页已被退订，用户加载的结算责任就此丢失；复核中发现同一根因的第二条路径：上一页清空时丢弃尾页（`dropTrailing` / `#truncatePages`），若被丢的是在途的最新页，同样永远停在 `isLoading: true`。修法：页句柄记下「这页负责结算的用户加载编号」，重锚的替代页沿用被替换那页的编号；丢弃尾页时其中在途的最新加载由当前页代为结算。旧页正常重发（编号不是最新）仍不结束最新页 loading，原有用例不变。
-- 改动：React `packages/rxdb-react/src/useInfiniteScroll.ts`（`PageHandle.loadId`、`isLatestLoad`、重锚传 `next.loadId`、丢弃尾页时 `settles`）；Vue `packages/rxdb-vue/src/useInfiniteScroll.ts`（`PageHandle.loadId`、`finishLatestLoad` 收 `undefined`、重锚与丢弃同上）；Angular `packages/rxdb-angular/src/InfiniteScrollingList.ts`（`PageHandle.request`、`#settleRequest`、重锚传 `next.request`、`#truncatePages` 结算被丢的最新请求）。三端各新增同一组四条回归「在途页被重锚或丢弃时的加载结算」：替代页返回后结束加载且还能继续翻页、替代页失败时结束加载并报错、替代页无首值 complete 时结束加载并收敛 `hasMore`、上一页清空丢弃在途下一页时结束加载。
+- 改动：React `packages/rx-react/src/useInfiniteScroll.ts`（`PageHandle.loadId`、`isLatestLoad`、重锚传 `next.loadId`、丢弃尾页时 `settles`）；Vue `packages/rx-vue/src/useInfiniteScroll.ts`（`PageHandle.loadId`、`finishLatestLoad` 收 `undefined`、重锚与丢弃同上）；Angular `packages/rx-angular/src/InfiniteScrollingList.ts`（`PageHandle.request`、`#settleRequest`、重锚传 `next.request`、`#truncatePages` 结算被丢的最新请求）。三端各新增同一组四条回归「在途页被重锚或丢弃时的加载结算」：替代页返回后结束加载且还能继续翻页、替代页失败时结束加载并报错、替代页无首值 complete 时结束加载并收敛 `hasMore`、上一页清空丢弃在途下一页时结束加载。
 - 验证：修复前红：rxdb-react `useInfiniteScroll.spec.ts` 4 条、rxdb-vue `useInfiniteScroll.spec.ts`（`--coverage.enabled=false`）4 条、rxdb-angular `InfiniteScrollingList.spec.ts` 4 条全部失败，均为 `isLoading` 停在 `true`。修复后绿：React 26 条、Vue 48 条、Angular 59 条通过；React 全部 node 单测 243 条通过；三端 `npx tsc -p tsconfig.lib.json --noEmit` / `tsconfig.spec.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。三端整包测试留到本组收尾统一跑。
 - 剩余事项：无（三端已同时修复）；收尾复核。
 
@@ -97,7 +97,7 @@ pr: null
 - 输入快照：工作区树 `d5fd4fd913ad3d439bb538504e32a6599ef5e0b8`（修复事件的输出快照）
 - 输出快照：工作区树 `bc1f2a85f04d66d2fe1d923c2cba3c8237b435c5`（`ai-review snapshot --worktree`，基于 `74da4983`（外部自动提交，含各组 WIP））
 - 状态：Fixed（不变）
-- 结论：三端绑定本身复核通过；经源码使用绑定的 React / Angular 消费者也已验证。Vue 侧消费者（`rxdb-model-vue` 的实体列表、`dev-rxdb-vue` 的 `TodoCursorPage`）经 `@aiao/rxdb-vue` 的 dist 导入，本轮禁止重建 dist，跑出来的是旧实现，因此暂不关闭。
+- 结论：三端绑定本身复核通过；经源码使用绑定的 React / Angular 消费者也已验证。Vue 侧消费者（`rxdb-model-vue` 的实体列表、`dev-rxdb-vue` 的 `TodoCursorPage`）经 `@aiao/rx-vue` 的 dist 导入，本轮禁止重建 dist，跑出来的是旧实现，因此暂不关闭。
 - 验证：`pnpm nx run rxdb-react:test`（17 个文件 245 条）、`rxdb-vue:test`（15 个文件 243 条）、`rxdb-angular:test`（13 个文件 271 条）均 `--exclude-task-dependencies --skip-nx-cache` 通过，`rxdb-react:test-browser` 18 条通过，三包整包 eslint 通过；`rxdb-model-react` 实体列表真实库用例 57 条、`rxdb-model-angular` 实体列表真实库用例 61 条通过（两次进程退出码 1 都来自 `rxdb-plugin-history/src/history-item-builder.ts:50` 的未处理异常，属别组范围）。
 - 剩余事项：主会话重建 `rxdb-vue` dist 后跑 `pnpm nx run rxdb-model-vue:test` 与 `pnpm nx run dev-rxdb-vue:test`（或 `pnpm test-all`），通过即可转 Resolved。
 

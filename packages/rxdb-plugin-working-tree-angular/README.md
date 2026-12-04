@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rxdb-angular @aiao/rxdb-plugin-working-tree-angular @angular/core rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rx-angular @aiao/rxdb-plugin-working-tree-angular @angular/core rxjs
 ```
 
 ## 用法

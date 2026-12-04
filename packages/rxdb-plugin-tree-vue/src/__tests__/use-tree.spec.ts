@@ -2,7 +2,7 @@
  * 树 hooks 的 Vue 绑定契约。
  *
  * @remarks
- * 这几条断言原先住在 `packages/rxdb-vue/src/__tests__/hooks.spec.ts` 的
+ * 这几条断言原先住在 `packages/rx-vue/src/__tests__/hooks.spec.ts` 的
  * 「delegates every public query wrapper」里。树能力随 US-025 阶段 E 搬到
  * `@aiao/rxdb-plugin-tree` 之后，断言也必须跟着走：留在 `rxdb-vue` 等于让核心绑定包
  * 的测试替一个它不再依赖的插件背书。

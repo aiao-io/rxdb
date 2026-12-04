@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-vue';
 import { useEntityDetail } from '@aiao/rx-model-vue/headless';
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import {
   buildEditFields,

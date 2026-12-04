@@ -14,7 +14,7 @@ import type {
 import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rxdb-plugin-working-tree';
 import { useWorkingTree, useWorktrees } from '@aiao/rxdb-plugin-working-tree-vue';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { useFindAll, useRxDB } from '@aiao/rxdb-vue';
+import { useFindAll, useRxDB } from '@aiao/rx-vue';
 import { Check, ChevronDown, FolderGit2, GitBranch, RefreshCw } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';

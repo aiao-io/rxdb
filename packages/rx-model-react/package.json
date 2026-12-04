@@ -55,7 +55,7 @@
     "@aiao/rx": "workspace:^",
     "@aiao/rx-model": "workspace:^",
     "@aiao/rxdb-plugin-history": "workspace:^",
-    "@aiao/rxdb-react": "workspace:^",
+    "@aiao/rx-react": "workspace:^",
     "@visactor/vtable": "~1.26.9",
     "lucide-react": "^1.77.0",
     "react": "^19.3.0",
@@ -70,7 +70,7 @@
     "@aiao/rx": "workspace:*",
     "@aiao/rx-model": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
-    "@aiao/rxdb-react": "workspace:*",
+    "@aiao/rx-react": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "react": "^19.3.1",
     "vitest": "4.1.11"

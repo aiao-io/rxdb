@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   mounted: undefined as unknown
 }));
 
-vi.mock('@aiao/rxdb-react', () => ({
+vi.mock('@aiao/rx-react', () => ({
   useRxDB: () => ({
     versionManager: {
       switchBranch: mocks.switchBranch,

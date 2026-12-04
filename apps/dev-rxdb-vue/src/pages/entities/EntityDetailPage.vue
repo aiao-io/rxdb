@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { injectRxDB } from '@aiao/rxdb-vue';
+import { injectRxDB } from '@aiao/rx-vue';
 import { EntityDetail, type EntityFormData } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

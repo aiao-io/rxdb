@@ -22,8 +22,8 @@ import {
   type HistoryScopeAPI
 } from '@aiao/rx';
 import { isRowDragEnabled } from '@aiao/rx-model';
+import { RxDBProvider } from '@aiao/rx-react';
 import { Account, AuditLog, Contract, Invoice, Task, TenantNote, Todo } from '@aiao/rx-test/entities';
-import { RxDBProvider } from '@aiao/rxdb-react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { of } from 'rxjs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

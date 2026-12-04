@@ -8,7 +8,7 @@
  * `wrapper.findComponent(Child)` 上断言。
  */
 import type { RxDB } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rxdb-vue';
+import { provideRxDB } from '@aiao/rx-vue';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, h, provide, useAttrs, type Component, type InjectionKey } from 'vue';
 import { ENTITY_DIALOG_CONTEXT } from '../../entity-dialog/dialog-context';

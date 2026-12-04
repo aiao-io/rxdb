@@ -4,7 +4,7 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rxdb-angular/src/use-action.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-action.ts#L16)
+Defined in: [rxdb-angular/src/use-action.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L16)
 
 Return value of [useAction](../functions/useAction.md).
 
@@ -23,7 +23,7 @@ Return value of [useAction](../functions/useAction.md).
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rxdb-angular/src/use-action.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-action.ts#L20)
+Defined in: [rxdb-angular/src/use-action.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L20)
 
 Triggers one invocation; errors bubble up to the caller as-is.
 
@@ -45,6 +45,6 @@ Triggers one invocation; errors bubble up to the caller as-is.
 readonly isPending: Signal<boolean>;
 ```
 
-Defined in: [rxdb-angular/src/use-action.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-action.ts#L18)
+Defined in: [rxdb-angular/src/use-action.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-action.ts#L18)
 
 Whether there are in-flight calls; for concurrent calls it counts them, and only returns to `false` after the last one settles.

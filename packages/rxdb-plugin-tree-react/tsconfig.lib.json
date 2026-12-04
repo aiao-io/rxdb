@@ -27,7 +27,7 @@
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
-      "path": "../rxdb-react/tsconfig.lib.json"
+      "path": "../rx-react/tsconfig.lib.json"
     },
     {
       "path": "../rxdb-plugin-tree/tsconfig.lib.json"

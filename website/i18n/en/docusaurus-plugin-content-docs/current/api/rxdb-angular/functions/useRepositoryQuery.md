@@ -4,7 +4,7 @@
 function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/hooks.ts#L45)
+Defined in: [rxdb-angular/src/hooks.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L45)
 
 Converts an entity repository's Observable query into a lazy Angular Signal resource.
 

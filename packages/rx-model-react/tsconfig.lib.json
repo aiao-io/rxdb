@@ -37,7 +37,7 @@
       "path": "../rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-react/tsconfig.lib.json"
+      "path": "../rx-react/tsconfig.lib.json"
     },
     {
       "path": "../rxdb-plugin-history/tsconfig.lib.json"

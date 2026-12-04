@@ -4,7 +4,7 @@
 function usePersistedState<T>(namespace, name, initialValue, options?): PersistedState<T>;
 ```
 
-Defined in: [rxdb-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-persisted-state.ts#L69)
+Defined in: [rxdb-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-persisted-state.ts#L69)
 
 Creates (or reuses) a namespaced state persisted to `localStorage`.
 

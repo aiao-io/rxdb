@@ -1,5 +1,5 @@
+import { useInfiniteScroll, useRxDB } from '@aiao/rx-react';
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
-import { useInfiniteScroll, useRxDB } from '@aiao/rxdb-react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDown, ArrowUp, Pen, Plus, X } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';

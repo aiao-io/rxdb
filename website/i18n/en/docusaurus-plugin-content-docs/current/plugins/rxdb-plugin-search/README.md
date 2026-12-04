@@ -133,7 +133,7 @@ export class SearchComponent {
 ```tsx
 'use client';
 import { useSearch } from '@aiao/rxdb-plugin-search-react';
-import { useRxDB } from '@aiao/rxdb-react';
+import { useRxDB } from '@aiao/rx-react';
 
 export function SearchPage() {
   const db = useRxDB();
@@ -166,7 +166,7 @@ export function SearchPage() {
 
 ```vue
 <script lang="ts" setup>
-import { useRxDB } from '@aiao/rxdb-vue';
+import { useRxDB } from '@aiao/rx-vue';
 import { useSearch } from '@aiao/rxdb-plugin-search-vue';
 
 const db = useRxDB();

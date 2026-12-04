@@ -9,8 +9,8 @@ import { SyncCenter } from './sync-center';
 
 const angularMocks = vi.hoisted(() => ({ useFindAll: vi.fn(), useSyncState: vi.fn() }));
 
-vi.mock('@aiao/rxdb-angular', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-angular')>();
+vi.mock('@aiao/rx-angular', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-angular')>();
   return { ...actual, useFindAll: angularMocks.useFindAll, useSyncState: angularMocks.useSyncState };
 });
 

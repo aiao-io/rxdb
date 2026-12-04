@@ -1,5 +1,5 @@
+import { useRxDB } from '@aiao/rx-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useRxDB } from '@aiao/rxdb-react';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { formatFileSize } from '@modules/demo-i18n/files';
 import { Download, Eye, FolderOpen, Pen, Trash2 } from 'lucide-react';

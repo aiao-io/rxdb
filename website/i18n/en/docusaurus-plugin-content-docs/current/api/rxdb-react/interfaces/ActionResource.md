@@ -4,7 +4,7 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rxdb-react/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-action.ts#L11)
+Defined in: [rxdb-react/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-action.ts#L11)
 
 Return value of [useAction](../functions/useAction.md).
 
@@ -23,7 +23,7 @@ Return value of [useAction](../functions/useAction.md).
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rxdb-react/src/use-action.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-action.ts#L23)
+Defined in: [rxdb-react/src/use-action.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-action.ts#L23)
 
 Triggers one invocation.
 
@@ -49,6 +49,6 @@ Function identity is stable across renders, so it can be used directly in `useEf
 readonly isPending: boolean;
 ```
 
-Defined in: [rxdb-react/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/use-action.ts#L13)
+Defined in: [rxdb-react/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/use-action.ts#L13)
 
 Whether there are in-flight calls; for concurrent calls it counts them, and only returns to `false` after the last one settles.

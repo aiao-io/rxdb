@@ -4,7 +4,7 @@
  * 覆盖率门禁（CI 硬门槛 + 历史趋势软警告）。
  *
  * 阈值（与 .agents/skills/coverage-gate 保持一致）：
- *   - 核心包（rxdb / rxdb-angular / rxdb-react / rxdb-vue）：四指标均 ≥ 90%；
+ *   - 核心包（rx / rx-angular / rx-react / rx-vue）：四指标均 ≥ 90%；
  *   - 其余公开包：四指标均 ≥ 80%；
  *   - 低于目标 → 失败（process.exit 1）；
  *   - 达标但低于 coverage-baseline.json 历史值 → 仅 WARN，提示「比上次低」。
@@ -57,7 +57,7 @@ const packagesDir = join(root, 'packages');
 const baselinePath = join(root, 'scripts', 'audit', 'coverage-baseline.json');
 
 // 与 .agents/skills/coverage-gate 一致的核心包（目标 90%）。
-const CORE = new Set(['rx', 'rxdb-angular', 'rxdb-react', 'rxdb-vue']);
+const CORE = new Set(['rx', 'rx-angular', 'rx-react', 'rx-vue']);
 // 不由**本脚本**把关的包 —— 不等于不设门禁。
 // `rx-test` 的产品面有一半是发布给适配器执行的共享套件，它自己的 `test` 一行都跑不到；
 // 拿那份 summary 评估只会读出 27% 这种没有意义的数。真正的门禁是它的

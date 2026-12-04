@@ -4,7 +4,7 @@ Model definitions, query semantics, and adapters are **completely identical** ac
 
 ## API comparison across the three frameworks
 
-| Capability                   | Angular (`@aiao/rxdb-angular`)                                         | React (`@aiao/rxdb-react`)                                             | Vue (`@aiao/rxdb-vue`)                                                 |
+| Capability                   | Angular (`@aiao/rx-angular`)                                           | React (`@aiao/rx-react`)                                               | Vue (`@aiao/rx-vue`)                                                   |
 | :--------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------- |
 | Provide the database         | `provideRxDB(source)`                                                  | `<RxDBProvider db={source}>`                                           | `provideRxDB(source)`                                                  |
 | Database shape               | `RxDBSource`                                                           | `RxDBSource`                                                           | `RxDBSource` + `Ref` / `undefined`                                     |
@@ -27,7 +27,7 @@ The business model is unchanged; only the component layer is replaced:
 
 ```tsx
 // React
-import { useFind } from '@aiao/rxdb-react';
+import { useFind } from '@aiao/rx-react';
 
 function TodoList() {
   const { value: todos, isLoading } = useFind(Todo, {
@@ -47,7 +47,7 @@ function TodoList() {
 ```vue
 <!-- Vue -->
 <script lang="ts" setup>
-import { useFind } from '@aiao/rxdb-vue';
+import { useFind } from '@aiao/rx-vue';
 
 const { value: todos, isLoading } = useFind(Todo, {
   where: { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: false }] }

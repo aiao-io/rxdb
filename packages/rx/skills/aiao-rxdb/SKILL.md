@@ -6,7 +6,7 @@ license: MIT
 
 # Aiao RxDB 组合指南
 
-事实摘要：`fd0910ffcbeb5cac080bbd3323e8044abc1cffd7397eb37ace770ca1006ce967`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
+事实摘要：`470ca8e1ef0315fb1cd236ec601ff28a841be670d9f2a9380f9cd76f0efafddf`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 
 ## 何时使用
 
@@ -29,6 +29,15 @@ license: MIT
 |code-editor-react|binding||browser|react|
 |code-editor-vue|binding||browser|vue|
 |rx|core||browser,node,electron,tauri,miniprogram||
+|rx-angular|binding||browser|angular|
+|rx-client-generator|tool||node||
+|rx-model|model||browser,node||
+|rx-model-angular|binding||browser|angular|
+|rx-model-react|binding||browser|react|
+|rx-model-vue|binding||browser|vue|
+|rx-react|binding||browser|react|
+|rx-test|tool||browser,node||
+|rx-vue|binding||browser|vue|
 |rxdb-adapter-electron|backend|local|electron||
 |rxdb-adapter-encrypted|capability||browser,node,electron,tauri；依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。||
 |rxdb-adapter-http|backend|remote|browser,node||
@@ -41,13 +50,7 @@ license: MIT
 |rxdb-adapter-supabase|backend|remote|browser,node||
 |rxdb-adapter-tauri|backend|local|tauri||
 |rxdb-adapter-wa-sqlite|backend|local|browser||
-|rxdb-angular|binding||browser|angular|
-|rx-client-generator|tool||node||
 |rxdb-devtools|tool||browser||
-|rx-model|model||browser,node||
-|rx-model-angular|binding||browser|angular|
-|rx-model-react|binding||browser|react|
-|rx-model-vue|binding||browser|vue|
 |rxdb-plugin-graph|plugin||browser,node||
 |rxdb-plugin-history|plugin||browser,node||
 |rxdb-plugin-querycache|plugin||browser,node||
@@ -70,28 +73,25 @@ license: MIT
 |rxdb-plugin-working-tree-react|binding||browser|react|
 |rxdb-plugin-working-tree-vue|binding||browser|vue|
 |rxdb-plugin-workspace|plugin||browser||
-|rxdb-react|binding||browser|react|
 |rxdb-taro|tool||node,miniprogram||
-|rx-test|tool||browser,node||
-|rxdb-vue|binding||browser|vue|
 |utils|standalone||browser,node,electron,tauri,miniprogram||
 
 ## 组合情景
 
 ### angular
-必需包：rx、rxdb-adapter-wa-sqlite、rxdb-angular
+必需包：rx、rx-angular、rxdb-adapter-wa-sqlite
 插件（注册工厂，顺序不限）：无
 槽位：local=rxdb-adapter-wa-sqlite
 时序：首次 connect() 之前 use
 
 ### react
-必需包：rx、rxdb-adapter-wa-sqlite、rxdb-react
+必需包：rx、rx-react、rxdb-adapter-wa-sqlite
 插件（注册工厂，顺序不限）：无
 槽位：local=rxdb-adapter-wa-sqlite
 时序：首次 connect() 之前 use
 
 ### vue
-必需包：rx、rxdb-adapter-wa-sqlite、rxdb-vue
+必需包：rx、rx-vue、rxdb-adapter-wa-sqlite
 插件（注册工厂，顺序不限）：无
 槽位：local=rxdb-adapter-wa-sqlite
 时序：首次 connect() 之前 use

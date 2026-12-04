@@ -4,7 +4,7 @@
 function useFindOneOrFail<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rxdb-angular/src/hooks.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/hooks.ts#L175)
+Defined in: [rxdb-angular/src/hooks.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/hooks.ts#L175)
 
 Finds a matching entity, throws when none is found
 

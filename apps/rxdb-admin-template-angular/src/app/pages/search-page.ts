@@ -1,5 +1,5 @@
+import { useRxDB } from '@aiao/rx-angular';
 import { injectAdminStore } from '@aiao/rxdb-admin-angular';
-import { useRxDB } from '@aiao/rxdb-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { useSearch } from '@aiao/rxdb-plugin-search-angular';
 import { Component, computed, signal } from '@angular/core';
@@ -76,8 +76,7 @@ export class SearchResults {
   imports: [SearchResults],
   template: ` @if (error(); as failure) {
       <div class="page-host items-center justify-center gap-2 p-8" data-testid="search-load-failed" role="alert">
-        <span class="text-error font-semibold">{{ t('app.loadFailed') }}</span
-        ><span>{{ failure }}</span>
+        <span class="text-error font-semibold">{{ t('app.loadFailed') }}</span><span>{{ failure }}</span>
       </div>
     } @else if (ready()) {
       <app-search-results />

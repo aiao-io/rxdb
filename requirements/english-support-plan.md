@@ -334,7 +334,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 2. `@aiao/rx-model`
 3. `@aiao/rxdb-i18n`
 4. `@aiao/rxdb-admin`
-5. `@aiao/rxdb-angular`、`@aiao/rxdb-react`、`@aiao/rxdb-vue`
+5. `@aiao/rx-angular`、`@aiao/rx-react`、`@aiao/rx-vue`
 6. 适配器包
 7. 核心插件和三端绑定包
 

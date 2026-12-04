@@ -4,7 +4,7 @@
 function useState(namespace): (name) => NamespacedState;
 ```
 
-Defined in: [rxdb-angular/src/use-state.ts:286](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/use-state.ts#L286)
+Defined in: [rxdb-angular/src/use-state.ts:286](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/use-state.ts#L286)
 
 Creates a read/write entry point for persisted state under a namespace.
 

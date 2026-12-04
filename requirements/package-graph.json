@@ -171,7 +171,7 @@
       "framework": "vue"
     },
     {
-      "name": "@aiao/rxdb-angular",
+      "name": "@aiao/rx-angular",
       "description": "Angular 框架集成库，为 Angular 应用提供 RxDB 支持。基于 Angular Signals 实现响应式数据流。",
       "role": "binding",
       "hosts": ["browser"],
@@ -531,8 +531,8 @@
       }
     },
     {
-      "name": "@aiao/rxdb-react",
-      "description": "`@aiao/rxdb-react` 把 `@aiao/rx` 的响应式仓库查询接入 React 19。",
+      "name": "@aiao/rx-react",
+      "description": "`@aiao/rx-react` 把 `@aiao/rx` 的响应式仓库查询接入 React 19。",
       "role": "binding",
       "hosts": ["browser"],
       "slots": [],
@@ -555,8 +555,8 @@
       "framework": null
     },
     {
-      "name": "@aiao/rxdb-vue",
-      "description": "`@aiao/rxdb-vue` 把 `@aiao/rx` 的实时查询接入 Vue 3 Composition API。该包提供依赖注入、响应式查询 hooks 和游标无限滚动，不包含 UI 组件。",
+      "name": "@aiao/rx-vue",
+      "description": "`@aiao/rx-vue` 把 `@aiao/rx` 的实时查询接入 Vue 3 Composition API。该包提供依赖注入、响应式查询 hooks 和游标无限滚动，不包含 UI 组件。",
       "role": "binding",
       "hosts": ["browser"],
       "slots": [],
@@ -576,7 +576,7 @@
     {
       "id": "binding-angular",
       "description": "angular",
-      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-angular"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rx-angular"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-wa-sqlite"
@@ -586,7 +586,7 @@
     {
       "id": "binding-react",
       "description": "react",
-      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-react"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rx-react"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-wa-sqlite"
@@ -596,7 +596,7 @@
     {
       "id": "binding-vue",
       "description": "vue",
-      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-vue"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rx-vue"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-wa-sqlite"

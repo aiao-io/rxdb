@@ -6,12 +6,12 @@
 
 列表切换查询、排序或页码后调用 `refresh()` 执行数据源，过期请求不会回写。批量删除可能部分成功并以 `AggregateError.errors` 报告失败项；详情保存拒绝重复调用，取消/关闭或输入切换后的迟到结果不会覆盖新会话。默认 QueryBuilder、列表和详情尚未全部复用新控制器，headless 历史/手动排序与完整独立 UI 示例仍待完成。
 
-[`@aiao/rx-model`](../rxdb-model) 的 React 组件层：元数据驱动的实体列表、详情、表单、对话框、可编辑表格与查询构建器。
+[`@aiao/rx-model`](../rx-model) 的 React 组件层：元数据驱动的实体列表、详情、表单、对话框、可编辑表格与查询构建器。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-react @aiao/rx-model @aiao/rx-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
+pnpm add @aiao/rx @aiao/rx-react @aiao/rx-model @aiao/rx-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
 ```
 
 ## 用法

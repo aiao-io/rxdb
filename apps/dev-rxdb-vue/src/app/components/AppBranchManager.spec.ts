@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn()
 }));
 
-vi.mock('@aiao/rxdb-vue', () => ({
+vi.mock('@aiao/rx-vue', () => ({
   useFindAll: () => mocks.branches,
   useRxDB: () => ({ versionManager: { switchBranch: mocks.switchBranch, createBranch: vi.fn() } })
 }));

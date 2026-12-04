@@ -5,7 +5,7 @@ The React integration layer of [`@aiao/rxdb-plugin-working-tree`](../rxdb-plugin
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rxdb-react @aiao/rxdb-plugin-working-tree-react react rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rx-react @aiao/rxdb-plugin-working-tree-react react rxjs
 ```
 
 ## Usage
@@ -13,7 +13,7 @@ pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rxdb-react @aiao/rxdb-plu
 ```tsx
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { useWorkingTree } from '@aiao/rxdb-plugin-working-tree-react';
-import { RxDBProvider } from '@aiao/rxdb-react';
+import { RxDBProvider } from '@aiao/rx-react';
 
 const db = new RxDB(config);
 db.use(rxDBPluginWorkingTree); // ← must come before connect()

@@ -21,7 +21,7 @@ export default defineConfig(() => ({
       ]
     : [])
   ],
-  // `@aiao/rxdb-angular` 由 ng-packagr 构建，package.json 没有 exports/main，
+  // `@aiao/rx-angular` 由 ng-packagr 构建，package.json 没有 exports/main，
   // node 解析找不到它；必须靠 tsconfig paths 指到源码。
   resolve: {
     tsconfigPaths: true

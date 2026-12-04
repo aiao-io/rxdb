@@ -1,4 +1,5 @@
 import { getEntityMetadata, RelationKind, RxDB, type EntityType, type FindByCursorOptions } from '@aiao/rx';
+import { InfiniteScrollingList } from '@aiao/rx-angular';
 import {
   actionsColumn,
   applyListViewColumns,
@@ -33,7 +34,6 @@ import {
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rx-model';
-import { InfiniteScrollingList } from '@aiao/rxdb-angular';
 import type { VersionManager } from '@aiao/rxdb-plugin-history';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';

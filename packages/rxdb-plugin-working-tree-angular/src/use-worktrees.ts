@@ -1,5 +1,5 @@
 import type { WorktreeTableSet } from '@aiao/rx';
-import { useRxDB } from '@aiao/rxdb-angular';
+import { useRxDB } from '@aiao/rx-angular';
 import {
   createWorktreeCommands,
   readMountedWorktreeTableSet,

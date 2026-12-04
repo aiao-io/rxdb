@@ -1,4 +1,5 @@
 import { RxDBBranch, WorktreeTableSet, type MergeStrategy } from '@aiao/rx';
+import { useFindAll, useRxDB } from '@aiao/rx-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import type {
@@ -13,7 +14,6 @@ import type {
 } from '@aiao/rxdb-plugin-working-tree';
 import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rxdb-plugin-working-tree';
 import { useWorkingTree, useWorktrees } from '@aiao/rxdb-plugin-working-tree-react';
-import { useFindAll, useRxDB } from '@aiao/rxdb-react';
 import clsx from 'clsx';
 import { Check, ChevronDown, FolderGit2, GitBranch, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';

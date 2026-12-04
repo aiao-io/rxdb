@@ -68,14 +68,14 @@ This repository is registered by a plugin; make sure you called rxdb.use(...) fo
 
 The three frameworks' four tree hooks are no longer exported by `@aiao/rxdb-{framework}`:
 
-| Before                                 | Now                              |
-| :------------------------------------- | :------------------------------- |
-| `@aiao/rxdb-angular`'s four tree hooks | `@aiao/rxdb-plugin-tree-angular` |
-| `@aiao/rxdb-react`'s four tree hooks   | `@aiao/rxdb-plugin-tree-react`   |
-| `@aiao/rxdb-vue`'s four tree hooks     | `@aiao/rxdb-plugin-tree-vue`     |
+| Before                               | Now                              |
+| :----------------------------------- | :------------------------------- |
+| `@aiao/rx-angular`'s four tree hooks | `@aiao/rxdb-plugin-tree-angular` |
+| `@aiao/rx-react`'s four tree hooks   | `@aiao/rxdb-plugin-tree-react`   |
+| `@aiao/rx-vue`'s four tree hooks     | `@aiao/rxdb-plugin-tree-vue`     |
 
 ```diff
-- import { useFindDescendants } from '@aiao/rxdb-react';
+- import { useFindDescendants } from '@aiao/rx-react';
 + import { useFindDescendants } from '@aiao/rxdb-plugin-tree-react';
 ```
 

@@ -124,7 +124,7 @@ demo 的 [`noBabelVitePlugin()`](../../../apps/dev-rxdb-miniprogram/config/no-ba
 - 百度 / QQ / 京东：未登记，插件不为它们开任何构建路径
 - Taro H5 / RN / 鸿蒙：H5 应走 `rxdb-adapter-wa-sqlite` 等浏览器 adapter，不在本故事
 - Taro 3.x 与 4.3 以外的版本：不声明，等有人实测再放宽 peer 范围
-- `@aiao/rxdb-react` / `@aiao/rxdb-vue` 在 Taro 运行时里的 hook 兼容性：另立故事
+- `@aiao/rx-react` / `@aiao/rx-vue` 在 Taro 运行时里的 hook 兼容性：另立故事
 - wasm 放分包、代码包体积优化：不在本故事
 - 任何 adapter 运行时行为、平台口径、能力上限的变化
 

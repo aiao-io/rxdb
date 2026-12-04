@@ -2,7 +2,7 @@
  * @fileoverview 三端共用的异步状态契约（FR-023、contracts/tri-framework-api.md §4）。
  *
  * @remarks
- * 三端入口（`@aiao/rxdb-angular` / `-react` / `-vue` 的 `useWorkingTree()`）把工作树的
+ * 三端入口（`@aiao/rx-angular` / `-react` / `-vue` 的 `useWorkingTree()`）把工作树的
  * 十四件事各自摊成一个可观测状态。摊的规则只有这一份：**命令是 loading / success / error，
  * 查询在无结果时额外一个 empty**。
  *

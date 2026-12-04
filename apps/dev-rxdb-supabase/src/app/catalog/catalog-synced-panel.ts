@@ -1,5 +1,5 @@
+import { useFindAll } from '@aiao/rx-angular';
 import { CatalogItem } from '@aiao/rx-test/entities';
-import { useFindAll } from '@aiao/rxdb-angular';
 import {
   ChangeDetectionStrategy,
   Component,

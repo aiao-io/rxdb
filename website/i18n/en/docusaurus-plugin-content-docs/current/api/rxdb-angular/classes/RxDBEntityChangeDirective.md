@@ -1,6 +1,6 @@
 # RxDBEntityChangeDirective
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb-change-detector.directive.ts#L61)
+Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L61)
 
 RxDB entity change directive
 If you use `changeDetection: ChangeDetectionStrategy.OnPush`, changes while typing do not trigger Angular's rendering mechanism; this directive provides real-time rendering
@@ -31,7 +31,7 @@ Only **positive finite values** are attached to the pipeline: `0` (the default),
 new RxDBEntityChangeDirective(): RxDBEntityChangeDirective;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb-change-detector.directive.ts#L92)
+Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L92)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:92](https://gith
 readonly auditTime: InputSignal<number>;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb-change-detector.directive.ts#L90)
+Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L90)
 
 Sampling window, in **milliseconds**. Default `0` means no sampling.
 
@@ -63,7 +63,7 @@ Only positive finite values take effect; `0`, negative values, `NaN` and `Infini
 readonly debounceTime: InputSignal<number>;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb-change-detector.directive.ts#L79)
+Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L79)
 
 Debounce window, in **milliseconds**. Default `0` means no debounce (every patch triggers one change detection synchronously).
 
@@ -81,6 +81,6 @@ Only positive finite values take effect; `0`, negative values, `NaN` and `Infini
 readonly rxdbChangeDetector: InputSignal<any>;
 ```
 
-Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-angular/src/rxdb-change-detector.directive.ts#L68)
+Defined in: [rxdb-angular/src/rxdb-change-detector.directive.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-angular/src/rxdb-change-detector.directive.ts#L68)
 
 The entity instance to observe. No subscription is created while it is `undefined` (safe to bind entities that are not loaded yet).

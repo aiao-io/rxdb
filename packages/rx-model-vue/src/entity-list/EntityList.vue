@@ -11,7 +11,7 @@ import { useModelI18n } from '../i18n';
  * 行内编辑批量合并落库、撤销/重做（依赖 `@aiao/rxdb-plugin-history` 的 versionManager）、
  * 筛选弹层（内嵌查询构建器）、级联新增与多对多选择模式。
  *
- * Angular 侧的 `InfiniteScrollingList` 由 `@aiao/rxdb-vue` 的 `useInfiniteScroll` 替代，
+ * Angular 侧的 `InfiniteScrollingList` 由 `@aiao/rx-vue` 的 `useInfiniteScroll` 替代，
  * 行为一致：各页活查询、触底 loadMore、选项变化重置重查、refresh 从首页重来。
  */
 import {
@@ -57,7 +57,7 @@ import {
   type ValidationResult
 } from '@aiao/rx-model';
 import type { VersionManager } from '@aiao/rxdb-plugin-history';
-import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rxdb-vue';
+import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rx-vue';
 import { Funnel as FunnelIcon, Redo2 as Redo2Icon, Undo2 as Undo2Icon, X as XIcon } from '@lucide/vue';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of, type Observable, type ObservedValueOf } from 'rxjs';

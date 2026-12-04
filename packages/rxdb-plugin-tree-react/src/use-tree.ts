@@ -1,13 +1,13 @@
 import type { EntityStaticType } from '@aiao/rx';
+import { useRepositoryQuery, type RxDBResource, type UseOptions } from '@aiao/rx-react';
 import type { TreeEntityType } from '@aiao/rxdb-plugin-tree';
-import { useRepositoryQuery, type RxDBResource, type UseOptions } from '@aiao/rxdb-react';
 
 /**
  * @fileoverview `@aiao/rxdb-plugin-tree` 的 React 绑定层。
  *
  * @remarks
  * 四个 hook 都是 `useRepositoryQuery` 的薄包装：它们只决定「查哪个仓储方法、默认值是什么」，
- * 订阅、错误与加载状态全部由 `@aiao/rxdb-react` 负责。
+ * 订阅、错误与加载状态全部由 `@aiao/rx-react` 负责。
  * 与 Vue / Angular 绑定层同名同形——三端 API 对称是硬要求。
  *
  * @packageDocumentation

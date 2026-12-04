@@ -4,7 +4,7 @@
 function useFindOneOrFail<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rxdb-react/src/hooks.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/hooks.ts#L204)
+Defined in: [rxdb-react/src/hooks.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/hooks.ts#L204)
 
 Finds the first matching entity; when the repository finds none, the error is written to the resource.
 

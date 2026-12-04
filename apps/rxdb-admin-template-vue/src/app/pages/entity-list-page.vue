@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityList } from '@aiao/rx-model-vue';
-import { useRxDB } from '@aiao/rxdb-vue';
+import { useRxDB } from '@aiao/rx-vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { findWorkbenchEntity } from '../entities/entity-registry';

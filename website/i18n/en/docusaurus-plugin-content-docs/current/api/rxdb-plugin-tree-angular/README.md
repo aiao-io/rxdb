@@ -5,7 +5,7 @@ The Angular integration layer for [`@aiao/rxdb-plugin-tree`](../rxdb-plugin-tree
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rxdb-angular @aiao/rxdb-plugin-tree-angular @angular/core rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rx-angular @aiao/rxdb-plugin-tree-angular @angular/core rxjs
 ```
 
 ## Usage
@@ -48,7 +48,7 @@ The four functions must be called in an injection context (a field initializer o
 | `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`    |
 | `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`     |
 
-All four are thin wrappers around [`useRepositoryQuery`](../rxdb-angular/README.md): they only decide "which repository method to query and what the default value is"; subscription and destruction are entirely handled by `@aiao/rxdb-angular`. Every field of `RxDBResource` is a signal, so read values with parentheses.
+All four are thin wrappers around [`useRepositoryQuery`](../rx-angular/README.md): they only decide "which repository method to query and what the default value is"; subscription and destruction are entirely handled by `@aiao/rx-angular`. Every field of `RxDBResource` is a signal, so read values with parentheses.
 
 The generics are narrowed to `TreeEntityType`: entities whose instances do not satisfy `ITreeEntity` (missing `createdAt` / `updatedAt`) are rejected at compile time.
 
@@ -56,7 +56,7 @@ Symmetric functionality across the three frameworks: see [`@aiao/rxdb-plugin-tre
 
 ## Migration
 
-These four functions used to be exported by `@aiao/rxdb-angular`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
+These four functions used to be exported by `@aiao/rx-angular`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
 
 ## License
 

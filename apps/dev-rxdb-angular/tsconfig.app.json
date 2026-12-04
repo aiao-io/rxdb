@@ -122,7 +122,7 @@
       "path": "../../packages/rxdb-i18n-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-angular/tsconfig.lib.json"
     }
   ]
 }

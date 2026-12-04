@@ -135,7 +135,7 @@ npm install @aiao/rxdb-plugin-working-tree-react
 npm install @aiao/rxdb-plugin-working-tree-vue
 ```
 
-Peer dependencies: `@aiao/rx`, `rxjs`; the framework bindings additionally need the matching `@aiao/rxdb-angular` / `@aiao/rxdb-react` / `@aiao/rxdb-vue`.
+Peer dependencies: `@aiao/rx`, `rxjs`; the framework bindings additionally need the matching `@aiao/rx-angular` / `@aiao/rx-react` / `@aiao/rx-vue`.
 
 :::info `switchBranch()` also needs the history plugin
 

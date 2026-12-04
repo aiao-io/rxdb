@@ -5,7 +5,7 @@ The Vue integration layer for [`@aiao/rxdb-plugin-tree`](../rxdb-plugin-tree/REA
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rxdb-vue @aiao/rxdb-plugin-tree-vue vue rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-tree @aiao/rx-vue @aiao/rxdb-plugin-tree-vue vue rxjs
 ```
 
 ## Usage
@@ -42,7 +42,7 @@ The four composables depend on the `TreeRepository` registered by the plugin; th
 | `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`    |
 | `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`     |
 
-All four are thin wrappers around [`useRepositoryQuery`](../rxdb-vue/README.md): they only decide "which repository method to query and what the default value is"; subscriptions and the lifecycle are entirely handled by `@aiao/rxdb-vue`'s effect scope.
+All four are thin wrappers around [`useRepositoryQuery`](../rx-vue/README.md): they only decide "which repository method to query and what the default value is"; subscriptions and the lifecycle are entirely handled by `@aiao/rx-vue`'s effect scope.
 
 The generics are narrowed to `TreeEntityType`: entities whose instances do not satisfy `ITreeEntity` (missing `createdAt` / `updatedAt`) are rejected at compile time.
 
@@ -50,7 +50,7 @@ Symmetric functionality across the three frameworks: see [`@aiao/rxdb-plugin-tre
 
 ## Migration
 
-These four composables used to be exported by `@aiao/rxdb-vue`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
+These four composables used to be exported by `@aiao/rx-vue`. Import them from this package instead; see the [tree-split migration notes](https://github.com/aiao-io/rxdb/blob/main/website/docs/migration/tree-split.md).
 
 ## License
 

@@ -1,5 +1,5 @@
 import { RxDB, RxDBBranch } from '@aiao/rx';
-import { useFindAll } from '@aiao/rxdb-angular';
+import { useFindAll } from '@aiao/rx-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,

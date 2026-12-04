@@ -1,3 +1,4 @@
+import { useRxDB } from '@aiao/rx-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import {
   StorageFetchError,
@@ -5,7 +6,6 @@ import {
   StorageMimeTypeMissingError,
   StorageOfflineError
 } from '@aiao/rxdb-plugin-storage';
-import { useRxDB } from '@aiao/rxdb-react';
 import { formatFileSize } from '@aiao/utils';
 import { Cloud, CloudDownload, File, RefreshCw, Trash2, Wifi, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

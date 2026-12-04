@@ -258,7 +258,7 @@ rxdb.storage
 ### Angular
 
 ```typescript
-import { useRxDB } from '@aiao/rxdb-angular';
+import { useRxDB } from '@aiao/rx-angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -283,7 +283,7 @@ export class FileUploadComponent {
 ### React
 
 ```tsx
-import { useRxDB } from '@aiao/rxdb-react';
+import { useRxDB } from '@aiao/rx-react';
 import { useState } from 'react';
 
 function FileUpload() {
@@ -311,7 +311,7 @@ function FileUpload() {
 
 ```vue
 <script setup>
-import { useRxDB } from '@aiao/rxdb-vue';
+import { useRxDB } from '@aiao/rx-vue';
 import { ref } from 'vue';
 
 const rxdb = useRxDB();

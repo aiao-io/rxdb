@@ -1,6 +1,6 @@
+import { useFindAll, useRxDB } from '@aiao/rx-react';
 import { SortableFileNode } from '@aiao/rx-test/entities';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useFindAll, useRxDB } from '@aiao/rxdb-react';
 import {
   ChevronDown,
   ChevronRight,

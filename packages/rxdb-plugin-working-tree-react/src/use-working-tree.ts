@@ -4,13 +4,13 @@
 //
 // 这条差异在 T110 上兑现了一次：`restore()` / `restoreSession()` 进核心之后，本端一个字段都
 // 不用加，另外两端各要补两格状态、两个方法声明与两行 computed。
+import { useRxDB } from '@aiao/rx-react';
 import {
   createWorkingTreeCommands,
   WORKING_TREE_INITIAL_ASYNC_STATES,
   type WorkingTreeAsyncStates,
   type WorkingTreeCommands
 } from '@aiao/rxdb-plugin-working-tree';
-import { useRxDB } from '@aiao/rxdb-react';
 import { useCallback, useMemo, useState } from 'react';
 
 /**

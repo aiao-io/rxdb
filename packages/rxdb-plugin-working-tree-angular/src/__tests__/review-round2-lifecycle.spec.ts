@@ -1,5 +1,5 @@
 import { RxDBError } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 import type { CommitResult, WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rxdb-plugin-working-tree';
 import {
   createWorkingTreeHookStubs,

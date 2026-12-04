@@ -21,9 +21,9 @@ module.exports = {
     '../packages/rxdb-adapter-http',
     '../packages/rxdb-adapter-miniprogram',
     // 框架集成
-    '../packages/rxdb-angular',
-    '../packages/rxdb-react',
-    '../packages/rxdb-vue',
+    '../packages/rx-angular',
+    '../packages/rx-react',
+    '../packages/rx-vue',
     // 实体模型
     '../packages/rx-model',
     '../packages/rx-model-angular',

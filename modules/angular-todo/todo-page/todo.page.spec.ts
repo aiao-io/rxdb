@@ -22,8 +22,8 @@ const entityMocks = vi.hoisted(() => {
   return { MockTask, save };
 });
 
-vi.mock('@aiao/rxdb-angular', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-angular')>();
+vi.mock('@aiao/rx-angular', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-angular')>();
   return { ...actual, useFindAll: angularMocks.useFindAll };
 });
 

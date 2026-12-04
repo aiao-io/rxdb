@@ -4,7 +4,7 @@ sidebar_label: 'RxDBProviderSet⟨T⟩'
 
 # RxDBProviderSet`<T>`
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L58)
+Defined in: [rxdb-react/src/rxdb-react.tsx:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L58)
 
 A set of mutually isolated RxDB Providers and read hooks.
 
@@ -22,7 +22,7 @@ A set of mutually isolated RxDB Providers and read hooks.
 RxDBProvider: RxDBProviderType<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L60)
+Defined in: [rxdb-react/src/rxdb-react.tsx:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L60)
 
 Provider component sharing a context with `useRxDB`.
 
@@ -34,7 +34,7 @@ Provider component sharing a context with `useRxDB`.
 useHasRxDBProvider: () => boolean;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L66)
+Defined in: [rxdb-react/src/rxdb-react.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L66)
 
 Whether this set's Provider exists in the component tree; independent of whether the database is ready or failed to create.
 
@@ -50,7 +50,7 @@ Whether this set's Provider exists in the component tree; independent of whether
 useRxDB: UseRxDB<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L62)
+Defined in: [rxdb-react/src/rxdb-react.tsx:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L62)
 
 Reads the database instance passed explicitly or from context; throws when it is not ready.
 
@@ -62,6 +62,6 @@ Reads the database instance passed explicitly or from context; throws when it is
 useRxDBOptional: UseRxDBOptional<T>;
 ```
 
-Defined in: [rxdb-react/src/rxdb-react.tsx:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/rxdb-react.tsx#L64)
+Defined in: [rxdb-react/src/rxdb-react.tsx:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/rxdb-react.tsx#L64)
 
 Reads the database instance passed explicitly or from context; returns `undefined` when it is not ready.

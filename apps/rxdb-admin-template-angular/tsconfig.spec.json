@@ -13,7 +13,7 @@
       "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-angular/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-search-angular/tsconfig.lib.json"

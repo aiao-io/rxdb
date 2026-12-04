@@ -1,6 +1,6 @@
 import { EntityList } from '@aiao/rx-model-react';
+import { useRxDB } from '@aiao/rx-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useRxDB } from '@aiao/rxdb-react';
 import { useParams } from 'react-router-dom';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 

@@ -11,7 +11,7 @@ const angularModelMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@aiao/rx-model-angular', () => angularModelMocks);
-vi.mock('@aiao/rxdb-angular', () => ({
+vi.mock('@aiao/rx-angular', () => ({
   useCount: () => ({ value: () => 0 })
 }));
 

@@ -20,9 +20,9 @@
 
 | 框架    | 绑定包                                   | 框架 peer 要求                                                                                                                       | RxJS     |
 | :------ | :--------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------- |
-| Angular | `@aiao/rxdb-angular`                     | `@angular/core 22.2.4`、`@angular/platform-browser 22.2.4`                                                                           | `^7.8.2` |
-| React   | `@aiao/rxdb-react`                       | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | `^7.8.0` |
-| Vue     | `@aiao/rxdb-vue`                         | `vue ^3.5.43`                                                                                                                        | `^7.8.0` |
+| Angular | `@aiao/rx-angular`                       | `@angular/core 22.2.4`、`@angular/platform-browser 22.2.4`                                                                           | `^7.8.2` |
+| React   | `@aiao/rx-react`                         | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | `^7.8.0` |
+| Vue     | `@aiao/rx-vue`                           | `vue ^3.5.43`                                                                                                                        | `^7.8.0` |
 | Angular | `@aiao/rx-model-angular`                 | `@angular/cdk 22.2.6`、`@angular/common 22.2.4`、`@angular/core 22.2.4`、`@angular/forms 22.2.4`、`@angular/platform-browser 22.2.4` | `^7.8.2` |
 | React   | `@aiao/rx-model-react`                   | `react ^19.3.0`                                                                                                                      | `^7.8.2` |
 | Vue     | `@aiao/rx-model-vue`                     | `vue ^3.5.43`                                                                                                                        | `^7.8.2` |

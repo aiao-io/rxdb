@@ -35,7 +35,7 @@
       "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-vue/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-search-vue/tsconfig.lib.json"

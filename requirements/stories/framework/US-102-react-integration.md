@@ -50,10 +50,10 @@ tags: [framework, react]
 
 ## 实现文件
 
-- `packages/rxdb-react/src/rxdb-react.tsx` — Provider + Hooks 核心
-- `packages/rxdb-react/src/hooks.ts` — Hooks 实现（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph hooks）
+- `packages/rx-react/src/rxdb-react.tsx` — Provider + Hooks 核心
+- `packages/rx-react/src/hooks.ts` — Hooks 实现（含 `useGraphNeighbors` / `useGraphPaths` 等 Graph hooks）
 - `packages/rxdb-plugin-tree-react/src/use-tree.ts` — Tree hooks（`useFindDescendants` 等，随 tree 插件外移）
-- `packages/rxdb-react/src/useInfiniteScroll.ts` — 无限滚动
+- `packages/rx-react/src/useInfiniteScroll.ts` — 无限滚动
 
 ## 参考
 

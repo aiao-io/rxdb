@@ -1,5 +1,5 @@
 import type { EntityStaticType } from '@aiao/rx';
-import { useRepositoryQuery, type RxDBResource, type UseOptions } from '@aiao/rxdb-angular';
+import { useRepositoryQuery, type RxDBResource, type UseOptions } from '@aiao/rx-angular';
 import type { TreeEntityType } from '@aiao/rxdb-plugin-tree';
 
 /**
@@ -7,7 +7,7 @@ import type { TreeEntityType } from '@aiao/rxdb-plugin-tree';
  *
  * @remarks
  * 四个函数都是 `useRepositoryQuery` 的薄包装：它们只决定「查哪个仓储方法、默认值是什么」，
- * 订阅、错误与加载状态全部由 `@aiao/rxdb-angular` 负责。
+ * 订阅、错误与加载状态全部由 `@aiao/rx-angular` 负责。
  * 与 React / Vue 绑定层同名同形——三端 API 对称是硬要求。
  *
  * @packageDocumentation

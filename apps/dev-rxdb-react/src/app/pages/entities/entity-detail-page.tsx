@@ -1,5 +1,5 @@
 import { EntityDetail, type EntityFormData } from '@aiao/rx-model-react';
-import { useRxDB } from '@aiao/rxdb-react';
+import { useRxDB } from '@aiao/rx-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 /**

@@ -80,7 +80,7 @@
       "path": "../../packages/rxdb-plugin-workspace/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-react/tsconfig.lib.json"
+      "path": "../../packages/rx-react/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-test/tsconfig.lib.json"

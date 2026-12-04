@@ -1,5 +1,5 @@
 import { RxDB, uuid } from '@aiao/rx';
-import { useFindAll, useSyncState } from '@aiao/rxdb-angular';
+import { useFindAll, useSyncState } from '@aiao/rx-angular';
 import { CdkPortal } from '@angular/cdk/portal';
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';

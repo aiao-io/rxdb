@@ -91,7 +91,7 @@ RxDB 侧的复验入口：
 [`RepositorySyncStatus`](../packages/rxdb-plugin-sync/src/get-repository-sync-status.ts)、
 [`RxDBTabsGateway`](../packages/rx/src/gateway/RxDBTabsGateway.ts)、
 [`LeaderElection`](../packages/utils/src/@browser/leader-election.ts)、
-[`RxDBResource`](../packages/rxdb-react/src/hooks.ts)、
+[`RxDBResource`](../packages/rx-react/src/hooks.ts)、
 [`MigrationType`](../packages/rx/src/rxdb.interface.ts)、
 [`createConnectorNegotiation`](../packages/rxdb-devtools/src/v2/negotiation-connector.ts)、
 [`DEVTOOLS_CAPABILITIES`](../packages/rxdb-devtools/src/v2/capability.ts)、
@@ -160,7 +160,7 @@ RFC 只是提案通道，接受后并入对应节点；文档站从这棵树派�
 - **迁移发布纪律**：系统 schema 与 change codec 版本水位、桥接版本三道门与 `migration-release-gate`；LiveStore 靠重建投影和重置本地存储处理格式变化。
 - **验证体系**：跨后端共享套件、DevTools 一致性套件、带阈值的性能门禁；LiveStore 把适配器与框架一致性套件、性能阈值记在自己的差距台账里。
 - **面向 AI 的发布产物**：核心包附带 Agent Skill（[US-602](stories/tooling/US-602-ai-comprehensible-artifacts.md)），与 LiveStore 随包附带文档的做法等价。
-- **本地 UI 状态**：[`usePersistedState`](../packages/rxdb-react/src/use-persisted-state.ts) 与[工作空间草稿缓存](../website/docs/plugins/rxdb-plugin-workspace/README.md)已覆盖 client document 的主要用途；LiveStore 自己的 RFC 0003 也在提议移除 client document API。
+- **本地 UI 状态**：[`usePersistedState`](../packages/rx-react/src/use-persisted-state.ts) 与[工作空间草稿缓存](../website/docs/plugins/rxdb-plugin-workspace/README.md)已覆盖 client document 的主要用途；LiveStore 自己的 RFC 0003 也在提议移除 client document API。
 
 ## 建议借鉴方向
 

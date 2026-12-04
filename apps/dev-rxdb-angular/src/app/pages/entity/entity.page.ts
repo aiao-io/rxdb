@@ -1,5 +1,5 @@
 import { getEntityMetadata, RxDB } from '@aiao/rx';
-import { useCount } from '@aiao/rxdb-angular';
+import { useCount } from '@aiao/rx-angular';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';

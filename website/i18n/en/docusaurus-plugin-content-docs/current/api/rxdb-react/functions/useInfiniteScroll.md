@@ -4,7 +4,7 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rxdb-react/src/useInfiniteScroll.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-react/src/useInfiniteScroll.ts#L106)
+Defined in: [rxdb-react/src/useInfiniteScroll.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-react/src/useInfiniteScroll.ts#L106)
 
 Provides infinite-scroll state backed by RxDB cursor queries.
 

@@ -11,7 +11,7 @@
  */
 import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
 import type { EntityFormData, FormFieldConfig } from '@aiao/rx-model';
-import { RxDBProvider, type RxDBSource } from '@aiao/rxdb-react';
+import { RxDBProvider, type RxDBSource } from '@aiao/rx-react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { Activity, type JSX } from 'react';
 import { BehaviorSubject, EMPTY, firstValueFrom, Subject, throwError, type Observable } from 'rxjs';

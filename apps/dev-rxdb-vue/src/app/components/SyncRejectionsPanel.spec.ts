@@ -8,7 +8,7 @@
  */
 import { RxDB, SyncStateHub } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
-import { provideRxDB } from '@aiao/rxdb-vue';
+import { provideRxDB } from '@aiao/rx-vue';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';

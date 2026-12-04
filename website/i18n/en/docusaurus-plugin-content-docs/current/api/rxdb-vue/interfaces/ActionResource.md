@@ -4,7 +4,7 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rxdb-vue/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-action.ts#L11)
+Defined in: [rxdb-vue/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-action.ts#L11)
 
 The wrapped async action.
 
@@ -23,7 +23,7 @@ The wrapped async action.
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rxdb-vue/src/use-action.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-action.ts#L21)
+Defined in: [rxdb-vue/src/use-action.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-action.ts#L21)
 
 Calls the wrapped async function.
 
@@ -51,6 +51,6 @@ Any error thrown by the wrapped function bubbles up as-is (not swallowed, not no
 readonly isPending: ComputedRef<boolean>;
 ```
 
-Defined in: [rxdb-vue/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-vue/src/use-action.ts#L13)
+Defined in: [rxdb-vue/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-vue/src/use-action.ts#L13)
 
 Whether there **remain** calls in flight; counts outstanding calls, not a boolean flag.

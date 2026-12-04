@@ -1,4 +1,5 @@
 import type { WorktreeTableSet } from '@aiao/rx';
+import { useRxDB } from '@aiao/rx-vue';
 import {
   createWorktreeCommands,
   readMountedWorktreeTableSet,
@@ -12,7 +13,6 @@ import {
   type WorktreeTarget,
   type WorktreeView
 } from '@aiao/rxdb-plugin-working-tree';
-import { useRxDB } from '@aiao/rxdb-vue';
 import { computed, onScopeDispose, shallowRef, type ComputedRef } from 'vue';
 
 /**

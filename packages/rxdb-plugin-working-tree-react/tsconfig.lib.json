@@ -30,7 +30,7 @@
       "path": "../rxdb-plugin-working-tree/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-react/tsconfig.lib.json"
+      "path": "../rx-react/tsconfig.lib.json"
     },
     {
       "path": "../rx/tsconfig.lib.json"
