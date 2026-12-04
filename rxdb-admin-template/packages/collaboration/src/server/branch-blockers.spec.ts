@@ -644,3 +644,23 @@ describe('来源链有深度上限、在取锁之前一次读完（RV-01a239c809
     expect(governance.find(item => item.prId === 'cr-a')).not.toHaveProperty('lineageTooLong');
   });
 });
+
+describe('来源分支被删除之后（ADMIN-US-253 技术笔记「来源链断开的口径」，默认做法，待产品确认）', () => {
+  it('删除是软删除、来源链不断：一键合并与合并照样按已删除的「调价」A 上的退回修改与讨论拒绝（review，不是内部错误）；拦截项在已关闭的 A 上照常撤销与解决，之后合并成功', async () => {
+    const space = await withdrawnA();
+    await forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘');
+    await act(space, { type: 'delete_task', taskId: 'tiaojia', expectedRevision: 0 }, jia);
+    expect(space.state.tasks['tiaojia'].deletedAt).not.toBeNull();
+    const before = untouched(space);
+    expect(await refusal(() => mergeBranch(space, 'copy'))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    expect(untouched(space)).toEqual(before);
+    await submit(space, 'cr-c', '调价二 C', 'copy');
+    expect(await refusal(() => merge(space, 'cr-c', admin))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    const governance = (await space.summary(admin)).governance.find(item => item.prId === 'cr-c');
+    expect(governance).toMatchObject({ requests: [{ id: 'cr-a', taskId: 'tiaojia', branch: '调价' }] });
+    await dismiss(space, 'cr-a', admin);
+    await resolve(space, 't-a', jia);
+    await merge(space, 'cr-c', admin);
+    expect(space.state.prs['cr-c'].status).toBe('merged');
+  });
+});

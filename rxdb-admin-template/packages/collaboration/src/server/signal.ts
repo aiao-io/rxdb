@@ -22,7 +22,11 @@ export function broadcastOf(changes: WorkspaceChanges): Broadcast {
   mark('members', changes.members.length > 0 || changes.invitations.length > 0);
   mark('policy', changes.policy !== null);
   mark('schema', changes.schema !== null);
-  mark('tasks', changes.tasks.length > 0 || Object.keys(changes.heads).length > 0);
+  // 分支的改名、归档、恢复与删除（ADMIN-US-253）同属 tasks 类：其他成员与设备靠现有的重读跟上，不另设广播类别
+  mark(
+    'tasks',
+    changes.tasks.length > 0 || Object.keys(changes.heads).length > 0 || Object.keys(changes.states).length > 0
+  );
   mark('prs', changes.prs.created.length > 0 || changes.prs.updated.length > 0);
   const details = [
     ...changes.candidates.map(candidate => candidate.prId),

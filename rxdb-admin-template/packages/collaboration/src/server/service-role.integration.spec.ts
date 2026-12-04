@@ -10,7 +10,7 @@ import { CollaborationRepository } from './repository.js';
 import { servicePasswordStatement, serviceRole } from './service-role.js';
 
 /**
- * 协作专用数据库角色的权限边界（ADMIN-US-220 AC#4）：它能执行全部命令（见 `contract.integration.spec.ts` 的「全部 24 种命令」，
+ * 协作专用数据库角色的权限边界（ADMIN-US-220 AC#4）：它能执行全部命令（见 `contract.integration.spec.ts` 的「全部 28 种命令」，
  * 两个入口都以它连库），这里证明它做不了协作之外的事——不是超级用户、不能绕过行级安全、读写不了 auth 等其他 schema、
  * 改不了表结构与行级策略、读不到初始化密钥、不能改写只追加的表、不能直接写 realtime、不能借别的角色的身份；
  * 迁移里没有口令，角色只在部署步骤设置口令之后才能登录。
@@ -226,6 +226,103 @@ describe('协作专用数据库角色只拥有协作所需的权限（ADMIN-US-2
     await applyMigrations(owner);
     expect(await grants()).toEqual(['INSERT', 'SELECT']);
   });
+  it('分支的可变状态（ADMIN-US-253）：专用角色对 task_states 只有 SELECT、INSERT 与七列的 UPDATE，改不了标识三列、不能删除；anon 与 authenticated 没有任何权限；登记分支时插入后触发器以专用角色的权限写下初始状态行；重跑迁移后授权不变', async () => {
+    const grants = async () => {
+      const table = await owner.query<{ grantee: string; privilege_type: string }>(
+        `SELECT grantee, privilege_type FROM information_schema.role_table_grants
+         WHERE table_schema = 'admin_private' AND table_name = 'task_states' AND grantee <> 'postgres' ORDER BY 1, 2`
+      );
+      const columns = await owner.query<{ grantee: string; column_name: string }>(
+        `SELECT grantee, column_name FROM information_schema.column_privileges
+         WHERE table_schema = 'admin_private' AND table_name = 'task_states' AND privilege_type = 'UPDATE'
+           AND grantee <> 'postgres' ORDER BY 1, 2`
+      );
+      return {
+        table: table.rows.map(row => `${row.grantee}:${row.privilege_type}`),
+        update: columns.rows.map(row => `${row.grantee}:${row.column_name}`)
+      };
+    };
+    const expected = {
+      table: [`${serviceRole}:INSERT`, `${serviceRole}:SELECT`],
+      update: ['archived_at', 'changed_at', 'changed_by', 'deleted_at', 'name', 'owner_id', 'revision'].map(
+        column => `${serviceRole}:${column}`
+      )
+    };
+    expect(await grants()).toEqual(expected);
+    for (const sql of [
+      'SELECT task_id, name, owner_id, archived_at, deleted_at, revision, changed_at, changed_by FROM admin_private.task_states',
+      "UPDATE admin_private.task_states SET name = 'x', archived_at = 1, deleted_at = 1, revision = revision + 1 WHERE false"
+    ])
+      expect(await asService(sql), sql).toBe('ok');
+    for (const sql of [
+      "UPDATE admin_private.task_states SET task_id = 'x'",
+      "UPDATE admin_private.task_states SET team_id = 'x'",
+      'DELETE FROM admin_private.task_states',
+      'TRUNCATE admin_private.task_states'
+    ])
+      expect(await asService(sql), sql).toMatch(/permission denied/);
+    // 专用角色登记一条分支（命令路径的 task、fork、首次推送登记与接替登记都只往分支表插一行）：同一事务里得到初始状态行
+    const root = await owner.query<{ id: string }>(
+      "SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND kind = 'baseline'",
+      [workspace.teamId, workspace.appId]
+    );
+    const client = new pg.Client({ ...connection, user: serviceRole, password });
+    await client.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `INSERT INTO admin_private.tasks(team_id, app_id, id, name, owner_id, base) VALUES ($1, $2, 'states', '状态', 'owner', $3)`,
+        [workspace.teamId, workspace.appId, root.rows[0].id]
+      );
+      const states = await client.query(
+        `SELECT name, owner_id, archived_at, deleted_at, revision, changed_at, changed_by FROM admin_private.task_states
+         WHERE team_id = $1 AND app_id = $2 AND task_id = 'states'`,
+        [workspace.teamId, workspace.appId]
+      );
+      expect(states.rows).toEqual([
+        {
+          name: '状态',
+          owner_id: 'owner',
+          archived_at: null,
+          deleted_at: null,
+          revision: 0,
+          changed_at: null,
+          changed_by: null
+        }
+      ]);
+    } finally {
+      await client.query('ROLLBACK');
+      await client.end();
+    }
+    await applyMigrations(owner);
+    expect(await grants()).toEqual(expected);
+  });
+  it('单独重跑 202611180001 后专用角色的表与列权限逐项不变：之后的迁移在 admin_private 里建的表（分支的可变状态，ADMIN-US-253）在同一个事务里授回，按名称重跑全部迁移期间命令入口不失去权限', async () => {
+    // 202611180001 先 REVOKE ALL ON ALL TABLES IN SCHEMA admin_private，再只授回它列出的表；部署按名称重跑全部迁移、每个文件一个事务，
+    // 之后的迁移建的表若不在这里授回，从它提交到建表的迁移再次授予之间，专用角色读不了、也插不进这些表（命令入口报内部错误）
+    const privileges = async () =>
+      (
+        await owner.query<{ relation: string; privilege: string; column_name: string }>(
+          `SELECT table_schema || '.' || table_name AS relation, privilege_type AS privilege, '' AS column_name
+             FROM information_schema.table_privileges WHERE grantee = $1
+           UNION ALL SELECT table_schema || '.' || table_name, privilege_type, column_name
+             FROM information_schema.column_privileges WHERE grantee = $1
+           ORDER BY 1, 2, 3`,
+          [serviceRole]
+        )
+      ).rows;
+    const before = await privileges();
+    expect(before).toContainEqual({ relation: 'admin_private.task_states', privilege: 'INSERT', column_name: '' });
+    expect(before).toContainEqual({
+      relation: 'admin_private.task_states',
+      privilege: 'UPDATE',
+      column_name: 'revision'
+    });
+    const migration = (await readMigrations()).find(item => item.name === '202611180001_service_role.sql')!;
+    await owner.query(migration.sql);
+    expect(await privileges()).toEqual(before);
+  });
+
   it('读写不了 auth、storage、vault 与 realtime，只能经定义者函数向协作私有频道广播', async () => {
     for (const sql of [
       'SELECT * FROM auth.users',
@@ -300,7 +397,8 @@ describe('协作专用数据库角色只拥有协作所需的权限（ADMIN-US-2
     const policies = await owner.query(
       "SELECT count(*)::int AS count FROM pg_policies WHERE policyname = 'admin_collaboration_service'"
     );
-    expect(policies.rows[0]).toEqual({ count: 22 });
+    // 202611180001 循环建的 22 张表，加上分支的可变状态表（ADMIN-US-253，202612050253 自己建策略）
+    expect(policies.rows[0]).toEqual({ count: 23 });
   });
   it('第一次迁移之后再重复执行，schema、表与函数的 ACL 逐项相同（含顺序），结构导出因此逐字节一致（ADMIN-US-217 AC#1）', async () => {
     // pg_dump 按 ACL 数组的顺序逐条写 GRANT：语义相同但顺序变了，两次导出就不一样。上一个用例已经重跑过一次，这里再跑一次，

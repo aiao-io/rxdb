@@ -5,16 +5,20 @@ import {
   type Command,
   type Environment,
   type Identity,
+  type MentionedNoticeDetails,
+  type MergedNoticeDetails,
+  type NoticeKind,
   type PrNoticeKind,
   type PullRequest,
   type RequestNoticeKind,
+  type ReturnedNoticeDetails,
   type StageProgress,
   type StageReadyNoticeDetails,
   type Thread,
   type Workspace
 } from '../model.js';
 import { protectionOf } from '../protection.js';
-import { authorize, expected, openPr, prFor, unmergedPr } from './access.js';
+import { authorize, expected, openPr, prFor, taskFor, unmergedPr } from './access.js';
 import { preloaded, type Facts, type Plan, type Run } from './plan.js';
 
 /** 能收通知的成员：仍是有效成员、持有查看权，且不是操作者本人（契约 C07「操作者本人不收到自己这一步的通知」）。 */
@@ -24,20 +28,20 @@ const reachable = (state: Workspace, actorId: string, id: string) => {
 };
 
 /**
- * 给变更请求的订阅者与被提及者写通用的变更请求通知（`change-request`）。`except` 是同一事件里已经按类别收到通知的成员
- * （ADMIN-US-262：同一事件对同一人只写一条，具体类别优先），他们不再收这一条。
+ * 给变更请求的订阅者写通用的变更请求通知（`change-request`，「有新动态」）。被提及人另写「被提及」（ADMIN-US-263 AC#8，见
+ * {@link notifyMembers}），不在这里。`except` 是同一事件里已经按类别收到通知的成员（ADMIN-US-262、ADMIN-US-263：同一事件对同一人只写
+ * 一条，具体类别优先），他们不再收这一条。
  */
 export function notify(
   state: Workspace,
   userId: string,
   prId: string,
   threadId: string | null,
-  mentions: string[],
   env: Environment,
   except: ReadonlySet<string> = new Set()
 ): void {
   const pr = prFor(state, prId);
-  for (const id of new Set([...pr.subscribers, ...mentions])) {
+  for (const id of new Set(pr.subscribers)) {
     if (except.has(id) || !reachable(state, userId, id)) continue;
     state.notifications.push({
       id: env.id(),
@@ -54,14 +58,23 @@ export function notify(
 }
 /**
  * 按类别写给指定成员的通知的类别与详情（{@link notifyMembers}）：一步送审的三类（ADMIN-US-262）详情为空；后续阶段可以审核了
- * （ADMIN-US-263）带批准人与阶段。详情只有标识，不含标题、记录值与评论正文。
+ * （ADMIN-US-263）带批准人与阶段；被提及、被退回修改带操作者，已合并带合并人（ADMIN-US-263 AC#8），被提及另带所在的讨论。详情只有标识，
+ * 不含标题、记录值、评论正文与退回原因。
  */
 export type PrNoticeContent =
   | { readonly kind: RequestNoticeKind; readonly details: Record<string, never> }
-  | { readonly kind: Extract<PrNoticeKind, 'stage-ready'>; readonly details: StageReadyNoticeDetails };
+  | { readonly kind: Extract<PrNoticeKind, 'stage-ready'>; readonly details: StageReadyNoticeDetails }
+  | {
+      readonly kind: Extract<NoticeKind, 'mentioned'>;
+      readonly details: MentionedNoticeDetails;
+      readonly threadId: string;
+    }
+  | { readonly kind: Extract<NoticeKind, 'returned'>; readonly details: ReturnedNoticeDetails }
+  | { readonly kind: Extract<NoticeKind, 'merged'>; readonly details: MergedNoticeDetails };
 /**
- * 按类别给指定的成员写变更请求通知（ADMIN-US-262：被请求审核、被请求合并、有新版本；ADMIN-US-263：后续阶段可以审核了）：每人至多一条，
- * 带变更请求标识与它此刻的合并预览，详情见 {@link PrNoticeContent}（通知不含记录内容）；操作者本人、已不是有效成员或没有查看权的不写。
+ * 按类别给指定的成员写变更请求通知（ADMIN-US-262：被请求审核、被请求合并、有新版本；ADMIN-US-263：后续阶段可以审核了、被提及、被退回修改、
+ * 已合并）：每人至多一条，带变更请求标识与它此刻的合并预览，详情见 {@link PrNoticeContent}（通知不含记录内容）；操作者本人、已不是有效
+ * 成员或没有查看权的不写（不是成员的标识、已移除或停用的成员都收不到）。被提及的通知指向所在的讨论（`content.threadId`），其余为 null。
  *
  * @param state - 局部状态（引擎的副本）
  * @param actorId - 操作者
@@ -180,6 +193,44 @@ export function notifyNewVersion(state: Workspace, actorId: string, pr: PullRequ
     env
   );
 }
+/**
+ * 审核结论与合并的结果（ADMIN-US-263 AC#8，契约 C07「需要处理与通知」），由引擎在命令执行之后、写订阅者的通用通知之前调用：
+ * - 审核（批准或退回修改）：审核者加进这条变更请求的订阅者（已在其中的不重复），此后收「有新动态」；退回修改另给变更请求作者与来源分支的
+ *   当前所有者各写一条「被退回修改」，详情只有退回人。
+ * - 合并：给同一组人各写一条「已合并」，详情只有合并人（命令结果的 `mergedBy`，合并人不一定是调用者——批准并合并与自动合并见步骤四）。
+ *
+ * 收件人经 {@link notifyMembers} 过滤：操作者本人、已不是有效成员或没有查看权的不写；作者就是所有者时只写一条。引擎随后按「已收到
+ * 具体类别的人不再收通用通知」写订阅者的「有新动态」，同一事件对同一人只写一条。其余命令什么都不做。作者与来源分支在审核与合并的加载里
+ * 都已读到（`taskFor()`）。
+ *
+ * @param state - 局部状态（引擎的副本，命令已执行）
+ * @param actorId - 操作者
+ * @param command - 命令
+ * @param result - 命令结果：合并的带合并人
+ * @param env - 当前时间与标识生成器
+ */
+export function notifyOutcome(
+  state: Workspace,
+  actorId: string,
+  command: Command,
+  result: Record<string, unknown>,
+  env: Environment
+): void {
+  if (command.type === 'review') {
+    const pr = prFor(state, command.prId);
+    if (!pr.subscribers.includes(actorId)) pr.subscribers.push(actorId);
+    if (command.decision !== 'request_changes') return;
+    notifyMembers(state, actorId, pr, { kind: 'returned', details: { actorId } }, concerned(state, pr), env);
+    return;
+  }
+  if (command.type !== 'merge') return;
+  const mergedBy = result['mergedBy'];
+  if (typeof mergedBy !== 'string') throw new Error('The merge result does not name the merger');
+  const pr = prFor(state, command.prId);
+  notifyMembers(state, actorId, pr, { kind: 'merged', details: { mergedBy } }, concerned(state, pr), env);
+}
+/** 被退回修改与已合并的收件人：变更请求作者与来源分支的当前所有者（ADMIN-US-254 移交之后两者可能不同）。 */
+const concerned = (state: Workspace, pr: PullRequest) => [pr.authorId, taskFor(state, pr.taskId).ownerId];
 /** 评论锚点需要预加载的数据：锚定的那条记录在候选结果、来源与目标三处的取值；其余讨论命令不需要。 */
 export function discussionPlan(state: Workspace, user: Identity, command: Command): Plan | undefined {
   if (command.type === 'thread') {
@@ -211,7 +262,7 @@ export function discussionCommand(
     const id = env.id();
     thread.comments.push({ id, authorId: user.id, body: command.body, deleted: false, revision: 0, at: env.now });
     thread.revision++;
-    notify(state, user.id, thread.prId, thread.id, command.mentions, env);
+    discussed(state, user.id, prFor(state, thread.prId), thread.id, command.mentions, env);
     return { commentId: id };
   }
   if (command.type === 'edit_comment') {
@@ -304,8 +355,26 @@ function startThread(
     revision: 0,
     comments: [{ id: env.id(), authorId: user.id, body: command.body, deleted: false, revision: 0, at: env.now }]
   };
-  notify(state, user.id, pr.id, command.id, command.mentions, env);
+  discussed(state, user.id, pr, command.id, command.mentions, env);
   return { threadId: command.id };
+}
+/**
+ * 发起讨论与回复的通知（ADMIN-US-263 AC#8）：被提及人各写一条「被提及」（带讨论标识，详情只有发言人）；其余订阅者写「有新动态」，已收到
+ * 「被提及」的订阅者不再另收（同一事件对同一人只写一条）。被提及的标识不必是成员（命令只核对形状，至多 100 个），不是有效成员、没有查看权
+ * 的与发言人自己都不写（{@link notifyMembers}）。
+ */
+function discussed(
+  state: Workspace,
+  actorId: string,
+  pr: PullRequest,
+  threadId: string,
+  mentions: readonly string[],
+  env: Environment
+): void {
+  const from = state.notifications.length;
+  notifyMembers(state, actorId, pr, { kind: 'mentioned', details: { actorId }, threadId }, mentions, env);
+  const mentioned = new Set(state.notifications.slice(from).map(notice => notice.userId));
+  notify(state, actorId, pr.id, threadId, env, mentioned);
 }
 /** 锚定的记录必须存在于候选结果、来源或目标之一，字段锚点还要存在于其中某一份的这条记录里。 */
 function validateAnchor(command: Extract<Command, { type: 'thread' }>, facts: Facts): void {

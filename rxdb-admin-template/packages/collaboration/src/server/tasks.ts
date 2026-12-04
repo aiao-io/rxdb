@@ -24,6 +24,17 @@ type MergeBranch = Extract<Command, { type: 'merge_branch' }>;
 type PrState = Extract<Command, { type: 'pr_state' }>;
 type Upload = Extract<Command, { type: 'upload' }>;
 type Succeed = Extract<Command, { type: 'succeed' }>;
+/** 改名、归档、恢复与删除已登记的分支（ADMIN-US-253）。 */
+type StateCommand = Extract<Command, { type: 'rename_task' | 'archive_task' | 'restore_task' | 'delete_task' }>;
+const stateCommands: readonly Command['type'][] = ['rename_task', 'archive_task', 'restore_task', 'delete_task'];
+const isStateCommand = (command: Command): command is StateCommand => stateCommands.includes(command.type);
+/**
+ * 新登记的分支的初始状态（ADMIN-US-253）：没有归档、没有删除、修订号 0、从未变化。PostgreSQL 上状态行由分支表的插入触发器以同样的初值写入
+ * （迁移 `202612050253_branch_states.sql`），内存存储随分支行一起存下。
+ */
+const initialState: Readonly<
+  Pick<Task, 'archivedAt' | 'deletedAt' | 'stateRevision' | 'stateChangedAt' | 'stateChangedBy'>
+> = { archivedAt: null, deletedAt: null, stateRevision: 0, stateChangedAt: null, stateChangedBy: null };
 
 /** 分支是否已合并，见 `access.ts` 的 {@link branchMerged}。 */
 const merged = (state: Workspace, task: Task) => branchMerged(state, task.id);
@@ -35,6 +46,16 @@ const ongoing = (pr: PullRequest) => pr.status === 'draft' || pr.status === 'rev
  */
 function assertNotSucceeded(task: Task): void {
   demand(!task.succeededBy, 'state', '此分支已被接替，请在更新后的分支上继续', { successorId: task.succeededBy });
+}
+/** 已归档或已删除（ADMIN-US-253）：在送审与一键合并的判定表里同已合并一样是终态。 */
+const closed = (task: Task) => task.archivedAt !== null || task.deletedAt !== null;
+/**
+ * 已归档、已删除的分支（ADMIN-US-253，契约 C09）不能推送、送审、一键合并、更新，也不能在它上面新建或重开变更请求，以 state 拒绝；另存为
+ * 新分支（`fork`）不受影响（AC#16 的出路）。已删除的先报：删除不能撤销，已归档的还能恢复。分支要经加载器的 `task()` 读出（带状态行）。
+ */
+function assertOpen(task: Task): void {
+  demand(task.deletedAt === null, 'state', '此分支已删除');
+  demand(task.archivedAt === null, 'state', '此分支已归档');
 }
 /** 版本链里的版本标识与改动到的记录（排好序）：上传、另存分叉与接替登记都只按这些记录推导父内容。 */
 function chainScope(commits: readonly Commit[]) {
@@ -150,10 +171,12 @@ export function taskCommand(
       head: state.head,
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      ...initialState
     };
     return { taskId: command.id, head: state.head };
   }
+  if (isStateCommand(command)) return branchState(state, user, command, env);
   if (command.type === 'upload') return upload(state, user, command, env, run);
   if (command.type === 'fork') return fork(state, user, command, run);
   if (command.type === 'succeed') return succeed(state, user, command, run);
@@ -162,6 +185,7 @@ export function taskCommand(
     const task = taskFor(state, command.taskId);
     editTask(state, user, task);
     assertNotSucceeded(task);
+    assertOpen(task);
     // 合并之后来源分支是终态（C09、C12）：不能再在它上面建变更请求，与推送同一句
     demand(!merged(state, task), 'state', '此分支已合并，请新建分支');
     demand(task.head !== task.base, 'empty', '先推送分支的修改再创建变更请求');
@@ -194,8 +218,8 @@ export function taskCommand(
  * 送审的校验（ADMIN-US-262，契约 C04 修订第 ① 项、C09）：调用者是分支所有者且有 edit（forbidden）；分支头就是对话框里写明的
  * `expectedSource`（stale，对话框重读后再确认，审核的因此就是用户看到的那个版本）；其余按界面同一张判定表（`submission.ts`）：
  * 分支没有已合并的变更请求（state）；没有待审核的变更请求（exists）；分支有已推送的版本（empty）；有升级前的草稿时请求的标识就是它，
- * 没有草稿时标识没被占用（exists）。已被接替的分支以 state 拒绝（ADMIN-US-256）；归档、删除的状态由 ADMIN-US-253 引入，交付时作为判定表的
- * 终态同样以 state 拒绝。
+ * 没有草稿时标识没被占用（exists）。已被接替的分支以 state 拒绝（ADMIN-US-256）；已归档、已删除的分支同样以 state 拒绝（ADMIN-US-253，
+ * 判定表里按终态传入）。
  *
  * @returns 分支，以及要原地送审的草稿（没有时为 undefined）
  */
@@ -203,6 +227,7 @@ function submitGuards(state: Workspace, user: Identity, command: Submit) {
   const task = taskFor(state, command.taskId);
   editTask(state, user, task);
   assertNotSucceeded(task);
+  assertOpen(task);
   expected(task.head, command.expectedSource);
   // 与「我的修改」页、分支菜单同一张判定表（`submission.ts`）：所有者与编辑权上面已核对，未推送条数只有本机知道，按 0 算；
   // 合并权不计：有合并权的成员同样可以送审或请求合并（例如变更请求页上升级前未送审的那一条），一键合并走 `merge_branch`
@@ -210,7 +235,7 @@ function submitGuards(state: Workspace, user: Identity, command: Submit) {
     protection: protectionOf(state.policy.stages),
     canEdit: true,
     canMerge: false,
-    branch: { owner: true, pushed: task.head !== task.base, closed: false },
+    branch: { owner: true, pushed: task.head !== task.base, closed: closed(task) },
     prs: Object.values(state.prs).filter(pr => pr.taskId === task.id),
     unpushed: 0
   });
@@ -256,13 +281,14 @@ function mergeBranchGuards(state: Workspace, user: Identity, command: MergeBranc
     '没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并'
   );
   assertNotSucceeded(task);
+  assertOpen(task);
   demand(protectionOf(state.policy.stages) === 'none', 'state', '主干保护需要审核，请先送审');
   expected(task.head, command.expectedSource);
   const decision = mainActionOf({
     protection: 'none',
     canEdit: true,
     canMerge: true,
-    branch: { owner: true, pushed: task.head !== task.base, closed: false },
+    branch: { owner: true, pushed: task.head !== task.base, closed: closed(task) },
     prs: Object.values(state.prs).filter(pr => pr.taskId === task.id),
     unpushed: 0
   });
@@ -313,6 +339,7 @@ function opened(state: Workspace, user: Identity, command: Submit, task: Task): 
 }
 /**
  * 改状态的校验：可管理、修订号一致、不是已合并的变更请求；改为待审核或草稿（重开）时分支不能已合并、不能已被接替（C09：两者都是终态），
+ * 不能已归档或已删除（ADMIN-US-253），
  * 分支上也不能已有别的进行中的变更请求。改为待审核只接受已关闭与草稿：已是待审核的再改一次不改状态，却会重算预览、作废批准并再次
  * 给全体审核者或合并者写被请求审核或被请求合并（RV-01a238dd36e6789fb01a3ad53c31e83a），按 state 拒绝。
  */
@@ -326,6 +353,7 @@ function prStateGuards(state: Workspace, user: Identity, command: PrState) {
   demand(command.status !== 'review' || pr.status !== 'review', 'state', '变更请求已在审核中');
   demand(!merged(state, task), 'state', '此分支已合并，请新建分支');
   assertNotSucceeded(task);
+  assertOpen(task);
   demand(
     !Object.values(state.prs).some(other => other.id !== pr.id && other.taskId === pr.taskId && ongoing(other)),
     'exists',
@@ -348,7 +376,8 @@ function prState(state: Workspace, user: Identity, command: PrState, env: Enviro
   return { prId: pr.id, revision: pr.revision, at: env.now, ...previewSummary(preview) };
 }
 /**
- * 上传要用的分支：已在云端登记的照常取（已被接替的以 state 拒绝，ADMIN-US-256；带登记信息时起点必须与已登记的一致）；还没登记时要求带
+ * 上传要用的分支：已在云端登记的照常取（已被接替的以 state 拒绝，ADMIN-US-256；已归档、已删除的同样以 state 拒绝，ADMIN-US-253；带登记信息
+ * 时起点必须与已登记的一致）；还没登记时要求带
  * 登记信息并有编辑权，返回 undefined，由上传在同一个事务里写入分支行（ADMIN-US-229）。
  */
 function registeredTask(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>) {
@@ -356,6 +385,7 @@ function registeredTask(state: Workspace, user: Identity, command: Extract<Comma
   if (task) {
     editTask(state, user, task);
     assertNotSucceeded(task);
+    assertOpen(task);
     demand(!command.register || command.register.base === task.base, 'invalid', '登记信息与云端的分支不一致');
     return task;
   }
@@ -388,7 +418,8 @@ function register(state: Workspace, user: Identity, command: Extract<Command, { 
     head: declared.base,
     originTaskId: null,
     succeededFrom: null,
-    originBase
+    originBase,
+    ...initialState
   };
 }
 /**
@@ -417,9 +448,9 @@ function upload(state: Workspace, user: Identity, command: Upload, env: Environm
   return { taskId: task.id, head, preview: { prId: reviewing.id, ...previewSummary(preview) } };
 }
 /**
- * 另存为新分支（C03）：已被接替的分支照样可以另存（ADMIN-US-256 AC#4 的出路之一）。另存不是接替：新分支不继承接替关系（接替自为 null，
- * 「被谁接替」只在读取时现算，不随原分支带过来）；起点与原起点沿用原分支的——新分支上的版本接在原分支的版本链上，原起点仍是这段内容
- * 第一次更新之前的起点。
+ * 另存为新分支（C03）：已被接替的分支照样可以另存（ADMIN-US-256 AC#4 的出路之一），已归档、已删除的分支同样可以（ADMIN-US-253 AC#16 的
+ * 出路）。另存不是接替：新分支不继承接替关系（接替自为 null，「被谁接替」只在读取时现算，不随原分支带过来），也不继承原分支的状态（取初始
+ * 状态）；起点与原起点沿用原分支的——新分支上的版本接在原分支的版本链上，原起点仍是这段内容第一次更新之前的起点。
  */
 function fork(state: Workspace, user: Identity, command: Extract<Command, { type: 'fork' }>, run: Run) {
   const original = taskFor(state, command.taskId);
@@ -436,7 +467,8 @@ function fork(state: Workspace, user: Identity, command: Extract<Command, { type
     head,
     originTaskId: original.id,
     succeededFrom: null,
-    originBase: original.originBase
+    originBase: original.originBase,
+    ...initialState
   };
   return { taskId: command.id, head };
 }
@@ -445,8 +477,8 @@ function fork(state: Workspace, user: Identity, command: Extract<Command, { type
  * 管理员不例外）；新分支标识没被占用（exists：换幂等键重发同一新分支标识落在这里，重试必须沿用幂等键）；被接替分支的头就是预期头
  * （diverged，带回云端头）；被接替分支没有合并（state）、没有被接替过（state，带接替分支）、名下没有进行中的变更请求（state：审核中或
  * 升级前留下的未送审，ADMIN-US-257 交付时放开）；接替分支的来源链没有超过深度上限（limit：接替分支比被接替分支多一层来源，超过
- * `lineageLimit` 层的分支合并与一键合并都以 `limit` 拒绝，不登记一条永远无法合并的分支；默认做法，待产品确认）。归档、删除的分支同样
- * 拒绝，由 ADMIN-US-253 加进这里。来源链由加载按深度上限预读（`scope.ts`）。
+ * `lineageLimit` 层的分支合并与一键合并都以 `limit` 拒绝，不登记一条永远无法合并的分支；默认做法，待产品确认）。已归档、已删除的分支
+ * 同样以 state 拒绝（ADMIN-US-253）。来源链由加载按深度上限预读（`scope.ts`）。
  *
  * @returns 被接替的分支
  */
@@ -459,6 +491,7 @@ function succeedGuards(state: Workspace, user: Identity, command: Succeed): Task
   });
   demand(!merged(state, original), 'state', '此分支已合并，请新建分支');
   assertNotSucceeded(original);
+  assertOpen(original);
   demand(
     !Object.values(state.prs).some(pr => pr.taskId === original.id && ongoing(pr)),
     'state',
@@ -493,7 +526,8 @@ function succeed(state: Workspace, user: Identity, command: Succeed, run: Run) {
     head,
     originTaskId: null,
     succeededFrom: original.id,
-    originBase
+    originBase,
+    ...initialState
   };
   return {
     taskId: command.id,
@@ -503,6 +537,60 @@ function succeed(state: Workspace, user: Identity, command: Succeed, run: Run) {
     previousBase: original.base,
     originBase
   };
+}
+/**
+ * 改名、归档、恢复与删除（ADMIN-US-253，契约 C09「状态与转换」）。判定顺序固定，非所有者因此总是先得到 forbidden（AC#12 与契约矩阵），
+ * 不会因为分支的状态或修订号先得到 state、stale：
+ * 1. 分支存在（not_found），调用者是分支的当前所有者且有编辑权（forbidden，管理员与失去编辑权的所有者都不例外）；
+ * 2. 已删除（删除不能撤销）、已合并、已被接替（带接替分支）的分支只读留档（state）；
+ * 3. 状态修订号就是预期的（stale，带回当前修订号）：两台设备同时改，只有先到的生效；
+ * 4. 各命令自己的前置（{@link transition}）。
+ * 通过后写入新状态，修订号加一并记下操作者与时间；结果带变更前后的名称与归档状态，引擎写下的审计因此自足（不另建变更日志）。
+ * 加载先锁分支引用、再读名下的变更请求（`scope.ts`），「归档与删除时没有进行中的变更请求」不会被并发的建变更请求、送审与重开打破。
+ */
+function branchState(state: Workspace, user: Identity, command: StateCommand, env: Environment) {
+  const task = taskFor(state, command.taskId);
+  editTask(state, user, task);
+  demand(task.deletedAt === null, 'state', '此分支已删除');
+  demand(!merged(state, task), 'state', '已合并的分支只读留档，不能改名、归档、恢复或删除');
+  assertNotSucceeded(task);
+  expected(task.stateRevision, command.expectedRevision);
+  const before = { name: task.name, archived: task.archivedAt !== null };
+  transition(state, task, command, env.now);
+  task.stateRevision++;
+  task.stateChangedAt = env.now;
+  task.stateChangedBy = user.id;
+  return {
+    taskId: task.id,
+    revision: task.stateRevision,
+    before,
+    after: { name: task.name, archived: task.archivedAt !== null, deleted: task.deletedAt !== null }
+  };
+}
+/**
+ * 四条命令各自的前置与改动（C09 的转换表）：改名不能对已归档的分支（先恢复），名称去掉首尾空白后存下；恢复只对已归档的分支有效；归档要求
+ * 还没归档；归档与删除都要求名下没有进行中的变更请求（审核中的，或升级前遗留、未送审的——归档后上传与重开都被拒，它将既不能送审也无从
+ * 处理），出路是先撤回；已归档的分支可以直接删除。
+ */
+function transition(state: Workspace, task: Task, command: StateCommand, now: number): void {
+  if (command.type === 'rename_task') {
+    demand(task.archivedAt === null, 'state', '此分支已归档，先恢复再改名');
+    task.name = command.name.trim();
+    return;
+  }
+  if (command.type === 'restore_task') {
+    demand(task.archivedAt !== null, 'state', '此分支没有归档');
+    task.archivedAt = null;
+    return;
+  }
+  if (command.type === 'archive_task') demand(task.archivedAt === null, 'state', '此分支已归档');
+  demand(
+    !Object.values(state.prs).some(pr => pr.taskId === task.id && ongoing(pr)),
+    'state',
+    '分支有进行中的变更请求：先撤回变更请求'
+  );
+  if (command.type === 'archive_task') task.archivedAt = now;
+  else task.deletedAt = now;
 }
 /**
  * 接受一条提交链（平台交换记录，`parseCommits()` 已按平台规则判过批次形状、服务端已复算过内容指纹）：

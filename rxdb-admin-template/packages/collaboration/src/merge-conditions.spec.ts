@@ -3,6 +3,7 @@ import { lineageLimit, stageProgress } from './approval.js';
 import {
   conditionKeys,
   conditionRefusals,
+  detailConditions,
   firstUnmet,
   mergeConditions,
   type MergeCondition,
@@ -269,5 +270,47 @@ describe('合并条件：一份规则，服务端与浏览器共用（ADMIN-US-2
       stages: { code: 'approval', message: '缺少当前合并预览的有效批准' }
     });
     expect(Object.keys(conditionRefusals)).toEqual(conditionKeys);
+  });
+});
+
+describe('按读到的团队页与变更请求详情拼入参（ADMIN-US-263 步骤三：清单与服务端拒绝用同一份拼装）', () => {
+  const detail = {
+    candidates: { cand: candidate },
+    reviews: [approval],
+    governance: {
+      prId: 'cr',
+      blockers: [review('returned', 'other', 'request_changes')],
+      threads: [{ id: 't', prId: 'cr' }],
+      requests: [{ id: 'other', taskId: 'tiaojia', title: '上一条', status: 'closed' as const, branch: '调价' }],
+      stages: []
+    }
+  };
+  it('当前合并预览取详情里 pr.candidateId 那一份，审核记录、拦截项、所在的变更请求与来源链是否过长取详情的治理状态，成员取团队页的列表', () => {
+    const input = {
+      pr,
+      detail,
+      changeCount: 3,
+      now: ready.now,
+      policy,
+      members: Object.values(members)
+    };
+    expect(detailConditions(input)).toEqual(
+      mergeConditions({
+        ...ready,
+        blocking: { reviews: detail.governance.blockers, threads: detail.governance.threads },
+        requests: detail.governance.requests
+      })
+    );
+    expect(firstUnmet(detailConditions(input))?.key).toBe('blockers');
+    // 来源链过长
+    const long = { ...detail, governance: { ...detail.governance, lineageTooLong: true as const } };
+    expect(firstUnmet(detailConditions({ ...input, detail: long }))?.key).toBe('lineage');
+    // 团队页里的变更请求已指向详情还没读到的新预览：按没有预览判定
+    const moved = { ...pr, candidateId: 'newer' };
+    expect(detailConditions({ ...input, pr: moved })[1]).toEqual({
+      key: 'preview',
+      state: 'unmet',
+      params: { reason: 'missing' }
+    });
   });
 });

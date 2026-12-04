@@ -5,7 +5,8 @@
  *
  * @remarks
  * 表内不出现记录标识、字段的内部名与 JSON：标识只在每条记录默认折叠的技术详情里，展开时才写进页面。`data-record-id` 与
- * `data-field` 留给用例与检查定位。
+ * `data-field` 留给用例与检查定位。变更请求页另给它三样东西（ADMIN-US-263）：行上的评论入口与紧跟其后的评论框、就地标出的检查结果，
+ * 以及按表的键限定的行锚点。
  */
 import type { ChangeSet, Records, SchemaManifest, Value } from '../model.js';
 import { canonical, rowAt } from '../records.js';
@@ -36,6 +37,14 @@ interface Sides {
 /** 每页的记录数：分页只是渲染层的切片，条数按全部计。 */
 export const diffPageSize = 500;
 
+/** 差异表上就地标出的一条检查结果（{@link DiffOptions.issues}）。 */
+export interface DiffIssue {
+  /** 落在哪个字段；`null` 为整条记录 */
+  readonly field: string | null;
+  /** 检查说明（已是界面文字） */
+  readonly text: string;
+}
+
 /** 差异表的选项。 */
 export interface DiffOptions {
   /** 分页状态的键（如变更请求标识）：同一处差异表重绘时停在同一页；不传则每次从第一页起 */
@@ -48,6 +57,15 @@ export interface DiffOptions {
   readonly highlight?: { readonly recordId: string; readonly field: string | null };
   /** 取值两列的表头，默认「合并前」「合并后」 */
   readonly columns?: readonly [before: string, after: string];
+  /**
+   * 就地标出的检查结果（ADMIN-US-263 AC#1）：按记录返回这条记录的全部检查结果，没有时返回空列表。落在成行的字段上的写在那个字段行里，
+   * 整条记录的与落在不成行的字段（没有变化、两侧都没有）上的写在记录首行，后者前面带字段标签（`diff-check-issue`）
+   */
+  readonly issues?: (recordId: string) => readonly DiffIssue[];
+  /** 行上的评论入口（ADMIN-US-263 AC#8）：按记录与字段（`null` 为整条记录）返回入口，写在记录首行与字段行里；没有入口时返回 undefined */
+  readonly comment?: (recordId: string, field: string | null) => HTMLElement | undefined;
+  /** 打开着的评论框（ADMIN-US-263 AC#8）：按记录与字段返回要紧跟在那一行之后整行显示的内容；不在这一行时返回 undefined */
+  readonly composer?: (recordId: string, field: string | null) => HTMLElement | undefined;
 }
 
 /** 差异表里的一条记录：标识、实体、变更类型、显示的标题与改前、改后的字段（某一侧没有这条记录时为 null）。 */
@@ -109,9 +127,50 @@ function ordered(
   });
 }
 
-/** 一条记录的首行：变更类型、记录标题与默认折叠的技术详情（展开时才写进记录标识）。 */
-function recordHead(record: DiffRecord): HTMLTableRowElement {
+/** 行锚点（ADMIN-US-263）：按表的键限定，同一页上别的差异表不撞名；不传键的表没有锚点。 */
+function anchor(row: HTMLTableRowElement, options: DiffOptions, ...parts: string[]): void {
+  if (options.key !== undefined) row.id = ['diff', options.key, ...parts].join(':');
+}
+
+/** 就地标出的检查结果（{@link DiffOptions.issues}）：每条一行，`diff-check-issue`。 */
+function issueNotes(texts: readonly string[]): HTMLElement[] {
+  return texts.map(text => {
+    const note = element('span', text, 'mt-1 block text-xs font-medium text-error', true);
+    note.dataset['testid'] = 'diff-check-issue';
+    return note;
+  });
+}
+
+/**
+ * 写在记录首行的检查结果：整条记录的，与落在这条记录不成行的字段（没有变化、两侧都没有，比如新增时留空的必填字段）上的——后者前面写
+ * 字段标签，否则这条检查在改动里无处可标。
+ */
+function headIssues(schema: SchemaManifest, record: DiffRecord, issues: readonly DiffIssue[]): string[] {
+  return issues
+    .filter(issue => issue.field === null || !record.fields.includes(issue.field))
+    .map(issue =>
+      issue.field === null ?
+        issue.text
+      : tx('{v0}：{v1}', { v0: tx(fieldText(schema, record.entity, issue.field)), v1: issue.text })
+    );
+}
+
+/** 紧跟在一行之后的评论框（{@link DiffOptions.composer}）：整行，没有打开时为空。 */
+function composerRows(options: DiffOptions, recordId: string, field: string | null): HTMLTableRowElement[] {
+  const content = options.composer?.(recordId, field);
+  if (content === undefined) return [];
+  const row = element('tr');
+  const cell = element('td', '', 'bg-base-200/40');
+  cell.colSpan = 3;
+  cell.append(content);
+  row.append(cell);
+  return [row];
+}
+
+/** 一条记录的首行：变更类型、记录标题、整条记录的检查（{@link headIssues}）与评论入口，以及默认折叠的技术详情（展开时才写进记录标识）。 */
+function recordHead(record: DiffRecord, options: DiffOptions, issues: readonly string[]): HTMLTableRowElement {
   const row = element('tr', '', 'bg-base-200/50');
+  anchor(row, options, record.id);
   const cell = element('td', '', '');
   cell.colSpan = 3;
   const line = element('div', '', 'flex flex-wrap items-center gap-2');
@@ -123,25 +182,28 @@ function recordHead(record: DiffRecord): HTMLTableRowElement {
     if (!details.open || details.children.length > 1) return;
     details.append(element('p', tx('记录标识：{v0}', { v0: record.id }), 'mt-1 font-mono', true));
   });
-  line.append(badge(kinds[record.kind].label, kinds[record.kind].tone), title, details);
-  cell.append(line);
+  const entry = options.comment?.(record.id, null);
+  line.append(badge(kinds[record.kind].label, kinds[record.kind].tone), title, ...(entry ? [entry] : []), details);
+  cell.append(line, ...issueNotes(issues));
   row.append(cell);
   return row;
 }
 
-/** 一个字段的差异行：字段标签、改前与改后（以浅红、浅绿底色区分），可带行级标注。 */
+/** 一个字段的差异行：字段标签、改前与改后（以浅红、浅绿底色区分），可带行级标注与落在这个字段上的检查结果。 */
 function fieldRow(
   schema: SchemaManifest,
   sides: Sides,
   record: DiffRecord,
   field: string,
-  options: DiffOptions
+  options: DiffOptions,
+  issues: readonly DiffIssue[]
 ): HTMLTableRowElement {
   const shown = (fields: Fields | null, records: Records) =>
     fields === null ? tx('（不存在）') : cellText(schema, records, record.entity, field, fields[field], options.lookup);
   const row = element('tr');
   row.dataset['testid'] = 'diff-field';
   row.dataset['field'] = field;
+  anchor(row, options, record.id, field);
   const highlighted =
     options.highlight?.recordId === record.id &&
     (options.highlight.field === null || options.highlight.field === field);
@@ -152,11 +214,11 @@ function fieldRow(
   const after = userElement('td', shown(record.after, sides.after), 'bg-success/10');
   const note = options.annotate?.(record.id, field);
   if (note !== undefined) after.append(element('span', note, 'ms-2 badge badge-sm badge-info badge-soft'));
-  row.append(
-    element('td', tx(fieldText(schema, record.entity, field)), 'text-base-content/80'),
-    userElement('td', shown(record.before, sides.before), 'bg-error/10'),
-    after
-  );
+  after.append(...issueNotes(issues.filter(issue => issue.field === field).map(issue => issue.text)));
+  const label = element('td', tx(fieldText(schema, record.entity, field)), 'text-base-content/80');
+  const entry = options.comment?.(record.id, field);
+  if (entry) label.append(entry);
+  row.append(label, userElement('td', shown(record.before, sides.before), 'bg-error/10'), after);
   return row;
 }
 
@@ -187,7 +249,15 @@ function entityGroup(
     body.dataset['testid'] = 'diff-record';
     body.dataset['recordId'] = record.id;
     body.dataset['changeKind'] = record.kind;
-    body.append(recordHead(record), ...record.fields.map(field => fieldRow(schema, sides, record, field, options)));
+    const issues = options.issues?.(record.id) ?? [];
+    body.append(
+      recordHead(record, options, headIssues(schema, record, issues)),
+      ...composerRows(options, record.id, null),
+      ...record.fields.flatMap(field => [
+        fieldRow(schema, sides, record, field, options, issues),
+        ...composerRows(options, record.id, field)
+      ])
+    );
     table.append(body);
   }
   frame.append(table);

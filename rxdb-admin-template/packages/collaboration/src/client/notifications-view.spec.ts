@@ -104,7 +104,7 @@ describe('通知', () => {
     expect(items.map(item => item.dataset['noticeId'])).toEqual(['n2', 'n1']);
     expect(items[0].textContent).toContain('采购电脑');
     expect(items[0].textContent).toContain('待审核');
-    expect(items[0].textContent).toContain('讨论里有新的意见或提及了你');
+    expect(items[0].textContent).toContain('讨论里有新的意见');
     expect(items[0].textContent).toContain('未读');
     expect(items[0].querySelector('.status')).not.toBeNull();
     expect(items[1].textContent).toContain('你订阅的变更请求有新动态');
@@ -247,6 +247,43 @@ describe('通知', () => {
     row.click();
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['read_notice:n1', 'load_pr:p1', 'open:n1']);
+  });
+
+  it('被提及、被退回修改与已合并（ADMIN-US-263 AC#8）：各写明操作者——谁在讨论里提及了你、谁退回了修改、谁合并了它（称合并人，不称作者），行上带 data-notice-kind；点开标为已读、读进变更请求并交给挂载方打开', async () => {
+    const { view, calls, open } = setup([
+      notice('n1', { kind: 'mentioned', threadId: 'th', details: { actorId: 'admin-1' }, at: 1 }),
+      notice('n2', { kind: 'returned', details: { actorId: 'admin-1' }, at: 2 }),
+      notice('n3', { kind: 'merged', details: { mergedBy: 'admin-1' }, at: 3, read: true })
+    ]);
+    const row = (id: string) => view.querySelector<HTMLButtonElement>(`[data-notice-id="${id}"]`)!;
+    expect(
+      [...view.querySelectorAll<HTMLButtonElement>('ul button')].map(item => [
+        item.dataset['noticeId'],
+        item.dataset['noticeKind']
+      ])
+    ).toEqual([
+      ['n3', 'merged'],
+      ['n2', 'returned'],
+      ['n1', 'mentioned']
+    ]);
+    expect(row('n1').textContent).toContain('采购电脑');
+    expect(row('n1').textContent).toContain('admin@example.test 在讨论里提及了你');
+    expect(row('n2').textContent).toContain('admin@example.test 退回了修改');
+    expect(row('n3').textContent).toContain('admin@example.test 合并了这条变更请求');
+    expect(row('n3').textContent).not.toContain('作者');
+    // 操作者的邮箱是用户内容：原样显示、带 data-user-content，不经词条表
+    expect([...row('n1').querySelectorAll('[data-user-content]')].map(node => node.textContent)).toEqual([
+      '采购电脑',
+      'admin@example.test'
+    ]);
+    row('n1').click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(['read_notice:n1', 'load_pr:p1', 'open:n1']);
+    expect(open.mock.calls[0][0]).toMatchObject({ kind: 'mentioned', threadId: 'th' });
+    // 提及另有一类：讨论里的通用新动态只发给没被提及的订阅者，那一行不再说「提及了你」
+    const generic = setup([notice('n4', { threadId: 'th' })]).view.querySelector('ul button')!.textContent!;
+    expect(generic).toContain('讨论里有新的意见');
+    expect(generic).not.toContain('提及');
   });
 
   it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {

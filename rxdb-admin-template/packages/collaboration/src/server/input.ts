@@ -118,6 +118,11 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   fork: { id, name: label, taskId: id, expectedHead: id, commits },
   // 接替登记（ADMIN-US-256）：原起点由服务端从被接替的分支带过去，请求里带它即是多余字段（契约 C09）
   succeed: { id, taskId: id, expectedHead: id, base: id, commits: chain },
+  // 改名、归档、恢复与删除分支（ADMIN-US-253）：分支标识与预期的状态修订号；改名另带名称，校验同新建分支的名称（去掉首尾空白由引擎做）
+  rename_task: { taskId: id, name: label, expectedRevision: integer },
+  archive_task: { taskId: id, expectedRevision: integer },
+  restore_task: { taskId: id, expectedRevision: integer },
+  delete_task: { taskId: id, expectedRevision: integer },
   pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
   // 送审（ADMIN-US-262）：标题与说明的校验同 pr；变更请求的目标只有主干，请求里不接受目标（C12）
   submit: { id, taskId: id, title, description: text, expectedSource: id },

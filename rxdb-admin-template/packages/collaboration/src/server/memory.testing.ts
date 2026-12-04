@@ -397,15 +397,17 @@ class MemoryLoader implements WorkspaceLoader {
     return Promise.resolve(Object.hasOwn(this.full.prs, prId) ? this.full.prs[prId].taskId : undefined);
   }
   ownedWork(userId: string): Promise<void> {
-    // 同 PostgreSQL 的两条计数：分支按所有者、排除已有已合并变更请求的与已被接替的（ADMIN-US-256，同样是终态）；变更请求按作者、
-    // 未送审与审核中的
+    // 同 PostgreSQL 的两条计数：分支按当前所有者、排除已有已合并变更请求的与已被接替的（ADMIN-US-256，同样是终态），以及已归档与已删除的
+    // （ADMIN-US-253）；变更请求按作者、未送审与审核中的
     const prs = Object.values(this.full.prs);
     const tasks = Object.values(this.full.tasks);
     const ended = new Set([
       ...prs.filter(pr => pr.status === 'merged').map(pr => pr.taskId),
       ...tasks.flatMap(task => (task.succeededFrom === null ? [] : [task.succeededFrom]))
     ]);
-    const branches = tasks.filter(task => task.ownerId === userId && !ended.has(task.id));
+    const branches = tasks.filter(
+      task => task.ownerId === userId && !ended.has(task.id) && task.archivedAt === null && task.deletedAt === null
+    );
     const requests = prs.filter(pr => pr.authorId === userId && (pr.status === 'draft' || pr.status === 'review'));
     this.state.owned = { ...this.state.owned, [userId]: { branches: branches.length, requests: requests.length } };
     return Promise.resolve();
@@ -524,8 +526,8 @@ export class MemoryWorkspace {
     return { head: this.state.head, root: this.state.root };
   }
   /**
-   * 写回之前的全部比较交换：数据模式版本不能已存在、任务头与共享头都还是期望的旧头（任务不存在时远端头为 null），
-   * 与 PostgreSQL 写回的错误一致。全部通过之后才开始改动状态，失败时状态一行都没动。
+   * 写回之前的全部比较交换：数据模式版本不能已存在、任务头与共享头都还是期望的旧头（任务不存在时远端头为 null）、分支状态行还是期望的旧
+   * 修订号（ADMIN-US-253），与 PostgreSQL 写回的错误一致。全部通过之后才开始改动状态，失败时状态一行都没动。
    */
   private assertSavable(changes: WorkspaceChanges): void {
     const state = this.state;
@@ -534,6 +536,8 @@ export class MemoryWorkspace {
       const remoteHead = Object.hasOwn(state.tasks, taskId) ? state.tasks[taskId].head : null;
       demand(remoteHead === move.from, 'diverged', '此分支已分叉，请另存为新分支', { remoteHead });
     }
+    for (const [taskId, move] of Object.entries(changes.states))
+      demand(state.tasks[taskId].stateRevision === move.from, 'stale', '版本已变化，请刷新后重试');
     if (changes.shared)
       demand(state.head === changes.shared.from, 'stale', '版本已变化，请刷新后重试', { current: state.head });
   }
@@ -551,6 +555,7 @@ export class MemoryWorkspace {
     }
     for (const task of changes.tasks) state.tasks[task.id] = structuredClone(task);
     for (const [taskId, move] of Object.entries(changes.heads)) state.tasks[taskId].head = move.to;
+    for (const [taskId, move] of Object.entries(changes.states)) Object.assign(state.tasks[taskId], move.to);
     if (changes.shared) state.head = changes.shared.to;
     for (const pr of [...changes.prs.created, ...changes.prs.updated]) state.prs[pr.id] = structuredClone(pr);
     for (const candidate of changes.candidates) state.candidates[candidate.id] = structuredClone(candidate);

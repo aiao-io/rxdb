@@ -11,7 +11,8 @@
 --   3. 只读投影 public.admin_tasks 在末尾追加三列：接替自、原起点与被谁接替（succeeded_by，按接替自反查现算，不存列——
 --      存列的话接替要改原分支的行，而服务角色对分支表只有 SELECT 与 INSERT）。可见范围不变（can_read 成员资格），
 --      已有列的名字、类型与顺序不变，CREATE OR REPLACE VIEW 保留原有授权。
--- 全部语句幂等，可重复执行；202611170004 只在投影不存在时建出最初的样子，按名称顺序重跑时不把这里追加的列删掉。
+-- 全部语句幂等，可重复执行；202611170004 只在投影不存在时建出最初的样子，按名称顺序重跑时不把这里追加的列删掉；这里的投影语句同样只在
+-- 投影还没有接替三列时执行，不删 202612050253 之后追加的列。
 BEGIN;
 
 -- 1. 接替自与原起点
@@ -40,14 +41,20 @@ END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS tasks_succeeded_once ON admin_private.tasks (team_id, app_id, succeeded_from)
   WHERE succeeded_from IS NOT NULL;
 
--- 3. 投影带出新列（只追加在末尾）；唯一部分索引保证左连接对每条分支至多一行
-CREATE OR REPLACE VIEW public.admin_tasks WITH (security_barrier = true) AS
-  SELECT t.team_id, t.app_id, t.id, t.name, t.owner_id, t.base, t.origin_task_id, r.head, t.seq,
-    t.succeeded_from, t.origin_base, s.id AS succeeded_by
-  FROM admin_private.tasks t
-  JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
-  LEFT JOIN admin_private.tasks s ON s.team_id = t.team_id AND s.app_id = t.app_id AND s.succeeded_from = t.id
-  WHERE admin_private.can_read(t.team_id, t.app_id);
+-- 3. 投影带出新列（只追加在末尾）；唯一部分索引保证左连接对每条分支至多一行。只在投影还没有这三列时执行：分支的可变状态
+--    （202612050253）在这之后又改写投影、追加了列，按名称顺序重跑时这里不能把那些列删掉（CREATE OR REPLACE VIEW 不能删列）
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_attribute
+      WHERE attrelid = 'public.admin_tasks'::regclass AND attname = 'succeeded_by' AND NOT attisdropped) THEN
+    CREATE OR REPLACE VIEW public.admin_tasks WITH (security_barrier = true) AS
+      SELECT t.team_id, t.app_id, t.id, t.name, t.owner_id, t.base, t.origin_task_id, r.head, t.seq,
+        t.succeeded_from, t.origin_base, s.id AS succeeded_by
+      FROM admin_private.tasks t
+      JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
+      LEFT JOIN admin_private.tasks s ON s.team_id = t.team_id AND s.app_id = t.app_id AND s.succeeded_from = t.id
+      WHERE admin_private.can_read(t.team_id, t.app_id);
+  END IF;
+END $$;
 
 -- PostgREST 重新加载结构缓存
 NOTIFY pgrst, 'reload schema';

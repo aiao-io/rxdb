@@ -32,6 +32,16 @@ export interface HeadMove {
   from: string;
   to: string;
 }
+/** 分支的可变状态（ADMIN-US-253）：存在分支状态行里，登记行只追加不变。 */
+export type TaskState = Pick<
+  Task,
+  'name' | 'ownerId' | 'archivedAt' | 'deletedAt' | 'stateRevision' | 'stateChangedAt' | 'stateChangedBy'
+>;
+/** 分支状态行的一次变化：期望的旧修订号与变化之后的状态，写回时按旧修订号比较交换。 */
+export interface TaskStateMove {
+  from: number;
+  to: TaskState;
+}
 /** 新增与改动的一组行。 */
 export interface RowChanges<T> {
   created: T[];
@@ -55,6 +65,8 @@ export interface WorkspaceChanges {
   tasks: Task[];
   /** 已有任务的头推进，键为任务 ID。 */
   heads: Record<string, HeadMove>;
+  /** 已有分支的可变状态变化（ADMIN-US-253），键为分支 ID；新建的分支由插入触发器写初始状态，不在这里。 */
+  states: Record<string, TaskStateMove>;
   /** 共享头的推进；没有变化时为 null。 */
   shared: HeadMove | null;
   prs: RowChanges<PullRequest>;
@@ -98,16 +110,36 @@ function appended<T>(changes: RowChanges<T>, name: string): T[] {
   if (changes.updated.length) throw new Error(`Immutable ${name} rows were modified`);
   return changes.created;
 }
+/** 分支行里的可变状态（{@link TaskState}）。 */
+const stateOf = (task: Task): TaskState => ({
+  name: task.name,
+  ownerId: task.ownerId,
+  archivedAt: task.archivedAt,
+  deletedAt: task.deletedAt,
+  stateRevision: task.stateRevision,
+  stateChangedAt: task.stateChangedAt,
+  stateChangedBy: task.stateChangedBy
+});
+/**
+ * 已有分支只许两类变化：头的推进与可变状态的变化（ADMIN-US-253），后者的修订号必须恰好加一。起点、另存来源、接替自与原起点等登记时写定的
+ * 字段变化，或状态变了修订号却没恰好加一，都说明引擎与存储约定不一致，按内部错误处理。
+ */
 function taskChanges(before: Workspace, after: Workspace) {
   const changes = keyed(before.tasks, after.tasks, 'task');
   const heads: Record<string, HeadMove> = {};
+  const states: Record<string, TaskStateMove> = {};
   for (const task of changes.updated) {
     const previous = before.tasks[task.id];
-    if (canonical({ ...previous, head: task.head }) !== canonical(task))
-      throw new Error(`Only the head of task ${task.id} may change`);
-    heads[task.id] = { from: previous.head, to: task.head };
+    const state = stateOf(task);
+    if (canonical({ ...previous, head: task.head, ...state }) !== canonical(task))
+      throw new Error(`Only the head and the state of task ${task.id} may change`);
+    if (previous.head !== task.head) heads[task.id] = { from: previous.head, to: task.head };
+    if (canonical(stateOf(previous)) === canonical(state)) continue;
+    if (task.stateRevision !== previous.stateRevision + 1)
+      throw new Error(`The state revision of task ${task.id} must grow by exactly one`);
+    states[task.id] = { from: previous.stateRevision, to: state };
   }
-  return { tasks: changes.created, heads };
+  return { tasks: changes.created, heads, states };
 }
 function threadChanges(before: Workspace, after: Workspace) {
   const threads: RowChanges<ThreadRow> = { created: [], updated: [] };

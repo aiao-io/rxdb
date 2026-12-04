@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
-import { conditionRefusals, firstUnmet, mergeConditions, type ConditionKey } from '../merge-conditions.js';
+import { conditionRefusals, detailConditions, firstUnmet, type ConditionKey } from '../merge-conditions.js';
 import { CollaborationError, type Command, type DataRow, type Identity, type Records } from '../model.js';
 import { rolePresets, type RoleId } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
@@ -148,18 +148,17 @@ async function started(space: MemoryWorkspace): Promise<Records> {
 /**
  * 按读取的形状算出的合并条件：团队页的策略、成员、主干头、来源分支头与数据模式版本，变更请求详情的合并预览摘要、审核记录与
  * 治理状态（拦截项、所在的变更请求、来源链是否过长）。数据取读取的参照模型，它的治理状态由服务端的 `branchBlocking()` 推导（见文件头）。
- * 改动数取存下的合并预览（浏览器在步骤三按读到的内容推导）。
+ * 入参的拼装就是变更请求页清单用的那一份（`detailConditions()`，ADMIN-US-263 步骤三）；改动数取存下的合并预览（浏览器按读到的内容推导）。
  */
 async function browserConditions(space: MemoryWorkspace, prId: string) {
   const summary = await space.summary(admin);
   const pr = summary.prs.find(item => item.id === prId)!;
   const task = summary.tasks.find(item => item.id === pr.taskId)!;
   const governance = summary.governance.find(item => item.prId === prId)!;
-  const candidate = pr.candidateId === null ? null : summary.candidates[pr.candidateId];
-  return mergeConditions({
+  return detailConditions({
     pr,
-    candidate,
-    changeCount: candidate === null ? null : space.state.candidates[candidate.id].changes.length,
+    detail: { candidates: summary.candidates, reviews: summary.reviews.filter(item => item.prId === prId), governance },
+    changeCount: pr.candidateId === null ? null : space.state.candidates[pr.candidateId].changes.length,
     now: {
       source: task.head,
       target: summary.head,
@@ -167,11 +166,7 @@ async function browserConditions(space: MemoryWorkspace, prId: string) {
       schemaVersion: summary.schemaVersion
     },
     policy: summary.policy,
-    members: Object.fromEntries(summary.members.map(member => [member.id, member])),
-    reviews: summary.reviews.filter(item => item.prId === prId),
-    blocking: { reviews: governance.blockers, threads: governance.threads },
-    requests: governance.requests,
-    lineageTooLong: governance.lineageTooLong === true
+    members: summary.members
   });
 }
 /** 被拒之后要原样的状态：主干头、变更请求与审核记录。 */

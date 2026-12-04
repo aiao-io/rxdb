@@ -87,7 +87,12 @@ const task = (id: string, seq: number, owner = 'alice') => ({
   seq,
   succeeded_from: null,
   origin_base: null,
-  succeeded_by: null
+  succeeded_by: null,
+  archived_at: null,
+  deleted_at: null,
+  state_revision: 0,
+  state_changed_at: null,
+  state_changed_by: null
 });
 
 describe('团队页只读取团队页需要的元数据，窗口外的不读', () => {
@@ -1236,6 +1241,22 @@ describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成
     expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(total);
   });
 
+  it('已归档与已删除的分支不计入进行中（ADMIN-US-253，与服务端退出时的口径相同）', async () => {
+    const { source } = memorySource({
+      admin_tasks: [
+        owned('t1', 1),
+        owned('t2', 2, 'dave', { archived_at: 1700000000000 }),
+        owned('t3', 3, 'dave', { deleted_at: '1700000000000' }),
+        owned('t4', 4, 'dave', { archived_at: 1700000000000, deleted_at: 1700000000001 })
+      ],
+      admin_prs: []
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 1,
+      requests: 0
+    });
+  });
+
   it('变更请求的计数按作者与状态在工作台范围内读，只读计数不读行', async () => {
     const { source, queries } = memorySource({ admin_tasks: [], admin_prs: [request('p1', 1, 't1', 'review')] });
     await new CollaborationReader(() => source).ownedWork(workspace, 'dave');
@@ -1351,5 +1372,94 @@ describe('版本历史的读取（ADMIN-US-258）', () => {
     ]);
     expect(branches.earlier).toBe(true);
     expect(queries.some(query => 'where' in query.query && 'owner_id' in query.query.where)).toBe(false);
+  });
+});
+
+describe('分支管理的读取（ADMIN-US-253）', () => {
+  it('分支投影带出归档时间、删除时间、状态修订号与最后变更：毫秒数，驱动读出的字符串同样换成数字；从未变化为 null', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [
+        {
+          ...task('a', 1),
+          archived_at: '1700000000000',
+          deleted_at: 1700000000500,
+          state_revision: 3,
+          state_changed_at: '1700000000500',
+          state_changed_by: 'alice'
+        },
+        task('b', 2)
+      ]
+    });
+    const branches = await new CollaborationReader(() => source).branches(workspace, { limit: 10, ids: [] });
+    expect(branches.tasks[0]).toMatchObject({
+      id: 'a',
+      archivedAt: 1700000000000,
+      deletedAt: 1700000000500,
+      stateRevision: 3,
+      stateChangedAt: 1700000000500,
+      stateChangedBy: 'alice'
+    });
+    expect(branches.tasks[1]).toMatchObject({
+      id: 'b',
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
+    });
+    const read = queries.find(item => item.view === 'admin_tasks');
+    expect(read?.query).toMatchObject({
+      columns: expect.arrayContaining([
+        'archived_at',
+        'deleted_at',
+        'state_revision',
+        'state_changed_at',
+        'state_changed_by'
+      ])
+    });
+  });
+
+  it('分支概览：按每批 50 个标识调读取函数 admin_branch_overview 并合并（同一标识只问一次）；不认识的标识不在结果里；读取函数返回 NULL 即无权访问', async () => {
+    const calls: Record<string, unknown>[] = [];
+    const ids = Array.from({ length: 120 }, (_, index) => `t${index}`);
+    const { source } = memorySource(
+      {},
+      {
+        admin_branch_overview: args => {
+          calls.push(args);
+          const batch = args['p_task_ids'] as string[];
+          return Object.fromEntries(
+            batch
+              .filter(id => id !== 't7')
+              .map(id => [
+                id,
+                {
+                  ahead: Number(id.slice(1)) % 3,
+                  behind: id === 't5' ? 101 : 0,
+                  pushedAt: id === 't0' ? null : '2026-12-04T10:00:00.000Z',
+                  request: id === 't1' ? { id: 'pr-1', title: '调价', status: 'review' } : null
+                }
+              ])
+          );
+        }
+      }
+    );
+    const overview = await new CollaborationReader(() => source).branchOverview(workspace, [...ids, 't1']);
+    expect(calls.map(args => (args['p_task_ids'] as string[]).length)).toEqual([50, 50, 20]);
+    expect(calls.every(args => args['p_team_id'] === 'team' && args['p_app_id'] === 'assets')).toBe(true);
+    expect(overview.size).toBe(119);
+    expect(overview.has('t7')).toBe(false);
+    expect(overview.get('t1')).toEqual({
+      ahead: 1,
+      behind: 0,
+      pushedAt: '2026-12-04T10:00:00.000Z',
+      request: { id: 'pr-1', title: '调价', status: 'review' }
+    });
+    expect(overview.get('t5')).toMatchObject({ behind: 101 });
+    expect(overview.get('t0')).toMatchObject({ ahead: 0, pushedAt: null, request: null });
+    await expect(new CollaborationReader(() => source).branchOverview(workspace, [])).resolves.toEqual(new Map());
+    expect(calls).toHaveLength(3);
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(denied.branchOverview(workspace, ['t1'])).rejects.toMatchObject({ code: 'forbidden' });
   });
 });

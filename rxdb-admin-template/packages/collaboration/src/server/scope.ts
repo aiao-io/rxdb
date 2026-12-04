@@ -87,6 +87,16 @@ async function succeed(loader: WorkspaceLoader, command: Extract<Command, { type
   if (!sameIds(locked, await loader.taskPrIds(command.taskId))) throw new RetryCommand('PRs of the task changed');
 }
 /**
+ * 改名、归档、恢复与删除分支（ADMIN-US-253）：锁定分支引用（与同一分支上的推送、送审、建与重开变更请求、接替登记串行，一键合并与合并对它
+ * 加共享锁同样要等）→ 读分支名下的全部变更请求（不加锁：建变更请求、送审与重开都先锁这把分支引用，「归档与删除时没有进行中的变更请求」
+ * 因此不会被并发打破）。锁顺序同 `pr`：治理行的共享锁由 {@link gather} 先取。状态行由加载器在取得引用行锁之后另发一条语句读
+ * （`pg-workspace.ts`），等在这把锁上的命令看得到锁释放前刚提交的改名、归档与删除；写回时再按修订号比较交换。
+ */
+async function branchState(loader: WorkspaceLoader, command: { taskId: string }) {
+  await loader.task(command.taskId, 'update');
+  await loader.taskPrs([command.taskId]);
+}
+/**
  * 送审（ADMIN-US-262）：照上传的写法，锁定任务名下的全部 PR → 共享引用加共享锁（读主干内容期间不许合并推进）→ 锁定任务引用 →
  * 确认这期间没有新建 PR（两个标签页同时送审因此只成一条，后到的重来一次，看到已有的那条）→ 读请求里的标识（判重）；
  * 送审升级前的草稿时另读它的讨论、历史预览与审核记录（「被请求审核」的收件人按审批阶段的进度算）。
@@ -255,6 +265,10 @@ const gatherers: Gatherers = {
     await loader.task(command.taskId, 'none');
     await loader.task(command.id, 'none');
   },
+  rename_task: branchState,
+  archive_task: branchState,
+  restore_task: branchState,
+  delete_task: branchState,
   pr: async (loader, command) => {
     // 锁定任务引用后再读任务名下的 PR：建 PR 与重开 PR 都先锁任务引用，「每个任务至多一个打开的 PR」因此不会被并发打破
     await loader.task(command.taskId, 'update');

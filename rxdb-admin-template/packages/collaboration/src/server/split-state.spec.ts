@@ -11,6 +11,7 @@ import {
 } from '../model.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { MemoryWorkspace, memoryReceiptSweep } from './memory.testing.js';
+import { broadcastOf } from './signal.js';
 import { stateChanges } from './state-changes.js';
 
 const admin: Identity = { id: 'admin', email: 'admin@example.test', verified: true };
@@ -358,6 +359,74 @@ describe('state changes written back', () => {
     for (const edit of edits) {
       const after = structuredClone(before);
       edit(after);
+      expect(() => stateChanges(before, after)).toThrow(Error);
+      expect(() => stateChanges(before, after)).not.toThrow(CollaborationError);
+    }
+  });
+  it('分支的可变状态（ADMIN-US-253）单独成组交回：名称、所有者、归档、删除与修订号随修订号加一一起变化，写回时按旧修订号比较交换', async () => {
+    const workspace = create();
+    await started(workspace, 'task', { a: category('A') });
+    const before = workspace.state;
+    const after = structuredClone(before);
+    Object.assign(after.tasks['task'], {
+      name: '改过的名称',
+      archivedAt: 2000,
+      stateRevision: 1,
+      stateChangedAt: 2000,
+      stateChangedBy: 'admin'
+    });
+    after.revision++;
+    const changes = stateChanges(before, after);
+    expect(changes.states).toEqual({
+      task: {
+        from: 0,
+        to: {
+          name: '改过的名称',
+          ownerId: 'admin',
+          archivedAt: 2000,
+          deletedAt: null,
+          stateRevision: 1,
+          stateChangedAt: 2000,
+          stateChangedBy: 'admin'
+        }
+      }
+    });
+    // 只改状态时分支头不动，不写引用
+    expect(changes).toMatchObject({ tasks: [], heads: {} });
+    expect(broadcastOf(changes).changed.kinds).toContain('tasks');
+    expect(stateChanges(before, structuredClone(before)).states).toEqual({});
+  });
+  it('可变状态的变化没有让修订号恰好加一、或改了起点与另存来源，都按内部错误处理', async () => {
+    const workspace = create();
+    await started(workspace, 'task', { a: category('A') });
+    const before = workspace.state;
+    const edits: ((task: (typeof before)['tasks'][string]) => void)[] = [
+      task => {
+        task.name = '没加修订号';
+      },
+      task => {
+        task.deletedAt = 2000;
+      },
+      task => {
+        task.name = '跳了两号';
+        task.stateRevision = 2;
+      },
+      task => {
+        task.stateRevision = 1;
+        task.base = 'elsewhere';
+      },
+      task => {
+        task.stateRevision = 1;
+        task.originTaskId = 'another';
+      },
+      task => {
+        task.stateRevision = 1;
+        task.succeededFrom = 'another';
+      }
+    ];
+    for (const edit of edits) {
+      const after = structuredClone(before);
+      edit(after.tasks['task']);
       expect(() => stateChanges(before, after)).toThrow(Error);
       expect(() => stateChanges(before, after)).not.toThrow(CollaborationError);
     }

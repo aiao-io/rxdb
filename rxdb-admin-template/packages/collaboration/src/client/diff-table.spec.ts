@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChangeSet, Records } from '../model.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
 import { changeTable, diffTable } from './diff-table.js';
-import { useLabels } from './labels.js';
+import { fieldText, useLabels } from './labels.js';
 
 beforeEach(() => {
   vi.stubGlobal('document', new Window().document);
@@ -164,6 +164,81 @@ describe('差异表（ADMIN-US-255 AC#1）', () => {
     expect(row.dataset['highlighted']).toBe('true');
     expect([...row.children].map(cell => cell.textContent)).toEqual(['所属资产', '工作站', '（已删除的记录）']);
     expect(summary(table).textContent).toBe('新增 1 条 · 修改 0 条 · 删除 2 条');
+  });
+
+  it('改动行上的评论入口与定位锚点（ADMIN-US-263 AC#8）：记录首行与每个字段行各有调用方给的评论入口（带 data-record-id 与 data-field），行带按表的键限定的锚点；评论框插在对应行之后', () => {
+    const asked: [string, string | null][] = [];
+    const table = diffTable(before, after, assetSchema, {
+      key: 'candidate:c1',
+      comment: (recordId, field) => {
+        asked.push([recordId, field]);
+        const node = document.createElement('button');
+        node.dataset['testid'] = 'change-comment';
+        node.dataset['recordId'] = recordId;
+        if (field !== null) node.dataset['field'] = field;
+        return node;
+      },
+      composer: (recordId, field) => {
+        if (recordId !== 'pc' || field !== 'purchasePrice') return undefined;
+        const node = document.createElement('form');
+        node.dataset['testid'] = 'composer';
+        return node;
+      }
+    });
+    const pc = table.querySelector<HTMLElement>('[data-testid="diff-record"][data-record-id="pc"]')!;
+    const entries = [...pc.querySelectorAll<HTMLElement>('[data-testid="change-comment"]')];
+    expect(entries.map(node => [node.dataset['recordId'], node.dataset['field'] ?? null])).toEqual([
+      ['pc', null],
+      ['pc', 'purchasePrice']
+    ]);
+    expect(asked).toContainEqual(['fresh', null]);
+    expect(asked).toContainEqual(['fresh', 'name']);
+    // 锚点：记录首行与字段行，按表的键限定（同一页上别的差异表不撞名）
+    expect(pc.querySelector('tr')!.id).toBe('diff:candidate:c1:pc');
+    const price = pc.querySelector<HTMLElement>('[data-testid="diff-field"][data-field="purchasePrice"]')!;
+    expect(price.id).toBe('diff:candidate:c1:pc:purchasePrice');
+    // 评论框是紧跟在那一行之后的整行
+    const next = price.nextElementSibling as HTMLElement;
+    expect(next.querySelector('[data-testid="composer"]')).not.toBeNull();
+    expect(next.querySelector('td')!.colSpan).toBe(3);
+    expect(table.querySelectorAll('[data-testid="composer"]')).toHaveLength(1);
+    // 不传键时没有锚点；不传评论入口时没有入口
+    const plain = diffTable(before, after, assetSchema);
+    expect(plain.querySelector('[data-testid="diff-field"]')!.id).toBe('');
+    expect(plain.querySelector('[data-testid="change-comment"]')).toBeNull();
+  });
+
+  it('检查结果就地标出（ADMIN-US-263 AC#1）：字段的检查写在那个字段行里，整条记录的检查与落在不成行的字段（没有变化、两侧都没有）上的检查写在记录首行，后者带字段标签，带 data-testid="diff-check-issue"', () => {
+    const asked: string[] = [];
+    const table = diffTable(before, after, assetSchema, {
+      issues: recordId => {
+        asked.push(recordId);
+        if (recordId === 'pc')
+          return [
+            { field: 'purchasePrice', text: '采购价不能超过上限' },
+            // 名称没有变化、不成行：写在记录首行，带字段标签
+            { field: 'name', text: '名称必须唯一' }
+          ];
+        if (recordId === 'fresh') return [{ field: null, text: '分类名称重复' }];
+        return [];
+      }
+    });
+    expect([...new Set(asked)].sort()).toEqual(['fresh', 'old', 'pc']);
+    const price = table.querySelector<HTMLElement>(
+      '[data-record-id="pc"] [data-testid="diff-field"][data-field="purchasePrice"]'
+    )!;
+    expect([...price.querySelectorAll('[data-testid="diff-check-issue"]')].map(node => node.textContent)).toEqual([
+      '采购价不能超过上限'
+    ]);
+    const head = (id: string) =>
+      table.querySelector<HTMLElement>(`[data-testid="diff-record"][data-record-id="${id}"]`)!.querySelector('tr')!;
+    expect([...head('pc').querySelectorAll('[data-testid="diff-check-issue"]')].map(node => node.textContent)).toEqual([
+      `${fieldText(assetSchema, 'Asset', 'name')}：名称必须唯一`
+    ]);
+    expect(
+      [...head('fresh').querySelectorAll('[data-testid="diff-check-issue"]')].map(node => node.textContent)
+    ).toEqual(['分类名称重复']);
+    expect(table.querySelectorAll('[data-testid="diff-check-issue"]')).toHaveLength(3);
   });
 
   it('没有任何业务字段变化时写明没有数据变化', () => {

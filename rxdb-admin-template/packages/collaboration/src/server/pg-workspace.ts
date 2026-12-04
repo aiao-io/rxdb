@@ -31,6 +31,7 @@ import {
   type NoticeRow,
   type PrRow,
   type ReviewRow,
+  type SucceededTaskRow,
   type TaskRow,
   type ThreadRow as ThreadRecord
 } from '../rows.js';
@@ -100,21 +101,29 @@ interface ReceiptRow {
   at: string;
 }
 
-const taskSelect = `SELECT t.id, t.name, t.owner_id, t.base, t.origin_task_id, t.succeeded_from, t.origin_base, r.head
+/** 分支的登记行（登记时写定、此后不变的列）与引用表里的分支头；名称、所有者与可变状态在状态行里（ADMIN-US-253）。 */
+const taskSelect = `SELECT t.id, t.base, t.origin_task_id, t.succeeded_from, t.origin_base, r.head
   FROM admin_private.tasks t
   JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id`;
+/** 状态行（别名 `s`）里的名称、所有者与可变状态，列名同只读投影 `admin_tasks`（ADMIN-US-253）。 */
+const stateColumns = `s.name, s.owner_id, s.archived_at, s.deleted_at, s.revision AS state_revision,
+  s.changed_at AS state_changed_at, s.changed_by AS state_changed_by`;
 /**
- * 被谁接替（ADMIN-US-256）：接替自指向这些分支（`$3`，数组）的登记行，走唯一的部分索引 `tasks_succeeded_once`。必须是加锁读分支之后的
- * 另一条语句：READ COMMITTED 下等在分支引用行锁上的推送、送审若在加锁的那条语句里同读，读到的是语句开始时的快照——接替不改原分支的
- * 引用行，锁释放之后那条语句仍看不到刚提交的接替，原分支会在接替之后又被推进。新语句取新快照，看得到锁释放前提交的接替。
+ * 这些分支（`$3`，数组）的状态行（ADMIN-US-253：名称、所有者、归档、删除与修订号）连同被谁接替（ADMIN-US-256：接替自指向它的登记行，走唯一
+ * 的部分索引 `tasks_succeeded_once`）。必须是加锁读分支之后的另一条语句：READ COMMITTED 下等在分支引用行锁上的推送、送审若在加锁的那条
+ * 语句里同读，读到的是语句开始时的快照——接替、改名、归档与删除都不改这条分支的引用行，锁释放之后那条语句仍看不到它们，已归档的分支会在
+ * 归档之后又被推进。新语句取新快照，看得到锁释放前提交的变化。
  */
-const successorSelect = `SELECT id, succeeded_from FROM admin_private.tasks
-  WHERE team_id = $1 AND app_id = $2 AND succeeded_from = ANY($3::text[])`;
+const stateSelect = `SELECT s.task_id, ${stateColumns},
+    (SELECT n.id FROM admin_private.tasks n
+     WHERE n.team_id = s.team_id AND n.app_id = s.app_id AND n.succeeded_from = s.task_id) AS succeeded_by
+  FROM admin_private.task_states s
+  WHERE s.team_id = $1 AND s.app_id = $2 AND s.task_id = ANY($3::text[])`;
 /**
  * 分支（`$3`）的来源链，一条递归查询一次读出（RV-01a239c809df74599b501219fa5b274d）：沿另存所依据的分支（`origin_task_id`）或被它接替的分支
  * （`succeeded_from`，ADMIN-US-256，与 `approval.ts` 的 `originOf()` 同一口径）走，`depth` 是第几条来源分支（这条分支本身为 0），最多走到
- * 第 `$4` 条；`seen` 是走过的分支，成环时每条只走一次。每一步按主键找来源分支，读的行数只与上限有关。按 `depth` 从近到远排好，行的形状同
- * {@link taskSelect}。
+ * 第 `$4` 条；`seen` 是走过的分支，成环时每条只走一次。每一步按主键找来源分支，读的行数只与上限有关。按 `depth` 从近到远排好，行的形状是
+ * {@link taskSelect} 加上状态行的列：来源链不加锁，状态行在同一条语句里连着读（已删除的来源分支照样在链上，ADMIN-US-253）。
  */
 const lineageSelect = `WITH RECURSIVE chain AS (
     SELECT t.id, coalesce(t.origin_task_id, t.succeeded_from) AS origin, 0 AS depth, ARRAY[t.id] AS seen
@@ -125,7 +134,10 @@ const lineageSelect = `WITH RECURSIVE chain AS (
     JOIN admin_private.tasks t ON t.team_id = $1 AND t.app_id = $2 AND t.id = chain.origin
     WHERE chain.depth < $4 AND t.id <> ALL (chain.seen)
   )
-  ${taskSelect}
+  SELECT t.id, t.base, t.origin_task_id, t.succeeded_from, t.origin_base, r.head, ${stateColumns}
+  FROM admin_private.tasks t
+  JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
+  JOIN admin_private.task_states s ON s.team_id = t.team_id AND s.app_id = t.app_id AND s.task_id = t.id
   JOIN chain ON chain.id = t.id
   WHERE t.team_id = $1 AND t.app_id = $2
   ORDER BY chain.depth`;
@@ -144,6 +156,14 @@ const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.
 const taskPrIds = 'SELECT id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND task_id = ANY($3::text[])';
 const noticeColumns = 'id, user_id, pr_id, thread_id, candidate_id, read, at, kind, details';
 const invitationColumns = 'id, email, permissions, inviter_id, token_hash, version, expires_at, state, accepted_by';
+
+/** 登记行加引用头（{@link taskSelect} 读出的列）。 */
+type RegistrationRow = Pick<TaskRow, 'id' | 'base' | 'origin_task_id' | 'succeeded_from' | 'origin_base' | 'head'>;
+/** 状态行连同被谁接替（{@link stateSelect} 读出的列）。 */
+type StateRow = Pick<
+  SucceededTaskRow,
+  'name' | 'owner_id' | 'archived_at' | 'deleted_at' | 'state_revision' | 'state_changed_at' | 'state_changed_by'
+> & { task_id: string; succeeded_by: string | null };
 
 const privateInvitationOf = (row: PrivateInvitationRow): Invitation => ({
   ...invitationOf(row),
@@ -231,17 +251,20 @@ class PgWorkspaceRows {
     await this.readPrs(`task_id = ANY($3::text[]) ORDER BY id`, [[...taskIds]]);
   }
   async task(id: string, lock: RefLock): Promise<void> {
-    const found = await this.query<TaskRow>(
+    const found = await this.query<RegistrationRow>(
       `${taskSelect} WHERE t.team_id = $1 AND t.app_id = $2 AND t.id = $3${lock === 'none' ? '' : `${lockClause[lock]} OF r`}`,
       [id]
     );
     if (!found.rows.length) return;
-    // 取得行锁之后另发一条语句读「被谁接替」（见 successorSelect）
-    const successors = await this.query<{ id: string; succeeded_from: string }>(successorSelect, [
-      found.rows.map(row => row.id)
-    ]);
-    const by = new Map(successors.rows.map(row => [row.succeeded_from, row.id]));
-    for (const row of found.rows) this.state.tasks[row.id] = taskOf({ ...row, succeeded_by: by.get(row.id) ?? null });
+    // 取得行锁之后另发一条语句读状态行与「被谁接替」（见 stateSelect）
+    const states = await this.query<StateRow>(stateSelect, [found.rows.map(row => row.id)]);
+    const by = new Map(states.rows.map(({ task_id, ...state }) => [task_id, state]));
+    for (const row of found.rows) {
+      const state = by.get(row.id);
+      // 每条分支都由分支表的插入触发器得到状态行（迁移 202612050253），缺了说明数据已损坏，按内部错误处理，不按初始状态放行
+      if (!state) throw new Error(`The state row of task ${row.id} in ${this.teamId}/${this.appId} is missing`);
+      this.state.tasks[row.id] = taskOf({ ...row, ...state });
+    }
   }
   async taskLineage(taskId: string): Promise<string[]> {
     const found = await this.query<TaskRow>(lineageSelect, [taskId, lineageLimit]);
@@ -362,16 +385,18 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
     return found.rows[0]?.task_id;
   }
   async ownedWork(userId: string): Promise<void> {
-    // 一次往返两个计数（C09 阶段 3 的读法，与浏览器的 `CollaborationReader.ownedWork()` 同一口径）：分支走所有者索引 tasks_owner，
-    // 已合并按 prs_task 判，已被接替（ADMIN-US-256，同样是终态）按唯一部分索引 tasks_succeeded_once 判；变更请求按作者与状态计数
+    // 一次往返两个计数（C09 的读法，与浏览器的 `CollaborationReader.ownedWork()` 同一口径）：分支按状态行里的当前所有者计（ADMIN-US-253，
+    // 走状态行的所有者索引 task_states_owner），排除已归档与已删除的；已合并按 prs_task 判，已被接替（ADMIN-US-256，同样是终态）按唯一部分
+    // 索引 tasks_succeeded_once 判；变更请求按作者与状态计数
     const found = await this.query<{ branches: string; requests: string }>(
       `SELECT
-         (SELECT count(*) FROM admin_private.tasks t
-          WHERE t.team_id = $1 AND t.app_id = $2 AND t.owner_id = $3
+         (SELECT count(*) FROM admin_private.task_states s
+          WHERE s.team_id = $1 AND s.app_id = $2 AND s.owner_id = $3
+            AND s.archived_at IS NULL AND s.deleted_at IS NULL
             AND NOT EXISTS (SELECT 1 FROM admin_private.prs p
-              WHERE p.team_id = t.team_id AND p.app_id = t.app_id AND p.task_id = t.id AND p.status = 'merged')
-            AND NOT EXISTS (SELECT 1 FROM admin_private.tasks s
-              WHERE s.team_id = t.team_id AND s.app_id = t.app_id AND s.succeeded_from = t.id)) AS branches,
+              WHERE p.team_id = s.team_id AND p.app_id = s.app_id AND p.task_id = s.task_id AND p.status = 'merged')
+            AND NOT EXISTS (SELECT 1 FROM admin_private.tasks n
+              WHERE n.team_id = s.team_id AND n.app_id = s.app_id AND n.succeeded_from = s.task_id)) AS branches,
          (SELECT count(*) FROM admin_private.prs
           WHERE team_id = $1 AND app_id = $2 AND author_id = $3 AND status IN ('draft', 'review')) AS requests`,
       [userId]
@@ -500,6 +525,7 @@ export class PgWorkspaceWriter {
     if (changes.schema) await this.schema(changes.schema);
     await this.tasks(changes.tasks);
     for (const [taskId, move] of Object.entries(changes.heads)) await this.advanceTask(taskId, move);
+    await this.taskStates(changes.states);
     await this.prs(changes.prs);
     await this.candidates(changes.candidates);
     await this.reviews(changes.reviews);
@@ -630,7 +656,8 @@ export class PgWorkspaceWriter {
         ['succeeded_from', 'text'],
         ['origin_base', 'text']
       ],
-      // 接替自与原起点在插入时写定（ADMIN-US-256），表仍只追加；「被谁接替」不存列，读取时现算
+      // 接替自与原起点在插入时写定（ADMIN-US-256），表仍只追加；「被谁接替」不存列，读取时现算。名称与所有者是登记时的值，状态行由
+      // 插入触发器以它们与初始状态写入（ADMIN-US-253），此后的改名与移交只改状态行
       tasks.map(task => ({
         id: task.id,
         name: task.name,
@@ -651,6 +678,33 @@ export class PgWorkspaceWriter {
       ],
       tasks.map(task => ({ ref: taskRef(task.id), head: task.head }))
     );
+  }
+  /**
+   * 写回分支的可变状态（ADMIN-US-253）：按期望的旧修订号比较交换，一条语句写完这次变化的全部分支。改状态的命令都先锁分支引用、锁后另读
+   * 状态行，正常不会落空；落空说明状态行此间被别的写入改过，以 stale 拒绝、整条命令回滚，不丢更新。
+   */
+  private async taskStates(states: WorkspaceChanges['states']): Promise<void> {
+    const rows = Object.entries(states).map(([taskId, move]) => ({
+      task_id: taskId,
+      expected: move.from,
+      name: move.to.name,
+      owner_id: move.to.ownerId,
+      archived_at: move.to.archivedAt,
+      deleted_at: move.to.deletedAt,
+      revision: move.to.stateRevision,
+      changed_at: move.to.stateChangedAt,
+      changed_by: move.to.stateChangedBy
+    }));
+    if (!rows.length) return;
+    const updated = await this.client.query(
+      `UPDATE admin_private.task_states AS s SET name = x.name, owner_id = x.owner_id, archived_at = x.archived_at,
+         deleted_at = x.deleted_at, revision = x.revision, changed_at = x.changed_at, changed_by = x.changed_by
+       FROM jsonb_to_recordset($3::jsonb) AS x(task_id text, expected int, name text, owner_id text, archived_at bigint,
+         deleted_at bigint, revision int, changed_at bigint, changed_by text)
+       WHERE s.team_id = $1 AND s.app_id = $2 AND s.task_id = x.task_id AND s.revision = x.expected`,
+      [...this.scope, JSON.stringify(rows)]
+    );
+    demand(updated.rowCount === rows.length, 'stale', '版本已变化，请刷新后重试');
   }
   /** 推进任务引用：按期望的旧头比较交换，失败时给出与「任务已分叉」相同的冲突错误和远端头。 */
   private async advanceTask(taskId: string, move: HeadMove): Promise<void> {

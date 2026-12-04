@@ -1,4 +1,5 @@
 import {
+  approvableBy,
   listedInStages,
   reassignment,
   reviewExclusion,
@@ -7,6 +8,17 @@ import {
   stageWaiting,
   type Reassignment
 } from '../approval.js';
+import { diffRecords } from '../changes.js';
+import {
+  conditionRefusals,
+  detailConditions,
+  firstUnmet,
+  type BlockingPlace,
+  type ConditionKey,
+  type ConditionState,
+  type EvaluatedCondition,
+  type MergeCondition
+} from '../merge-conditions.js';
 import {
   CollaborationError,
   type BlockingRequest,
@@ -45,8 +57,6 @@ import {
   loading,
   section,
   select,
-  tabList,
-  tabPanel,
   textarea,
   userElement,
   valueText,
@@ -59,6 +69,7 @@ import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { fieldText } from './labels.js';
 import { readOnlyRecords, titleOf } from './records-view.js';
+import { workbenchPath } from './space-directory.js';
 import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit } from './submit-dialog.js';
 import type { SyncBranch } from './sync-workbench.js';
@@ -70,20 +81,6 @@ export const prStatus: Record<PullRequest['status'], { label: string; tone: Badg
   review: { label: '待审核', tone: 'primary', icon: 'git-pull-request' },
   closed: { label: '已关闭', tone: 'neutral', icon: 'git-pull-request-closed' },
   merged: { label: '已合并', tone: 'success', icon: 'git-merge' }
-};
-
-type DetailTab = 'discussion' | 'commits' | 'changes' | 'checks';
-const tabLabels: Record<DetailTab, string> = {
-  discussion: '讨论',
-  commits: '版本',
-  changes: '数据变更',
-  checks: '检查'
-};
-const tabIcons: Record<DetailTab, IconName> = {
-  discussion: 'message-square',
-  commits: 'git-commit-horizontal',
-  changes: 'file-diff',
-  checks: 'list-checks'
 };
 
 /** 检查清单一项的状态：通过、需要处理、等待中。 */
@@ -109,12 +106,16 @@ type RefreshRight = 'send' | 'conflict' | 'wait' | 'none';
  * 批准与合并停用的原因码（ADMIN-US-262 步骤三，AC#3、AC#4、AC#6）。退回修改与必须处理的讨论按分支拦截（步骤五，AC#13、AC#14）：在这一条上的
  * 是 `blockers`、`threads`，只在同一条分支的另一条变更请求上的是 `branch-blockers`、`branch-threads`，只在另存前的原分支（来源链）上的是
  * `origin-blockers`、`origin-threads`。来源链超过深度上限时是 `lineage-limit`（RV-01a239c809df74599b501219fa5b274d）。批准由服务端归入阶段
- * （ADMIN-US-263 步骤二）：本人合格的阶段的前置都还没完成时是 `stage-waiting`，写明在等哪几个阶段。
+ * （ADMIN-US-263 步骤二）：本人合格的阶段的前置都还没完成时是 `stage-waiting`，写明在等哪几个阶段。ADMIN-US-263 步骤三起合并的停用原因取
+ * 合并条件清单上第一项未满足的条件（`merge-conditions.ts`，与服务端拒绝同一份规则）：另有预览没有改动 `empty`、缺批准 `approval`、
+ * 变更请求不在审核中 `state`；离线时一切结论入口停用，原因码 `offline`（AC#1）。
  */
 type GateCode =
+  | 'state'
   | 'preview-stale'
   | 'conflicts'
   | 'checks'
+  | 'empty'
   | 'stage-waiting'
   | 'lineage-limit'
   | 'blockers'
@@ -122,12 +123,16 @@ type GateCode =
   | 'origin-blockers'
   | 'threads'
   | 'branch-threads'
-  | 'origin-threads';
+  | 'origin-threads'
+  | 'approval'
+  | 'offline';
 /** 停用原因的文案（中文原文）：写在入口下方，读屏经 `aria-describedby` 读出；与服务端拒绝时的说法相同。 */
 const gateTexts: Readonly<Record<GateCode, string>> = {
+  state: conditionRefusals.status.message,
   'preview-stale': '合并预览待刷新，刷新之后才能批准与合并',
   conflicts: '还有未解决的冲突',
   checks: '最终结果检查未通过',
+  empty: conditionRefusals.changes.message,
   'stage-waiting': '在等「{v0}」完成，之后才能批准',
   'lineage-limit': '来源链过长（超过 100 层），无法合并',
   blockers: '存在未解除的退回修改',
@@ -135,25 +140,41 @@ const gateTexts: Readonly<Record<GateCode, string>> = {
   'origin-blockers': '另存前的原分支上还有未解除的退回修改',
   threads: '必须处理的讨论尚未解决',
   'branch-threads': '这条分支上另一条变更请求的必须处理讨论尚未解决',
-  'origin-threads': '另存前的原分支上还有未解决的必须处理讨论'
+  'origin-threads': '另存前的原分支上还有未解决的必须处理讨论',
+  approval: conditionRefusals.stages.message,
+  offline: '当前离线：联网后再试，离线时不会发出请求'
 };
-/** 拦截项在哪（ADMIN-US-262 AC#13、AC#14）：这一条上、同一条分支的另一条上、另存前的原分支（来源链）上。 */
-type BlockerPlace = 'here' | 'branch' | 'origin';
-/** 拦截项所在的变更请求在哪：不是这一条时按详情里写明的所在分支分出同一条分支与来源链。 */
-function placeOf(pr: PullRequest, requests: readonly BlockingRequest[], prId: string): BlockerPlace {
-  if (prId === pr.id) return 'here';
-  return requests.some(request => request.id === prId && request.taskId === pr.taskId) ? 'branch' : 'origin';
-}
+/** 合并条件清单上一项的图标与读屏读出的状态（ADMIN-US-263 AC#2：文字加图标标明已满足、未满足或等待中）。 */
+const conditionLooks: Readonly<Record<ConditionState, { name: IconName; color: string; label: string }>> = {
+  met: { name: 'circle-check', color: 'text-success', label: '已满足' },
+  unmet: { name: 'circle-x', color: 'text-error', label: '未满足' },
+  waiting: { name: 'circle-dot', color: 'text-warning', label: '等待中' }
+};
+/** 合并条件各项的名称（中文原文）：等待中的一项写「〈名称〉：等前面的条件满足后判定」。 */
+const conditionLabels: Readonly<Record<ConditionKey, string>> = {
+  status: '审核状态',
+  preview: '合并预览',
+  conflicts: '冲突',
+  checks: '检查',
+  changes: '改动',
+  lineage: '来源链',
+  blockers: '退回修改',
+  threads: '必须处理的讨论',
+  stages: '审批阶段'
+};
+/** 合并条件里排在批准之前、批准也要满足的几项（批准针对当前、没有冲突且检查通过的合并预览，服务端 `checkedCandidate()`）。 */
+const approveKeys: readonly ConditionKey[] = ['preview', 'conflicts', 'checks'];
 /** 冲突的出路（AC#3）：分支所有者更新分支，或分支所有者、有合并权的成员在合并预览里逐项选择。 */
-const conflictOutlet = '分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式';
+const conflictOutlet = '分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式';
 /** 检查不通过的出路（AC#3）：分支所有者修改后再推送。 */
 const checkOutlet = '分支所有者到实体页修改、推送后重新生成合并预览';
 /** 检查项落在某处冲突的选择上时的出路（ADMIN-US-255 AC#7）：重新处理那一处冲突。 */
 const resolutionOutlet = '分支所有者或有合并权的成员重新处理这处冲突，按所选重新生成合并预览';
 
 /**
- * 「数据 PR」分区：左侧是 PR 列表（新的在上，标题 + 状态），右侧是选中 PR 的详情——标题卡（状态、作者、说明与状态操作）、
- * 讨论 / 提交 / 数据变更 / 检查四个页签，以及常驻的「审核与合并」：候选与检查、各审批阶段的进度、阻塞意见、审核操作与合并。
+ * 「数据 PR」分区：左侧是 PR 列表（新的在上，标题 + 状态），右侧是选中 PR 的详情，一屏完成审核（ADMIN-US-263 AC#1）：纵向依次是标题卡
+ * （状态、作者、说明与状态操作）、合并条件清单与结论动作、改动（差异表，检查结果就地标出、行上可以评论）、讨论，以及收起的「版本与历史
+ * 合并预览」。详情够宽时（容器查询）清单在右侧一栏、随滚动停留；窄屏按 DOM 顺序排列，清单在改动之前。没有页签，也没有阶段选择。
  */
 export class PullRequestView {
   private current: string | null = null;
@@ -170,11 +191,16 @@ export class PullRequestView {
   private refreshing: string | null = null;
   /** 检查定位（ADMIN-US-255 AC#7）：点了哪条检查，改动里的差异表高亮那条记录的那个字段。 */
   private located: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
+  /** 改动行上打开着的评论框（ADMIN-US-263 AC#8）：哪条变更请求的哪条记录、哪个字段（`null` 为整条记录）。 */
+  private composer: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
+  /** 下一次画出时要展开「版本与历史合并预览」的变更请求（从历史页打开，ADMIN-US-275 AC#2）；展开一次即清掉。 */
+  private historyFor: string | null = null;
+  /** 合并预览的改动数，按预览标识（预览内容不可变）：「有改动」一项按读到的内容推导，不每次重绘都重算。 */
+  private readonly changeCounts = new Map<string, number>();
   /** 打开着的冲突处理面板（ADMIN-US-255）：哪条变更请求的与对话框句柄；每次重绘把此刻的三方内容交给它。 */
   private conflictDialog: { readonly prId: string; readonly dialog: ConflictDialog } | null = null;
   selectedRecord: string | null = null;
   filter = 'all';
-  tab: DetailTab = 'changes';
   focusThread: string | null = null;
   /** 选中的变更请求。换成另一条（含从没有选中到选中）即「打开」，打开即重算随之为它武装一次。 */
   get selected(): string | null {
@@ -189,6 +215,7 @@ export class PullRequestView {
    * @param perform 统一的执行入口，负责忙碌状态与错误提示。
    * @param render 请求重绘整个页面。
    * @param disclosures 内容较大的 details 的展开状态：只在展开时生成并加载内容。
+   * @param navigate 站内导航：合并条件清单上缺人时的出路打开「邀请成员」与「主干保护」页（ADMIN-US-263 AC#3）。
    * @param localBranch 本机打开着的分支与它的 ↑N（同步工作台内核的 `branch`）：变更请求页据此写明本机还有几项未推送（ADMIN-US-262
    *   AC#5）；本机没有打开分支时为 null。
    */
@@ -197,6 +224,7 @@ export class PullRequestView {
     private readonly perform: Perform,
     private readonly render: () => void,
     private readonly disclosures: Disclosures,
+    private readonly navigate: (path: string) => void,
     private readonly localBranch: () => Pick<SyncBranch, 'id' | 'unpushed'> | null = () => null
   ) {}
   view() {
@@ -214,12 +242,16 @@ export class PullRequestView {
     );
     return layout;
   }
-  /** 选中一个 PR（通知、新建 PR 之后调用），切到它的「数据变更」或指定页签。 */
-  show(prId: string, tab: DetailTab = 'changes'): void {
+  /**
+   * 选中一个 PR（通知、新建 PR、地址变化之后调用）。`reveal` 为 `history` 时这一次展开「版本与历史合并预览」（历史页从合并版本打开它的
+   * 变更请求，ADMIN-US-275 AC#2：分支上的版本在这里列出）。
+   */
+  show(prId: string, reveal: 'history' | null = null): void {
     this.selected = prId;
     this.selectedRecord = null;
     this.located = null;
-    this.tab = tab;
+    this.composer = null;
+    this.historyFor = reveal === 'history' ? prId : null;
   }
   /** 成员在界面上的名字（邮箱），不在成员列表里时显示短标识。 */
   private who(id: string | null | undefined): string {
@@ -271,48 +303,44 @@ export class PullRequestView {
       );
     return view;
   }
+  /**
+   * 一屏的详情（ADMIN-US-263 AC#1）：详情元素是尺寸容器（`@container`），纵向区块的 DOM 顺序就是窄屏的顺序——标题卡、合并条件清单与结论
+   * 动作、改动、讨论、收起的版本与历史合并预览。详情够宽（`@5xl`）时清单放进右侧 22rem 的一栏、随滚动停留（sticky），其余在左栏；用容器
+   * 查询而不是视口断点，是因为 1280 像素的视口减去应用侧栏与 20rem 的变更请求列表后详情只剩约 650 像素。
+   */
   private detail(pr: PullRequest): HTMLElement {
-    const view = element('div', '', 'min-w-0 space-y-4');
-    view.append(this.header(pr));
-    const card = element('section', '', 'rounded-box border border-base-300 bg-base-100');
-    const tabs = element('div', '', 'border-b border-base-300 px-2 pt-1');
-    tabs.append(
-      tabList(
-        '变更请求详情',
-        'pr',
-        (Object.keys(tabLabels) as DetailTab[]).map(id => ({ id, label: tabLabels[id], icon: tabIcons[id] })),
-        this.tab,
-        (id, focus) => {
-          this.tab = id;
-          this.render();
-          if (focus) document.getElementById(`pr-tab-${id}`)?.focus();
-        }
-      )
-    );
-    const panel = tabPanel('pr', this.tab, 'space-y-4 p-4 sm:p-5');
-    card.append(tabs, panel);
-    view.append(card);
-    // 候选、审核与讨论是 PR 详情，打开 PR 时才读取；读到之前各页签先显示占位
+    const view = element('div', '', '@container min-w-0');
+    view.dataset['testid'] = 'pr-detail';
+    const grid = element('div', '', 'grid min-w-0 items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]');
+    view.append(grid);
+    grid.append(this.header(pr));
+    // 候选、审核与讨论是 PR 详情，打开 PR 时才读取；读到之前先显示占位
     const detail = this.controller.prDetail(pr.id);
     if (!detail) {
-      panel.append(loading());
+      grid.append(loading());
       return view;
     }
     this.openRefresh(pr, detail);
     this.syncConflicts(pr, detail);
-    if (this.tab === 'discussion') panel.append(this.discussions(pr, detail));
-    if (this.tab === 'commits') panel.append(this.commits(pr, detail));
-    if (this.tab === 'changes') panel.append(...this.changes(pr, detail));
-    if (this.tab === 'checks') panel.append(...this.checks(pr, detail));
-    view.append(this.reviewControls(pr, detail));
+    grid.append(
+      this.checklist(pr, detail),
+      this.changes(pr, detail),
+      this.discussions(pr, detail),
+      this.history(pr, detail)
+    );
     return view;
   }
-  /** 标题卡：状态、标题、作者与修订、说明，以及状态操作与订阅。 */
+  /** 标题卡：状态、标题、作者与修订、说明，以及状态操作与订阅；离线时写明离线（`pr-offline`，ADMIN-US-263 AC#1）。 */
   private header(pr: PullRequest): HTMLElement {
     const data = this.controller.snapshot!;
     const user = this.controller.user!;
     const status = prStatus[pr.status];
-    const card = element('section', '', 'space-y-3 rounded-box border border-base-300 bg-base-100 p-4 sm:p-5');
+    const card = element(
+      'section',
+      '',
+      'min-w-0 space-y-3 rounded-box border border-base-300 bg-base-100 p-4 sm:p-5 @5xl:col-start-1'
+    );
+    card.dataset['testid'] = 'pr-header';
     const top = element('div', '', 'flex flex-wrap items-start justify-between gap-3');
     const titles = element('div', '', 'min-w-0 space-y-1.5');
     const line = element('div', '', 'flex flex-wrap items-center gap-2');
@@ -358,6 +386,7 @@ export class PullRequestView {
       note.dataset['testid'] = 'pr-unpushed-note';
       card.append(note);
     }
+    if (!this.controller.online) card.append(offlineNote(pr));
     return card;
   }
   /**
@@ -420,7 +449,7 @@ export class PullRequestView {
     let step = await this.submitDraftOnce(prId, null);
     while (step.kind === 'again') step = await this.submitDraftOnce(prId, step.notice);
     if (step.kind === 'stopped') return;
-    this.show(step.prId, this.tab);
+    this.show(step.prId);
     this.render();
   }
   /** 一次确认与发送；这一条已不是未送审（别处送审或撤回了）时什么都不做。 */
@@ -455,12 +484,14 @@ export class PullRequestView {
     });
   }
   /**
-   * 「数据变更」页签：三方合并预览与冲突（所有有查看权的成员都看得到，无权改值时只读，ADMIN-US-255）、尚无候选时的来源变化，或最终候选
-   * 相对目标版本的差异。
+   * 「改动」区块（ADMIN-US-263 AC#1，原「数据变更」页签）：三方合并预览与冲突（所有有查看权的成员都看得到，无权改值时只读，ADMIN-US-255）、
+   * 尚无候选时的来源变化，或最终候选相对目标版本的差异（检查结果就地标出，行上可以评论）。团队页里的变更请求已指向详情还没读到的新预览时
+   * 先显示占位。
    */
-  private changes(pr: PullRequest, detail: PullRequestDetail): HTMLElement[] {
-    const parts: HTMLElement[] = [];
-    if (!['closed', 'merged'].includes(pr.status)) parts.push(this.previewControls(pr, detail));
+  private changes(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const view = section('改动', { icon: 'file-diff', level: 3, className: 'min-w-0 @5xl:col-start-1' });
+    view.dataset['testid'] = 'pr-changes';
+    if (!['closed', 'merged'].includes(pr.status)) view.append(this.previewControls(pr, detail));
     if (!pr.candidateId) {
       const task = this.controller.snapshot!.tasks.find(value => value.id === pr.taskId)!;
       const group = element('div', '', 'space-y-2');
@@ -468,29 +499,16 @@ export class PullRequestView {
         element('h4', '来源版本的改动（尚未形成最终合并预览）', 'text-sm font-semibold'),
         this.sourceChanges(task)
       );
-      parts.push(group);
-      return parts;
+      view.append(group);
+      return view;
     }
-    parts.push(this.candidateContent(pr, detail));
-    return parts;
+    const candidate = currentSummary(pr, detail);
+    view.append(candidate ? this.candidateContent(pr, detail, candidate) : loading());
+    return view;
   }
-  /**
-   * 「检查」页签：最终候选的冲突与检查结果；还没有候选时说明检查尚未通过。冲突与不通过的检查逐项列出（AC#3）：用记录显示名与字段标签
-   * 写明在哪，并写明各自的出路。
-   */
-  private checks(pr: PullRequest, detail: PullRequestDetail): HTMLElement[] {
-    if (!pr.candidateId) return [alert('尚未生成最终合并预览，检查未通过', 'warning')];
-    const candidate = detail.candidates[pr.candidateId];
-    const parts: HTMLElement[] = [];
-    if (!candidate.checks.length && !candidate.conflicts.length) parts.push(alert('检查全部通过', 'success'));
-    else parts.push(this.issueList(pr, detail, candidate));
-    parts.push(this.recordPicker(pr, detail));
-    return parts;
-  }
-  /** 点一条检查：切到改动，差异表翻到并高亮那条记录的那个字段（ADMIN-US-255 AC#7）。 */
+  /** 定位到改动里的一处（检查、讨论）：差异表翻到并高亮那条记录的那个字段（ADMIN-US-255 AC#7），不切换任何区块（ADMIN-US-263）。 */
   private locate(pr: PullRequest, recordId: string, field: string | null) {
     this.located = { prId: pr.id, recordId, field };
-    this.tab = 'changes';
     this.render();
     globalThis.requestAnimationFrame?.(() =>
       document
@@ -499,10 +517,16 @@ export class PullRequestView {
     );
   }
   /**
-   * 冲突与不通过的检查（AC#3），每项一行：在哪（记录显示名 · 字段标签）、检查的说明与出路。检查项落在当前合并预览某处冲突的选择上时
+   * 冲突或不通过的检查（AC#3），每项一行：在哪（记录显示名 · 字段标签）、检查的说明与出路。检查项落在当前合并预览某处冲突的选择上时
    * （键 `记录/字段`，如那处手动填写的名称），出路是重新处理这处冲突，能改值的人另有「重新处理这处冲突」（ADMIN-US-255 AC#7）。
+   * 清单上冲突一项列冲突（`kind` 为 `conflict`），检查一项列检查（`check`），各带「在改动里查看」。
    */
-  private issueList(pr: PullRequest, detail: PullRequestDetail, candidate: CandidateSummary): HTMLElement {
+  private issueList(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary,
+    kind: 'conflict' | 'check'
+  ): HTMLElement {
     const list = element('ul', '', 'space-y-2');
     const issue = (kind: 'conflict' | 'check', where: string, outlet: string, actions: HTMLElement[] = []) => {
       const item = element(
@@ -525,12 +549,23 @@ export class PullRequestView {
       item.append(icon('circle-x', 'mt-0.5 size-4 shrink-0 text-error'), text);
       list.append(item);
     };
-    for (const conflict of candidate.conflicts)
-      issue(
-        'conflict',
-        tx('冲突：{v0}', { v0: this.place(candidate, conflict.recordId, conflict.field) }),
-        conflictOutlet
-      );
+    if (kind === 'conflict')
+      for (const conflict of candidate.conflicts)
+        issue(
+          'conflict',
+          tx('冲突：{v0}', { v0: this.place(candidate, conflict.recordId, conflict.field) }),
+          conflictOutlet
+        );
+    if (kind === 'check') this.checkIssues(pr, detail, candidate, issue);
+    return list;
+  }
+  /** 检查一项的逐条：在哪与说明、出路，「在改动里查看」与（落在冲突选择上、能改值时）「重新处理这处冲突」。 */
+  private checkIssues(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary,
+    issue: (kind: 'conflict' | 'check', where: string, outlet: string, actions?: HTMLElement[]) => void
+  ): void {
     for (const check of candidate.checks) {
       const locate = button('在改动里查看', () => this.locate(pr, check.recordId, check.field), false, {
         size: 'xs',
@@ -548,14 +583,12 @@ export class PullRequestView {
         actions
       );
     }
-    return list;
   }
-  /** 「重新处理这处冲突」（ADMIN-US-255 AC#7）：切到改动并打开冲突处理面板，定位到那一处。 */
+  /** 「重新处理这处冲突」（ADMIN-US-255 AC#7）：打开冲突处理面板，定位到那一处。 */
   private reopenButton(pr: PullRequest, detail: PullRequestDetail, key: string): HTMLElement {
     const node = button(
       '重新处理这处冲突',
       () => {
-        this.tab = 'changes';
         this.render();
         this.openConflicts(pr, detail, key);
       },
@@ -571,15 +604,65 @@ export class PullRequestView {
    */
   private place(candidate: CandidateSummary, recordId: string, field: string | null): string {
     const schema = this.controller.schema();
+    const found = this.recordName(candidate, recordId);
+    if (!schema || !found) return tx('正在读取记录…');
+    return [found.name, field === null ? tx('整条记录') : tx(fieldText(schema, found.entity, field))].join(' · ');
+  }
+  /** 一条记录的显示名与实体（取法同 {@link PullRequestView.place}）；记录或数据模式没读到时为 null。 */
+  private recordName(candidate: CandidateSummary, recordId: string): { name: string; entity: string } | null {
+    const schema = this.controller.schema();
     const rows = [this.controller.candidateContent(candidate.id)?.records, this.recordsAt(candidate.target)];
     const row = rows
       .map(records => (records && Object.hasOwn(records, recordId) ? records[recordId] : undefined))
       .find(value => value !== undefined);
-    if (!schema || !row) return tx('正在读取记录…');
-    const name = titleOf(schemaModel(schema).entity(row.entity), recordId, row);
-    return [name, field === null ? tx('整条记录') : tx(fieldText(schema, row.entity, field))].join(' · ');
+    if (!schema || !row) return null;
+    return { name: titleOf(schemaModel(schema).entity(row.entity), recordId, row), entity: row.entity };
   }
-  /** 「提交」页签：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。 */
+  /**
+   * 讨论的定位在界面上的写法（ADMIN-US-263 AC#8）：字段讨论写「记录显示名 · 字段标签」，记录讨论写记录显示名，整条变更请求的写「整条变更
+   * 请求」；不写记录标识与字段名。记录取讨论锚定的那份合并预览的结果（没有时取主干上的），没读到时写正在读取。
+   */
+  private threadPlace(detail: PullRequestDetail, thread: Thread): string {
+    if (thread.recordId === null) return tx('整条变更请求');
+    const candidate =
+      thread.candidateId !== null && Object.hasOwn(detail.candidates, thread.candidateId) ?
+        detail.candidates[thread.candidateId]
+      : null;
+    if (candidate === null) return tx('正在读取记录…');
+    if (thread.field !== null) return this.place(candidate, thread.recordId, thread.field);
+    return this.recordName(candidate, thread.recordId)?.name ?? tx('正在读取记录…');
+  }
+  /**
+   * 「版本与历史合并预览」（ADMIN-US-263 AC#1，原「版本」页签）：一个默认收起的可展开区（`pr-history`），展开时才读取版本与历史合并预览，
+   * 首屏请求数不因去掉页签而增加。从历史页打开时（{@link PullRequestView.show} 带 `history`）展开一次：等这一次重绘与表单状态恢复做完
+   * 再打开，展开随之触发读取。
+   */
+  private history(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
+    const { details, open } = lazyDetails(`pr-history:${pr.id}`, this.disclosures);
+    details.dataset['testid'] = 'pr-history';
+    details.className = 'group/history min-w-0 rounded-box border border-base-300 bg-base-100 @5xl:col-start-1';
+    const summary = element(
+      'summary',
+      '',
+      'flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold hover:bg-base-200/60'
+    );
+    summary.append(
+      icon('chevron-down', 'size-4 -rotate-90 transition group-open/history:rotate-0'),
+      element('span', '版本与历史合并预览')
+    );
+    details.append(summary);
+    if (open) {
+      const body = element('div', '', 'px-4 pb-4');
+      body.append(this.commits(pr, detail));
+      details.append(body);
+    }
+    if (this.historyFor === pr.id) {
+      this.historyFor = null;
+      queueMicrotask(() => (details.open = true));
+    }
+    return details;
+  }
+  /** 版本历史：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。 */
   private commits(pr: PullRequest, detail: PullRequestDetail) {
     const view = element('div', '', 'space-y-3');
     view.append(element('h4', '版本历史', 'text-sm font-semibold'));
@@ -1009,9 +1092,11 @@ export class PullRequestView {
     const preview = this.localPreview(this.taskOf(pr));
     if (preview) open.dialog.panel.update(this.conflictInput(pr, detail, preview));
   }
-  /** 最终候选的内容：相对目标版本的差异、记录定位与完整数据（展开后才渲染）。 */
-  private candidateContent(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
-    const candidate = detail.candidates[pr.candidateId!];
+  /**
+   * 最终候选的内容：相对目标版本的差异、记录定位与完整数据（展开后才渲染）。差异表上（ADMIN-US-263）检查结果就地标出在那一行，有评论权时
+   * 记录首行与字段行各有「评论」（{@link PullRequestView.commentEntry}），打开着的评论框紧跟在那一行之后。
+   */
+  private candidateContent(pr: PullRequest, detail: PullRequestDetail, candidate: CandidateSummary): HTMLElement {
     const view = element('div', '', 'space-y-3');
     view.dataset['candidate'] = candidate.id;
     view.append(element('h4', tx('最终合并预览 {v0}', { v0: shortId(candidate.id) }), 'text-sm font-semibold', true));
@@ -1021,7 +1106,16 @@ export class PullRequestView {
     const located = this.located?.prId === pr.id ? this.located : undefined;
     if (content && target && schema)
       view.append(
-        diffTable(target, content.records, schema, { key: `candidate:${candidate.id}`, highlight: located }),
+        diffTable(target, content.records, schema, {
+          key: `candidate:${candidate.id}`,
+          highlight: located,
+          issues: recordId =>
+            candidate.checks
+              .filter(check => check.recordId === recordId)
+              .map(check => ({ field: check.field, text: tx(check.message) })),
+          comment: this.commentEntry(pr, candidate),
+          composer: (recordId, field) => this.changeComposer(pr, candidate, recordId, field)
+        }),
         this.recordPicker(pr, detail)
       );
     else view.append(loading());
@@ -1087,92 +1181,260 @@ export class PullRequestView {
     return box;
   }
   /**
-   * 「审核与合并」：候选与检查、各审批阶段的进度、阻塞意见、审核操作与合并按钮；不随页签切换而消失。预览待刷新时写明接下来怎样
-   * （ADMIN-US-262 步骤三），合并预览有冲突或检查不通过时写明出路（AC#3）；批准与合并做不了时保留、写明原因。
+   * 合并条件清单与结论动作（ADMIN-US-263 AC#2，`merge-checklist`）：按 `merge-conditions.ts` 的有序列表逐项写明是否满足与原因
+   * （{@link PullRequestView.conditionItem}），入参在渲染时由团队页（策略、成员、主干头、来源分支头）与变更请求详情拼出（`detailConditions()`，
+   * 与服务端拒绝合并同一份规则与拼装），主干、策略或成员变了不必重读详情。清单下面是不合格时的说明、理由一栏、批准与退回修改，以及
+   * 「合并到主干」：停用时原因写第一项未满足的条件，点它聚焦清单上的那一项。离线时一切结论入口保留、停用（AC#1）。已合并的不再逐项判定
+   * （终态：逐项会写成「未满足：不在审核中」加八项等待中），只写明已合并（`merge-checklist-merged`）。
    */
-  private reviewControls(pr: PullRequest, detail: PullRequestDetail) {
+  private checklist(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
     const userId = this.controller.user!.id;
+    const view = section('合并条件', {
+      icon: 'list-checks',
+      level: 3,
+      className: 'min-w-0 @5xl:col-start-2 @5xl:row-[1/span_4] @5xl:sticky @5xl:top-4 @5xl:self-start'
+    });
+    view.dataset['testid'] = 'merge-checklist';
+    if (pr.status === 'merged') {
+      view.append(mergedNote());
+      return view;
+    }
     // 团队页里的变更请求可能已指向详情还没读到的新预览：读到之前按没有预览处理
-    const candidate =
-      pr.candidateId !== null && Object.hasOwn(detail.candidates, pr.candidateId) ?
-        detail.candidates[pr.candidateId]
-      : null;
+    const candidate = currentSummary(pr, detail);
     const current = !!candidate && this.isCurrent(candidate, this.taskOf(pr));
-    const view = section('审核与合并', { icon: 'shield-check', level: 3 });
-    const checklist = element('ul', '', 'space-y-2 text-sm');
-    const item = (state: CheckState, text: string) => {
-      const entry = element('li', '', 'flex items-start gap-2');
-      entry.append(
-        icon(checkIcons[state].name, `mt-0.5 size-4 ${checkIcons[state].color}`),
-        element('span', text, 'break-words', true)
-      );
-      return entry;
-    };
-    if (candidate) {
-      checklist.append(
-        item(
-          current ? 'ok' : 'bad',
-          tx('合并预览 {v0} · 主干保护修订号 {v1} · {v2}', {
-            v0: shortId(candidate.id),
-            v1: candidate.policyVersion,
-            v2: current ? tx('当前版本') : tx('预览待刷新')
-          })
-        ),
-        item(
-          candidate.conflicts.length || candidate.checks.length ? 'bad' : 'ok',
-          tx('未解决冲突：{v0} · 检查错误：{v1}', { v0: candidate.conflicts.length, v1: candidate.checks.length })
-        )
-      );
-    } else checklist.append(item('pending', tx('尚未生成最终合并预览')));
-    const governance = detail.governance;
-    if (!governance.stages.length) checklist.append(item('ok', tx('没有审批阶段：仍要通过检查，且没有冲突与阻塞意见')));
-    checklist.append(...this.stageRows(pr, detail, candidate));
-    view.append(checklist);
-    if (this.needsRefresh(pr, detail)) view.append(this.previewStatus(pr));
-    if (candidate && current && (candidate.conflicts.length || candidate.checks.length))
-      view.append(outlets(candidate));
+    const conditions = this.conditions(pr, detail, candidate);
+    // 撤销阻塞意见：功能可用，这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13），且我不在排除名单上——作者、在当前合并预览上
+    // 手动填写过取值的人都没有这个入口（ADMIN-US-263，C05 修订第 ⑥ 项；服务端同样拒绝）
+    const canDismiss =
+      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate)(userId) === null;
+    const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
+    const context: ChecklistContext = { pr, detail, candidate, conditions, reason: reason.control, canDismiss };
+    const list = element('ul', '', 'space-y-2 text-sm');
+    for (const condition of conditions) list.append(this.conditionItem(context, condition));
+    view.append(list);
     // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）。在当前合并预览上手动
     // 填写过取值的人只有退回修改（ADMIN-US-263 AC#7）
     const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, candidate) : null;
     const canReview =
       this.allows('review') && pr.status === 'review' && (ineligible === null || ineligible === 'manual-value');
-    // 撤销阻塞意见：功能可用，这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13），且我不在排除名单上——作者、在当前合并预览上
-    // 手动填写过取值的人都没有这个入口（ADMIN-US-263，C05 修订第 ⑥ 项；服务端同样拒绝）
-    const canDismiss =
-      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate)(userId) === null;
     if (ineligible) view.append(ineligibleNote(ineligible));
-    const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
-    // 已合并的变更请求不列拦截项：分支已是终态
-    if (pr.status !== 'merged') view.append(...this.blockerList(pr, detail, reason.control, canDismiss));
-    const own = governance.blockers.some(blocker => blocker.prId === pr.id);
+    const own = detail.governance.blockers.some(blocker => blocker.prId === pr.id);
     if (canReview || (canDismiss && own)) {
       const form = element('div', '', 'space-y-3 rounded-box bg-base-200/60 p-3');
       form.append(reason.wrapper);
-      if (canReview) form.append(this.reviewActions(pr, detail, reason.control, current, ineligible === null));
+      if (canReview)
+        form.append(this.reviewActions(pr, detail, reason.control, current, ineligible === null, conditions));
       view.append(form);
     }
     if (candidate && this.allows('merge') && pr.status === 'review')
-      view.append(
-        ...gatedButton(
-          '合并到主干',
-          () =>
-            this.run({
-              type: 'merge',
-              prId: pr.id,
-              candidateId: candidate.id,
-              expectedSource: candidate.source,
-              expectedTarget: candidate.target
-            }),
-          mergeGate(pr, detail, candidate, current),
-          { tone: 'primary', icon: 'git-merge', size: 'md', className: 'w-full sm:w-auto', testid: 'pr-merge' }
-        )
-      );
+      view.append(...this.mergeButton(pr, candidate, conditions));
     return view;
   }
   /**
+   * 此刻的合并条件（`merge-conditions.ts` 的 `detailConditions()`，与服务端拒绝合并同一份规则与拼装）：「有改动」按读到的预览内容推导
+   * （预览内容与它记下的主干版本都读到之前等待中）。
+   */
+  private conditions(pr: PullRequest, detail: PullRequestDetail, candidate: CandidateSummary | null): MergeCondition[] {
+    const data = this.controller.snapshot!;
+    return detailConditions({
+      pr,
+      detail,
+      changeCount: candidate === null ? null : this.changeCount(candidate),
+      now: this.now(this.taskOf(pr)),
+      policy: data.policy,
+      members: data.members
+    });
+  }
+  /** 合并预览相对它记下的主干版本的改动数（同服务端存下的 `changes`）；内容没读到时为 null。 */
+  private changeCount(candidate: CandidateSummary): number | null {
+    const known = this.changeCounts.get(candidate.id);
+    if (known !== undefined) return known;
+    const content = this.controller.candidateContent(candidate.id);
+    const target = this.recordsAt(candidate.target);
+    if (!content || !target) return null;
+    const count = diffRecords(target, content.records, () => '').length;
+    this.changeCounts.set(candidate.id, count);
+    return count;
+  }
+  /**
+   * 「合并到主干」：停用时保留、可聚焦，原因写合并条件清单上第一项未满足的条件（与服务端拒绝时同一项、同一说法），点它把焦点移到清单
+   * 上的那一项（ADMIN-US-263 AC#2）。只剩等待中的项（改动数还没读到）时不拦，由服务端裁决。
+   */
+  private mergeButton(pr: PullRequest, candidate: CandidateSummary, conditions: readonly MergeCondition[]) {
+    const unmet = firstUnmet(conditions);
+    return this.gated(
+      pr,
+      '合并到主干',
+      () =>
+        this.run({
+          type: 'merge',
+          prId: pr.id,
+          candidateId: candidate.id,
+          expectedSource: candidate.source,
+          expectedTarget: candidate.target
+        }),
+      unmet ? gateOf(unmet) : null,
+      { tone: 'primary', icon: 'git-merge', size: 'md', className: 'w-full sm:w-auto', testid: 'pr-merge' },
+      {},
+      () => focusCondition(unmet?.key)
+    );
+  }
+  /**
+   * 清单上的一项（`merge-condition`，`#merge-condition-<键>`，带 `data-condition` 与 `data-state`，可由程序聚焦）：状态图标、读屏读出的
+   * 状态与一句说明（{@link PullRequestView.conditionText}），再加上这一项的细节（{@link PullRequestView.conditionDetails}）。
+   */
+  private conditionItem(context: ChecklistContext, condition: MergeCondition): HTMLLIElement {
+    const item = element(
+      'li',
+      '',
+      'flex items-start gap-2 rounded-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+    );
+    item.id = `merge-condition-${condition.key}`;
+    item.tabIndex = -1;
+    item.dataset['testid'] = 'merge-condition';
+    item.dataset['condition'] = condition.key;
+    item.dataset['state'] = condition.state;
+    const look = conditionLooks[condition.state];
+    const body = element('div', '', 'min-w-0 flex-1 space-y-1');
+    const line = element('p', '', 'break-words');
+    line.append(
+      element('span', tx('{v0}：', { v0: tx(look.label) }), 'sr-only', true),
+      element('span', this.conditionText(context, condition), '', true)
+    );
+    body.append(line, ...this.conditionDetails(context, condition));
+    item.append(icon(look.name, `mt-0.5 size-4 shrink-0 ${look.color}`), body);
+    return item;
+  }
+  /** 清单上一项的说明（已翻译）：等待中写「〈名称〉：等前面的条件满足后判定」，改动数还没读到时写正在读取。 */
+  private conditionText(context: ChecklistContext, condition: MergeCondition): string {
+    if (condition.state === 'waiting') {
+      const previewMet = context.conditions.some(item => item.key === 'preview' && item.state === 'met');
+      if (condition.key === 'changes' && previewMet) return tx('正在读取改动…');
+      return tx('{v0}：等前面的条件满足后判定', { v0: tx(conditionLabels[condition.key]) });
+    }
+    return metOrUnmetText(condition, context.detail);
+  }
+  /**
+   * 清单上一项的细节：合并预览一项写明审核的是哪一份预览、按哪个主干保护修订号生成、是不是当前版本（原审核区的那一行，`pr-preview-summary`），
+   * 待刷新时另有说明与刷新（ADMIN-US-262）；冲突与检查的出路与逐处位置（AC#3，检查带「在改动里查看」）；退回修改
+   * 逐条写明是谁（能撤销时带「撤销此阻塞意见」）与在别的变更请求上的分组；必须处理的讨论可跳到那条讨论；各审批阶段的进度与还能批准的成员。
+   * 退回修改与讨论按读到的拦截项列出，不看这一项的状态：已撤回的那一条（分支还没合并）上同样要能撤销与处理（ADMIN-US-262 AC#13）；
+   * 已合并的不列（分支已是终态）。
+   */
+  private conditionDetails(context: ChecklistContext, condition: MergeCondition): HTMLElement[] {
+    const { pr, detail, candidate } = context;
+    if (condition.key === 'preview') return this.previewDetails(pr, detail, candidate);
+    if (condition.key === 'stages') return this.stageRows(pr, detail, candidate);
+    if (condition.key === 'blockers' && pr.status !== 'merged')
+      return this.blockerList(pr, detail, context.reason, context.canDismiss);
+    if (condition.key === 'threads' && pr.status !== 'merged') return this.threadLinks(pr, detail);
+    if (condition.state !== 'unmet' || !candidate) return [];
+    if (condition.key === 'conflicts')
+      return [outlet(candidate, 'conflict'), this.issueList(pr, detail, candidate, 'conflict')];
+    if (condition.key === 'checks') return [outlet(candidate, 'check'), this.issueList(pr, detail, candidate, 'check')];
+    return [];
+  }
+  /** 合并预览一项的细节：当前预览的标识、主干保护修订号与是否当前（有预览时），待刷新时的说明与刷新。 */
+  private previewDetails(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary | null
+  ): HTMLElement[] {
+    const nodes: HTMLElement[] = [];
+    if (candidate) {
+      const current = this.isCurrent(candidate, this.taskOf(pr));
+      const summary = element(
+        'p',
+        tx('合并预览 {v0} · 主干保护修订号 {v1} · {v2}', {
+          v0: shortId(candidate.id),
+          v1: candidate.policyVersion,
+          v2: current ? tx('当前版本') : tx('预览待刷新')
+        }),
+        'break-words text-xs text-base-content/70',
+        true
+      );
+      summary.dataset['testid'] = 'pr-preview-summary';
+      nodes.push(summary);
+    }
+    if (this.needsRefresh(pr, detail)) nodes.push(this.previewStatus(pr));
+    return nodes;
+  }
+  /**
+   * 必须处理的讨论一项的细节：这一条上的每条讨论一个「查看讨论」（链到 `#thread-<标识>`，点它滚到并聚焦那条讨论，不改地址）；分支上没有
+   * 退回修改时，拦截项所在的别的变更请求的分组写在这里（有退回修改时已写在退回修改一项下，{@link PullRequestView.blockerList}）。
+   */
+  private threadLinks(pr: PullRequest, detail: PullRequestDetail): HTMLElement[] {
+    const { threads, requests, blockers } = detail.governance;
+    const links = threads
+      .filter(thread => thread.prId === pr.id)
+      .map(thread => {
+        const link = element('a', '查看讨论', 'link link-primary text-xs');
+        link.href = `#thread-${thread.id}`;
+        link.dataset['threadId'] = thread.id;
+        link.addEventListener('click', event => {
+          event.preventDefault();
+          this.revealThread(thread.id);
+        });
+        return link;
+      });
+    const nodes: HTMLElement[] = [];
+    if (links.length) {
+      const line = element('p', '', 'flex flex-wrap gap-x-3');
+      line.append(...links);
+      nodes.push(line);
+    }
+    if (blockers.length) return nodes;
+    return [
+      ...nodes,
+      ...requests.map(request =>
+        this.blockingRequest(
+          request,
+          request.taskId === pr.taskId,
+          blockers.filter(blocker => blocker.prId === request.id),
+          threads.filter(thread => thread.prId === request.id).length
+        )
+      )
+    ];
+  }
+  /**
+   * 滚到讨论区块里的一条讨论并聚焦它（清单上的「查看讨论」）。讨论筛选（「当前版本」「我参与的」……）把它藏起来时先换回「全部」并重绘，
+   * 否则这条链接点了没有任何反应。
+   */
+  private revealThread(threadId: string): void {
+    const find = () => document.getElementById(`thread-${threadId}`);
+    if (!find()) {
+      this.filter = 'all';
+      this.render();
+    }
+    const target = find();
+    target?.scrollIntoView?.({ block: 'center' });
+    target?.focus();
+  }
+  /**
+   * 会发命令的入口：离线时（ADMIN-US-263 AC#1）一律保留、停用，原因指向标题卡上的离线说明（`pr-offline`），点击不发命令、不排队，焦点移到
+   * 那段说明；在线时按 `gate` 停用（{@link gatedButton}），点停用的入口时做 `blocked`。
+   */
+  private gated(
+    pr: PullRequest,
+    text: string,
+    action: () => Promise<unknown>,
+    gate: GateCode | null,
+    options: ButtonOptions & { testid: string },
+    params: Readonly<Record<string, string>> = {},
+    blocked: () => void = () => undefined
+  ): [HTMLButtonElement] | [HTMLButtonElement, HTMLElement] {
+    if (!this.controller.online) {
+      const node = button(text, () => document.getElementById(offlineId(pr))?.focus(), false, options);
+      disable(node, offlineId(pr), 'offline', tx(gateTexts.offline));
+      return [node];
+    }
+    return gatedButton(text, action, gate, options, params, blocked);
+  }
+  /**
    * 拦着合并的退回修改与必须处理讨论，按分支列出（ADMIN-US-262 步骤五，AC#13、AC#14，契约 C12）：这一条上的退回修改逐条写明，能撤销时给
-   * 「撤销此阻塞意见」；同一条分支上其他变更请求（含已撤回、已关闭的）与另存前的原分支上变更请求上的，按变更请求分组
-   * （{@link PullRequestView.blockingRequest}），撤销与解决讨论在那一条上进行。这一条上的必须处理讨论在「讨论」页签里。
+   * 「撤销此阻塞意见」；分支上有退回修改时，同一条分支上其他变更请求（含已撤回、已关闭的）与另存前的原分支上变更请求上的拦截项按变更请求
+   * 分组（{@link PullRequestView.blockingRequest}），撤销与解决讨论在那一条上进行；只有讨论时分组写在讨论一项下。这一条上的必须处理讨论
+   * 在讨论区块里，清单上可以跳过去（ADMIN-US-263）。
    */
   private blockerList(
     pr: PullRequest,
@@ -1188,7 +1450,7 @@ export class PullRequestView {
         if (canDismiss) entry.append(this.dismissButton(pr, detail, blocker, reason));
         return entry;
       });
-    const elsewhere = requests.map(request =>
+    const elsewhere = (blockers.length ? requests : []).map(request =>
       this.blockingRequest(
         request,
         request.taskId === pr.taskId,
@@ -1215,9 +1477,10 @@ export class PullRequestView {
     );
     return entry;
   }
-  /** 「撤销此阻塞意见」：记在这一条上、针对这名审核者，理由取审核区的理由一栏。 */
+  /** 「撤销此阻塞意见」：记在这一条上、针对这名审核者，理由取审核区的理由一栏；离线时保留、停用（{@link PullRequestView.gated}）。 */
   private dismissButton(pr: PullRequest, detail: PullRequestDetail, blocker: Review, reason: HTMLInputElement) {
-    return button(
+    return this.gated(
+      pr,
       '撤销此阻塞意见',
       () =>
         this.run({
@@ -1227,13 +1490,13 @@ export class PullRequestView {
           expectedRevision: reviewRevision(detail.reviews, pr.id, blocker.reviewerId),
           reason: reason.value
         }),
-      false,
+      null,
       { tone: 'ghost', size: 'xs', icon: 'x', testid: 'pr-dismiss' }
-    );
+    )[0];
   }
   /**
    * 另一条变更请求上的拦截项（ADMIN-US-262 AC#13、AC#14）：写明是哪一条（标题与状态；在另存前的原分支上时连分支名一起写）、上面仍生效的
-   * 退回修改与未解决的必须处理讨论条数，并给出「打开这条变更请求」——有退回修改时停在当前页签（审核区常驻），只有讨论时打开「讨论」页签。
+   * 退回修改与未解决的必须处理讨论条数，并给出「打开这条变更请求」（一屏，清单与讨论都在那一页上，ADMIN-US-263）。
    */
   private blockingRequest(
     request: BlockingRequest,
@@ -1260,7 +1523,7 @@ export class PullRequestView {
           ['v0', 'v1'],
           'min-w-0 text-sm font-medium break-words'
         ),
-      button('打开这条变更请求', () => this.openRequest(request.id, blockers.length ? this.tab : 'discussion'), false, {
+      button('打开这条变更请求', () => this.openRequest(request.id), false, {
         tone: 'ghost',
         size: 'xs',
         icon: 'arrow-right',
@@ -1281,11 +1544,11 @@ export class PullRequestView {
     box.append(head, items);
     return box;
   }
-  /** 打开同一条分支上的另一条变更请求（拦截项所在的那一条）：团队页窗口之外的先读进来，再切到它的 `tab` 页签。 */
-  private openRequest(prId: string, tab: DetailTab): Promise<void> {
+  /** 打开同一条分支上的另一条变更请求（拦截项所在的那一条）：团队页窗口之外的先读进来，再选中它。 */
+  private openRequest(prId: string): Promise<void> {
     return this.perform(async () => {
       await this.controller.loadPr(prId);
-      this.show(prId, tab);
+      this.show(prId);
       this.render();
     });
   }
@@ -1319,20 +1582,21 @@ export class PullRequestView {
   }
   /**
    * 审核者的操作：批准当前合并预览或退回修改，不选阶段——批准由服务端归入阶段（ADMIN-US-263 步骤二，C05 修订第 ② 项），命令不带阶段标识。
-   * 批准做不了时保留、原因写在下方（ADMIN-US-262 步骤三）：预览待刷新、有冲突、检查不通过，或我合格的阶段的前置都还没完成
-   * （`stage-waiting`，写明在等哪几个阶段，`approval.ts` 的 `stageWaiting()`）。`approvable` 为 false 时（在当前合并预览上手动填写过取值）
-   * 只有退回修改。
+   * 批准做不了时保留、原因写在下方（ADMIN-US-262 步骤三）：合并条件清单上预览、冲突、检查三项里第一项未满足的（预览待刷新、有冲突、检查
+   * 不通过，点它聚焦清单上的那一项），或我合格的阶段的前置都还没完成（`stage-waiting`，写明在等哪几个阶段，`approval.ts` 的
+   * `stageWaiting()`）。`approvable` 为 false 时（在当前合并预览上手动填写过取值）只有退回修改。离线时两者都保留、停用（AC#1）。
    */
   private reviewActions(
     pr: PullRequest,
     detail: PullRequestDetail,
     reason: HTMLInputElement,
     current: boolean,
-    approvable: boolean
+    approvable: boolean,
+    conditions: readonly MergeCondition[]
   ) {
     const policy = this.controller.snapshot!.policy;
     const userId = this.controller.user!.id;
-    const candidate = pr.candidateId ? detail.candidates[pr.candidateId] : null;
+    const candidate = currentSummary(pr, detail);
     const task = this.taskOf(pr);
     const actions = element('div', '', 'flex flex-wrap items-end gap-2');
     const review = (decision: 'approve' | 'request_changes') =>
@@ -1345,7 +1609,7 @@ export class PullRequestView {
         reason: reason.value,
         expectedRevision: reviewRevision(detail.reviews, pr.id, userId)
       });
-    const back = button('退回修改', () => review('request_changes'), false, {
+    const [back] = this.gated(pr, '退回修改', () => review('request_changes'), null, {
       tone: 'warning',
       icon: 'circle-alert',
       testid: 'pr-request-changes'
@@ -1355,17 +1619,24 @@ export class PullRequestView {
       return actions;
     }
     const waiting = stageWaiting(policy, detail.governance.stages, userId);
-    const [approve, why] = gatedButton(
+    const unmet = firstUnmet(conditions.filter(condition => approveKeys.includes(condition.key)));
+    const gate: { code: GateCode; key: ConditionKey } | null =
+      unmet ? { code: gateOf(unmet), key: unmet.key }
+      : waiting.length ? { code: 'stage-waiting', key: 'stages' }
+      : null;
+    const [approve, why] = this.gated(
+      pr,
       '批准当前合并预览',
       () => review('approve'),
-      approveGate(current ? candidate : null, waiting.length > 0),
+      gate?.code ?? null,
       { tone: 'success', icon: 'check', testid: 'pr-approve' },
       {
         v0: policy.stages
           .filter(stage => waiting.includes(stage.id))
           .map(stage => stage.name)
           .join(tx('、'))
-      }
+      },
+      () => focusCondition(gate?.key)
     );
     actions.append(approve, back);
     if (!why) return actions;
@@ -1375,11 +1646,15 @@ export class PullRequestView {
   }
   /**
    * 各审批阶段一行（ADMIN-US-263 步骤二，AC#4）：`pr-stage`，写明已有几人、还差几人与计入这一阶段的人（服务端归入的结果，
-   * `governance.stages`），以及 {@link PullRequestView.stageHints} 的说明。
+   * `governance.stages`），{@link PullRequestView.stageHints} 的说明，以及未完成的阶段里还能批准的成员（{@link PullRequestView.stageReach}）。
+   * 放在清单「审批阶段」一项下；没有阶段时没有行。
    */
   private stageRows(pr: PullRequest, detail: PullRequestDetail, candidate: CandidateSummary | null): HTMLElement[] {
+    if (!detail.governance.stages.length) return [];
     const hints = this.stageHints(pr, detail, candidate);
-    return detail.governance.stages.map(stage => {
+    const reach = this.stageReach(pr, detail, candidate);
+    const list = element('ul', '', 'space-y-2');
+    const rows = detail.governance.stages.map(stage => {
       const row = element('li', '', 'flex items-start gap-2');
       row.dataset['testid'] = 'pr-stage';
       row.dataset['stageId'] = stage.id;
@@ -1404,10 +1679,77 @@ export class PullRequestView {
           )
         );
       body.append(...hints.filter(hint => hint.stageId === stage.id).map(hint => hint.node));
+      if (!stage.complete && reach !== null && Object.hasOwn(reach, stage.id))
+        body.append(...this.approverLine(reach[stage.id]));
       const state: CheckState = stage.complete ? 'ok' : 'pending';
       row.append(icon(checkIcons[state].name, `mt-0.5 size-4 ${checkIcons[state].color}`), body);
       return row;
     });
+    list.append(...rows);
+    return [list];
+  }
+  /**
+   * 各个未完成的阶段里还能批准的成员（ADMIN-US-263 AC#3，`approval.ts` 的 `approvableBy()`：有效、持有审核权、不在排除名单上——含第四类
+   * ——在该阶段合格、还没有有效批准）：成员取团队页的列表（与服务端同一份归入规则）。离线时不推断（成员列表可能已过时），还没有合并预览时
+   * 也没有；这两种情形为 null。
+   */
+  private stageReach(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary | null
+  ): Record<string, string[]> | null {
+    if (!candidate || !this.controller.online) return null;
+    const data = this.controller.snapshot!;
+    const members = Object.fromEntries(data.members.map(member => [member.id, member]));
+    const excluded = reviewExclusion(pr, candidate);
+    const assignment = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
+    return approvableBy(data.policy, members, assignment, excluded);
+  }
+  /**
+   * 一个未完成阶段的「还能批准」一行（ADMIN-US-263 AC#3）：有人时列出（`stage-approvers`）；没有时写明「当前没有可以批准此变更的成员」
+   * （`stage-no-approver`）并给出出路——能邀请成员的看到「邀请审核者」（`/invite`，`stage-outlet-invite`），能改主干保护的看到「修改主干
+   * 保护」（`/protection`，可以改为无需审核或调整阶段，`stage-outlet-protection`）；两样都不能的看到管理员名单（持有成员管理权的成员，
+   * `stage-admins`）。直接推送已取消（D-25），没有「改用直接推送」。入口按功能权限表判定（C08：纯管理入口对无权者隐藏）。
+   */
+  private approverLine(ids: readonly string[]): HTMLElement[] {
+    const muted = 'text-xs text-base-content/70 break-words';
+    if (ids.length) {
+      const node = element('p', tx('还能批准：{v0}', { v0: ids.map(id => this.who(id)).join(tx('、')) }), muted, true);
+      node.dataset['testid'] = 'stage-approvers';
+      return [node];
+    }
+    const none = element('p', '当前没有可以批准此变更的成员', 'text-xs font-medium text-warning');
+    none.dataset['testid'] = 'stage-no-approver';
+    const outlets: HTMLElement[] = [];
+    if (this.allows('invite'))
+      outlets.push(
+        button('邀请审核者', () => this.navigate(workbenchPath('invite')), false, {
+          size: 'xs',
+          tone: 'ghost',
+          icon: 'user-plus',
+          testid: 'stage-outlet-invite'
+        })
+      );
+    if (this.allows('protection'))
+      outlets.push(
+        button('修改主干保护', () => this.navigate(workbenchPath('protection')), false, {
+          size: 'xs',
+          tone: 'ghost',
+          icon: 'shield-check',
+          testid: 'stage-outlet-protection'
+        })
+      );
+    if (outlets.length) {
+      const bar = element('div', '', 'flex flex-wrap gap-2');
+      bar.append(...outlets);
+      return [none, bar];
+    }
+    const admins = this.controller
+      .snapshot!.members.filter(member => member.permissions.includes('manage'))
+      .map(member => member.email);
+    const contact = element('p', tx('可以联系管理员：{v0}', { v0: admins.join(tx('、')) }), muted, true);
+    contact.dataset['testid'] = 'stage-admins';
+    return [none, contact];
   }
   /**
    * 阶段行上的说明（ADMIN-US-263 AC#4 配置四），`pr-stage-hint`（`data-kind`），各带所在阶段的标识：有效但暂不计入的批准挂在他合格的第一个
@@ -1529,17 +1871,23 @@ export class PullRequestView {
       edit.wrapper.classList.add('flex-1');
       actions.append(
         edit.wrapper,
-        button('保存评论', () =>
-          this.run({
-            type: 'edit_comment',
-            threadId: thread.id,
-            commentId: comment.id,
-            body: edit.control.value,
-            deleted: false,
-            expectedRevision: comment.revision
-          })
+        ...this.gated(
+          pr,
+          '保存评论',
+          () =>
+            this.run({
+              type: 'edit_comment',
+              threadId: thread.id,
+              commentId: comment.id,
+              body: edit.control.value,
+              deleted: false,
+              expectedRevision: comment.revision
+            }),
+          null,
+          { testid: 'pr-comment-save' }
         ),
-        button(
+        ...this.gated(
+          pr,
           '删除评论',
           () =>
             this.run({
@@ -1550,8 +1898,8 @@ export class PullRequestView {
               deleted: true,
               expectedRevision: comment.revision
             }),
-          false,
-          { tone: 'ghost', icon: 'trash-2' }
+          null,
+          { tone: 'ghost', icon: 'trash-2', testid: 'pr-comment-delete' }
         )
       );
       editor.append(actions);
@@ -1560,17 +1908,37 @@ export class PullRequestView {
     entry.append(avatar(name, 'sm'), body);
     return entry;
   }
+  /**
+   * 一条讨论：必须处理、解决与否、当前版本还是历史位置，定位（`thread-anchor`，记录显示名加字段标签，ADMIN-US-263 AC#8）与「定位到改动」
+   * （`thread-locate`，回到改动里那一行），评论、锚定版本与处理历史，以及下方的操作。可由程序聚焦（清单上的「查看讨论」与通知落在这里）。
+   */
   private thread(pr: PullRequest, detail: PullRequestDetail, thread: Thread): HTMLElement {
-    const box = element('article', '', 'space-y-3 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4');
+    const box = element(
+      'article',
+      '',
+      'space-y-3 rounded-box border border-base-300 bg-base-100 p-3 focus-visible:outline-2 focus-visible:outline-primary sm:p-4'
+    );
     box.id = `thread-${thread.id}`;
+    box.tabIndex = -1;
     const flags = element('div', '', 'flex flex-wrap items-center gap-2');
     if (thread.required) flags.append(badge('必须处理', 'error'));
     flags.append(
       badge(thread.resolved ? '已解决' : '未解决', thread.resolved ? 'success' : 'warning'),
       badge(thread.candidateId === pr.candidateId ? '当前版本' : '历史位置', 'ghost')
     );
-    const anchor = [thread.recordId, thread.field].filter(Boolean).join(' / ');
-    if (anchor) flags.append(element('span', anchor, 'font-mono text-xs text-base-content/70 break-all', true));
+    const anchor = element('span', this.threadPlace(detail, thread), 'text-xs text-base-content/70 break-words', true);
+    anchor.dataset['testid'] = 'thread-anchor';
+    flags.append(anchor);
+    const recordId = thread.recordId;
+    if (recordId !== null)
+      flags.append(
+        button('定位到改动', () => this.locate(pr, recordId, thread.field), false, {
+          size: 'xs',
+          tone: 'ghost',
+          icon: 'arrow-right',
+          testid: 'thread-locate'
+        })
+      );
     box.append(flags);
     const comments = element('ul', '', 'space-y-3');
     thread.comments.forEach(comment => comments.append(this.comment(pr, thread, comment)));
@@ -1599,27 +1967,31 @@ export class PullRequestView {
     if (!replies && !resolvable) return null;
     const form = element('div', '', 'space-y-2 border-t border-base-300 pt-3');
     const actions = element('div', '', 'flex flex-wrap justify-end gap-2');
-    if (resolvable) actions.append(this.resolveButton(thread));
+    if (resolvable) actions.append(this.resolveButton(pr, thread));
     if (!replies) {
       form.append(actions);
       return form;
     }
     const reply = textarea('回复', '', { placeholder: '回复这条讨论' });
     reply.control.dataset['formKey'] = `reply:${thread.id}`;
+    // 回复也可以提及多名成员（ADMIN-US-263 AC#8）
+    const mention = this.mentionPicker(`reply:${thread.id}`);
     actions.append(
-      button(
+      ...this.gated(
+        pr,
         '发送回复',
-        () => this.run({ type: 'reply', threadId: thread.id, body: reply.control.value, mentions: [] }),
-        false,
+        () => this.run({ type: 'reply', threadId: thread.id, body: reply.control.value, mentions: mention.chosen() }),
+        null,
         { icon: 'send', testid: 'pr-reply' }
       )
     );
-    form.append(reply.wrapper, actions);
+    form.append(reply.wrapper, ...mention.nodes, actions);
     return form;
   }
-  /** 处理讨论：「标记已解决」或「重新打开讨论」。 */
-  private resolveButton(thread: Thread): HTMLButtonElement {
-    return button(
+  /** 处理讨论：「标记已解决」或「重新打开讨论」；离线时保留、停用（ADMIN-US-263 AC#1）。 */
+  private resolveButton(pr: PullRequest, thread: Thread): HTMLButtonElement {
+    const [node] = this.gated(
+      pr,
       thread.resolved ? '重新打开讨论' : '标记已解决',
       () =>
         this.run({
@@ -1628,13 +2000,131 @@ export class PullRequestView {
           resolved: !thread.resolved,
           expectedRevision: thread.revision
         }),
-      false,
+      null,
       { tone: 'ghost', icon: thread.resolved ? 'circle-dot' : 'circle-check', testid: 'pr-resolve-thread' }
     );
+    return node;
   }
+  /**
+   * 提及成员的多选（ADMIN-US-263 AC#8，`pr-mention`）：团队页里的有效成员（不含自己）每人一个复选框，按 Tab 与空格即可操作；`key` 区分
+   * 页面上的几处（改动上的评论框、整条变更请求的评论、各条讨论的回复），表单状态在重绘之间按它保留。没有别的成员时没有这一项。
+   */
+  private mentionPicker(key: string): { nodes: HTMLElement[]; chosen: () => string[] } {
+    const userId = this.controller.user!.id;
+    const others = this.controller.snapshot!.members.filter(member => member.id !== userId);
+    if (!others.length) return { nodes: [], chosen: () => [] };
+    const node = element('fieldset', '', 'flex flex-wrap gap-x-4 gap-y-1 text-sm');
+    node.dataset['testid'] = 'pr-mention';
+    node.append(element('legend', '提及成员', 'mb-1 text-sm font-medium'));
+    const boxes = others.map(member => {
+      const label = element('label', '', 'flex cursor-pointer items-center gap-2');
+      const box = element('input', '', 'checkbox checkbox-sm');
+      box.type = 'checkbox';
+      box.dataset['memberId'] = member.id;
+      box.dataset['formKey'] = `mention:${key}:${member.id}`;
+      label.append(box, userElement('span', member.email, 'break-all'));
+      node.append(label);
+      return box;
+    });
+    return { nodes: [node], chosen: () => boxes.filter(box => box.checked).map(box => box.dataset['memberId']!) };
+  }
+  /**
+   * 改动行上的「评论」（ADMIN-US-263 AC#8，`change-comment`，带 `data-record-id` 与 `data-field`）：功能可用（有评论权）、变更请求没有关闭或
+   * 合并时才有；点它在那一行之后打开评论框（{@link PullRequestView.changeComposer}），焦点落进评论框。离线时保留、停用。
+   */
+  private commentEntry(
+    pr: PullRequest,
+    candidate: CandidateSummary
+  ): ((recordId: string, field: string | null) => HTMLElement) | undefined {
+    if (!this.allows('comment') || ['closed', 'merged'].includes(pr.status)) return undefined;
+    return (recordId, field) => {
+      const [node] = this.gated(
+        pr,
+        '评论',
+        async () => {
+          this.composer = { prId: pr.id, recordId, field };
+          this.render();
+          globalThis.requestAnimationFrame?.(() =>
+            document.querySelector<HTMLElement>('[data-testid="change-composer"] textarea')?.focus()
+          );
+        },
+        null,
+        { size: 'xs', tone: 'ghost', icon: 'message-square', testid: 'change-comment' }
+      );
+      node.setAttribute('aria-label', tx('评论：{v0}', { v0: this.place(candidate, recordId, field) }));
+      node.dataset['recordId'] = recordId;
+      if (field !== null) node.dataset['field'] = field;
+      return node;
+    };
+  }
+  /**
+   * 改动行上的评论框（ADMIN-US-263 AC#8，`change-composer`）：只在打开它的那一行之后出现，写明评论的是哪一处（记录显示名 · 字段标签），
+   * 发表时自动带上当前合并预览、记录与字段——不需要填写任何标识；可以标为必须处理（有这项功能时）、提及多名成员。发表成功后收起，失败时
+   * 留着（统一的失败提示）。
+   */
+  private changeComposer(
+    pr: PullRequest,
+    candidate: CandidateSummary,
+    recordId: string,
+    field: string | null
+  ): HTMLElement | undefined {
+    const open = this.composer;
+    if (!open || open.prId !== pr.id || open.recordId !== recordId || open.field !== field) return undefined;
+    const box = element('div', '', 'space-y-2 py-1');
+    box.dataset['testid'] = 'change-composer';
+    const scope = `change:${recordId}:${field ?? ''}`;
+    const body = textarea('对这一处的评论', '', { placeholder: '写下你对这一处的意见' });
+    body.control.dataset['formKey'] = `comment:${scope}`;
+    const required = checkbox('必须处理');
+    required.control.dataset['formKey'] = `required:${scope}`;
+    required.wrapper.dataset['testid'] = 'pr-comment-required';
+    const mention = this.mentionPicker(scope);
+    const actions = element('div', '', 'flex flex-wrap items-center justify-end gap-2');
+    if (this.allows('mark-required')) actions.append(required.wrapper);
+    actions.append(
+      button('取消', () => this.closeComposer(), false, { tone: 'ghost' }),
+      ...this.gated(
+        pr,
+        '发表评论',
+        () =>
+          this.perform(async () => {
+            await this.controller.run({
+              type: 'thread',
+              id: crypto.randomUUID(),
+              prId: pr.id,
+              candidateId: candidate.id,
+              recordId,
+              field,
+              body: body.control.value,
+              required: required.control.checked,
+              mentions: mention.chosen()
+            });
+            this.closeComposer();
+          }),
+        null,
+        { tone: 'primary', icon: 'send', testid: 'pr-comment' }
+      )
+    );
+    box.append(
+      element('p', tx('评论 {v0}', { v0: this.place(candidate, recordId, field) }), 'text-sm font-medium', true),
+      body.wrapper,
+      ...mention.nodes,
+      actions
+    );
+    return box;
+  }
+  /** 收起改动行上的评论框。 */
+  private closeComposer(): void {
+    this.composer = null;
+    this.render();
+  }
+  /**
+   * 「讨论」区块（ADMIN-US-263 AC#1，原「讨论」页签）：筛选、这一条上的讨论与整条变更请求的评论框（`pr-comment-form`）。对记录或字段的评论
+   * 从改动行上发起（{@link PullRequestView.commentEntry}），这里不再手填记录标识与字段名；提及改为多选。
+   */
   private discussions(pr: PullRequest, detail: PullRequestDetail) {
-    const view = element('div', '', 'space-y-4');
-    const data = this.controller.snapshot!;
+    const view = section('讨论', { icon: 'message-square', level: 3, className: 'min-w-0 @5xl:col-start-1' });
+    view.dataset['testid'] = 'pr-discussions';
     const userId = this.controller.user!.id;
     const filter = select(
       '讨论筛选',
@@ -1664,23 +2154,20 @@ export class PullRequestView {
     if (!visible.length) view.append(element('p', '没有符合筛选的讨论', 'text-sm text-base-content/70'));
     visible.forEach(thread => view.append(this.thread(pr, detail, thread)));
     if (!this.allows('comment') || ['closed', 'merged'].includes(pr.status)) return view;
-    const form = section('发表评论', { icon: 'message-square', level: 3 });
-    form.classList.replace('bg-base-100', 'bg-base-200/40');
-    const body = textarea('新评论', '', { placeholder: '对这条变更请求、某条记录或某个字段发表意见' });
-    const record = input('记录标识（留空为变更请求讨论）', this.selectedRecord ?? '');
-    const field = input('字段名（可选）');
+    const form = element('div', '', 'space-y-3 rounded-box bg-base-200/40 p-3');
+    form.dataset['testid'] = 'pr-comment-form';
+    form.append(element('h4', '评论整条变更请求', 'text-sm font-semibold'));
+    const body = textarea('新评论', '', {
+      placeholder: '对整条变更请求发表意见；对某条记录或某个字段的意见在改动里那一行上评论'
+    });
     const required = checkbox('必须处理');
     required.wrapper.dataset['testid'] = 'pr-comment-required';
-    const mention = select('提及成员', [
-      { value: '', label: tx('不提及') },
-      ...data.members.map(m => ({ value: m.id, label: m.email }))
-    ]);
-    const anchors = element('div', '', 'grid gap-3 sm:grid-cols-3');
-    anchors.append(record.wrapper, field.wrapper, mention.wrapper);
+    const mention = this.mentionPicker('request');
     const actions = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
     actions.append(
       this.allows('mark-required') ? required.wrapper : element('span'),
-      button(
+      ...this.gated(
+        pr,
         '发表评论',
         () =>
           this.run({
@@ -1688,17 +2175,17 @@ export class PullRequestView {
             id: crypto.randomUUID(),
             prId: pr.id,
             candidateId: pr.candidateId,
-            recordId: record.control.value || null,
-            field: field.control.value || null,
+            recordId: null,
+            field: null,
             body: body.control.value,
             required: required.control.checked,
-            mentions: mention.control.value ? [mention.control.value] : []
+            mentions: mention.chosen()
           }),
-        false,
+        null,
         { tone: 'primary', icon: 'send', testid: 'pr-comment' }
       )
     );
-    form.append(body.wrapper, anchors, actions);
+    form.append(body.wrapper, ...mention.nodes, actions);
     view.append(form);
     return view;
   }
@@ -1774,82 +2261,158 @@ function refreshNote(reason: 'refreshing' | 'conflict' | 'waiting', text: string
   return node;
 }
 
-/** 合并预览有冲突或检查不通过时的出路（AC#3），写在审核区；逐项的位置在「检查」页签。 */
-function outlets(candidate: CandidateSummary): HTMLElement {
-  const box = element('div', '', 'space-y-1 rounded-box border border-error/40 bg-error/10 px-3 py-2 text-sm');
-  const line = (issue: 'conflict' | 'check', text: string) => {
-    const node = element('p', text, 'break-words', true);
-    node.dataset['testid'] = 'preview-outlet';
-    node.dataset['issue'] = issue;
-    box.append(node);
-  };
-  if (candidate.conflicts.length)
-    line(
-      'conflict',
-      tx(
-        '合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式',
-        {
-          v0: candidate.conflicts.length
-        }
-      )
-    );
-  if (candidate.checks.length)
-    line(
-      'check',
-      tx('合并预览有 {v0} 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览', {
-        v0: candidate.checks.length
+/**
+ * 合并预览有冲突或检查不通过时的出路（AC#3，`preview-outlet`），写在清单上冲突与检查两项下；逐处的位置紧跟在后面（`preview-issue`）。
+ */
+function outlet(candidate: CandidateSummary, issue: 'conflict' | 'check'): HTMLElement {
+  const text =
+    issue === 'conflict' ?
+      tx('合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式', {
+        v0: candidate.conflicts.length
       })
-    );
-  return box;
+    : tx('合并预览有 {v0} 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览', {
+        v0: candidate.checks.length
+      });
+  const node = element('p', text, 'break-words rounded-box border border-error/40 bg-error/10 px-3 py-2', true);
+  node.dataset['testid'] = 'preview-outlet';
+  node.dataset['issue'] = issue;
+  return node;
 }
 
+/** 清单要的几样东西（{@link PullRequestView.checklist}）：变更请求、详情、当前合并预览、合并条件，以及撤销阻塞意见用的理由与权限。 */
+interface ChecklistContext {
+  readonly pr: PullRequest;
+  readonly detail: PullRequestDetail;
+  readonly candidate: CandidateSummary | null;
+  readonly conditions: readonly MergeCondition[];
+  readonly reason: HTMLInputElement;
+  readonly canDismiss: boolean;
+}
+
+/** 变更请求的当前合并预览摘要：团队页里的变更请求可能已指向详情还没读到的新预览，读到之前为 null。 */
+function currentSummary(pr: PullRequest, detail: PullRequestDetail): CandidateSummary | null {
+  return pr.candidateId !== null && Object.hasOwn(detail.candidates, pr.candidateId) ?
+      detail.candidates[pr.candidateId]
+    : null;
+}
+
+/** 已合并的变更请求在合并条件一节里的那一句（不再逐项判定）。 */
+function mergedNote(): HTMLElement {
+  const note = element('p', '', 'flex items-start gap-2 text-sm');
+  note.dataset['testid'] = 'merge-checklist-merged';
+  note.append(
+    icon('git-merge', 'mt-0.5 size-4 shrink-0 text-success'),
+    element('span', '变更请求已合并，合并条件不再判定')
+  );
+  return note;
+}
 /**
- * 批准当前合并预览的停用原因（ADMIN-US-262 步骤三）：预览待刷新（没有当前的预览）、还有冲突、检查不通过；本人合格的阶段的前置都还没完成
- * 时是 `stage-waiting`（ADMIN-US-263 步骤二，同服务端以 `stage` 拒绝）。
- *
- * @param candidate - 当前的合并预览；预览待刷新时为 null
- * @param waiting - 本人合格的阶段都在等前置阶段完成
- * @returns 原因码；可以批准时为 null
+ * 清单上已判定的一项的说明（已翻译，ADMIN-US-263 AC#2）：满足时写明满足了什么；未满足时写明原因——冲突、检查、退回修改与讨论写条数，
+ * 来源链过长与没有改动沿用服务端拒绝时的说法（`conditionRefusals`）。
  */
-function approveGate(candidate: CandidateSummary | null, waiting: boolean): GateCode | null {
-  if (!candidate) return 'preview-stale';
-  if (candidate.conflicts.length) return 'conflicts';
-  if (candidate.checks.length) return 'checks';
-  return waiting ? 'stage-waiting' : null;
+function metOrUnmetText(condition: EvaluatedCondition, detail: PullRequestDetail): string {
+  const met = condition.state === 'met';
+  switch (condition.key) {
+    case 'status':
+      return met ?
+          tx('变更请求在审核中')
+        : tx('变更请求{v0}，不在审核中', { v0: tx(prStatus[condition.params.status].label) });
+    case 'preview':
+      if (met) return tx('合并预览是最新的');
+      return condition.params.reason === 'stale' ? tx('合并预览待刷新') : tx('还没有当前的合并预览');
+    case 'conflicts':
+      return met ? tx('没有未解决的冲突') : tx('还有 {v0} 处未解决的冲突', { v0: condition.params.count });
+    case 'checks':
+      return met ? tx('检查全部通过') : tx('{v0} 项检查未通过', { v0: condition.params.checks.length });
+    case 'changes':
+      return met ? tx('合并预览有 {v0} 处改动', { v0: condition.params.count }) : tx(conditionRefusals.changes.message);
+    case 'lineage':
+      return met ? tx('来源链没有超过深度上限') : tx(conditionRefusals.lineage.message);
+    case 'blockers':
+      return met ? tx('没有未解除的退回修改') : tx('{v0} 条未解除的退回修改', { v0: condition.params.reviews.length });
+    case 'threads':
+      return met ?
+          tx('必须处理的讨论都已解决')
+        : tx('{v0} 条必须处理的讨论未解决', { v0: condition.params.threads.length });
+    case 'stages':
+      if (!met) return tx('审批阶段还没有满足');
+      return detail.governance.stages.length ? tx('各审批阶段都已满足') : tx('不需要批准：没有审批阶段');
+  }
 }
 
 /** 拦截项所在之处与对应的原因码：退回修改、讨论各一个，按先后取第一个有拦截项的地方。 */
-const placeGates: readonly (readonly [BlockerPlace, GateCode, GateCode])[] = [
+const placeGates: readonly (readonly [BlockingPlace, GateCode, GateCode])[] = [
   ['here', 'blockers', 'threads'],
   ['branch', 'branch-blockers', 'branch-threads'],
   ['origin', 'origin-blockers', 'origin-threads']
 ];
 /**
- * 合并到主干的停用原因：同批准的前三项，另有未解除的退回修改与未处理的必须处理讨论（AC#4），两者按分支连同来源链判定（AC#13、AC#14）——
- * 退回修改先于讨论（同服务端的拒绝次序），各自在这一条上的先于同一条分支另一条上的、再先于另存前的原分支上的。来源链过长（超过深度上限，
- * RV-01a239c809df74599b501219fa5b274d）排在这两者之前，同服务端以 `limit` 拒绝的次序。缺有效批准不在这里拦，由服务端写明原因（合并条件清单归
- * ADMIN-US-263）。
+ * 合并条件清单上第一项未满足的条件对应的停用原因码（ADMIN-US-263 步骤三：合并与批准的停用原因都从清单来）：退回修改与必须处理的讨论按
+ * 所在之处细分（AC#13、AC#14）——在这一条上的先于同一条分支另一条上的、再先于另存前的原分支上的；其余各项一一对应。
  */
-function mergeGate(
-  pr: PullRequest,
-  detail: PullRequestDetail,
-  candidate: CandidateSummary,
-  current: boolean
-): GateCode | null {
-  const first = approveGate(current ? candidate : null, false);
-  if (first) return first;
-  if (detail.governance.lineageTooLong) return 'lineage-limit';
-  const { blockers, threads, requests } = detail.governance;
-  const reviewPlaces = new Set(blockers.map(blocker => placeOf(pr, requests, blocker.prId)));
-  const threadPlaces = new Set(threads.map(thread => placeOf(pr, requests, thread.prId)));
-  const review = placeGates.find(([place]) => reviewPlaces.has(place));
-  if (review) return review[1];
-  return placeGates.find(([place]) => threadPlaces.has(place))?.[2] ?? null;
+function gateOf(unmet: EvaluatedCondition): GateCode {
+  switch (unmet.key) {
+    case 'status':
+      return 'state';
+    case 'preview':
+      return 'preview-stale';
+    case 'conflicts':
+      return 'conflicts';
+    case 'checks':
+      return 'checks';
+    case 'changes':
+      return 'empty';
+    case 'lineage':
+      return 'lineage-limit';
+    case 'blockers': {
+      const places = new Set(unmet.params.reviews.map(review => review.place));
+      return placeGates.find(([place]) => places.has(place))![1];
+    }
+    case 'threads': {
+      const places = new Set(unmet.params.threads.map(thread => thread.place));
+      return placeGates.find(([place]) => places.has(place))![2];
+    }
+    case 'stages':
+      return 'approval';
+  }
+}
+
+/** 把焦点移到合并条件清单上的那一项并滚到它（点停用的合并或批准时，ADMIN-US-263 AC#2）；没有对应的项时什么都不做。 */
+function focusCondition(key: ConditionKey | undefined): void {
+  if (key === undefined) return;
+  const item = document.getElementById(`merge-condition-${key}`);
+  item?.scrollIntoView?.({ block: 'center' });
+  item?.focus();
+}
+
+/** 标题卡上离线说明的元素标识：停用的结论入口经 `aria-describedby` 指向它。 */
+const offlineId = (pr: PullRequest) => `pr-offline-${pr.id}`;
+/**
+ * 离线说明（ADMIN-US-263 AC#1，`pr-offline`，读屏作为状态读出）：已读到的内容照常可读；批准、退回修改、合并与评论的入口保留、停用，
+ * 原因都指向这一句，离线时不会发出请求，也不排队到联网后（`controller.run` 离线即拒绝）。
+ */
+function offlineNote(pr: PullRequest): HTMLElement {
+  const note = element('p', gateTexts.offline, 'rounded-box border border-warning/50 bg-warning/10 px-3 py-2 text-sm');
+  note.id = offlineId(pr);
+  note.tabIndex = -1;
+  note.setAttribute('role', 'status');
+  note.dataset['testid'] = 'pr-offline';
+  note.dataset['code'] = 'offline';
+  return note;
+}
+
+/** 把入口改成停用（保留、可聚焦）：`aria-disabled`，原因经 `aria-describedby` 读出，原因码记在 `data-disabled-reason`。 */
+function disable(node: HTMLButtonElement, describedBy: string, code: GateCode, said: string): void {
+  node.setAttribute('aria-disabled', 'true');
+  node.setAttribute('aria-describedby', describedBy);
+  node.dataset['disabledReason'] = code;
+  node.title = said;
+  node.classList.add('btn-disabled', 'pointer-events-auto');
 }
 
 /**
  * 做不了时保留、可聚焦的入口（写法同「我的修改」页的主动作）：`aria-disabled`，原因写在入口下方并经 `aria-describedby` 读出，原因码记在
- * `data-disabled-reason`，点击不执行。可以做时就是普通按钮。
+ * `data-disabled-reason`，点击不执行，改做 `blocked`（合并与批准把焦点移到清单上的那一项）。可以做时就是普通按钮。
  *
  * @returns 按钮，以及停用时写在下方的原因
  */
@@ -1858,20 +2421,17 @@ function gatedButton(
   action: () => Promise<unknown>,
   gate: GateCode | null,
   options: ButtonOptions & { testid: string },
-  params: Readonly<Record<string, string>> = {}
+  params: Readonly<Record<string, string>> = {},
+  blocked: () => void = () => undefined
 ): [HTMLButtonElement] | [HTMLButtonElement, HTMLElement] {
-  const node = button(text, () => (gate ? undefined : action()), false, options);
+  const node = button(text, () => (gate ? blocked() : action()), false, options);
   if (!gate) return [node];
   const said = tx(gateTexts[gate], params);
   const reason = element('p', said, 'text-xs text-base-content/70', true);
   reason.id = `${options.testid}-reason`;
   reason.dataset['testid'] = `${options.testid}-reason`;
   reason.dataset['code'] = gate;
-  node.setAttribute('aria-disabled', 'true');
-  node.setAttribute('aria-describedby', reason.id);
-  node.dataset['disabledReason'] = gate;
-  node.title = said;
-  node.classList.add('btn-disabled', 'pointer-events-auto');
+  disable(node, reason.id, gate, said);
   return [node, reason];
 }
 

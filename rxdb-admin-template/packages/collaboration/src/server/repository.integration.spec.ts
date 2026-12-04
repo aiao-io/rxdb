@@ -41,6 +41,8 @@ const privateTables = [
   'memberships',
   'policies',
   'tasks',
+  // 分支的可变状态（ADMIN-US-253，202612050253）
+  'task_states',
   'refs',
   'prs',
   'candidates',
@@ -93,6 +95,8 @@ const workspaceTables = [
   'admin_private.candidates',
   'admin_private.prs',
   'admin_private.refs',
+  // 分支的可变状态行指向分支（ADMIN-US-253，202612050253；外键 ON DELETE CASCADE，这里照样先清，删除顺序不靠级联）
+  'admin_private.task_states',
   'admin_private.tasks',
   'admin_private.commit_changes',
   'admin_private.commits',
@@ -763,6 +767,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
            ('admin_private','prs'),('admin_private','candidates'),('admin_private','reviews'),('admin_private','threads'),
            ('admin_private','comments'),('admin_private','notifications'),('admin_private','invitations'),
            ('admin_private','operations'),('admin_private','schemas'),('admin_private','record_keys'),
+           ('admin_private','task_states'),
            ('public','admin_shared'),('public','shared_records'),('public','admin_audit'),
            ('public','admin_changes'),('public','admin_workspace_versions'),('public','admin_workspaces'),
            ('public','admin_members'),('public','admin_invitations'),('public','admin_tasks'),('public','admin_prs'),
@@ -903,10 +908,75 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     expect(columns('public.admin_tasks')).toEqual(
       expect.arrayContaining(['succeeded_from', 'origin_base', 'succeeded_by'])
     );
+    // 分支的可变状态（ADMIN-US-253，202612050253）：按分支一行的状态表（主键、指向分支的外键、两个检查、按所有者的索引），
+    // 投影已有列的名字与顺序不变、末尾追加七列；分支表的插入后触发器只有一个——重跑与倒序重跑都不把追加的列删掉、不多建触发器
+    expect(columns('admin_private.task_states')).toEqual([
+      'app_id',
+      'archived_at',
+      'changed_at',
+      'changed_by',
+      'deleted_at',
+      'name',
+      'owner_id',
+      'revision',
+      'task_id',
+      'team_id'
+    ]);
+    for (const constraint of [
+      'task_states_pkey',
+      'task_states_team_id_app_id_task_id_fkey',
+      'task_states_revision',
+      'task_states_changed'
+    ])
+      expect(before, constraint).toContainEqual(
+        expect.objectContaining({ kind: 'constraint', name: `admin_private.task_states.${constraint}` })
+      );
+    expect(before).toContainEqual(expect.objectContaining({ kind: 'index', name: 'admin_private.task_states_owner' }));
+    const projection = async () =>
+      (
+        await pool.query<{ column_name: string }>(
+          `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'admin_tasks'
+           ORDER BY ordinal_position`
+        )
+      ).rows.map(row => row.column_name);
+    const triggers = async () =>
+      (
+        await pool.query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM pg_trigger
+           WHERE tgrelid = 'admin_private.tasks'::regclass AND tgname = 'task_state_on_insert'`
+        )
+      ).rows[0].count;
+    const projected253 = [
+      'team_id',
+      'app_id',
+      'id',
+      'name',
+      'owner_id',
+      'base',
+      'origin_task_id',
+      'head',
+      'seq',
+      'succeeded_from',
+      'origin_base',
+      'succeeded_by',
+      'archived_at',
+      'deleted_at',
+      'state_revision',
+      'state_changed_at',
+      'state_changed_by',
+      'deleted',
+      'in_archive'
+    ];
+    expect(await projection()).toEqual(projected253);
+    expect(await triggers()).toBe(1);
     expect(await applyMigrations(pool)).toEqual(migrations.map(migration => migration.name));
     expect(await schemaSignature()).toEqual(before);
+    expect(await projection()).toEqual(projected253);
+    expect(await triggers()).toBe(1);
     for (const migration of [...migrations].reverse()) await pool.query(migration.sql);
     expect(await schemaSignature()).toEqual(before);
+    expect(await projection()).toEqual(projected253);
+    expect(await triggers()).toBe(1);
     expect(
       (await pool.query('SELECT count(*)::int AS count FROM admin_private.workspaces')).rows[0].count
     ).toBeGreaterThan(0);
@@ -1752,6 +1822,232 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       // 断言失败时那个事务可能还开着：回滚它（没有进行中的事务时只是一条警告），否则清理工作区会等在它的行锁上
       await holder.query('ROLLBACK');
       holder.release();
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  /** 分支的可变状态行（ADMIN-US-253，命令路径与只读投影之外，直接读私有表）：名称、是否已归档、是否已删除与状态修订号。 */
+  async function stateOf(seed: { teamId: string; appId: string }, taskId: string) {
+    const found = await pool.query<{ name: string; archived: boolean; deleted: boolean; revision: number }>(
+      `SELECT name, archived_at IS NOT NULL AS archived, deleted_at IS NOT NULL AS deleted, revision
+       FROM admin_private.task_states WHERE team_id = $1 AND app_id = $2 AND task_id = $3`,
+      [seed.teamId, seed.appId, taskId]
+    );
+    return found.rows[0];
+  }
+
+  it('每条分支都有状态行（ADMIN-US-253）：命令路径新建与接替登记的、迁移所有者直接写进分支表的，都由插入后触发器得到初始状态行；改名只改状态行，登记表里的名称不变，投影与接替带出当前名称', async () => {
+    const { seed, op } = await freshWorkspace('branch-states');
+    try {
+      const head = await seededTask(seed, op, 'task');
+      await op({ type: 'rename_task', taskId: 'task', name: '  调价  ', expectedRevision: 0 });
+      await op(await succession(seed, 'next', 'task', head));
+      const root = await rootOf(seed);
+      await pool.query(
+        `INSERT INTO admin_private.tasks(team_id, app_id, id, name, owner_id, base) VALUES ($1, $2, 'direct', '直接', $3, $4)`,
+        [seed.teamId, seed.appId, admin.id, root]
+      );
+      const rows = await pool.query(
+        `SELECT t.id, t.name AS registered, s.name, s.owner_id, s.archived_at, s.deleted_at, s.revision,
+           s.changed_at IS NOT NULL AS changed, s.changed_by
+         FROM admin_private.tasks t
+         JOIN admin_private.task_states s ON s.team_id = t.team_id AND s.app_id = t.app_id AND s.task_id = t.id
+         WHERE t.team_id = $1 AND t.app_id = $2 ORDER BY t.id`,
+        [seed.teamId, seed.appId]
+      );
+      const initial = { owner_id: admin.id, archived_at: null, deleted_at: null, revision: 0, changed: false };
+      expect(rows.rows).toEqual([
+        { id: 'direct', registered: '直接', name: '直接', ...initial, changed_by: null },
+        // 接替分支取被接替分支的当前名称（状态行里改过的），自己的状态从初始值开始
+        { id: 'next', registered: '调价', name: '调价', ...initial, changed_by: null },
+        // 改名只改状态行：登记表里仍是登记时的名称，状态行去掉首尾空白、修订号加一、记下操作者
+        { id: 'task', registered: 'task', name: '调价', ...initial, revision: 1, changed: true, changed_by: admin.id }
+      ]);
+      // 全库没有缺状态行的分支（回填与触发器保证，投影内连接状态行，不靠视图兜底）
+      const missing = await pool.query<{ count: number }>(
+        `SELECT count(*)::int AS count FROM admin_private.tasks t WHERE NOT EXISTS (
+           SELECT 1 FROM admin_private.task_states s WHERE s.team_id = t.team_id AND s.app_id = t.app_id AND s.task_id = t.id)`
+      );
+      expect(missing.rows[0].count).toBe(0);
+      // 只读投影（浏览器同一条路径）：名称取自状态行，带出修订号、最后变更与接替
+      const tasks = (await projected.read(admin, seed.teamId, seed.appId)).tasks;
+      expect(tasks.find(task => task.id === 'task')).toMatchObject({
+        name: '调价',
+        stateRevision: 1,
+        stateChangedBy: admin.id,
+        stateChangedAt: expect.any(Number),
+        archivedAt: null,
+        deletedAt: null,
+        succeededBy: 'next'
+      });
+      expect(tasks.find(task => task.id === 'next')).toMatchObject({ name: '调价', stateRevision: 0 });
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  it('两次改名同时到达（ADMIN-US-253）：后到的一次等在分支引用的行锁上，先到的提交之后读到新的修订号，以 stale 拒绝并带回当前修订号；锁外改写的状态行让写回的比较交换落空，以 stale 拒绝、整条命令回滚', async () => {
+    const { seed, op } = await freshWorkspace('branch-rename-race');
+    const holder = await pool.connect();
+    try {
+      await seededTask(seed, op, 'task');
+      // 1. 第一次改名停在事务中途（持有分支引用的排他锁，状态行已改、未提交）：第二次改名等在锁上；第一次提交之后第二次在取锁后
+      //    另读状态行，看到修订号已是 1，以 stale 拒绝
+      const renames = await suspend(
+        'pause_rename_first',
+        `NEW.action = 'rename_task' AND NEW.details->'details'->>'name' = '甲'`
+      );
+      try {
+        const first = op({ type: 'rename_task', taskId: 'task', name: '甲', expectedRevision: 0 });
+        await expect(outcomeWithin(first, 300)).resolves.toBe('pending');
+        const second = op({ type: 'rename_task', taskId: 'task', name: '乙', expectedRevision: 0 });
+        await expect(outcomeWithin(second, 500)).resolves.toBe('pending');
+        await renames.release();
+        await expect(first).resolves.toMatchObject({ taskId: 'task', revision: 1, after: { name: '甲' } });
+        await expect(second).rejects.toMatchObject({ code: 'stale', details: { current: 1 } });
+      } finally {
+        await renames.drop();
+      }
+      expect(await stateOf(seed, 'task')).toEqual({ name: '甲', archived: false, deleted: false, revision: 1 });
+
+      // 2. 锁外改写的状态行：另一个事务改了状态行、尚未提交，命令读到的仍是修订号 1，写回时等在那一行上；那个事务提交后
+      //    比较交换落空，命令以 stale 拒绝，整条回滚——状态行是那个事务写下的，没有这次改名的审计
+      await holder.query('BEGIN');
+      await holder.query(
+        `UPDATE admin_private.task_states SET name = '丙', revision = 2, changed_at = 1, changed_by = 'intruder'
+         WHERE team_id = $1 AND app_id = $2 AND task_id = 'task'`,
+        [seed.teamId, seed.appId]
+      );
+      const third = op({ type: 'rename_task', taskId: 'task', name: '丁', expectedRevision: 1 });
+      await expect(outcomeWithin(third, 500)).resolves.toBe('pending');
+      await holder.query('COMMIT');
+      await expect(third).rejects.toMatchObject({ code: 'stale' });
+      expect(await stateOf(seed, 'task')).toEqual({ name: '丙', archived: false, deleted: false, revision: 2 });
+      const audits = await pool.query<{ name: string }>(
+        `SELECT details->'details'->>'name' AS name FROM public.admin_audit
+         WHERE team_id = $1 AND app_id = $2 AND action = 'rename_task' ORDER BY seq`,
+        [seed.teamId, seed.appId]
+      );
+      expect(audits.rows).toEqual([{ name: '甲' }]);
+    } finally {
+      // 断言失败时那个事务可能还开着：回滚它（没有进行中的事务时只是一条警告），否则清理工作区会等在它的行锁上
+      await holder.query('ROLLBACK');
+      holder.release();
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  it('归档或删除与推送同时到达（ADMIN-US-253）：归档或删除先提交时推送在取锁后另读状态行，以 state 拒绝、分支头不动；推送先提交时归档照常成功', async () => {
+    const { seed, op } = await freshWorkspace('branch-close-upload');
+    const next = (taskId: string, id: string, parent: string) =>
+      signed(
+        id,
+        parent,
+        { [taskId]: { entity: 'AssetCategory', fields: { name: taskId } } },
+        { [taskId]: { entity: 'AssetCategory', fields: { name: id } } }
+      );
+    try {
+      // 1. 归档（删除）停在事务中途：推送等在分支引用上；归档（删除）提交之后推送读到已归档（已删除），以 state 拒绝
+      for (const [type, taskId, message] of [
+        ['archive_task', 'archived', '此分支已归档'],
+        ['delete_task', 'deleted', '此分支已删除']
+      ] as const) {
+        const head = await seededTask(seed, op, taskId);
+        const pause = await suspend(`pause_${type}`, `NEW.action = '${type}'`);
+        try {
+          const closing = op({ type, taskId, expectedRevision: 0 });
+          await expect(outcomeWithin(closing, 300)).resolves.toBe('pending');
+          const upload = op({
+            type: 'upload',
+            register: null,
+            taskId,
+            expectedHead: head,
+            commits: [next(taskId, `${taskId}-2`, head)]
+          });
+          await expect(outcomeWithin(upload, 500)).resolves.toBe('pending');
+          await pause.release();
+          await expect(closing).resolves.toMatchObject({ taskId, revision: 1 });
+          await expect(upload).rejects.toMatchObject({ code: 'state', message });
+        } finally {
+          await pause.drop();
+        }
+        expect(await branchOf(seed, taskId)).toEqual({ head, successors: [] });
+      }
+
+      // 2. 推送停在事务中途：归档等在分支引用上；推送提交之后归档照常成功，分支头是推送之后的
+      const open = await seededTask(seed, op, 'open');
+      const uploads = await suspend(
+        'pause_upload_open',
+        `NEW.action = 'upload' AND NEW.details->'details'->>'taskId' = 'open'`
+      );
+      try {
+        const upload = op({
+          type: 'upload',
+          register: null,
+          taskId: 'open',
+          expectedHead: open,
+          commits: [next('open', 'open-2', open)]
+        });
+        await expect(outcomeWithin(upload, 300)).resolves.toBe('pending');
+        const archiving = op({ type: 'archive_task', taskId: 'open', expectedRevision: 0 });
+        await expect(outcomeWithin(archiving, 500)).resolves.toBe('pending');
+        await uploads.release();
+        await expect(upload).resolves.toMatchObject({ taskId: 'open', head: 'open-2' });
+        await expect(archiving).resolves.toMatchObject({ taskId: 'open', revision: 1, after: { archived: true } });
+      } finally {
+        await uploads.drop();
+      }
+      expect(await branchOf(seed, 'open')).toEqual({ head: 'open-2', successors: [] });
+      expect(await stateOf(seed, 'open')).toEqual({ name: 'open', archived: true, deleted: false, revision: 1 });
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  it('归档与送审同时到达（ADMIN-US-253）：只成一方——送审先提交时归档读到审核中的变更请求，以 state 拒绝（先撤回）；归档先提交时送审以 state 拒绝，没有新的变更请求', async () => {
+    const { seed, op } = await freshWorkspace('branch-archive-submit');
+    const submit = (id: string, taskId: string, expectedSource: string) =>
+      op({ type: 'submit', id, taskId, title: taskId, description: '', expectedSource });
+    try {
+      // 1. 送审停在事务中途（新的变更请求已写、未提交）：归档等在分支引用上；送审提交之后归档在取锁后另读名下的变更请求，看到审核中的那条
+      const first = await seededTask(seed, op, 'first');
+      const submits = await suspend('pause_submit_archive', `NEW.action = 'submit'`);
+      try {
+        const submitting = submit('pr-first', 'first', first);
+        await expect(outcomeWithin(submitting, 300)).resolves.toBe('pending');
+        const archiving = op({ type: 'archive_task', taskId: 'first', expectedRevision: 0 });
+        await expect(outcomeWithin(archiving, 500)).resolves.toBe('pending');
+        await submits.release();
+        await expect(submitting).resolves.toMatchObject({ prId: 'pr-first' });
+        await expect(archiving).rejects.toMatchObject({
+          code: 'state',
+          message: '分支有进行中的变更请求：先撤回变更请求'
+        });
+      } finally {
+        await submits.drop();
+      }
+      expect(await stateOf(seed, 'first')).toEqual({ name: 'first', archived: false, deleted: false, revision: 0 });
+
+      // 2. 归档停在事务中途：送审等在分支引用上；归档提交之后送审读到已归档，以 state 拒绝，没有新的变更请求
+      const second = await seededTask(seed, op, 'second');
+      const archives = await suspend('pause_archive_submit', `NEW.action = 'archive_task'`);
+      try {
+        const archiving = op({ type: 'archive_task', taskId: 'second', expectedRevision: 0 });
+        await expect(outcomeWithin(archiving, 300)).resolves.toBe('pending');
+        const submitting = submit('pr-second', 'second', second);
+        await expect(outcomeWithin(submitting, 500)).resolves.toBe('pending');
+        await archives.release();
+        await expect(archiving).resolves.toMatchObject({ taskId: 'second', revision: 1 });
+        await expect(submitting).rejects.toMatchObject({ code: 'state', message: '此分支已归档' });
+      } finally {
+        await archives.drop();
+      }
+      const prs = await pool.query<{ id: string; task_id: string; status: string }>(
+        'SELECT id, task_id, status FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
+        [seed.teamId, seed.appId]
+      );
+      expect(prs.rows).toEqual([{ id: 'pr-first', task_id: 'first', status: 'review' }]);
+    } finally {
       await removeWorkspace(seed);
     }
   }, 60000);

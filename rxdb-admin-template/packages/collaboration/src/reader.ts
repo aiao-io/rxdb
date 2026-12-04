@@ -117,6 +117,22 @@ export interface TeamPage {
   notices: NoticeWindow;
   auditCount: number;
 }
+/**
+ * 一条已登记分支的概览（ADMIN-US-253 分支页的一行）：只读读取函数 `admin_branch_overview` 现算，两个计数各自最多数到 101（超过 100 时
+ * 界面显示「100+」），成本与分支和主干的历史长度无关。
+ */
+export interface BranchOverview {
+  /** 领先：云端分支头沿第一父链回到分支起点经过的版本数（不含起点），最多 101 */
+  readonly ahead: number;
+  /** 落后：云端主干头沿第一父链回到分支起点经过的版本数（不含起点），最多 101 */
+  readonly behind: number;
+  /**
+   * 最近推送：云端分支头版本的时间（ISO 8601，UTC、毫秒；版本在作者设备上存成时写下的时间）。分支头等于起点（从未推送过版本）时为 null
+   */
+  readonly pushedAt: string | null;
+  /** 名下最近一条变更请求（按创建顺序）；没有时为 null */
+  readonly request: Pick<PullRequest, 'id' | 'title' | 'status'> | null;
+}
 /** 主干版本的来源（ADMIN-US-258）：它依据的合并预览、变更请求与变更请求的分支。 */
 export interface VersionOrigin {
   readonly candidateId: string;
@@ -187,7 +203,10 @@ const workspaceColumns = [
   'audit_count',
   'root'
 ];
-/** 分支投影读的列：接替自、原起点与现算的被谁接替（ADMIN-US-256）随登记行一起读。 */
+/**
+ * 分支投影读的列：接替自、原起点与现算的被谁接替（ADMIN-US-256）随登记行一起读；名称、所有者与可变状态（归档、删除、状态修订号与最后一次
+ * 变化，ADMIN-US-253）取自状态行。
+ */
 const taskColumns = [
   'id',
   'name',
@@ -198,7 +217,12 @@ const taskColumns = [
   'seq',
   'succeeded_from',
   'origin_base',
-  'succeeded_by'
+  'succeeded_by',
+  'archived_at',
+  'deleted_at',
+  'state_revision',
+  'state_changed_at',
+  'state_changed_by'
 ];
 const commitColumns = ['id', 'parent_ids', 'kind', 'author_id', 'message', 'candidate_id', 'created_at'];
 const threadColumns = [
@@ -376,9 +400,10 @@ export class CollaborationReader {
   }
   /**
    * 某成员名下进行中的分支数与进行中的变更请求数（ADMIN-US-241 移除成员的确认框，C09 的口径）。不用团队页窗口内的列表：
-   * 窗口之外的会漏，所以现读——分支按 `owner_id` 翻页读完只读投影 `admin_tasks` 的标识与「被谁接替」，去掉已被接替的
-   * （ADMIN-US-256，同已合并是终态），再减去其中已有已合并变更请求的（按任务标识分批读 `admin_prs` 的状态）；变更请求按作者与
-   * 状态（未送审、审核中）计数。分支移交与归档随 ADMIN-US-254 交付后改读分支状态行。
+   * 窗口之外的会漏，所以现读——分支按 `owner_id`（状态行里的当前所有者，ADMIN-US-253）翻页读完只读投影 `admin_tasks` 的标识、「被谁接替」
+   * 与归档、删除时间，去掉已被接替的（ADMIN-US-256，同已合并是终态）与已归档、已删除的（ADMIN-US-253），再减去其中已有已合并变更请求的
+   * （按任务标识分批读 `admin_prs` 的状态）；变更请求按作者与状态（未送审、审核中）计数。与服务端退出时的计数（`pg-workspace.ts` 的
+   * `ownedWork()`）同一口径。
    *
    * @param workspace - 工作台
    * @param userId - 成员的用户标识
@@ -387,10 +412,10 @@ export class CollaborationReader {
   async ownedWork(workspace: WorkspaceEntry, userId: string): Promise<OwnedWork> {
     const scope = this.scope(workspace);
     const [owned, requests] = await Promise.all([
-      this.all<Sequenced & { id: string; succeeded_by: string | null }>(
+      this.all<Sequenced & Pick<SucceededTaskRow, 'id' | 'succeeded_by' | 'archived_at' | 'deleted_at'>>(
         'admin_tasks',
         { ...scope, owner_id: { eq: userId } },
-        ['id', 'seq', 'succeeded_by']
+        ['id', 'seq', 'succeeded_by', 'archived_at', 'deleted_at']
       ),
       this.source().count('admin_prs', {
         ...scope,
@@ -398,7 +423,9 @@ export class CollaborationReader {
         status: { in: ['draft', 'review'] }
       })
     ]);
-    const ids = owned.filter(task => task.succeeded_by === null).map(task => task.id);
+    const ids = owned
+      .filter(task => task.succeeded_by === null && task.archived_at === null && task.deleted_at === null)
+      .map(task => task.id);
     const merged = new Set<string>();
     for (let start = 0; start < ids.length; start += idsPerRequest) {
       const rows = await this.source().rows<{ task_id: string }>('admin_prs', {
@@ -712,6 +739,28 @@ export class CollaborationReader {
       });
       demand(counts !== null, 'forbidden', '当前用户没有操作权限');
       for (const [id, count] of Object.entries(counts)) found.set(id, Number(count));
+    }
+    return found;
+  }
+  /**
+   * 已登记分支的概览（ADMIN-US-253 分支页）：只读读取函数 `admin_branch_overview`（迁移 `202612040253_branch_overview.sql`），标识去重后按每批
+   * 50 个调用，一页的领先、落后、最近推送与名下最近一条变更请求一次取回，不逐行发请求。不认识的标识与别的工作台的分支不在结果里；读取函数
+   * 返回 NULL 即无权访问。
+   *
+   * @param workspace - 工作台
+   * @param ids - 分支标识（可重复）
+   * @returns 分支标识 → 概览
+   */
+  async branchOverview(workspace: WorkspaceEntry, ids: readonly string[]): Promise<Map<string, BranchOverview>> {
+    const found = new Map<string, BranchOverview>();
+    for (const batch of batchesOf([...new Set(ids)])) {
+      const overview = await this.source().call<Record<string, BranchOverview>>('admin_branch_overview', {
+        p_team_id: workspace.teamId,
+        p_app_id: workspace.appId,
+        p_task_ids: batch
+      });
+      demand(overview !== null, 'forbidden', '当前用户没有操作权限');
+      for (const [id, item] of Object.entries(overview)) found.set(id, item);
     }
     return found;
   }

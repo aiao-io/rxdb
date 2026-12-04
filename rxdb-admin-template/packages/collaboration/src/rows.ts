@@ -32,7 +32,10 @@ export interface PrRow {
   candidate_id: string | null;
   subscribers: string[];
 }
-/** 任务行（含引用表里的任务头；共享分支有根，共同起点与任务头都不为空）。 */
+/**
+ * 任务行（含引用表里的任务头；共享分支有根，共同起点与任务头都不为空）。名称、所有者与后五列取自分支状态行（ADMIN-US-253，只读投影
+ * `admin_tasks` 连状态行读出；命令路径在取得引用行锁之后另读，`server/pg-workspace.ts`）；时间是毫秒数（bigint，驱动读成字符串）。
+ */
 export interface TaskRow {
   id: string;
   name: string;
@@ -44,6 +47,16 @@ export interface TaskRow {
   /** 原起点（ADMIN-US-256） */
   origin_base: string | null;
   head: string;
+  /** 归档时间（ADMIN-US-253） */
+  archived_at: string | number | null;
+  /** 删除时间（ADMIN-US-253） */
+  deleted_at: string | number | null;
+  /** 状态修订号（ADMIN-US-253） */
+  state_revision: number;
+  /** 状态最后一次变化的时间（ADMIN-US-253） */
+  state_changed_at: string | number | null;
+  /** 状态最后一次变化的操作者（ADMIN-US-253） */
+  state_changed_by: string | null;
 }
 /**
  * 带「被谁接替」的任务行（ADMIN-US-256）：只读投影 `admin_tasks` 现算的列；命令路径在取得行锁之后另发一条查询读它
@@ -203,7 +216,12 @@ export const prOf = (row: PrRow): PullRequest => ({
   candidateId: row.candidate_id,
   subscribers: row.subscribers
 });
-/** 任务行转模型；行里带「被谁接替」时一并带上（只读投影与命令路径读分支时都带，命令路径读来源链时不带）。 */
+/** 可空的毫秒时间列转数字。 */
+const optionalTime = (value: string | number | null) => (value === null ? null : asNumber(value));
+/**
+ * 任务行转模型；行里带「被谁接替」时一并带上（只读投影与命令路径读分支时都带，命令路径读来源链时不带）。可变状态（ADMIN-US-253）的时间列
+ * 换成毫秒数。
+ */
 export const taskOf = (row: TaskRow | SucceededTaskRow): Task => ({
   id: row.id,
   name: row.name,
@@ -213,7 +231,12 @@ export const taskOf = (row: TaskRow | SucceededTaskRow): Task => ({
   originTaskId: row.origin_task_id,
   succeededFrom: row.succeeded_from,
   originBase: row.origin_base,
-  ...('succeeded_by' in row ? { succeededBy: row.succeeded_by } : {})
+  ...('succeeded_by' in row ? { succeededBy: row.succeeded_by } : {}),
+  archivedAt: optionalTime(row.archived_at),
+  deletedAt: optionalTime(row.deleted_at),
+  stateRevision: row.state_revision,
+  stateChangedAt: optionalTime(row.state_changed_at),
+  stateChangedBy: row.state_changed_by
 });
 /** 候选行转模型（存储形态，含相对目标版本的变更）。 */
 export const candidateOf = (row: CandidateRow): StoredCandidate => ({

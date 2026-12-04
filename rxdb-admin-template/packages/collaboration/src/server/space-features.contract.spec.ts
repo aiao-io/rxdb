@@ -159,6 +159,8 @@ async function world(granted: readonly Permission[]): Promise<World> {
   await pushedBranch(value, actor, 'actor-merge');
   // 接替登记的探针用的分支（ADMIN-US-256）：已推送、没有变更请求，别的探针都不碰它
   await pushedBranch(value, actor, 'actor-update');
+  // 改名、归档、恢复与删除的探针用的分支（ADMIN-US-253）：已推送、没有变更请求，别的探针都不碰它
+  await pushedBranch(value, actor, 'actor-states');
   await submitted(value, author, 'author-pr');
   await submitted(value, author, 'merge-pr');
   const reviewOf = (prId: string, decision: 'approve' | 'request_changes') => ({
@@ -362,9 +364,46 @@ const probes: Readonly<Record<string, Probe>> = {
     base: state(world).head,
     commits: []
   }),
+  // 分支的改名、归档、恢复与删除（ADMIN-US-253）：受测成员自己那条已推送、没有变更请求的分支，按此刻的状态修订号；四条按这个顺序执行时
+  // 每条都满足状态前置（改名 → 归档 → 恢复 → 删除）
+  'rename-branch › rename_task': world => ({
+    type: 'rename_task',
+    taskId: 'actor-states',
+    name: fresh('name'),
+    expectedRevision: state(world).tasks['actor-states'].stateRevision
+  }),
+  'archive-branch › archive_task': world => ({
+    type: 'archive_task',
+    taskId: 'actor-states',
+    expectedRevision: state(world).tasks['actor-states'].stateRevision
+  }),
+  'restore-branch › restore_task': world => ({
+    type: 'restore_task',
+    taskId: 'actor-states',
+    expectedRevision: state(world).tasks['actor-states'].stateRevision
+  }),
+  'delete-branch › delete_task': world => ({
+    type: 'delete_task',
+    taskId: 'actor-states',
+    expectedRevision: state(world).tasks['actor-states'].stateRevision
+  }),
   // 退出工作台（ADMIN-US-272）：受测成员退出，管理员仍是六项俱全的有效成员（不变式满足）；退出之后受测成员不再是成员，所以排在最后
   'leave-workbench › leave': () => ({ type: 'leave' })
 };
+
+/**
+ * 分支管理的四个入口（ADMIN-US-253 步骤二，C08：管理自己的分支需要 edit，「是不是所有者」是对象级条件）：服务端命令已交付，功能权限表里的
+ * 四行（`rename-branch`、`archive-branch`、`restore-branch`、`delete-branch`，无权时隐藏）随分支页一起登记——行里的入口标识 `branch-row-*`
+ * 与绕过界面的负例（`e2e/shell/role-bypass.spec.ts` 的探针表）到那时才有，提前登记会让 `space-features.spec.ts` 的登记完整性用例失败。
+ * 登记之前按将要登记的所需权限比对 32 种权限组合；登记之后这几个探针由表里的行引用，这里改为直接取表里的行。
+ */
+const branchStateProbes = [
+  'rename-branch › rename_task',
+  'archive-branch › archive_task',
+  'restore-branch › restore_task',
+  'delete-branch › delete_task'
+] as const;
+const branchStateRequires: readonly (readonly Permission[])[] = [['read', 'edit']];
 
 /** 读取投影的探针：受测成员读到行即放行（邀请投影只对持有 manage 的成员返回行）。 */
 const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> = {
@@ -474,6 +513,19 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
     });
     expect(unprobed([updateBranch])).toEqual([]);
     expect(await matrix([updateBranch], combinations, judgedByTable)).toEqual([]);
+  }, 120_000);
+
+  it('分支的改名、归档、恢复与删除（ADMIN-US-253 步骤二，C08：需要 edit 且是分支所有者）：32 种权限组合里四条命令放行当且仅当持有编辑权，没有编辑权的以 forbidden 拒绝', async () => {
+    const mismatches: string[] = [];
+    for (const held of combinations) {
+      const probeWorld = await world(held);
+      const ui = satisfiesSpaceRequirement(branchStateRequires, held);
+      for (const key of branchStateProbes) {
+        const server = await allowed(probeWorld, probes[key]);
+        if (ui !== server) mismatches.push(`[${held.join(',')}] ${key}: 界面 ${ui}，服务端 ${server}`);
+      }
+    }
+    expect(mismatches).toEqual([]);
   }, 120_000);
 
   it('负例：入口比命令宽（把合并到主干放宽成只要评论权）时矩阵指出那一项与权限组合', async () => {

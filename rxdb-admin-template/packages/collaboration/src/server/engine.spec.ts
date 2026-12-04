@@ -2138,10 +2138,15 @@ describe('批准由服务端归入阶段、后续阶段可以审核了与排除�
     await approveAs(value, 'jia');
     expect(written(state, from)).toEqual({ admin: ['change-request'] });
     // 丁的批准使第一阶段完成，第二、三阶段同时可以审核：乙、丙各一条（丙两个阶段都合格，只写一条，取靠前的第二阶段）；作者（管理员）、
-    // 已计入的甲、操作者丁、只读成员与已停用的成员都不收；作者照旧收订阅者的通用通知
+    // 已计入的甲、操作者丁、只读成员与已停用的成员都不收；作者照旧收订阅者的通用通知，甲给出过结论、是订阅者（ADMIN-US-263 AC#8），同样收
     from = state.notifications.length;
     await approveAs(value, 'ding');
-    expect(written(state, from)).toEqual({ admin: ['change-request'], yi: ['stage-ready'], bing: ['stage-ready'] });
+    expect(written(state, from)).toEqual({
+      admin: ['change-request'],
+      jia: ['change-request'],
+      yi: ['stage-ready'],
+      bing: ['stage-ready']
+    });
     expect(state.notifications.slice(from).filter(notice => notice.kind === 'stage-ready')).toEqual([
       expect.objectContaining({
         userId: 'yi',
@@ -2152,10 +2157,14 @@ describe('批准由服务端归入阶段、后续阶段可以审核了与排除�
       }),
       expect.objectContaining({ userId: 'bing', details: { actorId: 'ding', stageId: 'second' } })
     ]);
-    // 之后的批准没有让新的阶段可以审核：不再写
+    // 之后的批准没有让新的阶段可以审核：不再写；订阅者（作者与给出过结论的甲、丁）收通用通知
     from = state.notifications.length;
     await approveAs(value, 'yi');
-    expect(written(state, from)).toEqual({ admin: ['change-request'] });
+    expect(written(state, from)).toEqual({
+      admin: ['change-request'],
+      jia: ['change-request'],
+      ding: ['change-request']
+    });
   });
 
   /**
@@ -2345,5 +2354,180 @@ describe('批准由服务端归入阶段、后续阶段可以审核了与排除�
     await preview('target', admin);
     await dismiss();
     expect(blockers(state, 'pr2b')).toEqual([]);
+  });
+});
+
+describe('被提及、被退回修改与已合并的通知分类（ADMIN-US-263 AC#8）', () => {
+  const member = (state: Workspace, id: string, permissions: readonly Permission[]): Identity => {
+    state.members[id] = { id, email: `${id}@example.test`, permissions: [...permissions], generation: 1, active: true };
+    return { id, email: `${id}@example.test`, verified: true };
+  };
+  /** 第 `from` 条之后写下的通知，按收件人列出类别。 */
+  const written = (state: Workspace, from: number) => {
+    const kinds: Record<string, string[]> = {};
+    for (const notice of state.notifications.slice(from)) (kinds[notice.userId] ??= []).push(notice.kind);
+    return kinds;
+  };
+
+  it('被提及、被退回修改、已合并分别发给被提及人与作者及来源分支当前所有者；给出结论的审核者成为订阅者；同一事件对同一人只写一条，不通知操作者，载荷不含记录内容（ADMIN-US-263 AC#8）', async () => {
+    const state = create();
+    const jia = member(state, 'jia', rolePresets.reviewer);
+    const ding = member(state, 'ding', rolePresets.editor);
+    member(state, 'viewer', rolePresets.viewer);
+    member(state, 'gone', rolePresets.reviewer);
+    state.members['gone'].active = false;
+    const candidate = await ready(state);
+    // 来源分支的当前所有者与作者不同（ADMIN-US-254 的移交交付之前直接改写分支行模拟）；他持有合并权
+    const owner = member(state, 'owner', rolePresets.merger);
+    state.tasks['task1'].ownerId = owner.id;
+    const body = 'Laptop 的采购价要再核一下';
+    // 发起讨论并提及：有效且有查看权的被提及人各一条「被提及」（带讨论标识与发起人）；操作者自己、已停用的成员与不是成员的标识不写；
+    // 作者是订阅者、没被提及，照旧收「有新动态」
+    let from = state.notifications.length;
+    await act(
+      state,
+      {
+        type: 'thread',
+        id: 'thread',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        recordId: 'asset',
+        field: 'purchasePrice',
+        body,
+        required: false,
+        mentions: ['ding', 'viewer', 'gone', 'stranger', 'jia']
+      },
+      jia
+    );
+    expect(written(state, from)).toEqual({ ding: ['mentioned'], viewer: ['mentioned'], admin: ['change-request'] });
+    expect(state.notifications.slice(from).filter(notice => notice.kind === 'mentioned')).toEqual([
+      expect.objectContaining({ userId: 'ding', prId: 'pr1', threadId: 'thread', details: { actorId: 'jia' } }),
+      expect.objectContaining({ userId: 'viewer', prId: 'pr1', threadId: 'thread', details: { actorId: 'jia' } })
+    ]);
+    // 回复里提及作者：他既是订阅者又被提及，只收「被提及」
+    from = state.notifications.length;
+    await act(state, { type: 'reply', threadId: 'thread', body: '我去确认', mentions: ['admin'] }, ding);
+    expect(written(state, from)).toEqual({ admin: ['mentioned'] });
+    // 退回修改：作者与来源分支的当前所有者各一条「被退回修改」，写明退回人；退回人成为订阅者；作者不再另收「有新动态」
+    from = state.notifications.length;
+    await act(
+      state,
+      {
+        type: 'review',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        expectedSource: candidate.source,
+        decision: 'request_changes',
+        reason: '采购价不对',
+        expectedRevision: 0
+      },
+      jia
+    );
+    expect(written(state, from)).toEqual({ admin: ['returned'], owner: ['returned'] });
+    expect(state.notifications.slice(from).map(notice => notice.details)).toEqual([
+      { actorId: 'jia' },
+      { actorId: 'jia' }
+    ]);
+    expect(state.prs['pr1'].subscribers).toEqual(['admin', 'jia']);
+    // 之后的回复：给出过结论的审核者作为订阅者收「有新动态」
+    from = state.notifications.length;
+    await act(state, { type: 'reply', threadId: 'thread', body: '已改好', mentions: [] }, ding);
+    expect(written(state, from)).toEqual({ admin: ['change-request'], jia: ['change-request'] });
+    // 批准：不写「被退回修改」，订阅者不重复
+    from = state.notifications.length;
+    await approve(state, 'pr1', candidate.id, jia, 1);
+    expect(written(state, from)).toEqual({ admin: ['change-request'] });
+    expect(state.prs['pr1'].subscribers).toEqual(['admin', 'jia']);
+    // 来源分支的所有者合并：作者收「已合并」，写明合并人；合并人自己不收；订阅的审核者收「有新动态」
+    from = state.notifications.length;
+    const merged = await act(
+      state,
+      {
+        type: 'merge',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        expectedSource: candidate.source,
+        expectedTarget: state.root
+      },
+      owner
+    );
+    expect(merged).toMatchObject({ mergedBy: 'owner', prId: 'pr1' });
+    expect(written(state, from)).toEqual({ admin: ['merged'], jia: ['change-request'] });
+    expect(state.notifications.slice(from).find(notice => notice.kind === 'merged')).toMatchObject({
+      userId: 'admin',
+      prId: 'pr1',
+      threadId: null,
+      details: { mergedBy: 'owner' }
+    });
+    // 载荷只有标识与操作者：通知里没有记录取值、评论正文与退回原因
+    const payload = JSON.stringify(state.notifications);
+    for (const content of ['Laptop', body, '我去确认', '采购价不对']) expect(payload).not.toContain(content);
+  });
+
+  it('同一事件对同一人只写一条：被退回修改与已合并的收件人就是作者与来源分支所有者时只各写一条，作者合并时不收「已合并」', async () => {
+    const state = create();
+    const jia = member(state, 'jia', rolePresets.reviewer);
+    const candidate = await ready(state);
+    // 作者就是来源分支的所有者：退回修改只写一条
+    let from = state.notifications.length;
+    await act(
+      state,
+      {
+        type: 'review',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        expectedSource: candidate.source,
+        decision: 'request_changes',
+        reason: '再看看',
+        expectedRevision: 0
+      },
+      jia
+    );
+    expect(written(state, from)).toEqual({ admin: ['returned'] });
+    await approve(state, 'pr1', candidate.id, jia, 1);
+    // 作者自己合并：作者是操作者，不收「已合并」；订阅的审核者收「有新动态」
+    from = state.notifications.length;
+    await act(state, {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: state.root
+    });
+    expect(written(state, from)).toEqual({ jia: ['change-request'] });
+  });
+
+  it('第三人合并（作者与来源分支所有者不同、合并人是另一名成员）：作者与所有者各收一条「已合并」写明合并人，合并人不收', async () => {
+    const state = create();
+    const jia = member(state, 'jia', rolePresets.reviewer);
+    const candidate = await ready(state);
+    const owner = member(state, 'owner', rolePresets.editor);
+    state.tasks['task1'].ownerId = owner.id;
+    const bing = member(state, 'bing', rolePresets.merger);
+    await approve(state, 'pr1', candidate.id, jia, 0);
+    const from = state.notifications.length;
+    const merged = await act(
+      state,
+      {
+        type: 'merge',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        expectedSource: candidate.source,
+        expectedTarget: state.root
+      },
+      bing
+    );
+    expect(merged).toMatchObject({ mergedBy: 'bing', prId: 'pr1' });
+    // 作者（订阅者）只收「已合并」、不另收「有新动态」；所有者不是订阅者，同样收「已合并」；订阅的审核者收「有新动态」
+    expect(written(state, from)).toEqual({ admin: ['merged'], owner: ['merged'], jia: ['change-request'] });
+    expect(
+      state.notifications
+        .slice(from)
+        .filter(notice => notice.kind === 'merged')
+        .map(notice => [notice.userId, notice.threadId, notice.details])
+    ).toEqual([
+      ['admin', null, { mergedBy: 'bing' }],
+      ['owner', null, { mergedBy: 'bing' }]
+    ]);
   });
 });

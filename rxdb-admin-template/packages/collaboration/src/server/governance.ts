@@ -643,9 +643,11 @@ function merge(
     'checks',
     '合并预览与重新检查的结果不一致'
   );
+  // 结果带合并人（ADMIN-US-263 AC#8）：「已合并」通知写明合并人；批准并合并与自动合并的合并人按各自的规则取（步骤四）
   return {
     ...landPreview(state, user, pr, candidate, target, env, run),
-    approvals: state.reviews.filter(r => r.prId === pr.id).map(r => r.id)
+    approvals: state.reviews.filter(r => r.prId === pr.id).map(r => r.id),
+    mergedBy: user.id
   };
 }
 /**

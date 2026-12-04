@@ -158,20 +158,25 @@ const h = vi.hoisted(() => {
       this.dispatchEvent(new Event('change'));
     }
   }
-  /** PR 分区替身：选中态与通知定位的字段同真实视图；讨论线程按 `state.threads` 渲染。 */
+  /**
+   * PR 分区替身：选中态与通知定位的字段同真实视图（一屏，没有页签，ADMIN-US-263）；讨论线程按 `state.threads` 渲染。记下每次 `show()`
+   * 与挂载方传入的站内导航。
+   */
   class FakePrs {
     selected: string | null = null;
     selectedRecord: string | null = null;
     filter = 'all';
-    tab = 'changes';
     focusThread: string | null = null;
-    constructor() {
+    readonly shown: [string, string | null][] = [];
+    readonly navigate: (path: string) => void;
+    constructor(...args: unknown[]) {
+      this.navigate = args[4] as (path: string) => void;
       prs.push(this);
     }
-    show(id: string, tab = 'changes') {
+    show(id: string, reveal: string | null = null) {
       this.selected = id;
       this.selectedRecord = null;
-      this.tab = tab;
+      this.shown.push([id, reveal]);
     }
     view() {
       const node = document.createElement('div');
@@ -179,6 +184,7 @@ const h = vi.hoisted(() => {
       for (const id of state.threads) {
         const thread = document.createElement('div');
         thread.id = `thread-${id}`;
+        thread.tabIndex = -1;
         node.append(thread);
       }
       return node;
@@ -196,6 +202,8 @@ const h = vi.hoisted(() => {
     /** 「还不是成员」页的粘贴框解析成功之后调的函数（挂载方传给邀请入口的）。 */
     openInvitation: undefined as ((link: string) => void) | undefined,
     openNotice: undefined as ((notice: Notice) => void) | undefined,
+    /** 历史页拿到的「打开这次合并的变更请求」（ADMIN-US-275 AC#2）。 */
+    openChangeRequest: undefined as ((prId: string) => void) | undefined,
     /** 成员页拿到的应用内跳转（确认框里「去调整审批阶段」用，ADMIN-US-241）。 */
     membersNavigate: undefined as ((path: string) => void) | undefined,
     /** 主干保护页拿到的应用内跳转（合格审核者不足时的出路用，ADMIN-US-243）。 */
@@ -225,8 +233,14 @@ vi.mock('./team-picker.js', () => ({
 }));
 vi.mock('./history-view.js', () => ({
   // 历史分区：留下 perform，用来模拟「从此版本恢复为新分支的修改」这类在分区里打开分支的操作
-  historyView: (_controller: unknown, perform: (work: () => Promise<unknown>) => Promise<void>) => {
+  historyView: (
+    _controller: unknown,
+    perform: (work: () => Promise<unknown>) => Promise<void>,
+    _disclosures: unknown,
+    options: { openChangeRequest: (prId: string) => void }
+  ) => {
     h.perform = perform;
+    h.openChangeRequest = options.openChangeRequest;
     return document.createElement('div');
   }
 }));
@@ -1428,6 +1442,50 @@ describe('点开通知定位讨论线程', () => {
     await settle();
     route.go('/history');
     expect(prs.focusThread).toBeNull();
+  });
+});
+
+describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三）', () => {
+  it('点开带讨论的通知（被提及）：选中那条变更请求、不指定页签，定位到那条讨论并把焦点移到它上面；不带讨论的（已合并）只选中、不定位', async () => {
+    const { controller, prs, route, view } = await inPullRequest();
+    const scroll = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scroll;
+    route.go('/notifications');
+    h.openNotice!({ id: 'n1', kind: 'mentioned', prId: 'p1', threadId: 'th1' } as Notice);
+    expect(prs.shown.at(-1)).toEqual(['p1', null]);
+    expect(prs.focusThread).toBe('th1');
+    h.state.threads = ['th1'];
+    controller.changed();
+    // 地址还停在通知页：这次重绘之后地址跟上（下一个微任务导航、整页重绘），在那次重绘之前定位的焦点会随重绘丢到 body，所以先不定位
+    expect(prs.focusThread).toBe('th1');
+    await settle();
+    expect(route.state).toEqual({ section: 'changes', changeId: 'p1' });
+    expect(view()).toBe('prs');
+    // 通知列表已被变更请求页替换：地址跟上之后的那次重绘把焦点移到那条讨论上，键盘与读屏从这里接着读（AC#8「打开后落在这条讨论上」）
+    expect(document.activeElement?.id).toBe('thread-th1');
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(prs.focusThread).toBeNull();
+    // 定位只做一次：之后的重绘不再滚动、不再抢焦点
+    controller.changed();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    route.go('/notifications');
+    h.openNotice!({ id: 'n2', kind: 'merged', prId: 'p2', threadId: null } as Notice);
+    expect(prs.shown.at(-1)).toEqual(['p2', null]);
+    expect(prs.focusThread).toBeNull();
+  });
+  it('历史页从合并版本打开变更请求：选中它并展开版本与历史合并预览，切到变更请求分区', async () => {
+    const page = setup(member, '/history');
+    await settle();
+    h.openChangeRequest!('p9');
+    expect(page.prs.shown.at(-1)).toEqual(['p9', 'history']);
+    expect(page.view()).toBe('prs');
+  });
+  it('变更请求页拿到站内导航：清单上缺人时的出路经应用路由打开「邀请成员」「主干保护」（AC#3）', async () => {
+    const { prs, route } = await inPullRequest();
+    prs.navigate('/invite');
+    expect(route.navigate).toHaveBeenLastCalledWith('/invite');
+    prs.navigate('/protection');
+    expect(route.navigate).toHaveBeenLastCalledWith('/protection');
   });
 });
 

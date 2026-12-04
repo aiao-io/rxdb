@@ -31,6 +31,17 @@ const requestNoticeTexts: Readonly<Record<PrNoticeKind, { text: string; icon: Ic
   'new-version': { text: '你批准或退回修改过的变更请求有了新版本', icon: 'git-commit-horizontal' },
   'stage-ready': { text: '前置审批阶段已完成，现在可以审核这条变更请求', icon: 'list-checks' }
 };
+/** 写明操作者的三类变更请求通知（ADMIN-US-263 AC#8）。 */
+type ActorNotice = Extract<RequestNotice, { kind: 'mentioned' | 'returned' | 'merged' }>;
+/**
+ * 写明操作者的三类在一行上的说法与图标（ADMIN-US-263 AC#8，契约 C07）：被提及写谁在讨论里提及了你，被退回修改写退回人，已合并写合并人——
+ * 只称合并人，不称主干版本的「作者」（ADMIN-US-230 的 `versionLabel()` 口径）。`{v0}` 是操作者的邮箱（用户内容，原样显示）。
+ */
+const actorNoticeTexts: Readonly<Record<ActorNotice['kind'], { text: string; icon: IconName }>> = {
+  mentioned: { text: '{v0} 在讨论里提及了你', icon: 'at-sign' },
+  returned: { text: '{v0} 退回了修改', icon: 'circle-alert' },
+  merged: { text: '{v0} 合并了这条变更请求', icon: 'git-merge' }
+};
 
 /**
  * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及；管理员另有受邀人拒绝了邀请），新的在上；未读的带圆点与加粗。
@@ -231,8 +242,9 @@ function row(
 }
 
 /**
- * 变更请求类的一行：变更请求的标题与状态，下面一句写明为什么收到（讨论里有新意见或提及、订阅的变更请求有新动态，或按类别写的四类：
- * 被请求审核、被请求合并、有新版本、后续阶段可以审核了，这四类的行上带 `data-notice-kind`）；点开打开对应的变更请求。
+ * 变更请求类的一行：变更请求的标题与状态，下面一句写明为什么收到（讨论里有新意见、订阅的变更请求有新动态，或按类别写的七类：
+ * 被请求审核、被请求合并、有新版本、后续阶段可以审核了、被提及、被退回修改、已合并，这七类的行上带 `data-notice-kind`）；点开打开对应的
+ * 变更请求（被提及的由挂载方定位到那条讨论）。
  */
 function requestRow(
   controller: CollaborationController,
@@ -255,9 +267,9 @@ function requestRow(
       ),
     ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
   );
-  const reason = requestReason(notice);
+  const reason = requestReason(controller, notice);
   const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
-  meta.append(element('span', reason.text), element('span', '·', '', true), timeElement(notice.at));
+  meta.append(reason.node, element('span', '·', '', true), timeElement(notice.at));
   text.append(title, meta);
   const node = row(controller, perform, notice, { icon: reason.icon, text }, async () => {
     await controller.loadPr(notice.prId);
@@ -267,12 +279,28 @@ function requestRow(
   return node;
 }
 
-/** 变更请求类通知为什么收到：按类别写的四类各有一句，通用的那类按有没有讨论线程区分。 */
-function requestReason(notice: RequestNotice): { text: string; icon: IconName } {
-  if (notice.kind !== 'change-request') return requestNoticeTexts[notice.kind];
-  return notice.threadId ?
-      { text: '讨论里有新的意见或提及了你', icon: 'message-square' }
-    : { text: '你订阅的变更请求有新动态', icon: 'git-pull-request' };
+/**
+ * 变更请求类通知为什么收到：写明操作者的三类（{@link actorReason}）与按类别写的四类各有一句，通用的那类按有没有讨论线程区分。被提及另有
+ * 一类（ADMIN-US-263 AC#8），带讨论线程的通用通知只发给没被提及的订阅者，所以那一句只说讨论里有新的意见。
+ */
+function requestReason(
+  controller: CollaborationController,
+  notice: RequestNotice
+): { node: HTMLElement; icon: IconName } {
+  if (notice.kind === 'mentioned' || notice.kind === 'returned' || notice.kind === 'merged')
+    return actorReason(controller, notice);
+  const { text, icon } =
+    notice.kind !== 'change-request' ? requestNoticeTexts[notice.kind]
+    : notice.threadId ? { text: '讨论里有新的意见', icon: 'message-square' as const }
+    : { text: '你订阅的变更请求有新动态', icon: 'git-pull-request' as const };
+  return { node: element('span', text), icon };
+}
+/** 写明操作者的一句（{@link actorNoticeTexts}）：被提及、被退回修改写操作者，已合并写合并人。 */
+function actorReason(controller: CollaborationController, notice: ActorNotice): { node: HTMLElement; icon: IconName } {
+  const { text, icon } = actorNoticeTexts[notice.kind];
+  const actorId = notice.kind === 'merged' ? notice.details.mergedBy : notice.details.actorId;
+  const name = personName(controller.snapshot!.members, actorId, controller.user);
+  return { node: withUserContent(text, { v0: name }, 'v0'), icon };
 }
 
 /**

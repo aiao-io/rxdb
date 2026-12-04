@@ -27,7 +27,12 @@ export function pgReads(pool: Pool) {
         'head',
         'succeeded_from',
         'origin_base',
-        'succeeded_by'
+        'succeeded_by',
+        'archived_at',
+        'deleted_at',
+        'state_revision',
+        'state_changed_at',
+        'state_changed_by'
       ],
       where: { team_id: { eq: teamId }, app_id: { eq: appId } },
       order: [['seq', 'asc']],

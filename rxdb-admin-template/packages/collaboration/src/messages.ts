@@ -853,6 +853,7 @@ export const collaborationEnglish: Record<string, string> = {
   '订阅一条变更请求，或等其他成员在讨论里提及你':
     'Subscribe to a change request, or wait for a teammate to mention you in a discussion',
   讨论里有新的意见或提及了你: 'New feedback or a mention in a discussion',
+  讨论里有新的意见: 'New feedback in a discussion',
   你订阅的变更请求有新动态: 'A change request you follow has changed',
   未送审: 'Not submitted',
   待审核: 'In review',
@@ -1606,6 +1607,13 @@ export const collaborationEnglish: Record<string, string> = {
   // 接替分支比被接替分支多一层来源，到来源链深度上限时接替登记被拒（不登记一条永远无法合并的分支）
   '来源链已达 100 层上限，不能再更新：更新后的分支将无法合并':
     'The chain of branches this one was updated or saved from has reached the limit of 100 levels, so it cannot be updated again: the updated branch could not be merged',
+  // 已登记分支的改名、归档、恢复与删除（ADMIN-US-253 步骤二）：服务端对四条命令的拒绝，以及对已归档、已删除分支上的推送、送审与更新的拒绝
+  此分支已删除: 'This branch has been deleted',
+  '已合并的分支只读留档，不能改名、归档、恢复或删除':
+    'A merged branch is kept read-only for the record and cannot be renamed, archived, restored, or deleted',
+  '分支有进行中的变更请求：先撤回变更请求': 'This branch has an open change request. Withdraw the change request first',
+  此分支没有归档: 'This branch is not archived',
+  '此分支已归档，先恢复再改名': 'This branch is archived. Restore it before renaming it',
   // 更新分支的本机重放与接替登记（ADMIN-US-256 步骤二～四）：确认框、冲突处理、结果提示、停用原因与本机拒绝
   '本机主干与分支的起点对不上，无法更新分支':
     'Main on this device does not line up with the base of this branch, so the branch cannot be updated',
@@ -1698,7 +1706,60 @@ export const collaborationEnglish: Record<string, string> = {
   '一人只计一个阶段时合格审核者凑不齐全部审批阶段：共需 {v0} 人次，至多凑得出 {v1} 人次，变更请求得不到全部阶段的批准，仍可以保存':
     'With each person counting in only one stage, the eligible reviewers cannot fill every approval stage: {v0} approvals are needed but at most {v1} can be given, so change requests cannot get approval for every stage. You can still save',
   '一人只计一个阶段时合格审核者刚好够：{v0} 自己发起的变更请求凑不齐全部审批阶段（不能审核自己的变更请求）':
-    'With each person counting in only one stage, there are just enough eligible reviewers: change requests started by {v0} cannot get approval for every stage (you cannot review your own change request)'
+    'With each person counting in only one stage, there are just enough eligible reviewers: change requests started by {v0} cannot get approval for every stage (you cannot review your own change request)',
+  // 被提及、被退回修改与已合并的通知（ADMIN-US-263 步骤三，AC#8）
+  '{v0} 在讨论里提及了你': '{v0} mentioned you in a discussion',
+  '{v0} 退回了修改': '{v0} sent it back',
+  '{v0} 合并了这条变更请求': '{v0} merged this change request',
+  // 变更请求页一屏：合并条件清单、改动、讨论与版本（ADMIN-US-263 步骤三）
+  合并条件: 'Merge conditions',
+  未满足: 'Not met',
+  等待中: 'Waiting',
+  审核状态: 'Review status',
+  合并预览: 'Merge preview',
+  冲突: 'Conflicts',
+  改动: 'Changes',
+  来源链: 'Source chain',
+  必须处理的讨论: 'Required discussions',
+  '正在读取改动…': 'Reading the changes…',
+  '{v0}：等前面的条件满足后判定': '{v0}: decided once the conditions above are met',
+  变更请求在审核中: 'The change request is in review',
+  '变更请求{v0}，不在审核中': 'The change request is {v0}, not in review',
+  '变更请求已合并，合并条件不再判定': 'This change request has been merged; merge conditions are no longer evaluated',
+  合并预览是最新的: 'The merge preview is up to date',
+  合并预览待刷新: 'The merge preview needs a refresh',
+  还没有当前的合并预览: 'There is no current merge preview yet',
+  没有未解决的冲突: 'No unresolved conflicts',
+  '还有 {v0} 处未解决的冲突': '{v0} conflicts are still unresolved',
+  '{v0} 项检查未通过': '{v0} checks failed',
+  '合并预览有 {v0} 处改动': 'The merge preview has {v0} changes',
+  来源链没有超过深度上限: 'The source chain is within the depth limit',
+  没有未解除的退回修改: 'Nothing is sent back',
+  '{v0} 条未解除的退回修改': '{v0} send-backs are still in effect',
+  必须处理的讨论都已解决: 'All required discussions are resolved',
+  审批阶段还没有满足: 'The approval stages are not met yet',
+  各审批阶段都已满足: 'Every approval stage is met',
+  '不需要批准：没有审批阶段': 'No approval needed: there are no approval stages',
+  查看讨论: 'View discussion',
+  版本与历史合并预览: 'Versions and earlier merge previews',
+  整条变更请求: 'The whole change request',
+  '分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式':
+    'The branch owner updates the branch, or the branch owner or a member with merge permission chooses how to resolve each conflict under Changes',
+  '合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式':
+    'The merge preview has {v0} conflicts: the branch owner updates the branch, or the branch owner or a member with merge permission chooses how to resolve each one under Changes',
+  '还能批准：{v0}': 'Can still approve: {v0}',
+  当前没有可以批准此变更的成员: 'No member can approve this change right now',
+  邀请审核者: 'Invite a reviewer',
+  修改主干保护: 'Change branch protection for main',
+  '可以联系管理员：{v0}': 'You can contact an admin: {v0}',
+  定位到改动: 'Show in changes',
+  '评论：{v0}': 'Comment: {v0}',
+  '评论 {v0}': 'Comment on {v0}',
+  对这一处的评论: 'Comment on this place',
+  写下你对这一处的意见: 'Write what you think about this place',
+  评论整条变更请求: 'Comment on the whole change request',
+  '对整条变更请求发表意见；对某条记录或某个字段的意见在改动里那一行上评论':
+    'Comment on the whole change request; to comment on a record or a field, use that row under Changes'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

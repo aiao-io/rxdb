@@ -129,10 +129,13 @@ export interface CommitPage {
   nextBefore: string | null;
 }
 /**
- * 任务：成员私有的工作分支。`base` 是创建时的共享版本（共享分支上的提交，最早是共享分支根），`head` 是已同步到服务端的最新提交
- * （还没有提交时等于 `base`），`originTaskId` 指向另存前的原任务。
+ * 任务：已在云端登记的工作分支（D-24：已推送的分支对成员可读）。`base` 是创建时的共享版本（共享分支上的提交，最早是共享分支根），`head`
+ * 是已同步到服务端的最新提交（还没有提交时等于 `base`），`originTaskId` 指向另存前的原任务。
  * 接替（ADMIN-US-256，契约 C09）：更新分支以最新主干为起点登记一条新分支，`succeededFrom` 指向被它接替的分支，`originBase` 是第一次更新
  * 之前的起点；两项都在登记时写定、此后不变。`succeededBy` 是被谁接替，只读派生：读取投影与命令加载分支时带出，引擎从不写它。
+ * 可变状态（ADMIN-US-253，契约 C09「状态与转换」）：名称、所有者、归档时间、删除时间、状态修订号与最后一次变化，存在分支状态行里（登记行只
+ * 追加不变，其中的名称与所有者只表示登记时的值）；改名、归档、恢复与删除各把修订号加一，命令按预期修订号比较。新登记的分支取初始状态：
+ * 没有归档、没有删除、修订号 0、从未变化。
  */
 export interface Task {
   id: string;
@@ -150,6 +153,16 @@ export interface Task {
   originBase: string | null;
   /** 被谁接替（只读派生，见上）：没有被接替为 null；没有随分支一起读出时不出现 */
   succeededBy?: string | null;
+  /** 归档时间（毫秒，ADMIN-US-253）：没有归档为 null；恢复后回到 null */
+  archivedAt: number | null;
+  /** 删除时间（毫秒，软删除，ADMIN-US-253）：没有删除为 null；删除不能撤销，版本与审计保留 */
+  deletedAt: number | null;
+  /** 状态修订号（ADMIN-US-253）：从 0 起，改名、归档、恢复与删除各加一 */
+  stateRevision: number;
+  /** 状态最后一次变化的时间（毫秒）：从未变化为 null */
+  stateChangedAt: number | null;
+  /** 状态最后一次变化的操作者：从未变化为 null */
+  stateChangedBy: string | null;
 }
 /** 审批阶段：所需批准人数、限定审核人（空表示所有审核者）与前置阶段（`after`，空表示可与其他阶段并行）。 */
 export interface Stage {
@@ -305,7 +318,9 @@ export interface Invitation {
  * 详情见 {@link RoleNoticeDetails}，没有变更请求）。`member-left` 是成员离开后的遗留（ADMIN-US-272，成员退出时名下还有进行中的分支或
  * 变更请求才写，给退出之后全部持有成员管理权的有效成员，详情见 {@link MemberLeftNoticeDetails}，没有变更请求；ADMIN-US-254 为移出成员
  * 写的同一类别沿用它）。`stage-ready` 是后续阶段可以审核了（ADMIN-US-263，一次批准使前置阶段完成时给后续阶段里还能批准的成员，带变更
- * 请求标识，详情见 {@link StageReadyNoticeDetails}）。
+ * 请求标识，详情见 {@link StageReadyNoticeDetails}）。审核与讨论另有三类（ADMIN-US-263 AC#8，契约 C07）：`mentioned` 被提及（发起讨论或
+ * 回复时给被提及人，带讨论标识，详情见 {@link MentionedNoticeDetails}）、`returned` 被退回修改与 `merged` 已合并（给变更请求作者与来源分支的
+ * 当前所有者，详情见 {@link ReturnedNoticeDetails}、{@link MergedNoticeDetails}），都带变更请求标识。
  */
 export const noticeKinds = [
   'change-request',
@@ -316,7 +331,10 @@ export const noticeKinds = [
   'new-version',
   'role-changed',
   'member-left',
-  'stage-ready'
+  'stage-ready',
+  'mentioned',
+  'returned',
+  'merged'
 ] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
@@ -337,6 +355,23 @@ export type PrNoticeKind = RequestNoticeKind | Extract<NoticeKind, 'stage-ready'
 export type StageReadyNoticeDetails = {
   readonly actorId: string;
   readonly stageId: string;
+};
+/**
+ * 「被提及」的详情（ADMIN-US-263 AC#8，契约 C07）：发起讨论或回复、提及了收件人的那个人；讨论在通知行的 `threadId` 上。不含评论正文。
+ */
+export type MentionedNoticeDetails = {
+  readonly actorId: string;
+};
+/** 「被退回修改」的详情（ADMIN-US-263 AC#8，契约 C07）：退回修改的审核者。不含退回原因。 */
+export type ReturnedNoticeDetails = {
+  readonly actorId: string;
+};
+/**
+ * 「已合并」的详情（ADMIN-US-263 AC#8，契约 C07）：合并人——界面只称「合并人」，不称主干版本的「作者」（ADMIN-US-230 的 `versionLabel()`
+ * 口径）。批准并合并与自动合并（ADMIN-US-263 步骤四）同样写这一类，合并人按各自的规则取。
+ */
+export type MergedNoticeDetails = {
+  readonly mergedBy: string;
 };
 /** 各类通知共有的字段。 */
 interface NoticeBase {
@@ -375,7 +410,8 @@ export interface RoleNoticeDetails {
  *
  * @remarks
  * 阶段 3 的读法（ADMIN-US-241 移除确认框与 ADMIN-US-272 退出共用）：分支按任务的所有者计、排除已有已合并变更请求的，
- * 变更请求按作者计状态为未送审与审核中的。ADMIN-US-254 交付后改按当前所有者计，ADMIN-US-253、ADMIN-US-256 交付后排除对应状态。
+ * 变更请求按作者计状态为未送审与审核中的。ADMIN-US-256 起排除已被接替的分支；ADMIN-US-253 起分支按状态行里的当前所有者计，并排除
+ * 已归档与已删除的（C09 的「进行中」：仅在此设备、已推送与审核中，云端只看得到后两种）。
  */
 export interface OwnedWork {
   branches: number;
@@ -394,10 +430,14 @@ export interface MemberLeftNoticeDetails extends OwnedWork {
  * （{@link RequestNoticeKind}）带变更请求标识（`prId`）；邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识
  * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}；角色变更同样没有，详情见 {@link RoleNoticeDetails}；
  * 成员离开后的遗留也没有，详情见 {@link MemberLeftNoticeDetails}。后续阶段可以审核了带变更请求标识，详情见 {@link StageReadyNoticeDetails}。
+ * 被提及、被退回修改与已合并（ADMIN-US-263）带变更请求标识，被提及另带讨论标识。
  */
 export type Notice =
   | (NoticeBase & { kind: 'change-request' | RequestNoticeKind; prId: string })
   | (NoticeBase & { kind: 'stage-ready'; prId: string; details: StageReadyNoticeDetails })
+  | (NoticeBase & { kind: 'mentioned'; prId: string; threadId: string; details: MentionedNoticeDetails })
+  | (NoticeBase & { kind: 'returned'; prId: string; details: ReturnedNoticeDetails })
+  | (NoticeBase & { kind: 'merged'; prId: string; details: MergedNoticeDetails })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
   | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
@@ -733,6 +773,15 @@ export type Command = Operation &
         /** 重放出的版本链（0～100 个，第一个接在新起点上） */
         commits: Commit[];
       }
+    /**
+     * 改名、归档、恢复与删除已登记的分支（ADMIN-US-253，契约 C09「状态与转换」）：只有分支的当前所有者且有编辑权才能发；`expectedRevision`
+     * 是分支的状态修订号，不符时以 `stale` 拒绝。改名的名称去掉首尾空白后存下（「不与我已有的分支重名」由本机判定，服务端看不到仅在此设备的
+     * 分支）；归档与删除要求名下没有进行中的变更请求；恢复只对已归档的分支有效；删除是软删除，已归档的分支可以直接删除
+     */
+    | { type: 'rename_task'; taskId: string; name: string; expectedRevision: number }
+    | { type: 'archive_task'; taskId: string; expectedRevision: number }
+    | { type: 'restore_task'; taskId: string; expectedRevision: number }
+    | { type: 'delete_task'; taskId: string; expectedRevision: number }
     | { type: 'pr'; id: string; taskId: string; title: string; description: string; target: 'shared' }
     | {
         /**

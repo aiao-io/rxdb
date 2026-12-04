@@ -16,6 +16,7 @@ import type {
   Member,
   Policy,
   PullRequest,
+  PullRequestDetail,
   Review,
   StageProgress
 } from './model.js';
@@ -184,4 +185,48 @@ export function mergeConditions(input: MergeConditionInput): MergeCondition[] {
  */
 export function firstUnmet(conditions: readonly MergeCondition[]): EvaluatedCondition | undefined {
   return conditions.find((condition): condition is EvaluatedCondition => condition.state === 'unmet');
+}
+
+/** 按读到的数据拼合并条件的入参（{@link detailConditions}）：变更请求详情与团队页的几项。 */
+export interface DetailConditionInput {
+  /** 变更请求（团队页里的那一行） */
+  readonly pr: PullRequest;
+  /** 它的详情：合并预览摘要、审核记录与治理状态（拦截项、所在的变更请求、来源链是否过长） */
+  readonly detail: Pick<PullRequestDetail, 'candidates' | 'reviews' | 'governance'>;
+  /** 当前合并预览的改动数；还没读到预览内容时为 null */
+  readonly changeCount: number | null;
+  /** 此刻的来源分支头、主干头、策略修订与数据模式版本（团队页） */
+  readonly now: PreviewNow;
+  /** 审批策略（团队页） */
+  readonly policy: Policy;
+  /** 有效成员（团队页的列表） */
+  readonly members: readonly Member[];
+}
+
+/**
+ * 按读到的变更请求详情与团队页算合并条件（ADMIN-US-263 步骤三）：浏览器的合并条件清单与「合并到主干」的停用原因用它，矩阵用例
+ * （`server/merge-conditions.contract.spec.ts`）用同一份拼装比对服务端的拒绝。当前合并预览取详情里 `pr.candidateId` 那一份——团队页里的
+ * 变更请求已指向详情还没读到的新预览时按没有预览判定；拦截项、所在的变更请求与来源链是否过长取详情的治理状态。
+ *
+ * @param input - 详情与团队页的几项
+ * @returns 合并条件（{@link mergeConditions}）
+ */
+export function detailConditions(input: DetailConditionInput): MergeCondition[] {
+  const { pr, detail } = input;
+  const candidate =
+    pr.candidateId !== null && Object.hasOwn(detail.candidates, pr.candidateId) ?
+      detail.candidates[pr.candidateId]
+    : null;
+  return mergeConditions({
+    pr,
+    candidate,
+    changeCount: input.changeCount,
+    now: input.now,
+    policy: input.policy,
+    members: Object.fromEntries(input.members.map(member => [member.id, member])),
+    reviews: detail.reviews,
+    blocking: { reviews: detail.governance.blockers, threads: detail.governance.threads },
+    requests: detail.governance.requests,
+    lineageTooLong: detail.governance.lineageTooLong === true
+  });
 }

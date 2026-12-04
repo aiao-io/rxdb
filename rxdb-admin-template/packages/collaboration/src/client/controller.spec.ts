@@ -92,7 +92,12 @@ async function setup(coordinate?: SpaceCoordinator) {
     head: root,
     originTaskId: null,
     succeededFrom: null,
-    originBase: null
+    originBase: null,
+    archivedAt: null,
+    deletedAt: null,
+    stateRevision: 0,
+    stateChangedAt: null,
+    stateChangedBy: null
   };
   controller.user = alice;
   controller.workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
@@ -705,7 +710,12 @@ describe('client concurrency and recovery', () => {
       head,
       originTaskId: 'task',
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted', value: { taskId: forkId, head } });
@@ -744,7 +754,12 @@ describe('client concurrency and recovery', () => {
         head,
         originTaskId: 'task',
         succeededFrom: null,
-        originBase: null
+        originBase: null,
+        archivedAt: null,
+        deletedAt: null,
+        stateRevision: 0,
+        stateChangedAt: null,
+        stateChangedBy: null
       };
       return { taskId: forkId, head };
     });
@@ -775,7 +790,12 @@ describe('client concurrency and recovery', () => {
       head,
       originTaskId: 'task',
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     const ledger = new TaskLedger(storage);
     const reloaded = await reload(controller, space, databases.open, ledger);
@@ -1032,7 +1052,12 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       head: root,
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     const second = await uploadFromAnotherDevice(space, 'task2', '第二个任务');
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
@@ -1064,7 +1089,12 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       head: 'newer',
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
@@ -1100,7 +1130,12 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       head: root,
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     exchange.mockRejectedValue(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
@@ -1203,7 +1238,12 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       head: 'p2',
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     const branches = vi.spyOn(controller.reader, 'branches').mockResolvedValue({ tasks: [colleague], earlier: false });
     const compare = vi.spyOn(controller.reader, 'compare').mockResolvedValue({ before: {}, after: {}, changed: 0 });
@@ -1503,7 +1543,12 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
       head: root,
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     // 团队页只带本人最近的一窗：「很早的分支」在窗口之外，只有按标识要它时才带上
     const team = vi.mocked(controller.reader.team).mockImplementation(async (_workspace, _userId, window) => {
@@ -2859,7 +2904,12 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
       head: root,
       originTaskId,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     });
     controller.snapshot = {
       ...controller.snapshot!,
@@ -3786,7 +3836,12 @@ describe('离线开工（ADMIN-US-252）', () => {
       head: root,
       originTaskId: null,
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     };
     const send = live(controller, space);
     await controller.refresh();

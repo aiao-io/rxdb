@@ -240,7 +240,13 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       head: second,
       originTaskId: null,
       succeededFrom: 'tiaojia',
-      originBase: root
+      originBase: root,
+      // 新登记的分支取初始状态（ADMIN-US-253）
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     });
     // 接替只插新行：原分支的登记行与引用都不动，「被谁接替」只在读取时带出
     expect(state.tasks.tiaojia).toEqual(original);
@@ -387,7 +393,13 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       head: 'copy-1',
       originTaskId: 'tiaojia',
       succeededFrom: null,
-      originBase: null
+      originBase: null,
+      // 新登记的分支取初始状态（ADMIN-US-253）
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
     });
   });
 

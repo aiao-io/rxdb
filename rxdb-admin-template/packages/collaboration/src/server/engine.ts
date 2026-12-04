@@ -15,7 +15,7 @@ import { canonical } from '../records.js';
 import { rolePresets } from '../roles.js';
 import { parseSchemaManifest } from '../schema.js';
 import { authorize, editTask, taskFor } from './access.js';
-import { discussionCommand, discussionPlan, notify } from './discussion.js';
+import { discussionCommand, discussionPlan, notify, notifyOutcome } from './discussion.js';
 import { governanceCommand, governancePlan } from './governance.js';
 import { membershipCommand, stateReplay } from './membership.js';
 import { noEffects, noFacts, type Effects, type Facts, type Plan } from './plan.js';
@@ -168,9 +168,11 @@ export function execute(
   // 状态重放是纯读：副本不提交，不追加审计与回执、不推进修订号（RV-01a23558153a7b788b7716c64697eb6b）
   if (stateReplay(result)) return { result: structuredClone(result), effects };
   const noticed = noticePr(command);
+  // 审核结论与合并的结果：审核者加进订阅者，退回修改与合并给作者与来源分支所有者写具体类别（ADMIN-US-263 AC#8），先于下面的去重
+  notifyOutcome(next, user.id, command, result, env);
   // 同一事件对同一人只写一条（ADMIN-US-262）：命令里已按类别收到通知的成员不再收订阅者的通用通知
   const specific = new Set(next.notifications.slice(written).map(notice => notice.userId));
-  if (noticed !== null) notify(next, user.id, noticed, null, [], env, specific);
+  if (noticed !== null) notify(next, user.id, noticed, null, env, specific);
   next.audit.push({
     id: env.id(),
     actorId: user.id,

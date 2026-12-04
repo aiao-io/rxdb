@@ -243,3 +243,42 @@ describe('审核命令不带阶段标识（ADMIN-US-263 AC#4，C05 修订第 ②
     expect(codeOf({ ...review, decision: 'request_changes', stageId: 'review' })).toBe('invalid');
   });
 });
+
+describe('分支的改名、归档、恢复与删除（ADMIN-US-253 步骤二）', () => {
+  const rename = { type: 'rename_task', operationId: 'op', taskId: 'task', name: '调价（二）', expectedRevision: 0 };
+  const others = ['archive_task', 'restore_task', 'delete_task'].map(type => ({
+    type,
+    operationId: 'op',
+    taskId: 'task',
+    expectedRevision: 3
+  }));
+
+  it('改名只收分支标识、名称与预期的状态修订号，名称的校验同新建分支：去掉首尾空白后非空、不超过 10000 个字符', () => {
+    expect(parseCommand(rename)).toEqual(rename);
+    expect(codeOf({ ...rename, name: '  前后有空白也照收，由引擎去掉  ' })).toBe('none');
+    expect(codeOf({ ...rename, name: 'x'.repeat(10000) })).toBe('none');
+    for (const name of ['', '   ', '\n\t', 'x'.repeat(10001), 'a\u0000b', 7, null])
+      expect(codeOf({ ...rename, name }), JSON.stringify(name)).toBe('invalid');
+  });
+
+  it('归档、恢复与删除只收分支标识与预期的状态修订号', () => {
+    for (const command of others) expect(parseCommand(command), command.type).toEqual(command);
+  });
+
+  it('缺字段、多字段、标识不合规与修订号不是非负整数的请求都拒绝', () => {
+    for (const command of [rename, ...others]) {
+      for (const key of ['taskId', 'expectedRevision'])
+        expect(codeOf(Object.fromEntries(Object.entries(command).filter(([name]) => name !== key))), key).toBe(
+          'invalid'
+        );
+      for (const bad of ['', 'a/b', '__proto__', null])
+        expect(codeOf({ ...command, taskId: bad }), `${command.type} ${String(bad)}`).toBe('invalid');
+      for (const bad of [-1, 1.5, '1', null])
+        expect(codeOf({ ...command, expectedRevision: bad }), `${command.type} ${String(bad)}`).toBe('invalid');
+      expect(codeOf({ ...command, ownerId: 'someone' }), command.type).toBe('invalid');
+      expect(codeOf({ ...command, archivedAt: 1 }), command.type).toBe('invalid');
+    }
+    for (const command of others) expect(codeOf({ ...command, name: '名称' }), command.type).toBe('invalid');
+    expect(codeOf(Object.fromEntries(Object.entries(rename).filter(([name]) => name !== 'name')))).toBe('invalid');
+  });
+});

@@ -259,8 +259,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 首次载入的进度页（ADMIN-US-239）：常驻、原地更新，进度变化时读屏只读变了的那一句，Tab 到「重试」之后焦点不丢
   const loadingPage = spaceLoadingPage(() => void perform(() => controller.retrySpaceLoad()));
   const disclosures: Disclosures = { isOpen: key => formDrafts.isOpen(key), reveal: render };
-  // 变更请求页写明本机还有几项未推送（ADMIN-US-262 AC#5）：本机打开着的分支与 ↑N 取同步工作台内核的
-  const prs = new PullRequestView(controller, perform, render, disclosures, () => workbench.state.branch);
+  // 变更请求页写明本机还有几项未推送（ADMIN-US-262 AC#5）：本机打开着的分支与 ↑N 取同步工作台内核的；合并条件清单上缺人时的出路
+  // 经应用路由打开「邀请成员」「主干保护」（ADMIN-US-263 AC#3）
+  const prs = new PullRequestView(
+    controller,
+    perform,
+    render,
+    disclosures,
+    path => options.route.navigate(path),
+    () => workbench.state.branch
+  );
   /** 回到工作区并清掉 PR 的选中状态。 */
   const leavePr = () => {
     prs.selected = null;
@@ -777,17 +785,18 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     render();
   }
   /**
-   * 历史页从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，停在「版本」页签——分支上的版本与作者
-   * 不在主干的祖先链里，在这里列出；地址随之跟上。
+   * 历史页从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，展开「版本与历史合并预览」（ADMIN-US-263：一屏，没有
+   * 页签）——分支上的版本与作者不在主干的祖先链里，在这里列出；地址随之跟上。
    */
   function openChangeRequest(prId: string) {
-    prs.show(prId, 'commits');
+    prs.show(prId, 'history');
     view = 'prs';
     render();
   }
   /**
    * 点开一条通知：邀请被拒绝的进入「邀请记录」（ADMIN-US-245）；主干保护变更的，管理员进入「主干保护」页（ADMIN-US-243）；
-   * 角色变更的留在通知页（ADMIN-US-233）；其余切到 PR 分区并选中它，有讨论线程时打开讨论并定位，否则打开检查。
+   * 角色变更的留在通知页（ADMIN-US-233）；其余切到 PR 分区并选中它（一屏，没有页签，ADMIN-US-263），有讨论线程时（被提及、讨论里的
+   * 新意见）定位到那条讨论。
    */
   function openNotice(notice: Notice) {
     if (notice.kind === 'invite-declined') {
@@ -801,20 +810,28 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
     // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页
     if (notice.kind === 'role-changed' || notice.kind === 'member-left') return;
-    prs.show(notice.prId, notice.threadId ? 'discussion' : 'checks');
+    prs.show(notice.prId);
     prs.focusThread = notice.threadId;
     focusPr = notice.prId;
     prs.filter = 'all';
     view = 'prs';
   }
   /**
-   * 滚动到通知要定位的讨论线程。线程要等 PR 详情加载完才出现在讨论里：没找到就留到下一次重绘，
-   * 离开这个 PR 的讨论才放弃。
+   * 滚动到通知要定位的讨论线程并把焦点移到它上面（通知列表已被替换，键盘与读屏从这条讨论接着读）。线程要等 PR 详情加载完才出现在
+   * 讨论里：没找到就留到下一次重绘，离开这个 PR 才放弃（讨论与清单、改动在同一屏上，ADMIN-US-263）。地址还没跟上时也留到下一次重绘：
+   * {@link reconcileRoute} 在下一个微任务导航，导航之后整页重绘，在那之前移过去的焦点会随重绘丢到 body。
    */
   function focusThread(threadId: string) {
-    const thread = host.querySelector(`#thread-${CSS.escape(threadId)}`);
-    thread?.scrollIntoView({ block: 'center' });
-    if (thread || view !== 'prs' || prs.tab !== 'discussion' || prs.selected !== focusPr) prs.focusThread = null;
+    if (view !== 'prs' || prs.selected !== focusPr) {
+      prs.focusThread = null;
+      return;
+    }
+    if (route.section !== 'changes' || route.changeId !== focusPr) return;
+    const thread = host.querySelector<HTMLElement>(`#thread-${CSS.escape(threadId)}`);
+    if (!thread) return;
+    thread.scrollIntoView({ block: 'center' });
+    thread.focus({ preventScroll: true });
+    prs.focusThread = null;
   }
   /**
    * 页头下方的提示：最近一条提示与待确认的请求。最近一条提示在未登录时也显示：

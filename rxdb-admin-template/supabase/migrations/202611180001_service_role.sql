@@ -40,6 +40,16 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.shared_records TO admin_collabora
 GRANT SELECT, UPDATE (head) ON public.admin_shared TO admin_collaboration;
 GRANT SELECT, UPDATE (revision, audit_count) ON public.admin_workspace_versions TO admin_collaboration;
 GRANT INSERT ON public.admin_audit, public.admin_changes TO admin_collaboration;
+-- 之后的迁移在 admin_private 里建、授予专用角色的表：上面的 REVOKE ALL ON ALL TABLES 也收回了它们的权限。按名称顺序重跑全部迁移时
+-- 在这同一个事务里授回（与建表的迁移逐项相同），命令入口在重跑期间不失去权限；第一次执行时这些表还不存在，跳过。
+-- 之后的迁移再建这样的表时在这里补一段（service-role.integration.spec.ts 单独重跑本文件后比对专用角色的全部表与列权限）。
+DO $$ BEGIN
+  -- 分支的可变状态（ADMIN-US-253，202612050253_branch_states）
+  IF to_regclass('admin_private.task_states') IS NOT NULL THEN
+    GRANT SELECT, INSERT, UPDATE (name, owner_id, archived_at, deleted_at, revision, changed_at, changed_by)
+      ON admin_private.task_states TO admin_collaboration;
+  END IF;
+END $$;
 
 -- 行级策略：这些表都开着 RLS，原有策略只给 authenticated 读；专用角色不能绕过 RLS，需要自己的策略才能读写行。
 -- 策略只对它生效（TO admin_collaboration），不改变 anon / authenticated 的可见范围；能做什么仍由上面的表与列权限决定。

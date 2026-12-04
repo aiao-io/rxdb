@@ -178,6 +178,8 @@ const functions: [name: string, args: (head: string) => string][] = [
   ['admin_commit_exchange', () => `'shared', NULL, 10`],
   // 每个版本改了几条记录（迁移 202612030258，ADMIN-US-258）
   ['admin_commit_change_counts', head => `ARRAY['commit-1', '${head}']`],
+  // 分支页每行的概览（迁移 202612040253，ADMIN-US-253）
+  ['admin_branch_overview', () => `ARRAY['task']`],
   // 审计分页（迁移 202611180003，ADMIN-US-217 AC#6）：热表与归档表各自带上限地取再合并
   ['admin_audit_page', () => 'NULL, 10']
 ];
@@ -1110,4 +1112,176 @@ describe('ADMIN-US-256 branch succession on the branch projection', () => {
       { id: 'succession-old', succeeded_from: null, origin_base: null, succeeded_by: 'side-new' }
     ]);
   });
+});
+
+describe('ADMIN-US-253 branch management reads: the per-branch overview and the mutable state on the branch projection', () => {
+  const reader = (who: Identity) => new CollaborationReader(() => pgReadSource(pool, who.id));
+  const entry = { ...own, name: 'Matrix' };
+  /** 当前的主干头（直接读私有表）。 */
+  const trunk = async () =>
+    (
+      await pool.query<{ head: string }>(
+        "SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = 'shared'",
+        [teamId, 'assets']
+      )
+    ).rows[0].head;
+  /** 版本在作者设备上存成的时间（toISOString() 的写法）。 */
+  const createdAt = async (id: string) =>
+    (
+      await pool.query<{ created_at: Date }>(
+        'SELECT created_at FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        [teamId, 'assets', id]
+      )
+    ).rows[0].created_at.toISOString();
+  /** 从 `head` 沿第一父链走到 `base` 经过的版本数（不含 `base`）：独立于读取函数的数法，用来核对落后数。 */
+  async function walk(head: string, base: string) {
+    let count = 0;
+    for (let at: string | null = head; at !== null && at !== base; count++) {
+      const found: pg.QueryResult<{ first_parent: string | null }> = await pool.query(
+        'SELECT first_parent FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        [teamId, 'assets', at]
+      );
+      at = found.rows[0].first_parent;
+    }
+    return count;
+  }
+  /** 在 `parent` 之后接 `count` 个版本（每个新增一条记录），每批 100 个上传到分支 `taskId`，返回最后一个版本。 */
+  async function chain(taskId: string, parent: string, count: number) {
+    const commits: Commit[] = [];
+    let content: Records = {};
+    for (let index = 0; index < count; index++) {
+      const after: Records = {
+        ...content,
+        [`${taskId}-${index}`]: { entity: 'AssetCategory', fields: { name: `${taskId} ${index}` } }
+      };
+      commits.push(
+        taskCommit({
+          id: `${taskId}-${index}`,
+          parent: commits.at(-1)?.commitId ?? parent,
+          authorId: admin.id,
+          message: `${taskId} ${index}`,
+          changes: diffAssets(content, after)
+        })
+      );
+      content = after;
+    }
+    let head = parent;
+    for (let offset = 0; offset < commits.length; offset += 100) {
+      const batch = commits.slice(offset, offset + 100);
+      await op(admin, { type: 'upload', register: null, taskId, expectedHead: head, commits: batch });
+      head = batch[batch.length - 1].commitId;
+    }
+    return head;
+  }
+
+  it('分支概览（admin_branch_overview）：成员与只读成员读到领先、落后、最近推送与最近一条变更请求，领先数封顶 101；被移出成员与其他工作台读到 NULL（读取层报 forbidden），别的工作区与不认识的标识不在结果里；一次只看前 50 个标识，读取层按每批 50 个分批', async () => {
+    const start = await trunk();
+    await op(admin, { type: 'task', id: 'overview-new', name: 'Overview new', expectedHead: start });
+    await op(admin, { type: 'task', id: 'overview-long', name: 'Overview long', expectedHead: start });
+    const long = await chain('overview-long', start, 102);
+    const ids = ['task', 'overview-new', 'overview-long', 'missing'];
+    const expected = {
+      // 已合并的分支：领先 1（commit-1），落后数是主干从现在的头走回根的版本数，最近一条变更请求是已合并的 pr
+      task: {
+        ahead: 1,
+        behind: await walk(start, root),
+        pushedAt: await createdAt('commit-1'),
+        request: { id: 'pr', title: 'First', status: 'merged' }
+      },
+      // 刚建、还没推送：分支头等于起点，领先与落后都是 0，最近推送为 null
+      'overview-new': { ahead: 0, behind: 0, pushedAt: null, request: null },
+      // 102 个版本：领先数数到 101 为止（界面显示「100+」）
+      'overview-long': { ahead: 101, behind: 0, pushedAt: await createdAt(long), request: null }
+    };
+    for (const who of [admin, reviewer])
+      expect(Object.fromEntries(await reader(who).branchOverview(entry, ids)), who.email).toEqual(expected);
+    for (const who of [revoked, outsider, sideApp])
+      await expect(reader(who).branchOverview(entry, ids), who.email).rejects.toMatchObject({ code: 'forbidden' });
+    // 跨工作区：拿这个工作区的分支标识去问自己的工作区（同团队的另一个应用、另一个团队），读到的是空
+    expect(await reader(sideApp).branchOverview({ ...otherApp, name: 'Other app' }, ids)).toEqual(new Map());
+    expect(await reader(outsider).branchOverview({ ...otherTeam, name: 'Other team' }, ids)).toEqual(new Map());
+    // 读取函数一次只看前 50 个标识；读取层把 51 个标识分成两批，第 51 个照样读到
+    const fillers = Array.from({ length: 50 }, (_, index) => `filler-${index}`);
+    const direct = await as(
+      admin,
+      async client =>
+        (
+          await client.query<{ value: Record<string, unknown> }>(
+            'SELECT public.admin_branch_overview($1, $2, $3) AS value',
+            [teamId, 'assets', [...fillers, 'overview-new']]
+          )
+        ).rows[0].value
+    );
+    expect(direct).toEqual({});
+    expect(Object.fromEntries(await reader(admin).branchOverview(entry, [...fillers, 'overview-new']))).toEqual({
+      'overview-new': expected['overview-new']
+    });
+  }, 60000);
+
+  it('admin_tasks 的可变状态列：成员与只读成员读到当前名称、归档与删除时间、状态修订号与最后变更，已删除的行照常返回；in_archive 对已归档、名下有已合并变更请求、已被接替的为真；被移出成员与其他工作台不可见', async () => {
+    const start = await trunk();
+    for (const id of ['state-renamed', 'state-archived', 'state-deleted', 'state-old'])
+      await op(admin, { type: 'task', id, name: id, expectedHead: start });
+    const owning = (await reader(admin).ownedWork(entry, admin.id)).branches;
+    await op(admin, { type: 'rename_task', taskId: 'state-renamed', name: '新名称', expectedRevision: 0 });
+    await op(admin, { type: 'archive_task', taskId: 'state-archived', expectedRevision: 0 });
+    await op(admin, { type: 'delete_task', taskId: 'state-deleted', expectedRevision: 0 });
+    await op(admin, {
+      type: 'succeed',
+      id: 'state-new',
+      taskId: 'state-old',
+      expectedHead: start,
+      base: start,
+      commits: []
+    });
+    const ids = ['state-archived', 'state-deleted', 'state-new', 'state-old', 'state-renamed', 'task'];
+    const rows = (who: Identity, workspace: { teamId: string; appId: string } = own) =>
+      as(
+        who,
+        async client =>
+          (
+            await client.query(
+              `SELECT id, name, archived_at IS NOT NULL AS archived, deleted_at IS NOT NULL AS deleted_time, deleted,
+                 in_archive, state_revision, state_changed_at IS NOT NULL AS changed, state_changed_by
+               FROM public.admin_tasks WHERE team_id = $1 AND app_id = $2 AND id = ANY($3::text[]) ORDER BY id`,
+              [workspace.teamId, workspace.appId, ids]
+            )
+          ).rows
+      );
+    const initial = { archived: false, deleted_time: false, deleted: false, state_revision: 0, changed: false };
+    const changed = { state_revision: 1, changed: true, state_changed_by: admin.id };
+    const expected = [
+      { id: 'state-archived', name: 'state-archived', ...initial, archived: true, in_archive: true, ...changed },
+      // 已删除的行照常返回（历史与审计按标识读名称），列表查询自己按 deleted 过滤
+      {
+        id: 'state-deleted',
+        name: 'state-deleted',
+        ...initial,
+        deleted_time: true,
+        deleted: true,
+        in_archive: false,
+        ...changed
+      },
+      { id: 'state-new', name: 'state-old', ...initial, in_archive: false, state_changed_by: null },
+      // 已被接替的进「已归档」分区
+      { id: 'state-old', name: 'state-old', ...initial, in_archive: true, state_changed_by: null },
+      { id: 'state-renamed', name: '新名称', ...initial, in_archive: false, ...changed },
+      // 名下有已合并变更请求的进「已归档」分区
+      { id: 'task', name: 'Task', ...initial, in_archive: true, state_changed_by: null }
+    ];
+    for (const who of [admin, reviewer]) expect(await rows(who), who.email).toEqual(expected);
+    for (const who of [revoked, outsider, sideApp]) expect(await rows(who), who.email).toEqual([]);
+    expect(await attempt('anon', 'SELECT in_archive FROM public.admin_tasks')).toMatch(/permission denied/);
+    // 读取层的分支投影带出同样的状态（毫秒数）；退出时名下进行中的分支不计已归档、已删除与已被接替的
+    const { tasks } = await reader(reviewer).branches(entry, { limit: 50, ids: [] });
+    expect(tasks.find(task => task.id === 'state-archived')).toMatchObject({
+      archivedAt: expect.any(Number),
+      deletedAt: null,
+      stateRevision: 1,
+      stateChangedAt: expect.any(Number),
+      stateChangedBy: admin.id
+    });
+    // 改名的照计；归档、删除各少一条；被接替的不计、接替分支计入，相抵（C09 的数量口径，与服务端退出时相同）
+    expect((await reader(admin).ownedWork(entry, admin.id)).branches).toBe(owning - 2);
+  }, 60000);
 });
