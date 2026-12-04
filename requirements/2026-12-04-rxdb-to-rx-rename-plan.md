@@ -65,7 +65,7 @@ apps/（nx 项目名与目录）：
 
 - [x] 独立分支推进：`rx-rename` 分支与 worktree（基于 origin/main 21fb4dff4），走 PR 合并（main 受保护，必过 ci/gate）
 - [ ] 拍板收尾：§6 中 #2 / #8 / #9 待重拍，对应阶段执行前必须定
-- [ ] 跑一次 `pnpm test-all` 记录基线（已知旧失败单独留档，验收时对比）
+- [x] 基线（2026-12-04 起跑）：`test-all` 是 affected 型（`--base=main`），改名前基线须用 `nx run-many -t lint typecheck test test-memory test-browser build audit-lazy-backend --all` 全量跑；e2e 留给 CI；已知旧失败单独留档，验收时对比
 - [x] 上游已拍板冻结 merge、正式分线：阶段 0 做最后一次 origin/main 大同步，之后上游只按需 cherry-pick
 - [x] 已实测盘点 7 支未合并 remote 分支（下方分支处置表）；执行窗口与 merge 顺序待拍板 #9 拍定
 - [x] 已打基线 tag `rx-rename-base`（指向 21fb4dff4）并推送 origin，任何阶段可整体回退
