@@ -92,7 +92,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（进行中；三端浏览器用例在 `packages/collaboration/e2e/shell/invite.spec.ts`，2026-12-03 的 React 复跑里 AC#4/#5/#12 与 AC#12/#13 两条仍失败，待修复后逐条转 ✅）：
+验收证据（进行中；三端浏览器用例在 `packages/collaboration/e2e/shell/invite.spec.ts` React 复跑里 AC#4/#5/#12 与 AC#12/#13 两条仍失败，待修复后逐条转 ✅）：
 
 - AC#18（✅）：独立安全评审的范围、所评提交与逐项结论见 [invitation-security-review.md](../../plans/invitation-security-review.md)；登记的两条发现 RV-01a23558153a7b788b7716c64697eb6b（已拒绝邀请的重复拒绝写审计）与 RV-01a2355815957495acce9fc833226e2d（账号菜单把邀请片段编码进 `redirect`）都已修复、经未参与修复的复核者复核为 `Resolved`（记录在仓库根 `requirements/reviews/admin-collaboration/`，关闭情况补记在验证记录的「关闭情况」一节）。回归：`src/server/invitations.spec.ts`、`src/server/repository.integration.spec.ts`（re-declining，真实 PostgreSQL）、`src/client/account-menu.spec.ts`、`src/auth.spec.ts` 与三端 `auth-gate.spec.ts`。
 

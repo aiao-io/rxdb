@@ -61,7 +61,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（三端浏览器用例已在真栈三端运行通过——react/angular/vue，中文与英文各一遍，2026-12-04）：
+验收证据（三端浏览器用例已在真栈三端运行通过——react/angular/vue，中文与英文各一遍）：
 
 - 复验入口：三端 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`（`packages/collaboration/e2e/shell/upgrade-existing.spec.ts`，三条用例都带 `@bilingual`）；单测在协作包目录 `npx vitest run src/client/upgrade.spec.ts`。
 - 升级前的数据：云端经旧的 `task`、`upload`、`pr`、`pr_state`（合并另用 `candidate`、`merge`）命令现造；本机团队库单测用 `client/team.testing.ts` 的 `legacyTaskBranch()`（照旧版本打开任务的做法：主干镜像跟到云端主干头，在起点建 `task/<云端标识>/<随机后缀>`、导入云端版本），旧账本用新增的 `client/task-ledger.v1.testing.ts`；三端用例的做法见下面「偏差」第 1 条。

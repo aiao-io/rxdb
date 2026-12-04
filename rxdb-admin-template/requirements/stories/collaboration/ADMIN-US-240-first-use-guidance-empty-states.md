@@ -65,7 +65,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：单测已覆盖各 AC 的判定与渲染（下列）；三端浏览器用例 `rxdb-admin-template/packages/collaboration/e2e/shell/first-use.spec.ts`（AC#1～#7，`@bilingual`）已在全栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），逐条改 ✅。
+验收证据：单测已覆盖各 AC 的判定与渲染（下列）；三端浏览器用例 `rxdb-admin-template/packages/collaboration/e2e/shell/first-use.spec.ts`（AC#1～#7，`@bilingual`）已在全栈三端运行通过（react/angular/vue，中文与英文各一遍），逐条改 ✅。
 
 - AC#1 ✅：`packages/collaboration/src/client/space-unavailable.spec.ts`「还不是成员（ADMIN-US-240 AC#1）」。
 - AC#2 ✅：`packages/collaboration/src/client/space-empty-state.spec.ts`（`local-import-entry.spec.ts` 随 D-28 删除）；`e2e/shell/first-use.spec.ts`「工作台实体页的空态（AC#2）」断言编辑者空态没有导入入口；三端实体页 `apps/{react,angular,vue}/src/app/pages/entity-list-page.spec.*`「工作台实体页的空态（ADMIN-US-240 AC#2）」。

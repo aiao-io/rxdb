@@ -110,7 +110,7 @@ AC 按交付阶段排列：AC#1～AC#11 属阶段 A，AC#12～AC#19 属阶段 B�
 - 复验入口：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`；单测 `pnpm nx test admin-collaboration`。
 - 位置模型与本机分支记录：`src/client/task-ledger.spec.ts`（每条分支一个键、两个标签页交错改写不互盖、旧账本不读）；`src/client/team-tasks.spec.ts` 的「位置模型」一组（主干头上建未命名工作分支、保存即得名与重名加序号、新建本机分支、记录缺失时找回、未命名记录指向不存在的分支时删除、修改清零、未登记分支第一次推送带登记信息）；`src/client/controller.spec.ts`（进入空间停在位置上、保存即得名不发命令、新建分支只在本机、修改清零、没有编辑权只停在主干）。
 - 芯片与上下文条：`src/client/branch-chip.spec.ts`、`src/client/branch-context.spec.ts`、`src/client/sync-workbench.spec.ts` 的「快照的 branch」、`src/client/sync-slot.spec.ts`（芯片在同步组之前）。
-- 浏览器用例：`packages/collaboration/e2e/shell/working-branch.spec.ts`（AC#1、AC#2、AC#4、AC#10、AC#11、AC#12、AC#13、AC#20、AC#22），已在真栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04）。
+- 浏览器用例：`packages/collaboration/e2e/shell/working-branch.spec.ts`（AC#1、AC#2、AC#4、AC#10、AC#11、AC#12、AC#13、AC#20、AC#22），已在真栈三端运行通过（react/angular/vue，中文与英文各一遍）。
 - 阶段 B、C（下拉、切换、改名、新建分支）：`src/client/branch-chip.spec.ts` 的「芯片下拉」一组（完整描述、主干与我的分支、已合并分组、加载更早、新建与改名、方向键与 Esc、推送进行中停用并写明原因、改名重名时对话框保留）；`src/client/team-tasks.spec.ts` 的改名、回到主干、带到新分支；`src/client/controller.spec.ts` 的「芯片下拉」「新建分支」。旧的「我的分支」面板与「任务：名称」状态行已下线，三端用例改经芯片下拉新建与切换分支（AC#25）。
 - AC#23 由 [ADMIN-US-273](ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md) 接替：已推送分支上「把这些修改带到新分支」不再停用，内核先做三方判定，整组带得走才带，带不走时对话框逐项写明原因（`branch-carry-problem`）；只在有已存成、尚未确认上传的版本时停用并写明原因。249 的停用断言随之改写（`src/client/branch-chip.spec.ts`、`src/client/controller.spec.ts`）。
 - 拉取主干（ADMIN-US-230 的落地部分，阶段 1 出口依赖它）：`src/client/team-tasks.spec.ts` 的「拉取主干」、`src/client/sync-workbench.spec.ts` 的拉取结果。

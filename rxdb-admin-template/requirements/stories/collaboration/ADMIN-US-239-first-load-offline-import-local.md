@@ -83,7 +83,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（三步已全部实现；三端用例已在全栈入口三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04）。复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`，单测在 `packages/collaboration` 下 `npx vitest run`）：
+验收证据（三步已全部实现；三端用例已在全栈入口三端运行通过（react/angular/vue，中文与英文各一遍）。复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`，单测在 `packages/collaboration` 下 `npx vitest run`）：
 
 - AC#1 ✅：`e2e/shell/first-load.spec.ts`「首次载入的进度（AC#1、AC#3）」逐页断言 `space-loading` 的 `data-loaded`、`data-total` 与「已载入 n / 共 m 个版本」，完成之前没有实体页、同步组与分支芯片。剩余版本数的口径（含旧合并带进来的侧枝，与之后各页实际下发之和一致）由 `src/server/read-projections.integration.spec.ts`「pages exchange records by whole merge groups on a chain mixing upgrade-era merges and squash merges」逐个页大小核对；进度换算与落盘 `src/client/team-tasks.spec.ts`「逐页报告已载入与总数」、`src/client/task-ledger.spec.ts`「首次载入的进度」；进度页 `src/client/space-loading.spec.ts`。
 - AC#2 ✅：同文件「载入中断（AC#2）」；续传不重复下载由 `team-tasks.spec.ts`「中途失败之后重新进入（关闭页面再打开）」在持久化的 PGlite 上验证（同一个库重开，已载入的版本不再下载）；暂停、恢复联网不续传、重试才续传 `src/client/controller.spec.ts`「断网：已暂停并写明原因……」。

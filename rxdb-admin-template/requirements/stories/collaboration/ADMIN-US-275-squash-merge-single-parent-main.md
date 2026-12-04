@@ -60,7 +60,7 @@ capabilities: [rxdb:US-305]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（2026-12-04）：三端全栈用例 `e2e/shell/squash-merge.spec.ts` 在真栈上运行通过（`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- squash-merge --workers=2`，18 条，react/angular/vue，中文与英文各一遍），AC#1～AC#5、AC#8、AC#9 通过。AC#6（旧形状与新形状同在主干）、AC#7（更新分支的同字段冲突）目前只有服务端层证据（`src/server/squash-merge.spec.ts`），全栈里造不出旧形状数据、更新分支的界面部分未补浏览器用例，保持 ⚠️。服务端与读取函数的用例放协作包的服务端测试，浏览器用例放三端共用的全栈用例目录（`packages/collaboration/e2e/`）。
+验收证据：三端全栈用例 `e2e/shell/squash-merge.spec.ts` 在真栈上运行通过（`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- squash-merge --workers=2`，18 条，react/angular/vue，中文与英文各一遍），AC#1～AC#5、AC#8、AC#9 通过。AC#6（旧形状与新形状同在主干）、AC#7（更新分支的同字段冲突）目前只有服务端层证据（`src/server/squash-merge.spec.ts`），全栈里造不出旧形状数据、更新分支的界面部分未补浏览器用例，保持 ⚠️。服务端与读取函数的用例放协作包的服务端测试，浏览器用例放三端共用的全栈用例目录（`packages/collaboration/e2e/`）。
 
 ## 技术笔记
 

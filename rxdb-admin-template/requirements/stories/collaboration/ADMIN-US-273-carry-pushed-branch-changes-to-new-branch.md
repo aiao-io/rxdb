@@ -61,7 +61,7 @@ capabilities: [rxdb:US-306, rxdb:US-314]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（2026-12-04）：三端全栈用例 `e2e/shell/carry-branch.spec.ts` 在真栈上运行通过（`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- carry-branch --workers=2`，18 条，react/angular/vue，中文与英文各一遍），AC#1～AC#7 通过；内核单测在 `src/client/carry.spec.ts`。停在 In Review：硬依赖 ADMIN-US-229、230、249 尚未 Done。交付时按 AC 编号补测试文件与复验命令。验证层级：全部 AC 都是三端浏览器用例，跑在 ADMIN-US-225 的全栈基座上；AC#6 的中断用内核的测试注入点；三方判定与重放另有内核单测（`team-tasks.spec.ts`），与 ADMIN-US-226 V5 的对照套件共用夹具。
+验收证据：三端全栈用例 `e2e/shell/carry-branch.spec.ts` 在真栈上运行通过（`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- carry-branch --workers=2`，18 条，react/angular/vue，中文与英文各一遍），AC#1～AC#7 通过；内核单测在 `src/client/carry.spec.ts`。停在 In Review：硬依赖 ADMIN-US-229、230、249 尚未 Done。交付时按 AC 编号补测试文件与复验命令。验证层级：全部 AC 都是三端浏览器用例，跑在 ADMIN-US-225 的全栈基座上；AC#6 的中断用内核的测试注入点；三方判定与重放另有内核单测（`team-tasks.spec.ts`），与 ADMIN-US-226 V5 的对照套件共用夹具。
 
 ## 技术笔记
 
