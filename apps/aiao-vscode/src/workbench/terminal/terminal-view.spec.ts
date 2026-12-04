@@ -73,6 +73,7 @@ beforeEach(() => {
   fake.input = undefined;
   fake.resize = undefined;
   disconnected = vi.fn();
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -91,6 +92,7 @@ afterEach(() => {
   views.splice(0).forEach(view => view.dispose());
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 async function fixture(width = 640, height = 180) {
@@ -118,22 +120,43 @@ describe('交互终端视图', () => {
     expect(fake.clear).toHaveBeenCalledOnce();
   });
 
-  it('可见时拟合尺寸并去重上报，隐藏时不把进程缩到零', async () => {
+  it('尺寸变化延迟到下一帧拟合并去重上报，隐藏时不把进程缩到零', async () => {
     const { host, view, onResize } = await fixture(0, 0);
     expect(fake.fit).not.toHaveBeenCalled();
     expect(onResize).not.toHaveBeenCalled();
+    // 隐藏（尺寸为零）时即使到了下一帧也不拟合
+    resized([], {} as ResizeObserver);
+    vi.advanceTimersToNextFrame();
+    expect(fake.fit).not.toHaveBeenCalled();
+    // 渲染步骤内不同步拟合，同帧多次变化合并成一次
     vi.mocked(host.getBoundingClientRect).mockReturnValue({ width: 960, height: 240 } as DOMRect);
     fake.cols = 120;
     fake.rows = 32;
     resized([], {} as ResizeObserver);
+    resized([], {} as ResizeObserver);
+    resized([], {} as ResizeObserver);
+    expect(fake.fit).not.toHaveBeenCalled();
+    vi.advanceTimersToNextFrame();
     expect(fake.fit).toHaveBeenCalledOnce();
     expect(onResize).toHaveBeenCalledExactlyOnceWith({ cols: 120, rows: 32 });
+    // 尺寸未变不重复上报；进程缩到零不上报
     view.fit();
     fake.resize?.({ cols: 120, rows: 32 });
     expect(onResize).toHaveBeenCalledOnce();
     fake.resize?.({ cols: 0, rows: 0 });
     expect(onResize).toHaveBeenCalledOnce();
     expect([view.cols, view.rows]).toEqual([120, 32]);
+  });
+
+  it('释放后取消已排期的拟合，不再触碰终端', async () => {
+    const { host, view } = await fixture(0, 0);
+    vi.mocked(host.getBoundingClientRect).mockReturnValue({ width: 960, height: 240 } as DOMRect);
+    fake.cols = 120;
+    fake.rows = 32;
+    resized([], {} as ResizeObserver);
+    view.dispose();
+    vi.advanceTimersToNextFrame();
+    expect(fake.fit).not.toHaveBeenCalled();
   });
 
   it('释放后停止观察与输入输出，重复释放不影响其他工作台', async () => {

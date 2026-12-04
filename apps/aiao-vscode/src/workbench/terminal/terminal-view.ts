@@ -86,7 +86,18 @@ export async function createTerminalView(host: HTMLElement, options: TerminalVie
     if (!disposed) options.onData(data);
   });
   const resize = terminal.onResize(reportSize);
-  const observer = new ResizeObserver(fit);
+  // fit 同步 resize 终端会与面板布局互相触发，把浏览器的渲染步骤拖成循环
+  // （Chrome 报 `ResizeObserver loop completed with undelivered notifications`）。
+  // 观察器回调只登记下一帧拟合并合并同帧的多次变化：渲染步骤内不做布局写入，一次尺寸变化最多拟合一次。
+  let fitFrame: number | undefined;
+  function scheduleFit(): void {
+    if (disposed || fitFrame !== undefined) return;
+    fitFrame = requestAnimationFrame(() => {
+      fitFrame = undefined;
+      fit();
+    });
+  }
+  const observer = new ResizeObserver(scheduleFit);
   observer.observe(host);
   fit();
   void host.ownerDocument.fonts?.ready.then(fit);
@@ -111,6 +122,7 @@ export async function createTerminalView(host: HTMLElement, options: TerminalVie
     dispose() {
       if (disposed) return;
       disposed = true;
+      if (fitFrame !== undefined) cancelAnimationFrame(fitFrame);
       observer.disconnect();
       input.dispose();
       resize.dispose();
