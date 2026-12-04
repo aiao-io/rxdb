@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import { type WorkbenchRemoteBatch } from './remote-worktree.js';
 import {
   createGatewayOverlaySource,
   type GatewayOverlayBinding,
@@ -145,7 +146,9 @@ it('watch 按游标订阅并把 change 批次递送出去；abort 发 unwatch �
   harness.emit(ready);
   const source = await opening;
   const controller = new AbortController();
-  const deliver = vi.fn(async () => undefined);
+  const deliver = vi.fn(async (batch: WorkbenchRemoteBatch) => {
+    void batch;
+  });
   const watching = source.watch('repo-1', 'c1', deliver, controller.signal);
   const watchFrame = harness.sent('watch')[0];
   expect(watchFrame?.['cursor']).toBe('c1');
