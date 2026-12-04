@@ -72,15 +72,15 @@ apps/（nx 项目名与目录）：
 
 **分支处置（实测清单 2026-12-04）**：改名合并进 main 后，所有未合并分支再合 main 都会撞上目录改名冲突，处置须提前定。squash-merge 已合 PR 的残留分支不在列（git 视角「未合并」，但内容已在 main 历史里）。实测 origin 未合并分支：
 
-| 分支                                 | behind\|ahead | 性质                                             | 处置建议                                                                 |
-| ------------------------------------ | ------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
-| `rx-rename-plan`                     | 0\|4          | 本方案 PR #254                                    | 改名开工前先合入 main                                                    |
-| `012-web-desktop-product`            | 1\|325        | 产品线 PR #202（本机 worktree 另有 overlay 未提交工作） | 窗口期冻结；改名合 main 后 `git merge main` 一次解决冲突（aiao-desktop 自身不改名，冲突集中在共享 manifest / pnpm-lock / requirements） |
-| `admin-template`                     | 1\|243        | 统一工作台实现（另一会话推进中）                   | 优先在改名开工前合入 main；否则冻结到改名完成再 merge（admin-template 目录整体改名，后合冲突面最大） |
-| `claude/bom-related-work-77235b`     | 1\|200        | BOM 相关（疑似 PR #129 合并后遗留）               | 先核实是否已被 PR #129 取代；是则归档删除，否则按 admin 同窗口处置        |
-| `codex/aiao-media-incubation`        | 1\|339        | aiao-media 孵化                                   | 窗口期冻结；改名后 merge main（aiao-media 自身不改名，冲突集中在共享 manifest 与 pnpm-lock） |
-| `peng/003-media-capability-editor`   | 3\|355        | media 能力编辑器                                  | 随 incubation 同窗口收敛；需与分支作者协调                                |
-| `peng/media-admin-style-hotfix`      | 12\|266       | admin 样式热修                                    | 热修小步快合（先于改名合 main）；或随 admin-template 窗口处置              |
+| 分支                               | behind\|ahead | 性质                                                    | 处置建议                                                                                                                                |
+| ---------------------------------- | ------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `rx-rename-plan`                   | 0\|4          | 本方案 PR #254                                          | 改名开工前先合入 main                                                                                                                   |
+| `012-web-desktop-product`          | 1\|325        | 产品线 PR #202（本机 worktree 另有 overlay 未提交工作） | 窗口期冻结；改名合 main 后 `git merge main` 一次解决冲突（aiao-desktop 自身不改名，冲突集中在共享 manifest / pnpm-lock / requirements） |
+| `admin-template`                   | 1\|243        | 统一工作台实现（另一会话推进中）                        | 优先在改名开工前合入 main；否则冻结到改名完成再 merge（admin-template 目录整体改名，后合冲突面最大）                                    |
+| `claude/bom-related-work-77235b`   | 1\|200        | BOM 相关（疑似 PR #129 合并后遗留）                     | 先核实是否已被 PR #129 取代；是则归档删除，否则按 admin 同窗口处置                                                                      |
+| `codex/aiao-media-incubation`      | 1\|339        | aiao-media 孵化                                         | 窗口期冻结；改名后 merge main（aiao-media 自身不改名，冲突集中在共享 manifest 与 pnpm-lock）                                            |
+| `peng/003-media-capability-editor` | 3\|355        | media 能力编辑器                                        | 随 incubation 同窗口收敛；需与分支作者协调                                                                                              |
+| `peng/media-admin-style-hotfix`    | 12\|266       | admin 样式热修                                          | 热修小步快合（先于改名合 main）；或随 admin-template 窗口处置                                                                           |
 
 本地未推送分支（`chore/graphify-skill`、`claude/remote-coding-ui-3f5c38`、`docs/rxdb-package-name-notice`、`push-tmp`）只影响本机，改名后各自 rebase 即可，不列入处置表。
 
