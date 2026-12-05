@@ -99,7 +99,7 @@ capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
 - AC#1 ⚠️：`sync-group.spec.ts`「顶栏只留全局入口……」三端全绿，断言了六个平台部件收起、账号只显示头像与可访问名称带邮箱、同步组只有一个按钮且排在账号之前、状态标识在状态栏、无位置标识、轮次跨页保持、断网恢复文字跟随；还差在偏好里打开「语言」后它出现在顶栏、顶栏没有同步中心开关与送审、请求合并、合并到主干的断言（通知铃铛随 ADMIN-US-265）。
 - AC#2 ⬜：没有「本机库页面不请求内核与同步组脚本、进入工作台后出现、回到本机库后移除」的用例，待补；顶栏无位置标识只在 AC#1 的用例里于工作台页断言。
 - AC#3 ✅：`sync-group.spec.ts`「三种视口宽……」三端全绿（1280、1000、760 三种宽度只有一个同步按钮、无折叠与合并按钮、760 时无文字、可访问名称带单位、按钮与下拉开关键盘可达、无横向滚动，浏览器里用 1 条记录），三端 `examples/sync-group-example.spec.*` 与 `src/client/sync-group.spec.ts` 用 3 条记录与「待拉取尚未检查」补齐。
-- AC#4 ⚠️：停用原因表 `src/client/sync-reasons.spec.ts` 通过；浏览器层 `sync-group.spec.ts`「停用情形……」三端全绿，只覆盖离线与没有可推送的修改两种；还差正在推送或拉取（`aria-busy`）、结果不确定的请求、从未取到授权三种浏览器内真实进入的情形，以及没有编辑权等四种由契约用例注入的情形在三端的断言。
+- AC#4 ⚠️：停用原因表 `src/client/sync-reasons.spec.ts` 通过；浏览器层 `sync-group.spec.ts` 的「停用情形」三端中英文全绿：离线、没有可推送的修改、正在推送（`aria-busy`，回车与点击不发新上传、轮次不变）、结果不确定的请求；没有编辑权在 `permission-change.spec.ts`、分支已合并在 `merge-landing.spec.ts`；还差会话已过期、数据模式不一致、正在拉取，以及同时满足多种情形时只读出优先级最高的一条浏览器内真实进入的情形，以及没有编辑权等四种由契约用例注入的情形在三端的断言。
 - AC#5 ✅：`tests/sync-workbench-bindings.spec.ts`（缺一端、缺一个导出、多一个入参三种负例夹具）、`src/client/sync-workbench-contract.spec.ts`（键清单与六个授权夹具的角色）、三端各自的 `apps/*/src/app/shell/sync-workbench.spec.ts`，均已实际跑过并通过。
 - AC#6 ⚠️：契约用例 `src/client/sync-group.testing.ts` 在内置同步组（`src/client/sync-group.spec.ts`）与三端示例（`apps/*/src/app/shell/examples/sync-group-example.spec.*`）上都通过，且单测断言示例不被源码引用；还差检查三端生产构建产物里没有示例代码的产物级断言。
 - AC#7 ⚠️：`sync-group.spec.ts` 三端全绿，覆盖推送一轮成功、检查更新失败一轮、轮次加一、结果提示与新标签页轮次从 0 起；还差拉取失败后按钮仍为「拉取 ↓1」、再拉取成功后变为「推送 ↑2」的浏览器断言（进行中的 `aria-busy` 见 `e2e/shell/push.spec.ts`，属其他故事）。

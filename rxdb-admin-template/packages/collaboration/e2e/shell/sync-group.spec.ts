@@ -6,7 +6,9 @@ import {
   createRecord,
   createTask,
   enterWorkbench,
+  failNextCommands,
   login,
+  pushRound,
   secondTab,
   t
 } from '../support/index.js';
@@ -239,5 +241,73 @@ test(
     }
     await expect(action(page)).not.toHaveAttribute('data-action', 'push');
     expect(commands.filter(type => type === 'upload' || type === 'task')).toEqual([]);
+  }
+);
+
+test(
+  '停用情形（正在推送）：推送在途时按钮保持原位、带 aria-busy、不可用并读出「正在推送」，回车与再次点击都不发新请求、轮次不变；回应到达后轮次加一（ADMIN-US-227 AC#4 浏览器层，AC#7 进行中）',
+  bilingual,
+  async ({ page }) => {
+    const { fixture } = await editorWithOneEdit(page);
+    void fixture;
+    // 把上传命令的回应扣住：一轮推送停在进行中
+    let release: () => void = () => undefined;
+    const held = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    let uploads = 0;
+    await page.route('**/commands', async route => {
+      const body = route.request().postDataJSON() as { type?: string } | null;
+      if (body?.type === 'upload') {
+        uploads += 1;
+        await held;
+      }
+      await route.continue();
+    });
+    const round = await group(page).getAttribute('data-sync-round');
+    await action(page).click();
+    const sheet = page.getByTestId('push-confirm');
+    await expect(sheet).toBeVisible();
+    await sheet.getByTestId('push-confirm-submit').click();
+    // 进行中：按钮留在原位、忙、不可用，读出原因；回车与点击都不发新的上传，轮次不变
+    await expect(action(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('正在推送')));
+    await expect.poll(() => uploads).toBe(1);
+    await action(page).focus();
+    await page.keyboard.press('Enter');
+    await action(page).click({ force: true });
+    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    expect(uploads).toBe(1);
+    await expect(group(page)).toHaveAttribute('data-sync-round', round!);
+    // 放开：这一轮结束，轮次加一，按钮不再忙
+    release();
+    await expect(group(page)).toHaveAttribute('data-sync-round', String(Number(round) + 1), { timeout: 30_000 });
+    await expect(action(page)).not.toHaveAttribute('aria-busy', 'true');
+    await page.unroute('**/commands');
+  }
+);
+
+test(
+  '停用情形（结果不确定）：上一次推送没收到结果时按钮保留在原位、不可用并读出「还没收到结果」与下一步，回车与点击都不发上传、轮次不变（ADMIN-US-227 AC#4 浏览器层）',
+  bilingual,
+  async ({ page }) => {
+    const commands = commandLog(page);
+    await editorWithOneEdit(page);
+    // 命令入口连续 4 次不可用（连同自动重发）：这一轮推送停在结果不确定
+    await failNextCommands(page, { count: 4, status: 503 });
+    const result = await pushRound(page);
+    await expect(result).toHaveAttribute('data-kind', 'failure');
+    await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('这条分支上一次发往云端的操作还没收到结果')));
+    await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('在「我的修改」页的需要处理里确认结果或重试')));
+    const round = await group(page).getAttribute('data-sync-round');
+    const before = commands.length;
+    await action(page).focus();
+    await page.keyboard.press('Enter');
+    await action(page).click({ force: true });
+    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    expect(commands.length).toBe(before);
+    await expect(group(page)).toHaveAttribute('data-sync-round', round!);
   }
 );
