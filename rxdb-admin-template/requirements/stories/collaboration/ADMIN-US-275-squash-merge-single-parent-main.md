@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-275
 title: 压缩合并：每次合并在主干上只留一个单父版本
-status: In Progress
+status: Done
 priority: High
 epic: ADMIN-EPIC-009
 created: 2026-12-01
