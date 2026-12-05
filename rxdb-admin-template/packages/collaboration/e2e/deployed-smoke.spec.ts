@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { fixtures } from './fixtures.js';
+import { enterWorkbench } from './support/index.js';
 
 /**
  * 回滚后的冒烟（ADMIN-US-217 AC#8 预演）：回滚脚本把三端与函数切回上一个发布之后，在每个部署出的前端上以团队管理员登录、
@@ -19,13 +20,14 @@ test('回滚之后：登录、进入空间，实体页里主干上回滚前后�
   const { otp } = (await (await request.get(`${fixtures}/__otp?email=${encodeURIComponent(email!)}`)).json()) as {
     otp: string;
   };
-  await page.goto(`/login?redirect=${encodeURIComponent('/collaboration')}`);
+  await page.goto(`/login?redirect=${encodeURIComponent('/')}`);
   await page.getByLabel('邮箱', { exact: true }).fill(email!);
   await page.getByLabel('验证码', { exact: true }).fill(otp);
   await page.getByRole('button', { name: '登录', exact: true }).click();
   await expect(page.getByTestId('account-menu')).toBeVisible();
-  // 进入空间（ADMIN-US-237/238）：空间列表页的卡片；此设备首次进入时载入主干，之后在空间的实体页里读主干上的记录
-  await page.getByRole('button', { name: team!, exact: true }).click();
+  // 进入工作台（ADMIN-US-237，D-25：一个部署一个工作台，登录后直接进入）：此设备首次进入时载入主干，之后在实体页里读主干上的记录
+  await enterWorkbench(page);
+  await page.getByTestId('space-entity-nav-link').first().click();
   await expect(page.getByTestId('space-entities')).toBeVisible({ timeout: 30_000 });
   const seen: string[] = [];
   const links = page.getByTestId('space-entity-nav-link');
