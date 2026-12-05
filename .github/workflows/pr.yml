@@ -56,7 +56,10 @@ jobs:
     environment: website-preview
     permissions: {}
     steps:
-      - run: echo "Website preview approved for PR #${{ github.event.pull_request.number }}"
+      # PR 编号经 env 传入；也别把 `#` 写进未加引号的 YAML 标量，那会被当成注释截断命令。
+      - env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "Website preview approved for PR $PR_NUMBER"
 
   website-build:
     needs: website-approval
