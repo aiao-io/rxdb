@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -115,9 +115,37 @@ test('指定的按需模块必须和正式 Web 字节一致，且实际链接到
   );
 });
 
-test('拒绝非构建块文件名、重复名称及直接指定入口', t => {
+test('拒绝非允许的资源路径、重复名称及直接指定入口', t => {
   const { web, build, binary } = fixture(t);
-  for (const names of [[`../${musicChunk}`], [musicChunk, musicChunk], [entry], ['redirect.js'], ['']]) {
-    assert.throws(() => verifyEmbeddedWeb(web, build, [binary], names), /Invalid or duplicate build chunk/u);
+  for (const names of [
+    [`../${musicChunk}`],
+    [musicChunk, musicChunk],
+    [entry],
+    ['redirect.js'],
+    [''],
+    ['initial-workspace/volume-no-digest.bin.gz'],
+    [`../initial-workspace/volume-${'0'.repeat(64)}.bin.gz`]
+  ]) {
+    assert.throws(() => verifyEmbeddedWeb(web, build, [binary], names), /Invalid or duplicate Web asset/u);
   }
+});
+
+test('初始工作区归档必须与路径中的摘要相符并实际嵌入每个候选', t => {
+  const { root, web, build, binary } = fixture(t);
+  const archive = Buffer.from('a synthetic starter workspace archive');
+  const directory = 'initial-workspace';
+  const name = `${directory}/volume-${hash(archive)}.bin.gz`;
+  mkdirSync(join(web, directory));
+  writeFileSync(join(web, name), archive);
+  const packed = brotliCompressSync(archive);
+  writeFileSync(join(build, 'aiao-desktop-fixture/out/tauri-codegen-assets/starter.gz'), packed);
+  assert.throws(() => verifyEmbeddedWeb(web, build, [binary], [name]), /one matching linked asset/u);
+  const archiveBinary = join(root, 'with-starter.exe');
+  writeFileSync(archiveBinary, Buffer.concat([readFileSync(binary), packed]));
+  const report = verifyEmbeddedWeb(web, build, [archiveBinary], [name]);
+  assert.deepEqual(report.source.additionalAssets, { [name]: hash(archive) });
+  assert.equal(report.executables[0].additionalAssets[name].decodedSha256, hash(archive));
+
+  writeFileSync(join(web, name), 'different bytes at the same path');
+  assert.throws(() => verifyEmbeddedWeb(web, build, [archiveBinary], [name]), /archive digest/u);
 });

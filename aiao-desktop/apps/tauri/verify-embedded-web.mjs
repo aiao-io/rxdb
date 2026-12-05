@@ -6,6 +6,8 @@ import { brotliDecompressSync } from 'node:zlib';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const indexName = 'index.html';
+const chunkName = /^chunk-[A-Za-z0-9_-]+\.js$/u;
+const starterName = /^initial-workspace\/volume-([a-f0-9]{64})\.bin\.gz$/u;
 
 function indexReferences(index) {
   const html = index.toString('utf8').replace(/<!--[\s\S]*?-->/gu, '');
@@ -54,16 +56,19 @@ function describeLinkedAsset(binary, candidates, label) {
   };
 }
 
-function buildChunks(web, names, cargoBuild) {
+function buildAdditionalAssets(web, names, cargoBuild) {
   const unique = new Set(names);
   assert(
-    unique.size === names.length && names.every(name => /^chunk-[A-Za-z0-9_-]+\.js$/u.test(name)),
-    'Invalid or duplicate build chunk name.'
+    unique.size === names.length && names.every(name => chunkName.test(name) || starterName.test(name)),
+    'Invalid or duplicate Web asset name.'
   );
   return new Map(
     names.map(name => {
       const bytes = readFileSync(join(web, name));
-      return [name, { digest: sha256(bytes), candidates: exactAsset(cargoBuild, name, bytes) }];
+      const digest = sha256(bytes);
+      const starter = starterName.exec(name);
+      if (starter) assert.equal(digest, starter[1], 'The initial workspace archive digest does not match its path.');
+      return [name, { digest, candidates: exactAsset(cargoBuild, name, bytes) }];
     })
   );
 }
@@ -73,7 +78,7 @@ function exactAsset(cargoBuild, name, bytes) {
   return candidates(cargoBuild, { name, maxBytes: bytes.length, matches: value => value.equals(bytes) });
 }
 
-export function verifyEmbeddedWeb(web, cargoBuild, binaries, chunks = []) {
+export function verifyEmbeddedWeb(web, cargoBuild, binaries, assetNames = []) {
   assert(binaries.length > 0, 'At least one native executable is required.');
   const index = readFileSync(join(web, indexName));
   const refs = indexReferences(index);
@@ -93,7 +98,7 @@ export function verifyEmbeddedWeb(web, cargoBuild, binaries, chunks = []) {
     ['entry', entry, exactAsset(cargoBuild, entry, files.entry)],
     ['stylesheet', stylesheet, exactAsset(cargoBuild, stylesheet, files.stylesheet)]
   ];
-  const additional = buildChunks(web, chunks, cargoBuild);
+  const additional = buildAdditionalAssets(web, assetNames, cargoBuild);
   return {
     source: {
       indexSha256: sha256(index),
@@ -133,15 +138,15 @@ if (import.meta.main) {
     const [web, cargoBuild, ...rest] = process.argv.slice(2);
     assert(
       web && cargoBuild,
-      'Usage: verify-embedded-web.mjs <browser-dist> <cargo-build> <executable> [...] [--asset=chunk-*.js]'
+      'Usage: verify-embedded-web.mjs <browser-dist> <cargo-build> <executable> [...] [--asset=<chunk or starter archive>]'
     );
     const binaries = [];
-    const chunks = [];
+    const assetNames = [];
     for (const arg of rest) {
-      if (arg.startsWith('--asset=')) chunks.push(arg.slice('--asset='.length));
+      if (arg.startsWith('--asset=')) assetNames.push(arg.slice('--asset='.length));
       else binaries.push(arg);
     }
-    console.log(JSON.stringify(verifyEmbeddedWeb(web, cargoBuild, binaries, chunks), null, 2));
+    console.log(JSON.stringify(verifyEmbeddedWeb(web, cargoBuild, binaries, assetNames), null, 2));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
