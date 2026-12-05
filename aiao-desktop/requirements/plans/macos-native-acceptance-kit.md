@@ -44,6 +44,32 @@ pnpm nx run aiao-desktop-tauri:verify-offline-evidence -- \
 
 [独立联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)已证实候选能保存并重开文稿。[入库取证工具的验证](../evidence/2026-12-05/macos-offline-kit-reproducibility.json)验证了拒绝联网与篡改包，并用演练库核对只读取证结果，没有使用留给断网测试的 HOME。两轮均不计整机断网验收。
 
+## 真实旧库升级后从界面读回（US-012 #1）
+
+已有 [真实 `0.1.0` 旧库升级至 `0.1.2` 的落盘证据](../evidence/2026-12-06/macos-native-real-prior-schema-upgrade.json)，但当时以 SIGTERM 结束，不能证明界面读回或 `⌘Q` 正常退出。本路径用**另一份未迁移的旧工作区**，不要占用整机断网测试的空 HOME。先在仓库根运行：
+
+```bash
+KIT=$(cat /private/tmp/adesk-macos-cross-schema-ui.path)
+APP="$KIT/Aiao Desktop Workspace Test.app"
+TEST_HOME="$KIT/upgrade-home"
+WORKSPACE="$TEST_HOME/Library/Application Support/io.aiao.desktop.workspace-test/workspace"
+PIN=aiao-desktop/requirements/evidence/2026-12-06/macos-native-real-prior-schema-upgrade.json
+/usr/bin/codesign --verify --deep --strict "$APP"
+shasum -a 256 "$APP/Contents/MacOS/aiao-desktop" "$APP/Contents/_CodeSignature/CodeResources"
+pnpm nx run aiao-desktop-tauri:verify-mac-cross-schema -- "$WORKSPACE" "$PIN" before
+```
+
+1. 对照 `PIN` 的 `destinationCandidate` 核对两项摘要；`before` 必须证明旧库为 `2026120101`、没有活动代际，且与独立留存的旧库回执一致。不双击候选，不和同标识的其他副本一起运行。上述 `KIT` 为当前测试机的暂存路径，并非正式安装目录。
+2. 解锁后，在本机 Terminal 执行 `env -i HOME="$TEST_HOME" LANG=en_US.UTF-8 PATH=/usr/bin:/bin:/usr/sbin:/sbin "$APP/Contents/MacOS/aiao-desktop"`。在内置 Finder 与 TextEdit 读回 Desktop 的 `Native Isolation 20261205.txt`、Documents 的 `Update Rehearsal.txt`，确认浅色设置。不要改动测试文稿。用 `⌘Q` 正常退出并记录进程退出码 `0`。
+3. 退出后用下列命令取 `first` 回执；从 Nx 输出中另存单个 JSON 对象，不含 Nx 日志。用同一 HOME 正常重开、再次读回并 `⌘Q` 退出，然后执行 `reopen` 取证。
+
+```bash
+pnpm nx run aiao-desktop-tauri:verify-mac-cross-schema -- "$WORKSPACE" "$PIN" first
+pnpm nx run aiao-desktop-tauri:verify-mac-cross-schema -- "$WORKSPACE" "$PIN" reopen "$FIRST_RECEIPT"
+```
+
+核对新活动代际为 `2026120502`、两次代际与文件体清单一致、原库与两个合成文稿的摘要匹配。工具只读检查落盘状态，发现非空 WAL 或回滚日志会失败；不要手工清理或 checkpoint 来补成正常退出证据。`runtime: not-verified` 必须和两轮界面与退出记录一起归档才可作为验收依据；仍不抵扣 Windows、正式分发或整机断网。
+
 ## 升级应先暂存，原地覆盖只作故障对照（US-012 #4 的 macOS 部分）
 
 [现有实测](../evidence/2026-12-05/macos-finder-replacement-interrupted.json)表明，Finder 原地替换中断后可能移除旧版；从本地 DMG 手工重装能恢复工作区，但不等于保留旧版。[暂存路径实测](../evidence/2026-12-05/macos-finder-staged-copy-retry.json)在 Finder 已写入 8 MiB 时中断，旧版仍可打开，重试后两个版本均读回原稿。正式包复验应走这一保留旧版的路径：新包先放在不同路径，验证后再移除旧包。两个版本不要同时打开同一工作区。下面的原地覆盖步骤仅用于复现反例，不作为发布操作。

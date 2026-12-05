@@ -40,6 +40,13 @@
         "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs verify-cross-schema"
       }
     },
+    "verify-mac-cross-schema": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs verify-mac-cross-schema"
+      }
+    },
     "macos-offline-kit": {
       "executor": "nx:run-commands",
       "cache": false,

@@ -191,7 +191,7 @@ function activeGeneration(rows, phase) {
   return location.active;
 }
 
-function assertGenerations(workspace, generation) {
+function assertGenerations(workspace, generation, standaloneCollections = []) {
   const dataNames = [dbName()];
   const bodyNames = [bodiesName()];
   if (generation) {
@@ -204,7 +204,8 @@ function assertGenerations(workspace, generation) {
     dataEntries.every(name => accepted.includes(name)),
     'Unexpected database generation or sidecar.'
   );
-  assert.deepEqual(readdirSync(join(workspace, filesDir)).sort(), bodyNames.sort(), 'Unexpected file body generation.');
+  const bodyEntries = readdirSync(join(workspace, filesDir)).filter(name => !standaloneCollections.includes(name));
+  assert.deepEqual(bodyEntries.sort(), bodyNames.sort(), 'Unexpected file body generation.');
 }
 
 function inspectGeneration(
@@ -362,7 +363,127 @@ export function verifyCrossSchemaUpgrade(path, pin, baseline) {
   return { candidateId, candidates, generation, registryQuickCheck: 'ok', base, active, runtime: 'not-verified' };
 }
 
+const macProbeFolders = new Map([
+  ['Native Isolation 20261205.txt', 'Desktop'],
+  ['Update Rehearsal.txt', 'Documents']
+]);
+
+function hashBodies(root, prefix = '') {
+  return readdirSync(root, { withFileTypes: true }).flatMap(entry => {
+    const path = join(root, entry.name);
+    const name = `${prefix}${entry.name}`;
+    if (entry.isDirectory()) return hashBodies(path, `${name}/`);
+    assert(entry.isFile(), 'Expected a regular file body.');
+    return [[name, sha256(readFileSync(path))]];
+  });
+}
+
+function macProbes(data, bodyMap) {
+  const query = data.prepare(`SELECT d.type, p.name AS parent, s.opfs_path AS body FROM "desktop$desktop_file" d
+    LEFT JOIN "storage$storage_file_meta" s ON s.id=d.content_id
+    LEFT JOIN "desktop$desktop_file" p ON p.id=d.parentId AND p.type='folder'
+    LEFT JOIN "desktop$desktop_file" h ON h.id=p.parentId AND h.type='folder' AND h.name='stevejobs'
+    JOIN "desktop$desktop_file" u ON u.id=h.parentId AND u.type='folder' AND u.name='Users' AND u.parentId IS NULL
+    WHERE d.name=?`);
+  return [...macProbeFolders].map(([name, folder]) => {
+    const rows = query.all(name);
+    assert.equal(rows.length, 1, `Expected a unique probe ${name} in the seeded home directory.`);
+    const [{ type, parent, body }] = rows;
+    assert(type === 'file' && parent === folder, `Unexpected probe ${name} type or directory.`);
+    assert(bodyMap.has(body), `Missing regular body for probe ${name}.`);
+    return { name, parent, sha256: bodyMap.get(body) };
+  });
+}
+
+function inspectMacGeneration(workspace, generation) {
+  const file = join(workspace, databaseDir, dbName(generation));
+  using data = readOnly(file);
+  quickCheck(data);
+  const bodies = hashBodies(join(workspace, filesDir, bodiesName(generation))).sort(([a], [b]) =>
+    a < b ? -1 : Number(a > b)
+  );
+  return {
+    schema: inspectSchema(data),
+    appearance: inspectAppearance(data),
+    databaseQuickCheck: 'ok',
+    sha256: sha256(readFileSync(file)),
+    bodyCount: bodies.length,
+    bodyIndexSha256: sha256(JSON.stringify(bodies)),
+    probes: macProbes(data, new Map(bodies))
+  };
+}
+
+function readMacHistoricalPin(bytes) {
+  const { source, destinationCandidate: candidate, firstLaunchOnPriorWorkspace: historical } = JSON.parse(bytes);
+  assert(
+    source?.appVersion === '0.1.0' &&
+      source.registryQuickCheck === 'ok' &&
+      source.active === null &&
+      source.base?.schema === 2026120101 &&
+      source.base.appearance === 'light' &&
+      candidate?.appVersion === '0.1.2' &&
+      candidate.bundleIdentifier === candidateId &&
+      isDigest(candidate.binarySha256) &&
+      historical?.active?.schema === 2026120502,
+    'Expected the historical Mac 0.1.0 to 0.1.2 candidate evidence.'
+  );
+  return {
+    baseline: source.base,
+    candidateBinarySha256: candidate.binarySha256,
+    targetSchema: historical.active.schema
+  };
+}
+
+function checkMacReopen(active, first, stable) {
+  assert(
+    first?.phase === 'first' &&
+      first.runtime === 'not-verified' &&
+      first.historicalEvidenceSha256 === stable.historicalEvidenceSha256 &&
+      first.candidateBinarySha256 === stable.candidateBinarySha256 &&
+      first.base?.sha256 === stable.base.sha256 &&
+      first.active?.schema === active.schema,
+    'Provide the matching first receipt from the same migration run.'
+  );
+  assert.equal(active.generation, first.active.generation, 'Expected reopen to have stayed on the same generation.');
+  assert.equal(
+    active.bodyIndexSha256,
+    first.active.bodyIndexSha256,
+    'File bodies changed across the read-only reopen.'
+  );
+}
+
+/** 核对已冻结的 Mac 真实旧库、迁移后两代和重开结果，不验证界面或正常退出。 */
+export function verifyMacCrossSchema(path, evidence, phase, first) {
+  assert(['before', 'first', 'reopen'].includes(phase), 'Expected before, first or reopen.');
+  const { baseline, candidateBinarySha256, targetSchema } = readMacHistoricalPin(evidence);
+  const { workspace, rows } = readCrossSchemaWorkspace(path);
+  if (phase === 'before') assert.equal(rows.length, 0, 'Expected the prior workspace registry to be empty.');
+  const generation = phase === 'before' ? null : activeGeneration(rows, phase);
+  assertGenerations(workspace, generation, ['aiao-desktop-backup-export']);
+  const base = inspectMacGeneration(workspace, null);
+  assert.deepEqual(base, baseline, 'Old workspace differs from the historical baseline.');
+  const stable = { historicalEvidenceSha256: sha256(evidence), candidateBinarySha256, base };
+  const active = generation ? { generation, ...inspectMacGeneration(workspace, generation) } : null;
+  if (active) {
+    assert.equal(active.schema, targetSchema, 'Unexpected migrated schema.');
+    assert.equal(active.appearance, base.appearance, 'Migrated appearance differs from the prior workspace.');
+    assert.deepEqual(active.probes, base.probes, 'Migrated probe contents differ from the prior workspace.');
+  }
+  if (phase === 'reopen') checkMacReopen(active, first, stable);
+  return { phase, ...stable, active, registryQuickCheck: 'ok', runtime: 'not-verified' };
+}
+
 function main([source, output, ...rest]) {
+  if (source === 'verify-mac-cross-schema') {
+    const [evidence, phase, first, ...extra] = rest;
+    assert(
+      output && evidence && phase && (phase === 'reopen' ? first : !first) && !extra.length,
+      'Usage: migration-fixture.mjs verify-mac-cross-schema <workspace> <historical-evidence.json> <before|first|reopen> [first.json]'
+    );
+    const prior = first ? readFileSync(first) : null;
+    const receipt = verifyMacCrossSchema(output, readFileSync(evidence), phase, prior && JSON.parse(prior));
+    return prior ? { ...receipt, firstReceiptSha256: sha256(prior) } : receipt;
+  }
   if (source === 'capture-cross-schema' || source === 'verify-cross-schema') {
     const [pinPath, baselinePath, ...extra] = rest;
     const capture = source === 'capture-cross-schema';

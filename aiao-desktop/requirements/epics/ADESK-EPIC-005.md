@@ -66,7 +66,7 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 
 ## 剩余验收顺序
 
-1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。
+1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。使用另一份已准备的旧库完成[跨 schema 界面读回与正常退出](../plans/macos-native-acceptance-kit.md#真实旧库升级后从界面读回us-012-1)，不占用空工作区。
 2. **Windows x64**：用已核验摘要的 `0.1.1` → `0.1.2` 候选，在 [Windows 实机清单](../plans/windows-native-acceptance-kit.md)中逐项登记安装、WebView2、离线、迁移、升级及卸载。下载路径或交叉构建不抵扣任何实机验收。
 3. **正式分发**：确认[支持矩阵、签名渠道与实机证据口径（Q6～Q8）](../plans/2026-12-01-unfinished-stories-review.md)，再使用正式签名（macOS 还须公证）和官方 HTTPS 更新源进行发行包复验。已暂存的两个平台候选均不是正式发行物。 [Mac 系统分发负例](../evidence/2026-12-06/macos-maps-streamline-distribution-assessment.json)中，严格整包校验通过，但权限对照后仍缺正式签名和公证票据。 [最终 DMG 分发门禁](../../apps/tauri/README.md#macos-正式安装包分发门禁)已在真实未签名演练 DMG 上验证拒绝路径；[负例和测试范围](../evidence/2026-12-06/macos-final-dmg-distribution-gate.json)不代替获准正式包的通过回执。 [包内主程序权限门禁](../evidence/2026-12-06/macos-final-dmg-executable-mode-gate.json)已在两个真实只读挂载的演练 DMG 上验证 `0700` 拒绝、`0755` 通过；签名及公证调用使用替身，不计正式分发。 [Windows 最终 EXE 分发门禁](../../apps/tauri/README.md#windows-正式安装包分发门禁)已补齐并在 Mac 验证拒绝错误平台及签名结果校验；Windows 系统验签和签名正例待正式包实测。 [验证范围](../evidence/2026-12-06/windows-final-installer-distribution-gate.json)。
 

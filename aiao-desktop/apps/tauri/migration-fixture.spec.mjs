@@ -10,6 +10,7 @@ import {
   captureCrossSchemaSource,
   prepareMigrationFixtures,
   verifyCrossSchemaUpgrade,
+  verifyMacCrossSchema,
   verifyMigrationWorkspace
 } from './migration-fixture.mjs';
 
@@ -257,4 +258,110 @@ test('真实跨库验收拒绝同 schema 套件、另一个安装器指纹、旧
   }
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /appearance/u);
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, { ...baseline, base: undefined }), /baseline/u);
+});
+
+const macProbes = [
+  { name: 'Native Isolation 20261205.txt', parent: 'Desktop', sha256: null },
+  { name: 'Update Rehearsal.txt', parent: 'Documents', sha256: null }
+];
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function macCrossSchemaFixture(t) {
+  const { source } = fixture(t, { version: 2026120101 });
+  const bodyFiles = [
+    ['desktop.txt', 'Desktop probe'],
+    ['documents.txt', 'Documents probe']
+  ];
+  {
+    using data = new DatabaseSync(join(source, dbName));
+    data.exec(`DELETE FROM "desktop$desktop_file" WHERE id='probe'; DELETE FROM "storage$storage_file_meta";
+      UPDATE "desktop$system_preference" SET value='{"appearance":"light"}' WHERE key='system:settings';
+      INSERT INTO "desktop$desktop_file" VALUES ('desktop','Desktop','folder','home',NULL),
+        ('documents','Documents','folder','home',NULL),
+        ('probe1','Native Isolation 20261205.txt','file','desktop','body1'),
+        ('probe2','Update Rehearsal.txt','file','documents','body2');
+      INSERT INTO "storage$storage_file_meta" VALUES ('body1','desktop.txt'), ('body2','documents.txt');`);
+  }
+  rmSync(join(source, bodies, 'fixture.bin'));
+  for (const [name, text] of bodyFiles) writeFileSync(join(source, bodies, name), text);
+  mkdirSync(join(source, 'rxdb-files/aiao-desktop-backup-export'));
+  const bodyIndex = bodyFiles.map(([name, text]) => [name, sha256(text)]);
+  const evidence = {
+    source: {
+      appVersion: '0.1.0',
+      registryQuickCheck: 'ok',
+      active: null,
+      base: {
+        schema: 2026120101,
+        appearance: 'light',
+        databaseQuickCheck: 'ok',
+        sha256: sha256(readFileSync(join(source, dbName))),
+        bodyCount: bodyIndex.length,
+        bodyIndexSha256: sha256(JSON.stringify(bodyIndex)),
+        probes: macProbes.map((probe, index) => ({ ...probe, sha256: bodyIndex[index][1] }))
+      }
+    },
+    destinationCandidate: {
+      appVersion: '0.1.2',
+      bundleIdentifier: 'io.aiao.desktop.workspace-test',
+      binarySha256: 'a'.repeat(64)
+    },
+    firstLaunchOnPriorWorkspace: { active: { schema: 2026120502 } }
+  };
+  return { source, pin: Buffer.from(JSON.stringify(evidence)), evidence };
+}
+
+test('Mac 真实旧库按独立回执核对空登记、迁移与重开，不依赖 Windows 夹具或暗色偏好', t => {
+  const { source, pin, evidence } = macCrossSchemaFixture(t);
+  const before = verifyMacCrossSchema(source, pin, 'before');
+  assert.equal(before.active, null);
+  assert.deepEqual(before.base, evidence.source.base);
+  assert.equal(before.historicalEvidenceSha256, sha256(pin));
+  assert.equal(before.runtime, 'not-verified');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /registry/u);
+  activate(source, 2026120502);
+  const first = verifyMacCrossSchema(source, pin, 'first');
+  assert.equal(first.active.generation, generation);
+  assert.equal(first.active.schema, 2026120502);
+  assert.deepEqual(first.active.probes, before.base.probes);
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'before'), /registry/u);
+  {
+    using data = new DatabaseSync(join(source, activeDb));
+    data.exec(`UPDATE "desktop$system_preference" SET value='{}' WHERE key='windows:layout:finder'`);
+  }
+  const reopened = verifyMacCrossSchema(source, pin, 'reopen', first);
+  assert.equal(reopened.active.generation, first.active.generation);
+  assert.notEqual(reopened.active.sha256, first.active.sha256);
+  assert.equal(reopened.active.bodyIndexSha256, first.active.bodyIndexSha256);
+  assert.equal(reopened.runtime, 'not-verified');
+});
+
+test('Mac 迁移取证拒绝基准被改、错误目录、未落盘回滚和不同轮次基线', t => {
+  const { source, pin } = macCrossSchemaFixture(t);
+  const oldBody = join(source, bodies, 'desktop.txt');
+  const original = readFileSync(oldBody);
+  writeFileSync(oldBody, 'Changed probe');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'before'), /historical baseline/u);
+  writeFileSync(oldBody, original);
+  activate(source, 2026120502);
+  const first = verifyMacCrossSchema(source, pin, 'first');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'reopen', { ...first, phase: 'before' }), /first receipt/u);
+  assert.throws(
+    () =>
+      verifyMacCrossSchema(source, pin, 'reopen', {
+        ...first,
+        active: { ...first.active, generation: 'f'.repeat(12) }
+      }),
+    /stayed on the same generation/u
+  );
+  writeFileSync(join(source, activeBodies, 'extra.txt'), 'Different body index');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'reopen', first), /file bodies changed/iu);
+  rmSync(join(source, activeBodies, 'extra.txt'));
+  {
+    using data = new DatabaseSync(join(source, activeDb));
+    data.exec(`UPDATE "desktop$desktop_file" SET "parentId"='desktop' WHERE id='probe2'`);
+  }
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /probe.*directory/u);
+  writeFileSync(join(source, `${activeDb}-journal`), 'uncommitted');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /journal/u);
 });
