@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DESKTOP, HOME, TRASH } from './disk-path';
 import { SeedImage, buildSeed, writeSeed } from './disk-seed';
 import { readPdfText } from './formats/pdf';
+import { stubFile } from './formats/stubs';
 import { MemoryDiskStore } from './memory-disk-store';
 
 const decode = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
@@ -139,6 +140,9 @@ describe('writeSeed', () => {
     ]);
     const wav = await store.read([...HOME, 'Music', 'aurora-synth-demo.wav']);
     expect(decode(wav.slice(0, 4))).toBe('RIFF');
+    const mp3 = await store.read([...HOME, 'Music', 'lofi-loop.mp3']);
+    expect(mp3).not.toEqual(stubFile('mp3'));
+    expect([...mp3.subarray(0, 2)]).toEqual([0xff, 0xf3]);
     expect(decode((await store.read([...HOME, 'Downloads', 'Xcode_26.xip'])).slice(0, 4))).toBe('xar!');
   });
 

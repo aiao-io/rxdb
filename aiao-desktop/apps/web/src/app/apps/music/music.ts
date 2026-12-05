@@ -1,4 +1,14 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild
+} from '@angular/core';
 import { combineLatest, map } from 'rxjs';
 
 import { useI18n } from '@aiao/rxdb-i18n-angular';
@@ -106,6 +116,13 @@ export class MusicApp {
   private readonly scrubPosition = signal<number | null>(null);
   private generation = 0;
   private starting = false;
+  private readonly duration = computed(() =>
+    this.filePlayback.name() ? this.filePlayback.duration() : (this.song()?.duration ?? 0)
+  );
+  private readonly position = computed(() =>
+    this.filePlayback.name() ? this.filePlayback.position() : this.nowPlaying.pos()
+  );
+  private readonly displayedPosition = computed(() => this.scrubPosition() ?? this.position());
 
   protected readonly i18n = useI18n();
   protected readonly system = inject(SystemState);
@@ -120,7 +137,7 @@ export class MusicApp {
   protected readonly query = signal('');
   protected readonly index = this.nowPlaying.index;
   protected readonly fileName = this.filePlayback.name;
-  protected readonly playing = computed(() => this.fileName() ? this.filePlayback.running() : this.synthPlaying());
+  protected readonly playing = computed(() => (this.fileName() ? this.filePlayback.running() : this.synthPlaying()));
   protected readonly playbackError = computed(() => {
     if (this.fileName()) return this.filePlayback.failed() ? 'apps.music.filePlaybackFailed' : null;
     return this.synthFailed() ? 'apps.music.audioFailed' : null;
@@ -135,9 +152,6 @@ export class MusicApp {
   protected readonly canGoForward = computed(() => this.cursor() < this.history().length - 1);
   /** 正在播的歌；曲库还没读到时没有。 */
   protected readonly song = computed<SongRow | undefined>(() => this.songs()[this.index()]);
-  private readonly duration = computed(() => this.fileName() ? this.filePlayback.duration() : (this.song()?.duration ?? 0));
-  private readonly position = computed(() => this.fileName() ? this.filePlayback.position() : this.nowPlaying.pos());
-  private readonly displayedPosition = computed(() => this.scrubPosition() ?? this.position());
   protected readonly elapsed = computed(() => mmss(this.displayedPosition()));
   protected readonly remaining = computed(() => `-${mmss(Math.max(0, this.duration() - this.displayedPosition()))}`);
 
@@ -180,8 +194,20 @@ export class MusicApp {
           {
             [this.i18n.t('apps.music.controls')]: [
               { id: 'p', label: this.i18n.t('apps.music.play'), key: '␣', run: () => this.toggle() },
-              { id: 'n', label: this.i18n.t('apps.music.next'), key: '⌘→', disabled: !!this.fileName(), run: () => this.skip(1) },
-              { id: 'b', label: this.i18n.t('apps.music.previous'), key: '⌘←', disabled: !!this.fileName(), run: () => this.skip(-1) },
+              {
+                id: 'n',
+                label: this.i18n.t('apps.music.next'),
+                key: '⌘→',
+                disabled: !!this.fileName(),
+                run: () => this.skip(1)
+              },
+              {
+                id: 'b',
+                label: this.i18n.t('apps.music.previous'),
+                key: '⌘←',
+                disabled: !!this.fileName(),
+                run: () => this.skip(-1)
+              },
               '-',
               {
                 id: 's',

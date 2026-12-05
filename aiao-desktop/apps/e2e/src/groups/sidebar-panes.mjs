@@ -115,3 +115,60 @@ export const sidebarPanes = {
     return { sidebarPanes: { resizeAndScroll: true } };
   }
 };
+
+export const overlappingSidebarPanes = {
+  name: 'overlapping-sidebar-panes',
+  description: '窗口交叠时，设置列表、Dock 和菜单栏重绘不会改变 Finder 的玻璃材质',
+  keys: ['overlappingSidebarPanes.keepsBlur'],
+  async run(session) {
+    const { page, helpers } = session;
+    await session.openDesktop();
+    await helpers.restored();
+    await helpers.closeAll();
+    const dock = id => page.locator(`#dock .di[data-app="${id}"]`);
+    const arrange = async (win, left, top, width, height) => {
+      await expect(win).toBeVisible();
+      await expect(win).not.toHaveClass(/\bopening\b/);
+      await win.evaluate((node, box) => Object.assign(node.style, box), { left, top, width, height });
+    };
+
+    await dock('trash').click();
+    const trash = helpers.win('finder').filter({ has: page.locator('.trash-window') });
+    await arrange(trash, '310px', '40px', '880px', '720px');
+    await dock('finder').click();
+    const finder = helpers.win('finder').filter({ hasNot: page.locator('.trash-window') });
+    await arrange(finder, '215px', '160px', '800px', '620px');
+    await helpers.launch('System Settings');
+    const settings = helpers.win('settings');
+    await arrange(settings, '820px', '230px', '600px', '600px');
+    await expect(settings).toHaveClass(/\bfront\b/);
+
+    const finderPane = finder.locator('[data-fsb]');
+    await finderPane.locator('.si').first().hover();
+    const clip = { x: 302, y: 716, width: 24, height: 24 };
+    const sample = () => page.screenshot({ clip, scale: 'css' });
+    const baseline = await sample();
+    await settings.locator('[data-sec="wifi"]').click();
+    const hoverTargets = [
+      settings.locator('[data-sec="bluetooth"]'),
+      settings.locator('[data-sec="network"]'),
+      dock('finder')
+    ];
+    for (const target of hoverTargets) {
+      await target.hover();
+      expect((await sample()).equals(baseline), `Finder glass changed while hovering ${target}`).toBe(true);
+    }
+
+    await finder.locator('[data-title]').click();
+    await expect(finder).toHaveClass(/\bfront\b/);
+    await finderPane.locator('.si').first().hover();
+    const finderBaseline = await sample();
+    await page.locator('#mb-titles .mb-item').first().hover();
+    expect((await sample()).equals(finderBaseline), 'Finder glass changed while hovering the Finder menu').toBe(true);
+
+    for (const pane of [trash.locator('[data-fsb]'), finderPane, settings.locator('.st-side')]) {
+      await expect(pane).toHaveCSS('backdrop-filter', /blur\(/);
+    }
+    return { overlappingSidebarPanes: { keepsBlur: true } };
+  }
+};

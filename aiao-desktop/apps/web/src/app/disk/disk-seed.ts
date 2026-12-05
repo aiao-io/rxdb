@@ -1,8 +1,10 @@
 import { DESKTOP, DiskPath, HOME, parentOf, toVmPath, TRASH } from './disk-path';
 import { DiskStore } from './disk-store';
+import { lofiLoopBytes } from './formats/lofi-loop';
 import { PdfDocument, textPdf } from './formats/pdf';
 import { stubFile, StubFormat } from './formats/stubs';
 import { synthWav } from './formats/wav';
+import { LOFI_SAMPLE_PATH } from './lofi-sample';
 import {
   AURORA_INDEX,
   AURORA_SYNTH_TS,
@@ -36,6 +38,7 @@ export type SeedContent =
   | { readonly type: 'image'; readonly image: SeedImage }
   | { readonly type: 'pdf'; readonly document: PdfDocument }
   | { readonly type: 'wav'; readonly seconds: number }
+  | { readonly type: 'bytes'; readonly bytes: Uint8Array }
   | { readonly type: 'stub'; readonly format: StubFormat };
 
 export interface SeedFile {
@@ -115,7 +118,7 @@ export function buildSeed(): DiskSeed {
       stub([...HOME, 'Movies', 'interaction-study.mp4'], 'mp4'),
       stub([...HOME, 'Movies', 'capture-timelapse.mov'], 'mov'),
       { path: [...HOME, 'Music', 'aurora-synth-demo.wav'], content: { type: 'wav', seconds: 4.2 } },
-      stub([...HOME, 'Music', 'lofi-loop.mp3'], 'mp3'),
+      { path: LOFI_SAMPLE_PATH, content: { type: 'bytes', bytes: lofiLoopBytes() } },
       image([...HOME, 'Pictures', 'lake-braies.jpg'], 'jpeg', [1500, 1000]),
       image([...HOME, 'Pictures', 'dolomites-dawn.jpg'], 'jpeg', [1500, 1000]),
       image([...HOME, 'Pictures', 'night-sky.jpg'], 'jpeg', [1500, 1000]),
@@ -144,6 +147,8 @@ async function render(content: SeedContent, encodeImage: ImageEncoder): Promise<
       return textPdf(content.document);
     case 'wav':
       return synthWav({ seconds: content.seconds, sampleRate: 22_050, notes: DEMO_NOTES });
+    case 'bytes':
+      return content.bytes;
     case 'stub':
       return stubFile(content.format);
   }

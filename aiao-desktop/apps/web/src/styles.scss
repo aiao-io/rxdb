@@ -507,7 +507,7 @@ svg {
   z-index: auto;
 }
 
-.file-drop-active {
+.file-drop-active:where(:not(app-finder *)) {
   outline: 2px solid var(--blue);
   outline-offset: -2px;
 }

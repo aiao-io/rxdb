@@ -13,7 +13,7 @@ import { WindowManager } from './window-manager';
 
 const PREVIEW = new Set(['png', 'jpg', 'jpeg', 'heic', 'pdf', 'key', 'numbers', 'mp4', 'mov', 'webm']);
 const MUSIC = new Set(['mp3', 'wav']);
-const DOCUMENT_APPS = new Set<DesktopAppId>(['textedit', 'preview', 'safari']);
+const EXPLICIT_DOCUMENT_APPS = new Set<DesktopAppId>(['textedit', 'preview', 'safari']);
 
 /** 「打开方式」关联的偏好键（D-28）：值是小写扩展名到应用 id 的记录。 */
 export const OPEN_WITH_KEY = 'open-with:associations';
@@ -61,14 +61,7 @@ export class FileOpener {
 
   /** 只显示已实现文档传入的应用，默认应用排第一；不把文件夹和程序包伪装成文档。 */
   choices(node: FsNode): readonly OpenWithChoice[] {
-    if (node.kind !== 'file' || isPackageName(node.name)) return [];
-    const candidates = this.candidatesOf(node);
-    const associated = this.associations()[extensionOf(node.name)];
-    const order =
-      associated && candidates.includes(associated as DesktopAppId) ?
-        [associated as DesktopAppId, ...candidates.filter(id => id !== associated)]
-      : candidates;
-    return order.map(id => {
+    return this.preferredCandidates(node).map(id => {
       const app = this.apps()[id];
       return { id, name: app.name, nameKey: app.nameKey, icon: app.icon };
     });
@@ -79,9 +72,7 @@ export class FileOpener {
       void this.launchPackage(node);
       return;
     }
-    const candidates = this.candidatesOf(node);
-    const associated = this.associations()[extensionOf(node.name)] as DesktopAppId;
-    const preferred = candidates.includes(associated) ? associated : candidates[0];
+    const [preferred] = this.preferredCandidates(node);
     if (preferred) this.openDocument(preferred, node);
     else this.toast.show('error.finder.noAppCanOpen', { name: node.name });
   }
@@ -96,7 +87,8 @@ export class FileOpener {
       return false;
     }
     const appId = id as DesktopAppId;
-    if (node && (DOCUMENT_APPS.has(appId) || this.candidatesOf(node).includes(appId))) this.openDocument(appId, node);
+    if (node && (EXPLICIT_DOCUMENT_APPS.has(appId) || this.candidatesOf(node).includes(appId)))
+      this.openDocument(appId, node);
     else this.launcher.activate(appId);
     return true;
   }
@@ -118,9 +110,16 @@ export class FileOpener {
     this.wm.open(app, { file: node.name, node });
   }
 
+  private preferredCandidates(node: FsNode): readonly DesktopAppId[] {
+    const candidates = this.candidatesOf(node);
+    const associated = this.associations()[extensionOf(node.name)];
+    const preferred = candidates.find(id => id === associated);
+    return preferred ? [preferred, ...candidates.filter(id => id !== preferred)] : candidates;
+  }
+
   /** 能接收该文件的应用，按内置默认优先序排列。 */
   private candidatesOf(node: FsNode): readonly DesktopAppId[] {
-    if (node.kind !== 'file') return [];
+    if (node.kind !== 'file' || isPackageName(node.name)) return [];
     const extension = extensionOf(node.name);
     if (extension === 'html') return ['safari', 'textedit'];
     if (isTextName(node.name)) return ['textedit'];

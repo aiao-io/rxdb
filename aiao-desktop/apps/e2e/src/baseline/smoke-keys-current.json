@@ -753,6 +753,7 @@
     "offlineResources.searchRetryAndEmpty",
     "offlineResources.staleReadingsPreserved",
     "offlineResources.weatherRecovers",
+    "overlappingSidebarPanes.keepsBlur",
     "pageTurnAnimates",
     "persistence.eraseRestoresDisk",
     "persistence.fileSurvivesReload",

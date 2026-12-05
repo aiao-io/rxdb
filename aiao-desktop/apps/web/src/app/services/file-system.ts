@@ -58,6 +58,7 @@ import {
   restoreEntry,
   validateName
 } from '../disk/file-operations';
+import { upgradeLofiSample } from '../disk/lofi-sample';
 import { ProtectedDiskStore } from '../disk/protected-store';
 import { BLOB_DIR, RxdbDiskStore } from '../disk/rxdb-disk-store';
 import { TAGS_KEY, TagColor, TagsMap, tagsOf as diskTagsOf, migrateTags, parseTagsMap, withTags } from '../disk/tags';
@@ -742,7 +743,9 @@ export class FileSystem {
       this.marker = await this.data.tabs.exclusive(async () => {
         await store.refresh();
         await recoverDiskBatch(new ProtectedDiskStore(store, () => this.catalog.ownedPackages()), this.batchJournal());
-        return openVolume(volume, this.seeder(), Date.now);
+        const marker = await openVolume(volume, this.seeder(), Date.now);
+        await upgradeLofiSample(store);
+        return marker;
       });
       if (store.revision > 0) this.data.tabs.notify('disk');
       this.store = store;

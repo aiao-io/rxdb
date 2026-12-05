@@ -5,7 +5,7 @@ import type { DiskPath } from '../../disk/disk-path';
 import type { FsNode } from '../../services/file-system';
 import { clamp } from '../../shared/format';
 
-type Phase = 'loading' | 'starting' | 'playing' | 'paused' | 'failed';
+type Phase = 'loading' | 'playing' | 'paused' | 'failed';
 
 interface AudioSource {
   readonly media: HTMLAudioElement;
@@ -89,30 +89,40 @@ export class LocalMusicPlayback {
   }
 
   private attach(source: AudioSource, blob: Blob): void {
-    const { media, events: { signal } } = source;
+    const {
+      media,
+      events: { signal }
+    } = source;
     const sync = () => this.sync(media);
     media.addEventListener('loadedmetadata', sync, { signal });
     media.addEventListener('durationchange', sync, { signal });
     media.addEventListener('timeupdate', sync, { signal });
-    media.addEventListener('ended', () => {
-      sync();
-      this.phase.set('paused');
-    }, { signal });
-    media.addEventListener('error', () => {
-      if (!media.error) return;
-      this.attempt++;
-      this.phase.set('failed');
-    }, { signal });
+    media.addEventListener(
+      'ended',
+      () => {
+        sync();
+        this.phase.set('paused');
+      },
+      { signal }
+    );
+    media.addEventListener(
+      'error',
+      () => {
+        if (!media.error) return;
+        this.attempt++;
+        this.phase.set('failed');
+      },
+      { signal }
+    );
     source.url = URL.createObjectURL(blob);
     media.src = source.url;
   }
 
   private async play(media: HTMLAudioElement): Promise<void> {
     const attempt = ++this.attempt;
-    this.phase.set('starting');
+    this.phase.set('playing');
     try {
       await media.play();
-      if (attempt === this.attempt) this.phase.set('playing');
     } catch {
       if (attempt === this.attempt) this.phase.set('failed');
     }

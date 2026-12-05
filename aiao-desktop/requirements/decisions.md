@@ -297,7 +297,8 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 - Preview 用 pdf.js 按页渲染 PDF（随预览组件懒加载，worker 由构建配置发布到 `pdfjs/`），分享、打印与复制用从页面提取出的文本。
 - 「显示简介」面板与 Open With 对话框的 Always Open With 落同一条关联；不提供按文件覆盖，语义与 macOS 的「全部更改」一致。
 - Music 是 MP3、WAV 的默认应用。收到打开请求时从虚拟磁盘读取音频并开始播放，复用已打开的 Music 窗口。
-- 唤起系统 Safari/Preview 归 Tauri 版（D-27）；Photos 不进候选集。
+- 内置 `lofi-loop.mp3` 使用可播放的合成音频。旧卷仅在原路径的文件字节与出厂静音样例完全一致时更新它。
+- 唤起系统 Safari/Preview 归 Tauri 版（D-27）。
 
 ## D-29：界面多语言中英双语与切换方式
 

@@ -46,8 +46,7 @@ capabilities: []
 | 6   | 虚拟磁盘有内置指南 PDF 与真实 PDF | 双击打开                               | Preview 按页渲染版式，逐页导航可用；分享/打印可用提取的文本                             | ✅   |
 | 7   | 未知扩展名、文件夹、.app 包       | 右键菜单与简介                         | 行为与 US-110 一致：未知类型提示打不开，文件夹与程序包无打开方式区                      | ✅   |
 | 8   | 新面板与对话框                    | 纯键盘操作与 Esc                       | 焦点进入并约束于面板，关闭回原条目，axe 无违规                                          | ✅   |
-
-| 9   | 虚拟磁盘有 MP3 或 WAV 文件        | 双击或按回车打开                       | Music 播放该文件，显示文件名和实际进度。再次打开音频文件复用同一窗口                    | ✅   |
+| 9   | 虚拟磁盘有 MP3 或 WAV 文件        | 双击或按 ⌘O 打开                       | Music 播放该文件，显示文件名和实际进度。再次打开音频文件复用同一窗口                    | ✅   |
 
 ## 验收证据
 
@@ -61,8 +60,7 @@ capabilities: []
 - AC6：`fileManagement.previewRendersPdf`——内置指南 PDF 与导入的真实压缩 PDF（FlateDecode）按页渲染、显示页码导航；`pdf-viewer.spec.ts` 在 Node 侧验证文本提取与分页。
 - AC7：未知类型、文件夹与程序包的行为由 `file-opener.spec.ts` 与 file-management 组既有检查（`openWithOpensSelectedFile` 等）覆盖。
 - AC8：`fileManagement.getInfoShowsPanel`——键盘打开的面板焦点进入面板，Tab / Shift+Tab 在面板内循环不漏出，Esc 关闭后焦点回到原条目；面板 axe 扫描无违规。Open With… 对话框的键盘路径沿用 US-110 的检查。
-
-- AC9：`musicPlayback.opensLocalAudio`、`musicPlayback.replacesLocalAudio`、`musicPlayback.rejectsInvalidAudio` 覆盖 Finder 双击真实 MP3、回车换曲、回收媒体源，以及双击损坏的桌面音频后显示错误。见 [Music 冒烟](../../../apps/e2e/src/groups/music-playback.mjs)。
+- 第 9 项由 `musicPlayback.opensLocalAudio`、`musicPlayback.replacesLocalAudio`、`musicPlayback.rejectsInvalidAudio` 检查 Finder 与桌面双击导入的 MP3、用 ⌘O 打开内置 MP3、双击 WAV、回收媒体源和损坏文件的错误提示。见 [Music 冒烟](../../../apps/e2e/src/groups/music-playback.mjs)。
 
 ## 实现文件
 
@@ -72,5 +70,6 @@ capabilities: []
 - `aiao-desktop/apps/web/src/app/components/desktop-surface.ts`、`services/desktop-menus.ts`（桌面与菜单栏入口）
 - `aiao-desktop/apps/web/src/app/apps/safari/`（本地 html 渲染）
 - `aiao-desktop/apps/web/src/app/apps/preview/`（pdf.js 按页渲染）、`apps/web/project.json`（worker 资产）
+- `aiao-desktop/apps/web/src/app/apps/music/`（本地音频播放）
 - `aiao-desktop/apps/e2e/src/groups/file-management.mjs`
 - `aiao-desktop/requirements/decisions.md`（D-28）
