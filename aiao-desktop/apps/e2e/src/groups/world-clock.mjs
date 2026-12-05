@@ -125,13 +125,15 @@ export const worldClock = {
     await helpers.closeAll();
     await page.setViewportSize({ width: 390, height: 680 });
     await helpers.launch('Clock');
-    await expect(worldTab).toBeInViewport({ ratio: 1 });
-    const tabs = win.getByRole('tab');
-    await expect(tabs).toHaveCount(4);
-    for (const tab of await tabs.all()) {
-      await expect(tab).toBeInViewport({ ratio: 1 });
-      expect(await tab.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    }
+    const view = win.getByRole('combobox', { name: 'Clock', exact: true });
+    await expect(view).toBeInViewport({ ratio: 1 });
+    await expect(view.getByRole('option')).toHaveText(['World Clock', 'Alarm', 'Stopwatch', 'Timer']);
+    await expect(view).toHaveValue('world');
+    await expect(win.getByRole('tab')).toHaveCount(0);
+    await view.selectOption('timer');
+    await expect(win.locator('[data-timer-input]')).toBeVisible();
+    await view.selectOption('world');
+    await expect(face(-4.5)).toBeVisible();
     return { worldClock: { winter: true, summer: true, cityRetry: true, stopwatch: true, countdown: true } };
   }
 };
