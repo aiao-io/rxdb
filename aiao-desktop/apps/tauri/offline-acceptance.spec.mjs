@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -86,6 +86,22 @@ test('不接受未退出、路径越界、重复或正文不符的标记', t => 
     const open = fixture(t);
     writeFileSync(join(open, `${path}-wal`), 'pending');
     assert.throws(() => readOfflineWorkspace(open), /Quit/);
+  }
+});
+
+test('两库有未提交的 SQLite 回滚日志时拒绝离线快照，回滚关闭后可重新取证', t => {
+  for (const name of [dataPath, registryPath]) {
+    const root = fixture(t);
+    const path = join(root, name);
+    const before = readOfflineWorkspace(root);
+    {
+      using writer = new DatabaseSync(path);
+      writer.exec('PRAGMA journal_mode=DELETE; BEGIN IMMEDIATE; PRAGMA user_version=1');
+      assert.ok(statSync(`${path}-journal`).size > 0, 'Expected a real rollback journal.');
+      assert.throws(() => readOfflineWorkspace(root), /Quit/u);
+      writer.exec('ROLLBACK');
+    }
+    assert.deepEqual(readOfflineWorkspace(root), before);
   }
 });
 
