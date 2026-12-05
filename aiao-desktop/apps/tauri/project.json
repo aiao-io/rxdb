@@ -124,6 +124,7 @@
     },
     "tauri-package": {
       "executor": "nx:run-commands",
+      "cache": false,
       "dependsOn": ["test", "test-release", { "projects": ["aiao-desktop-web"], "target": "build" }],
       "options": {
         "cwd": "aiao-desktop/apps/tauri",

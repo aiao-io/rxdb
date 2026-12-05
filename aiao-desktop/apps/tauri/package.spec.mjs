@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { tauriBuildArgs, tauriBuildEnvironment } from './package.mjs';
@@ -71,6 +73,66 @@ test('macOS 候选仅使用 ad-hoc 签名，不读取发行签名与公证凭据
   assert.strictEqual(tauriBuildEnvironment(env, 'win32', 'candidate'), env);
   assert.deepEqual(env, snapshot);
 });
+
+test(
+  'macOS 发行打包在独立进程中隔离 Cargo 缓存并使用 022 权限掩码',
+  { skip: process.platform === 'win32' },
+  async t => {
+    const root = await mkdtemp(resolve(tmpdir(), 'aiao-mac-package-test-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const shared = resolve(root, 'shared');
+    const stale = resolve(shared, 'release/aiao-desktop');
+    await mkdir(resolve(shared, 'release'), { recursive: true });
+    await writeFile(stale, 'old cargo output', { mode: 0o700 });
+    const cli = resolve(root, 'tauri-fixture.mjs');
+    await writeFile(
+      cli,
+      `
+    import { mkdirSync, writeFileSync } from 'node:fs';
+    import { join } from 'node:path';
+    import { env } from 'node:process';
+    const release = join(env.CARGO_TARGET_DIR, 'release');
+    mkdirSync(release, { recursive: true });
+    writeFileSync(join(release, 'aiao-desktop'), 'new cargo output', { mode: 0o777, flag: 'wx' });
+    console.log(JSON.stringify([env.CARGO_TARGET_DIR, env.CARGO_BUILD_TARGET_DIR, env.CARGO_BUILD_BUILD_DIR]));
+  `
+    );
+    const entry = new URL('./package.mjs', import.meta.url);
+    const script = `
+    import { runTauriBuild } from ${JSON.stringify(entry.href)};
+    process.umask(0o077);
+    process.exitCode = runTauriBuild(process.argv[1], 'darwin', 'release', undefined, process.env);
+    console.log(process.umask(0o077).toString(8));
+  `;
+    const builds = new Set();
+    for (const attempt of [1, 2]) {
+      const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script, cli], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          ...releaseEnv,
+          CARGO_TARGET_DIR: shared,
+          CARGO_BUILD_TARGET_DIR: shared,
+          CARGO_BUILD_BUILD_DIR: shared
+        }
+      });
+      assert.equal(result.status, 0, `第 ${attempt} 次打包：${result.stderr}`);
+      const lines = result.stdout.trim().split('\n');
+      assert.equal(lines.pop(), '77');
+      const [target, alternateTarget, buildDir] = JSON.parse(lines.pop());
+      assert.match(target.slice(shared.length), /[/\\]aiao-desktop-macos-release-[^/\\]+$/u);
+      assert.equal(alternateTarget, target);
+      assert.equal(buildDir, target);
+      assert.equal((await stat(target)).mode & 0o777, 0o700);
+      assert.equal((await stat(resolve(target, 'release'))).mode & 0o777, 0o755);
+      assert.equal((await stat(resolve(target, 'release/aiao-desktop'))).mode & 0o777, 0o755);
+      builds.add(target);
+    }
+    assert.equal(builds.size, 2);
+    assert.equal(await readFile(stale, 'utf8'), 'old cargo output');
+    assert.equal((await stat(stale)).mode & 0o777, 0o700);
+  }
+);
 
 test('隔离候选可以用单独的应用身份，不覆盖正式安装的工作区', () => {
   const args = tauriBuildArgs('darwin', 'candidate', '--isolated');

@@ -1,5 +1,7 @@
 import { isUtf8 } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function releaseUrl(value) {
@@ -63,16 +65,41 @@ export function tauriBuildEnvironment(env, platform, mode, option) {
   return { ...local, APPLE_SIGNING_IDENTITY: '-' };
 }
 
+function runTauriCli(cli, args, env) {
+  const result = spawnSync(process.execPath, [cli, ...args], { env, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  return result.status ?? 1;
+}
+
+function runMacRelease(cli, args, env) {
+  const defaultTarget = fileURLToPath(new URL('./src-tauri/target/', import.meta.url));
+  const parent = resolve(env.CARGO_TARGET_DIR || env.CARGO_BUILD_TARGET_DIR || defaultTarget);
+  mkdirSync(parent, { recursive: true, mode: 0o700 });
+  const target = mkdtempSync(join(parent, 'aiao-desktop-macos-release-'));
+  console.log(`macOS release Cargo target: ${target}`);
+  const previousUmask = process.umask(0o022);
+  try {
+    return runTauriCli(cli, args, {
+      ...env,
+      CARGO_TARGET_DIR: target,
+      CARGO_BUILD_TARGET_DIR: target,
+      CARGO_BUILD_BUILD_DIR: target
+    });
+  } finally {
+    process.umask(previousUmask);
+  }
+}
+
+export function runTauriBuild(cli, platform, mode, option, env) {
+  const args = tauriBuildArgs(platform, mode, option, env);
+  if (platform === 'darwin' && mode === 'release') return runMacRelease(cli, args, env);
+  return runTauriCli(cli, args, tauriBuildEnvironment(env, platform, mode, option));
+}
+
 if (import.meta.main) {
   const { platform, env } = process;
   const [, , mode, option] = process.argv;
-  const args = tauriBuildArgs(platform, mode, option, env);
   const cliManifest = import.meta.resolve('@tauri-apps/cli/package.json');
   const cli = fileURLToPath(new URL('./tauri.js', cliManifest));
-  const result = spawnSync(process.execPath, [cli, ...args], {
-    env: tauriBuildEnvironment(env, platform, mode, option),
-    stdio: 'inherit'
-  });
-  if (result.error) throw result.error;
-  process.exitCode = result.status ?? 1;
+  process.exitCode = runTauriBuild(cli, platform, mode, option, env);
 }
