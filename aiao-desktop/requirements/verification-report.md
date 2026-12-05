@@ -16,6 +16,8 @@
 
 ## 2026-12-06 生产双域入口只读诊断
 
+北京时间 02:39 通过只读生产部署列表确认最新生产部署为 `fc005f99-a701-4e5d-b246-8bcd5b6e6037`（标记源码 `06f9bc3`）。02:40 核对该部署的独立地址和两个生产域：独立地址的普通及 Chromium 请求头版入口、入口模块均与本机 `6ecd2ebc3` 对应字节一致；自定义域的 Chromium 请求仍多出 Analytics。两种源码标记不同，只按已查字节判定；未上传、未改边缘配置，也未以 HTTP 替代真实浏览器。[生产记录及 9 份 HTTP 结果](evidence/2026-12-06/web-production-deployment-readback.json)。
+
 北京时间 02:11，两域的普通 HTTP 响应正文、`pages.dev` 的 Chromium 请求头版本，以及两域的 `main-RPPY4NCI.js` 模块，都与 `6ecd2ebc3` 本地构建对应字节一致。`desktop.aiao.io` 在 Chromium 请求头下仍多出一条 Cloudflare Analytics 脚本，入口 SHA-256 与候选不同。仅为定位原因做的剔除对照不能用于发布验收。**未在本轮上传、未修改边缘配置；本证据不证明具体部署 ID、全文件对账、真实 Chromium 双域或线上 Aiao Code 通过。** [两域四份入口及模块摘要](evidence/2026-12-06/web-maps-streamline-live-entry-diagnostic.json)。`inspect-live` 已加这条对照：新增两条回归先红后绿，发布工具测试 78/78。新版脚本对当时线上入口退出 1，保留普通响应一致、Chromium 请求头响应不一致的独立结果。
 
 ## 2026-12-06 上一地图摘要的真实 WebGPU 和编辑器回环
