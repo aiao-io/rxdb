@@ -84,6 +84,7 @@ export const narrowScreen = {
     'narrowScreen.launchpadNoTapHighlight',
     'narrowScreen.launchpadPagesTappable',
     'narrowScreen.launchpadRepaginatesOnResize',
+    'narrowScreen.launchpadRepaginatesOnHeightChange',
     'narrowScreen.launchpadTapLaunches',
     'narrowScreen.windowsStayOnScreen',
     'narrowScreen.touchDragMovesWindow',
@@ -146,12 +147,21 @@ export const narrowScreen = {
     const layoutFits = columns =>
       grid.evaluate(async (element, columns) => {
         await Promise.all(element.getAnimations().map(animation => animation.finished));
+        const gridBox = element.getBoundingClientRect();
         const tiles = [...element.querySelectorAll('.app')];
         const firstRow = tiles.slice(0, columns).map(tile => tile.querySelector('.art').getBoundingClientRect());
         return (
           getComputedStyle(element).gridTemplateColumns.split(' ').length === columns &&
-          tiles.length === columns * 4 &&
-          tiles.every(tile => tile.getBoundingClientRect().width >= 44 && tile.scrollWidth <= tile.clientWidth) &&
+          tiles.length >= columns &&
+          tiles.every(tile => {
+            const box = tile.getBoundingClientRect();
+            return (
+              box.width >= 44 &&
+              tile.scrollWidth <= tile.clientWidth &&
+              box.top >= gridBox.top &&
+              box.bottom <= gridBox.bottom
+            );
+          }) &&
           firstRow.every(
             (icon, index) =>
               Math.abs(icon.width - icon.height) < 1 && (index === 0 || icon.left - firstRow[index - 1].right >= 12)
@@ -161,7 +171,8 @@ export const narrowScreen = {
         );
       }, columns);
     narrowScreen.launchpadGridSpaced = await layoutFits(4);
-    const displacedApp = await grid.locator('.app').nth(12).getAttribute('data-app');
+    const readPage = () => grid.locator('.app').evaluateAll(tiles => tiles.map(tile => tile.dataset.app));
+    const initialEntries = await readPage();
     narrowScreen.launchpadNoTapHighlight = await launchpad.evaluate(element => {
       const property = '-webkit-tap-highlight-color';
       return (
@@ -189,9 +200,20 @@ export const narrowScreen = {
     await page.setViewportSize({ width: 320, height: 568 });
     await goToPage(0);
     const smallerGridFits = await layoutFits(3);
+    const smallerEntries = await readPage();
     await goToPage(1);
     narrowScreen.launchpadRepaginatesOnResize =
-      smallerGridFits && (await firstTile.getAttribute('data-app')) === displacedApp;
+      smallerGridFits && (await firstTile.getAttribute('data-app')) === initialEntries[smallerEntries.length];
+
+    await page.setViewportSize({ width: 320, height: 400 });
+    await goToPage(0);
+    const shorterGridFits = await layoutFits(3);
+    const shorterEntries = await readPage();
+    await goToPage(1);
+    narrowScreen.launchpadRepaginatesOnHeightChange =
+      shorterGridFits &&
+      shorterEntries.length < smallerEntries.length &&
+      (await firstTile.getAttribute('data-app')) === smallerEntries[shorterEntries.length];
     await page.setViewportSize(viewport);
     await launchpad.locator('[data-lq]').fill('Calculator');
     const tile = await launchpad.locator('.app[data-app="calculator"]').boundingBox();

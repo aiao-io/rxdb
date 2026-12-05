@@ -15,7 +15,7 @@
         type="search"
       />
     </label>
-    <nav class="store-nav" #navigation [attr.aria-label]="i18n.t('apps.appstore.sections')">
+    <nav class="store-nav scroll" #navigation [attr.aria-label]="i18n.t('apps.appstore.sections')">
       @for (section of sections; track section.id) {
         <button
           [attr.aria-current]="!current && !searching() && selected === section.id ? 'page' : null"
@@ -31,19 +31,22 @@
     </nav>
   </aside>
   <div class="store-main">
-    <div class="store-drag store-toolbar" data-drag>
+    <div class="store-drag store-toolbar" #toolbar data-drag>
       @if (current) {
         <button class="back" #backButton (click)="back()" data-nodrag tabindex="0" type="button">
           <svg appIcon="g-chev-l"></svg>
           {{ i18n.t('apps.appstore.back') }}
         </button>
       }
+      @if (showToolbarTitle()) {
+        <span class="store-toolbar-title" aria-hidden="true">{{ current?.name ?? title() }}</span>
+      }
     </div>
-    <div class="store-content" #content>
+    <div class="store-content scroll" #content>
       @if (current) {
         <app-store-detail [listing]="current" (openApp)="open(current.id)" />
       } @else {
-        <h1>{{ title() }}</h1>
+        <h1 #browseHeading>{{ title() }}</h1>
         @if (!searching() && selected === 'discover') {
           <div class="features">
             <button class="feature" (click)="selectFromContent('create', navigation)" tabindex="0" type="button">

@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 
 import { BUNDLED_APP_VERSION } from '../../services/desktop-apps';
 import { useAppStoreI18n } from './app-store-i18n';
@@ -21,4 +21,5 @@ export class AppStoreDetail {
 
   readonly listing = input.required<StoreApp & { readonly name: string; readonly summary: string }>();
   readonly openApp = output();
+  readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
 }

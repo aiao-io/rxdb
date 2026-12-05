@@ -57,6 +57,12 @@ export const apps = {
     await page.locator('#dock .di[data-app="launchpad"]').click();
     await page.waitForFunction(() => document.activeElement?.matches('#lpad [data-lq]'));
     const entries = await readLaunchpadEntries(page);
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ ...viewport, height: 480 });
+    const secondPage = page.locator('#lpad [data-ldots] i').nth(1);
+    await secondPage.click();
+    await secondPage.and(page.locator('[aria-current="true"]')).waitFor();
+    await page.locator('#lpad [data-lq]').focus();
     /* 翻页动画：方向键翻页时网格有进行中的滑入动画（方向与行进方向一致），结束后不留 transform。
        #lpad .grid 的入场动画是 fill:both，结束后仍留在 getAnimations() 里，因此按关键帧精确匹配翻页动画。 */
     const pageTurnAnimates = await (async () => {
@@ -108,6 +114,7 @@ export const apps = {
     })();
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('#lpad'));
+    await page.setViewportSize(viewport);
 
     await page.evaluate(() => {
       document.addEventListener(

@@ -81,6 +81,7 @@ export const fileManagement = {
     'fileManagement.columnWidthDrag',
     'fileManagement.columnActionsUseExactPath',
     'fileManagement.galleryActionsAndDuplicateShortcut',
+    'fileManagement.galleryScrollAndFolderVisibility',
     'fileManagement.openWithOpensSelectedFile',
     'fileManagement.openWithSubmenuOpensApp',
     'fileManagement.getInfoShowsPanel',
@@ -1145,6 +1146,41 @@ export const fileManagement = {
     result.finderOpensAlongsideTrash =
       (await page.locator('.win[data-app="finder"]:not(.closing)').count()) === 2 &&
       (await finder().locator('[data-title]').textContent()) !== 'Trash';
+
+    await place('Desktop');
+    await finder().getByRole('button', { name: 'Gallery', exact: true }).click();
+    const galleryGrip = finder().locator('[data-rz="s"]');
+    await galleryGrip.click({ trial: true });
+    const grip = await galleryGrip.boundingBox();
+    if (!grip) throw new Error('Finder resize handle is not measurable');
+    const gripX = grip.x + grip.width / 2;
+    const gripY = grip.y + grip.height / 2;
+    await page.mouse.move(gripX, gripY);
+    await page.mouse.down();
+    await page.mouse.move(gripX, gripY - 300, { steps: 6 });
+    await page.mouse.up();
+    await expect(finder()).toHaveCSS('height', '340px');
+
+    const folder = item('moved-parent');
+    await folder.click();
+    await expect(folder.locator('[data-icon="f-folder"]')).toBeInViewport({ ratio: 1 });
+    const stage = finder().locator('.fv-gal .stage');
+    const body = finder().locator('[data-body]');
+    const strip = finder().locator('.fv-gal .strip');
+    const folderPreview = stage.locator('[data-icon="f-folder"]');
+    await expect(folderPreview).toBeInViewport({ ratio: 1 });
+    expect((await folderPreview.boundingBox()).height).toBeLessThanOrEqual((await stage.boundingBox()).height);
+    await expect(strip).toBeInViewport({ ratio: 1 });
+    for (const container of [body, strip]) {
+      expect(await container.evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+    }
+    await strip.hover();
+    await strip.evaluate(node => {
+      node.scrollLeft = 0;
+    });
+    await page.mouse.wheel(420, 0);
+    await expect.poll(() => strip.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+    result.galleryScrollAndFolderVisibility = true;
 
     return { fileManagement: result };
   }
