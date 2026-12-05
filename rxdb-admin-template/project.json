@@ -330,6 +330,30 @@
         "cwd": "rxdb-admin-template",
         "command": "eslint scripts deploy --ignore-pattern 'deploy/local/.state/**' --max-warnings=0"
       }
+    },
+    "example-bundle-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node --test scripts/audit-example-bundle.spec.mjs"
+      }
+    },
+    "example-bundle-audit": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [
+        "rxdb-admin-template-angular:build",
+        "rxdb-admin-template-react:build",
+        "rxdb-admin-template-vue:build"
+      ],
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node scripts/audit-example-bundle.mjs"
+      },
+      "metadata": {
+        "description": "ADMIN-US-227 AC#6: the three apps' production builds must not contain the sync-group replacement examples"
+      }
     }
   }
 }

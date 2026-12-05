@@ -100,6 +100,7 @@ const escape = (event: KeyboardEvent): void => {
     :aria-label="label('推送与拉取')"
     :data-sync-round="round"
     data-testid="workbench-sync-group"
+    data-example="sync-group-example"
     role="group"
     @keydown.esc="escape"
   >

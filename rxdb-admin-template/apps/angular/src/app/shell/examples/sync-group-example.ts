@@ -42,6 +42,7 @@ let sequence = 0;
       [attr.aria-label]="label('推送与拉取')"
       [attr.data-sync-round]="sync.round()"
       (keydown.escape)="escape($event)"
+      data-example="sync-group-example"
       data-testid="workbench-sync-group"
       role="group"
     >

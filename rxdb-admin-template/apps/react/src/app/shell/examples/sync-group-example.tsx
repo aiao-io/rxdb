@@ -66,6 +66,7 @@ export function SyncGroupExample() {
     <>
       <div
         data-testid='workbench-sync-group'
+        data-example='sync-group-example'
         role='group'
         aria-label={label('推送与拉取')}
         data-sync-round={sync.round}
