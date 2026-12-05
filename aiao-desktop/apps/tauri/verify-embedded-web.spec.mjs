@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { brotliCompressSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { verifyEmbeddedWeb } from './verify-embedded-web.mjs';
 
 const entry = 'main-WEB123.js';
@@ -132,9 +132,10 @@ test('拒绝非允许的资源路径、重复名称及直接指定入口', t => 
 
 test('初始工作区归档必须与路径中的摘要相符并实际嵌入每个候选', t => {
   const { root, web, build, binary } = fixture(t);
-  const archive = Buffer.from('a synthetic starter workspace archive');
+  const volumeBody = Buffer.from('a synthetic starter workspace archive');
+  const archive = gzipSync(volumeBody);
   const directory = 'initial-workspace';
-  const name = `${directory}/volume-${hash(archive)}.bin.gz`;
+  const name = `${directory}/volume-${hash(volumeBody)}.bin.gz`;
   mkdirSync(join(web, directory));
   writeFileSync(join(web, name), archive);
   const packed = brotliCompressSync(archive);
@@ -146,6 +147,8 @@ test('初始工作区归档必须与路径中的摘要相符并实际嵌入每�
   assert.deepEqual(report.source.additionalAssets, { [name]: hash(archive) });
   assert.equal(report.executables[0].additionalAssets[name].decodedSha256, hash(archive));
 
-  writeFileSync(join(web, name), 'different bytes at the same path');
+  writeFileSync(join(web, name), gzipSync('different volume at the same path'));
   assert.throws(() => verifyEmbeddedWeb(web, build, [archiveBinary], [name]), /archive digest/u);
+  writeFileSync(join(web, name), volumeBody);
+  assert.throws(() => verifyEmbeddedWeb(web, build, [archiveBinary], [name]), /archive gzip/u);
 });

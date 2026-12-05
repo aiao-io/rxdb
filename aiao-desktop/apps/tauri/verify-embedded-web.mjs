@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { globSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { brotliDecompressSync } from 'node:zlib';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const indexName = 'index.html';
 const chunkName = /^chunk-[A-Za-z0-9_-]+\.js$/u;
 const starterName = /^initial-workspace\/volume-([a-f0-9]{64})\.bin\.gz$/u;
+const maxStarterBytes = 8 * 1024 * 1024;
 
 function indexReferences(index) {
   const html = index.toString('utf8').replace(/<!--[\s\S]*?-->/gu, '');
@@ -56,6 +57,18 @@ function describeLinkedAsset(binary, candidates, label) {
   };
 }
 
+function verifyStarterArchive(name, bytes) {
+  const starter = starterName.exec(name);
+  if (!starter) return;
+  let volume;
+  try {
+    volume = gunzipSync(bytes, { maxOutputLength: maxStarterBytes });
+  } catch {
+    throw new Error('The initial workspace archive gzip is invalid or exceeds the supported size.');
+  }
+  assert.equal(sha256(volume), starter[1], 'The initial workspace archive digest does not match its path.');
+}
+
 function buildAdditionalAssets(web, names, cargoBuild) {
   const unique = new Set(names);
   assert(
@@ -65,10 +78,8 @@ function buildAdditionalAssets(web, names, cargoBuild) {
   return new Map(
     names.map(name => {
       const bytes = readFileSync(join(web, name));
-      const digest = sha256(bytes);
-      const starter = starterName.exec(name);
-      if (starter) assert.equal(digest, starter[1], 'The initial workspace archive digest does not match its path.');
-      return [name, { digest, candidates: exactAsset(cargoBuild, name, bytes) }];
+      verifyStarterArchive(name, bytes);
+      return [name, { digest: sha256(bytes), candidates: exactAsset(cargoBuild, name, bytes) }];
     })
   );
 }
