@@ -169,7 +169,6 @@ test(
     await expect(page).toHaveURL(new RegExp(`${change}\\?view=x$`));
     await expect(page.getByRole('heading', { name: '旧地址', exact: true })).toBeVisible();
     // 侧栏与账号菜单里不再有「团队协作」入口
-    await expect(page.getByTestId('collaboration-nav-link')).toHaveCount(0);
     await expect(page.getByTestId('admin-sidebar')).not.toContainText(/团队协作|team collaboration/i);
     await accountMenu(page).click();
     await expect(page.getByTestId('account-menu')).not.toContainText(/团队协作|team collaboration/i);

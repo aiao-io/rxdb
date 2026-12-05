@@ -945,6 +945,24 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     expect((await tasks.nameOnSave(other.context, 'admin')).name).toBe('admin的修改 2');
   });
 
+  it('保存即得名走到注入点「save-written」：写入已在、名称还没写，注入点结束后才得名（AC#8 的注入）', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '甲' });
+    const seen: string[] = [];
+    Reflect.set(globalThis, testPointsKey, {
+      'save-written': () => {
+        seen.push(tasks.ledger.read(position.context)!.nameSource);
+      }
+    });
+    try {
+      expect(await tasks.nameOnSave(position.context, 'admin')).toMatchObject({ name: 'admin的修改' });
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    expect(seen).toEqual(['unnamed']);
+  });
+
   it('新建本机分支：在本机主干头建，起点与远端头都是本机主干头，不登记；原分支的修改留在原分支', async () => {
     const { tasks } = await entered();
     const position = await tasks.locate(scope);

@@ -34,6 +34,35 @@ export async function openBranch(page: Page, name: string) {
   await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
 }
 
+/**
+ * 只用键盘经芯片下拉切到一个位置（ADMIN-US-249 AC#13、AC#26）：焦点放到芯片、回车展开，下拉里焦点落在第一个可用的菜单项，
+ * 方向键向下移到目标（下拉里的方向键会循环），回车选定。
+ * @param name - 分支名；`null` 表示「主干」
+ */
+export async function switchByKeyboard(page: Page, name: string | null) {
+  const menu = page.getByTestId('branch-menu');
+  const focused = menu.locator('[role="menuitem"]:focus');
+  // 下拉随内核状态重绘，偶尔会在按键之间收起或丢掉焦点：每一轮先收起、重开，选中目标项之后才回车；回车是最后一步，成功后不会再重试
+  await expect(async () => {
+    await closeBranchMenu(page);
+    await branchChip(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible({ timeout: 2000 });
+    await expect(focused).toHaveCount(1, { timeout: 2000 });
+    const steps = await menu.evaluate((list, target) => {
+      const items = [...list.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+      const wanted = items.findIndex(item =>
+        target === null ? item.dataset['branchId'] === 'trunk' : (item.textContent ?? '').startsWith(`${target} · `)
+      );
+      const from = items.indexOf(document.activeElement as HTMLElement);
+      return (wanted - from + items.length) % items.length;
+    }, name);
+    for (let step = 0; step < steps; step++) await page.keyboard.press('ArrowDown');
+    if (name === null) await expect(focused).toHaveAttribute('data-branch-id', 'trunk', { timeout: 2000 });
+    else await expect(focused).toContainText(`${name} · `, { timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
+  await page.keyboard.press('Enter');
+}
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
 export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
 /**

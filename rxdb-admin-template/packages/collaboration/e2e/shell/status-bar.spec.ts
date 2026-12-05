@@ -8,6 +8,7 @@ import {
   enterWorkbench,
   login,
   presetPreferences,
+  switchByKeyboard,
   t,
   uiLanguage
 } from '../support/index.js';
@@ -149,5 +150,37 @@ test(
     await expect(chip).toBeFocused();
     const results = await new AxeBuilder({ page }).include('[data-testid="admin-status-bar"]').analyze();
     expect(results.violations.map(violation => violation.id)).toEqual([]);
+  }
+);
+
+test(
+  '状态栏里的分支芯片（分支「调价」有 2 项未推送修改）：只用键盘在状态栏的下拉里切到「主干」再切回「调价」，焦点回到芯片、结果与在顶栏时相同；760 像素时芯片只显示名称，可访问名称是完整描述（ADMIN-US-249 AC#26 的芯片部分）',
+  bilingual,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const fixture = await roleFixture(page.request);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '改一' });
+    await createRecord(page, '资产分类', { 分类名: '改二' });
+    const chip = statusBar(page).getByTestId('branch-chip');
+    const local = [t('分支：{v0}', { v0: '调价' }), t('仅在此设备'), t('未推送 {v0}', { v0: 2 })].join(' · ');
+    await expect(chip).toHaveText(local);
+    await switchByKeyboard(page, null);
+    await expect(chip).toHaveAttribute('data-branch-state', 'trunk');
+    await expect(chip).toBeFocused();
+    await switchByKeyboard(page, '调价');
+    await expect(chip).toHaveText(local);
+    await expect(chip).toBeFocused();
+    // 窄屏：只显示名称，其余信息在可访问名称里
+    await page.setViewportSize({ width: 760, height: 900 });
+    await page.reload();
+    await enterWorkbench(page);
+    await expect(chip).toHaveText(t('分支：{v0}', { v0: '调价' }), { useInnerText: true });
+    await expect(chip).toHaveAttribute(
+      'aria-label',
+      [t('分支：{v0}', { v0: '调价' }), t('仅在此设备'), t('未推送 {v0} 条记录', { v0: 2 })].join(' · ')
+    );
   }
 );

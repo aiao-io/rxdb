@@ -1162,8 +1162,9 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     expect(exchange).not.toHaveBeenCalled();
     expect(controller.task).toMatchObject({ branchId, saved: 1 });
   });
-  it('下发失败时任务不打开，账本里没有它', async () => {
-    const { controller, space, exchange, ledger } = await setup();
+  it('下发失败时回到取回之前的位置，账本里没有它（ADMIN-US-249 AC#15）', async () => {
+    const { controller, space, exchange, ledger, database } = await setup();
+    const before = controller.task!.branchId;
     space.state.tasks['task2'] = {
       id: 'task2',
       name: 'Second',
@@ -1182,7 +1183,9 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     exchange.mockRejectedValue(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
     await expect(controller.openTask('task2')).rejects.toMatchObject({ message: '读取工作台数据失败，请稍后重试' });
-    expect(controller.task).toBeNull();
+    // 位置不变：原分支重新挂上，团队库也回到原分支（不停在主干镜像上）
+    expect(controller.task).toMatchObject({ branchId: before });
+    expect(await database.currentBranch()).toBe(before);
     expect(ledger.list('alice').map(entry => entry.context.taskId)).toEqual(['task']);
   });
   it('拉取远端版本：本机干净时快进到另一台设备上传的提交；本机有已保存或未同步的改动时拒绝（ADMIN-US-206 AC#6）', async () => {

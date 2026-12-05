@@ -582,6 +582,7 @@ export class TeamTasks {
       const entry = this.entryOf(context);
       if (entry.nameSource !== 'unnamed' || !(await this.branchStatus(database, context)).entryCount)
         return this.read(database, context);
+      await reachTestPoint('save-written');
       const taken = new Set(this.entriesOf(scopeOf(context)).map(item => item.name));
       const stem = tx('{v0}的修改', { v0: displayName });
       let name = stem;

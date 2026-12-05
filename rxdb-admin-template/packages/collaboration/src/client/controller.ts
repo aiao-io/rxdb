@@ -1040,11 +1040,16 @@ export class CollaborationController extends EventTarget {
         'behind',
         tx('这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它', { v0: ahead })
       );
+    const previous = this.task;
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
-    const view = await this.current(this.tasks.prepare(context, task, this.download(workspace)), epoch);
-    this.showTask(view);
+    try {
+      this.showTask(await this.current(this.tasks.prepare(context, task, this.download(workspace)), epoch));
+    } catch (error) {
+      await this.restorePosition(previous, epoch, error);
+      throw error;
+    }
   }
   /**
    * 芯片下拉里「我的分支」（ADMIN-US-249）：仅在此设备的排在前面（建分支时间新的在上），然后是云端登记的、本人的分支（新的在上），
@@ -2190,6 +2195,17 @@ export class CollaborationController extends EventTarget {
     const user = this.user;
     const workspace = this.workspace;
     return user && workspace ? this.remoteBranches(user.id, workspace).map(branch => branch.name) : [];
+  }
+  /**
+   * 取回失败（下载中断、平台拒绝）之后回到切换前的位置（ADMIN-US-249 AC#15）：内核已把新建的半成品分支删掉、团队库停在主干镜像上，这里
+   * 切回原分支并重挂；本机记录不改。上下文已切换（`cancelled`）时不动，原来没有位置时也没什么可回的。
+   * @param previous - 切换前的位置
+   * @param epoch - 这次切换的轮次
+   * @param error - 取回失败的原因
+   */
+  private async restorePosition(previous: TaskView | null, epoch: number, error: unknown): Promise<void> {
+    if (!previous || (error instanceof CollaborationError && error.code === 'cancelled')) return;
+    this.showTask(await this.current(this.tasks.resume(previous.context), epoch));
   }
   /**
    * 离线切到此设备已有的一条分支（ADMIN-US-252 AC#2）：不读团队页、不访问网络。此设备没有取回的、已锁定的（退出账号时锁定、从没联网
