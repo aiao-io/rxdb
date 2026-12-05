@@ -28,9 +28,11 @@ function validateCandidate(actual, expected) {
   assert(actual && isDeepStrictEqual(actual, expected), 'Candidate differs from the pinned bundle evidence.');
   assert(
     actual.identifier === 'io.aiao.desktop.workspace-test' &&
-      typeof actual.version === 'string' && /^\d+\.\d+\.\d+$/u.test(actual.version) &&
+      typeof actual.version === 'string' &&
+      /^\d+\.\d+\.\d+$/u.test(actual.version) &&
       ['arm64', 'x86_64', 'x86_64 arm64', 'arm64 x86_64'].includes(actual.architecture) &&
-      isDigest(actual.binarySha256) && isDigest(actual.codeResourcesSha256),
+      isDigest(actual.binarySha256) &&
+      isDigest(actual.codeResourcesSha256),
     'Invalid isolated macOS candidate fingerprint.'
   );
 }
@@ -85,7 +87,10 @@ export function verifyOfflineEvidence(directory, pinnedEvidence) {
   return {
     bundle,
     pinnedEvidenceSha256: pinned.sha256,
-    windows: windows.map(([start, end]) => ({ start: new Date(start).toISOString(), end: new Date(end).toISOString() })),
+    windows: windows.map(([start, end]) => ({
+      start: new Date(start).toISOString(),
+      end: new Date(end).toISOString()
+    })),
     workspace,
     receiptSha256,
     manualAcceptance: 'not-verified'
@@ -95,7 +100,10 @@ export function verifyOfflineEvidence(directory, pinnedEvidence) {
 if (import.meta.main) {
   try {
     const [directory, pinnedEvidence, ...extra] = process.argv.slice(2);
-    assert(directory && pinnedEvidence && !extra.length, 'Usage: verify-offline-evidence.mjs <receipts> <bundle-evidence.json>');
+    assert(
+      directory && pinnedEvidence && !extra.length,
+      'Usage: verify-offline-evidence.mjs <receipts> <bundle-evidence.json>'
+    );
     console.log(JSON.stringify(verifyOfflineEvidence(directory, pinnedEvidence), null, 2));
   } catch (error) {
     console.error(error.message);

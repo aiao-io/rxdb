@@ -14,7 +14,10 @@ const candidate = {
 };
 const at = seconds => new Date(Date.UTC(2026, 11, 5, 12, 0, seconds)).toISOString();
 const network = seconds => ({
-  at: at(seconds), defaultIPv4: false, defaultIPv6: false, activeInterfacesReported: false
+  at: at(seconds),
+  defaultIPv4: false,
+  defaultIPv6: false,
+  activeInterfacesReported: false
 });
 const snapshot = {
   sqliteQuickCheck: { database: 'ok', registry: 'ok' },
@@ -35,7 +38,10 @@ function fixture(t) {
   writeFileSync(receipt, JSON.stringify({ bundle: candidate }));
   mkdirSync(run);
   put('candidate.json', candidate);
-  for (const [phase, start, end] of [['first', 1, 3], ['reopen', 4, 6]]) {
+  for (const [phase, start, end] of [
+    ['first', 1, 3],
+    ['reopen', 4, 6]
+  ]) {
     put(`${phase}.start-network.json`, network(start));
     put(`${phase}.end-network.json`, network(end));
     put(`${phase}.exit.json`, { code: 0, signal: null });
@@ -50,7 +56,10 @@ test('将两轮完整回执绑定到指定候选，只确认自动证据，不�
   const report = verifyOfflineEvidence(run, receipt);
   assert.deepEqual(report.bundle, candidate);
   assert.deepEqual(report.workspace, snapshot);
-  assert.deepEqual(report.windows, [{ start: at(1), end: at(3) }, { start: at(4), end: at(6) }]);
+  assert.deepEqual(report.windows, [
+    { start: at(1), end: at(3) },
+    { start: at(4), end: at(6) }
+  ]);
   assert.equal(Object.keys(report.receiptSha256).length, 9);
   assert.match(report.receiptSha256['candidate.json'], /^[\da-f]{64}$/u);
   assert.equal(report.receiptSha256['first.app.log'], undefined);
