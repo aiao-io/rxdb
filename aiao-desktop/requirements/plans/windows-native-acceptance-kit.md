@@ -50,7 +50,7 @@ pnpm nx run aiao-desktop-tauri:capture-cross-schema-source -- "$OLD_WORKSPACE" "
 pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$UPGRADED_WORKSPACE" "$PAIR" "$PRE_UPGRADE_JSON"
 ```
 
-在第一次升级关闭和随后重开关闭后均运行第二条，核对 `generation` 未改变。取证工具只读校验两库、登记、原库摘要、文稿字节、深色外观及预先锁定的安装器对；`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。
+在第一次升级关闭和随后重开关闭后均运行第二条，核对 `generation` 未改变。取证工具只读校验两库、登记、原库摘要、文稿字节、深色外观及预先锁定的安装器对；`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。 [落盘工具演练与负例](../evidence/2026-12-06/windows-cross-schema-verifier-rehearsal.json)不计实际迁移。
 
 ## 用合成旧库验证迁移失败与原地重试
 
