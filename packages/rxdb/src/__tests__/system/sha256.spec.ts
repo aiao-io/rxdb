@@ -20,7 +20,7 @@
  *    把入参当字符串处理的实现会在这两条上分叉。
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sha256Hex } from '../../system/sha256.js';
 
 /** 把 hex 串还原成字节，供对拍用例构造任意字节序列。 */
@@ -90,5 +90,30 @@ describe('输出形状', () => {
     const bytes = Uint8Array.from([1, 2, 3, 4, 5]);
     sha256Hex(bytes);
     expect(Array.from(bytes)).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe('SHA-256 的运行环境', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('Node 对传入的字节视图调用原生摘要', async () => {
+    const view = Uint8Array.of(1, 0, 255, 2).subarray(1, 3);
+    const expected = await referenceHex(view);
+    const hash = vi.fn(() => expected);
+    const getBuiltinModule = vi.fn(() => ({ hash }));
+    vi.stubGlobal('process', { getBuiltinModule });
+    expect(sha256Hex(view)).toBe(expected);
+    expect(getBuiltinModule).toHaveBeenCalledWith('node:crypto');
+    expect(hash).toHaveBeenCalledWith('sha256', view, 'hex');
+  });
+
+  it('浏览器按相同规则计算多块字节视图', async () => {
+    for (const length of [0, 55, 56, 64, 120, 1000]) {
+      const bytes = Uint8Array.from({ length: length + 2 }, (_, index) => (index * 37 + 11) & 0xff);
+      const view = bytes.subarray(1, length + 1);
+      expect(sha256Hex(view)).toBe(await referenceHex(view));
+    }
   });
 });
