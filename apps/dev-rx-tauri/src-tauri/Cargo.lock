@@ -573,7 +573,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "dev-rxdb-tauri"
+name = "dev-rx-tauri"
 version = "0.1.0"
 dependencies = [
  "aiao-rx-tauri",

@@ -1,4 +1,4 @@
--- dev-rxdb-p2p 的服务端结构：设备登记与清单表（US-704 认证合同）。
+-- dev-rx-p2p 的服务端结构：设备登记与清单表（US-704 认证合同）。
 --
 -- 依赖 docker/sql/01～02 的 rxdb 系统表与同步函数；可重复执行。
 -- PostgREST 必须暴露 p2p schema：本地栈见 docker/docker-compose.ci.yml 的 PGRST_DB_SCHEMAS，

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 起本 checkout 专属的隔离 Supabase 栈（docker/supabase-ci-up.sh，已在跑就复用），再灌入 dev-rxdb-p2p 的表结构。
+# 起本 checkout 专属的隔离 Supabase 栈（docker/supabase-ci-up.sh，已在跑就复用），再灌入 dev-rx-p2p 的表结构。
 # Kong 的动态端口落在 docker/.supabase-ci-state.<id>.env，docker/supabase-ci-url.sh 读得到。
 
 set -euo pipefail

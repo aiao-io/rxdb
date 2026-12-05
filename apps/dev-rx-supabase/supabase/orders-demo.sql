@@ -1,11 +1,11 @@
 -- ============================================
--- dev-rxdb-supabase：关系数据的推拉同步演示（US-227）
+-- dev-rx-supabase：关系数据的推拉同步演示（US-227）
 -- ============================================
 -- 阶段 A：客户 1—n 订单 1—n 订单项。删客户级联删订单，删订单级联删订单项。
 -- 阶段 B：订单项 n—n 分类，中间表 "DemoCategory_DemoOrderItem" 按 US-228 的契约建表。
 -- 阶段 C：客户 1—1 证件，两边互相持有外键（US-038）：客户的 "idCardId" 可空、删证件时置空；证件的 "ownerId" 非空、
 -- 删客户时一并删掉。两条外键都不是 DEFERRABLE：同批新建的一对由 rxdb_mutations 先把 "idCardId" 写空、同一事务里再补写。
--- 全部表都登记同步（未分区日志）。实体在 apps/dev-rxdb-supabase/src/app/orders/order-entities.ts，本地声明同样的删除动作。
+-- 全部表都登记同步（未分区日志）。实体在 apps/dev-rx-supabase/src/app/orders/order-entities.ts，本地声明同样的删除动作。
 --
 -- 已登录身份共享全部行：Alice 与 Bob 读写同一批订单，演示的是外键关系的推拉，不是按身份授权（那一套见 catalog-demo.sql）。
 -- anon 没有任何表权限：生产权限下 anon 不能推送，也读不到未分区日志，访客的这些实体只存本地（demo-sync-overrides.ts）。

@@ -1,5 +1,5 @@
 -- ============================================
--- dev-rxdb-supabase：按身份授权的同步演示（epic-015：US-033 / US-035 / US-036 / US-234）
+-- dev-rx-supabase：按身份授权的同步演示（epic-015：US-033 / US-035 / US-036 / US-234）
 -- ============================================
 -- 在参考夹具 catalog_items 与公开视图 catalog_items_public（docker/sql/03-business-tables.sql 第 13 节）之上补：
 --   1. 租户与成员：demo_tenants、demo_tenant_members（带成员权限）
@@ -325,7 +325,7 @@ FROM public.demo_catalog_seed() AS seed
 ON CONFLICT (id) DO NOTHING;
 
 -- 恢复初始演示数据：两个演示租户的商品回到种子状态，演示过程中新增的商品删除；成员关系不动。
--- 只给管理员在库里执行（见 dev-rxdb-supabase 的 README），不授予任何客户端角色
+-- 只给管理员在库里执行（见 dev-rx-supabase 的 README），不授予任何客户端角色
 CREATE OR REPLACE FUNCTION public.demo_catalog_reset()
 RETURNS void
 LANGUAGE sql
