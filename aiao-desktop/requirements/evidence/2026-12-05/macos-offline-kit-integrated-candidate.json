@@ -1,0 +1,38 @@
+{
+  "gitSource": "52df6fcaba2b7240335df48015e67fed4b9e8f4d",
+  "webIndexSha256": "89d681b728981dae732e666d40f32df72a1a26538ccef6cf9fd724d0aa24a82c",
+  "webEntry": "main-GLYI3CWG.js",
+  "bundle": {
+    "identifier": "io.aiao.desktop.workspace-test",
+    "version": "0.1.2",
+    "architecture": "arm64",
+    "binarySha256": "cdde5abe4762f8b34c425703324282883d75456434b16a519996d23b2dbcbff8",
+    "codeResourcesSha256": "c746a51fae4cbb89cf2ff7a713f8a0368bb33f6c446ec3a059bf2453a120c263"
+  },
+  "signing": "ad-hoc",
+  "microphoneUsageDeclared": true,
+  "microphoneEntitled": true,
+  "stagedHomeEmpty": true,
+  "installedLaunchPerformed": false,
+  "offlineFirstLaunchPerformed": false,
+  "dateLocal": "2026-12-05",
+  "strictCodeSignatureVerified": true,
+  "developerIdAndNotarization": false,
+  "testsPassed": {
+    "packagingAndOfflineKit": 15,
+    "releaseManifestIntegration": 10,
+    "rust": 21
+  },
+  "buildLogSha256": "5b8b3b725b628fce6d04c1cf024ecc4c4777230d8ef43473f482eb1a2c0cd462",
+  "onlineControl": {
+    "exit": 1,
+    "refusedBeforeLaunch": true,
+    "homeStillEmpty": true
+  },
+  "notCovered": [
+    "macOS all-device offline first launch and reopen",
+    "Real microphone input",
+    "Windows lifecycle",
+    "Formal distribution"
+  ]
+}
