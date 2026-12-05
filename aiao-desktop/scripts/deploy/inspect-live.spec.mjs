@@ -30,7 +30,7 @@ test('两个域名一致地返回旧入口时，不得通过本次上传指纹�
   assert.equal(report.expectedIndexSha256, expectedIndexSha256);
   assert.equal(report.passed, false);
   for (const entry of [...report.entries, ...report.chromiumHeaders.entries]) {
-    assert.match(entry.problems.join(' '), /上传入口 SHA-256/u);
+    assert.match(entry.problems.join(' '), /基准 SHA-256/u);
   }
 });
 

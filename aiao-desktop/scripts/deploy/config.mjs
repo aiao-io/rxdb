@@ -8,8 +8,8 @@ export const deployConfig = Object.freeze({
   /** Cloudflare Pages 项目名；生产地址是 `https://<项目名>.pages.dev`，自定义域名在 Pages 面板绑定。 */
   projectName: 'aiao-desktop',
   /**
-   * 已在 Pages 面板绑定的自定义域名（Pages 没有绑定它的 CLI，由用户在面板里绑）。只给 `inspect-live` 的只读核对用；
-   * 发布时核对哪些自定义域名是从 Pages 项目动态读取的，不依赖这一项。绑了新域名或换域名时同步改这里。
+   * 必须在 Pages 项目中找到的生产自定义域名，也是 `inspect-live` 的默认核对范围。
+   * 发布时同时核对 Pages 动态返回的其他自定义域名；绑了新域名或换域名时同步改这里。
    */
   customDomains: Object.freeze(['desktop.aiao.io']),
   /** 生产分支：发布到它才更新生产环境，其余分支只是 Preview。 */

@@ -1,7 +1,8 @@
 // 一键发布 Aiao Desktop 到 Cloudflare Pages（D-16）：
-//   pnpm nx run aiao-desktop:deploy [--dry-run] [--preview]
+//   pnpm nx run aiao-desktop:deploy -- --previous-index-sha256=<上线前留存的旧版入口摘要>
 // Nx 先完成正式构建与密钥扫描；本脚本再检查产物、必要时新建 Pages 项目、上传，并把线上文件与实际交给上传工具的产物逐个对账。
 import { execFileSync } from 'node:child_process';
+import { setDefaultResultOrder } from 'node:dns';
 import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,11 +11,20 @@ import { isDeepStrictEqual } from 'node:util';
 import { scanBuild } from '../check-web-secrets.mjs';
 import { deployConfig } from './config.mjs';
 import { checkDist } from './dist-check.mjs';
+import { inspectEntrypoints } from './inspect-live.mjs';
 import { checkLive, waitUntilReachable } from './live-check.mjs';
 import { runProcess } from './run-process.mjs';
-import { writeUploadInventory } from './upload-inventory.mjs';
+import { deploymentOrigin, writeUploadInventory } from './upload-inventory.mjs';
 
-const USAGE = 'pnpm nx run aiao-desktop:deploy [--dry-run] [--preview]';
+const USAGE = 'pnpm nx run aiao-desktop:deploy -- [--dry-run] [--preview] [--previous-index-sha256=<摘要>]';
+const previousPinFlag = '--previous-index-sha256';
+const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
+
+function checkPreviousPin({ previousIndexSha256, preview }) {
+  if (previousIndexSha256 === undefined) return;
+  if (preview) throw new Error(`${previousPinFlag} 只用于生产发布，不能与 Preview 并用。`);
+  if (!isDigest(previousIndexSha256)) throw new Error(`${previousPinFlag} 必须是 64 位小写十六进制 SHA-256。`);
+}
 
 /**
  * 解析命令行：`--dry-run` 只检查产物不发布，`--preview` 发布到 Preview 分支而不是生产。
@@ -26,8 +36,12 @@ export function parseArgs(argv) {
   for (const argument of argv) {
     if (argument === '--dry-run') options.dryRun = true;
     else if (argument === '--preview') options.preview = true;
-    else throw new Error(`未知参数 ${argument}。用法：${USAGE}`);
+    else if (argument.startsWith(`${previousPinFlag}=`)) {
+      if (Object.hasOwn(options, 'previousIndexSha256')) throw new Error(`${previousPinFlag} 不能重复指定。`);
+      options.previousIndexSha256 = argument.slice(previousPinFlag.length + 1);
+    } else throw new Error(`未知参数 ${argument}。用法：${USAGE}`);
   }
+  checkPreviousPin(options);
   return options;
 }
 
@@ -227,16 +241,61 @@ function summarize({ deps, deployed, branch, previous, source, failures, entrySh
   }
 }
 
-/** 项目不存在就新建；已存在时（生产发布）读出当前的生产部署，作为回滚点。 */
-async function prepareProject(config, production, deps) {
+const customDomainsOf = project => (project?.domains ?? []).filter(domain => !domain.endsWith('.pages.dev'));
+
+function checkKnownDomains(config, domains) {
+  const missing = config.customDomains.filter(domain => !domains.includes(domain));
+  if (missing.length > 0) throw new Error(`Pages 项目未绑定登记的生产域名：${missing.join('、')}；未上传。`);
+}
+
+function checkHasPrevious(previous, previousIndexSha256) {
+  if (!previous && previousIndexSha256 !== undefined) {
+    throw new Error('已指定上一版入口摘要，但未找到上一版生产部署；未新建项目或上传。');
+  }
+}
+
+/** 使用发布者独立留存的旧入口摘要预检，不从线上取预期值。 */
+async function verifyPreviousProduction(previous, domains, previousIndexSha256, deps) {
+  if (previousIndexSha256 === undefined)
+    throw new Error(`已有生产部署，请用 ${previousPinFlag}=<摘要> 提供上一版上传时另存的入口 SHA-256；未上传。`);
+  const { config } = deps;
+  const deploymentUrl = deploymentOrigin(previous.url, config.projectName);
+  const targets = liveTargets({
+    deploymentUrl,
+    customDomains: domains,
+    branch: config.productionBranch,
+    productionBranch: config.productionBranch
+  });
+  const report = await deps.inspectEntrypoints({
+    targets: targets.map(target => new URL('/', target.url).href),
+    requiredHeaders: config.requiredHeaders,
+    expectedIndexSha256: previousIndexSha256
+  });
+  if (!report.passed) {
+    const failures = [report.entries, report.chromiumHeaders.entries].flatMap((entries, index) =>
+      entries.flatMap(({ url, problems }) =>
+        problems.map(problem => `${index ? 'Chromium 请求头 ' : ''}${url}：${problem}`)
+      )
+    );
+    throw new Error(`上一版生产入口预检未通过（${previous.id}），未上传。\n${failures.join('\n')}`);
+  }
+  deps.log(
+    `✅ 上一版生产入口预检通过（${previous.id}）：${targets.length} 个地址均匹配留存的 SHA-256 ${previousIndexSha256}`
+  );
+}
+
+/** 项目不存在时只在不应有历史生产站点时新建；已有生产部署则先预检。 */
+async function prepareProject({ config, production, previousIndexSha256, deps }) {
   const listed = parseProjects(await deps.wrangler(['pages', 'project', 'list', '--json']));
   const existing = listed.find(project => project.name === config.projectName);
+  const domains = production ? customDomainsOf(existing) : [];
   if (!existing) {
+    checkHasPrevious(undefined, previousIndexSha256);
     deps.log(`… 新建 Pages 项目 ${config.projectName}`);
     await deps.wrangler(createProjectArgs(config));
-    return { existing, previous: undefined };
+    return { domains };
   }
-  if (!production) return { existing, previous: undefined };
+  if (!production) return { domains };
   const args = [
     'pages',
     'deployment',
@@ -248,8 +307,16 @@ async function prepareProject(config, production, deps) {
     '--json'
   ];
   const previous = parseDeployments(await deps.wrangler(args))[0];
-  deps.log(previous ? `… 上一版生产部署 ${previous.id}（源 ${previous.source || '未知'}）` : '… 项目还没有生产部署');
-  return { existing, previous };
+  checkHasPrevious(previous, previousIndexSha256);
+  if (previous && (previous.environment.toLowerCase() !== 'production' || previous.branch !== config.productionBranch))
+    throw new Error('上一版部署的环境或分支不是当前生产配置；未上传。');
+  if (!previous) {
+    deps.log('… 项目还没有生产部署');
+    return { domains };
+  }
+  checkKnownDomains(config, domains);
+  await verifyPreviousProduction(previous, domains, previousIndexSha256, deps);
+  return { domains, previous };
 }
 
 /** 在私有临时目录中复制清单里的文件，包括 Pages 专用配置，上传结束后移除副本。 */
@@ -267,7 +334,7 @@ export async function withUploadSnapshot(source, files, upload) {
   }
 }
 
-async function uploadSnapshot({ config, files, branch, production, source, deps }) {
+async function uploadSnapshot({ config, files, branch, production, previousIndexSha256, source, deps }) {
   return deps.withUploadSnapshot(config.distDir, files, async distDir => {
     const snapshot = await deps.checkDist(distDir);
     if (!isDeepStrictEqual(snapshot.files, files))
@@ -279,9 +346,9 @@ async function uploadSnapshot({ config, files, branch, production, source, deps 
       throw new Error(`上传副本命中敏感密钥形状：${findings.map(({ file, kind }) => `${file}: ${kind}`).join('；')}`);
     const inventory = await deps.recordUploadInventory(snapshot.files, branch, source);
     deps.log(`   上传指纹（上传前保存）：${inventory.path}（SHA-256 ${inventory.sha256}）`);
-    const { existing, previous } = await prepareProject(config, production, deps);
+    const { domains, previous } = await prepareProject({ config, production, previousIndexSha256, deps });
     const args = deployArgs({ ...config, distDir, branch, dirty: source.dirty });
-    return { existing, previous, inventory, deployed: parseDeployOutput(await deps.wranglerDeploy(args)) };
+    return { domains, previous, inventory, deployed: parseDeployOutput(await deps.wranglerDeploy(args)) };
   });
 }
 
@@ -294,6 +361,7 @@ async function uploadSnapshot({ config, files, branch, production, source, deps 
  */
 export async function runDeploy(options, deps) {
   const { config, log } = deps;
+  checkPreviousPin(options);
   const branch = options.preview ? config.previewBranch : config.productionBranch;
   const production = branch === config.productionBranch;
   log(`🚀 发布 ${config.projectName} 到 Cloudflare Pages（${production ? '生产' : 'Preview'}，分支 ${branch}）`);
@@ -315,11 +383,12 @@ export async function runDeploy(options, deps) {
     return { ok: true, dryRun: true };
   }
 
-  const { existing, previous, inventory, deployed } = await uploadSnapshot({
+  const { domains, previous, inventory, deployed } = await uploadSnapshot({
     config,
     files,
     branch,
     production,
+    previousIndexSha256: options.previousIndexSha256,
     source,
     deps
   });
@@ -336,10 +405,9 @@ export async function runDeploy(options, deps) {
     return { ok: false, deploymentId: deployed.deploymentId };
   }
 
-  const customDomains = (existing?.domains ?? []).filter(domain => !domain.endsWith('.pages.dev'));
   const targets = liveTargets({
     deploymentUrl: deployed.url,
-    customDomains,
+    customDomains: domains,
     branch,
     productionBranch: config.productionBranch
   });
@@ -413,6 +481,7 @@ function createDeps(config) {
       writeUploadInventory(config.inventoryDir, config, files, branch, source),
     wrangler: args => runWrangler(config, args, { capture: true }),
     wranglerDeploy: args => wranglerDeploy(config, args),
+    inspectEntrypoints,
     waitReachable: options => waitUntilReachable(options),
     checkLive: ({ baseUrl, files, propagation, onWait }) =>
       checkLive({
@@ -429,6 +498,7 @@ function createDeps(config) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
+    setDefaultResultOrder('ipv6first');
     const result = await runDeploy(parseArgs(process.argv.slice(2)), createDeps(deployConfig));
     process.exitCode = result.ok ? 0 : 1;
   } catch (error) {

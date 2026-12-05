@@ -16,7 +16,7 @@ capabilities: []
 ## 作为/我想要/以便
 
 **作为** Aiao Desktop 的维护者
-**我想要** 用一条 `pnpm nx run aiao-desktop:deploy` 把桌面的正式构建发布到 Cloudflare Pages，并自动确认线上跑的就是刚构建的这一份
+**我想要** 用一条 `pnpm nx run aiao-desktop:deploy`（已有生产部署时附带 `--previous-index-sha256`）把桌面的正式构建发布到 Cloudflare Pages，并自动确认线上跑的就是刚构建的这一份
 **以便** 不用记 wrangler 的参数与坑（项目首次创建、分支、响应头），也不会在发布后才发现线上缺了终端需要的跨源隔离或防嵌入响应头。
 
 ## 范围边界
@@ -28,7 +28,7 @@ capabilities: []
 - 一键命令 `aiao-desktop:deploy`：依赖正式构建与密钥扫描，然后检查产物、首次发布时新建项目、上传、线上对账；`--dry-run` 只检查，`--preview` 发到 Preview 分支。
 - 线上对账：部署地址逐文件比字节并检查每个响应的 COOP / COEP / X-Frame-Options，要求立即一致；生产地址与项目已绑定的自定义域名核对入口页，传播窗口里还回上一版部署时有界地等；新项目的子域名证书未就绪时等待。
 - wrangler 子进程的时限：网络停滞时终止整个进程组并失败，不无限期挂起。
-- 发布前读出上一版生产部署，结尾打印作为回滚点。
+- 发布前读出上一版生产部署，按独立留存的入口 SHA-256 核对该部署及生产域名；不一致时不上传，成功时在结尾打印上一版作为回滚点。
 - 发布后的浏览器级验收：`aiao-desktop-e2e:verify-aiao-code` 新增 `--desktop-url`，直接验收已发布的桌面。
 
 ### Out of Scope

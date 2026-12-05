@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,10 +19,12 @@ import {
   wranglerEnv
 } from './deploy.mjs';
 import { listDistFiles } from './dist-check.mjs';
+import { inspectEntrypoints } from './inspect-live.mjs';
 import { writeUploadInventory } from './upload-inventory.mjs';
 
 const CONFIG = {
   projectName: 'aiao-desktop',
+  customDomains: [],
   productionBranch: 'main',
   previewBranch: 'preview',
   wranglerVersion: '4.158.0',
@@ -44,6 +47,9 @@ const deployOutput = environment =>
   ].join('\n');
 const DEPLOY_OUTPUT = deployOutput('production');
 const inventoryReceipt = { path: '/release/inventory.json', sha256: 'a'.repeat(64) };
+const previousEntry = 'immutable prior production HTML';
+const previousIndexSha256 = createHash('sha256').update(previousEntry).digest('hex');
+const productionOptions = { dryRun: false, preview: false, previousIndexSha256 };
 
 const project = (name, domains) => ({ 'Project Name': name, 'Project Domains': domains });
 const deployment = (id, environment = 'Production') => ({
@@ -63,9 +69,10 @@ function fakeDeps({
   failingHosts = ['desktop.aiao.io'],
   unreachable = [],
   stale = [],
-  environment
+  environment,
+  preflightBody = () => previousEntry
 } = {}) {
-  const calls = { wrangler: [], deploy: [], reachable: [], live: [], propagation: {}, log: [] };
+  const calls = { wrangler: [], deploy: [], reachable: [], live: [], preflight: [], propagation: {}, log: [] };
   const deps = {
     config: CONFIG,
     checkDist: async () => ({ files: FILES, problems }),
@@ -83,6 +90,17 @@ function fakeDeps({
       const onProduction = args[args.indexOf('--branch') + 1] === CONFIG.productionBranch;
       return deployOutput(environment ?? (onProduction ? 'production' : 'preview'));
     },
+    inspectEntrypoints: settings =>
+      inspectEntrypoints({
+        ...settings,
+        fetchImpl: async (url, init) => {
+          const chromium = /Chrome\//u.test(new Headers(init.headers).get('user-agent') ?? '');
+          assert.equal(init.redirect, 'manual');
+          assert.equal(calls.deploy.length, 0);
+          calls.preflight.push({ url, chromium });
+          return new Response(preflightBody(url, chromium), { headers: CONFIG.requiredHeaders });
+        }
+      }),
     waitReachable: async ({ baseUrl, onWait }) => {
       calls.reachable.push(baseUrl);
       if (!unreachable.includes(baseUrl)) return;
@@ -106,6 +124,14 @@ test('parseArgs：默认发布到生产；识别 --dry-run 与 --preview；未�
   assert.deepEqual(parseArgs(['--dry-run', '--preview']), { dryRun: true, preview: true });
   assert.throws(() => parseArgs(['--prod']), /未知参数 --prod/);
   assert.throws(() => parseArgs(['main']), /未知参数 main/);
+  assert.deepEqual(parseArgs([`--previous-index-sha256=${previousIndexSha256}`]), productionOptions);
+  assert.throws(() => parseArgs(['--previous-index-sha256=bad']), /SHA-256/u);
+  assert.throws(() => parseArgs(['--preview', `--previous-index-sha256=${previousIndexSha256}`]), /Preview/u);
+  assert.throws(
+    () =>
+      parseArgs([`--previous-index-sha256=${previousIndexSha256}`, `--previous-index-sha256=${previousIndexSha256}`]),
+    /重复/u
+  );
 });
 
 test('wranglerEnv：补上 IPv6 优先的 DNS 顺序，已有设置时保持原样', () => {
@@ -272,6 +298,7 @@ test('--dry-run 只做产物检查，不碰 wrangler 与线上', async () => {
   assert.deepEqual(calls.wrangler, []);
   assert.deepEqual(calls.deploy, []);
   assert.deepEqual(calls.live, []);
+  assert.deepEqual(calls.preflight, []);
   assert.match(calls.log.join('\n'), /dry-run.*pages deploy.*--branch main/s);
   assert.ok(calls.log.some(line => line.includes(FILES[0].sha256)));
 });
@@ -293,7 +320,7 @@ test('项目已存在：不新建，记下上一版生产部署，发布到 main
     ],
     deployments: [deployment('11111111-aaaa'), deployment('22222222-bbbb')]
   });
-  const result = await runDeploy({ dryRun: false, preview: false }, deps);
+  const result = await runDeploy(productionOptions, deps);
   assert.equal(result.ok, true);
   assert.equal(result.deploymentId, 'abc12345-0000-4000-8000-000000000000');
   assert.equal(result.previousDeploymentId, '11111111-aaaa');
@@ -308,6 +335,96 @@ test('项目已存在：不新建，记下上一版生产部署，发布到 main
   assert.match(log, /11111111-aaaa/);
   assert.match(log, /f00dbab/);
   assert.match(log, /未提交/);
+});
+
+test('已有生产部署但未传入独立留存的入口摘要时不读线上入口、不上传', async () => {
+  const { deps, calls } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
+    deployments: [deployment('11111111-aaaa')]
+  });
+  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /previous-index-sha256/u);
+  assert.deepEqual(calls.preflight, []);
+  assert.deepEqual(calls.deploy, []);
+});
+
+test('已有生产部署时，入口内容必须符合上一版摘要，两个客户端均核对独立地址和所有生产域名', async () => {
+  const { deps, calls } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop-2.pages.dev, desktop.aiao.io, second.example.test')],
+    deployments: [{ ...deployment('11111111-aaaa'), Deployment: 'https://11111111.aiao-desktop-2.pages.dev' }]
+  });
+  assert.equal((await runDeploy(productionOptions, deps)).ok, true);
+  assert.deepEqual(
+    calls.preflight,
+    [false, true].flatMap(chromium =>
+      [
+        'https://11111111.aiao-desktop-2.pages.dev/',
+        'https://aiao-desktop-2.pages.dev/',
+        'https://desktop.aiao.io/',
+        'https://second.example.test/'
+      ].map(url => ({ url, chromium }))
+    )
+  );
+});
+
+test('自定义域仅改写 Chromium 响应，或发布者填错旧版摘要，均在上传前拒绝', async () => {
+  for (const [options, preflightBody, error] of [
+    [
+      productionOptions,
+      (url, chromium) =>
+        url === 'https://desktop.aiao.io/' && chromium ? previousEntry + '<script></script>' : previousEntry,
+      /Chromium.*desktop\.aiao\.io.*SHA-256/u
+    ],
+    [{ ...productionOptions, previousIndexSha256: FILES[0].sha256 }, () => previousEntry, /生产[\s\S]*基准 SHA-256/u]
+  ]) {
+    const { deps, calls } = fakeDeps({
+      projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
+      deployments: [deployment('11111111-aaaa')],
+      preflightBody
+    });
+    await assert.rejects(runDeploy(options, deps), error);
+    assert.equal(calls.preflight.length, 6);
+    assert.deepEqual(calls.deploy, []);
+    assert.deepEqual(calls.live, []);
+  }
+});
+
+test('配置中登记的生产域名若解绑，不能默默少验一个生产入口', async () => {
+  const { deps, calls } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, other.example.test')],
+    deployments: [deployment('11111111-aaaa')]
+  });
+  deps.config = { ...CONFIG, customDomains: ['desktop.aiao.io'] };
+  await assert.rejects(runDeploy(productionOptions, deps), /未绑定.*desktop\.aiao\.io/u);
+  assert.deepEqual(calls.preflight, []);
+  assert.deepEqual(calls.deploy, []);
+});
+
+test('提供上一版入口摘要时，未查到生产部署必须拒绝，不能当成首次发布', async () => {
+  for (const projects of [[], [project('aiao-desktop', 'aiao-desktop.pages.dev')]]) {
+    const { deps, calls } = fakeDeps({ projects });
+    await assert.rejects(runDeploy(productionOptions, deps), /未找到上一版生产部署/u);
+    assert.ok(!calls.wrangler.some(args => args.includes('create')));
+    assert.deepEqual(calls.preflight, []);
+    assert.deepEqual(calls.deploy, []);
+  }
+});
+
+test('上一版记录不是本项目的独立生产部署时不发起入口请求或上传', async () => {
+  const previous = deployment('11111111-aaaa');
+  for (const row of [
+    { ...previous, Environment: 'Preview' },
+    { ...previous, Branch: 'preview' },
+    { ...previous, Deployment: 'https://aiao-desktop.pages.dev' },
+    { ...previous, Deployment: 'https://11111111.aiao-vscode.pages.dev' }
+  ]) {
+    const { deps, calls } = fakeDeps({
+      projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
+      deployments: [row]
+    });
+    await assert.rejects(runDeploy(productionOptions, deps), /不是当前生产配置|独立 HTTPS 部署地址/u);
+    assert.deepEqual(calls.preflight, []);
+    assert.deepEqual(calls.deploy, []);
+  }
 });
 
 test('上传前固定私有副本，并把快照而非原目录交给 Wrangler', async () => {
@@ -471,6 +588,7 @@ test('--preview 发布到 Preview 分支，不核对自定义域名', async () =
   const result = await runDeploy({ dryRun: false, preview: true }, deps);
   assert.equal(result.ok, true);
   assert.deepEqual(calls.deploy, [deployArgs({ ...CONFIG, branch: 'preview', dirty: true })]);
+  assert.deepEqual(calls.preflight, []);
   assert.deepEqual(
     calls.live.map(item => item.baseUrl),
     ['https://abc12345.aiao-desktop.pages.dev', 'https://preview.aiao-desktop.pages.dev']
@@ -483,7 +601,7 @@ test('线上对账失败：整体失败，列出失败原因，并给出回滚�
     deployments: [deployment('11111111-aaaa')],
     failures: [{ path: 'index.html', reason: '内容与构建产物不一致' }]
   });
-  const result = await runDeploy({ dryRun: false, preview: false }, deps);
+  const result = await runDeploy(productionOptions, deps);
   assert.equal(result.ok, false);
   const log = calls.log.join('\n');
   assert.match(log, /index\.html.*内容与构建产物不一致/);
@@ -495,7 +613,7 @@ test('别名与自定义域名带传播等待，本次部署独有的部署地�
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
     deployments: [deployment('11111111-aaaa')]
   });
-  await runDeploy({ dryRun: false, preview: false }, deps);
+  await runDeploy(productionOptions, deps);
   assert.deepEqual(calls.propagation, {
     'https://abc12345.aiao-desktop.pages.dev': undefined,
     'https://aiao-desktop.pages.dev': CONFIG.propagation,
@@ -526,7 +644,7 @@ test('生产别名失败时，复核命令使用本次上传的摘要，不把�
     deployments: [deployment('11111111-aaaa')],
     failures
   });
-  assert.equal((await runDeploy({ dryRun: false, preview: false }, alias.deps)).ok, false);
+  assert.equal((await runDeploy(productionOptions, alias.deps)).ok, false);
   const summary = alias.calls.log.join('\n');
   assert.match(summary, /部署地址已逐文件核对通过.*边缘改写/u);
   assert.ok(summary.includes(`inspect-live -- --expected-index-sha256=${FILES[0].sha256}`));
@@ -538,7 +656,7 @@ test('生产别名失败时，复核命令使用本次上传的摘要，不把�
     failures,
     failingHosts: ['abc12345.aiao-desktop.pages.dev']
   });
-  assert.equal((await runDeploy({ dryRun: false, preview: false }, deployed.deps)).ok, false);
+  assert.equal((await runDeploy(productionOptions, deployed.deps)).ok, false);
   assert.doesNotMatch(deployed.calls.log.join('\n'), /部署地址已逐文件核对通过/);
 });
 

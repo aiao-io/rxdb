@@ -39,7 +39,8 @@ function validateInventory(inventory, config) {
   }
 }
 
-function deploymentOrigin(url, projectName) {
+/** 将 Pages 的独立部署地址规范为 HTTPS Origin，拒绝别名或其他项目。 */
+export function deploymentOrigin(url, projectName) {
   const match = /^https:\/\/[0-9a-f]{8}\.([a-z0-9-]+)\.pages\.dev\/?$/u.exec(url);
   const project = match?.[1];
   if (!project || !(project === projectName || project.startsWith(`${projectName}-`))) {

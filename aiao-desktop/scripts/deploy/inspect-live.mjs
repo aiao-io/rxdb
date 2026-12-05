@@ -30,7 +30,7 @@ function inspectResponseSet({ targets, requiredHeaders, expectedIndexSha256, fet
         if (response.status !== 200) problems.unshift(`HTTP ${response.status}，期望 200`);
         const sha256 = createHash('sha256').update(body).digest('hex');
         if (expectedIndexSha256 !== undefined && sha256 !== expectedIndexSha256) {
-          problems.push(`入口 SHA-256 ${sha256} 与本次上传入口 SHA-256 ${expectedIndexSha256} 不一致`);
+          problems.push(`入口 SHA-256 ${sha256} 与基准 SHA-256 ${expectedIndexSha256} 不一致`);
         }
         return {
           url,
