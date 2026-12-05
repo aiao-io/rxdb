@@ -1,5 +1,13 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 合入 `196d6663e` 后重新锁定交接产物
+
+合并提交 `5c5ec7634` 重建出 `main-VEPZNKIZ.js`；Music 的懒加载模块和入口已变化，前一轮的证据不移作新版。新版首屏字节四项、Music／Finder／PWA／无障碍四组零重试、本机双来源、真实 Aiao Code 嵌入、密钥扫描与发布 dry-run 均通过。格式检查、Web／E2E／Tauri lint、Tauri 22 项和 E2E 工具 104 项均通过。[Web 预检证据](evidence/2026-12-05/web-release-menu-merged-preflight.json)
+
+同一产物的 macOS arm64 `0.1.2` 候选已通过 Web 字节比对和严格 ad-hoc 整包校验；联网对照拒绝，预留 HOME 未启动。它不是整机断网或正式签名验收。[Mac 证据](evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json)
+
+Windows x64 `0.1.1` → `0.1.2` 已按同一 Web 摘要交叉构建；双安装器的传输摘要、x64 PE、嵌入字节和卸载保护检查通过。未在 Windows 上运行或安装。[Windows 证据](evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json)
+
 ## 2026-12-05 菜单验收修订后的同源原生候选与 Web 预检
 
 源码 `967107232`，Web 入口 `main-2WFK3O4K.js`。macOS arm64 `0.1.2` 与 Windows x64 `0.1.1` → `0.1.2` 均从这个产物打包并核对嵌入入口和样式字节。Mac 整包 ad-hoc 校验及联网拒绝通过，预留 HOME 未启动；Windows 只核验了传输摘要、PE 和卸载保护。仍未完成整机断网首启、Windows 实机、正式签名、公证和更新源复验。[Mac 证据](evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) · [Windows 证据](evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json)

@@ -42,7 +42,9 @@ owner: jimmy
 
 前一合并版 `main-ASH45J62.js` 已重打 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-notes-merge-candidate.json)：通过整包 ad-hoc 签名与嵌入 Web 字节核验，取证工具联网时拒绝启动，预留 HOME 未使用。配对的 [Windows x64 `0.1.1` → `0.1.2` 候选](../evidence/2026-12-05/windows-native-notes-merge-candidate-pair.json)核对了同一 Web 摘要、x64 PE、卸载保护及传输摘要。尚未执行整机断网首启和 Windows 实机验收。
 
-本轮交接改用 `967107232` 打包的 `main-2WFK3O4K.js`。同一 Web 摘要已在 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) 和 [Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json) 的可执行文件中逐字节核对。Mac 严格 ad-hoc 整包校验通过，联网对照被拒、测试 HOME 仍为空；Windows 两包的传输摘要、x64 PE 和卸载保护顺序通过检查。**没有执行这个候选的整机断网首启、Windows 实机验收或正式发行验收。**
+上一轮交接用 `967107232` 打包的 `main-2WFK3O4K.js`。同一 Web 摘要已在 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) 和 [Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json) 的可执行文件中逐字节核对。Mac 严格 ad-hoc 整包校验通过，联网对照被拒、测试 HOME 仍为空；Windows 两包的传输摘要、x64 PE 和卸载保护顺序通过检查。**没有执行这个候选的整机断网首启、Windows 实机验收或正式发行验收。**
+
+最新交接候选基于 `5c5ec7634` 的 `main-VEPZNKIZ.js`。[macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json) 已核验整包、嵌入 Web 字节和联网拒绝；预留了空 HOME。[Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json) 通过同摘要、传输文件、x64 PE 和卸载保护核对。两套都不是正式发行包；整机断网和 Windows 实机验收仍未执行。
 
 ## 剩余验收顺序
 
