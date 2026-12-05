@@ -51,7 +51,7 @@ capabilities: []
 - `pnpm nx run aiao-desktop-web:typecheck`、`pnpm nx run aiao-desktop-web:lint` 和 `pnpm nx run aiao-desktop-e2e:lint`：全部通过。
 - `pnpm nx run aiao-desktop-e2e:e2e --args='--group=stocks-workflow --parallel=1 --report=../../requirements/evidence/2026-11-17/aiao-stocks-workflow-green.json'`：7 项全绿，`initialWatchlist`、`searchesBySymbol`、`searchesByCompany`、`emptySearch`、`clearsSearch`、`detailFollowsSelection` 和 `declaresDemoData` 均为 `true`，无页面错误；生产构建由 E2E target 的依赖任务完成。
 
-2026-12-05 的 `stocksWorkflow.demoFieldLabels` 和 `stocksWorkflow.widgetWatchlist` 覆盖详情字段标记、自选股列表及说明文案精简。见 [Stocks 冒烟](../../../apps/e2e/src/groups/stocks-workflow.mjs)。
+[股票详情和自选股回归记录](../../evidence/ADESK-US-125-evidence.md)
 
 本故事只关闭 Stocks 本地演示数据的搜索和边界说明；实时行情、交易、账户、远程同步和真实指标仍未接入。
 
