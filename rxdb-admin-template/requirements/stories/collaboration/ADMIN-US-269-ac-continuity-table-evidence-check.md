@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-30
-updated: 2026-12-02
+updated: 2026-12-05
 tags: [admin, collaboration, acceptance, requirements, tooling]
 dependsOn: []
 capabilities: []
@@ -54,14 +54,11 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（进行中）：
+验收证据：
 
-- 复验入口：`pnpm nx run rxdb-admin-template:ac-continuity-check`（对照表与证据入口校验，`scripts/check-ac-continuity.mjs`）、`pnpm nx run rxdb-admin-template:ac-continuity-test`（校验器的单测，`scripts/check-ac-continuity.spec.mjs`）；两项都在产品根的 `test` 目标里，与 `requirements-check` 同级。
-- AC#1：单测「AC#1：缺行、多行、处置为空或非法、指向不存在的故事或 AC 时失败，逐条带故事编号与 AC 编号」「全部旧 AC 恰有一行、处置合法、证据入口有效时通过，并报出行数」；真实对照表校验通过。
-- AC#2：单测「AC#2：去向的 AC 编号前移后关键短语对不上即失败，改到新编号后通过」「关键短语少于 6 个字时失败」。
-- AC#3 ⚠️：清单校验的部分由单测「AC#3：保留的行与接替故事未 Done 的行必须有证据入口；文件、标题或 Nx 目标不存在、用例被跳过时失败」「接替故事尚未 Done 而没有证据入口时失败；已 Done 的整条接替可以不登记旧入口」覆盖，真实对照表的登记全部有效；「登记的入口全部通过」待全栈用例（`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`）在三端全部通过后复验。
-- AC#4：单测「AC#4：只被接替一部分的保留行，接替故事 Done 后两组证据都要有；删掉一组即失败并写明缺哪一组」「部分接替的故事尚未 Done 时只要求保留部分的证据入口」。
-- AC#5：单测「AC#5：产品根的 test 目标带上对照表校验，与 requirements-check 同级」。
+- 复验入口：`pnpm nx run rxdb-admin-template:ac-continuity-check`（对照表与证据入口校验，`scripts/check-ac-continuity.mjs`）、`pnpm nx run rxdb-admin-template:ac-continuity-test`（校验器的单测，`scripts/check-ac-continuity.spec.mjs`，也可在产品根直接 `node --test scripts/check-ac-continuity.spec.mjs`）；两项都在产品根的 `test` 目标里，与 `requirements-check` 同级。
+- AC#1、AC#2、AC#4、AC#5：单测文件 `scripts/check-ac-continuity.spec.mjs` 的对应用例（AC#1 缺行多行与处置非法、AC#2 去向编号前移后关键短语对不上、AC#4 部分接替缺一组即失败、AC#5 `test` 目标带上对照表校验）逐条通过；真实对照表校验通过，全部旧 AC 各有一行。
+- AC#3 ⚠️：清单校验部分由同一单测文件的「AC#3」与「接替故事尚未 Done」两条用例覆盖，并且真实对照表登记的文件、标题与 Nx 目标全部有效。「登记的入口全部通过」还差：登记在协作包全栈用例目录里、属于三端全栈结果的用例（`e2e/collaboration.spec.ts` 与 `e2e/shell/` 下的 5 个文件）在三端与英文三端全部通过，已核对；但登记的 `e2e/deployed-otp.spec.ts`、`e2e/deployed-rls.spec.ts`、`e2e/deployed-smoke.spec.ts` 属部署层，不在三端全栈结果里，`apps/react-e2e/src/` 下的登记用例与服务端及客户端单测、集成测试入口也没有在本轮复验，这几类通过证据补齐后才能标 ✅。复验命令：全栈用例 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- collaboration.spec`，其余按对照表登记的文件与 Nx 目标逐个运行。
 
 ## 技术笔记
 
