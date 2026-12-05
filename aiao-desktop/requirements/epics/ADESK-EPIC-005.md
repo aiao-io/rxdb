@@ -40,7 +40,7 @@ owner: jimmy
 
 合入 Web 手势修订后，`da1932dd9` 用同一 Web 产物 `main-QRB4QM4E.js` 重新打包。[macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-remote-wheel-candidate.json) 验证了包内 Web 字节和 ad-hoc 签名；联网负例在实际启动前拒绝，暂存 HOME 仍为空。[Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-remote-wheel-candidate-pair.json) 验证了安装器摘要、双版本应用的 PE 与嵌入字节，以及卸载数据保护的执行顺序。两者都只为该摘要取证，不代表断网、Windows 实机或正式分发验收。
 
-最新合并版 `main-ASH45J62.js` 已重打 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-notes-merge-candidate.json)：通过整包 ad-hoc 签名与嵌入 Web 字节核验，取证工具联网时拒绝启动，预留 HOME 未使用。尚未执行整机断网首启。
+最新合并版 `main-ASH45J62.js` 已重打 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-notes-merge-candidate.json)：通过整包 ad-hoc 签名与嵌入 Web 字节核验，取证工具联网时拒绝启动，预留 HOME 未使用。配对的 [Windows x64 `0.1.1` → `0.1.2` 候选](../evidence/2026-12-05/windows-native-notes-merge-candidate-pair.json)核对了同一 Web 摘要、x64 PE、卸载保护及传输摘要。尚未执行整机断网首启和 Windows 实机验收。
 
 ## 剩余验收顺序
 
