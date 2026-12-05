@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 三端 SC-005 缓存还原与生产 Chromium 复查
+
+Angular、React、Vue 各实际跑一次 SC-005，均零重试通过；首次可见分别为 **344 / 191 / 176 ms**。三端分别移走首次输出后重跑，均命中本机缓存并逐字节恢复报告。此项修复冻结轮的缺报告问题，不是编辑器局域网延迟验收。[三端测量和缓存回执](evidence/2026-12-06/sc005-working-tree-report-cache.json)。
+
+生产 `aiao-desktop.pages.dev` 的入口摘要符合预期，从该桌面嵌入实际线上 Aiao Code 的九项检查全过；`desktop.aiao.io` 的 Chromium 入口仍被改写，严格双域和该域 Aiao Code 在摘要门禁失败。本轮未上传也未改边缘配置。[三个线上浏览器原始回执](evidence/2026-12-06/web-live-chromium-domains-and-aiao-code.json)。
+
 ## 2026-12-06 地图精简提交的全仓门禁
 
 `6ecd2ebc3` 相对 `39ad3a50b` 串行执行 `pnpm test-all`，用时 62 分 54 秒，退出 0。Nx 汇总覆盖 113 个项目及 33 个依赖任务；462 项缓存统计中 328 项命中本机缓存。产品 `verify` 同样退出 0。独立 SC-005 取证因旧缓存未恢复测量文件而退出 1，不与本轮 `test-all` 混记。[退出码、基线和日志摘要](evidence/2026-12-06/workspace-affected-maps-streamline.json)。这不是后续合并提交或实机验收的全仓回执。
