@@ -69,6 +69,17 @@ pnpm nx run aiao-desktop-tauri:release-manifest -- ./release-input.json ./dist/a
 
 `installers.json` 公布实际提供的系统、架构、版本、字节数、发布来源与 SHA-256。`latest.json` 提供安装版检查更新需要的地址和版本绑定签名。安装包上传完成后再发布清单。对没有列出的系统或架构按发布页的实际支持范围处理。
 
+### 正式更新源只读对账
+
+经批准发布后，用上一步本地验签生成并保留的两份清单作基准（不能从正在验收的站点重新下载基准）。设置与发行包构建时相同的 `AIAO_DESKTOP_UPDATE_ENDPOINT`，并传入公开完整性清单的正式地址：
+
+```bash
+pnpm nx run aiao-desktop-tauri:verify-live-release -- \
+  ./dist/aiao-desktop-release https://download.example.test/aiao-desktop/installers.json
+```
+
+任务只发 HTTPS GET，不写远端，也不跟随重定向。两份清单须返回 200 并与本地逐字节一致；随后流式核对每个实际下载安装包的字节数和 SHA-256。成功时输出 JSON 回执；内容被改写、安装包缺失、响应被截断或摘要不一致时命令退出非零。此步骤不替代平台签名、公证、系统安装升级或数据恢复实测。
+
 ## 卸载准备
 
 打开「磁盘工具 → 卸载准备…」，选择「保留工作区并退出」或「删除工作区并退出」。两个选项均先处理未存储的文稿。删除选项清理安装版工作区的数据库、文件体及保留副本，外部导出备份可在重装后通过磁盘工具恢复。应用退出后，在 macOS 将应用移到废纸篓，在 Windows 的「设置 → 应用 → 已安装的应用」卸载。Windows 卸载器仍显示「Delete app data」时请留空；选中会中止卸载且不改动文件。需要删除工作区时，先在磁盘工具内确认删除，再卸载程序。重装同一应用标识的版本后，启动时选择「打开保留的工作区」。[保留和退出](../../requirements/evidence/2026-12-03/native-uninstall-choice.json) · [macOS 重装后恢复](../../requirements/evidence/2026-12-03/native-retained-workspace-recovery.json) · [macOS 删除后重装](../../requirements/evidence/2026-12-03/native-installed-erase-reinstall.json)
