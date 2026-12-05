@@ -81,13 +81,14 @@ describe('pinOffset', () => {
 });
 
 describe('tileUrl', () => {
-  it('向 CARTO 提供会话 key 和当前瓦片样式与分辨率', () => {
-    const url = new URL(tileUrl(5276, 12713, 15, false, true, 'test+key & value'));
+  it('向 CARTO 提供内置 key 和当前瓦片样式与分辨率', () => {
+    const url = new URL(tileUrl(5276, 12713, 15, false, true));
     expect(url.origin).toBe('https://basemaps.cartocdn.com');
     expect(url.pathname).toBe('/rastertiles/voyager/15/5276/12713@2x.png');
-    expect(url.searchParams.get('key')).toBe('test+key & value');
-    const dark = new URL(tileUrl(5276, 12713, 15, true, false, 'test-key'));
+    const key = url.searchParams.get('key');
+    expect(key?.startsWith('cb1_')).toBe(true);
+    const dark = new URL(tileUrl(5276, 12713, 15, true, false));
     expect(dark.pathname).toBe('/dark_all/15/5276/12713.png');
-    expect(dark.searchParams.get('key')).toBe('test-key');
+    expect(dark.searchParams.get('key') === key).toBe(true);
   });
 });

@@ -70,6 +70,10 @@ capabilities: []
 
 - **2026-12-06 地图默认直接使用应用的 CARTO Basemaps key。** `maps-workflow` 检查打开地图即发送带默认 key 的瓦片请求、鉴权提示图处理、自定义 key 刷新保留及恢复默认 key。
 
+- **2026-12-06 提高地图放大上限。** `maps-workflow` 的 `viewportAndLinks` 验证金门大桥放大到第 20 级时显示 10 米比例尺，使用 CARTO 提供的第 18 级瓦片放大绘制。
+
+- **2026-12-06 精简地图操作。** Maps 使用内置 CARTO key，移除 key 配置、申请入口以及跳转到外部网站的 Directions 和 3D。`maps-workflow` 验证这三个入口已移除，并覆盖旧会话 key、瓦片失败和重试。
+
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/services/weather-store.ts`
