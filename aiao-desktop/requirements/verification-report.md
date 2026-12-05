@@ -302,7 +302,7 @@ macOS arm64 隔离候选经只读磁盘映像安装，验证宿主禁网首次�
 
 ## 2026-12-05 备忘录、中文模拟通话和时钟窄窗复验
 
-`83ff84fe1` 的正式 Web 构建 `main-ASH45J62.js` 在 Chromium 零重试通过 `note-drafts`、`persistence` 和 `a11y`；保存成功后不留状态栏，写锁、冲突、副本、表格扩展和重开仍按原口径验证。同一产物另复验两处过时断言：`29c3676a8` 校验中文模拟通话实际控件，`a40bd8301` 校验 390 px 窄窗的时钟选择器与实际切换。`language`、`local-facetime`、`world-clock` 均零重试通过。[红绿记录、命令和摘要](evidence/2026-12-05/notes-and-language-remote-wheel-recheck.json)。只记定向验收，未标记新合并版产品全量通过。
+`83ff84fe1` 的正式 Web 构建 `main-ASH45J62.js` 在 Chromium 零重试通过 `note-drafts`、`persistence` 和 `a11y`；保存成功后不留状态栏，写锁、冲突、副本、表格扩展和重开仍按原口径验证。同一产物另复验两处过时断言：`29c3676a8` 校验中文模拟通话实际控件，`a40bd8301` 校验 390 px 窄窗的时钟选择器与实际切换。`language`、`local-facetime`、`world-clock` 均零重试通过。 `d4e34f7db` 另修正计算器清零断言：同一窄窗恢复未缩放大小、单行且右对齐，`calculator-input` 零重试通过。[红绿记录、命令和摘要](evidence/2026-12-05/notes-and-language-remote-wheel-recheck.json)。只记定向验收，未标记新合并版产品全量通过。
 
 ## 2026-12-05 US-140 博客离线选刊
 

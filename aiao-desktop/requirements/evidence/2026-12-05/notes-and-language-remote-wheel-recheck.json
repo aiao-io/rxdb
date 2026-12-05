@@ -177,5 +177,32 @@
     },
     "exit": 0,
     "retries": 0
+  },
+  "calculatorRecheck": {
+    "artifact": {
+      "entry": "main-ASH45J62.js",
+      "path": "dist/aiao-desktop/apps/web/browser",
+      "indexSha256": "c29a4139d3db2baddfc99dd99d0098458c3bd2e78192686d2cf1b7f593292929"
+    },
+    "failedSource": {
+      "sha": "a186a237ea0edd97d6004ebb7723bd2fc0985706",
+      "changes": ""
+    },
+    "failure": "Short digits use responsive font sizing. The old assertion compared the cleared text in a narrower window (35 px rendered text height) with the original wider window (39 px).",
+    "passedSource": {
+      "sha": "a186a237ea0edd97d6004ebb7723bd2fc0985706",
+      "changes": "M src/groups/calculator-input.mjs"
+    },
+    "testPatchCommittedAs": "d4e34f7db84fded73a4c0b9ee35bd8aa047f1812",
+    "checks": {
+      "calculatorInput": {
+        "keyboardButton": true,
+        "percent": true,
+        "recover": true,
+        "displayFit": true
+      }
+    },
+    "exit": 0,
+    "retries": 0
   }
 }
