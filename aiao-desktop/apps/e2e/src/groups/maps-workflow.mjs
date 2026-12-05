@@ -15,7 +15,6 @@ const RETINA_TILE = Buffer.from(
   'base64'
 );
 const KEY_LABEL = 'CARTO Basemaps API key';
-const TEST_KEY = 'fixture-maps-key';
 export const CARTO_TILES = 'https://basemaps.cartocdn.com/**';
 
 export const fulfillMapTile = (route, body = RETINA_TILE) =>
@@ -28,14 +27,7 @@ export const fulfillMapTile = (route, body = RETINA_TILE) =>
 export async function checkMapAccessibility({ page, helpers }) {
   await helpers.launch('Maps');
   const maps = helpers.win('maps');
-  const form = maps.getByRole('form', { name: KEY_LABEL });
-  await expect(form).toBeVisible();
-  const keyAxe = await new AxeBuilder({ page }).include('.win[data-app="maps"]').analyze();
-  const keyStop = await pressUntil(page, focus => focus.app === 'maps' && focus.id?.endsWith('-map-key-input'));
-  expect(keyStop.found).toBe(true);
-  await page.keyboard.type(TEST_KEY);
-  await page.keyboard.press('Enter');
-  await expect(form).toBeHidden();
+  await expect(maps.getByRole('form', { name: KEY_LABEL })).toBeHidden();
   await expect(maps.getByRole('button', { name: 'Retry map' })).toBeVisible();
   const places = maps.getByRole('complementary', { name: 'Places' });
   const toggle = maps.getByRole('button', { name: 'Places', exact: true });
@@ -55,7 +47,7 @@ export async function checkMapAccessibility({ page, helpers }) {
   await page.keyboard.press('Enter');
   await expect(maps.getByRole('button', { name: 'Retry map' })).toBeVisible();
   const mapsAxe = await new AxeBuilder({ page }).include('.win[data-app="maps"]').analyze();
-  return [...keyAxe.violations, ...mapsAxe.violations];
+  return mapsAxe.violations;
 }
 
 export const mapsWorkflow = {
@@ -71,28 +63,40 @@ export const mapsWorkflow = {
     const { page, context, helpers } = session;
     const result = traced('maps-workflow');
     let searchRequests = 0;
-    const keys = [];
+    const keys = new Set();
+    let rejectDefaultKey = true;
     await context.route(CARTO_TILES, route => {
       const key = new URL(route.request().url()).searchParams.get('key');
-      keys.push(key);
-      return fulfillMapTile(route, key === 'fixture-authorized-key' ? RETINA_TILE : REJECTED_TILE);
+      keys.add(key);
+      return fulfillMapTile(route, rejectDefaultKey && key !== 'fixture-authorized-key' ? REJECTED_TILE : RETINA_TILE);
     });
     await context.route('https://nominatim.openstreetmap.org/**', route => {
       searchRequests++;
       return route.abort();
     });
     await session.openDesktop();
+    await page.evaluate(() => sessionStorage.setItem('maps:carto-key', 'fixture-obsolete-key'));
     expect(await checkMapAccessibility(session)).toEqual([]);
     result.keyboardAndAxe = true;
 
     const maps = helpers.win('maps');
     const search = maps.getByRole('textbox', { name: 'Search Maps' });
-    expect(keys.length).toBeGreaterThan(0);
-    expect(new Set(keys)).toEqual(new Set([TEST_KEY]));
+    expect(keys.size).toBe(1);
+    const [defaultKey] = keys;
+    expect(defaultKey?.startsWith('cb1_')).toBe(true);
     await expect(maps.locator('.pane img')).toHaveCount(0);
     await expect(maps.getByRole('alert')).toContainText('Check your API key and its allowed domains');
-    await maps.getByRole('button', { name: KEY_LABEL }).click();
-    const key = maps.getByRole('form', { name: KEY_LABEL }).getByLabel(KEY_LABEL, { exact: true });
+    const keyToggle = maps.getByRole('button', { name: KEY_LABEL });
+    const form = maps.getByRole('form', { name: KEY_LABEL });
+    const key = form.getByLabel(KEY_LABEL, { exact: true });
+    await keyToggle.click();
+    await expect(key).toBeFocused();
+    await form.getByRole('button', { name: 'Cancel' }).click();
+    await expect(form).toBeHidden();
+    await expect(keyToggle).toBeFocused();
+    await keyToggle.click();
+    const keyAxe = await new AxeBuilder({ page }).include('.win[data-app="maps"]').analyze();
+    expect(keyAxe.violations).toEqual([]);
     await key.fill('fixture-authorized-key');
     await key.press('Enter');
     const tile = maps.locator('.pane img.in').first();
@@ -153,10 +157,13 @@ export const mapsWorkflow = {
     await expect(saved).toHaveCount(0);
     await recent.getByRole('button', { name: 'Clear Recents' }).click();
     await expect(recent).toContainText('No recent places');
-    await maps.getByRole('button', { name: KEY_LABEL }).click();
-    await maps.getByRole('button', { name: 'Remove Key' }).click();
-    await expect(maps.getByRole('form', { name: KEY_LABEL })).toBeVisible();
-    await expect(maps.locator('.pane img')).toHaveCount(0);
+    rejectDefaultKey = false;
+    keys.clear();
+    await keyToggle.click();
+    await form.getByRole('button', { name: 'Use Default Key' }).click();
+    await expect(form).toBeHidden();
+    await expect.poll(() => keys.has(defaultKey)).toBe(true);
+    await expect(tile).toBeVisible();
     result.placePersistence = true;
 
     return { mapsWorkflow: result };

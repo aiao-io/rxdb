@@ -114,13 +114,13 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
       zh: 'CARTO 的 Voyager 和 Dark Matter 地图瓦片，使用 OpenStreetMap 数据。'
     },
     sends: {
-      en: 'Tile coordinates and zoom level, map style, image scale, the desktop origin and your CARTO key.',
-      zh: '瓦片坐标、地图缩放级别和样式、图像倍率、桌面站点的来源，以及你设置的 CARTO 密钥。'
+      en: 'Tile coordinates and zoom level, map style, image scale, the desktop origin and the active CARTO Basemaps key.',
+      zh: '瓦片坐标、地图缩放级别和样式、图像倍率、桌面站点的来源，以及当前使用的 CARTO 底图 key。'
     },
     trigger: 'on-open',
     when: {
-      en: 'With a CARTO key configured, Maps loads tiles when it opens or when you move, zoom or retry loading the map.',
-      zh: '配置 CARTO 密钥后，打开地图、移动或缩放视图以及重试加载时会请求瓦片。'
+      en: 'Maps loads tiles when it opens or when you move, zoom or retry loading the map.',
+      zh: '打开地图、移动或缩放视图以及重试加载时会请求瓦片。'
     },
     apps: ['apps.maps.name']
   },

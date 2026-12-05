@@ -1,4 +1,4 @@
-// 安全边界门禁：web 的构建产物里不能出现密钥。本产品没有服务端，任何密钥形状的字符串出现在产物里都是泄漏。
+// 扫描 web 构建产物里的敏感密钥。
 // 报告只给文件与类型，不回显密钥本身。
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -22,7 +22,7 @@ async function* textFiles(dir) {
 }
 
 /**
- * 扫描 web 构建产物里的密钥形状。
+ * 扫描 web 构建产物里的敏感密钥形状。
  *
  * @param options.distDir web 的构建输出目录；不存在时抛出 `ENOENT`，不当作通过
  * @returns 扫过的文本文件数，与命中的文件（相对 distDir，`/` 分隔）和类型，按文件名排序
@@ -47,5 +47,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const { file, kind } of findings) console.error(`❌ ${file}: ${kind}`);
   if (filesScanned === 0) console.error(`❌ ${shown} 里没有可扫描的文本文件，先构建 aiao-desktop-web`);
   if (findings.length || filesScanned === 0) process.exit(1);
-  console.log(`✅ web 构建产物里没有密钥（${shown}，${filesScanned} 个文本文件）`);
+  console.log(`✅ web 构建产物未命中敏感密钥形状（${shown}，${filesScanned} 个文本文件）`);
 }

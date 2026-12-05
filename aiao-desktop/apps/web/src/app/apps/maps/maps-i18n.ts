@@ -6,8 +6,7 @@ export const MAPS_EN = {
   'apps.maps.applyKey': 'Apply Key',
   'apps.maps.cancelKey': 'Cancel',
   'apps.maps.cartoKey': 'CARTO Basemaps API key',
-  'apps.maps.cartoKeyHint': 'Enter your key to load the basemap. This browser tab remembers it for this session.',
-  'apps.maps.clearKey': 'Remove Key',
+  'apps.maps.cartoKeyHint': 'Enter your own key to use it in this browser tab.',
   'apps.maps.clearRecents': 'Clear Recents',
   'apps.maps.clearSearch': 'Clear Search',
   'apps.maps.coordinatesCopied': 'Coordinates copied',
@@ -49,6 +48,7 @@ export const MAPS_EN = {
     'CARTO tiles could not be loaded. Check your API key and its allowed domains, or retry.',
   'apps.maps.tilesFailed':
     'Some map tiles could not be loaded. Maps requires a network connection and an available map service.',
+  'apps.maps.useDefaultKey': 'Use Default Key',
   'apps.maps.zoomIn': 'Zoom In',
   'apps.maps.zoomOut': 'Zoom Out'
 } as const;
@@ -59,8 +59,7 @@ export const MAPS_ZH = {
   'apps.maps.applyKey': '应用密钥',
   'apps.maps.cancelKey': '取消',
   'apps.maps.cartoKey': 'CARTO 底图 API 密钥',
-  'apps.maps.cartoKeyHint': '输入密钥以载入底图。当前标签页会在本次浏览器会话中记住它。',
-  'apps.maps.clearKey': '移除密钥',
+  'apps.maps.cartoKeyHint': '输入你自己的 key，即可在当前标签页使用。',
   'apps.maps.clearRecents': '清除最近使用',
   'apps.maps.clearSearch': '清除搜索',
   'apps.maps.coordinatesCopied': '已拷贝坐标。',
@@ -100,6 +99,7 @@ export const MAPS_ZH = {
   'apps.maps.sectionFavourites': '个人收藏',
   'apps.maps.tileAccessFailed': '无法载入 CARTO 瓦片。请检查 API 密钥及其允许的域名，或重试。',
   'apps.maps.tilesFailed': '部分地图瓦片无法载入。地图需要网络连接和可用的地图服务。',
+  'apps.maps.useDefaultKey': '恢复默认 key',
   'apps.maps.zoomIn': '放大',
   'apps.maps.zoomOut': '缩小'
 } satisfies Record<keyof typeof MAPS_EN, string>;

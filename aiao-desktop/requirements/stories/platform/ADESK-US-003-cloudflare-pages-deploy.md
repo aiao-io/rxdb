@@ -23,7 +23,7 @@ capabilities: []
 
 ### In Scope
 
-- 托管（[D-16](../../decisions.md#d-16发布到-cloudflare-pages一键发布命令)）：Cloudflare Pages 项目 `aiao-desktop`，生产分支 `main`，生产地址 `https://aiao-desktop.pages.dev`；纯静态，没有 Functions，不带密钥。
+- 托管（[D-16](../../decisions.md#d-16发布到-cloudflare-pages一键发布命令)）：Cloudflare Pages 项目 `aiao-desktop`，生产分支 `main`，生产地址 `https://aiao-desktop.pages.dev`；纯静态，没有 Functions，不带敏感密钥。
 - 随构建发布的托管配置：`apps/web/public/_headers`（全站 COOP / COEP，[D-05](../../decisions.md#d-05终端依赖跨源隔离)；加防嵌入的 `X-Frame-Options: SAMEORIGIN`，D-16）与 `_redirects`（`/saltline.html` 200 改写，[D-15](../../decisions.md#d-15随桌面发布的单文件游戏在同源-iframe-里运行)）。
 - 一键命令 `aiao-desktop:deploy`：依赖正式构建与密钥扫描，然后检查产物、首次发布时新建项目、上传、线上对账；`--dry-run` 只检查，`--preview` 发到 Preview 分支。
 - 线上对账：部署地址逐文件比字节并检查每个响应的 COOP / COEP / X-Frame-Options，要求立即一致；生产地址与项目已绑定的自定义域名核对入口页，传播窗口里还回上一版部署时有界地等；新项目的子域名证书未就绪时等待。
