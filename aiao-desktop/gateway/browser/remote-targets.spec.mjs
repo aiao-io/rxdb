@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chromium, expect } from 'playwright/test';
+import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
+import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
+import { loopbackCertificate } from '../test-support/loopback-certificate.mjs';
+import { modelGateway, textReply } from '../test-support/model-fixture.mjs';
+
+test('设置中登记的授权目标刷新后保持原身份，登记时显示未连接', async t => {
+  const certificate = await loopbackCertificate(t);
+  const desktop = await startDesktopServer({ tls: certificate.server });
+  t.after(() => desktop.close());
+  assert.equal(new URL(desktop.origin).protocol, 'https:');
+  let finish = true;
+  const { gateway } = await modelGateway(
+    t,
+    desktop.origin,
+    (body, res) => textReply(body, res, finish),
+    certificate.tls
+  );
+  assert.equal(new URL(gateway.url).protocol, 'https:');
+  const browser = await chromium.launch({
+    args: ['--disable-gpu', `--ignore-certificate-errors-spki-list=${certificate.publicKeyHash}`]
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
+  const contacts = [];
+  await page.route('https://build.example.invalid/**', route => {
+    contacts.push(route.request().url());
+    return route.abort();
+  });
+  const { win, launch, restored } = createHelpers(page);
+  await page.goto(desktop.origin + '/?boot=0');
+  await win('finder').waitFor();
+  await launch('Settings');
+  const settings = win('settings');
+  await settings.locator('[data-sec="network"]').click();
+  const pane = settings.getByRole('region', { name: 'Remote targets' });
+  await expect(pane).toContainText('No registered targets');
+  async function fill(address) {
+    await pane.getByLabel('Target name').fill('Build node');
+    await pane.getByLabel('Operating system').fill('Linux');
+    await pane.getByLabel('Gateway address').fill(address);
+    await pane.getByRole('checkbox', { name: 'Coding', exact: true }).check();
+  }
+  await fill('https://build.example.invalid');
+  await pane.getByRole('button', { name: 'Register target' }).click();
+  await expect(pane.locator('[data-target-id]')).toHaveCount(0);
+  await pane.getByLabel('I authorize this target and the selected capabilities').check();
+  await pane.getByRole('button', { name: 'Register target' }).click();
+  const row = pane.locator('[data-target-id]');
+  await expect(row).toContainText('Disconnected');
+  await expect(row).toContainText('Linux');
+  await expect(row).toContainText('Coding');
+  const id = await row.getAttribute('data-target-id');
+  await fill('https://build.example.invalid/');
+  await pane.getByLabel('I authorize this target and the selected capabilities').check();
+  await pane.getByRole('button', { name: 'Register target' }).click();
+  await expect(pane.getByRole('alert')).toHaveText('This gateway address is already registered.');
+  await page.reload();
+  await restored();
+  await expect(pane).toBeVisible();
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute('data-target-id', id);
+  await expect(row).toContainText('https://build.example.invalid');
+  await fill(gateway.url);
+  await pane.getByLabel('I authorize this target and the selected capabilities').check();
+  await pane.getByRole('button', { name: 'Register target' }).click();
+  const local = row.filter({ hasText: gateway.url });
+  const localId = await local.getAttribute('data-target-id');
+  assert.notEqual(localId, id);
+  async function pair(code) {
+    await local.getByLabel('Pairing code').fill(code);
+    await local.getByRole('button', { name: 'Connect', exact: true }).click();
+  }
+  await pair('invalid');
+  await expect(local).toContainText('Pairing rejected');
+  await expect(local.locator('[data-connection-id]')).toHaveCount(0);
+  await pair(gateway.issue());
+  await expect(local).toContainText('Connected');
+  const lease = local.locator('[data-connection-id]');
+  const first = await lease.textContent();
+  assert.ok(first);
+  await local.getByRole('button', { name: 'Disconnect' }).click();
+  await expect(local).toContainText('Disconnected');
+  await expect(lease).toHaveCount(0);
+  await pair(gateway.issue());
+  await expect(lease).toBeVisible();
+  assert.notEqual(await lease.textContent(), first);
+  await expect(local).toHaveAttribute('data-target-id', localId);
+  await expect(row.filter({ hasText: 'https://build.example.invalid' })).toContainText('Disconnected');
+  await launch('Remote Coding');
+  const coding = win('coding');
+  await expect(coding.locator('[data-connected-target]')).toContainText('Build node');
+  await expect(coding.locator('[data-connected-target]')).toContainText(gateway.url);
+  await expect(coding.getByRole('status')).toHaveText('Connected');
+  await coding.getByLabel('Message').fill('Hello registered target');
+  await coding.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(coding.locator('[data-reply]')).toHaveText('桌面', { timeout: 20_000 });
+  finish = false;
+  await expect(coding.getByRole('status')).toHaveText('Connected');
+  await coding.getByLabel('Message').fill('Recover the partial turn');
+  await coding.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(
+    coding.locator('article').filter({ hasText: 'Recover the partial turn' }).locator('[data-reply]')
+  ).toHaveText('桌面', { timeout: 20_000 });
+  gateway.revoke();
+  await expect(coding.getByRole('status')).toHaveText('Disconnected');
+  await coding.getByRole('combobox', { name: 'Target', exact: true }).selectOption(localId);
+  await coding.getByLabel('Pairing code').fill(gateway.issue());
+  await coding.getByRole('button', { name: 'Connect', exact: true }).click();
+  const history = coding.getByRole('region', { name: 'Conversation history' });
+  await expect(history).toContainText('Recover the partial turn');
+  await expect(history).toContainText('桌面');
+  await expect(history).toContainText('Reply interrupted');
+  assert.deepEqual(contacts, []);
+});

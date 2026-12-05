@@ -31,6 +31,52 @@ describe('openOpfsWithRetry', () => {
     expect(sleep.mock.calls.map(([ms]) => ms)).toEqual(OPFS_OPEN_RETRY_DELAYS_MS.slice(0, 2));
   });
 
+  it('VFS 等待句柄超时后，探针确认释放才重新打开', async () => {
+    const held = new RxDBAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
+    const open = vi.fn().mockRejectedValueOnce(held).mockResolvedValue('db');
+    const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
+    const isAccessHandleBusy = vi.fn<() => Promise<boolean>>().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+    await expect(openOpfsWithRetry(open, { fileName: 'a.sqlite', sleep, isAccessHandleBusy })).resolves.toBe('db');
+
+    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual(OPFS_OPEN_RETRY_DELAYS_MS.slice(0, 2));
+    expect(isAccessHandleBusy).toHaveBeenCalledTimes(2);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(isAccessHandleBusy.mock.invocationCallOrder[1]).toBeLessThan(open.mock.invocationCallOrder[1]);
+  });
+
+  it('VFS 等待句柄超时且句柄始终被占用：保留已分类的错误，不重复启动 VFS 的等待', async () => {
+    const held = new RxDBAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
+    const open = vi.fn().mockRejectedValue(held);
+    const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
+    const isAccessHandleBusy = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+
+    await expect(
+      openOpfsWithRetry(open, { fileName: 'a.sqlite', delaysMs: [50, 100], sleep, isAccessHandleBusy })
+    ).rejects.toBe(held);
+
+    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([50, 100]);
+    expect(isAccessHandleBusy).toHaveBeenCalledTimes(2);
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it('探针确认释放后重新打开再次失败：抛出新错误，不重置重试窗口', async () => {
+    const held = new RxDBAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
+    const later = cantOpen();
+    const open = vi.fn().mockRejectedValueOnce(held).mockRejectedValue(later);
+
+    await expect(
+      openOpfsWithRetry(open, {
+        fileName: 'a.sqlite',
+        delaysMs: [50],
+        sleep: () => Promise.resolve(),
+        isAccessHandleBusy: () => Promise.resolve(false)
+      })
+    ).rejects.toBe(later);
+
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
   // 新建 VFS 时它先删别的实例留下的临时目录（`.ahp-*`），判据只看目录的锁：上一个页面的 Worker 正在销毁时锁先放、
   // 临时文件的句柄后关，`removeEntry` 就抛这个——与库文件的 `SQLITE_CANTOPEN` 是同一场竞态
   it('新建 VFS 时删临时目录撞上没关的句柄（NoModificationAllowedError）：同样按退避重试', async () => {
@@ -56,6 +102,22 @@ describe('openOpfsWithRetry', () => {
     ).rejects.toBe(failure);
     expect(open).toHaveBeenCalledTimes(1);
     expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    new RxDBAdapterSqliteError('adapter disconnected', { code: 'adapter_disconnected', cause: cantOpen() }),
+    new RxDBAdapterSqliteError('file is not a database', { cause: { code: 26 } })
+  ])('其它适配器错误原样抛出：$message', async failure => {
+    const open = vi.fn().mockRejectedValue(failure);
+    const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
+    const isAccessHandleBusy = vi.fn<() => Promise<boolean>>();
+
+    await expect(
+      openOpfsWithRetry(open, { fileName: 'a.sqlite', delaysMs: [50], sleep, isAccessHandleBusy })
+    ).rejects.toBe(failure);
+    expect(open).toHaveBeenCalledOnce();
+    expect(sleep).not.toHaveBeenCalled();
+    expect(isAccessHandleBusy).not.toHaveBeenCalled();
   });
 
   it('重试用尽、句柄仍被占用：报占用，原错误挂在 cause 上', async () => {

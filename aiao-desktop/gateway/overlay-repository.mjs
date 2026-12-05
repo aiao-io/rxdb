@@ -1,0 +1,67 @@
+import { execFile } from 'node:child_process';
+import { lstat } from 'node:fs/promises';
+import { isAbsolute, join } from 'node:path';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+const github =
+  /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([a-z\d-]+)\/([a-z\d_.-]+)\/?$/iu;
+
+export function worktreeGit(directory) {
+  if (!isAbsolute(directory)) throw new Error('Select an absolute Git worktree directory');
+  return async (...args) => {
+    try {
+      const { stdout } = await run(
+        'git',
+        [
+          '--no-optional-locks',
+          '--git-dir',
+          join(directory, '.git'),
+          '--work-tree',
+          directory,
+          '-c',
+          'core.fsmonitor=false',
+          ...args
+        ],
+        {
+          cwd: directory,
+          timeout: 5000,
+          maxBuffer: 4 * 1024 * 1024,
+          env: {
+            PATH: process.env.PATH,
+            GIT_CONFIG_NOSYSTEM: '1',
+            GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null'
+          }
+        }
+      );
+      return stdout.replace(/\r?\n$/u, '');
+    } catch (error) {
+      if (error.code === 1) return null;
+      throw new Error('Could not read the selected Git worktree', { cause: error });
+    }
+  };
+}
+
+/** 只读取操作者选定工作树的身份，私有地址和凭据不会进入配对信息。 */
+export async function readOverlayRepository(directory) {
+  const git = worktreeGit(directory);
+  try {
+    await lstat(join(directory, '.git'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+  const url = await git('config', '--local', '--get', 'remote.origin.url');
+  const match = url?.match(github);
+  const repo = match?.[2].replace(/\.git$/iu, '');
+  if (!repo || /^\.{1,2}$/u.test(repo)) return null;
+  const ref = await git('symbolic-ref', '--quiet', 'HEAD');
+  if (!ref?.startsWith('refs/heads/')) return null;
+  const baseCommit = await git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+  if (!baseCommit) return null;
+  return {
+    origin: `https://github.com/${match[1].toLowerCase()}/${repo.toLowerCase()}`,
+    branch: ref.slice(11),
+    baseCommit
+  };
+}

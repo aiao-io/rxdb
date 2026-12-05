@@ -36,6 +36,11 @@ test('默认 targets 与 package.json 的 test-all 逐个对齐（含顺序）',
   assert.deepEqual(parseArgs([]).targets, testAllTargets);
 });
 
+test('test-all 不把默认并行数写进 Nx 参数，调用者可覆盖为串行', () => {
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.doesNotMatch(scripts['test-all'], /(?:^|\s)--(?:parallel|maxParallel|max-parallel)(?:=|\s)/u);
+});
+
 test('formatNxLog 清除控制字符并压缩连续空行', () => {
   const formatted = formatNxLog(failedLog);
 

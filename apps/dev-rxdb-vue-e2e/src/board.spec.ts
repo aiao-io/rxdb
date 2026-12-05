@@ -447,6 +447,8 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
   });
 
   test('AC#11：每次改动一个事务——逐次撤销 / 重做；新编辑清空 redo；重开后不可撤销', async ({ boardPage: page }) => {
+    // 固定本地当天 2026-10-19：截止日派生状态（今天到期 / 已逾期前缀）不干扰撤销栈的日期断言（AC#12 同款做法）
+    await page.clock.install({ time: new Date(2026, 9, 19, 10, 0, 0) });
     await startWithSeed(page);
     // 种子的写入也异步进撤销栈：先 reload 清空会话历史
     await page.reload();

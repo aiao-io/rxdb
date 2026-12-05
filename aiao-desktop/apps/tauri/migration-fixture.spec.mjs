@@ -1,0 +1,260 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
+import {
+  captureCrossSchemaSource,
+  prepareMigrationFixtures,
+  verifyCrossSchemaUpgrade,
+  verifyMigrationWorkspace
+} from './migration-fixture.mjs';
+
+const dbName = 'rxdb-data/aiao-desktop.sqlite';
+const bodies = 'rxdb-files/aiao-desktop-files';
+function fixture(t, { id = 'io.aiao.desktop.workspace-test', active = false, version = schemaSnapshot.version } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'adesk-migration-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const source = join(root, id, 'workspace');
+  mkdirSync(join(source, 'rxdb-data'), { recursive: true });
+  mkdirSync(join(source, bodies), { recursive: true });
+  writeFileSync(join(source, bodies, 'fixture.bin'), 'Only synthetic content.');
+  using registry = new DatabaseSync(join(source, 'workspace-state.sqlite'));
+  registry.exec(`CREATE TABLE workspace_metadata(key TEXT PRIMARY KEY, value TEXT);
+    CREATE TABLE retained_for_reinstall(id INTEGER PRIMARY KEY);`);
+  if (active) registry.exec(`INSERT INTO workspace_metadata VALUES ('aiao-desktop:data-location', '{}');`);
+  using db = new DatabaseSync(join(source, dbName));
+  db.exec(`CREATE TABLE "desktop$system_preference" (key TEXT PRIMARY KEY, value TEXT);
+    INSERT INTO "desktop$system_preference" VALUES ('schema:desktop', '{"version":${version},"build":"fixture","upgradedAt":1}'),
+      ('windows:layout:finder', '{"home":"stevejobs"}'), ('system:settings', '{"appearance":"dark"}');
+    CREATE TABLE "desktop$desktop_file" (id TEXT PRIMARY KEY,name TEXT,type TEXT,parentId TEXT,content_id TEXT);
+    INSERT INTO "desktop$desktop_file" VALUES ('users','Users','folder',NULL,NULL),
+      ('home','stevejobs','folder','users',NULL),('probe','Native-Only.txt','file','home','body');
+    CREATE TABLE "storage$storage_file_meta" (id TEXT PRIMARY KEY,opfs_path TEXT);
+    INSERT INTO "storage$storage_file_meta" VALUES ('body','fixture.bin');`);
+  return { source, root };
+}
+
+function migrationRecord(db) {
+  return db
+    .prepare(
+      `SELECT json_extract(value, '$.version') AS version
+    FROM "desktop$system_preference" WHERE key='schema:desktop'`
+    )
+    .get().version;
+}
+
+function checkFixtures(t, version) {
+  const { root, source } = fixture(t, { version });
+  const before = readFileSync(join(source, dbName));
+  const output = join(root, 'output');
+  const report = prepareMigrationFixtures(source, output);
+  assert.deepEqual(readFileSync(join(source, dbName)), before);
+  assert.equal(report.fromVersion, version);
+  assert.equal(report.fixtureVersion, 2026112101);
+  assert.equal(report.windowsRuntime, 'not-run');
+  assert.notEqual(report.blockedDbSha256, report.retryDbSha256);
+  for (const name of ['blocked', 'retry']) {
+    using db = new DatabaseSync(join(output, name, dbName));
+    assert.equal(migrationRecord(db), 2026112101);
+    assert.equal(db.prepare(`SELECT name FROM "desktop$desktop_file" WHERE id='home'`).get().name, 'prasenjit');
+    assert.equal(readFileSync(join(output, name, bodies, 'fixture.bin'), 'utf8'), 'Only synthetic content.');
+    const bump = () =>
+      db
+        .prepare(
+          `UPDATE "desktop$system_preference" SET value=json_set(value, '$.version', ?)
+      WHERE key='schema:desktop'`
+        )
+        .run(version);
+    if (name === 'blocked') assert.throws(bump, /block migration record/u);
+    else assert.doesNotThrow(bump);
+  }
+  assert.throws(() => prepareMigrationFixtures(source, output), /exist/u);
+}
+
+test('当前 schema 生成两个旧库，不改原库且只有失败夹具阻断迁移记录', t => {
+  checkFixtures(t, schemaSnapshot.version);
+});
+
+test('已归档候选的历史 schema 仍可复现', t => {
+  checkFixtures(t, 2026120101);
+});
+
+test('即使版本号匹配也拒绝不完整的版本记录', t => {
+  const { source, root } = fixture(t, { version: 2026120101 });
+  {
+    using db = new DatabaseSync(join(source, dbName));
+    db.exec(`UPDATE "desktop$system_preference" SET value='{"version":2026120101}' WHERE key='schema:desktop'`);
+  }
+  assert.throws(() => prepareMigrationFixtures(source, join(root, 'output')), /schema/u);
+});
+
+test('拒绝正式标识、已迁移源、残留 WAL、目录链接以及把夹具写回源', t => {
+  const { root, source } = fixture(t);
+  const output = join(root, 'output');
+  assert.throws(() => prepareMigrationFixtures(fixture(t, { id: 'io.aiao.desktop' }).source, output), /isolated/u);
+  assert.throws(() => prepareMigrationFixtures(fixture(t, { active: true }).source, output), /registry/u);
+  assert.throws(() => prepareMigrationFixtures(fixture(t, { version: 123 }).source, output), /schema/u);
+  assert.throws(() => prepareMigrationFixtures(source, join(source, 'nested')), /outside/u);
+  const wal = join(source, `${dbName}-wal`);
+  writeFileSync(wal, 'pending');
+  assert.throws(() => prepareMigrationFixtures(source, output), /WAL/u);
+  rmSync(wal);
+  symlinkSync(join(source, bodies, 'fixture.bin'), join(source, bodies, 'link.bin'));
+  assert.throws(() => prepareMigrationFixtures(source, output), /regular/u);
+});
+
+const generation = '0123456789ab';
+const activeDb = `rxdb-data/aiao-desktop-${generation}.sqlite`;
+const activeBodies = `rxdb-files/aiao-desktop-files-${generation}`;
+
+function lifecycleFixture(t) {
+  const { root, source } = fixture(t);
+  const output = join(root, 'output');
+  const report = prepareMigrationFixtures(source, output);
+  const parent = join(root, 'scenario', report.candidateId);
+  mkdirSync(parent, { recursive: true });
+  return { report, output, workspace: join(parent, 'workspace') };
+}
+
+function activate(workspace, version) {
+  cpSync(join(workspace, dbName), join(workspace, activeDb));
+  cpSync(join(workspace, bodies), join(workspace, activeBodies), { recursive: true });
+  using data = new DatabaseSync(join(workspace, activeDb));
+  data.exec(`UPDATE "desktop$desktop_file" SET name='stevejobs' WHERE id='home'`);
+  data
+    .prepare(`UPDATE "desktop$system_preference" SET value=json_set(value, '$.version', ?) WHERE key='schema:desktop'`)
+    .run(version);
+  using registry = new DatabaseSync(join(workspace, 'workspace-state.sqlite'));
+  registry
+    .prepare('INSERT INTO workspace_metadata VALUES (?, ?)')
+    .run('aiao-desktop:data-location', JSON.stringify({ version: 1, active: generation, previous: null }));
+}
+
+test('失败取证要求原库与文稿不变、登记为空、没有残留代际', t => {
+  const { report, output, workspace } = lifecycleFixture(t);
+  cpSync(join(output, 'blocked'), workspace, { recursive: true });
+  const before = readFileSync(join(workspace, dbName));
+  const evidence = verifyMigrationWorkspace(workspace, report, 'blocked');
+  assert.equal(evidence.base.schema, report.fixtureVersion);
+  assert.equal(evidence.base.dbSha256, report.blockedDbSha256);
+  assert.equal(evidence.active, null);
+  assert.equal(evidence.runtime, 'not-verified');
+  assert.deepEqual(readFileSync(join(workspace, dbName)), before);
+  writeFileSync(join(workspace, `${activeDb}-wal`), 'residual');
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'blocked'), /generation/u);
+  rmSync(join(workspace, `${activeDb}-wal`));
+  {
+    using registry = new DatabaseSync(join(workspace, 'workspace-state.sqlite'));
+    registry.exec(`INSERT INTO workspace_metadata VALUES ('aiao-desktop:restore-pending', '{}')`);
+  }
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'blocked'), /registry/u);
+});
+
+test('成功取证要求登记切到唯一新代际，两个数据库与探针内容均符合预期', t => {
+  const { report, output, workspace } = lifecycleFixture(t);
+  cpSync(join(output, 'retry'), workspace, { recursive: true });
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'retry'), /registry/u);
+  activate(workspace, report.fromVersion);
+  const checked = verifyMigrationWorkspace(workspace, report, 'retry');
+  assert.equal(checked.base.home, 'prasenjit');
+  assert.equal(checked.active.home, 'stevejobs');
+  assert.equal(checked.active.schema, report.fromVersion);
+  assert.equal(checked.active.probeBodySha256, report.probeBodySha256);
+  const body = join(workspace, activeBodies, 'fixture.bin');
+  writeFileSync(body, 'Changed body.');
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'retry'), /probe body/u);
+  rmSync(body);
+  symlinkSync(join(workspace, bodies, 'fixture.bin'), body);
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'retry'), /regular/u);
+});
+
+test('原地移除触发器后，以重新启动前独立记录的基础库摘要为准', t => {
+  const { report, output, workspace } = lifecycleFixture(t);
+  cpSync(join(output, 'blocked'), workspace, { recursive: true });
+  {
+    using db = new DatabaseSync(join(workspace, dbName));
+    db.exec('DROP TRIGGER aiao_qa_block_migration; PRAGMA wal_checkpoint(TRUNCATE)');
+  }
+  const afterRemoval = createHash('sha256')
+    .update(readFileSync(join(workspace, dbName)))
+    .digest('hex');
+  activate(workspace, report.fromVersion);
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'same-workspace-retry'), /digest/u);
+  assert.throws(
+    () => verifyMigrationWorkspace(workspace, report, 'same-workspace-retry', report.blockedDbSha256),
+    /digest/u
+  );
+  assert.equal(
+    verifyMigrationWorkspace(workspace, report, 'same-workspace-retry', afterRemoval.toUpperCase()).base.dbSha256,
+    afterRemoval
+  );
+  writeFileSync(join(workspace, `${dbName}-journal`), 'uncommitted');
+  assert.throws(() => verifyMigrationWorkspace(workspace, report, 'same-workspace-retry', afterRemoval), /journal/u);
+});
+
+function crossSchemaFixture(t) {
+  const { source } = fixture(t, { version: 2026120101 });
+  const pin = {
+    identity: 'io.aiao.desktop.workspace-test',
+    candidates: [
+      { version: '0.1.1', schema: 2026120101, installer: { sha256: 'a'.repeat(64) } },
+      { version: '0.1.2', schema: 2026120502, installer: { sha256: 'b'.repeat(64) } }
+    ]
+  };
+  return { source, pin };
+}
+
+test('真实跨库验收按旧版关机时基线取证，再核对新版的独立代际、文稿和外观', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  const bytes = readFileSync(join(source, dbName));
+  const baseline = captureCrossSchemaSource(source, pin);
+  assert.equal(baseline.base.schema, 2026120101);
+  assert.equal(baseline.base.appearance, 'dark');
+  assert.equal(baseline.base.dbSha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /registry/u);
+  activate(source, 2026120502);
+  const result = verifyCrossSchemaUpgrade(source, pin, baseline);
+  assert.deepEqual(result.base, baseline.base);
+  assert.equal(result.active.schema, 2026120502);
+  assert.equal(result.active.appearance, 'dark');
+  assert.equal(result.active.probeBodySha256, result.base.probeBodySha256);
+  assert.equal(result.generation, generation);
+  assert.equal(result.runtime, 'not-verified');
+  assert.deepEqual(readFileSync(join(source, dbName)), bytes);
+  assert.throws(() => captureCrossSchemaSource(source, pin), /registry/u);
+});
+
+test('真实跨库验收拒绝同 schema 套件、另一个安装器指纹、旧库变化、损坏正文和外观重置', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  const baseline = captureCrossSchemaSource(source, pin);
+  const base = join(source, dbName);
+  const body = join(source, activeBodies, 'fixture.bin');
+  const originalDb = readFileSync(base);
+  const wrongPin = structuredClone(pin);
+  wrongPin.candidates[1].schema = 2026120101;
+  assert.throws(() => captureCrossSchemaSource(source, wrongPin), /schema/u);
+  activate(source, 2026120502);
+  wrongPin.candidates[1].schema = 2026120502;
+  wrongPin.candidates[1].installer.sha256 = 'c'.repeat(64);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, wrongPin, baseline), /candidate/u);
+  {
+    using db = new DatabaseSync(base);
+    db.exec(`UPDATE "desktop$system_preference" SET value='{}' WHERE key='windows:layout:finder'`);
+  }
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /base.*digest/iu);
+  writeFileSync(base, originalDb);
+  const originalBody = readFileSync(body);
+  writeFileSync(body, 'Changed probe');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /probe body/u);
+  writeFileSync(body, originalBody);
+  {
+    using db = new DatabaseSync(join(source, activeDb));
+    db.exec(`UPDATE "desktop$system_preference" SET value='{"appearance":"auto"}' WHERE key='system:settings'`);
+  }
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /appearance/u);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, { ...baseline, base: undefined }), /baseline/u);
+});

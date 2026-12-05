@@ -13,6 +13,9 @@ export default defineConfig({
     watch: false,
     globals: true,
     environment: 'happy-dom',
+    // 单工作线程校验也要按文件隔离模块，否则已求值的模块会绕过下一份测试的替身。
+    pool: 'forks',
+    execArgv: ['--no-experimental-webstorage'],
     include: ['src/**/*.{test,spec}.ts'],
     setupFiles: ['src/test-setup.ts'],
     reporters: ['default'],

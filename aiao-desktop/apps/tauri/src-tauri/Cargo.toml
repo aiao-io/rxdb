@@ -1,0 +1,24 @@
+[package]
+name = "aiao-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+
+[build-dependencies]
+tauri-build = { version = "=2.7.4", features = [] }
+
+[dependencies]
+aiao-rxdb-tauri = { path = "../../../../packages/rxdb-adapter-tauri/rust" }
+rusqlite = { version = "0.33", features = ["backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tauri-plugin-updater = { version = "=2.14.1", default-features = false, features = ["native-tls", "system-proxy"] }
+tauri = { version = "=2.12.5", features = [] }
+tempfile = "=3.27.0"
+
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+rfd = { version = "=0.16.0", default-features = false }
+
+[dev-dependencies]
+tauri = { version = "=2.12.5", features = ["test"] }

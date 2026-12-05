@@ -15,10 +15,15 @@
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "^typecheck"],
+      "outputs": ["{workspaceRoot}/dist/out-tsc/rxdb-angular/lib"],
       "options": {
         "cwd": "packages/rxdb-angular",
-        "command": "tsc -p tsconfig.spec.json --noEmit --pretty false"
+        "commands": [
+          "tsc --build tsconfig.lib.json --emitDeclarationOnly --pretty false",
+          "tsc -p tsconfig.spec.json --noEmit --pretty false"
+        ],
+        "parallel": false
       }
     },
     "build": {

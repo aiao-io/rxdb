@@ -98,6 +98,22 @@ describe('US-221 · 库文件的同步访问句柄被另一个上下文占着', 
     expect(result.results[0].rows).toEqual([['opened-after-release']]);
   });
 
+  it('已连库的标签页能等到另一个上下文释放同步句柄再读', { timeout: 15000 }, async () => {
+    const dbName = `us221-live-${Date.now()}`;
+    const first = await createSqliteClient(dbName, opfsOptions(spawnSqliteWorker()));
+    await first.execute('CREATE TABLE t(v TEXT)');
+    await first.execute('INSERT INTO t VALUES (?)', ['read-after-release']);
+
+    const second = await createSqliteClient(dbName, opfsOptions(spawnSqliteWorker()));
+    await second.disconnect();
+    const release = await holdAccessHandle(`${dbName}.sqlite`);
+    const delayedRelease = sleep(500).then(release);
+    const result = await first.execute('SELECT v FROM t').finally(() => delayedRelease);
+    await first.disconnect();
+
+    expect(result.results[0].rows).toEqual([['read-after-release']]);
+  });
+
   it('占着的一方一直不放：在重试上限内失败，报句柄被占用', { timeout: 15000 }, async () => {
     const dbName = `us221-held-${Date.now()}`;
     const release = await holdAccessHandle(`${dbName}.sqlite`);

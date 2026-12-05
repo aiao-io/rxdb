@@ -1,0 +1,74 @@
+import { spawnSync } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, extname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { releaseUrl } from './package.mjs';
+
+const extensions = new Map([
+  ['darwin-aarch64', '.dmg'],
+  ['darwin-x86_64', '.dmg'],
+  ['windows-aarch64', '.exe'],
+  ['windows-x86_64', '.exe']
+]);
+
+const verifierManifest = fileURLToPath(new URL('./release-verifier/Cargo.toml', import.meta.url));
+
+function verifyInstaller(platform, file, version, signature) {
+  const result = spawnSync(
+    'cargo',
+    ['run', '--locked', '--quiet', '--release', '--manifest-path', verifierManifest, '--', file, version],
+    { input: signature, encoding: 'utf8' }
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`The ${platform} installer signature check failed: ${result.stderr.trim()}`);
+  const checks = /^([a-f0-9]{64}) ([1-9]\d*)$/u.exec(result.stdout.trim());
+  if (!checks) throw new Error(`The ${platform} installer verifier returned invalid integrity data.`);
+  return { sha256: checks[1], bytes: Number(checks[2]) };
+}
+
+async function packageEntry(platform, artifact, version, directory) {
+  const extension = extensions.get(platform);
+  if (!extension) throw new Error(`Unknown installer platform: ${platform}`);
+  const file = resolve(directory, artifact.file);
+  const url = releaseUrl(artifact.url);
+  if (extname(file).toLowerCase() !== extension || extname(url.pathname).toLowerCase() !== extension)
+    throw new Error(`${platform} requires a ${extension} installer.`);
+  const signature = (await readFile(`${file}.sig`, 'utf8')).trim();
+  const checks = verifyInstaller(platform, file, version, signature);
+  return { platform, asset: { url: url.href, signature }, installer: { url: url.href, ...checks } };
+}
+
+async function assembleRelease({ version, source, platforms }, directory) {
+  if (!process.env.AIAO_DESKTOP_UPDATE_PUBLIC_KEY?.trim())
+    throw new Error('Set AIAO_DESKTOP_UPDATE_PUBLIC_KEY to the Tauri signer public key used by the app.');
+  if (typeof version !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u.test(version))
+    throw new Error('Set the stable installer version as major.minor.patch.');
+  releaseUrl(source);
+  const entries = Object.entries(platforms ?? {});
+  if (!entries.length) throw new Error('Provide at least one signed installer.');
+  const items = [];
+  for (const [platform, artifact] of entries) items.push(await packageEntry(platform, artifact, version, directory));
+  return {
+    update: { version, platforms: Object.fromEntries(items.map(({ platform, asset }) => [platform, asset])) },
+    installers: {
+      version,
+      source,
+      platforms: Object.fromEntries(items.map(({ platform, installer }) => [platform, installer]))
+    }
+  };
+}
+
+if (import.meta.main) {
+  const [, , input, output] = process.argv;
+  if (!input || !output) throw new Error('Pass the release input JSON and the output directory.');
+  const inputPath = resolve(input);
+  const { update, installers } = await assembleRelease(
+    JSON.parse(await readFile(inputPath, 'utf8')),
+    dirname(inputPath)
+  );
+  await mkdir(output, { recursive: true });
+  await Promise.all([
+    writeFile(resolve(output, 'latest.json'), `${JSON.stringify(update, null, 2)}\n`),
+    writeFile(resolve(output, 'installers.json'), `${JSON.stringify(installers, null, 2)}\n`)
+  ]);
+}
