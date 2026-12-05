@@ -131,7 +131,8 @@ test(
     await expect(rows.nth(0)).toContainText(t('合并：{v0}', { v0: '他人二' }));
     await expect(rows.nth(1)).toContainText(t('合并：{v0}', { v0: '他人一' }));
     await expect(rows.nth(0)).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: admin.email }));
-    await expect(notice).not.toContainText('Merge ');
+    // 原始提交说明「Merge 〈标题〉」不能漏出来；按单词边界匹配，英文词条「Merged」不算（字符串写法会被规整掉末尾空格，英文下就会误判）
+    await expect(notice).not.toContainText(/\bMerge\b/);
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     // 之后的那次合并没有落地：↓N 为 1；轮次不变
     await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });

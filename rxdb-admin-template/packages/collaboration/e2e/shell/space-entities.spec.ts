@@ -233,7 +233,7 @@ test('团队空间从资产弹窗新建分类，两条记录都写入当前工�
   await fillField(page, '名称', '团队打印机');
 
   const category = field(page, '分类');
-  await category.getByRole('button', { name: t('新建{p0}').replace('{p0}', t('分类')), exact: true }).click();
+  await category.getByRole('button', { name: t('新建分类'), exact: true }).click();
   const categoryDialog = page
     .locator('.entity-detail-dialog')
     .filter({ has: field(page, '分类名') })

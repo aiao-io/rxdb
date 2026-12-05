@@ -4,7 +4,7 @@ name: Admin fullstack e2e (shards)
 # 就被取消，拿不到完整结果。这里按 Playwright project × 分片并行跑，每片约 80 条，给 requirements 里各故事的验收证据。
 #
 # 只在本文件自己变动时触发，不随每次推送运行；要重跑就把下面 rerun 的数字加一。收口之后删除本文件。
-# rerun: 2
+# rerun: 3
 # 按 `--project` 跑时 e2e-own-stack.sh 会跳过三端比对（分片后每端只有一部分用例，比对没有意义）；完整入口的比对仍由
 # ci-template.yml 的 `e2e (rxdb-admin-template-fullstack)` 负责。
 on:
