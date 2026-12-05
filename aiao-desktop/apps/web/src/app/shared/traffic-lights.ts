@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 
 import { DesktopWindow } from '../services/desktop-window';
 import { WindowManager } from '../services/window-manager';
@@ -30,6 +30,7 @@ import { Icon } from './icon';
     <button
       class="m"
       [attr.aria-label]="i18n.t('shell.window.minimize')"
+      [disabled]="closeOnly()"
       (click)="minimize($event)"
       data-w="min"
       tabindex="0"
@@ -40,6 +41,7 @@ import { Icon } from './icon';
     <button
       class="f"
       [attr.aria-label]="i18n.t('shell.window.zoom')"
+      [disabled]="closeOnly()"
       (click)="zoom($event)"
       data-w="zoom"
       tabindex="0"
@@ -53,6 +55,7 @@ export class TrafficLights {
   private readonly win = inject(DesktopWindow);
   private readonly wm = inject(WindowManager);
   protected readonly i18n = useI18n();
+  readonly closeOnly = input(false);
 
   protected close(event: MouseEvent): void {
     event.stopPropagation();

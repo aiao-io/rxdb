@@ -2,6 +2,7 @@ import { Signal, Type, WritableSignal, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 
 import { DesktopAppDefinition, DesktopAppId, DesktopOpenOptions, RestoreOptions } from './desktop-apps';
+import type { FsNode } from './file-system';
 import { MenuSection } from './menu';
 
 export interface WindowBox {
@@ -70,6 +71,8 @@ export class DesktopWindow {
   readonly afterResize = new Subject<void>();
   /** 关闭动画开始前触发，应用在这里释放资源。 */
   readonly beforeClose = new Subject<void>();
+  /** 显式打开文件时更新，已运行的窗口也会收到再次打开同一文件的请求。 */
+  readonly fileRequest = signal<{ readonly node: FsNode } | null>(null);
   readonly minWidth: number;
   readonly minHeight: number;
   /**

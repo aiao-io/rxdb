@@ -49,9 +49,13 @@ export const scrollingHeaders = {
     await finder.getByRole('button', { name: 'List', exact: true }).click();
     const tableHeader = finder.locator('.fv-list-wrap .hd');
     await expect(tableHeader.getByRole('button')).toHaveCount(4);
+    const toolbarBox = await toolbar.boundingBox();
+    const toolbarBottom = toolbarBox.y + toolbarBox.height;
+    expect((await tableHeader.boundingBox()).y).toBeCloseTo(toolbarBottom, 0);
     await expectScrollUnder(toolbar, finder.locator('.fv-list-scroll'), finder.locator('.fv-list .r').first());
+    expect((await tableHeader.boundingBox()).y).toBeCloseTo(toolbarBottom, 0);
     await expect(tableHeader).not.toHaveCSS('backdrop-filter', 'none');
-    await expect(tableHeader.getByRole('button', { name: 'Sort by Name' })).toBeVisible();
+    await tableHeader.getByRole('button', { name: 'Sort by Name' }).click({ trial: true });
 
     await finder.getByRole('button', { name: 'Columns', exact: true }).click();
     const column = finder.locator('cdk-virtual-scroll-viewport.col').last();

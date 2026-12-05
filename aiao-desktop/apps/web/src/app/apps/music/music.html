@@ -55,8 +55,8 @@
         <div class="mu-hd">
           <h2 data-mtitle>{{ title() }}</h2>
           <span data-mcount>{{ count() }}</span>
-          @if (audioFailed()) {
-            <p role="alert">{{ i18n.t('apps.music.audioFailed') }}</p>
+          @if (playbackError(); as error) {
+            <p role="alert">{{ i18n.t(error) }}</p>
           }
         </div>
         <div data-mbody style="flex: 1; display: flex; flex-direction: column; min-height: 0">
@@ -70,7 +70,7 @@
                 <div
                   class="mu-song"
                   [attr.data-si]="row.index"
-                  [class.on]="row.index === index()"
+                  [class.on]="!fileName() && row.index === index()"
                   [class.pick]="row.index === picked()"
                   (click)="picked.set(row.index)"
                   (contextmenu)="menu($event, row)"
@@ -113,7 +113,7 @@
                 <div
                   class="alb"
                   [attr.data-al]="album.position"
-                  [class.on]="song()?.album === album.position"
+                  [class.on]="!fileName() && song()?.album === album.position"
                   (click)="playAlbum(album.position)"
                   (keydown.enter)="playAlbum(album.position)"
                   tabindex="-1"
@@ -131,9 +131,10 @@
         </div>
       </div>
     </div>
+    <audio #fileAudio [volume]="system.volume()" [muted]="system.muted()"></audio>
     <div class="mu-bar">
       <div class="ctl">
-        <button [attr.aria-label]="i18n.t('apps.music.previous')" (click)="skip(-1)" data-c="prev" tabindex="0">
+        <button [attr.aria-label]="i18n.t('apps.music.previous')" [disabled]="!!fileName()" (click)="skip(-1)" data-c="prev" tabindex="0">
           <svg appIcon="g-bwd"></svg>
         </button>
         <button
@@ -145,11 +146,13 @@
         >
           <svg [appIcon]="playing() ? 'g-pause' : 'g-play'"></svg>
         </button>
-        <button [attr.aria-label]="i18n.t('apps.music.next')" (click)="skip(1)" data-c="next" tabindex="0">
+        <button [attr.aria-label]="i18n.t('apps.music.next')" [disabled]="!!fileName()" (click)="skip(1)" data-c="next" tabindex="0">
           <svg appIcon="g-fwd"></svg>
         </button>
       </div>
-      @if (song(); as current) {
+      @if (fileName(); as name) {
+        <div class="meta"><b data-npt [title]="name">{{ name }}</b></div>
+      } @else if (song(); as current) {
         <div class="cv" data-npcv><app-album-art [index]="current.album" /></div>
         <div class="meta">
           <b data-npt>{{ current.title }}</b>

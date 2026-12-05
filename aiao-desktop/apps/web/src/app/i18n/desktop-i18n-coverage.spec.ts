@@ -16,6 +16,7 @@ import { ABOUT_EN, ABOUT_ZH } from './about-catalog';
 import { CALCULATOR_EN, CALCULATOR_ZH } from './calculator-catalog';
 import { CODING_EN, CODING_ZH } from './coding-catalog';
 import { DISK_UTILITY_EN, DISK_UTILITY_ZH } from './disk-utility-catalog';
+import { EXTERNAL_CONTENT_EN, EXTERNAL_CONTENT_ZH } from './external-content-catalog';
 import { HELP_EN, HELP_ZH } from './help-catalog';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 import { DESKTOP_MESSAGES_ZH } from './messages-zh';
@@ -69,6 +70,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(DESKTOP_MESSAGES_EN),
       ...Object.keys(HELP_EN),
       ...Object.keys(ABOUT_EN),
+      ...Object.keys(EXTERNAL_CONTENT_EN),
       ...Object.keys(BOOKS_EN),
       ...Object.keys(CALCULATOR_EN),
       ...Object.keys(CODING_EN),
@@ -91,6 +93,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(DESKTOP_MESSAGES_ZH),
       ...Object.keys(HELP_ZH),
       ...Object.keys(ABOUT_ZH),
+      ...Object.keys(EXTERNAL_CONTENT_ZH),
       ...Object.keys(BOOKS_ZH),
       ...Object.keys(CALCULATOR_ZH),
       ...Object.keys(CODING_ZH),

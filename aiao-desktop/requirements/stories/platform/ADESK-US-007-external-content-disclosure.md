@@ -24,7 +24,7 @@ capabilities: []
 ### In Scope
 
 - **外网依赖清单**：[D-04](../../decisions.md#d-04外网内容可缺失) 列出的每一项都写明第三方主机、用途、会发送的数据和触发方式（打开应用就请求，还是用户操作后才请求）。所有请求至少让第三方看到用户的 IP；Safari 直接向目标站点请求原页，地名搜索会把搜索词发给 Nominatim。
-- **桌面里能找到说明**：从桌面内的入口（建议放在「关于本机」）打开一页说明，列出上面的清单；说明 Safari 原站页面使用独立临时会话。
+- 从「帮助 → 桌面帮助 → 外部内容」打开说明页，查看上面的清单和 Safari 原站页面使用独立临时会话的说明。
 - **清单随代码走**：外网主机登记在代码里的一份清单中，说明页由它渲染；D-04 交付后指向这份清单，不再另写一份主机列表。web 源码里出现的外网主机必须在清单里，或在「只是链接、不发请求」的名单里，否则单测失败。
 
 ### Out of Scope
@@ -57,7 +57,7 @@ capabilities: []
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/shared/external-content.ts`（新增）— 外网主机清单：主机、用途、会发送的数据、触发方式。
-- `aiao-desktop/apps/web/src/app/apps/about/` — 说明页入口（建议放在「关于本机」）。
+- `aiao-desktop/apps/web/src/app/components/menubar/desktop-help.ts` 提供说明页入口。
 - `aiao-desktop/apps/web/src/app/apps/safari/` — 原站页面。
 - `aiao-desktop/requirements/decisions.md` — D-04 改为指向清单。
 - `aiao-desktop/apps/e2e/src/smoke.mjs` — 说明页检查组。

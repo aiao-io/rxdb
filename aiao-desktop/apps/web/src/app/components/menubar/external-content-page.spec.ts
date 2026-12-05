@@ -52,7 +52,7 @@ it('来源说明列出本地内容和外网请求，切换语言时同一页的�
   expect(text('.ec-tag')).toBe('打开时请求');
   for (const node of root.querySelectorAll('[data-external-notice], .ec-row p, .ec-links span')) {
     expect(node.textContent).toMatch(/\p{Script=Han}/u);
-    expect(node.textContent).not.toContain('apps.about.sources.');
+    expect(node.textContent).not.toContain('shell.help.externalContent.sources.');
   }
   expect(root.querySelector('a, img, iframe, audio, video')).toBeNull();
   i18n.destroy();

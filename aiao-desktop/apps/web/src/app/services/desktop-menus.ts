@@ -103,12 +103,7 @@ export class DesktopMenus {
       { id: 'about', label: this.t('shell.menu.aboutThisMac'), run: () => this.wm.open('about') },
       '-',
       { id: 'set', label: this.t('shell.menu.systemSettings'), run: () => this.wm.open('settings') },
-      {
-        id: 'store',
-        label: this.t('shell.menu.appStore'),
-        key: this.t('shell.menu.oneUpdate'),
-        run: () => this.toast.show('shell.menu.appStoreMissing')
-      },
+      { id: 'store', label: this.t('shell.menu.appStore'), run: () => this.wm.open('appstore') },
       '-',
       { id: 'recent', label: this.t('shell.menu.recentItems'), submenu: this.recentItems() },
       '-',
@@ -629,7 +624,15 @@ export class DesktopMenus {
   private forceQuitPanel(): void {
     this.popover.openComponent(
       { load: () => import('../components/menubar/force-quit-panel').then(module => module.ForceQuitPanel) },
-      { x: innerWidth / 2 - 140, y: innerHeight / 2 - 140, origin: 'center' }
+      {
+        x: innerWidth / 2 - 170,
+        y: innerHeight / 2 - 148,
+        origin: 'center',
+        focus: true,
+        onClose: reason => {
+          if (RETURNS_FOCUS.has(reason)) this.wm.focusFront();
+        }
+      }
     );
   }
 

@@ -62,13 +62,13 @@ capabilities: []
 
 `sidebarPanes.resizeAndScroll` 逐一验证内置应用的毛玻璃边栏，覆盖分隔线拖动、键盘调宽、滚轮滚动和透明滚动条轨道。`a11y.voice.sidebarKeyboard` 另验证语音备忘录分隔线的 Tab 路径和键盘宽度边界。[边栏冒烟](../../../apps/e2e/src/groups/sidebar-panes.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
-`scrollingHeaders.finder` 和 `scrollingHeaders.settings` 验证 Finder 和系统设置的内容向上滚动时经过毛玻璃标题栏下方，标题栏保持可见并可操作。[滚动冒烟](../../../apps/e2e/src/groups/scrolling-headers.mjs)
+`scrollingHeaders.finder` 和 `scrollingHeaders.settings` 验证 Finder 和系统设置的内容向上滚动时经过毛玻璃标题栏下方，标题栏保持可见并可操作。Finder 列表的列标题在进入列表和滚动后都紧贴工具栏底边，仍可点击排序。[滚动冒烟](../../../apps/e2e/src/groups/scrolling-headers.mjs)
 
 `mediaShelves.books` 验证图书馆加载真实封面、按作者筛选、阅读公版正文、跳转目录、刷新后继续阅读，以及打开与关闭本机文本。`a11y.books` 验证图书馆与阅读器的键盘焦点和无障碍扫描。[图书冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
 `mediaShelves.podcasts` 验证播客首页的 Anyway.FM 精选、196 条单集、目录搜索、透明滚动条、进度条拖动与键盘定位、失败重试、倍速、最小化暂停与本机音频。`a11y.podcasts` 覆盖侧栏、节目详情的键盘访问及无障碍扫描。[媒体冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
-`safariStorage.smartSearch` 验证 Safari 地址栏的收藏格子和分组结果，以及点击收藏、历史和匹配项或用方向键选中后回车能打开对应地址。`safariStorage.tabReordering` 验证标签跟随指针、相邻标签让位、拖至末尾、保持当前页及移出标签栏后取消。[Safari 冒烟](../../../apps/e2e/src/groups/safari-storage.mjs)
+`safariStorage.smartSearch` 验证 Safari 地址栏的收藏格子和分组结果，以及点击收藏、历史和匹配项或用方向键选中后回车能打开对应地址。`safariStorage.tabReordering` 验证标签跟随指针、相邻标签让位、拖至末尾、保持当前页及移出标签栏后取消。`safariStorage.sidebarSpacing` 验证展开 Safari 侧栏后，个人收藏和阅读列表的标题与条目两侧均有留白。[Safari 冒烟](../../../apps/e2e/src/groups/safari-storage.mjs)
 
 ## 技术笔记
 

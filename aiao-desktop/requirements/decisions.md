@@ -20,7 +20,7 @@ US-213 的阶段 A 驱动原型位于 `gateway/`，归产品根 Nx 目标验收�
 
 Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜索结果和从维基共享资源添加的照片、地图瓦片与地名搜索、天气、Safari 的原站网页、网站图标、视频嵌入与维基百科内容、网页字体，都来自外网。CARTO 底图使用用户在地图窗口输入的 Basemaps key。该设置保存在当前标签页的会话存储，浏览器直接向 CARTO 请求瓦片。它们加载失败时应用照常打开，页面不出现错误；冒烟拦截全部外网请求来守住这一点，只放过**外部来源**的资源加载失败的控制台信息：来源按消息的 `location` 或文字里的地址判定，桌面自己来源的加载失败（图标、字体、wasm、chunk 的 404）照常算页面错误；测试主动让某个同源资源失败时要先登记它的地址。Firefox 与 WebKit 里少数完全无法归属来源的消息（应用自己捕获后打印的 `NetworkError…`、`Load failed`）在 D-19 之下只是可选诊断，保留忽略；Chromium 里这类文字一律算错误。外网内容本身的显示效果不在当前验收范围内。
 
-这些请求会让第三方看到用户的 IP；Safari 直接向目标网站请求网页，地名搜索会把搜索词发给对应的第三方。每个外网主机的用途、会发送的数据和触发方式（打开应用就请求，还是用户操作后才请求）登记在代码里的清单 [external-content.ts](../apps/web/src/app/shared/external-content.ts)，主机以它为准，这里不再另列一份。「关于本机」里的 External Content 页由它渲染，web 单测会对账源码里出现的每个外网主机，新增主机必须先登记（[ADESK-US-007](stories/platform/ADESK-US-007-external-content-disclosure.md)）。清单里还登记了集成应用 Aiao Code 的线上页面（[D-10](#d-10应用分三类登记在同一张表里)），它加载失败时由自己的窗口显示原因与重试。
+这些请求会让第三方看到用户的 IP；Safari 直接向目标网站请求网页，地名搜索会把搜索词发给对应的第三方。每个外网主机的用途、会发送的数据和触发方式（打开应用就请求，还是用户操作后才请求）登记在代码里的清单 [external-content.ts](../apps/web/src/app/shared/external-content.ts)，主机以它为准，这里不再另列一份。「桌面帮助」中的「外部内容」页由它渲染，web 单测会对账源码里出现的每个外网主机，新增主机必须先登记（[ADESK-US-007](stories/platform/ADESK-US-007-external-content-disclosure.md)）。清单里还登记了集成应用 Aiao Code 的线上页面（[D-10](#d-10应用分三类登记在同一张表里)），它加载失败时由自己的窗口显示原因与重试。
 
 2026-11-16 按用户要求移除 Safari 阅读模式与 `r.jina.ai` 依赖。普通网址直接由 `credentialless iframe` 加载，使用独立临时会话。网页占满 Safari 内容区。桌面保留 COOP/COEP。站点自己的 X-Frame-Options / CSP 限制仍然有效，不从白名单或 iframe 的 load 事件推断是否加载成功。
 
@@ -296,7 +296,8 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 - html 的内置默认改为 Safari（与 macOS 一致），TextEdit 仍是候选；Safari 在沙盒框（`allow-scripts`、不带 `allow-same-origin`）里渲染本地 html——脚本可以运行，但与桌面隔离，碰不到桌面数据。
 - Preview 用 pdf.js 按页渲染 PDF（随预览组件懒加载，worker 由构建配置发布到 `pdfjs/`），分享、打印与复制用从页面提取出的文本。
 - 「显示简介」面板与 Open With 对话框的 Always Open With 落同一条关联；不提供按文件覆盖，语义与 macOS 的「全部更改」一致。
-- 唤起系统 Safari/Preview 不属于纯 Web 范围，归 Tauri 版（D-27）；Music（合成器）与 Photos 不进候选集，不伪装支持文件传入。
+- Music 是 MP3、WAV 的默认应用。收到打开请求时从虚拟磁盘读取音频并开始播放，复用已打开的 Music 窗口。
+- 唤起系统 Safari/Preview 归 Tauri 版（D-27）；Photos 不进候选集。
 
 ## D-29：界面多语言中英双语与切换方式
 
