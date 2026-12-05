@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-269
 title: 旧 AC 连续性对照表与证据入口校验
-status: In Progress
+status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-30

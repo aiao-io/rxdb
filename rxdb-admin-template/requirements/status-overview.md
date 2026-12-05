@@ -6,14 +6,14 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   33 |
-| 🚧 In Progress |   27 |
+| ✅ Done        |   34 |
+| 🚧 In Progress |   26 |
 | 👀 In Review   |    4 |
 | 📝 Backlog     |   12 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（27 条）
+## 进行中（26 条）
 
 - [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)：内核、三端绑定、停用原因表与替换示例已有实现；D-26 改写（2026-12-01）后顶栏只留全局入口、同步组改为单个同步按钮（先拉取后推送），单按钮、收起六个平台部件、账号只显示头像与对应的浏览器用例未做
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做
@@ -32,7 +32,6 @@
 - [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：步骤一（服务端）已合入：接替登记命令 `succeed`、迁移与投影、对已被接替分支的拒绝、首次登记声明原起点，退回修改沿接替关系延续与来源链上限对更新同样生效（默认做法，待产品确认）；客户端更新（步骤二至四）已实现，三端浏览器用例在真栈上运行通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1 至 AC#8 通过，AC#9（只用键盘走完）与步骤三的超限分批未开始
 - [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)：三步都已实现：历史页每行的合并人、来源分支与记录数（新读取函数 `admin_commit_change_counts`，一份迁移）、尚未拉取标记、位置选择器与分支的版本；两个版本的净差异对比；纯本机恢复（确认框、仅在此设备的新分支、失败回退与中途被打断的清理）；「我的修改」页的历史页签。单测与真库集成测试通过，三端用例 `e2e/shell/version-history.spec.ts` 在真栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#11 通过，AC#12 有已拍板的偏差（保持现状，见故事证据：分叉时分支版本留在待拉取、进「需要处理」）；旧用例 `collaboration.spec.ts` 的两条恢复用例待改到新入口
 - [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)：步骤一与步骤二已实现：服务端与客户端共用一份合并条件规则（不改行为），契约测试逐状态比对清单的第一项未满足条件与服务端拒绝码、钉住核对顺序；批准由服务端归入阶段、批准的门、「后续阶段可以审核了」通知与撤销阻塞意见的回避；一屏布局、合并条件清单与结论动作、改动上评论与被提及、被退回修改、已合并三类通知。真栈三端用例与 PostgreSQL 集成层、边缘函数包复跑通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1、AC#2、AC#4、AC#8 通过，AC#3 场景一等 ADMIN-US-254，第 3 步（批准并合并与自动合并，AC#5、AC#6）未开始，AC#9（只用键盘与读屏）待补浏览器用例
-- [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)：对照表与证据入口校验已随产品根 `test` 运行；登记的全部证据入口通过待全栈用例三端复验
 - [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)：服务端写入、主干判定、读面与客户端追溯已实现；三端全栈用例 18 条通过（2026-12-04），AC#1～AC#5、AC#8、AC#9 通过；AC#6、AC#7 只有服务端层证据
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：退出命令（六项俱全不变式、名下计数、给管理员的成员离开通知）、退出确认框与接任、退出前的拦截与待确认请求核对、退出后的无权访问页已实现，单测与集成测试通过；三端浏览器用例 `e2e/shell/leave-workbench.spec.ts` 已写成待运行；账号菜单里的入口以补丁形式待合入
 - [ADMIN-US-233 权限变化的即时反馈](stories/collaboration/ADMIN-US-233-permission-change-feedback.md)：三端用例 permission-change、leave-workbench 大部分通过；Vue 的实时中断用例未过，AC#9 无浏览器用例（✅ 4 / ⚠️ 7 / ⬜ 0）
@@ -101,7 +100,7 @@
 ### ADMIN-EPIC-006 显式同步与外壳同步工作台
 
 - ✅ [ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
-- 🚧 [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)
+- ✅ [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)
 - ✅ [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - 🚧 [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
 - 🚧 [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
