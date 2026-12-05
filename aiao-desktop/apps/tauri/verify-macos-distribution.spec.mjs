@@ -28,7 +28,11 @@ async function fixture(t) {
     if (args[1] === 'Print :CFBundleIdentifier') return 'io.aiao.desktop';
     if (args[1] === 'Print :CFBundleShortVersionString') return '0.2.0';
     if (args[1] === 'Print :CFBundleExecutable') return 'aiao-desktop';
-    if (program === '/usr/bin/stat') return '100755';
+    if (program === '/usr/bin/stat') {
+      const name = path.basename(args.at(-1));
+      if (name === 'Info.plist') return '100644';
+      return name === 'aiao-desktop' ? '100755' : '40755';
+    }
     if (args[0] === '-archs') return 'arm64';
     return '';
   };
@@ -77,11 +81,15 @@ test('对最终 DMG 验签和公证、只读装载、核对其中应用并清理
     'context:primary-signature',
     snapshot
   ]);
-  assert.deepEqual(call(calls, '-f'), [
-    '-f',
-    '%p',
-    path.join(mount, 'Aiao Desktop.app', 'Contents', 'MacOS', 'aiao-desktop')
-  ]);
+  const app = path.join(mount, 'Aiao Desktop.app');
+  assert.deepEqual(
+    calls.filter(([program]) => program === '/usr/bin/stat').map(([, args]) => args),
+    ['', 'Contents', 'Contents/MacOS', 'Contents/Info.plist', 'Contents/MacOS/aiao-desktop'].map(part => [
+      '-f',
+      '%p',
+      path.join(app, part)
+    ])
+  );
   assert.ok(call(calls, 'notary-submission')?.at(-1).endsWith('/Aiao Desktop.app'));
   assert.equal(call(calls, 'distribution'), undefined, 'Apple 要求公证票据附在外层 DMG，不要求包内 app 单独 stapling');
   const checks = calls.filter(([program, args]) => program.endsWith('/codesign') && args.includes('-R'));
@@ -93,11 +101,13 @@ test('对最终 DMG 验签和公证、只读装载、核对其中应用并清理
 
 test('包内主程序缺少组或其他用户执行位时拒绝并卸载', async t => {
   const { input, run, calls } = await fixture(t);
-  for (const mode of ['100700', '100740', '100754']) {
+  for (const mode of ['100700', '100644', '100744', '100754']) {
     calls.length = 0;
     await assert.rejects(
-      verifyMacDistribution(input, (program, args) => (program === '/usr/bin/stat' ? mode : run(program, args))),
-      /main executable.*execute permission/iu
+      verifyMacDistribution(input, (program, args) =>
+        program === '/usr/bin/stat' && path.basename(args.at(-1)) === 'aiao-desktop' ? mode : run(program, args)
+      ),
+      /main executable.*(?:execute|read) permission/iu
     );
     assert.ok(call(calls, 'detach'));
     assert.equal(call(calls, '-archs'), undefined);
@@ -109,11 +119,51 @@ test('不把符号链接或目录算作包内主程序', async t => {
   for (const mode of ['120755', '40755', '']) {
     calls.length = 0;
     await assert.rejects(
-      verifyMacDistribution(input, (program, args) => (program === '/usr/bin/stat' ? mode : run(program, args))),
+      verifyMacDistribution(input, (program, args) =>
+        program === '/usr/bin/stat' && path.basename(args.at(-1)) === 'aiao-desktop' ? mode : run(program, args)
+      ),
       /main executable.*regular file/iu
     );
     assert.ok(call(calls, 'detach'));
     assert.equal(call(calls, '-archs'), undefined);
+  }
+});
+
+test('拒绝普通用户无法读取或遍历的安装包启动路径', async t => {
+  const { input, run, calls } = await fixture(t);
+  for (const [suffix, mode] of [
+    ['Aiao Desktop.app', '40700'],
+    ['Contents', '40750'],
+    ['MacOS', '40711'],
+    ['Info.plist', '100600'],
+    ['aiao-desktop', '100711']
+  ]) {
+    calls.length = 0;
+    await assert.rejects(
+      verifyMacDistribution(input, (program, args) => {
+        if (program === '/usr/bin/stat' && path.basename(args.at(-1)) === suffix) return mode;
+        return run(program, args);
+      }),
+      /must grant (?:read and search|read) permission to all users/u
+    );
+    assert.ok(call(calls, 'detach'));
+    assert.equal(call(calls, 'notary-submission'), undefined);
+    assert.equal(call(calls, '-archs'), undefined);
+  }
+});
+
+test('拒绝通过符号链接间接读取包内启动目录或 Info.plist', async t => {
+  const { input, run, calls } = await fixture(t);
+  for (const part of ['Aiao Desktop.app', 'Contents', 'MacOS', 'Info.plist']) {
+    calls.length = 0;
+    await assert.rejects(
+      verifyMacDistribution(input, (program, args) =>
+        program === '/usr/bin/stat' && path.basename(args.at(-1)) === part ? '120755' : run(program, args)
+      ),
+      /must be a (?:real directory|regular file)/u
+    );
+    assert.ok(call(calls, 'detach'));
+    assert.equal(call(calls, 'notary-submission'), undefined);
   }
 });
 

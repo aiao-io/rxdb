@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants, createReadStream } from 'node:fs';
-import { copyFile, lstat, mkdir, mkdtemp, rm, rmdir, stat } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, rm, rmdir, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -64,26 +64,43 @@ async function withReadOnlyVolume(image, run, inspect) {
   }
 }
 
-async function verifyMainExecutable(executable, run) {
-  const permissions = await run('/usr/bin/stat', ['-f', '%p', executable]);
-  const mode = /^[0-7]+$/u.test(permissions) ? Number.parseInt(permissions, 8) : 0;
-  if ((mode & constants.S_IFMT) !== constants.S_IFREG) throw new Error('The main executable must be a regular file.');
-  if ((mode & 0o111) !== 0o111) throw new Error('The main executable must grant execute permission to all users.');
+async function posixMode(file, run) {
+  const value = await run('/usr/bin/stat', ['-f', '%p', file]);
+  return /^[0-7]+$/u.test(value) ? Number.parseInt(value, 8) : 0;
+}
+
+async function verifyDirectory(directory, run) {
+  const mode = await posixMode(directory, run);
+  const name = path.basename(directory);
+  if ((mode & constants.S_IFMT) !== constants.S_IFDIR) throw new Error(`${name} must be a real directory.`);
+  if ((mode & 0o555) !== 0o555) throw new Error(`${name} must grant read and search permission to all users.`);
+}
+
+async function verifyReadableFile(file, label, run) {
+  const mode = await posixMode(file, run);
+  if ((mode & constants.S_IFMT) !== constants.S_IFREG) throw new Error(`${label} must be a regular file.`);
+  if ((mode & 0o444) !== 0o444) throw new Error(`${label} must grant read permission to all users.`);
+  return mode;
 }
 
 async function verifyApplication(mount, input, requirement, run) {
   const app = path.join(mount, 'Aiao Desktop.app');
-  if (!(await lstat(app)).isDirectory()) throw new Error('Expected a real Aiao Desktop.app in the disk image.');
-  await run(codesign, ['--verify', '--deep', '--strict', app]);
-  await run(codesign, ['--verify', '--strict', '-R', `=${requirement} and identifier "${identifier}"`, app]);
-  const plist = key => run('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, path.join(app, 'Contents/Info.plist')]);
+  const contents = path.join(app, 'Contents');
+  const executables = path.join(contents, 'MacOS');
+  for (const directory of [app, contents, executables]) await verifyDirectory(directory, run);
+  const info = path.join(contents, 'Info.plist');
+  await verifyReadableFile(info, 'Info.plist', run);
+  const plist = key => run('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, info]);
   if ((await plist('CFBundleIdentifier')) !== identifier) throw new Error('Unexpected application identifier.');
   if ((await plist('CFBundleShortVersionString')) !== input.version)
     throw new Error('Application version differs from the expected version.');
   const name = await plist('CFBundleExecutable');
   if (!/^[A-Za-z0-9_-]+$/u.test(name)) throw new Error('Invalid CFBundleExecutable.');
-  const executable = path.join(app, 'Contents', 'MacOS', name);
-  await verifyMainExecutable(executable, run);
+  const executable = path.join(executables, name);
+  const mode = await verifyReadableFile(executable, 'The main executable', run);
+  if ((mode & 0o111) !== 0o111) throw new Error('The main executable must grant execute permission to all users.');
+  await run(codesign, ['--verify', '--deep', '--strict', app]);
+  await run(codesign, ['--verify', '--strict', '-R', `=${requirement} and identifier "${identifier}"`, app]);
   await run('/usr/bin/syspolicy_check', ['notary-submission', app]);
   const actual = (await run('/usr/bin/lipo', ['-archs', executable])).split(/\s+/u).sort();
   const expected = input.architecture === 'universal' ? ['arm64', 'x86_64'] : [input.architecture];

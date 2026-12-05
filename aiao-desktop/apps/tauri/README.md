@@ -74,7 +74,7 @@ pnpm nx run aiao-desktop-tauri:release-manifest -- ./release-input.json ./dist/a
 
 macOS 的 `tauri-package` 每次在私有、全新的 `aiao-desktop-macos-release-*` 子目录中编译并打包，打包进程使用 `umask 022`。`CARGO_TARGET_DIR`（未设置时用 `CARGO_BUILD_TARGET_DIR`，再否则用 `src-tauri/target/`）只决定父目录；中间产物也不会复用调用者的 `CARGO_BUILD_BUILD_DIR`。路径由命令打印；成功后按打包日志取 `.app` 和 `.dmg`，不要使用其他运行留下的安装包。每次会重新编译，需预留磁盘空间；审核取件后可按运行目录清理。候选和 Windows 打包的目录、权限及签名行为不变。
 
-仅修改打包阶段的 `umask` 不会把旧 Rust 主程序从 `0700` 改为 `0755`；见[真实重打包对照](../../requirements/evidence/2026-12-06/macos-package-permission-controls.json)。分发门禁仍会核对最终 DMG 中的主程序权限。
+仅修改打包阶段的 `umask` 不会把旧 Rust 主程序从 `0700` 改为 `0755`；见[真实重打包对照](../../requirements/evidence/2026-12-06/macos-package-permission-controls.json)。分发门禁仍会核对最终 DMG 中的启动路径权限：`.app`、`Contents` 和 `MacOS` 必须是真实目录并允许所有用户读取、遍历；`Info.plist` 和主程序必须是所有用户可读的普通文件，主程序还须允许所有用户执行。这个检查只验证 POSIX 权限位，不替代实际安装启动。
 
 拿到批准发行的最终 `.dmg` 后，使用发布者事先锁定的 SHA-256、Developer Team ID、版本与架构检查**实际交付文件**。先为 `.app`、外层 `.dmg` 完成 Developer ID 签名，再公证并把票据附在外层 `.dmg`；不要把需要单独分发的 `.app` 与包内应用混为一谈。对最终字节执行以下检查，再执行 Tauri 更新签名并生成清单：
 
