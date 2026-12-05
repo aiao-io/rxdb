@@ -1,5 +1,13 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 EPIC-005 自动门禁复跑与本机交接
+
+在已同步的 `694c8c0b2` 上复跑：Tauri 工具 **62/62（禁用 Nx 结果缓存）**、Rust 原生宿主 **21/21**、发行集成 **17/17**。两个暂存的 macOS `0.1.2` 应用均通过严格 ad-hoc 校验。离线首启用的 HOME 仍为空；界面迁移用的另一份 HOME 仍是历史 `0.1.0` 实际写入的 schema `2026120101`，旧库摘要不变、两库快检通过、没有活动代际，等待由新版首次打开。机器仍锁屏，两份 HOME 均未启动，不计界面验收。整机离线使用本机即可，Windows、正式签名和更新源仍单列。[自动门禁与交接回执](evidence/2026-12-06/epic-005-native-checkpoint-and-mac-handoff.json)。
+
+## 2026-12-06 Web 发布别名的 PWA 版本对账
+
+首页字节相同但自定义域仍提供旧 `ngsw.json` 时，旧发布脚本会报完成。修复后，Pages 生产地址、已绑定自定义域或 Preview 别名必须在同一轮匹配首页与两个 PWA 版本文件，不跨轮拼接通过。`verify-upload --aliases` 从原始上传指纹只读复验；默认命令仍逐文件核对独立部署。回归先红后绿，发布工具 **109/109**；lint、需求门禁、格式和缓存恢复产物的 dry-run 均通过（637 个文件）。未上传、未改边缘，历史严格对账 **634/635** 仍不通过。[固定提交与回执](evidence/2026-12-06/web-alias-pwa-version-gate.json)。
+
 ## 2026-12-06 最终 DMG 权限变更后的产品门禁
 
 冻结 `fa1636c8d` 的 `aiao-desktop:verify` 退出 **0**，共 78 项、54 项命中本机缓存。Chromium 主冒烟 **76/76**，`backup-storage` 首败后通过，其余组首轮通过；另验 Aiao Code、夹具和初始工作区正反例。Web 单测 **3070/3070**（本机缓存）、Tauri 工具 **62/62**、Web 发布工具 **104/104**，本机网关 Chromium **10/10**（含真实 Docker PTY）。这不是全仓门禁，也不抵扣 Mac 整机离线、Windows 实机、正式发布或双设备 LAN。[冻结提交、重试及分项回执](evidence/2026-12-06/product-verify-final-dmg-permissions.json)
