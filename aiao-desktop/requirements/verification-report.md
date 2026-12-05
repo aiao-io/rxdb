@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 菜单验收修订后的同源原生候选与 Web 预检
+
+源码 `967107232`，Web 入口 `main-2WFK3O4K.js`。macOS arm64 `0.1.2` 与 Windows x64 `0.1.1` → `0.1.2` 均从这个产物打包并核对嵌入入口和样式字节。Mac 整包 ad-hoc 校验及联网拒绝通过，预留 HOME 未启动；Windows 只核验了传输摘要、PE 和卸载保护。仍未完成整机断网首启、Windows 实机、正式签名、公证和更新源复验。[Mac 证据](evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) · [Windows 证据](evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json)
+
+同摘要通过 12 组零重试定向冒烟、四项字节检查、本机双来源的六次入口和工作区隔离检查、本地桌面嵌入真实线上 Aiao Code 的九项检查，以及 377 个文本文件的密钥扫描和 633 个文件的发布 dry-run。未发布，未验证生产桌面双域；定向冒烟不是聚合门禁或冷启动计时的通过记录。[Web 预检证据](evidence/2026-12-05/web-release-menu-repaired-preflight.json)
+
 ## 2026-12-05 Web 手势合并后的发布预检
 
 用 `main-QRB4QM4E.js` 同一摘要通过 632 个文件的发布 dry-run、376 个文本文件的密钥扫描和 55/63 需求门禁；未创建项目、未上传。两个本机来源共 6 次入口核对及各自文件、备忘录和外观的隔离均通过；本地桌面嵌入真实线上 Aiao Code，9 项通过且无页面或控制台错误。**未验生产桌面双域，也没有发布。** [完整产物指纹与预检摘要](evidence/2026-12-05/web-release-remote-wheel-preflight.json)
