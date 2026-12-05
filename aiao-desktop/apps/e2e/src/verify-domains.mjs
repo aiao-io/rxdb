@@ -59,8 +59,9 @@ async function writeData(page, helpers, origin, data, report) {
   await notes.locator('[data-doc]').click();
   await page.keyboard.press('End');
   await page.keyboard.type(` ${data.note}`);
-  await expect(notes.getByRole('status')).toHaveText('Saved');
-  await expect(notes.locator('[data-items]')).toContainText(data.note);
+  await expect(notes.locator('[data-doc]')).toContainText(data.note);
+  await notes.locator('.tl .c').click();
+  await expect(notes).toHaveCount(0);
   const settings = await selectAppearance(helpers);
   await settings.locator(`[data-accent="${data.accent}"]`).click();
   await expect(settings.locator('[data-accent].on')).toHaveAttribute('data-accent', data.accent);
@@ -85,9 +86,11 @@ async function inspectData(page, helpers, own, other) {
   const fileSha256 = sha256(await readUserFile(page, helpers, own.file));
   await helpers.closeAll();
   await page.locator('#dock .di[data-app="notes"]').click();
-  const notes = helpers.win('notes').locator('[data-items]');
-  await expect(notes).toContainText(own.note);
-  const listsOtherNote = (await notes.innerText()).includes(other.note);
+  const notes = helpers.win('notes');
+  const rows = notes.locator('[data-items]');
+  await rows.locator('[data-id]').filter({ hasText: own.note }).click();
+  await expect(notes.locator('[data-doc]')).toContainText(own.note);
+  const listsOtherNote = (await rows.innerText()).includes(other.note);
   const settings = await selectAppearance(helpers);
   const selected = settings.locator('[data-accent].on');
   const accent = await selected.getAttribute('data-accent');
