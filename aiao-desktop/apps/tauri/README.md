@@ -15,7 +15,7 @@ pnpm nx run aiao-desktop-tauri:tauri-candidate
 
 为升级验收生成两个版本时，可为 `--isolated` 或 `--windows-x64` 候选设置 `AIAO_DESKTOP_CANDIDATE_VERSION`（例如 `0.1.1`）。不设置时沿用项目版本。两个包保持同一隔离应用标识，不触碰正式工作区；普通候选和发布构建拒绝该变量。macOS 每次打包后先另存 `.app`，不要让下一次构建覆盖前一版本。
 
-macOS 上安装 `cargo-xwin`、LLVM、NSIS 和 Rust 的 `x86_64-pc-windows-msvc` target，并将 `clang-cl`、`llvm-rc` 和 `makensis` 加入 `PATH`。然后运行 `pnpm nx run aiao-desktop-tauri:tauri-candidate -- --windows-x64` 交叉构建。安装器位于 `target/x86_64-pc-windows-msvc/debug/bundle/nsis/`，使用 `io.aiao.desktop.workspace-test` 标识和独立工作区。Windows 实机验收待完成。使用与 macOS 断网候选同一 Web 构建的[双版本候选 `0.1.1` → `0.1.2` 与 SHA-256](../../requirements/evidence/2026-12-05/windows-native-current-candidate-pair.json)，按 [Windows 实机验收清单](../../requirements/plans/windows-native-acceptance-kit.md)取证。
+macOS 上安装 `cargo-xwin`、LLVM、NSIS 和 Rust 的 `x86_64-pc-windows-msvc` target，并将 `clang-cl`、`llvm-rc` 和 `makensis` 加入 `PATH`。然后运行 `pnpm nx run aiao-desktop-tauri:tauri-candidate -- --windows-x64` 交叉构建。安装器位于 `target/x86_64-pc-windows-msvc/debug/bundle/nsis/`，使用 `io.aiao.desktop.workspace-test` 标识和独立工作区。Windows 实机验收待完成。按 [Windows 实机验收清单](../../requirements/plans/windows-native-acceptance-kit.md)领取双版本候选、核对 SHA-256 并取证；产物是否与同轮 macOS 候选一致，以两份证据记录的 Web 入口摘要为准。
 
 产物路径相对 `src-tauri/`。设置 `CARGO_TARGET_DIR` 后，从该目录下的 `debug/bundle/` 取产物。打包日志给出最终路径。候选目标使用调试配置。macOS 候选用 ad-hoc 签名封存整个 `.app`，构建不读取发行签名或公证凭据；可执行 `codesign --verify --deep --strict <候选.app>` 检查完整性，不代表 Gatekeeper 信任或公证。Windows 候选仍跳过签名。`tauri-package` 用于发布打包，缺少更新源、公钥缺失或公钥格式不合法时，会在调用打包器前失败。macOS 生成 `.app` 和 `.dmg`，Windows 生成 NSIS 安装程序。发布矩阵、签名、公证与交付方式待评审。见 [未完成故事评审](../../requirements/plans/2026-12-01-unfinished-stories-review.md) 和 [安装版验收表](../../requirements/stories/platform/ADESK-US-010-tauri-install-and-launch.md)。
 
