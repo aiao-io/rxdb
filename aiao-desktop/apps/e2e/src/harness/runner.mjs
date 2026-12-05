@@ -104,7 +104,7 @@ export async function runGroup(group, { browser, origin, serve, distRoot, engine
 
 /**
  * 带重试地跑一个检查组：失败（有任何 problems）就整组重跑，共 `1 + retries` 次尝试，
- * 以最后一次结果为准，`outcome.attempts` 记录实际尝试次数。
+ * 以最后一次结果判定通过或失败；另保留每次失败的原因和耗时。
  *
  * @remarks
  * 慢机上的时序漂移呈轮换式（每轮挂在不同的组），2026-11 验收轮经用户拍板：整组失败
@@ -118,17 +118,19 @@ export async function runGroup(group, { browser, origin, serve, distRoot, engine
  * @param {number} [options.retries] 失败后最多重试几次，默认 0（只跑一次）
  * @param {(outcome: object) => void} [options.onFinish] 每次尝试结束时回调
  * @param {(group: object, environment: object) => Promise<object>} [options.runOnce] 注入用：单次执行函数，默认 `runGroup`
- * @returns {Promise<object>} 最后一次尝试的结果，带 `attempts` 字段
+ * @returns {Promise<object>} 最后一次的结果、尝试次数 `attempts` 和失败记录 `failedAttempts`
  */
 export async function runGroupWithRetry({ group, environment, retries = 0, onFinish, runOnce = runGroup }) {
+  const failedAttempts = [];
   let outcome;
   for (let attempt = 1; attempt <= retries + 1; attempt++) {
-    outcome = await runOnce(group, environment);
-    outcome.attempts = attempt;
+    outcome = { ...(await runOnce(group, environment)), attempts: attempt };
+    const { problems, seconds } = outcome;
+    if (problems.length) failedAttempts.push({ attempt, seconds, problems: [...problems] });
     onFinish?.(outcome);
-    if (outcome.problems.length === 0 || attempt > retries) break;
+    if (problems.length === 0) break;
   }
-  return outcome;
+  return { ...outcome, failedAttempts };
 }
 
 /**

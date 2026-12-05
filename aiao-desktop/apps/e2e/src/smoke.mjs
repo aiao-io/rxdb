@@ -57,8 +57,10 @@ try {
     engine: options.engine,
     parallel: options.parallel,
     retries: options.retries,
-    onFinish: outcome =>
-      console.error(`${outcome.problems.length ? '✗' : '✓'} ${outcome.group}  ${outcome.seconds.toFixed(1)}s`)
+    onFinish: ({ group, problems, seconds, attempts }) => {
+      console.error(`${problems.length ? '✗' : '✓'} ${group}  ${seconds.toFixed(1)}s`);
+      if (problems.length) console.error(`  ${group} 第 ${attempts} 次失败：\n  ${problems.join('\n  ')}`);
+    }
   });
   const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
   console.error(`检查组 ${outcomes.length} 个，总耗时 ${seconds}s（引擎 ${options.engine}，并行 ${options.parallel}）`);
