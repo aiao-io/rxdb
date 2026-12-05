@@ -45,7 +45,11 @@ function quickCheck(db) {
 function inspectRegistry(path) {
   using registry = readOnly(path);
   quickCheck(registry);
-  assert.equal(registry.prepare('SELECT count(*) AS n FROM retained_for_reinstall').get().n, 0, 'Unexpected retained registry.');
+  assert.equal(
+    registry.prepare('SELECT count(*) AS n FROM retained_for_reinstall').get().n,
+    0,
+    'Unexpected retained registry.'
+  );
   return registry.prepare('SELECT key, value FROM workspace_metadata').all();
 }
 
@@ -196,7 +200,10 @@ function assertGenerations(workspace, generation) {
   }
   const dataEntries = readdirSync(join(workspace, databaseDir));
   const accepted = dataNames.flatMap(name => [name, `${name}-wal`, `${name}-shm`, `${name}-journal`]);
-  assert(dataEntries.every(name => accepted.includes(name)), 'Unexpected database generation or sidecar.');
+  assert(
+    dataEntries.every(name => accepted.includes(name)),
+    'Unexpected database generation or sidecar.'
+  );
   assert.deepEqual(readdirSync(join(workspace, filesDir)).sort(), bodyNames.sort(), 'Unexpected file body generation.');
 }
 
@@ -206,14 +213,17 @@ function inspectGeneration(workspace, generation, home, expectedSchema, pinned, 
   quickCheck(data);
   const schema = inspectSchema(data);
   assert.equal(schema, expectedSchema, 'Unexpected schema in the workspace generation.');
-  const trigger = data.prepare(
-    `SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='aiao_qa_block_migration'`
-  );
+  const trigger = data.prepare(`SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='aiao_qa_block_migration'`);
   assert.equal(Boolean(trigger.get()), blocked, 'The failure trigger does not match the migration phase.');
-  const homes = data.prepare(`SELECT name FROM "desktop$desktop_file"
+  const homes = data
+    .prepare(
+      `SELECT name FROM "desktop$desktop_file"
     WHERE type='folder' AND name IN ('prasenjit','stevejobs') AND "parentId" IN (
       SELECT id FROM "desktop$desktop_file" WHERE type='folder' AND name='Users' AND "parentId" IS NULL
-    )`).all().map(row => row.name);
+    )`
+    )
+    .all()
+    .map(row => row.name);
   assert.deepEqual(homes, [home], 'Unexpected workspace home directory.');
   const body = probePath(data, join(workspace, filesDir, bodiesName(generation)));
   assert(lstatSync(body).isFile(), 'Expected a regular probe body.');
@@ -266,7 +276,10 @@ function main([source, output, ...rest]) {
       'Usage: migration-fixture.mjs verify <isolated workspace> <fixture.json> <phase> [pre-run base SHA-256]'
     );
     const bytes = readFileSync(fixture);
-    return { fixtureReportSha256: sha256(bytes), ...verifyMigrationWorkspace(output, JSON.parse(bytes), phase, preRunDigest) };
+    return {
+      fixtureReportSha256: sha256(bytes),
+      ...verifyMigrationWorkspace(output, JSON.parse(bytes), phase, preRunDigest)
+    };
   }
   assert(
     source && output && rest.length === 0,

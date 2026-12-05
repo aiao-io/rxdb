@@ -10,10 +10,7 @@ import { prepareMigrationFixtures, verifyMigrationWorkspace } from './migration-
 
 const dbName = 'rxdb-data/aiao-desktop.sqlite';
 const bodies = 'rxdb-files/aiao-desktop-files';
-function fixture(
-  t,
-  { id = 'io.aiao.desktop.workspace-test', active = false, version = schemaSnapshot.version } = {}
-) {
+function fixture(t, { id = 'io.aiao.desktop.workspace-test', active = false, version = schemaSnapshot.version } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'adesk-migration-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const source = join(root, id, 'workspace');
@@ -177,7 +174,9 @@ test('原地移除触发器后，以重新启动前独立记录的基础库摘�
     using db = new DatabaseSync(join(workspace, dbName));
     db.exec('DROP TRIGGER aiao_qa_block_migration; PRAGMA wal_checkpoint(TRUNCATE)');
   }
-  const afterRemoval = createHash('sha256').update(readFileSync(join(workspace, dbName))).digest('hex');
+  const afterRemoval = createHash('sha256')
+    .update(readFileSync(join(workspace, dbName)))
+    .digest('hex');
   activate(workspace, report.fromVersion);
   assert.throws(() => verifyMigrationWorkspace(workspace, report, 'same-workspace-retry'), /digest/u);
   assert.throws(
