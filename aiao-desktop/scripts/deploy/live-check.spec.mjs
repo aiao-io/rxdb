@@ -177,6 +177,25 @@ test('传播等待后不能把不同时刻各自通过的两种入口拼成一�
   assert.match(result.failures[0].reason, /状态码 404/);
 });
 
+test('传播重试从头核对整组版本文件，不把不同轮次的入口和缓存清单拼作通过', async t => {
+  const manifest = '{"timestamp":2}';
+  const distDir = await fixture(t, { 'index.html': SITE['index.html'], 'ngsw.json': manifest });
+  const { result, calls } = await run(
+    distDir,
+    {
+      '/': [FRESH_INDEX, FRESH_INDEX, { status: 404, body: 'entry no longer available' }],
+      '/ngsw.json': [{ body: '{"timestamp":1}' }, { body: manifest }]
+    },
+    { propagation: PROPAGATION }
+  );
+  assert.deepEqual(
+    result.failures.map(failure => failure.path),
+    ['index.html']
+  );
+  assert.match(result.failures[0].reason, /状态码 404/u);
+  assert.equal(calls.filter(call => call.pathname === '/' && !call.init.headers).length, 2);
+});
+
 test('请求不跟随重定向、不用缓存', async t => {
   const distDir = await fixture(t, SITE);
   const { calls } = await run(distDir, GOOD);

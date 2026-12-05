@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { readUploadInventory, verifyUpload, writeUploadInventory } from './upload-inventory.mjs';
+import { readUploadInventory, verifyUpload, verifyUploadAliases, writeUploadInventory } from './upload-inventory.mjs';
 
 const config = {
   projectName: 'aiao-desktop',
@@ -13,7 +13,12 @@ const config = {
   requiredHeaders: { 'Cross-Origin-Opener-Policy': 'same-origin' }
 };
 const url = 'https://0123abcd.aiao-desktop.pages.dev';
-const contents = { _headers: 'settings', 'index.html': '<html>desktop</html>', 'ngsw.json': '{"timestamp":1}' };
+const contents = {
+  _headers: 'settings',
+  'index.html': '<html>desktop</html>',
+  'ngsw.json': '{"timestamp":1}',
+  'ngsw-worker.js': 'service worker'
+};
 const files = Object.entries(contents).map(([name, text]) => ({
   path: name,
   size: Buffer.byteLength(text),
@@ -40,14 +45,49 @@ function site(overrides = {}) {
 test('从持久化指纹复验完整部署；ngsw.json 只有时间戳差异仍失败', async t => {
   const { inventory } = await fixture(t);
   const result = await verifyUpload(inventory, `${url}/`, config, site());
-  assert.deepEqual(result, { checked: 2, failures: [] });
+  assert.deepEqual(result, { checked: 3, failures: [] });
   const changed = await verifyUpload(inventory, url, config, site({ 'ngsw.json': '{"timestamp":2}' }));
-  assert.equal(changed.checked, 2);
+  assert.equal(changed.checked, 3);
   assert.deepEqual(
     changed.failures.map(failure => failure.path),
     ['ngsw.json']
   );
   assert.match(changed.failures[0].reason, /内容与构建产物不一致/u);
+});
+
+test('只读复验生产别名同时锁定首页和 PWA 文件；Preview 不读生产域', async t => {
+  const { inventory } = await fixture(t);
+  const settings = { ...config, customDomains: ['desktop.aiao.io'] };
+  const calls = [];
+  const fetchImpl = async request => {
+    const address = new URL(request);
+    calls.push(address.host);
+    return site(address.host === 'desktop.aiao.io' ? { 'ngsw-worker.js': 'outdated worker' } : {})(request);
+  };
+  const production = await verifyUploadAliases(inventory, url, settings, fetchImpl);
+  assert.equal(production.checked, 6);
+  assert.deepEqual(
+    production.failures.map(failure => [failure.url, failure.path]),
+    [['https://desktop.aiao.io', 'ngsw-worker.js']]
+  );
+  assert.deepEqual([...new Set(calls)].sort(), ['aiao-desktop.pages.dev', 'desktop.aiao.io']);
+  calls.length = 0;
+  const preview = await verifyUploadAliases({ ...inventory, branch: 'preview' }, url, settings, fetchImpl);
+  assert.deepEqual(preview, { checked: 3, failures: [] });
+  assert.deepEqual([...new Set(calls)], ['preview.aiao-desktop.pages.dev']);
+});
+
+test('只读别名复验不能使用缺少离线版本文件的旧清单或别名作为独立地址', async t => {
+  const { inventory } = await fixture(t);
+  const settings = { ...config, customDomains: [] };
+  const noRequests = () => assert.fail('不应发出请求');
+  const incomplete = { ...inventory, files: inventory.files.filter(file => file.path !== 'ngsw-worker.js') };
+  await assert.rejects(verifyUploadAliases(incomplete, url, settings, noRequests), /ngsw-worker.js/u);
+  await assert.rejects(
+    verifyUploadAliases(inventory, 'https://aiao-desktop.pages.dev', settings, noRequests),
+    /部署地址/u
+  );
+  assert.deepEqual(await verifyUpload(incomplete, url, settings, site()), { checked: 2, failures: [] });
 });
 
 test('生产别名、Preview 别名、不受信站点、附加路径或非 HTTPS 在请求前被拒绝', async t => {

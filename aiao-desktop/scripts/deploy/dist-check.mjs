@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { VENDOR_TOOLS, validateVendorPack } from '../vivari/prepare.mjs';
 import { runtimeProblems } from '../vivari/runtimes.mjs';
+import { missingReleaseVersionPaths } from './live-check.mjs';
 
 /**
  * 解析 Cloudflare Pages 的 `_headers`：不缩进的行是 URL 规则，缩进的 `名称: 值` 行属于它上面的规则。
@@ -115,7 +116,7 @@ export async function checkDist({ distDir, requiredHeaders, runtimeAssets }) {
   }
   const problems = [];
   const names = new Set(files.map(file => file.path));
-  if (!names.has('index.html')) problems.push('产物里没有 index.html，先构建 aiao-desktop-web');
+  for (const file of missingReleaseVersionPaths(files)) problems.push(`产物里没有 ${file}，先构建 aiao-desktop-web`);
   if (names.has('_headers')) {
     const rules = parseHeadersFile(await readFile(path.join(distDir, '_headers'), 'utf8'));
     problems.push(...headerProblems(rules, requiredHeaders));

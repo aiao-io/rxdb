@@ -38,13 +38,14 @@ function vendorPack(tool) {
   return gzipSync(Buffer.concat([length, header, pkg, cli]));
 }
 
-async function fixture(t, files, { vendor = true } = {}) {
+async function fixture(t, files, { vendor = true, pwa = true } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'aiao-desktop-dist-check-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const runtimes = vendor ? { 'vendor/pyodide/pyodide.asm.wasm': runtimeBytes } : {};
   const assets =
     vendor ? Object.fromEntries(VENDOR_TOOLS.map(tool => [`vendor/${tool.name}-pack.bin`, vendorPack(tool)])) : {};
-  for (const [relative, content] of Object.entries({ ...assets, ...runtimes, ...files })) {
+  const serviceWorker = pwa ? { 'ngsw.json': '{"timestamp":1}', 'ngsw-worker.js': 'worker' } : {};
+  for (const [relative, content] of Object.entries({ ...assets, ...runtimes, ...serviceWorker, ...files })) {
     const file = path.join(root, relative);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, content);
@@ -78,7 +79,11 @@ test('parseHeadersFile 遇到没有规则的响应头时报错，不悄悄丢弃
 });
 
 test('listDistFiles 返回排序后的相对路径、大小和摘要', async t => {
-  const root = await fixture(t, { 'index.html': 'abc', 'assets/b.js': 'bb', 'assets/a.js': 'a' }, { vendor: false });
+  const root = await fixture(
+    t,
+    { 'index.html': 'abc', 'assets/b.js': 'bb', 'assets/a.js': 'a' },
+    { vendor: false, pwa: false }
+  );
   assert.deepEqual(await listDistFiles(root), [
     { path: 'assets/a.js', size: 1, sha256: createHash('sha256').update('a').digest('hex') },
     { path: 'assets/b.js', size: 2, sha256: createHash('sha256').update('bb').digest('hex') },
@@ -87,10 +92,22 @@ test('listDistFiles 返回排序后的相对路径、大小和摘要', async t =
 });
 
 test('产物合格时没有问题', async t => {
-  const distDir = await fixture(t, { 'index.html': '<app-root></app-root>', _headers: GOOD_HEADERS, 'main.js': 'x' });
+  const distDir = await fixture(t, {
+    'index.html': '<app-root></app-root>',
+    _headers: GOOD_HEADERS,
+    'main.js': 'x'
+  });
   const { files, problems } = await checkDist({ distDir, requiredHeaders: REQUIRED });
   assert.deepEqual(problems, []);
-  assert.equal(files.length, 4 + VENDOR_TOOLS.length);
+  assert.equal(files.length, 6 + VENDOR_TOOLS.length);
+});
+
+test('缺少 PWA 缓存清单或 Service Worker 时拒绝发布产物', async t => {
+  const distDir = await fixture(t, { 'index.html': 'entry', _headers: GOOD_HEADERS }, { pwa: false });
+  const { problems } = await checkDist({ distDir, requiredHeaders: REQUIRED });
+  assert.equal(problems.length, 2);
+  assert.ok(problems.some(item => item.includes('ngsw.json')));
+  assert.ok(problems.some(item => item.includes('ngsw-worker.js')));
 });
 
 test('产物目录不存在时提示先构建', async t => {

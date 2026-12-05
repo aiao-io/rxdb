@@ -20,6 +20,7 @@ import {
 } from './deploy.mjs';
 import { listDistFiles } from './dist-check.mjs';
 import { inspectEntrypoints } from './inspect-live.mjs';
+import { checkLive } from './live-check.mjs';
 import { writeUploadInventory } from './upload-inventory.mjs';
 
 const CONFIG = {
@@ -36,7 +37,9 @@ const CONFIG = {
 };
 const FILES = [
   { path: 'index.html', size: 10, sha256: '1'.repeat(64) },
-  { path: 'main.js', size: 20, sha256: '2'.repeat(64) }
+  { path: 'main.js', size: 20, sha256: '2'.repeat(64) },
+  { path: 'ngsw-worker.js', size: 30, sha256: '3'.repeat(64) },
+  { path: 'ngsw.json', size: 40, sha256: '4'.repeat(64) }
 ];
 /** wrangler 的结构化输出（WRANGLER_OUTPUT_FILE_PATH）；environment 是 Cloudflare 判定的部署环境。 */
 const deployOutput = environment =>
@@ -245,7 +248,7 @@ test('parseProjects 与 parseDeployments 校验 wrangler 的 JSON 形状', () =>
   assert.throws(() => parseDeployments('[{"Id":1}]'), /部署列表/);
 });
 
-test('liveTargets：部署地址逐文件对账，别名与自定义域名只核对入口页；Preview 没有自定义域名', () => {
+test('liveTargets：部署地址逐文件对账，别名与自定义域名只核对入口和 PWA 版本文件；Preview 没有自定义域名', () => {
   const base = { deploymentUrl: 'https://abc12345.aiao-desktop.pages.dev', customDomains: ['desktop.aiao.io'] };
   assert.deepEqual(liveTargets({ ...base, branch: 'main', productionBranch: 'main' }), [
     { label: '部署地址', url: 'https://abc12345.aiao-desktop.pages.dev', full: true },
@@ -327,14 +330,50 @@ test('项目已存在：不新建，记下上一版生产部署，发布到 main
   assert.ok(!calls.wrangler.some(args => args.includes('create')), '项目已存在，不应新建');
   assert.deepEqual(calls.deploy, [deployArgs({ ...CONFIG, branch: 'main', dirty: true })]);
   assert.deepEqual(calls.live, [
-    { baseUrl: 'https://abc12345.aiao-desktop.pages.dev', files: ['index.html', 'main.js'] },
-    { baseUrl: 'https://aiao-desktop.pages.dev', files: ['index.html'] },
-    { baseUrl: 'https://desktop.aiao.io', files: ['index.html'] }
+    {
+      baseUrl: 'https://abc12345.aiao-desktop.pages.dev',
+      files: ['index.html', 'main.js', 'ngsw-worker.js', 'ngsw.json']
+    },
+    { baseUrl: 'https://aiao-desktop.pages.dev', files: ['index.html', 'ngsw-worker.js', 'ngsw.json'] },
+    { baseUrl: 'https://desktop.aiao.io', files: ['index.html', 'ngsw-worker.js', 'ngsw.json'] }
   ]);
   const log = calls.log.join('\n');
   assert.match(log, /11111111-aaaa/);
   assert.match(log, /f00dbab/);
   assert.match(log, /未提交/);
+});
+
+test('三处首页相同但自定义域仍返回旧 Service Worker 清单时不报发布完成', async () => {
+  const { deps, calls } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')]
+  });
+  const bodies = { 'index.html': '<app-root></app-root>', 'ngsw.json': '{"timestamp":2}', 'ngsw-worker.js': 'worker' };
+  const files = Object.entries(bodies).map(([name, text]) => ({
+    path: name,
+    size: Buffer.byteLength(text),
+    sha256: createHash('sha256').update(text).digest('hex')
+  }));
+  deps.checkDist = async () => ({ files, problems: [] });
+  deps.checkLive = options =>
+    checkLive({
+      ...options,
+      requiredHeaders: CONFIG.requiredHeaders,
+      propagation: options.propagation ? { timeoutMs: 0, intervalMs: 1 } : undefined,
+      fetchImpl: async address => {
+        const url = new URL(address);
+        const name = url.pathname.slice(1) || 'index.html';
+        const body = name === 'ngsw.json' && url.hostname === 'desktop.aiao.io' ? '{"timestamp":1}' : bodies[name];
+        return new Response(body, { headers: CONFIG.requiredHeaders });
+      }
+    });
+  const result = await runDeploy({ dryRun: false, preview: false }, deps);
+  assert.equal(result.ok, false);
+  assert.equal(calls.deploy.length, 1);
+  assert.deepEqual(
+    result.failures.map(({ path, url }) => [path, url]),
+    [['ngsw.json', 'https://desktop.aiao.io']]
+  );
+  assert.match(calls.log.join('\n'), /verify-upload -- .*--aliases/u);
 });
 
 test('已有生产部署但未传入独立留存的入口摘要时不读线上入口、不上传', async () => {
@@ -478,7 +517,9 @@ async function uploadFixture(t) {
       'index.html': 'entry 1',
       _headers: 'headers',
       _redirects: 'redirects',
-      'assets/main.js': 'script'
+      'assets/main.js': 'script',
+      'ngsw.json': '{"timestamp":1}',
+      'ngsw-worker.js': 'worker'
     }).map(([file, bytes]) => writeFile(path.join(source, file), bytes))
   );
   const { deps, calls } = fakeDeps();
@@ -624,7 +665,7 @@ test('别名与自定义域名带传播等待，本次部署独有的部署地�
   assert.deepEqual(preview.calls.propagation['https://preview.aiao-desktop.pages.dev'], CONFIG.propagation);
 });
 
-test('别名还在传播时告诉用户在等什么与最多等多久；等到一致，发布仍算成功', async () => {
+test('别名还在传播时告诉用户在等什么与轮询窗口；等到一致，发布仍算成功', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
     stale: ['https://aiao-desktop.pages.dev']
@@ -633,7 +674,7 @@ test('别名还在传播时告诉用户在等什么与最多等多久；等到�
   assert.equal(result.ok, true);
   assert.match(
     calls.log.join('\n'),
-    /… https:\/\/aiao-desktop\.pages\.dev 还不是本次部署（内容与构建产物不一致.*）.*最多等 120 秒/
+    /… https:\/\/aiao-desktop\.pages\.dev 还不是本次部署（内容与构建产物不一致.*）.*轮询窗口 120 秒（请求另有超时）/
   );
 });
 
@@ -647,7 +688,11 @@ test('生产别名失败时，复核命令使用本次上传的摘要，不把�
   assert.equal((await runDeploy(productionOptions, alias.deps)).ok, false);
   const summary = alias.calls.log.join('\n');
   assert.match(summary, /部署地址已逐文件核对通过.*边缘改写/u);
-  assert.ok(summary.includes(`inspect-live -- --expected-index-sha256=${FILES[0].sha256}`));
+  assert.ok(
+    summary.includes(
+      `verify-upload -- '${inventoryReceipt.path}' ${inventoryReceipt.sha256} 'https://abc12345.aiao-desktop.pages.dev' --aliases`
+    )
+  );
   assert.doesNotMatch(summary, /多半是边缘节点的传播/u);
 
   const deployed = fakeDeps({
@@ -669,6 +714,7 @@ test('Preview 别名失败时不建议用默认的线上生产入口巡检', asy
   assert.equal((await runDeploy({ dryRun: false, preview: true }, deps)).ok, false);
   assert.match(calls.log.join('\n'), /Preview 别名.*preview\.aiao-desktop\.pages\.dev/u);
   assert.doesNotMatch(calls.log.join('\n'), /inspect-live/u);
+  assert.match(calls.log.join('\n'), /verify-upload -- .*--aliases/u);
 });
 
 test('核对每个地址前先等它连得上：新项目的子域名证书要几分钟才签发', async () => {

@@ -5,6 +5,17 @@ import { chromiumNavigationHeaders } from './navigation-headers.mjs';
 
 /** Pages 自己消费、不会作为站点内容返回的配置文件。 */
 const SERVER_ONLY = new Set(['_headers', '_redirects']);
+const RELEASE_PATHS = ['index.html', 'ngsw.json', 'ngsw-worker.js'];
+
+export const missingReleaseVersionPaths = files =>
+  RELEASE_PATHS.filter(path => !files.some(file => file.path === path));
+
+/** 别名必须同时提供本次发布的入口与离线版本，不能从首页推断 Service Worker 已传播。 */
+export function releaseVersionFiles(files) {
+  const missing = missingReleaseVersionPaths(files);
+  if (missing.length) throw new Error(`缺少发布版本文件：${missing.join('、')}`);
+  return files.filter(file => RELEASE_PATHS.includes(file.path));
+}
 
 /**
  * 产物里的文件对应的线上路径：`index.html` 是站点根（Pages 会把 `/index.html` 308 到 `/`），其余原样。
@@ -109,25 +120,6 @@ async function verifyOnce(file, context) {
   return verifyResponse(context, chromiumNavigationHeaders);
 }
 
-/** 传播等待以完整的一轮核对为准；不沿用上一轮通过的入口。 */
-async function verifyFile(file, options) {
-  const { propagation } = options;
-  const url = new URL(publicPath(file.path), options.baseUrl).href;
-  const context = { url, local: file, options };
-  for (let attempt = 0; ; attempt += 1) {
-    const failure = await verifyOnce(file.path, context);
-    if (!failure) return undefined;
-    const { reason, canPropagate } = failure;
-    if (!propagation || !canPropagate) return reason;
-    if (attempt === 0) options.onWait?.({ path: file.path, reason });
-    if (Date.now() + propagation.intervalMs > propagation.deadline) {
-      const waited = Math.round((Date.now() - propagation.startedAt) / 1000);
-      return `${reason}；已等待 ${waited} 秒仍未指向本次部署（别名或自定义域名的传播还没完成）`;
-    }
-    await pause(propagation.intervalMs);
-  }
-}
-
 /** 最多 `limit` 个任务并行，逐个取队列里的下一项。 */
 async function forEachLimited(items, limit, task) {
   const queue = [...items];
@@ -135,6 +127,34 @@ async function forEachLimited(items, limit, task) {
     for (let item = queue.shift(); item; item = queue.shift()) await task(item);
   };
   await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, worker));
+}
+
+async function verifyRound(targets, concurrency, options) {
+  const failures = [];
+  await forEachLimited(targets, concurrency, async local => {
+    const { path } = local;
+    const url = new URL(publicPath(path), options.baseUrl).href;
+    const failure = await verifyOnce(path, { url, local, options });
+    if (failure) failures.push({ path, ...failure });
+  });
+  return failures.sort((a, b) => (a.path < b.path ? -1 : 1));
+}
+
+async function verifyPublishedFiles(targets, concurrency, options, propagation, onWait) {
+  const startedAt = Date.now();
+  for (let attempt = 0; ; attempt += 1) {
+    const failures = await verifyRound(targets, concurrency, options);
+    if (!propagation || !failures.length || failures.some(failure => !failure.canPropagate))
+      return failures.map(({ path, reason }) => ({ path, reason }));
+    const { path, reason } = failures[0];
+    if (attempt === 0) onWait?.({ path, reason });
+    const elapsed = Date.now() - startedAt;
+    if (elapsed + propagation.intervalMs > propagation.timeoutMs) {
+      const suffix = `；已等待 ${Math.round(elapsed / 1000)} 秒仍未指向本次部署（别名或自定义域名的传播还没完成）`;
+      return failures.map(({ path, reason }) => ({ path, reason: reason + suffix }));
+    }
+    await pause(propagation.intervalMs);
+  }
 }
 
 /**
@@ -149,9 +169,9 @@ async function forEachLimited(items, limit, task) {
  * @param options.concurrency 并行请求数
  * @param options.timeoutMs 单次请求（含读完响应体）的时限
  * @param options.propagation 别名与自定义域名用：`{ timeoutMs, intervalMs }`。线上返回的响应头或内容不是本次部署时（200，
- *   多半是传播窗口里还指向上一版），每隔 `intervalMs` 重试，最多等 `timeoutMs`（所有文件共用这一份时限），超时才失败。
+ *   多半是传播窗口里还指向上一版），在 `timeoutMs` 窗口内间隔 `intervalMs` 重查整组文件，请求另有超时。
  *   本次部署独有的地址不传，要求立即一致
- * @param options.onWait 第一次发现某个文件不是本次部署时回调一次，参数 `{ path, reason }`，供调用方告诉用户在等什么
+ * @param options.onWait 首轮发现版本不一致且可以等待传播时回调一次，参数 `{ path, reason }`，供调用方告诉用户在等什么
  * @returns 核对的文件数与失败清单（按路径排序）
  */
 export async function checkLive({
@@ -167,22 +187,7 @@ export async function checkLive({
   onWait
 }) {
   const targets = files.filter(file => !SERVER_ONLY.has(file.path));
-  const failures = [];
-  const startedAt = Date.now();
-  const options = {
-    baseUrl,
-    requiredHeaders,
-    fetchImpl,
-    retries,
-    retryDelayMs,
-    timeoutMs,
-    onWait,
-    propagation: propagation && { ...propagation, startedAt, deadline: startedAt + propagation.timeoutMs }
-  };
-  await forEachLimited(targets, concurrency, async file => {
-    const reason = await verifyFile(file, options);
-    if (reason) failures.push({ path: file.path, reason });
-  });
-  failures.sort((a, b) => (a.path < b.path ? -1 : 1));
+  const options = { baseUrl, requiredHeaders, fetchImpl, retries, retryDelayMs, timeoutMs };
+  const failures = await verifyPublishedFiles(targets, concurrency, options, propagation, onWait);
   return { checked: targets.length, failures };
 }

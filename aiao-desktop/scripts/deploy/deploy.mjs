@@ -12,9 +12,9 @@ import { scanBuild } from '../check-web-secrets.mjs';
 import { deployConfig } from './config.mjs';
 import { checkDist } from './dist-check.mjs';
 import { inspectEntrypoints } from './inspect-live.mjs';
-import { checkLive, waitUntilReachable } from './live-check.mjs';
+import { checkLive, releaseVersionFiles, waitUntilReachable } from './live-check.mjs';
 import { runProcess } from './run-process.mjs';
-import { deploymentOrigin, writeUploadInventory } from './upload-inventory.mjs';
+import { deploymentOrigin, projectDomain, releaseAliasTargets, writeUploadInventory } from './upload-inventory.mjs';
 
 const USAGE = 'pnpm nx run aiao-desktop:deploy -- [--dry-run] [--preview] [--previous-index-sha256=<摘要>]';
 const previousPinFlag = '--previous-index-sha256';
@@ -145,12 +145,9 @@ export function parseDeployOutput(text) {
   return { deploymentId: detail.deployment_id, url: detail.url, environment: detail.environment };
 }
 
-/** 部署地址 `https://<编号>.<项目>.pages.dev` 去掉编号，就是项目的 pages.dev 域名（重名时 Cloudflare 会给它加后缀，不能自己拼）。 */
-const projectDomain = deploymentUrl => new URL(deploymentUrl).hostname.split('.').slice(1).join('.');
-
 /**
  * 发布后要核对哪些地址。部署地址（`full: true`）是本次上传独有的，逐文件对账、要求立即一致；别名与自定义域名（`full: false`）
- * 只核对入口页（入口页引用带哈希的脚本文件名，指向旧部署时一定不一致），免得在慢网络上把同样的 13 MB 下载好几遍；
+ * 只核对入口和 PWA 版本文件，免得在慢网络上把同样的 13 MB 下载好几遍；
  * 它们在发布后的传播窗口里可能还回上一版部署，所以内容不一致时要有界地等一等（`propagation`），见 `verifyTargets`。
  *
  * @param options.deploymentUrl wrangler 给出的本次部署地址 `https://<编号>.<项目>.pages.dev`
@@ -159,11 +156,7 @@ const projectDomain = deploymentUrl => new URL(deploymentUrl).hostname.split('.'
 export function liveTargets({ deploymentUrl, customDomains, branch, productionBranch }) {
   const pagesDomain = projectDomain(deploymentUrl);
   const targets = [{ label: '部署地址', url: deploymentUrl, full: true }];
-  if (branch !== productionBranch) {
-    return [...targets, { label: 'Preview 别名', url: `https://${branch}.${pagesDomain}`, full: false }];
-  }
-  const custom = customDomains.map(domain => ({ label: '自定义域名', url: `https://${domain}`, full: false }));
-  return [...targets, { label: '生产地址', url: `https://${pagesDomain}`, full: false }, ...custom];
+  return [...targets, ...releaseAliasTargets({ pagesDomain, branch, productionBranch, customDomains })];
 }
 
 const shellArgument = value => `'${value.replaceAll("'", "'\"'\"'")}'`;
@@ -187,13 +180,14 @@ async function reachable(target, deps) {
 function propagationNotice(target, deps) {
   const seconds = Math.round(deps.config.propagation.timeoutMs / 1000);
   return ({ reason }) => {
-    deps.log(`… ${target.url} 还不是本次部署（${reason}）。别名与自定义域名要等边缘节点传播，最多等 ${seconds} 秒`);
+    deps.log(
+      `… ${target.url} 还不是本次部署（${reason}）。别名与自定义域名要等边缘节点传播，轮询窗口 ${seconds} 秒（请求另有超时）`
+    );
   };
 }
 
-async function verifyTargets(targets, files, deps) {
+async function verifyTargets(targets, { files, versionFiles }, deps) {
   const failures = [];
-  const entry = files.filter(file => file.path === 'index.html');
   for (const target of targets) {
     const unreachable = await reachable(target, deps);
     const result =
@@ -201,7 +195,7 @@ async function verifyTargets(targets, files, deps) {
         { checked: 0, failures: [unreachable] }
       : await deps.checkLive({
           baseUrl: target.url,
-          files: target.full ? files : entry,
+          files: target.full ? files : versionFiles,
           // 本次部署独有的地址要求立即一致；别名与自定义域名在传播窗口里可能还回旧部署，内容不一致时有界地等
           propagation: target.full ? undefined : deps.config.propagation,
           onWait: propagationNotice(target, deps)
@@ -217,14 +211,17 @@ async function verifyTargets(targets, files, deps) {
   return failures;
 }
 
-function aliasRecheck({ config, branch, deploymentUrl, entrySha256 }) {
-  if (branch === config.productionBranch) {
-    return `   部署地址已逐文件核对通过；别名或自定义域名仍不一致，可能是传播或边缘改写。用本次上传的指纹运行 pnpm nx run aiao-desktop:inspect-live -- --expected-index-sha256=${entrySha256}，确认不一致的原因后再决定是否回滚`;
-  }
-  return `   Preview 别名 https://${branch}.${projectDomain(deploymentUrl)} 仍不一致；用本次上传的入口 SHA-256 复核该别名，不检查生产入口来替代`;
+const verifyUploadCommand = (inventory, url) =>
+  `pnpm nx run aiao-desktop:verify-upload -- ${shellArgument(inventory.path)} ${inventory.sha256} ${shellArgument(url)}`;
+
+function aliasRecheck({ config, branch, deploymentUrl, inventory }) {
+  const command = `${verifyUploadCommand(inventory, deploymentUrl)} --aliases`;
+  if (branch === config.productionBranch)
+    return `   部署地址已逐文件核对通过；别名或自定义域名仍不一致，可能是传播或边缘改写。用 ${command} 复核已登记域名的入口与 PWA 文件，再决定是否回滚`;
+  return `   Preview 别名 https://${branch}.${projectDomain(deploymentUrl)} 仍不一致；用 ${command} 复核，不检查生产入口来替代`;
 }
 
-function summarize({ deps, deployed, branch, previous, source, failures, entrySha256 }) {
+function summarize({ deps, deployed, branch, previous, source, failures, inventory }) {
   const { log, config } = deps;
   log('');
   log(failures.length === 0 ? '🎉 发布完成' : '❌ 已上传，但线上核对没有通过（上面列出了原因）');
@@ -232,7 +229,7 @@ function summarize({ deps, deployed, branch, previous, source, failures, entrySh
   if (branch === config.productionBranch) log(`   生产：https://${projectDomain(deployed.url)}`);
   log(`   源提交：${source.hash}${source.dirty ? '（含未提交改动）' : ''}`);
   if (failures.length > 0 && failures.every(failure => failure.url !== deployed.url)) {
-    log(aliasRecheck({ config, branch, deploymentUrl: deployed.url, entrySha256 }));
+    log(aliasRecheck({ config, branch, deploymentUrl: deployed.url, inventory }));
   }
   if (previous) {
     log(
@@ -374,7 +371,8 @@ export async function runDeploy(options, deps) {
   const total = files.reduce((sum, file) => sum + file.size, 0);
   log(`✅ 产物检查：${files.length} 个文件，${formatBytes(total)}，托管响应头（跨源隔离、防嵌入）齐全`);
 
-  const entrySha256 = files.find(file => file.path === 'index.html').sha256;
+  const versionFiles = releaseVersionFiles(files);
+  const entrySha256 = versionFiles.find(file => file.path === 'index.html').sha256;
   const source = deps.git();
   if (options.dryRun) {
     log(`   候选入口 index.html SHA-256：${entrySha256}`);
@@ -394,9 +392,7 @@ export async function runDeploy(options, deps) {
   });
   log(`✅ 已上传：${deployed.url}`);
   log(`   上传入口 index.html SHA-256：${entrySha256}`);
-  log(
-    `   独立部署只读复验：pnpm nx run aiao-desktop:verify-upload -- ${shellArgument(inventory.path)} ${inventory.sha256} ${shellArgument(deployed.url)}`
-  );
+  log(`   独立部署只读复验：${verifyUploadCommand(inventory, deployed.url)}`);
   const expected = production ? 'production' : 'preview';
   if (deployed.environment !== expected) {
     log(
@@ -411,8 +407,8 @@ export async function runDeploy(options, deps) {
     branch,
     productionBranch: config.productionBranch
   });
-  const failures = await verifyTargets(targets, files, deps);
-  summarize({ deps, deployed, branch, previous, source, failures, entrySha256 });
+  const failures = await verifyTargets(targets, { files, versionFiles }, deps);
+  summarize({ deps, deployed, branch, previous, source, failures, inventory });
   return {
     ok: failures.length === 0,
     deploymentId: deployed.deploymentId,
