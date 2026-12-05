@@ -4,6 +4,10 @@
 
 `6ecd2ebc3` 正式 Web `main-RPPY4NCI.js` 通过需求、格式、密钥扫描及 Chromium 地图、离线资源 2/2 组零重试。地图使用拦截的响应，未验证真实服务。[构建、指纹与冒烟结果](evidence/2026-12-06/maps-streamline-offline-workflow.json) · [同入口的 Mac 包](evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)通过严格 ad-hoc 整包检查、入口、样式、按需块及初始卷核对。联网负例在独立副本被拒；预留 HOME 仍空。[同入口的 Windows 双版本](evidence/2026-12-06/windows-native-maps-streamline-candidate-pair.json)和[真实旧包升级套件](evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json)已核对 PE、内嵌入口与 schema、卸载保护和传输字节。不是整机断网、Windows 实机或正式发布通过记录。
 
+## 2026-12-06 地图精简后的 Web 预检
+
+`6ecd2ebc3` 的 `main-RPPY4NCI.js` 通过 Web 单测 **3070/3070**（行覆盖率 **95.78%**）、macOS Rust 单测 **21/21**、初始工作区及 Chromium **11/11** 组零重试冒烟。严格 Brotli 冷启动两轮各 30 次，P95 **2830 / 2784 ms**（门槛 **3000 ms**）；计算器热打开 P95 **58 / 56 ms**。两个回环来源共六次入口摘要核验、工作区隔离、同机桌面接入线上 Aiao Code 的九项检查和四项固定基线字节门禁都通过。637 个文件的 dry-run 未创建项目、未上传。本节不计作生产双域、整机断网、Windows 实机或全量门禁通过。[同一入口摘要、退出码与计时样本](evidence/2026-12-06/web-maps-streamline-preflight.json)
+
 ## 2026-12-06 同摘要的真实 WebGPU 和编辑器回环
 
 桌面 Chrome 实际使用 WebGPU 运行四个本地聊天模型。四个模型都下载了真实响应体并生成可见回复；Qwen3 单列验证思考和最终回复；禁止模型网络后刷新，SmolLM2 135M 从既有缓存再次生成，没有下载。缓存缺失的阻断负例另列，不当成生成成功。[真实 GPU 报告](evidence/2026-12-06/local-chat-webgpu-maps-opfs.json)
