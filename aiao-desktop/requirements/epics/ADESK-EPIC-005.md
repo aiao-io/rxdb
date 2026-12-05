@@ -46,6 +46,8 @@ owner: jimmy
 
 最新交接候选基于 `5c5ec7634` 的 `main-VEPZNKIZ.js`。[macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json) 已核验整包、嵌入 Web 字节和联网拒绝；预留了空 HOME。[Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json) 通过同摘要、传输文件、x64 PE 和卸载保护核对。两套都不是正式发行包；整机断网和 Windows 实机验收仍未执行。
 
+2026-12-06 合入 OPFS 句柄释放修复后，重新构建的 [macOS arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-opfs-candidate.json) 使用 `main-M4KTTIAB.js`；已核对 ad-hoc 签名及嵌入资源（入口、样式、音乐、应用商店、初始卷），并在另一空 HOME 验证联网时拒绝运行。预留测试 HOME 仍为空。此结果仅替换 Mac 交接指纹，不表示整机断网已执行，也不替代 Windows 验收或正式发行。
+
 ## 剩余验收顺序
 
 1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。
