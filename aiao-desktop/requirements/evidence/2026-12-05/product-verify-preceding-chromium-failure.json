@@ -150,5 +150,22 @@
         "groups/world-clock.mjs:106"
       ]
     }
+  },
+  "aggregate": {
+    "target": "aiao-desktop:verify",
+    "exit": 1,
+    "taskGraphCount": 78,
+    "taskCountInCacheSummary": 75,
+    "cacheHits": 42,
+    "failedTargets": [
+      "aiao-desktop-e2e:e2e",
+      "aiao-desktop:gateway-browser-test"
+    ],
+    "logSha256": "c753e490fd65dcebe58cef4e879303c27691832bac7767a71778e534d1f071a3",
+    "gatewayBrowser": {
+      "passed": 9,
+      "total": 10,
+      "failure": "File permission test timed out on the first required visible input observation (expected 1, received 0). No 30-sample permission latency result was generated."
+    }
   }
 }
