@@ -10,6 +10,10 @@
 
 同一 `main-RPPY4NCI.js` 在桌面 Chrome 用真实 WebGPU 通过 **8/8** 阶段：四模型下载真实响应体并生成可见回复、Qwen3 另验思考和最终回复、禁用模型网络后从缓存重开 SmolLM2 135M，以及缓存缺失负例。未验证原生 WebView 或整机断网。[同摘要 WebGPU 回执](evidence/2026-12-06/local-chat-webgpu-maps-streamline.json)
 
+## 2026-12-06 生产双域入口只读诊断
+
+北京时间 02:11，两域的普通 HTTP 响应正文、`pages.dev` 的 Chromium 请求头版本，以及两域的 `main-RPPY4NCI.js` 模块，都与 `6ecd2ebc3` 本地构建对应字节一致。`desktop.aiao.io` 在 Chromium 请求头下仍多出一条 Cloudflare Analytics 脚本，入口 SHA-256 与候选不同。仅为定位原因做的剔除对照不能用于发布验收。**未在本轮上传、未修改边缘配置；本证据不证明具体部署 ID、全文件对账、真实 Chromium 双域或线上 Aiao Code 通过。** [两域四份入口及模块摘要](evidence/2026-12-06/web-maps-streamline-live-entry-diagnostic.json)
+
 ## 2026-12-06 上一地图摘要的真实 WebGPU 和编辑器回环
 
 桌面 Chrome 实际使用 WebGPU 运行四个本地聊天模型。四个模型都下载了真实响应体并生成可见回复；Qwen3 单列验证思考和最终回复；禁止模型网络后刷新，SmolLM2 135M 从既有缓存再次生成，没有下载。缓存缺失的阻断负例另列，不当成生成成功。[真实 GPU 报告](evidence/2026-12-06/local-chat-webgpu-maps-opfs.json)
