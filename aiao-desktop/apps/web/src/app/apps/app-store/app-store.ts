@@ -1,5 +1,15 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 
 import { ApplicationRegistry } from '../../services/application-registry';
 import { appDisplayName } from '../../services/desktop-app-name';
@@ -24,7 +34,10 @@ export class AppStore {
   private readonly windows = inject(WindowManager);
   private readonly injector = inject(Injector);
   private readonly backButton = viewChild<ElementRef<HTMLButtonElement>>('backButton');
+  private readonly toolbar = viewChild.required<ElementRef<HTMLElement>>('toolbar');
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  private readonly browseHeading = viewChild<ElementRef<HTMLHeadingElement>>('browseHeading');
+  private readonly detailView = viewChild(AppStoreDetail);
   private readonly selected = signal<StoreAppId | null>(null);
   private readonly listings = computed(() =>
     installedStoreApps(this.registry.apps()).map(listing => ({
@@ -40,6 +53,7 @@ export class AppStore {
   protected readonly categories = STORE_CATEGORIES;
   protected readonly section = signal<StoreSection>('discover');
   protected readonly query = signal('');
+  protected readonly showToolbarTitle = signal(false);
   protected readonly searching = computed(() => !!this.query().trim());
   protected readonly title = computed(() =>
     this.i18n.t(this.searching() ? 'apps.appstore.searchResults' : `apps.appstore.section.${this.section()}`)
@@ -51,6 +65,10 @@ export class AppStore {
     const section = this.section();
     return section === 'discover' ? listings : listings.filter(app => app.category === section);
   });
+
+  constructor() {
+    afterRenderEffect({ read: cleanup => this.observeToolbarTitle(cleanup) });
+  }
 
   protected select(section: StoreSection): void {
     this.section.set(section);
@@ -95,5 +113,22 @@ export class AppStore {
 
   protected open(id: StoreAppId): void {
     this.windows.open(id);
+  }
+
+  private observeToolbarTitle(onCleanup: (cleanup: () => void) => void): void {
+    const heading = this.browseHeading() ?? this.detailView()?.heading();
+    this.showToolbarTitle.set(false);
+    if (!heading) return;
+    const root = this.content().nativeElement;
+    const toolbarHeight = this.toolbar().nativeElement.offsetHeight;
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        this.showToolbarTitle.set(
+          !!entry?.rootBounds && !entry.isIntersecting && entry.boundingClientRect.bottom <= entry.rootBounds.top
+        ),
+      { root, rootMargin: `-${toolbarHeight}px 0px 0px` }
+    );
+    observer.observe(heading.nativeElement);
+    onCleanup(() => observer.disconnect());
   }
 }

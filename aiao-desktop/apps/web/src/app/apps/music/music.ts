@@ -114,13 +114,15 @@ export class MusicApp {
   private readonly history = signal<readonly string[]>(['Recently Added']);
   /** 拖动进度条时只动标签，松手再重新起音，免得合成器每次指针移动都拆了重建。 */
   private readonly scrubPosition = signal<number | null>(null);
-  private readonly duration = computed(() =>
-    this.fileName() ? this.filePlayback.duration() : (this.song()?.duration ?? 0)
-  );
-  private readonly position = computed(() => (this.fileName() ? this.filePlayback.position() : this.nowPlaying.pos()));
-  private readonly displayedPosition = computed(() => this.scrubPosition() ?? this.position());
   private generation = 0;
   private starting = false;
+  private readonly duration = computed(() =>
+    this.filePlayback.name() ? this.filePlayback.duration() : (this.song()?.duration ?? 0)
+  );
+  private readonly position = computed(() =>
+    this.filePlayback.name() ? this.filePlayback.position() : this.nowPlaying.pos()
+  );
+  private readonly displayedPosition = computed(() => this.scrubPosition() ?? this.position());
 
   protected readonly i18n = useI18n();
   protected readonly system = inject(SystemState);

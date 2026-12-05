@@ -62,7 +62,7 @@ import { scrollingHeaders } from './scrolling-headers.mjs';
 import { settingsWorkflow } from './settings-workflow.mjs';
 import { shellInteraction } from './shell-interaction.mjs';
 import { shell } from './shell.mjs';
-import { sidebarPanes } from './sidebar-panes.mjs';
+import { overlappingSidebarPanes, sidebarPanes } from './sidebar-panes.mjs';
 import { stocksWorkflow } from './stocks-workflow.mjs';
 import { storageFaults } from './storage-faults.mjs';
 import { terminalPackages } from './terminal-packages.mjs';
@@ -109,6 +109,7 @@ export const GROUPS = [
   { ...imageThumbnails, weight: 25 },
   { ...finderSidebarResize, weight: 10 },
   { ...sidebarPanes, weight: 20 },
+  { ...overlappingSidebarPanes, weight: 7 },
   { ...scrollingHeaders, weight: 10 },
   { ...finderSidebar, weight: 10 },
   { ...documentWorkflow, weight: 30 },

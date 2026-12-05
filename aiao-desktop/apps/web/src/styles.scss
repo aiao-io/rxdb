@@ -507,7 +507,7 @@ svg {
   z-index: auto;
 }
 
-.file-drop-active {
+.file-drop-active:where(:not(app-finder *)) {
   outline: 2px solid var(--blue);
   outline-offset: -2px;
 }
@@ -2876,25 +2876,37 @@ button.sw {
 }
 
 /* gallery view */
-.fv-gal {
+.fx-body:has(> .fv-gal) {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  overflow: clip;
+}
+.fv-gal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   background: var(--win-2);
 }
 .fv-gal .stage {
   flex: 1;
   display: grid;
   place-items: center;
+  container-type: size;
   padding: 22px 20px 8px;
   min-height: 0;
 }
 .fv-gal .stage .art {
-  width: min(280px, 58%);
+  width: min(280px, 58cqi, 100cqb);
   aspect-ratio: 1;
   filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.22));
 }
-.fv-gal .stage .art svg {
+.fv-gal .strip .t .art {
+  width: 100%;
+  height: 100%;
+}
+.fv-gal .art svg {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -2908,7 +2920,7 @@ button.sw {
   height: 100%;
 }
 .fv-gal .shot.big {
-  width: min(420px, 74%);
+  width: min(420px, 74cqi, calc(100cqb * 4 / 3));
   aspect-ratio: 4/3;
   height: auto;
 }
@@ -2917,9 +2929,16 @@ button.sw {
   text-align: center;
   padding: 2px 16px 12px;
 }
+.fv-gal .cap b,
+.fv-gal .cap span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .fv-gal .cap b {
   display: inline-block;
   max-width: 100%;
+  vertical-align: bottom;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -2935,6 +2954,7 @@ button.sw {
   gap: 8px;
   padding: 10px 14px;
   overflow-x: auto;
+  overflow-y: hidden;
   border-top: 0.5px solid var(--line);
   background: var(--win);
 }
@@ -2944,12 +2964,6 @@ button.sw {
   height: 52px;
   border-radius: 7px;
   padding: 4px;
-  display: grid;
-  place-items: center;
-}
-.fv-gal .strip .t svg {
-  width: 100%;
-  height: 100%;
 }
 .fv-gal .strip .t .shot {
   border-radius: 3px;
@@ -6337,12 +6351,17 @@ button.sw {
 
 /* --- Launchpad ----------------------------------------------------------- */
 #lpad {
+  --lpad-icon-size: min(80px, 7.6vh);
+  --lpad-tile-gap: 9px;
+  --lpad-tile-padding: 4px;
+  --lpad-label-height: 16px;
   -webkit-tap-highlight-color: transparent;
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: clip;
   /* darkened so the white labels read over any wallpaper, like the real thing */
   background: rgba(24, 27, 34, 0.4);
   /* A full-screen blur is the most expensive surface in the OS, and radius is
@@ -6408,19 +6427,23 @@ button.sw {
 #lpad .sq input::placeholder {
   color: rgba(255, 255, 255, 0.62);
 }
+#lpad.measuring :is(.grid, .dots) {
+  visibility: hidden;
+}
 #lpad .grid {
   flex: 1;
   min-height: 0;
   width: min(1420px, 88vw);
   display: grid;
   grid-template-columns: repeat(var(--lpad-columns), minmax(0, 1fr));
-  grid-auto-rows: min-content;
+  grid-auto-rows: calc(
+    var(--lpad-icon-size) + var(--lpad-tile-gap) + 2 * var(--lpad-tile-padding) + var(--lpad-label-height)
+  );
   align-content: safe center;
   justify-items: center;
   gap: min(38px, 3.6vh) 0;
-  padding: 0 0 6px;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
+  padding: 6px 0;
+  overflow: clip;
   animation: lpGrid 0.36s var(--e-out) both;
 }
 @keyframes lpGrid {
@@ -6437,14 +6460,16 @@ button.sw {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  padding: 4px 0;
+  gap: var(--lpad-tile-gap);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--lpad-tile-padding) 0;
   border-radius: 12px;
   transition: transform 0.17s var(--e-out);
 }
 #lpad .app .art {
-  width: min(80px, 7.6vh);
-  height: min(80px, 7.6vh);
+  width: var(--lpad-icon-size);
+  height: var(--lpad-icon-size);
   filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.36));
 }
 #lpad .app .art svg {
@@ -6454,10 +6479,11 @@ button.sw {
 #lpad .app .nm {
   font-size: 12.5px;
   font-weight: 500;
+  line-height: var(--lpad-label-height);
   color: #fff;
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-  max-width: 150px;
+  max-width: min(150px, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6481,6 +6507,7 @@ button.sw {
   flex: none;
   align-items: center;
   justify-content: center;
+  max-width: calc(100% - 32px);
   height: 24px;
   margin-bottom: calc(var(--dock-size) + 34px);
 }
@@ -6505,6 +6532,10 @@ button.sw {
   background: rgba(255, 255, 255, 0.96);
 }
 
+#lpad.compact {
+  --lpad-icon-size: clamp(44px, 9dvh, 62px);
+  --lpad-tile-gap: 6px;
+}
 #lpad.compact .sq {
   width: min(360px, calc(100% - 40px));
   height: 44px;
@@ -6527,16 +6558,6 @@ button.sw {
 }
 #lpad.compact .app {
   width: 100%;
-  min-width: 0;
-  gap: 6px;
-}
-#lpad.compact .app .art {
-  --lpad-icon-size: clamp(44px, 9dvh, 62px);
-  width: var(--lpad-icon-size);
-  height: var(--lpad-icon-size);
-}
-#lpad.compact .app .nm {
-  max-width: 100%;
 }
 #lpad.compact .dots {
   height: 44px;

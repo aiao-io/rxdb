@@ -48,7 +48,6 @@ import { Toast } from '../../services/toast';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 
-const LAUNCHPAD_ROWS = 4;
 const LAUNCHPAD_COLUMN_WIDTH = 90;
 
 /** 启动台的网格顺序与文件夹存成偏好表里的 JSON 行，跨标签页共享（规则见 ADESK-US-105）。 */
@@ -83,6 +82,7 @@ interface LaunchpadDrag {
     'aria-modal': 'true',
     '[class.out]': "overlays.launchpad() === 'closing'",
     '[class.compact]': 'compact()',
+    '[class.measuring]': 'gridRows() === null',
     '[style.--lpad-columns]': 'columns()',
     '(click)': 'backdrop($event)',
     '(window:resize)': 'resize()',
@@ -269,8 +269,8 @@ export class Launchpad {
   private readonly deleteOkBtn = viewChild<ElementRef<HTMLButtonElement>>('delOk');
   private readonly viewportWidth = signal(innerWidth);
   private readonly query = signal('');
-  private readonly requestedPage = signal(0);
-  private readonly perPage = computed(() => this.columns() * LAUNCHPAD_ROWS);
+  private readonly pageAnchor = signal(0);
+  private readonly perPage = computed(() => this.columns() * (this.gridRows() ?? 1));
   /** 库里恢复的顺序与文件夹；恢复完成前为 `null`（直接用登记表顺序）。 */
   private readonly savedOrder = signal<LaunchpadOrder | null>(null);
   private readonly savedFolders = signal<LaunchpadFolders | null>(null);
@@ -311,10 +311,11 @@ export class Launchpad {
   /** 当前打开的文件夹名；`null` 是主网格。 */
   protected readonly folderId = signal<string | null>(null);
 
+  protected readonly gridRows = signal<number | null>(null);
   protected readonly compact = computed(() => this.viewportWidth() <= 640);
   protected readonly columns = computed(() => clamp(Math.floor(this.viewportWidth() / LAUNCHPAD_COLUMN_WIDTH), 2, 7));
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.matches().length / this.perPage())));
-  protected readonly page = computed(() => clamp(this.requestedPage(), 0, this.pages() - 1));
+  protected readonly page = computed(() => clamp(Math.floor(this.pageAnchor() / this.perPage()), 0, this.pages() - 1));
   protected readonly visible = computed(() => {
     const start = this.page() * this.perPage();
     return this.matches().slice(start, start + this.perPage());
@@ -322,6 +323,8 @@ export class Launchpad {
   protected readonly dots = computed(() => Array.from({ length: this.pages() }, (_, i) => i));
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender({ read: () => this.observeGrid(destroyRef) });
     /* 打开动画走完再聚焦搜索框；这时已经选中应用、启动台在关闭，就不再抢走新窗口拿到的焦点。 */
     afterNextRender(() =>
       setTimeout(() => {
@@ -376,14 +379,11 @@ export class Launchpad {
         if (!drag.cancelled && drag.slot === null) this.resolveDrop(drag.x, drag.y, drag.appId);
       }
     });
-    inject(DestroyRef).onDestroy(() => this.endDragWatch());
+    destroyRef.onDestroy(() => this.endDragWatch());
   }
 
   protected resize(): void {
-    const columns = this.columns();
-    const start = this.page() * this.perPage();
     this.viewportWidth.set(innerWidth);
-    if (this.columns() !== columns) this.showPage(Math.floor(start / this.perPage()));
   }
 
   protected search(value: string): void {
@@ -527,9 +527,20 @@ export class Launchpad {
     else (active === ok ? cancel : ok).focus();
   }
 
+  private observeGrid(destroyRef: DestroyRef): void {
+    const grid = this.gridBox().nativeElement;
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      const style = getComputedStyle(grid);
+      const rowHeight = Number.parseFloat(style.gridAutoRows);
+      const gap = Number.parseFloat(style.rowGap);
+      this.gridRows.set(Math.max(1, Math.floor((contentRect.height + gap) / (rowHeight + gap))));
+    });
+    observer.observe(grid);
+    destroyRef.onDestroy(() => observer.disconnect());
+  }
+
   private showPage(page: number): void {
-    this.requestedPage.set(page);
-    this.gridBox().nativeElement.scrollTop = 0;
+    this.pageAnchor.set(page * this.perPage());
   }
 
   private turn(delta: number): void {

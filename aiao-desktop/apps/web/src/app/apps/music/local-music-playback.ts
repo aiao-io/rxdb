@@ -5,7 +5,7 @@ import type { DiskPath } from '../../disk/disk-path';
 import type { FsNode } from '../../services/file-system';
 import { clamp } from '../../shared/format';
 
-type Phase = 'loading' | 'starting' | 'playing' | 'paused' | 'failed';
+type Phase = 'loading' | 'playing' | 'paused' | 'failed';
 
 interface AudioSource {
   readonly media: HTMLAudioElement;
@@ -120,10 +120,9 @@ export class LocalMusicPlayback {
 
   private async play(media: HTMLAudioElement): Promise<void> {
     const attempt = ++this.attempt;
-    this.phase.set('starting');
+    this.phase.set('playing');
     try {
       await media.play();
-      if (attempt === this.attempt) this.phase.set('playing');
     } catch {
       if (attempt === this.attempt) this.phase.set('failed');
     }

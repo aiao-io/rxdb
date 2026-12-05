@@ -4,7 +4,7 @@
   <header class="hero">
     <img [ngSrc]="'icons/desktop/' + entry.app.icon + '.webp'" alt="" height="124" width="124" />
     <div class="hero-copy">
-      <h1>{{ entry.name }}</h1>
+      <h1 #heading>{{ entry.name }}</h1>
       <p>{{ entry.summary }}</p>
       <div class="actions">
         <button class="open" (click)="openApp.emit()" tabindex="0" type="button">
