@@ -88,9 +88,9 @@ export class PodcastsApp {
     this.focusHeading();
   }
 
-  protected play(entry: PodcastEntry): void {
+  protected play(entry: PodcastEntry, url: string): void {
     if (this.player.online()?.episode.id === entry.episode.id) return this.player.toggle();
-    const { title, audio: url } = entry.episode;
+    const { title } = entry.episode;
     this.playerView().open({ title, url, local: false, entry }, true);
   }
 

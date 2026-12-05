@@ -154,7 +154,7 @@ export const storageFaults = {
     const choose = async () => {
       await helpers.launch('Disk Utility');
       await disk()
-        .getByLabel('Choose backup')
+        .locator('app-backup-panel input[type="file"]')
         .setInputFiles({ name: 'test.aiao-backup', mimeType: 'application/vnd.aiao.desktop-backup', buffer: archive });
       await expect(disk().getByRole('button', { name: 'Restore Desktop', exact: true })).toBeEnabled();
     };
@@ -279,12 +279,16 @@ export const storageFaults = {
       await stream.close();
     });
     await disk().getByRole('button', { name: 'First Aid', exact: true }).click();
+    const firstAid = page.getByRole('dialog', { name: 'First Aid', exact: true });
+    const aidLog = firstAid.getByRole('status');
+    const repairOrphans = firstAid.getByRole('button', { name: 'Repair Orphan Files', exact: true });
+    const checkAgain = firstAid.getByRole('button', { name: 'Check Again', exact: true });
     /* First Aid 是两步式：先点 Run 才开始检查（macOS 语义）。 */
-    await page.getByRole('button', { name: 'Run', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText(/[1-9]\d* unreferenced file bodies\./);
+    await firstAid.getByRole('button', { name: 'Run', exact: true }).click();
+    await expect(aidLog).toContainText(/[1-9]\d* unreferenced file bodies\./);
     const aidAxe = await new AxeBuilder({ page }).include('app-first-aid-panel').analyze();
-    await page.getByRole('button', { name: 'Repair Orphan Files', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText('0 unreferenced file bodies.');
+    await repairOrphans.click();
+    await expect(aidLog).toContainText('0 unreferenced file bodies.');
     result.firstAidRepairsOrphansAndPreservesReferences = (await diskText(session, 'keep.txt')) === 'content:keep.txt';
     const bodyPath = await surgery(
       session,
@@ -308,11 +312,11 @@ export const storageFaults = {
       await stream.write('do not remove while references are broken');
       await stream.close();
     }, bodyPath);
-    await page.getByRole('button', { name: 'Check Again', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText('Errors found.');
-    await expect(page.locator('.pop [data-log]')).toContainText('Storage body is missing');
-    await page.getByRole('button', { name: 'Repair Orphan Files', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText('Repair stopped');
+    await checkAgain.click();
+    await expect(aidLog).toContainText('Errors found.');
+    await expect(aidLog).toContainText('Storage body is missing');
+    await repairOrphans.click();
+    await expect(aidLog).toContainText('Repair stopped');
     result.firstAidRejectsDamagedReferences = await page.evaluate(async () => {
       const { directory, name, bytes } = window.__missingBody;
       await directory.getFileHandle('another-orphan');
@@ -322,15 +326,16 @@ export const storageFaults = {
       await stream.close();
       return true;
     });
-    await page.getByRole('button', { name: 'Check Again', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText('Check complete.');
-    await page.getByRole('button', { name: 'Repair Orphan Files', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText('0 unreferenced file bodies.');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await checkAgain.click();
+    await expect(aidLog).toContainText('Check complete.');
+    await repairOrphans.click();
+    await expect(aidLog).toContainText('0 unreferenced file bodies.');
+    await firstAid.getByRole('button', { name: 'Done', exact: true }).click();
     await disk().getByRole('button', { name: 'Erase', exact: true }).click();
+    const erase = page.getByRole('dialog', { name: 'Erase Macintosh HD', exact: true });
     const eraseAxe = await new AxeBuilder({ page }).include('app-erase-panel').analyze();
     result.eraseDialogsAccessible = [...aidAxe.violations, ...eraseAxe.violations].map(issue => issue.id);
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await erase.getByRole('button', { name: 'Cancel', exact: true }).click();
 
     await helpers.launch('Notes');
     await helpers.win('notes').locator('[data-new]').click();
@@ -359,7 +364,7 @@ export const storageFaults = {
       };
     });
     await disk().getByRole('button', { name: 'Erase', exact: true }).click();
-    await page.locator('.pop [data-e]').click();
+    await erase.getByRole('button', { name: 'Erase', exact: true }).click();
     await expect.poll(() => page.evaluate(() => window.__erasePaused === true)).toBe(true);
     await reopen();
     result.volumeEraseResumesAndKeepsAppData =

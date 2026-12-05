@@ -64,7 +64,7 @@ capabilities: []
 
 - AC1–4：`fileManagement.renameValidatesAndPreservesContent`、`duplicateIsIndependent`、`folderCopyKeepsNestedAndEmptyEntries`、`columnActionsUseExactPath`、`galleryActionsAndDuplicateShortcut`、`importPreservesBytes`、`importKeepsExistingNames`、`readFailureKeepsBatchAndExistingData`、`openWithOpensSelectedFile`；写入失败和 256 MiB 边界由操作单测覆盖。
 - AC5–6：`trashOriginSurvivesReloadAndRename`、`restoreKeepsCollidingFile`、`missingOriginRequiresExplicitFolder`、`legacyTrashCanChooseFolder`；RxdbDiskStore 单测验证同一行提交和失败不更新原位置。
-- AC13–14：2026-11-20 的 `file-management` 检查组验证 `trashShortcutMovesItem` 和 `emptyTrashRequiresConfirmation`；`applications-protection` 验证预装应用拒绝移入和清倒后的保护状态。
+- AC13–14：2026-11-20 的 `file-management` 检查组验证 `trashShortcutMovesItem` 和 `emptyTrashRequiresConfirmation`；`applications-protection` 验证预装应用拒绝移入和清倒后的保护状态。`emptyTrashRequiresConfirmation` 同时检查 Finder 图标、标题居中、Tab 循环和 Esc 取消后恢复焦点。
 - AC13 的桌面回归：`fileManagement.desktopTrashAnimatesOnce` 检查单次淡出且不闪回，`fileManagement.desktopUndoMoveToTrash` 检查 ⌘Z 还原图标及原始内容；`file-system.spec.ts` 覆盖快速撤销、批量、重名和废纸篓条目的身份校验。
 - AC7：真实 `2026111301` 产物升级到 `2026111701`，upgrade-previous 六项通过；upgrade-legacy 与 upgrade-protection 继续通过。
 - AC8：`renameCancellationAndKeyboardFocus`、`a11y.fileOperations.*` 全绿，新增对话框 axe 无违规。自动化不能替代物理设备与读屏人工证据。

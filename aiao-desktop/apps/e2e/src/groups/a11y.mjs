@@ -151,6 +151,7 @@ const KEYS = [
   'a11y.mail.noViolations',
   'a11y.messages.sidebarSplitter',
   'a11y.messages.sidebarKeyboard',
+  'a11y.messages.sendKeyboard',
   'a11y.voice.sidebarKeyboard',
   'a11y.resources.keyboardControls',
   'a11y.resources.noViolations',
@@ -1827,21 +1828,25 @@ export const a11y = {
       const discover = navigation.getByRole('button', { name: 'Discover' });
       await expect(discover).toHaveAttribute('aria-current', 'page');
       const axe = await new AxeBuilder({ page }).include('app-app-store').analyze();
-      appStore.noViolations = axe.violations.map(violation => violation.id);
       await tabTo(info => info.name === 'Search Apps');
       await expect(search).toBeFocused();
       await page.keyboard.type('notes');
       await expect(store.getByRole('heading', { name: 'Search Results' })).toBeVisible();
-      await expect(store.getByRole('button', { name: 'Get Freeform' })).toHaveCount(0);
-      const get = store.getByRole('button', { name: 'Get Notes' });
-      await tabTo(info => info.name === 'Get Notes');
-      await expect(get).toBeFocused();
+      await expect(store.getByRole('button', { name: 'Freeform', exact: true })).toHaveCount(0);
+      const notes = store.getByRole('button', { name: 'Notes', exact: true });
+      await tabTo(info => info.name === 'Notes');
+      await expect(notes).toBeFocused();
       await press('Space');
-      await expect(store.getByRole('button', { name: 'Notes added' })).toBeFocused();
-      await expect(store.getByRole('status')).toHaveText('Notes added in the demo.');
+      await expect(store.getByRole('button', { name: 'Back', exact: true })).toBeFocused();
+      const detailAxe = await new AxeBuilder({ page }).include('app-app-store').analyze();
+      appStore.noViolations = [...axe.violations, ...detailAxe.violations].map(violation => violation.id);
+      await press('Escape');
+      await expect(notes).toBeFocused();
+      await expect(search).toHaveValue('notes');
+      await expect(store.getByText('Acquired', { exact: true })).toBeVisible();
       await tabTo(info => info.name === 'Updates');
       await press('Enter');
-      await expect(store.getByRole('heading', { name: 'Updates' })).toBeVisible();
+      await expect(store.getByRole('heading', { name: 'Updates', exact: true })).toBeVisible();
       await expect(search).toHaveValue('');
       appStore.keyboardControls = [];
     });
@@ -1874,7 +1879,7 @@ export const a11y = {
       expect((await tabTo(info => info.app === 'podcasts' && info.name === 'Browse')).found).toBe(true);
       await press('Space');
       await expect(navigation.getByRole('button', { name: 'Browse' })).toHaveAttribute('aria-current', 'page');
-      expect((await tabTo(info => info.app === 'podcasts' && info.name === 'Gravity Assist NASA')).found).toBe(true);
+      expect((await tabTo(info => info.app === 'podcasts' && info.name.includes('Gravity Assist'))).found).toBe(true);
       await press('Enter');
       await expect(window.getByRole('heading', { name: 'Gravity Assist' })).toBeFocused();
       await press('Tab');
@@ -1909,8 +1914,21 @@ export const a11y = {
       await expect(window.locator('app-tv .browser')).toHaveAttribute('inert', '');
       await press('Escape');
       await expect(channel).toBeFocused();
+      const liveViolations = await scan();
+      expect((await tabTo(info => info.app === 'tv' && info.name === 'Library', 'Shift+Tab')).found).toBe(true);
+      await press('Enter');
+      const library = window.getByRole('region', { name: 'Video library' });
+      const sample = library.getByRole('button', { name: /^TV Sample\.mp4/ });
+      await expect(sample).toBeVisible();
+      expect((await tabTo(info => info.app === 'tv' && info.name.startsWith('TV Sample.mp4'))).found).toBe(true);
+      await expect(sample).toBeFocused();
+      await press('Enter');
+      await expect(window.getByRole('heading', { name: 'TV Sample.mp4' })).toBeVisible();
+      await expect(window.getByRole('button', { name: 'Back to browsing' })).toBeFocused();
+      await press('Escape');
+      await expect(sample).toBeFocused();
       tv.keyboardControls = [];
-      tv.noViolations = [...homeViolations, ...(await scan())];
+      tv.noViolations = [...homeViolations, ...liveViolations, ...(await scan())];
     });
 
     const mail = {};
@@ -1991,6 +2009,17 @@ export const a11y = {
       await press('Meta+f');
       await expect(search).toBeFocused();
       messages.sidebarKeyboard = true;
+
+      await window.getByRole('button', { name: /^John\b/ }).first().click();
+      const input = window.getByRole('textbox', { name: 'Write a message', exact: true });
+      const send = window.getByRole('button', { name: 'Send message', exact: true });
+      await input.fill('Keyboard message');
+      expect(await window.ariaSnapshot()).toContain('- log "Messages in this conversation"');
+      await press('Tab');
+      await expect(send).toBeFocused();
+      await press('Enter');
+      await expect(window.getByRole('log').getByText('Keyboard message', { exact: true })).toBeVisible();
+      messages.sendKeyboard = true;
       await session.helpers.closeAll();
     });
 

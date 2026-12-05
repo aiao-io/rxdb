@@ -67,6 +67,8 @@ export const documentWorkflow = {
     result.nativeEditorChrome = await text().evaluate(
       element => getComputedStyle(element).backgroundColor === 'rgb(255, 255, 255)'
     );
+    await text().click();
+    await expect(text()).toHaveCSS('outline-style', 'none');
     await text().fill('新建文档 🌏\n第二行');
     await text().press('ControlOrMeta+s');
     await expect(panel.panel.getByRole('button', { name: 'Desktop', exact: true })).toBeVisible();
@@ -76,6 +78,11 @@ export const documentWorkflow = {
     await expect(panel.list).toBeHidden();
     await panel.panel.getByRole('button', { name: 'Show more options' }).click();
     await expect(panel.list).toBeVisible();
+    await expect(panel.panel).toHaveCSS('border-radius', '16px');
+    const [cancelSaveButton, saveButton] = await panel.panel
+      .locator('[data-fp-cancel], [data-fp-confirm]')
+      .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().left));
+    expect(cancelSaveButton).toBeLessThan(saveButton);
     result.nativeSaveSheet = true;
     await saveOnDesktop('document-workflow.txt');
     result.savedDocumentDoesNotBlockUnload = await page.evaluate(() =>
@@ -122,8 +129,18 @@ export const documentWorkflow = {
     result.restartCancellationKeepsSession =
       (await page.locator('#boot').count()) === 0 && (await text().innerText()) === 'keep draft';
     await close();
-    await expect(prompt()).toBeVisible();
-    await prompt().getByRole('button', { name: 'Cancel', exact: true }).focus();
+    const closeAlert = prompt();
+    await expect(closeAlert).toBeVisible();
+    await expect(closeAlert.getByRole('heading')).toHaveCSS('text-align', 'center');
+    const [discard, cancel, save] = await closeAlert
+      .getByRole('button')
+      .evaluateAll(buttons =>
+        buttons.map(button => ({ label: button.textContent.trim(), left: button.getBoundingClientRect().left }))
+      );
+    expect([discard.label, cancel.label, save.label]).toEqual(['Don’t Save', 'Cancel', 'Save Changes']);
+    expect(discard.left).toBeLessThan(cancel.left);
+    expect(cancel.left).toBeLessThan(save.left);
+    await expect(closeAlert.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     result.keyboardDialogFocus = await page.evaluate(() => Boolean(document.activeElement?.closest('.te-dialog')));
     await page.keyboard.press('Escape');

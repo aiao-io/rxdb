@@ -23,7 +23,7 @@ import { migrateDesktopHome } from './desktop-home-migration';
  * 构建产物里最大的十位版本字面量是当前版本，升级验收（ADESK-US-106 的冒烟）靠它改写出「更新的构建」。
  * **改这个常量是一次单向操作**：升过的库，没有降级保护的旧构建会直接打开，所以每次升版本都进发布说明。
  */
-export const DESKTOP_SCHEMA_VERSION = 2026120501;
+export const DESKTOP_SCHEMA_VERSION = 2026120502;
 
 /** 版本记录在系统偏好表里的键。 */
 export const SCHEMA_RECORD_KEY = 'schema:desktop';
@@ -132,6 +132,10 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
   {
     version: 2026120501,
     summary: 'Safari 种子 1→2：第一次打开 Safari 时将旧版内置收藏替换成豆包、百度与文心助手，保留个人收藏。'
+  },
+  {
+    version: 2026120502,
+    summary: '新增本地 Drawnix 看板表。首次打开无边记时，旧笔迹在同一事务中迁入默认看板。'
   }
 ];
 

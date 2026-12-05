@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LOCAL_CHAT_MODELS } from '../apps/local-chat/local-chat-models';
+import { PODCASTS } from '../apps/podcasts/podcast-catalog';
 
 import {
   EXTERNAL_CONTENT,
@@ -62,6 +63,8 @@ const REGISTERED: ReadonlySet<string> = new Set([
   ...Object.keys(NOT_A_REQUEST)
 ]);
 
+const PODCAST_AUDIO_REDIRECTS = ['dcs-cached.megaphone.fm'];
+
 /** 一段源码里没有登记的外网主机（去重、排序）。 */
 const unregisteredHosts = (source: string): string[] =>
   [...new Set(hostsIn(source))].filter(host => !REGISTERED.has(host)).sort();
@@ -112,8 +115,22 @@ describe('源码里的外网主机与清单对账', () => {
     expect(webLlmHosts().filter(host => !disclosed.has(host))).toEqual([]);
   });
 
+  it('播客封面、音频和发布方重定向的主机都有披露', () => {
+    const artwork = PODCASTS.map(show => new URL(show.artwork).host);
+    const audio = PODCASTS.flatMap(show =>
+      show.episodes.flatMap(episode => episode.audio ? [new URL(episode.audio).host] : [])
+    );
+    for (const host of artwork) expect(entryOf(host).trigger).toBe('on-open');
+    for (const host of [...audio, ...PODCAST_AUDIO_REDIRECTS]) expect(entryOf(host).apps).toContain('Podcasts');
+  });
+
   it('登记的主机在源码或依赖的运行时配置中有出处', () => {
-    const used = new Set([...sourceFiles().flatMap(file => hostsIn(read(file))), ...webLlmHosts()]);
+    const used = new Set([
+      ...sourceFiles().flatMap(file => hostsIn(read(file))),
+      ...webLlmHosts(),
+      ...PODCAST_AUDIO_REDIRECTS,
+      ...PODCASTS.flatMap(show => show.episodes.flatMap(episode => episode.audio ? hostsIn(episode.audio) : []))
+    ]);
     const stale = [...REGISTERED].filter(host => !used.has(host)).sort();
     expect(stale).toEqual([]);
   });

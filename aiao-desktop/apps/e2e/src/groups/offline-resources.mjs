@@ -136,6 +136,8 @@ export const offlineResources = {
     await expect(widget).toContainText('72°');
     await expect(weather).toContainText('2026-11-17 08:00 (city time)');
     await expect(weather).toContainText('Retrieved');
+    await expect(widget).not.toContainText('Open-Meteo');
+    await expect(widget).not.toContainText('Retrieved');
     result.requestStateAndTimes = true;
 
     weatherMode = 'invalid';

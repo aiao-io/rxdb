@@ -1,3 +1,4 @@
+import type { DiskPath } from '../../../disk/disk-path';
 import type { SHELF_EN } from '../../../i18n/shelf-catalog';
 
 export interface TvChannel {
@@ -35,6 +36,16 @@ export const TV_FILMS = [
     genre: 'tv.scifi',
     summary: 'tv.steelSummary',
     year: '2012'
+  },
+  {
+    id: 'sintel',
+    kind: 'film',
+    name: 'Sintel',
+    url: 'https://d2zihajmogu5jn.cloudfront.net/sintel/master.m3u8',
+    poster: 'media/tv/sintel.webp',
+    genre: 'tv.animation',
+    summary: 'tv.sintelSummary',
+    year: '2010'
   }
 ] as const satisfies readonly TvFilm[];
 
@@ -62,7 +73,11 @@ export const TV_LIVE = [
   }
 ] as const satisfies readonly (TvChannel & { mark: string })[];
 
-export interface TvSelection {
-  readonly channel: TvChannel;
-  readonly position: number;
+export interface TvLocalFile {
+  readonly name: string;
+  readonly path: DiskPath;
 }
+
+export type TvSelection =
+  | { readonly kind: 'stream'; readonly channel: TvChannel; readonly position: number }
+  | { readonly kind: 'file'; readonly file: TvLocalFile };

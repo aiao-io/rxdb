@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { connectTvStream } from './tv-playback';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { connectTvFile, connectTvStream } from './tv-playback';
 
 const hls = vi.hoisted(() => ({
   supported: vi.fn(() => true),
@@ -22,8 +22,8 @@ vi.mock('hls.js', () => ({
 
 const SOURCE = 'https://media.example.test/stream.m3u8';
 
-function setup(canPlayType: CanPlayTypeResult = '', position = 0) {
-  const player = Object.assign(new EventTarget(), {
+function fixture(canPlayType: CanPlayTypeResult = '') {
+  return Object.assign(new EventTarget(), {
     src: '',
     duration: 100,
     currentTime: 0,
@@ -32,6 +32,10 @@ function setup(canPlayType: CanPlayTypeResult = '', position = 0) {
     load: vi.fn(),
     play: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
   });
+}
+
+function setup(canPlayType: CanPlayTypeResult = '', position = 0) {
+  const player = fixture(canPlayType);
   const onState = vi.fn();
   const dispose = connectTvStream(player as unknown as HTMLVideoElement, SOURCE, onState, position);
   return { player, onState, dispose };
@@ -124,5 +128,46 @@ describe('TV HLS 播放', () => {
     expect(hls.destroy).not.toHaveBeenCalled();
     dispose();
     expect(hls.destroy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('TV 本地播放', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('从磁盘字节生成视频，返回资料库时释放对象 URL', async () => {
+    const player = fixture();
+    const onState = vi.fn();
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    const bytes = Promise.resolve(new Uint8Array([1, 2, 3]));
+    const close = connectTvFile(player as unknown as HTMLVideoElement, bytes, 'video/mp4', onState);
+    await vi.waitFor(() => expect(player.src).toMatch(/^blob:/));
+    player.dispatchEvent(new Event('canplay'));
+    expect(onState).toHaveBeenCalledExactlyOnceWith('ready');
+    expect(player.play).toHaveBeenCalledOnce();
+    close();
+    close();
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(player.src);
+    expect(player.load).toHaveBeenCalledOnce();
+  });
+
+  it('关闭播放器后丢弃尚未读出的文件', async () => {
+    const player = fixture();
+    const onState = vi.fn();
+    const bytes = Promise.withResolvers<Uint8Array>();
+    const close = connectTvFile(player as unknown as HTMLVideoElement, bytes.promise, 'video/mp4', onState);
+    close();
+    bytes.resolve(new Uint8Array([1]));
+    await bytes.promise;
+    expect(player.src).toBe('');
+    expect(onState).not.toHaveBeenCalled();
+  });
+
+  it('磁盘读取失败时报告错误', async () => {
+    const player = fixture();
+    const onState = vi.fn();
+    const bytes = Promise.reject(new Error('File missing'));
+    connectTvFile(player as unknown as HTMLVideoElement, bytes, 'video/mp4', onState);
+    await vi.waitFor(() => expect(onState).toHaveBeenCalledExactlyOnceWith('failed'));
+    expect(player.play).not.toHaveBeenCalled();
   });
 });

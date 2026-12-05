@@ -8,6 +8,7 @@ import {
   afterNextRender,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   signal,
   viewChild
@@ -16,11 +17,14 @@ import { DomSanitizer } from '@angular/platform-browser';
 import {
   Autocomplete,
   AutocompleteContent,
+  AutocompleteGroup,
+  AutocompleteGroupLabel,
   AutocompleteInput,
   AutocompleteItem,
   AutocompleteList,
   AutocompleteOpenChange,
   AutocompleteSubmit,
+  AutocompleteValueChange,
   createAutocompleteController
 } from '@ui-sdk/angular/autocomplete';
 
@@ -43,6 +47,7 @@ import { WikiHit, fetchWikiArticle, fetchWikiSearch } from './safari-network';
 import { SafariOverview } from './safari-overview';
 import { SafariHit, SafariPage, SafariProgress, SafariTile } from './safari-page';
 import { suggestAddresses } from './safari-suggest';
+import { SafariTabDrag, TabReorder } from './safari-tab-drag';
 import { SafariTab, blankTab, moveTab, setTabPinned } from './safari-tabs';
 import {
   LOCAL_SITES,
@@ -55,6 +60,7 @@ import {
   hostOf,
   isSameOrigin,
   kindOf,
+  localFaviconOf,
   localKey,
   resolveUrl,
   titleFor,
@@ -114,12 +120,15 @@ const exec = (command: string): void => {
   imports: [
     Autocomplete,
     AutocompleteContent,
+    AutocompleteGroup,
+    AutocompleteGroupLabel,
     AutocompleteInput,
     AutocompleteItem,
     AutocompleteList,
     Icon,
     NgTemplateOutlet,
     ResizableSidebar,
+    SafariTabDrag,
     TrafficLights
   ],
   providers: [ContentActions],
@@ -154,8 +163,6 @@ export class SafariApp {
   private closed = false;
   /** 本窗口查找条是否已经提示过「只支持起始页与本地页」。 */
   private findHint = false;
-  /** 正在拖动的标签下标；没有拖动时为 null。 */
-  private dragFrom: number | null = null;
   protected readonly actions = inject(ContentActions);
   protected readonly i18n = useI18n();
 
@@ -165,6 +172,7 @@ export class SafariApp {
   protected readonly favColor = favColor;
   protected readonly faviconOf = faviconOf;
   protected readonly hostOf = hostOf;
+  protected readonly localFaviconOf = localFaviconOf;
 
   protected readonly tabs = signal<readonly SafariTab[]>([blankTab()]);
   protected readonly current = signal(0);
@@ -175,10 +183,15 @@ export class SafariApp {
   protected readonly zoom = signal(1);
   protected readonly finding = signal(false);
   protected readonly addressController = createAutocompleteController();
-  protected readonly addressInput = signal('');
-  protected readonly suggestions = computed(() =>
-    suggestAddresses(this.addressInput(), this.browsers.history(), this.favourites(), 6, key => this.i18n.t(key))
+  protected readonly addressQuery = signal('');
+  protected readonly addressFavourites = computed(() =>
+    this.addressQuery().trim() || this.kind() === 'start' ? [] : this.favouriteTiles().slice(0, 8)
   );
+  protected readonly suggestions = computed(() => {
+    const tiles = new Set(this.addressFavourites().map(tile => tile.url));
+    const history = this.browsers.history().filter(url => !tiles.has(url));
+    return suggestAddresses(this.addressQuery(), history, this.favourites(), 6, key => this.i18n.t(key));
+  });
   protected readonly findCount = computed(() =>
     this.findTotal() ?
       this.i18n.t('apps.safari.find.count', { current: this.findAt() + 1, total: this.findTotal() })
@@ -232,7 +245,11 @@ export class SafariApp {
 
     afterRenderEffect(() => {
       this.revision();
-      this.addressInput.set(this.address());
+      this.addressController.setValue(this.address());
+      this.addressQuery.set('');
+    });
+    effect(() => {
+      if (this.wm.focused() !== this.win) this.addressController.setOpen(false);
     });
     /* 页面里的链接和按钮是运行时注入的 HTML，用一个委托监听接住。 */
     afterNextRender(() => {
@@ -362,39 +379,13 @@ export class SafariApp {
     );
   }
 
-  protected tabDragStart(event: DragEvent, index: number): void {
-    event.stopPropagation();
-    this.dragFrom = index;
-    if (event.dataTransfer) {
-      event.dataTransfer.effectAllowed = 'move';
-      event.dataTransfer.setData('text/plain', String(index));
-    }
-  }
-
-  protected tabDragOver(event: DragEvent): void {
-    if (this.dragFrom === null) return;
-    /* 允许放下即可；落地位置由 drop 时指针相对目标的中点重新计算。 */
-    event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-  }
-
-  protected tabDrop(event: DragEvent, index: number): void {
-    event.preventDefault();
-    const from = this.dragFrom;
-    this.dragFrom = null;
-    if (from === null) return;
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const to = event.clientX >= box.left + box.width / 2 ? index + 1 : index;
+  protected reorderTabs([from, to]: TabReorder): void {
     const tabs = this.tabs();
     const active = tabs[this.current()];
     const next = moveTab(tabs, from, to);
     if (next === tabs) return;
     this.tabs.set(next);
     this.current.set(next.indexOf(active));
-  }
-
-  protected tabDragEnd(): void {
-    this.dragFrom = null;
   }
 
   protected overview(): void {
@@ -416,13 +407,19 @@ export class SafariApp {
     );
   }
 
-  protected updateAddress(value: string): void {
-    this.addressInput.set(value);
-    if (!this.suggestions().length) this.addressController.setOpen(false);
+  protected selectAddress(field: HTMLInputElement): void {
+    this.addressQuery.set('');
+    field.select();
+  }
+
+  protected updateAddressQuery(event: AutocompleteValueChange): void {
+    if (event.reason !== 'input-change') return;
+    this.addressQuery.set(event.value);
+    if (!this.hasSuggestions()) this.addressController.setOpen(false);
   }
 
   protected openSuggestions(event: AutocompleteOpenChange): void {
-    if (event.value && !this.suggestions().length) event.cancel();
+    if (event.value && (this.wm.focused() !== this.win || !this.hasSuggestions())) event.cancel();
   }
 
   protected submit(event: AutocompleteSubmit): void {
@@ -532,6 +529,10 @@ export class SafariApp {
 
   protected hideBox(event: Event): void {
     (event.target as HTMLElement).style.display = 'none';
+  }
+
+  private hasSuggestions(): boolean {
+    return this.addressFavourites().length + this.suggestions().length > 0;
   }
 
   private stepMatch(delta: 1 | -1): void {

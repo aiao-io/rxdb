@@ -145,6 +145,7 @@ export class CalendarApp {
   private timeDragAbort: AbortController | null = null;
   private readonly editor: CalendarDraftEditor;
 
+  protected readonly deleteMessageId = `${this.win.id}-delete-message`;
   protected readonly store = inject(CalendarStore);
   protected readonly i18n = useI18n();
   protected readonly views = VIEWS;

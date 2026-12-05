@@ -1,6 +1,6 @@
 <div class="fp-scrim" [class.fp-sheet-scrim]="!!sheet()" [trapInitialFocus]="false" appFocusTrap data-file-panel-scrim>
   <section
-    class="fp"
+    class="fp mac-dialog"
     [attr.aria-describedby]="sheet() ? null : uid + '-sub'"
     [attr.aria-label]="label()"
     [attr.data-mode]="request().mode"
@@ -151,8 +151,8 @@
                 <svg [appIcon]="grid() ? 'g-grid' : 'g-list'"></svg>
               </button>
               <select
+                class="fp-order"
                 #order
-              class="fp-order"
                 [attr.aria-label]="i18n.t('shell.filePanel.sortBy')"
                 [value]="sort()"
                 (change)="sort.set(order.value === 'modified' ? 'modified' : 'name')"
@@ -270,17 +270,25 @@
           <span>{{ i18n.t('shell.filePanel.replaceBody') }}</span>
         </div>
       }
-      <footer class="fp-foot">
+      <footer class="fp-foot mac-dialog-actions">
         @if (sheet() && expanded()) {
-          <button class="btn fp-new" [disabled]="locked()" (click)="requestNewFolder()" tabindex="0" type="button">
+          <button
+            class="mac-dialog-button fp-new"
+            [disabled]="locked()"
+            (click)="requestNewFolder()"
+            tabindex="0"
+            type="button"
+          >
             {{ i18n.t('shell.menu.newFolder') }}
           </button>
         }
-        <button class="btn" #cancelButton (click)="dismiss()" data-fp-cancel tabindex="0" type="button">
+        <button class="mac-dialog-button" #cancelButton (click)="dismiss()" data-fp-cancel tabindex="0" type="button">
           {{ i18n.t('shell.dataProblem.cancel') }}
         </button>
         <button
-          class="btn pri"
+          class="mac-dialog-button"
+          [class.mac-dialog-button--destructive]="phase() === 'replace'"
+          [class.mac-dialog-button--primary]="phase() !== 'replace'"
           [disabled]="!canConfirm()"
           (click)="confirm()"
           data-fp-confirm
@@ -292,10 +300,18 @@
       </footer>
     </div>
     @if (auxiliary()) {
-      <div class="fp-auxiliary">
-        <div class="fp-alert" [attr.aria-labelledby]="uid + '-alert'" aria-modal="true" role="alertdialog">
+      <div class="fp-auxiliary mac-dialog-backdrop">
+        <div
+          class="fp-alert mac-dialog"
+          [attr.aria-describedby]="phase() === 'replace' ? uid + '-replace-message' : null"
+          [attr.aria-labelledby]="uid + '-alert'"
+          [class.mac-alert]="phase() === 'replace'"
+          [class.mac-dialog--sheet]="phase() === 'new-folder'"
+          aria-modal="true"
+          role="alertdialog"
+        >
           @if (phase() === 'new-folder') {
-            <label [attr.for]="uid + '-new-folder'" [id]="uid + '-alert'">
+            <label class="mac-dialog-title" [attr.for]="uid + '-new-folder'" [id]="uid + '-alert'">
               {{ i18n.t('shell.filePanel.newFolderName') }}
             </label>
             <input
@@ -311,13 +327,17 @@
               <p class="fp-note bad" role="alert">{{ error }}</p>
             }
           } @else {
-            <svg class="fp-app" [appIcon]="request().app.icon"></svg>
-            <b [id]="uid + '-alert'" data-fp-replace>{{ i18n.t('shell.filePanel.fileExists', { name: target() }) }}</b>
-            <span>{{ i18n.t('shell.filePanel.replaceBody') }}</span>
+            <svg class="mac-alert-icon" [appIcon]="request().app.icon"></svg>
+            <h2 class="mac-dialog-title" [id]="uid + '-alert'" data-fp-replace>
+              {{ i18n.t('shell.filePanel.fileExists', { name: target() }) }}
+            </h2>
+            <p class="mac-dialog-message" [id]="uid + '-replace-message'">
+              {{ i18n.t('shell.filePanel.replaceBody') }}
+            </p>
           }
-          <footer class="fp-foot">
+          <footer class="mac-dialog-actions">
             <button
-              class="btn"
+              class="mac-dialog-button"
               #auxiliaryCancel
               [disabled]="creatingFolder()"
               (click)="dismiss()"
@@ -327,11 +347,23 @@
               {{ i18n.t('shell.dataProblem.cancel') }}
             </button>
             @if (phase() === 'new-folder') {
-              <button class="btn pri" [disabled]="creatingFolder()" (click)="createFolder()" tabindex="0" type="button">
+              <button
+                class="mac-dialog-button mac-dialog-button--primary"
+                [disabled]="creatingFolder()"
+                (click)="createFolder()"
+                tabindex="0"
+                type="button"
+              >
                 {{ i18n.t('shell.filePanel.create') }}
               </button>
             } @else {
-              <button class="btn pri" [disabled]="!canConfirm()" (click)="confirm()" tabindex="0" type="button">
+              <button
+                class="mac-dialog-button mac-dialog-button--destructive"
+                [disabled]="!canConfirm()"
+                (click)="confirm()"
+                tabindex="0"
+                type="button"
+              >
                 {{ confirmLabel() }}
               </button>
             }

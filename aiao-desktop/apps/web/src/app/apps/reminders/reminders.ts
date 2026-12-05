@@ -19,7 +19,7 @@ import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
-import { PopoverService } from '../../services/popover';
+import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
@@ -391,7 +391,7 @@ export class RemindersApp {
         origin: 'top left',
         focus: true,
         onClose: reason => {
-          if (reason === 'escape' || reason === 'tab') {
+          if (RETURNS_FOCUS.has(reason)) {
             (document.querySelector(`[data-ri="${item.id}"]`) as HTMLElement | null)?.focus();
           }
         }

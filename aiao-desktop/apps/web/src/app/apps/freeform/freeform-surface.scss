@@ -1,0 +1,29 @@
+app-freeform-surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+
+  .plait-board-container .viewport-container .board-host-svg {
+    background: transparent;
+  }
+
+  .plait-board-container:is(.pointer-feltTipPen, .pointer-eraser) .board-host-svg {
+    cursor: var(--cur-cross);
+    touch-action: none;
+  }
+
+  .ff-board-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ff-erasing {
+    opacity: 0.2;
+  }
+
+  .viewport-container:focus-visible {
+    outline: 2px solid var(--ff-accent);
+    outline-offset: -2px;
+  }
+}

@@ -1,4 +1,6 @@
 {
+  "version": 2026120502,
+  "entityFingerprint": "7bcd8f0413f3eb7c9385c03385739f1bbd716853005ae30e3bb5e9b80b9ad692",
   "domains": [
     {
       "domain": "calendar",
@@ -42,7 +44,7 @@
     },
     {
       "domain": "photos",
-      "version": 1
+      "version": 2
     },
     {
       "domain": "reminders",
@@ -68,7 +70,5 @@
       "domain": "weather",
       "version": 2
     }
-  ],
-  "entityFingerprint": "f84e01d8c562ab99c27a0fa2038fba0d686c12ebfb5649ec9b9517c3da34ffbb",
-  "version": 2026120501
+  ]
 }

@@ -193,6 +193,8 @@ export const localMail = {
     await expect(panel()).toBeVisible();
     await field('To').fill('local@example.invalid');
     await field('Subject').fill('failed-mail title');
+    await field('Message').click();
+    await expect(field('Message')).toHaveCSS('outline-style', 'none');
     await field('Message').fill('Local draft 🌏\nSecond line');
     const id = await panel().getAttribute('data-draft-id');
     await sql(`CREATE TRIGGER fail_mail_create BEFORE INSERT ON "${TABLE}"

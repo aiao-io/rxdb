@@ -1,5 +1,4 @@
 import { Component, input, output } from '@angular/core';
-import { Button } from '@ui-sdk/angular/button';
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from '@ui-sdk/angular/dialog';
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/angular/slider';
 import { Switch, SwitchThumb } from '@ui-sdk/angular/switch';
@@ -9,8 +8,18 @@ import type { LocalChatOptions } from './local-chat-session';
 @Component({
   selector: 'app-local-chat-settings',
   imports: [
-    Button, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle,
-    Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Switch, SwitchThumb
+    Dialog,
+    DialogBackdrop,
+    DialogClose,
+    DialogContent,
+    DialogTitle,
+    Slider,
+    SliderControl,
+    SliderIndicator,
+    SliderThumb,
+    SliderTrack,
+    Switch,
+    SwitchThumb
   ],
   templateUrl: './local-chat-settings.html',
   styleUrl: './local-chat-settings.scss'

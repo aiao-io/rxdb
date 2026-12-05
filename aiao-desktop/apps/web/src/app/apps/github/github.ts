@@ -86,6 +86,7 @@ import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { WindowManager } from '../../services/window-manager';
 import { FocusTrap } from '../../shared/focus-trap';
+import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   APPEARANCE_KEY,
@@ -214,7 +215,7 @@ function errorCodeOf(error: unknown): string | null {
 
 @Component({
   selector: 'app-github',
-  imports: [FocusTrap, GithubSettings, TrafficLights, LucideDynamicIcon],
+  imports: [FocusTrap, GithubSettings, Icon, TrafficLights, LucideDynamicIcon],
   templateUrl: './github.html',
   encapsulation: ViewEncapsulation.None,
   host: {

@@ -1,7 +1,7 @@
 .settings-backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 35%);
+  background: rgb(0 0 0 / 24%);
 }
 .settings-window {
   position: fixed;
@@ -13,11 +13,6 @@
   overflow: auto;
   margin: auto;
   padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  background: var(--win);
-  box-shadow: var(--shadow-win);
-  color: var(--txt);
   font: inherit;
 }
 .settings-title,
@@ -28,11 +23,6 @@
 .settings-title {
   border-bottom: 1px solid var(--line);
   background: var(--win-2);
-}
-.settings-title h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
 }
 .settings-title p,
 .thinking-setting p {
@@ -107,19 +97,7 @@
   margin-inline-start: auto;
 }
 .settings-footer {
-  display: flex;
-  justify-content: flex-end;
+  margin-block-start: 0;
   border-top: 1px solid var(--line);
   background: var(--win-2);
-}
-.settings-footer button {
-  min-height: 30px;
-  padding-inline: 16px;
-  border: 0;
-  border-radius: 8px;
-  background: light-dark(#005ac2, #93c5fd);
-  color: light-dark(#fff, #142547);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }

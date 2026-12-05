@@ -1108,9 +1108,15 @@ export const fileManagement = {
     const emptyTrash = finder().locator('[data-trash-empty]');
     await expect(emptyTrash).toBeEnabled();
     await emptyTrash.click();
-    const emptyDialog = page.getByRole('alertdialog');
-    await expect(emptyDialog).toBeVisible();
+    const emptyDialog = page.getByRole('alertdialog', { name: 'Empty Trash?' });
+    await expect(emptyDialog.getByRole('heading')).toHaveCSS('text-align', 'center');
+    await expect(emptyDialog.locator('[data-icon="app-finder"]')).toBeVisible();
     const cancelEmpty = emptyDialog.getByRole('button', { name: 'Cancel', exact: true });
+    const confirmEmpty = emptyDialog.getByRole('button', { name: 'Empty Trash', exact: true });
+    await expect(cancelEmpty).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(confirmEmpty).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(cancelEmpty).toBeFocused();
     await cancelEmpty.press('Escape');
     await expect(emptyTrash).toBeFocused();

@@ -1,3 +1,62 @@
+import { expect as playwrightExpect } from 'playwright/test';
+
+import { surgery } from '../harness/database.mjs';
+
+const expect = playwrightExpect.configure({ timeout: 15_000 });
+const NOTE_TABLE = 'desktop$note';
+
+async function editNote(session, notes) {
+  const { page } = session;
+  const doc = notes.locator('[data-doc]');
+  await notes.locator('[data-id]').filter({ hasText: 'Interface rules' }).click();
+  await expect(doc.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  await expect(doc.getByRole('checkbox', { checked: false })).toHaveCount(2);
+  await notes.locator('[data-new]').click();
+  await expect(doc.locator('h1')).toHaveText('New Note');
+  await notes.locator('[data-new]').focus();
+  await page.keyboard.press('Tab');
+  await expect(doc).toBeFocused();
+  await doc.locator('p').last().click();
+  await expect(doc).toBeFocused();
+  await expect(doc).toHaveCSS('outline-style', 'none');
+  await expect(notes.getByRole('status')).toHaveCount(0);
+  await notes.locator('[data-f="bold"]').click();
+  await page.keyboard.insertText('smoke-note-body');
+  await expect(doc.locator('strong')).toHaveText('smoke-note-body');
+  const edit = page.getByRole('menuitem', { name: 'Edit', exact: true });
+  await edit.click();
+  await page.getByRole('menuitem', { name: 'Undo', exact: true }).click();
+  await expect(doc).not.toContainText('smoke-note-body');
+  await edit.click();
+  await page.getByRole('menuitem', { name: 'Redo', exact: true }).click();
+  await expect(doc.locator('strong')).toHaveText('smoke-note-body');
+  await expect(notes.locator('[data-items]')).toContainText('smoke-note-body');
+  await expect(notes.getByRole('button', { name: /Retry Save|Save a Copy|Discard Changes/ })).toHaveCount(0);
+}
+
+async function checkNoteConflict(session, notes) {
+  const row = notes.locator('[data-id]').filter({ hasText: 'smoke-note-body' });
+  await row.click();
+  const doc = notes.locator('[data-doc]');
+  await expect(doc.locator('strong')).toHaveText('smoke-note-body');
+  const id = await row.getAttribute('data-id');
+  await surgery(session, async ({ shell }) => {
+    const remoteBody = '<h1>New Note</h1><p>remote note change</p>';
+    await shell.execute(`UPDATE "${NOTE_TABLE}" SET body = ? WHERE id = ?`, [remoteBody, id]);
+    await doc.locator('strong').click();
+    await doc.press('End');
+    await session.page.keyboard.insertText(' local edit');
+    await expect(notes.getByRole('alert')).toContainText('changed in another window');
+    await expect(doc).toContainText('local edit');
+    expect(await shell.rows(`SELECT body FROM "${NOTE_TABLE}" WHERE id = ?`, [id])).toEqual([[remoteBody]]);
+    await notes.locator(`[data-id="${id}"]`).click({ button: 'right' });
+    await session.page.getByRole('menuitem', { name: 'Duplicate', exact: true }).click();
+    await expect(notes.getByRole('alert')).toHaveCount(0);
+    await expect(doc).toContainText('local edit');
+    expect(await shell.rows(`SELECT id FROM "${NOTE_TABLE}" WHERE body LIKE '%local edit%'`)).toHaveLength(1);
+  });
+}
+
 /**
  * 持久化（ADESK-US-102）：磁盘、系统设置与内置应用的数据写进本地 SQLite 与 OPFS，刷新后还在；
  * 磁盘工具「抹掉」把磁盘恢复成内置内容。本组自己准备前置数据，不依赖别的检查组先跑。
@@ -43,13 +102,7 @@ export const persistence = {
     /* 内置应用的数据也在库里：新建一条备忘录、一条提醒事项，刷新后还在。 */
     await closeAll();
     await page.locator('#dock .di[data-app="notes"]').click();
-    await win('notes').waitFor();
-    await win('notes').locator('[data-new]').click();
-    await page.waitForTimeout(300);
-    await win('notes').locator('[data-doc]').click();
-    await page.keyboard.press('End');
-    await page.keyboard.type(' smoke-note-body');
-    await page.waitForTimeout(1_000);
+    await editNote(session, win('notes'));
     await closeAll();
     await launch('Reminders');
     const reminders = win('reminders');
@@ -82,6 +135,7 @@ export const persistence = {
     await closeAll();
     await page.locator('#dock .di[data-app="notes"]').click();
     persistence.noteSurvivesReload = await windowShowsText('notes', '[data-items]', 'smoke-note-body');
+    await checkNoteConflict(session, win('notes'));
     await closeAll();
     await launch('Reminders');
     persistence.reminderSurvivesReload = await appears(savedReminder);
@@ -89,7 +143,7 @@ export const persistence = {
     await launch('Disk Utility');
     await win('diskutil').waitFor();
     await win('diskutil').locator('[data-duerase]').click();
-    await page.locator('.pop [data-e]').click();
+    await page.locator('app-erase-panel').getByRole('button', { name: 'Erase', exact: true }).click();
     persistence.eraseRestoresDisk =
       (await disappears(desktopIcon('terminal-note.txt'), 30_000)) &&
       (await appears(desktopIcon('prasenx.txt'), 30_000));

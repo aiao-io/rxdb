@@ -207,8 +207,9 @@
 }
 
 .bub {
-  --bubble: var(--fill-2);
+  --bubble: color-mix(in srgb, var(--win) 87%, var(--txt));
   position: relative;
+  flex: none;
   align-self: flex-start;
   max-width: 78%;
   padding: 6px 12px;
@@ -237,7 +238,7 @@
   width: 12px;
   height: 12px;
   background: var(--bubble);
-  clip-path: path('M5 0H12V12H0Q5 9 5 0Z');
+  clip-path: path('M5 0H12V6C12 10 7 12 0 12C3 9 5 5 5 0Z');
 }
 
 .bub.tail.me::before {
@@ -251,11 +252,32 @@
   color: var(--txt);
 }
 
-.msg-draft-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
+.msg-notices:empty {
+  display: none;
+}
+
+.msg-download {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.msg-download-track {
+  display: grid;
+  gap: 4px;
+}
+
+.msg-download progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--msg-accent);
+}
+
+.msg-cancel-download {
+  border-radius: 50%;
+  color: var(--msg-secondary);
+  font-size: 18px;
 }
 
 .msg-comp {
@@ -290,7 +312,7 @@
 }
 
 .msg-add,
-.msg-save {
+.msg-send {
   min-width: 24px;
   padding: 0;
   border-radius: 50%;
@@ -298,7 +320,7 @@
   color: var(--msg-secondary);
 }
 
-.msg-save:enabled {
+.msg-send:enabled {
   background: var(--msg-accent);
   color: #fff;
 }

@@ -14,10 +14,10 @@ type View = { name: string; text: string } | { name: string; url: string };
 @Component({
   selector: 'app-shelf-file',
   template: `
-    <label
-      >{{ i18n.t('shelf.local') }} ({{ accept() }})
-      <input #picker [accept]="accept()" (change)="open(picker)" type="file" />
-    </label>
+    <button #openButton class="btn" (click)="picker.click()" tabindex="0" type="button">
+      {{ i18n.t('shelf.local') }} ({{ accept() }})
+    </button>
+    <input #picker [accept]="accept()" (change)="open(picker)" hidden type="file" />
     @if (failure(); as key) {
       <p role="alert">{{ i18n.t(key) }}</p>
     }
@@ -45,7 +45,7 @@ type View = { name: string; text: string } | { name: string; url: string };
             tabindex="0"
           ></audio>
         }
-        <button class="btn" (click)="clear(); picker.focus()" tabindex="0" type="button">
+        <button class="btn" (click)="clear(); openButton.focus()" tabindex="0" type="button">
           {{ i18n.t('shelf.close') }}
         </button>
       </section>
@@ -55,10 +55,6 @@ type View = { name: string; text: string } | { name: string; url: string };
     :host {
       display: block;
       margin-block: 12px;
-    }
-    input {
-      display: block;
-      margin-top: 6px;
     }
     pre {
       white-space: pre-wrap;
@@ -88,7 +84,7 @@ export class ShelfFile {
   }
 
   protected async open(picker: HTMLInputElement): Promise<void> {
-    const file = picker.files?.item(0);
+    const file = picker.files?.[0];
     if (!file) return;
     picker.value = '';
     this.clear();

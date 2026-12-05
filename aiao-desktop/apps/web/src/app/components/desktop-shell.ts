@@ -11,6 +11,7 @@ import { Toast } from '../services/toast';
 import { WindowManager } from '../services/window-manager';
 import { fileTransfer } from '../shared/file-drop';
 import { FocusTrap } from '../shared/focus-trap';
+import { Icon } from '../shared/icon';
 import { BootScreen } from './boot-screen';
 import { DataProblemScreen } from './data-problem';
 import { DesktopSurface } from './desktop-surface';
@@ -40,7 +41,8 @@ import { WindowLayer } from './window-layer';
     LockScreen,
     BootScreen,
     DataProblemScreen,
-    FocusTrap
+    FocusTrap,
+    Icon
   ],
   templateUrl: './desktop-shell.html',
   styleUrl: './desktop-shell.scss',

@@ -22,7 +22,7 @@ async function seedRow(
   }
 }
 
-/** 媒体书架的初始数据：四个应用各两行，每行四件内容，次序与原来一致。 */
+/** 媒体书架的初始数据，按应用和分区顺序写入。 */
 export const SHELF_SEED: DataSeed = {
   domain: 'shelf',
   version: 1,

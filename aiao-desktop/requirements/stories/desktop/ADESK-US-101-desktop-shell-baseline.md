@@ -56,11 +56,15 @@ capabilities: []
 
 预览将 PDF 页码放在标题下方，工具栏提供缩放、旋转、分享与 PDF 查找。`contentActions.previewDocumentLayout` 验证从预览选文件打开、按窗口适配、实际大小与旋转。`a11y.preview.keyboardControls` 验证用键盘切换缩略图、调整边栏宽度、查找高亮及焦点回归。[预览冒烟](../../../apps/e2e/src/groups/content-actions.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
-`tvStreams.playback` 验证精选轮播、按需加载 HLS、失败重试、电影续播和从资料库打开本地视频。`a11y.tv` 验证侧栏和频道的键盘操作、退出播放后的焦点回归和无障碍扫描。[TV 冒烟](../../../apps/e2e/src/groups/tv-streams.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+`tvStreams.playback` 验证真实片单、精选轮播、搜索、按需加载 HLS、失败重试与电影续播。`mediaShelves.tv` 验证本地样片、拖放导入、重名处理、解码失败提示、刷新后从 Finder 打开视频。`a11y.tv` 验证侧栏、频道与资料库的键盘访问、退出播放后的焦点回归和无障碍扫描。[TV 冒烟](../../../apps/e2e/src/groups/tv-streams.mjs) · [资料库冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
 `sidebarPanes.resizeAndScroll` 逐一验证内置应用的毛玻璃边栏，覆盖分隔线拖动、键盘调宽、滚轮滚动和透明滚动条轨道。`a11y.voice.sidebarKeyboard` 另验证语音备忘录分隔线的 Tab 路径和键盘宽度边界。[边栏冒烟](../../../apps/e2e/src/groups/sidebar-panes.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
 `mediaShelves.books` 验证图书馆加载真实封面、按作者筛选、阅读公版正文、跳转目录、刷新后继续阅读，以及打开与关闭本机文本。`a11y.books` 验证图书馆与阅读器的键盘焦点和无障碍扫描。[图书冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
+`mediaShelves.podcasts` 验证播客首页的 Anyway.FM 精选、196 条单集、目录搜索、透明滚动条、进度条拖动与键盘定位、失败重试、倍速、最小化暂停与本机音频。`a11y.podcasts` 覆盖侧栏、节目详情的键盘访问及无障碍扫描。[媒体冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
+`safariStorage.smartSearch` 验证 Safari 地址栏的收藏格子和分组结果，以及点击收藏、历史和匹配项或用方向键选中后回车能打开对应地址。`safariStorage.tabReordering` 验证标签跟随指针、相邻标签让位、拖至末尾、保持当前页及移出标签栏后取消。[Safari 冒烟](../../../apps/e2e/src/groups/safari-storage.mjs)
 
 ## 技术笔记
 
@@ -70,9 +74,13 @@ Chromium 冒烟的 `shell.fileBackedIcons` 验证 Dock 的 Finder 图标和菜�
 
 TV 参照 macOS 的 Apple TV，侧栏提供搜索、主页、直播和资料库。主页提供大幅精选、横向片单和继续观看。在线播放使用独立播放视图，退出时将电影进度写入桌面本地偏好。[Apple TV 导航](https://support.apple.com/en-hk/guide/tvapp/atvb5e608b5e/web) · [Apple TV 浏览指南](https://support.apple.com/en-hk/guide/tvapp/atvbb35c9fc3/web) · [封面出处与授权](../../../apps/web/public/media/tv/CREDITS.txt)
 
-TV 在线频道使用 Mux 样片和 Free-TV 清单中经浏览器直连验证的公开直播。播放请求直接发往所选视频源。播放器优先使用原生 HLS，按需加载 hls.js 支持 MSE。台源可用性取决于提供方与观看地区。[内置频道](../../../apps/web/src/app/apps/shelf/tv/tv-channels.ts) · [Mux HLS 样片](https://test-streams.mux.dev/) · [Free-TV 清单](https://github.com/Free-TV/IPTV)
+TV 片单包含 Mux 的 Big Buck Bunny、Tears of Steel 和公开 HLS 版 Sintel。直播取自 Free-TV 清单中通过浏览器直连验证的频道。点选后直接请求所选片源，播放器优先使用原生 HLS，按需加载 hls.js 支持 MSE。台源可用性取决于提供方与观看地区。[内置频道](../../../apps/web/src/app/apps/shelf/tv/tv-channels.ts) · [Mux HLS 影片](https://test-streams.mux.dev/) · [Free-TV 清单](https://github.com/Free-TV/IPTV)
+
+把 MP4、MOV 或 WebM 拖入 TV 资料库，文件会写入 Finder 的 `~/Movies/TV`。在资料库双击文件或聚焦后按 Enter 可在 TV 内播放，Finder 使用文件的默认打开方式。首次创建资料库时放入 3 秒的 `TV Sample.mp4`，由用户在 Finder 管理。[内置样片](../../../apps/web/public/media/tv/tv-sample.mp4)
 
 Books 的书架参照本机 macOS 15.7.9 的 Apple Books。标准窗口为 1024 × 768，搜索框置于 200 点侧栏的交通灯下方。六本英文公版书随桌面发布，阅读位置存入桌面偏好。[原版来源与资源说明](../../../apps/web/src/app/apps/books/SOURCES.md)
+
+播客参照 Apple「播客」的窗口布局，提供公开节目选集、搜索、节目详情和本机音频入口。精选目录采用发布方 RSS 快照，播放时直连原始音频。[节目来源与界面参考](../../../apps/web/src/app/apps/podcasts/SOURCES.md)
 
 ## 实现文件
 

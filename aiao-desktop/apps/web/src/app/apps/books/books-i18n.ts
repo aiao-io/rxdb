@@ -1,6 +1,6 @@
 import { featureCatalog } from '../../i18n/feature-catalog';
 
-const EN = {
+export const BOOKS_EN = {
   'books.library': 'Library',
   'books.all': 'All Books',
   'books.reading': 'Reading Now',
@@ -31,7 +31,7 @@ const EN = {
   'books.saveFailed': 'Could not save your reading position.'
 };
 
-const ZH = {
+export const BOOKS_ZH = {
   'books.library': '图书馆',
   'books.all': '所有图书',
   'books.reading': '阅读中',
@@ -60,6 +60,6 @@ const ZH = {
   'books.next': '下一章',
   'books.position': '第 {current} / {total} 章',
   'books.saveFailed': '无法保存阅读进度。'
-} satisfies Record<keyof typeof EN, string>;
+} satisfies Record<keyof typeof BOOKS_EN, string>;
 
-export const useBooksI18n = featureCatalog(EN, ZH);
+export const useBooksI18n = featureCatalog(BOOKS_EN, BOOKS_ZH);

@@ -111,7 +111,7 @@ export const DATA_DOMAINS: readonly DataDomain[] = [
   }
 ];
 
-/** 实体所属的数据域；没有数据域的实体（系统偏好、磁盘文件行、Freeform 笔迹）为 `undefined`。 */
+/** 实体所属的数据域；没有数据域的实体（系统偏好、磁盘文件行、Freeform 看板和旧笔迹）为 `undefined`。 */
 export function domainOf(entity: EntityType): DataDomain | undefined {
   return DATA_DOMAINS.find(domain => domain.entities.includes(entity));
 }

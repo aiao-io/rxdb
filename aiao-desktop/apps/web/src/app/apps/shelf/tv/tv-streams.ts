@@ -1,8 +1,21 @@
-import { afterNextRender, Component, effect, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild
+} from '@angular/core';
+import { mimeTypeOf } from '../../../disk/disk-kinds';
 import { useShelfI18n } from '../../../i18n/shelf-catalog';
+import { FileSystem } from '../../../services/file-system';
 import { Icon } from '../../../shared/icon';
 import type { TvSelection } from './tv-channels';
-import { connectTvStream, type TvPlaybackState } from './tv-playback';
+import { connectTvFile, connectTvStream, type TvPlaybackState } from './tv-playback';
 import type { TvProgress } from './tv-progress';
 
 @Component({
@@ -13,12 +26,17 @@ import type { TvProgress } from './tv-progress';
   host: { '(keydown.escape)': 'escape($event)' }
 })
 export class TvStreams {
+  private readonly fs = inject(FileSystem);
   private readonly player = viewChild.required<ElementRef<HTMLVideoElement>>('player');
   private readonly back = viewChild.required<ElementRef<HTMLButtonElement>>('back');
   private position: number | undefined;
   protected readonly i18n = useShelfI18n();
   protected readonly state = signal<TvPlaybackState | 'loading'>('loading');
   protected readonly attempt = signal(0);
+  protected readonly title = computed(() => {
+    const selection = this.selection();
+    return selection.kind === 'file' ? selection.file.name : selection.channel.name;
+  });
   readonly selection = input.required<TvSelection>();
   readonly closed = output<void>();
   readonly playbackProgress = output<TvProgress>();
@@ -27,9 +45,15 @@ export class TvStreams {
     afterNextRender(() => this.back().nativeElement.focus());
     effect(onCleanup => {
       this.attempt();
-      const { channel, position } = this.selection();
+      const selection = this.selection();
       const player = this.player().nativeElement;
-      onCleanup(connectTvStream(player, channel.url, state => this.state.set(state), this.position ?? position));
+      const setState = (state: TvPlaybackState) => this.state.set(state);
+      if (selection.kind === 'file') {
+        const { name, path } = selection.file;
+        onCleanup(connectTvFile(player, this.fs.read(path), mimeTypeOf(name), setState));
+        return;
+      }
+      onCleanup(connectTvStream(player, selection.channel.url, setState, this.position ?? selection.position));
     });
   }
 
@@ -40,7 +64,9 @@ export class TvStreams {
   }
 
   protected remember(player: HTMLVideoElement): void {
-    const { channel } = this.selection();
+    const selection = this.selection();
+    if (selection.kind !== 'stream') return;
+    const { channel } = selection;
     if (channel.kind !== 'film' || !Number.isFinite(player.duration) || !player.currentTime) return;
     const position = player.ended ? player.duration : player.currentTime;
     this.position = position;

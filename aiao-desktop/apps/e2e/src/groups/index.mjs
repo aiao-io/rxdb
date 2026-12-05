@@ -1,6 +1,7 @@
 import { a11y } from './a11y.mjs';
 import { aiaoCodeFiles } from './aiao-code-files.mjs';
 import { appLifecycle } from './app-lifecycle.mjs';
+import { appStore } from './app-store.mjs';
 import { applicationsProtection } from './applications-protection.mjs';
 import { applicationsUpgrade } from './applications-upgrade.mjs';
 import { applications } from './applications.mjs';
@@ -95,7 +96,8 @@ export const GROUPS = [
   { ...offlineResources, weight: 35 },
   { ...mapsWorkflow, weight: 16 },
   { ...runtimeActivity, weight: 30 },
-  { ...approvedCatalog, weight: 60 },
+  { ...appStore, weight: 15 },
+  { ...approvedCatalog, weight: 15 },
   { ...storageFaults, weight: 80 },
   { ...backupStorage, weight: 40 },
   { ...browserSessionRestore, weight: 70, exclusive: true },

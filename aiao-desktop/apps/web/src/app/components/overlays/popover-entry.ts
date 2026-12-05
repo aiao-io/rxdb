@@ -102,7 +102,11 @@ export class PopoverEntryView implements OnInit {
 
   private focusInside(node: HTMLElement, last: boolean): void {
     const items = node.querySelectorAll<HTMLElement>('.mi:not(.dis)');
-    const target = (last ? items[items.length - 1] : items[0]) ?? tabbablesIn(node)[0];
+    const tabs = tabbablesIn(node);
+    const target =
+      last ?
+        (items.item(items.length - 1) ?? tabs.at(-1))
+      : (items[0] ?? tabs.find(item => item.hasAttribute('data-autofocus')) ?? tabs[0]);
     if (target) target.focus();
     else {
       node.tabIndex = -1;

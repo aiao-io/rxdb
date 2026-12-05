@@ -1,6 +1,6 @@
-The two WebP covers are frames taken from the Mux HLS demo films, resized
-and compressed for use in the TV app. Both films are licensed under Creative
-Commons Attribution 3.0 Unported.
+The WebP covers are frames from the films, resized and compressed for the
+TV app. These films are licensed under Creative Commons Attribution 3.0
+Unported.
 
 big-buck-bunny.webp
 Big Buck Bunny © 2008 Blender Foundation / www.bigbuckbunny.org
@@ -10,4 +10,10 @@ tears-of-steel.webp
 Tears of Steel © 2012 Blender Foundation / mango.blender.org
 https://mango.blender.org/about/
 
+sintel.webp
+Sintel © 2010 Blender Foundation / durian.blender.org
+https://durian.blender.org/about/
+
 https://creativecommons.org/licenses/by/3.0/
+
+tv-sample.mp4 is a three-second test pattern generated with FFmpeg.

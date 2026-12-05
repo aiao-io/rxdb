@@ -24,9 +24,11 @@ import { FocusTrap } from '../../shared/focus-trap';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
+import { CHAT_PROMPT_LIMIT } from '../local-chat/local-chat-session';
 import { MessageDrafts } from './message-drafts';
+import { MESSAGES_MODEL, MessagesAssistant } from './messages-assistant';
 import { MessagesDetails } from './messages-details';
-import { Chat, unreadThreadIds } from './messages-model';
+import { Chat, LOCAL_ASSISTANT, unreadThreadIds } from './messages-model';
 import { MessagesStore } from './messages-store';
 
 const SIDEBAR_COMPACT_WIDTH = 74;
@@ -37,7 +39,7 @@ const THREAD_MIN_WIDTH = 280;
 const SIDEBAR_SNAP_DISTANCE = 24;
 const SIDEBAR_KEY_STEP = 16;
 
-/** 会话与消息只存在当前站点的本地库里，不模拟远程发送、收件和通话。 */
+/** 信息保存在本地库，Aiao 会话的回复由设备上的模型生成。 */
 @Component({
   selector: 'app-messages',
   imports: [FocusTrap, Icon, TrafficLights],
@@ -51,6 +53,11 @@ export class MessagesApp {
   private readonly wm = inject(WindowManager);
   private readonly popover = inject(PopoverService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly assistant = new MessagesAssistant(
+    () => new Worker(new URL('../local-chat/local-chat.worker', import.meta.url), { type: 'module' })
+  );
+  private readonly replyWrite = signal<Promise<void> | null>(null);
   private readonly layout = viewChild.required<ElementRef<HTMLElement>>('layout');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
@@ -66,6 +73,7 @@ export class MessagesApp {
   private creation: Promise<void> | null = null;
 
   protected readonly win = inject(DesktopWindow);
+  protected readonly deleteMessageId = `${this.win.id}-delete-message`;
   protected readonly sidebarId = `${this.win.id}-conversations`;
   protected readonly sidebarMinWidth = SIDEBAR_COMPACT_WIDTH;
   protected readonly sidebarMaxWidth = computed(() =>
@@ -84,6 +92,10 @@ export class MessagesApp {
   protected readonly query = signal('');
   protected readonly creating = signal(false);
   protected readonly error = signal('');
+  protected readonly replying = signal(false);
+  protected readonly replyWriteError = signal('');
+  protected readonly model = MESSAGES_MODEL;
+  protected readonly promptLimit = CHAT_PROMPT_LIMIT;
   /** 等确认删除的会话。 */
   protected readonly confirmDelete = signal<Chat | null>(null);
   protected readonly unreadIds = computed(() => {
@@ -112,6 +124,23 @@ export class MessagesApp {
     return chats.find(chat => chat.id === this.selectedId()) ?? chats[0];
   });
   protected readonly currentDraft = computed(() => this.drafts.get(this.chat()?.id ?? ''));
+  protected readonly assistantSelected = computed(() => this.chat()?.id === LOCAL_ASSISTANT.id);
+  protected readonly awaitingReply = computed(() =>
+    this.assistantSelected() &&
+    !this.replying() &&
+    !this.currentDraft()?.saving &&
+    this.chat()?.messages.at(-1)?.from === 'me'
+  );
+  protected readonly downloadProgress = computed(() => {
+    const state = this.assistant.state();
+    return state.kind === 'loading' ? { percent: Math.round(state.progress * 100) } : null;
+  });
+  protected readonly assistantError = computed(() => {
+    const state = this.assistant.state();
+    if (state.kind !== 'error') return '';
+    if (state.reason === 'webgpu' || state.reason === 'shader-f16') return this.i18n.t('apps.messages.assistantGpu');
+    return this.i18n.t(state.reason === 'load' ? 'apps.messages.assistantLoadError' : 'apps.messages.assistantReplyError');
+  });
   protected readonly rows = computed(() => {
     const query = this.query().toLowerCase();
     return this.conversations()
@@ -138,7 +167,6 @@ export class MessagesApp {
   });
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
     const menus = inject(DesktopMenus);
     this.layoutWidth.set(this.win.box().width);
     this.win.setMenus(
@@ -160,7 +188,8 @@ export class MessagesApp {
         this.markRead(first.id);
       }
     });
-    effect(() => this.win.hasUnsavedChanges.set(this.drafts.dirty() || this.drafts.pending() || this.creating()));
+    const pendingWrite = computed(() => this.drafts.pending() || this.creating() || this.replyWrite() !== null);
+    effect(() => this.win.hasUnsavedChanges.set(pendingWrite()));
     afterRenderEffect(() => {
       this.thread();
       const body = this.body().nativeElement;
@@ -171,20 +200,21 @@ export class MessagesApp {
         const layout = this.layout().nativeElement;
         const observer = new ResizeObserver(() => this.layoutWidth.set(layout.clientWidth));
         observer.observe(layout);
-        destroyRef.onDestroy(() => observer.disconnect());
+        this.destroyRef.onDestroy(() => observer.disconnect());
       }
     });
     const beforeUnload = (event: BeforeUnloadEvent): void => {
-      if (!this.drafts.dirty() && !this.drafts.pending() && !this.creating()) return;
+      if (!pendingWrite()) return;
       event.preventDefault();
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', beforeUnload);
-    destroyRef.onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.stopSidebarDrag?.();
       window.removeEventListener('beforeunload', beforeUnload);
       this.win.confirmClose = null;
       this.win.hasUnsavedChanges.set(false);
+      this.assistant.dispose();
       this.drafts.dispose();
     });
   }
@@ -295,6 +325,8 @@ export class MessagesApp {
         {
           id: 'd',
           label: this.i18n.t('apps.messages.deleteConversation'),
+          disabled: this.drafts.get(id)?.saving ||
+            (id === LOCAL_ASSISTANT.id && (this.replying() || !conversation.messages.length)),
           run: () => this.confirmDelete.set(conversation)
         }
       ],
@@ -324,26 +356,50 @@ export class MessagesApp {
     const chat = this.chat();
     if (!chat || this.win.closePending()) return;
     this.error.set('');
-    this.drafts.edit(chat.id, text);
+    this.drafts.edit(chat.id, chat.id === LOCAL_ASSISTANT.id ? text.slice(0, CHAT_PROMPT_LIMIT) : text);
   }
 
   protected enter(event: Event): void {
+    if (!(event instanceof KeyboardEvent) || event.isComposing) return;
     event.preventDefault();
-    void this.saveLocal();
+    void this.send();
   }
 
-  protected async saveLocal(): Promise<void> {
+  protected async send(): Promise<void> {
     const chat = this.chat();
-    if (!chat || this.win.closePending()) return;
+    const draft = this.currentDraft();
+    if (!chat || !draft?.text.trim() || draft.saving || this.win.closePending()) return;
+    const assistant = chat.id === LOCAL_ASSISTANT.id;
+    if (assistant && this.replying()) return;
     this.error.set('');
-    await this.drafts.save(chat.id);
+    this.field().nativeElement.focus();
+    const saved = await this.drafts.save(chat.id);
+    if (assistant && saved) await this.reply(draft.id);
   }
 
-  protected discard(): void {
-    const chat = this.chat();
-    if (!chat || this.win.closePending()) return;
-    this.drafts.discard(chat.id);
-    this.error.set('');
+  protected async reply(promptId?: string): Promise<void> {
+    if (this.replying() || this.win.closePending() || this.destroyRef.destroyed) return;
+    this.replying.set(true);
+    this.replyWriteError.set('');
+    try {
+      const history = await this.store.assistantHistory();
+      if (!history || (promptId && history.promptId !== promptId) || this.win.closePending() || this.destroyRef.destroyed) return;
+      const text = await this.assistant.reply(history.lines);
+      if (!text || this.win.closePending() || this.destroyRef.destroyed) return;
+      const write = this.store.appendReply(history.promptId, text);
+      this.replyWrite.set(write);
+      await write;
+    } catch (error) {
+      this.replyWriteError.set(localWriteFailureMessage(error, (key: string) => this.i18n.t(key)));
+    } finally {
+      this.replyWrite.set(null);
+      this.replying.set(false);
+    }
+  }
+
+  protected cancelDownload(): void {
+    this.assistant.cancelLoading();
+    this.field().nativeElement.focus();
   }
 
   protected create(): Promise<void> {
@@ -423,14 +479,8 @@ export class MessagesApp {
   }
 
   private async confirmClose(): Promise<boolean> {
-    await this.creation;
-    await this.drafts.settle();
-    const unsaved = this.drafts.rows().find(draft => draft.text.trim().length > 0);
-    if (!unsaved) return true;
-    this.query.set('');
-    this.selectedId.set(unsaved.threadId);
-    this.error.set(this.i18n.t('error.messages.unsavedDraftsBeforeClose'));
-    return false;
+    await Promise.allSettled([this.creation, this.drafts.settle(), this.replyWrite()]);
+    return true;
   }
 
   private insert(text: string): void {

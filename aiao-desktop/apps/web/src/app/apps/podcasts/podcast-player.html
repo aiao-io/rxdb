@@ -22,7 +22,7 @@
       </button>
       <button type="button" tabindex="0" [disabled]="!player.duration()" (click)="player.seek(player.position() + 30)" [attr.aria-label]="i18n.t('podcasts.forward')"><span class="skip forward" aria-hidden="true">30</span></button>
     </div>
-    <div class="artwork player-cover">
+    <div class="artwork">
       @if (player.online(); as entry) {
         <img [ngSrc]="entry.show.artwork" crossorigin="anonymous" fill alt="" />
       } @else {
@@ -35,8 +35,24 @@
         <span role="status" class="muted">{{ i18n.t('podcasts.buffering') }}</span>
       } @else if (track) {
         <div class="timeline">
-          <span>{{ time(player.position()) }}</span>
-          <input #seek type="range" min="0" step="1" [max]="player.duration() || 1" [value]="player.position()" [disabled]="!player.duration()" [attr.aria-label]="i18n.t('podcasts.seek')" [attr.aria-valuetext]="time(player.position())" (input)="player.seek(seek.valueAsNumber)" />
+          @let position = scrub() ?? player.position();
+          <span>{{ time(position) }}</span>
+          <div
+            class="sl timeline-slider"
+            [class.unavailable]="!player.duration()"
+            [max]="player.duration() || 1"
+            [value]="position"
+            [disabled]="!player.duration()"
+            [format]="time"
+            (valueChange)="previewPosition($event)"
+            (valueCommit)="commitPosition($event)"
+            uiSlider
+          >
+            <div class="sl-control" uiSliderControl>
+              <div class="trk" uiSliderTrack><div class="fil" uiSliderIndicator></div></div>
+              <div class="kn" [aria-label]="i18n.t('podcasts.seek')" uiSliderThumb></div>
+            </div>
+          </div>
           <span>{{ time(player.duration()) }}</span>
         </div>
       }

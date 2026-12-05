@@ -17,9 +17,8 @@ import { DesktopMenus } from '../../../services/desktop-menus';
 import { DesktopWindow } from '../../../services/desktop-window';
 import { Icon } from '../../../shared/icon';
 import { TrafficLights } from '../../../shared/traffic-lights';
-import { ShelfCatalogView } from '../shelf-catalog-view';
-import { ShelfFile } from '../shelf-file';
-import { TV_FILMS, TV_LIVE, type TvChannel, type TvFilm, type TvSelection } from './tv-channels';
+import { TV_FILMS, TV_LIVE, type TvChannel, type TvFilm, type TvLocalFile, type TvSelection } from './tv-channels';
+import { TvLibrary } from './tv-library';
 import { isTvProgress, rememberTvProgress, TV_PROGRESS_KEY, type TvProgress } from './tv-progress';
 import { TvStreams } from './tv-streams';
 
@@ -34,7 +33,7 @@ type FilmCard = { film: TvFilm; progress?: TvProgress };
 
 @Component({
   selector: 'app-tv',
-  imports: [NgOptimizedImage, NgTemplateOutlet, Icon, TrafficLights, ShelfCatalogView, ShelfFile, TvStreams],
+  imports: [NgOptimizedImage, NgTemplateOutlet, Icon, TrafficLights, TvLibrary, TvStreams],
   templateUrl: './tv-app.html',
   styleUrl: './tv-app.scss'
 })
@@ -54,9 +53,11 @@ export class TvApp {
   protected readonly featuredIndex = signal(0);
   protected readonly films = TV_FILMS;
   protected readonly featured = computed(() => TV_FILMS[this.featuredIndex()]);
-  protected readonly visibleLive = computed(() => TV_LIVE.filter(channel => this.matches(channel)));
-  protected readonly demoCards = computed<FilmCard[]>(() =>
-    TV_FILMS.filter(film => this.matches(film)).map(film => ({ film }))
+  protected readonly visibleLive = computed(() => TV_LIVE.filter(channel => this.matches(channel.name)));
+  protected readonly filmCards = computed<FilmCard[]>(() =>
+    TV_FILMS.filter(film => this.matches(`${film.name} ${this.i18n.t(film.genre)} ${film.year}`)).map(film => ({
+      film
+    }))
   );
   protected readonly filmRows = computed(() => {
     const progress = this.preferences.get(TV_PROGRESS_KEY, isTvProgress) ?? [];
@@ -66,7 +67,7 @@ export class TvApp {
     });
     return [
       { key: 'tv.continue', cards: resume },
-      { key: 'tv.demos', cards: this.demoCards() }
+      { key: 'tv.films', cards: this.filmCards() }
     ] as const;
   });
   protected readonly selection = signal<TvSelection | null>(null);
@@ -94,7 +95,12 @@ export class TvApp {
 
   protected play(channel: TvChannel, trigger: HTMLButtonElement, position = 0): void {
     this.trigger = trigger;
-    this.selection.set({ channel, position });
+    this.selection.set({ kind: 'stream', channel, position });
+  }
+
+  protected playFile(file: TvLocalFile, trigger: HTMLButtonElement): void {
+    this.trigger = trigger;
+    this.selection.set({ kind: 'file', file });
   }
 
   protected record(progress: TvProgress): void {
@@ -108,8 +114,8 @@ export class TvApp {
     afterNextRender(() => trigger?.focus(), { injector: this.injector });
   }
 
-  private matches(channel: TvChannel): boolean {
-    return channel.name.toLocaleLowerCase().includes(this.term());
+  private matches(text: string): boolean {
+    return text.toLocaleLowerCase().includes(this.term());
   }
 
   private saveProgress(): void {

@@ -13,5 +13,4 @@ export const STORE_SECTIONS = [
 ] as const;
 
 export type StoreCategory = (typeof STORE_CATEGORIES)[number]['id'];
-export type DemoSection = (typeof STORE_SECTIONS)[number]['id'];
-export type StoreSection = DemoSection | 'approved';
+export type StoreSection = (typeof STORE_SECTIONS)[number]['id'];

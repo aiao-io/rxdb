@@ -4,7 +4,7 @@
   [class.sidebar-collapsed]="!sidebarVisible()"
   [class.trash-window]="isTrash()"
   [inert]="fileOperation() !== null || emptyTrashPrompt() || renameConflict() !== null || deletePrompt() !== null"
-  [style.--finder-sidebar-width]="sidebarWidth() + 'px'"
+  [style.--finder-sidebar-width]="sidebarLayout.width() + 'px'"
 >
   <app-traffic-lights />
   <div class="sbar" #sidebar [id]="sidebarId" [style.display]="sidebarVisible() ? '' : 'none'" data-drag data-fsb>
@@ -85,15 +85,15 @@
     #sidebarSplitter
     [attr.aria-controls]="sidebarId"
     [attr.aria-label]="i18n.t('apps.finder.sidebar')"
-    [attr.aria-valuemax]="sidebarMaxWidth()"
-    [attr.aria-valuenow]="sidebarWidth()"
+    [attr.aria-valuemax]="sidebarLayout.maxWidth()"
+    [attr.aria-valuenow]="sidebarLayout.width()"
     [attr.aria-valuetext]="
       sidebarVisible() ?
-        i18n.t('apps.finder.sidebarWidthPixels', { width: sidebarWidth() })
+        i18n.t('apps.finder.sidebarWidthPixels', { width: sidebarLayout.width() })
       : i18n.t('apps.finder.collapsed')
     "
-    (keydown)="sidebarKey($event)"
-    (pointerdown)="startSidebarDrag($event)"
+    (keydown)="sidebarLayout.key($event)"
+    (pointerdown)="sidebarLayout.drag($event)"
     aria-orientation="vertical"
     aria-valuemin="0"
     data-nodrag
@@ -752,25 +752,40 @@
 <input #importInput (change)="importSelection(importInput)" hidden multiple type="file" />
 
 @if (renameConflict(); as conflict) {
-  <div
-    class="finder-confirm"
-    (keydown.escape)="finishRenameConflict(null, $event)"
-    appFocusTrap
-    aria-labelledby="rename-conflict-title"
-    aria-modal="true"
-    role="alertdialog"
-  >
-    <div class="finder-confirm-card">
-      <h2 id="rename-conflict-title">{{ i18n.t('apps.finder.renameConflictTitle') }}</h2>
-      <p>{{ i18n.t('apps.finder.renameConflictMessage', { name: conflict.name }) }}</p>
-      <div class="finder-confirm-actions">
-        <button (click)="finishRenameConflict(null)" data-autofocus tabindex="0" type="button">
+  <div class="finder-confirm mac-dialog-backdrop">
+    <div
+      class="mac-dialog mac-alert"
+      [attr.aria-describedby]="alertId + '-rename-message'"
+      [attr.aria-labelledby]="alertId + '-rename-title'"
+      (keydown.escape)="finishRenameConflict(null, $event)"
+      appFocusTrap
+      aria-modal="true"
+      role="alertdialog"
+    >
+      <svg class="mac-alert-icon" appIcon="app-finder"></svg>
+      <h2 class="mac-dialog-title" [id]="alertId + '-rename-title'">{{ i18n.t('apps.finder.renameConflictTitle') }}</h2>
+      <p class="mac-dialog-message" [id]="alertId + '-rename-message'">
+        {{ i18n.t('apps.finder.renameConflictMessage', { name: conflict.name }) }}
+      </p>
+      <div class="mac-dialog-actions">
+        <button
+          class="mac-dialog-button"
+          (click)="finishRenameConflict(null)"
+          data-autofocus
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.finder.cancel') }}
         </button>
-        <button (click)="finishRenameConflict('keepBoth')" tabindex="0" type="button">
+        <button class="mac-dialog-button" (click)="finishRenameConflict('keepBoth')" tabindex="0" type="button">
           {{ i18n.t('apps.finder.keepBoth') }}
         </button>
-        <button class="danger" (click)="finishRenameConflict('replace')" tabindex="0" type="button">
+        <button
+          class="mac-dialog-button mac-dialog-button--destructive"
+          (click)="finishRenameConflict('replace')"
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.finder.replace') }}
         </button>
       </div>
@@ -779,22 +794,37 @@
 }
 
 @if (deletePrompt(); as target) {
-  <div
-    class="finder-confirm"
-    (keydown.escape)="finishDeleteImmediately(false, $event)"
-    appFocusTrap
-    aria-labelledby="delete-immediately-title"
-    aria-modal="true"
-    role="alertdialog"
-  >
-    <div class="finder-confirm-card">
-      <h2 id="delete-immediately-title">{{ i18n.t('apps.finder.deleteTitle', { name: target.name }) }}</h2>
-      <p>{{ i18n.t('apps.finder.deleteMessage') }}</p>
-      <div class="finder-confirm-actions">
-        <button (click)="finishDeleteImmediately(false)" data-autofocus tabindex="0" type="button">
+  <div class="finder-confirm mac-dialog-backdrop">
+    <div
+      class="mac-dialog mac-alert"
+      [attr.aria-describedby]="alertId + '-delete-message'"
+      [attr.aria-labelledby]="alertId + '-delete-title'"
+      (keydown.escape)="finishDeleteImmediately(false, $event)"
+      appFocusTrap
+      aria-modal="true"
+      role="alertdialog"
+    >
+      <svg class="mac-alert-icon" appIcon="app-finder"></svg>
+      <h2 class="mac-dialog-title" [id]="alertId + '-delete-title'">
+        {{ i18n.t('apps.finder.deleteTitle', { name: target.name }) }}
+      </h2>
+      <p class="mac-dialog-message" [id]="alertId + '-delete-message'">{{ i18n.t('apps.finder.deleteMessage') }}</p>
+      <div class="mac-dialog-actions">
+        <button
+          class="mac-dialog-button"
+          (click)="finishDeleteImmediately(false)"
+          data-autofocus
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.finder.cancel') }}
         </button>
-        <button class="danger" (click)="finishDeleteImmediately(true)" tabindex="0" type="button">
+        <button
+          class="mac-dialog-button mac-dialog-button--destructive"
+          (click)="finishDeleteImmediately(true)"
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.finder.delete') }}
         </button>
       </div>

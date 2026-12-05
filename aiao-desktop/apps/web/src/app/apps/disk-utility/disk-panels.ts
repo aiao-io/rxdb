@@ -14,30 +14,51 @@ import { Icon } from '../../shared/icon';
 @Component({
   selector: 'app-first-aid-panel',
   imports: [FocusTrap],
-  host: { class: 'pop', style: 'width: 400px; padding: 16px' },
+  host: { class: 'mac-dialog-popover', style: '--mac-dialog-width: 400px' },
   template: `
-    <div [attr.aria-label]="i18n.t('apps.diskutil.firstAid')" appFocusTrap aria-modal="true" role="dialog">
-      <h2 style="font-size: 15px; margin: 0 0 10px">{{ i18n.t('apps.diskutil.firstAid') }}</h2>
-      <p style="font-size: 12px">{{ i18n.t('apps.diskutil.firstAidBody') }}</p>
+    <div
+      class="mac-dialog mac-dialog--sheet"
+      [attr.aria-label]="i18n.t('apps.diskutil.firstAid')"
+      appFocusTrap
+      aria-modal="true"
+      role="dialog"
+    >
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.diskutil.firstAid') }}</h2>
+      <p class="mac-dialog-message">{{ i18n.t('apps.diskutil.firstAidBody') }}</p>
       <pre data-log role="status" style="font-size: 12px; max-height: 180px; overflow: auto; white-space: pre-wrap">{{
         text()
       }}</pre>
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px">
+      <div class="mac-dialog-actions">
         @if (!ran()) {
-          <button class="btn pri" [disabled]="busy()" (click)="check()" data-run tabindex="0" type="button">
+          <button
+            class="mac-dialog-button mac-dialog-button--primary"
+            [disabled]="busy()"
+            (click)="check()"
+            data-run
+            tabindex="0"
+            type="button"
+          >
             {{ i18n.t('apps.diskutil.run') }}
           </button>
         } @else {
           @if (orphans()) {
-            <button class="btn" [disabled]="busy()" (click)="check(true)" tabindex="0" type="button">
+            <button class="mac-dialog-button" [disabled]="busy()" (click)="check(true)" tabindex="0" type="button">
               {{ i18n.t('apps.diskutil.repairOrphans') }}
             </button>
           }
-          <button class="btn" [disabled]="busy()" (click)="check()" tabindex="0" type="button">
+          <button class="mac-dialog-button" [disabled]="busy()" (click)="check()" tabindex="0" type="button">
             {{ i18n.t('apps.diskutil.checkAgain') }}
           </button>
         }
-        <button class="btn pri" [disabled]="busy()" (click)="popover.close()" data-done tabindex="0" type="button">
+        <button
+          class="mac-dialog-button"
+          [class.mac-dialog-button--primary]="ran()"
+          [disabled]="busy()"
+          (click)="popover.close()"
+          data-done
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.diskutil.done') }}
         </button>
       </div>
@@ -78,27 +99,40 @@ export class FirstAidPanel {
 @Component({
   selector: 'app-erase-panel',
   imports: [Icon, FocusTrap],
-  host: { class: 'pop', style: 'width: 340px; padding: 16px; text-align: center' },
+  host: { class: 'mac-dialog-popover' },
   template: `
-    <div [attr.aria-label]="i18n.t('apps.diskutil.eraseMacintoshHd')" appFocusTrap aria-modal="true" role="dialog">
-      <div style="width: 52px; height: 52px; margin: 0 auto 10px"><svg appIcon="f-hd"></svg></div>
-      <h2 style="font-size: 14px">{{ i18n.t('apps.diskutil.eraseMacintoshHdPrompt') }}</h2>
-      <p style="font-size: 12px; color: var(--txt-2)">
+    <div
+      class="mac-dialog mac-alert"
+      [attr.aria-label]="i18n.t('apps.diskutil.eraseMacintoshHd')"
+      appFocusTrap
+      aria-describedby="disk-erase-message"
+      aria-modal="true"
+      role="dialog"
+    >
+      <svg class="mac-alert-icon" appIcon="f-hd"></svg>
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.diskutil.eraseMacintoshHdPrompt') }}</h2>
+      <p class="mac-dialog-message" id="disk-erase-message">
         {{ i18n.t(native() ? 'apps.diskutil.nativeEraseBody' : 'apps.diskutil.eraseBody') }}
       </p>
-      <div style="display: flex; gap: 8px">
+      <div class="mac-dialog-actions">
         <button
-          class="btn"
+          class="mac-dialog-button"
           [disabled]="erasing()"
           (click)="popover.close()"
           data-x
-          style="flex: 1"
           tabindex="0"
           type="button"
         >
           {{ i18n.t('apps.diskutil.cancel') }}
         </button>
-        <button class="btn" [disabled]="erasing()" (click)="erase()" data-e style="flex: 1" tabindex="0" type="button">
+        <button
+          class="mac-dialog-button mac-dialog-button--destructive"
+          [disabled]="erasing()"
+          (click)="erase()"
+          data-e
+          tabindex="0"
+          type="button"
+        >
           {{ erasing() ? i18n.t('apps.diskutil.erasing') : i18n.t('apps.diskutil.erase') }}
         </button>
       </div>

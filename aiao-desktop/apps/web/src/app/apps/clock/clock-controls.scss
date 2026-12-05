@@ -146,32 +146,16 @@
 }
 
 .clock-sheet-backdrop {
-  position: absolute;
-  z-index: 30;
-  inset: 0;
-  display: grid;
-  place-items: safe center;
-  padding: 12px;
-  overflow: auto;
-  background: #0005;
+  --mac-dialog-layer: 30;
 }
 
 .clock-sheet {
-  width: min(100%, 340px);
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--win);
-  box-shadow: 0 10px 35px #0005;
+  --mac-dialog-width: 340px;
 }
 
 .clock-sheet form {
   display: grid;
   gap: 12px;
-}
-
-.clock-sheet h2 {
-  margin: 0;
-  font-size: 16px;
 }
 
 .clock-sheet label {
@@ -188,8 +172,4 @@
   border-radius: 7px;
   background: var(--win-2);
   color: var(--txt);
-}
-
-.clock-sheet .clock-controls {
-  justify-content: end;
 }

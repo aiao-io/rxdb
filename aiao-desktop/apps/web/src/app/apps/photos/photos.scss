@@ -168,8 +168,7 @@
   white-space: pre-line;
 }
 
-.ph-drop,
-.ph-dialog-backdrop {
+.ph-drop {
   position: absolute;
   inset: 0;
   z-index: 10;
@@ -202,38 +201,6 @@
   width: 21px;
   height: 21px;
   color: var(--blue);
-}
-
-.ph-dialog-backdrop {
-  background: #0006;
-}
-
-.ph-dialog {
-  width: min(380px, 100%);
-  padding: 22px;
-  border-radius: 12px;
-  background: var(--win);
-  color: var(--txt);
-  box-shadow: 0 14px 50px #0006;
-}
-
-.ph-dialog h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-
-.ph-dialog p {
-  margin: 0;
-  color: var(--txt-2);
-  font-size: 13px;
-}
-
-.ph-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
 }
 
 @container (max-width: 570px) {

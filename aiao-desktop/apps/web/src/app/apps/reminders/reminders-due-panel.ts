@@ -13,9 +13,10 @@ import { dueLabel, dueOptions } from './reminders-model';
 @Component({
   selector: 'app-reminder-due-panel',
   imports: [FocusTrap],
-  host: { class: 'pop', style: 'width: 250px; padding: 12px' },
+  host: { class: 'mac-dialog-popover', style: '--mac-dialog-width: 250px' },
   template: `
     <div
+      class="mac-dialog mac-dialog--sheet"
       [attr.aria-label]="i18n.t('apps.reminders.setDueDate')"
       (keydown.escape)="popover.close()"
       appFocusTrap
@@ -23,10 +24,16 @@ import { dueLabel, dueOptions } from './reminders-model';
       role="dialog"
       style="display: flex; flex-direction: column; gap: 10px"
     >
-      <h2 style="font-size: 13px; margin: 0">{{ i18n.t('apps.reminders.dueDate') }}</h2>
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.reminders.dueDate') }}</h2>
       <div style="display: flex; flex-direction: column; gap: 2px">
         @for (option of options; track option.id) {
-          <button class="btn" (click)="choose(option.due)" style="text-align: left" tabindex="0" type="button">
+          <button
+            class="mac-dialog-button"
+            (click)="choose(option.due)"
+            style="text-align: left"
+            tabindex="0"
+            type="button"
+          >
             {{ i18n.t(option.label) }}
           </button>
         }
@@ -49,7 +56,13 @@ import { dueLabel, dueOptions } from './reminders-model';
           "
           type="date"
         />
-        <button class="btn" [disabled]="!day.value" (click)="chooseDate(day.value)" tabindex="0" type="button">
+        <button
+          class="mac-dialog-button"
+          [disabled]="!day.value"
+          (click)="chooseDate(day.value)"
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.reminders.set') }}
         </button>
       </div>

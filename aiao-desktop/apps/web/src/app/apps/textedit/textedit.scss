@@ -221,42 +221,10 @@
   height: 24px;
 }
 .te-dialog {
-  position: absolute;
-  z-index: 30;
-  inset: 28px 0 0;
-  display: grid;
-  place-items: start center;
-  background: #0003;
+  --mac-dialog-layer: 30;
 }
 .te-card {
-  width: min(350px, calc(100% - 22px));
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: var(--win-2);
-  color: var(--txt);
-  box-shadow:
-    0 0 0 0.5px var(--line-2),
-    var(--shadow-pop);
-}
-.te-card-icon {
-  width: 42px;
-  height: 42px;
-}
-.te-card h3 {
-  margin: 6px 0 0;
-  font-size: 14px;
-}
-.te-card p {
-  margin: 5px 0 14px;
-  font-size: 12px;
-}
-.te-dialog-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-}
-.te-discard {
-  margin-inline-end: auto;
+  --mac-dialog-width: 356px;
 }
 .te-sr {
   position: absolute;

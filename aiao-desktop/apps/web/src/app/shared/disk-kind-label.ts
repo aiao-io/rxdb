@@ -63,6 +63,8 @@ export function diskKindLabel(t: (key: string) => string, kind: string): string 
       return t('disk.kind.plainText');
     case 'WAV audio':
       return t('disk.kind.wavAudio');
+    case 'WebM movie':
+      return t('disk.kind.webmMovie');
     case 'Archive':
       return t('disk.kind.archive');
     case 'XML document':

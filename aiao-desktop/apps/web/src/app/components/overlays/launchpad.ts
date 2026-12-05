@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   effect,
@@ -174,21 +175,31 @@ interface LaunchpadDrag {
     </div>
     @if (deletePending(); as id) {
       <div
-        class="lpad-del"
+        class="lpad-del mac-dialog-backdrop"
+        [attr.aria-describedby]="'lpad-del-message-' + id"
         [attr.aria-labelledby]="'lpad-del-' + id"
         (keydown)="delKey($event)"
         (pointerdown)="delBackdrop($event)"
         aria-modal="true"
         role="alertdialog"
       >
-        <div class="card">
-          <h2 [attr.id]="'lpad-del-' + id">{{ i18n.t('shell.overlay.deleteApp', { name: appName(apps()[id]) }) }}</h2>
-          <p>{{ i18n.t('shell.overlay.uninstallBody') }}</p>
-          <div class="acts">
-            <button #delCancel (click)="cancelDelete()" tabindex="0" type="button">
+        <div class="mac-dialog mac-alert">
+          <svg class="mac-alert-icon" [appIcon]="apps()[id].icon"></svg>
+          <h2 class="mac-dialog-title" [attr.id]="'lpad-del-' + id">
+            {{ i18n.t('shell.overlay.deleteApp', { name: appName(apps()[id]) }) }}
+          </h2>
+          <p class="mac-dialog-message" [id]="'lpad-del-message-' + id">{{ i18n.t('shell.overlay.uninstallBody') }}</p>
+          <div class="mac-dialog-actions">
+            <button class="mac-dialog-button" #delCancel (click)="cancelDelete()" tabindex="0" type="button">
               {{ i18n.t('shell.dataProblem.cancel') }}
             </button>
-            <button class="danger" #delOk (click)="confirmDelete()" tabindex="0" type="button">
+            <button
+              class="mac-dialog-button mac-dialog-button--destructive"
+              #delOk
+              (click)="confirmDelete()"
+              tabindex="0"
+              type="button"
+            >
               {{ i18n.t('shell.overlay.delete') }}
             </button>
           </div>
@@ -244,60 +255,7 @@ interface LaunchpadDrag {
       outline-offset: 2px;
     }
     .lpad-del {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      box-sizing: border-box;
-      background: rgba(0, 0, 0, 0.28);
-    }
-    .lpad-del .card {
-      width: min(390px, 100%);
-      padding: 22px;
-      box-sizing: border-box;
-      border: 0.5px solid var(--line-2);
-      border-radius: 12px;
-      background: var(--win-2);
-      color: var(--txt);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
-    }
-    .lpad-del h2 {
-      margin: 0 0 10px;
-      font-size: 16px;
-    }
-    .lpad-del p {
-      margin: 0;
-      color: var(--txt-2);
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-    .lpad-del .acts {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 20px;
-    }
-    .lpad-del button {
-      min-width: 82px;
-      padding: 7px 13px;
-      border: 0.5px solid var(--line-2);
-      border-radius: 6px;
-      background: var(--win);
-      color: var(--txt);
-      font: inherit;
-    }
-    .lpad-del button:hover {
-      background: var(--hover);
-    }
-    .lpad-del button.danger {
-      border-color: var(--red);
-      background: var(--red);
-      color: #fff;
-    }
-    .lpad-del button.danger:hover {
-      filter: brightness(1.08);
+      --mac-dialog-layer: 2;
     }
   `
 })
@@ -310,6 +268,7 @@ export class Launchpad {
   private readonly flow = inject(AppInstallationFlow);
   private readonly toast = inject(Toast);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly queryInput = viewChild.required<ElementRef<HTMLInputElement>>('query');
   private readonly gridBox = viewChild.required<ElementRef<HTMLElement>>('grid');
@@ -524,7 +483,7 @@ export class Launchpad {
 
   protected askDelete(id: DesktopAppId): void {
     this.deletePending.set(id);
-    afterNextRender(() => this.deleteCancelBtn()?.nativeElement.focus());
+    afterNextRender({ write: () => this.deleteCancelBtn()?.nativeElement.focus() }, { injector: this.injector });
   }
 
   protected cancelDelete(): void {

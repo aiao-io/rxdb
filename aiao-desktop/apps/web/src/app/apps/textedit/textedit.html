@@ -210,28 +210,41 @@
   ></div>
 </div>
 @if (prompt(); as action) {
-  <div class="te-dialog" (beforeOpenChange)="closePrompt($event)" defaultOpen uiAlertDialog>
-    <div class="te-card" [initialFocus]="cancel" inline uiAlertDialogContent>
-      <svg class="te-card-icon" appIcon="app-textedit"></svg>
-      <h3 uiAlertDialogTitle>{{ i18n.t(heading()) }}</h3>
-      <p uiAlertDialogDescription>
+  <div
+    class="te-dialog mac-dialog-backdrop mac-dialog-backdrop--sheet"
+    (beforeOpenChange)="closePrompt($event)"
+    defaultOpen
+    uiAlertDialog
+  >
+    <div class="te-card mac-dialog mac-alert" [initialFocus]="cancel" inline uiAlertDialogContent>
+      <svg class="mac-alert-icon" appIcon="app-textedit"></svg>
+      <h3 class="mac-dialog-title" uiAlertDialogTitle>{{ i18n.t(heading()) }}</h3>
+      <p class="mac-dialog-message" uiAlertDialogDescription>
         {{
           action === 'plain' ?
             i18n.t('apps.textedit.convertBody')
           : i18n.t('apps.textedit.unsavedChangesBody', { name: name() })
         }}
       </p>
-      <div class="te-dialog-buttons">
+      <div class="mac-dialog-actions">
         @if (action === 'close') {
-          <button class="btn te-discard" tabindex="0" type="button" uiAlertDialogClose value="discard">
+          <button
+            class="mac-dialog-button mac-dialog-button--destructive"
+            tabindex="0"
+            type="button"
+            uiAlertDialogClose
+            value="discard"
+          >
             {{ i18n.t('apps.textedit.dontSave') }}
           </button>
         }
-        <button class="btn" #cancel tabindex="0" type="button" uiAlertDialogClose>
+        <button class="mac-dialog-button" #cancel tabindex="0" type="button" uiAlertDialogClose>
           {{ i18n.t('apps.textedit.cancel') }}
         </button>
         <button
-          class="btn pri"
+          class="mac-dialog-button"
+          [class.mac-dialog-button--destructive]="action !== 'close'"
+          [class.mac-dialog-button--primary]="action === 'close'"
           [value]="action === 'close' ? 'save' : 'discard'"
           tabindex="0"
           type="button"

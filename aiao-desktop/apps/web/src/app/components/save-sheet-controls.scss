@@ -140,29 +140,17 @@
   background: transparent;
 }
 .fp-auxiliary {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #0003;
+  --mac-dialog-layer: 3;
 }
-.fp-alert {
+.fp-alert.mac-dialog--sheet {
+  --mac-dialog-width: 304px;
   display: grid;
-  gap: 10px;
-  width: min(312px, calc(100% - 24px));
-  padding: 18px;
-  border: 0.5px solid var(--line-2);
-  border-radius: 12px;
-  background: var(--win-2);
-  box-shadow: var(--shadow-pop);
-}
-.fp-alert .fp-foot {
-  padding: 4px 0 0;
-  border: 0;
+  gap: 8px;
 }
 .fp-alert .fp-note {
   padding: 0;
 }
 
-.fp-sheet .fp-order { width: 64px; }
+.fp-sheet .fp-order {
+  width: 64px;
+}

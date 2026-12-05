@@ -134,6 +134,7 @@ export class PhotosApp {
   private destroyed = false;
   private anchor: PhotoAsset['id'] | null = null;
 
+  protected readonly deleteMessageId = `${this.win.id}-delete-message`;
   protected readonly i18n = usePhotosI18n();
   protected readonly writing = signal(false);
   protected readonly writeError = signal('');

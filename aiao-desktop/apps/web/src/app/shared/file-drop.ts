@@ -25,6 +25,7 @@ export class FileDrop {
   protected readonly imports = inject(FileImport);
   protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly appFileDrop = input.required<DiskPath | null | undefined>();
+  readonly appFileDropValidate = input<(files: readonly File[]) => string | undefined>();
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.clear());
@@ -58,7 +59,10 @@ export class FileDrop {
       this.toast.show('shell.toast.dropNoFolders');
       return;
     }
-    void this.imports.importFiles(dir, Array.from(data.files));
+    const files = Array.from(data.files);
+    const error = this.appFileDropValidate()?.(files);
+    if (error) this.toast.show(error);
+    else void this.imports.importFiles(dir, files);
   }
 
   private clear(): void {

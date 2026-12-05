@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { DEFAULT_LOCAL_CHAT_MODEL, THINKING_LOCAL_CHAT_MODEL, type LocalChatModelId } from './local-chat-models';
 
-type ChatMessage = { role: 'user' | 'assistant'; content: string };
+export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 type ChatTurn = { prompt: string; reply: string; model: LocalChatModelId };
 export type LocalChatConversation = { id: string; turns: readonly ChatTurn[] };
 type ChatHistory = { active: number; conversations: readonly LocalChatConversation[] };
@@ -43,6 +43,44 @@ export interface ChatWorker {
   terminate(): void;
 }
 
+export class ChatWorkerConnection {
+  private closed = false;
+
+  constructor(
+    private readonly worker: ChatWorker,
+    private readonly receive: (event: ChatWorkerEvent) => void
+  ) {
+    worker.onmessage = ({ data }) => {
+      if (!this.closed) receive(data);
+    };
+    worker.onmessageerror = () => this.fail('');
+    worker.onerror = event => {
+      event.preventDefault();
+      this.fail(event.message);
+    };
+  }
+
+  post(request: ChatWorkerRequest): void {
+    try {
+      this.worker.postMessage(request);
+    } catch (error) {
+      this.fail(String(error));
+    }
+  }
+
+  close(): void {
+    this.closed = true;
+    this.worker.onmessage = null;
+    this.worker.onmessageerror = null;
+    this.worker.onerror = null;
+    this.worker.terminate();
+  }
+
+  private fail(detail: string): void {
+    if (!this.closed) this.receive({ type: 'error', reason: 'worker', detail });
+  }
+}
+
 type ChatState =
   | { kind: 'idle' | 'ready' | 'generating' | 'stopping' }
   | { kind: 'loading'; progress: number }
@@ -80,7 +118,7 @@ export class LocalChatSession {
   private readonly modelId = signal<LocalChatModelId>(DEFAULT_LOCAL_CHAT_MODEL);
   private readonly phase = signal<ChatState>({ kind: 'idle' });
   private readonly history = signal<ChatHistory>({ active: 0, conversations: [{ id: '0', turns: [] }] });
-  private worker?: ChatWorker;
+  private worker?: ChatWorkerConnection;
   private pending?: GenerationRequest;
 
   readonly model = this.modelId.asReadonly();
@@ -137,7 +175,7 @@ export class LocalChatSession {
   stop(): void {
     if (this.state().kind !== 'generating' || !this.worker) return;
     this.phase.set({ kind: 'stopping' });
-    this.post(this.worker, { type: 'stop' });
+    this.worker.post({ type: 'stop' });
   }
 
   newChat(): void {
@@ -165,19 +203,9 @@ export class LocalChatSession {
   private load(): void {
     this.phase.set({ kind: 'loading', progress: 0 });
     try {
-      const worker = this.createWorker();
+      const worker = new ChatWorkerConnection(this.createWorker(), event => this.receive(worker, event));
       this.worker = worker;
-      worker.onmessage = event => {
-        if (worker === this.worker) this.receive(worker, event.data);
-      };
-      worker.onmessageerror = () => {
-        if (worker === this.worker) this.fail('worker', '');
-      };
-      worker.onerror = event => {
-        event.preventDefault();
-        if (worker === this.worker) this.fail('worker', event.message);
-      };
-      this.post(worker, { type: 'load', model: this.model() });
+      worker.post({ type: 'load', model: this.model() });
     } catch (error) {
       this.fail('worker', String(error));
     }
@@ -190,13 +218,13 @@ export class LocalChatSession {
     return prompt;
   }
 
-  private generate(worker: ChatWorker, request: GenerationRequest): void {
+  private generate(worker: ChatWorkerConnection, request: GenerationRequest): void {
     this.pending = undefined;
     this.phase.set({ kind: 'generating' });
-    this.post(worker, request);
+    worker.post(request);
   }
 
-  private receive(worker: ChatWorker, event: ChatWorkerEvent): void {
+  private receive(worker: ChatWorkerConnection, event: ChatWorkerEvent): void {
     switch (event.type) {
       case 'progress':
         this.phase.set({ kind: 'loading', progress: event.progress });
@@ -228,26 +256,13 @@ export class LocalChatSession {
     this.history.set({ active, conversations: conversations.with(active, { ...chat, turns: update(chat.turns) }) });
   }
 
-  private post(worker: ChatWorker, request: ChatWorkerRequest): void {
-    try {
-      worker.postMessage(request);
-    } catch (error) {
-      this.fail('worker', String(error));
-    }
-  }
-
   private fail(reason: ErrorReason, detail: string): void {
     this.releaseWorker();
     this.phase.set({ kind: 'error', reason, detail });
   }
 
   private releaseWorker(): void {
-    const worker = this.worker;
-    if (!worker) return;
+    this.worker?.close();
     this.worker = undefined;
-    worker.onmessage = null;
-    worker.onmessageerror = null;
-    worker.onerror = null;
-    worker.terminate();
   }
 }

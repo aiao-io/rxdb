@@ -1,3 +1,5 @@
+@use './macos-dialog';
+
 /* ==========================================================================
    0. TOKENS
    ========================================================================== */
@@ -270,6 +272,9 @@ textarea,
 .selectable,
 .tm-body {
   cursor: var(--cur-text);
+}
+input:where([type='range']) {
+  cursor: var(--cur-hand);
 }
 /* Disabled controls fall back to the plain arrow, like AppKit. */
 .dis,
@@ -2096,6 +2101,7 @@ button.sw {
    ========================================================================== */
 .finder-layout {
   --finder-header-height: 52px;
+  --sidebar-divider-offset: var(--finder-sidebar-width);
 }
 .finder-layout.trash-window .fx-tb .sfield {
   width: clamp(150px, 22%, 240px);
@@ -2174,7 +2180,7 @@ button.sw {
   position: absolute;
   top: 0;
   bottom: 22px;
-  left: max(5px, var(--finder-sidebar-width));
+  left: max(5px, var(--sidebar-divider-offset));
   z-index: 5;
   width: 10px;
   cursor: col-resize;
@@ -3570,19 +3576,29 @@ button.sw {
   background: var(--line-2);
   margin: 0 5px;
 }
+.nt-notice {
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
 .nt-doc {
   flex: 1;
+  min-height: 0;
   overflow: auto;
+}
+.nt-prose {
+  min-height: 100%;
   padding: 26px 44px 60px;
   font-size: 14px;
   line-height: 1.55;
-  -webkit-user-select: text;
-  user-select: text;
-  cursor: var(--cur-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  caret-color: var(--txt);
 }
-.nt-doc:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: -2px;
+.nt-prose img {
+  max-width: 100%;
+  height: auto;
 }
 .nt-doc h1 {
   font-size: 22px;
@@ -3625,40 +3641,51 @@ button.sw {
   background: var(--fill);
   font-weight: 600;
 }
-.nt-doc .todo {
+.nt-prose ul[data-type='taskList'] {
+  padding-inline-start: 0;
+  list-style: none;
+}
+.nt-prose li[data-type='taskItem'] {
   display: flex;
-  gap: 8px;
   align-items: flex-start;
+  gap: 8px;
   margin-bottom: 5px;
 }
-.nt-doc .todo i {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  border-radius: 50%;
-  border: 1.5px solid var(--txt-3);
-  margin-top: 2px;
+.nt-prose li[data-type='taskItem'] > div {
+  flex: 1;
+  min-width: 0;
+}
+.nt-prose li[data-type='taskItem'] p {
+  margin-bottom: 0;
+}
+.nt-prose ul[data-type='taskList'] ul[data-type='taskList'] {
+  padding-inline-start: 16px;
+}
+.nt-prose input[type='checkbox'] {
+  appearance: none;
   display: grid;
   place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--txt-3);
+  border-radius: 50%;
   cursor: var(--cur-hand);
 }
-.nt-doc .todo i > svg {
-  display: none;
+.nt-prose input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
-.nt-doc .todo.done i {
+.nt-prose input[type='checkbox']:checked {
   background: #ffb800;
   border-color: #ffb800;
 }
-.nt-doc .todo.done i::before {
+.nt-prose input[type='checkbox']:checked::before {
   content: '';
   width: 10px;
   height: 10px;
   background-color: #fff;
   mask: url('/icons/desktop/g-check.svg') center / contain no-repeat;
-}
-/* Notes ticks the circle and leaves the text alone — no strike, no dimming */
-.nt-doc .todo.done span {
-  color: inherit;
 }
 
 /* ==========================================================================
@@ -3706,6 +3733,7 @@ button.sw {
   margin: 0 6px;
 }
 .sf-url {
+  position: relative;
   flex: 0 1 470px;
   min-width: 110px;
   display: flex;
@@ -3755,6 +3783,135 @@ button.sw {
 .sf-url input::placeholder {
   color: var(--txt-3);
 }
+.sf-suggest {
+  position: absolute;
+  z-index: 40;
+  width: calc(var(--anchor-width) + 8px);
+  max-width: var(--available-width);
+  max-height: min(360px, var(--available-height));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--menu-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--win) 90%, transparent);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--shadow-pop);
+}
+.sf-suggest-group + .sf-suggest-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.sf-suggest-heading {
+  padding: 5px 8px;
+  text-align: start;
+  color: color-mix(in srgb, var(--txt) 75%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+}
+.sf-suggest button {
+  min-width: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--txt);
+  font: inherit;
+  cursor: var(--cur-arrow);
+}
+.sf-suggest button[data-highlighted] {
+  background: var(--fill);
+}
+.sf-suggest[data-modality='keyboard'] button[data-highlighted] {
+  background: #0064d5;
+  color: var(--on-accent);
+}
+.sf-suggest[data-modality='keyboard'] button[data-highlighted] .sf-suggest-detail {
+  color: inherit;
+}
+.sf-suggest-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--fill);
+}
+.sf-suggest-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-suggest-icon svg {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+}
+.sf-suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 8px;
+  text-align: start;
+}
+.sf-suggest-text {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  line-height: 1.2;
+}
+.sf-suggest-label,
+.sf-suggest-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-suggest-detail {
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-size: 11px;
+}
+.sf-suggest-favourites {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 82px));
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0 7px;
+}
+.sf-suggest-tile {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 5px;
+}
+.sf-suggest-tile .sf-suggest-label {
+  max-width: 100%;
+  font-size: 11px;
+}
+.sf-suggest-tile .sf-suggest-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 0.5px var(--line-2), 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.sf-suggest-tile .sf-suggest-icon svg {
+  width: 21px;
+  height: 21px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-suggest[data-open] {
+    animation: sf-suggest-in 0.16s var(--e-out) both;
+  }
+  @keyframes sf-suggest-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
 /* One tab needs no tab bar — Safari only grows the strip once there's a choice. */
 .sf-tabs {
   display: flex;
@@ -3778,6 +3935,24 @@ button.sw {
   font-size: 12px;
   background: var(--fill);
   color: var(--txt-2);
+  touch-action: pan-y;
+  user-select: none;
+  transform: translateX(var(--sf-tab-offset, 0px));
+}
+.sf-tabs.is-reordering,
+.sf-tabs.is-reordering .sf-tab {
+  cursor: grabbing;
+}
+.sf-tabs.is-reordering .sf-tab.is-dragging {
+  z-index: 1;
+  background: var(--chrome-solid);
+  color: var(--txt);
+  box-shadow: var(--shadow-pop);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-tabs.is-reordering .sf-tab:not(.is-dragging) {
+    transition: transform 0.18s var(--e-out);
+  }
 }
 .sf-tab.on {
   background: var(--win);
@@ -3786,22 +3961,12 @@ button.sw {
     0 0.5px 2px rgba(0, 0, 0, 0.13),
     0 0 0 0.5px rgba(0, 0, 0, 0.05);
 }
-[data-sf-suggest] [role='listbox'] {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-[data-sf-suggest] button {
-  background: none;
-}
-[data-sf-suggest] [data-highlighted] {
-  background: var(--hover);
-}
 [data-theme='dark'] .sf-tab.on {
   background: #5a5a5e;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 .sf-tab .mid {
+  pointer-events: none;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -6584,8 +6749,7 @@ button.sw {
   touch-action: none;
 }
 
-app-mail-compose input:focus-visible,
-app-mail-compose textarea:focus-visible {
+app-mail-compose input:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -6904,77 +7068,8 @@ app-mail-compose textarea:focus-visible {
   position: relative;
 }
 
-/* [impl:finder1] 重名冲突 / 立即删除确认浮层的全窗遮罩（与 EmptyTrashDialog 同规格） */
 .finder-confirm {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
-  background: rgba(0, 0, 0, 0.28);
-}
-
-/* [impl:finder1] 确认卡片外观 */
-.finder-confirm-card {
-  width: min(390px, 100%);
-  padding: 22px;
-  box-sizing: border-box;
-  border: 0.5px solid var(--line-2);
-  border-radius: 12px;
-  background: var(--win-2);
-  color: var(--txt);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
-}
-
-/* [impl:finder1] 确认框标题 */
-.finder-confirm h2 {
-  margin: 0 0 10px;
-  font-size: 16px;
-}
-
-/* [impl:finder1] 确认框正文（文件名可能很长） */
-.finder-confirm p {
-  margin: 0;
-  color: var(--txt-2);
-  font-size: 12.5px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-/* [impl:finder1] 确认按钮行 */
-.finder-confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-/* [impl:finder1] 确认按钮外观 */
-.finder-confirm-actions button {
-  min-width: 82px;
-  padding: 7px 13px;
-  border: 0.5px solid var(--line-2);
-  border-radius: 6px;
-  background: var(--win);
-  color: var(--txt);
-  font: inherit;
-}
-
-/* [impl:finder1] 确认按钮悬停 */
-.finder-confirm-actions button:hover {
-  background: var(--hover);
-}
-
-/* [impl:finder1] 危险动作（Replace / Delete）红色 */
-.finder-confirm-actions button.danger {
-  border-color: var(--red);
-  background: var(--red);
-  color: #fff;
-}
-
-/* [impl:finder1] 危险按钮悬停 */
-.finder-confirm-actions button.danger:hover {
-  filter: brightness(1.08);
+  --mac-dialog-layer: 2000;
 }
 
 /* [impl:apps-b1] 月视图被选中（点击或方向键移动）的格子底色 */

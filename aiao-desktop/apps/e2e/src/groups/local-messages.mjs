@@ -1,3 +1,6 @@
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import AxeBuilder from '@axe-core/playwright';
 import { expect as playwrightExpect } from 'playwright/test';
 
@@ -8,6 +11,44 @@ import { traced } from '../harness/host-calls.mjs';
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 const MESSAGES = 'desktop$chat_message';
 const THREADS = 'desktop$chat_thread';
+const ASSISTANT_PROMPT = 'What are our names?';
+const ASSISTANT_REPLY = 'I am Aiao. You are Steve Jobs.';
+
+function assistantWorker(loadNumber, firstPrompt, firstReply) {
+  self.onmessage = ({ data }) => {
+    if (data.type === 'load') {
+      self.postMessage({ type: 'progress', progress: 0.6 });
+      if (loadNumber === 1) return;
+      const ready = loadNumber !== 2 && data.model === 'LFM2.5-350M-q4f16_1-MLC';
+      self.postMessage(ready ? { type: 'ready' } : { type: 'error', reason: 'load', detail: 'Fixture load failed' });
+      return;
+    }
+    const [identity, ...history] = data.messages;
+    if (identity.role !== 'system' || !identity.content.includes('Aiao') || !identity.content.includes('Steve Jobs')) {
+      self.postMessage({ type: 'error', reason: 'generate', detail: 'Missing identity context' });
+      return;
+    }
+    const reply = history.length === 1 && history[0].content === firstPrompt ? firstReply :
+      history.length === 3 && history[0].content === firstPrompt && history[1].content === firstReply ?
+        'I remember our names.\n' + 'A longer reply stays inside its own bubble.\n'.repeat(35) : 'Missing chat history.';
+    self.postMessage({ type: 'delta', content: reply });
+    self.postMessage({ type: 'ready' });
+  };
+}
+
+async function mockAssistantWorker(session) {
+  const workers = globSync('worker-*.js', { cwd: session.distRoot }).filter(file =>
+    readFileSync(join(session.distRoot, file), 'utf8').includes('LFM2.5-350M-q4f16_1-MLC')
+  );
+  expect(workers).toHaveLength(1);
+  let loads = 0;
+  await session.page.route(`**/${workers[0]}`, route => route.fulfill({
+    contentType: 'text/javascript',
+    headers: { 'Cross-Origin-Embedder-Policy': 'require-corp' },
+    body: `(${assistantWorker.toString()})(${++loads}, ${JSON.stringify(ASSISTANT_PROMPT)}, ${JSON.stringify(ASSISTANT_REPLY)});`
+  }));
+  return () => loads;
+}
 
 const contrast = element => {
   const style = getComputedStyle(element);
@@ -101,21 +142,25 @@ async function checkResizableSidebar(page, win) {
 
 export const localMessages = {
   name: 'local-messages',
-  description: '本地会话范围、独立草稿、真实写入失败与重试、关闭等待及无假通讯',
+  description: '发送即存储、刷新恢复、助手按需加载与多轮上下文',
   keys: [
     'localMessages.localScopeAndDetails',
     'localMessages.readableSelectionAndBubbles',
     'localMessages.draftsStayWithConversation',
     'localMessages.failedWriteKeepsDraft',
-    'localMessages.unsavedCloseAndRestartBlocked',
+    'localMessages.closeIgnoresUnsentInput',
     'localMessages.retryCreatesOneMessage',
     'localMessages.pendingSaveBlocksClose',
     'localMessages.noSyntheticReply',
     'localMessages.createFailureAndRecovery',
     'localMessages.missingConversationKeepsDraft',
-    'localMessages.explicitDiscard',
-    'localMessages.beforeUnloadGuard',
+    'localMessages.composerOnlySend',
     'localMessages.persistenceAndKeyboard',
+    'localMessages.assistantOnDemandAndIdentity',
+    'localMessages.assistantRetryKeepsMessage',
+    'localMessages.assistantPersistenceAndContext',
+    'localMessages.cancelModelDownload',
+    'localMessages.longReplyBubble',
     'localMessages.noViolations',
     'localMessages.fixedSidebarHeader',
     'localMessages.resizableSidebar'
@@ -126,7 +171,8 @@ export const localMessages = {
     const sql = (statement, bindings) => surgery(session, db => db.shell.execute(statement, bindings));
     const rows = (statement, bindings) => surgery(session, db => db.shell.rows(statement, bindings));
     const win = () => helpers.win('messages');
-    const input = () => win().getByRole('textbox', { name: 'Local message draft', exact: true });
+    const input = () => win().getByRole('textbox', { name: 'Write a message', exact: true });
+    const send = () => win().getByRole('button', { name: 'Send message', exact: true });
     const row = id => win().locator(`[data-cid="${id}"]`);
     const currentId = () => win().locator('.msg-c.on').getAttribute('data-cid');
     const open = async () => {
@@ -136,7 +182,17 @@ export const localMessages = {
     };
     await session.openDesktop();
     await helpers.closeAll();
+    const loads = await mockAssistantWorker(session);
     await open();
+    await expect(win().locator('[data-cid]').nth(2)).toBeVisible();
+    const ids = await win()
+      .locator('[data-cid]')
+      .evaluateAll(elements => elements.map(element => element.dataset.cid));
+    const [assistantId, firstId, secondId] = ids;
+    expect(await currentId()).toBe(assistantId);
+    await expect(row(assistantId)).toContainText('Aiao');
+    expect(loads()).toBe(0);
+    await row(firstId).click();
     await expect(win()).toContainText('Nothing is sent to other people.');
     await expect(win().getByRole('button', { name: 'Calls unavailable' })).toBeDisabled();
     const details = win().getByRole('button', { name: 'Local conversation details', exact: true });
@@ -155,10 +211,6 @@ export const localMessages = {
     );
     await page.keyboard.press('Escape');
     result.localScopeAndDetails = true;
-    const ids = await win()
-      .locator('[data-cid]')
-      .evaluateAll(elements => elements.map(element => element.dataset.cid));
-    const [firstId, secondId] = ids;
     expect(await win().locator('.msg-c.on').evaluate(contrast)).toBeGreaterThanOrEqual(4.5);
     expect(await win().locator('.bub.me').first().evaluate(contrast)).toBeGreaterThanOrEqual(4.5);
     result.readableSelectionAndBubbles = true;
@@ -178,9 +230,13 @@ export const localMessages = {
     await row(firstId).click();
     result.draftsStayWithConversation = true;
     expect(await page.evaluate(() => globalThis.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(
-      false
+      true
     );
-    result.beforeUnloadGuard = true;
+    await expect(win().getByRole('button', { name: /Save Locally|Discard Draft/ })).toHaveCount(0);
+    await input().dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+    await expect(input()).toHaveValue('failed-first 🌏');
+    expect(await rows(`SELECT count(*) FROM "${MESSAGES}"`)).toEqual([[initialCount]]);
+    result.composerOnlySend = true;
     await sql(`CREATE TRIGGER fail_local_message BEFORE INSERT ON "${MESSAGES}"
       WHEN NEW.text LIKE 'failed-%' BEGIN SELECT RAISE(ABORT, 'Message storage unavailable'); END`);
     await input().press('Enter');
@@ -191,20 +247,8 @@ export const localMessages = {
     result.failedWriteKeepsDraft = true;
     const axe = await new AxeBuilder({ page }).include('.win[data-app="messages"]').analyze();
     result.noViolations = axe.violations;
-    await page.screenshot({ path: '/tmp/aiao-messages-failure.png' });
-    await win().locator('.tl .c').click();
-    await expect(win()).not.toHaveClass(/closing/);
-    await expect(win().getByRole('alert').filter({ hasText: 'There are unsaved drafts' })).toBeVisible();
-    await expect(input()).toHaveValue('failed-first 🌏');
-    await page.getByRole('menuitem', { name: 'Apple', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Restart…', exact: true }).click();
-    /* 重启现在是两步式（macOS 语义）：确认面板里点 Restart 才拆会话。 */
-    await page.getByRole('button', { name: 'Restart', exact: true }).click();
-    await expect(win().getByRole('alert').filter({ hasText: 'There are unsaved drafts' })).toBeVisible();
-    expect(await rows(`SELECT count(*) FROM "${MESSAGES}"`)).toEqual([[initialCount]]);
-    result.unsavedCloseAndRestartBlocked = true;
     await sql('DROP TRIGGER fail_local_message');
-    const reached = await pressUntil(page, focus => focus.app === 'messages' && focus.name === 'Retry Local Save');
+    const reached = await pressUntil(page, focus => focus.app === 'messages' && focus.name === 'Send message');
     expect(reached.found).toBe(true);
     await page.keyboard.press('Enter');
     await expect(input()).toHaveValue('');
@@ -217,6 +261,7 @@ export const localMessages = {
     result.retryCreatesOneMessage = true;
     await page.waitForTimeout(1500);
     expect(await rows(`SELECT count(*) FROM "${MESSAGES}"`)).toEqual([[initialCount + 1]]);
+    expect(loads()).toBe(0);
     result.noSyntheticReply = true;
     await page.evaluate(
       () =>
@@ -231,10 +276,9 @@ export const localMessages = {
           );
         })
     );
-    await input().press('Enter');
-    await expect(win().getByRole('status')).toHaveText('Saving locally…');
-    await expect(input()).toBeDisabled();
-    await expect(win().getByRole('button', { name: 'Discard Draft', exact: true })).toBeDisabled();
+    await send().click();
+    await expect(input()).toHaveAttribute('readonly', '');
+    await expect(send()).toBeDisabled();
     await win().locator('.tl .c').click();
     await expect(win().getByRole('button', { name: 'New Conversation', exact: true })).toBeDisabled();
     await expect(win()).not.toHaveClass(/closing/);
@@ -275,22 +319,65 @@ export const localMessages = {
     await input().press('Enter');
     await expect(win().getByRole('alert')).toContainText('conversation is no longer available');
     await expect(input()).toHaveValue('orphan draft must remain');
-    await win().locator('.tl .c').click();
-    await expect(win()).not.toHaveClass(/closing/);
-    await expect(input()).toHaveValue('orphan draft must remain');
     result.missingConversationKeepsDraft = true;
-    await win().getByRole('button', { name: 'Discard Draft', exact: true }).click();
-    await expect(input()).toHaveValue('');
-    await expect(win().getByRole('alert')).toHaveCount(0);
+    await win().locator('.tl .c').click();
+    await expect(win()).toHaveCount(0);
     expect(await rows(`SELECT text FROM "${MESSAGES}" WHERE text = ?`, ['orphan draft must remain'])).toEqual([]);
-    result.explicitDiscard = true;
-    expect(await page.evaluate(() => globalThis.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(
-      true
-    );
+    result.closeIgnoresUnsentInput = true;
+    await open();
     await checkFixedSidebarHeader(page, win());
     result.fixedSidebarHeader = true;
     await checkResizableSidebar(page, win());
     result.resizableSidebar = true;
+
+    await row(assistantId).click();
+    const transcript = () => win().getByRole('log', { name: 'Messages in this conversation' });
+    const progress = () => win().getByRole('progressbar', { name: 'Loading LFM2.5 350M, about 210.4 MB' });
+    const retry = () => win().getByRole('button', { name: 'Retry reply', exact: true });
+    await expect(win()).not.toContainText('210.4 MB');
+    await input().fill(ASSISTANT_PROMPT);
+    expect(loads()).toBe(0);
+    await input().press('Enter');
+    await expect(progress()).toHaveAttribute('value', '60');
+    await expect(win().getByText('Loading model… 60% · About 210.4 MB', { exact: true })).toBeVisible();
+    await win().getByRole('button', { name: 'Cancel model download', exact: true }).click();
+    await expect(progress()).toHaveCount(0);
+    await expect(input()).toBeFocused();
+    await expect(retry()).toBeEnabled();
+    await expect(transcript().getByText(ASSISTANT_PROMPT, { exact: true })).toBeVisible();
+    expect(await rows(`SELECT sender, text FROM "${MESSAGES}" WHERE thread_id = ?`, [assistantId])).toEqual([
+      ['me', ASSISTANT_PROMPT]
+    ]);
+    expect(loads()).toBe(1);
+    result.cancelModelDownload = true;
+    await retry().click();
+    await expect(win().getByRole('alert')).toContainText('The model could not load.');
+    await retry().click();
+    await expect(transcript().getByText(ASSISTANT_REPLY, { exact: true })).toBeVisible();
+    expect(loads()).toBe(3);
+    result.assistantOnDemandAndIdentity = true;
+    expect(await rows(`SELECT sender, text FROM "${MESSAGES}" WHERE thread_id = ? ORDER BY position`, [assistantId])).toEqual([
+      ['me', ASSISTANT_PROMPT], ['them', ASSISTANT_REPLY]
+    ]);
+    result.assistantRetryKeepsMessage = true;
+    const assistantAxe = await new AxeBuilder({ page }).include('.win[data-app="messages"]').analyze();
+    result.noViolations = [...result.noViolations, ...assistantAxe.violations];
+
+    await session.reloadDesktop(page, { finder: false });
+    await open();
+    await expect(transcript().getByText(ASSISTANT_PROMPT, { exact: true })).toBeVisible();
+    await expect(transcript().getByText(ASSISTANT_REPLY, { exact: true })).toBeVisible();
+    expect(loads()).toBe(3);
+    await input().fill('Do you remember?');
+    await send().click();
+    const longReply = transcript().locator('.bub:not(.me)').filter({ hasText: 'I remember our names.' });
+    await expect(longReply).toBeVisible();
+    expect(await longReply.evaluate(bubble => {
+      const log = bubble.parentElement;
+      return bubble.clientHeight > log.clientHeight && bubble.scrollHeight <= bubble.clientHeight + 1;
+    })).toBe(true);
+    result.longReplyBubble = true;
+    result.assistantPersistenceAndContext = true;
     await helpers.closeAll();
     return { localMessages: result };
   }

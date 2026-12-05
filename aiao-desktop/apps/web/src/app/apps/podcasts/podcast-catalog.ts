@@ -1,9 +1,11 @@
+import anywayEpisodes from './anyway-episodes.json';
+
 export interface PodcastEpisode {
   readonly id: string;
   readonly title: string;
   readonly published: string;
   readonly seconds: number;
-  readonly audio: string;
+  readonly audio?: string;
   readonly site: string;
 }
 
@@ -51,8 +53,20 @@ const eastToWest = {
   ]
 } as const satisfies PodcastShow;
 
-/** 节目方公开 RSS 的演示选集，音频链接取自单集 enclosure。 */
+const anyway = {
+  id: 'anyway-fm',
+  title: 'Anyway.FM 设计杂谈',
+  publisher: 'JJ Ying & Leon Gao',
+  category: 'podcasts.design',
+  artwork: 'https://s.anyway.red/images/cover-new.png',
+  site: 'https://anyway.fm/',
+  feed: 'https://anyway.fm/rss.xml',
+  episodes: [anywayEpisodes.featured, ...anywayEpisodes.archive]
+} satisfies PodcastShow;
+
+/** 来自节目方公开 RSS 的目录。 */
 export const PODCASTS: readonly PodcastShow[] = [
+  anyway,
   eastToWest,
   {
     id: 'syntax',
@@ -110,7 +124,7 @@ export const PODCASTS: readonly PodcastShow[] = [
   }
 ];
 
-export const FEATURED_EPISODE: PodcastEntry = { show: eastToWest, episode: eastToWest.episodes[0] };
+export const FEATURED_EPISODE = { show: anyway, episode: anywayEpisodes.featured } satisfies PodcastEntry;
 
 export const PODCAST_EPISODES: readonly PodcastEntry[] = PODCASTS.flatMap(show =>
   show.episodes.map(episode => ({ show, episode }))

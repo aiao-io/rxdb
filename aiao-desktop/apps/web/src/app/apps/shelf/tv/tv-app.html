@@ -31,9 +31,9 @@
       <h1 class="page-heading">{{ i18n.t('tv.searchResults') }}</h1>
       <ng-container [ngTemplateOutlet]="filmRowsTemplate" />
       <ng-container [ngTemplateOutlet]="liveTemplate" />
-      <div class="collection">
-        <app-shelf-catalog [query]="query()" [showEmpty]="!demoCards().length && !visibleLive().length" app="tv" />
-      </div>
+      @if (!filmCards().length && !visibleLive().length) {
+        <p class="collection" role="status">{{ i18n.t('tv.noResults') }}</p>
+      }
     } @else {
       @switch (page()) {
         @case ('home') {
@@ -75,7 +75,6 @@
           </section>
           <ng-container [ngTemplateOutlet]="filmRowsTemplate" />
           <ng-container [ngTemplateOutlet]="liveTemplate" />
-          <div class="collection"><app-shelf-catalog app="tv" /></div>
         }
         @case ('live') {
           <h1 class="page-heading">{{ i18n.t('tv.live') }}</h1>
@@ -83,7 +82,7 @@
         }
         @case ('library') {
           <h1 class="page-heading">{{ i18n.t('tv.library') }}</h1>
-          <div class="collection"><app-shelf-file reader="tv" /></div>
+          <app-tv-library (videoOpened)="playFile($event.file, $event.trigger)" />
         }
       }
     }

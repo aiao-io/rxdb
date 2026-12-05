@@ -18,3 +18,11 @@
   background: var(--win);
   color: var(--txt);
 }
+
+.session-confirm {
+  --mac-dialog-layer: 9997;
+}
+
+.session-confirm .mac-alert-icon {
+  color: var(--txt-2);
+}

@@ -278,9 +278,9 @@
     </div>
   }
   @if (alarmEditor(); as editor) {
-    <div class="clock-sheet-backdrop">
+    <div class="clock-sheet-backdrop mac-dialog-backdrop mac-dialog-backdrop--sheet">
       <div
-        class="clock-sheet"
+        class="clock-sheet mac-dialog mac-dialog--sheet"
         [attr.aria-label]="i18n.t(editor.alarm ? 'apps.clock.editAlarm' : 'apps.clock.addAlarm')"
         (keydown.escape)="closeAlarm($event)"
         appFocusTrap
@@ -288,7 +288,7 @@
         role="dialog"
       >
         <form (submit)="saveAlarm($event, alarmTime.value, alarmName.value)">
-          <h2>{{ i18n.t(editor.alarm ? 'apps.clock.editAlarm' : 'apps.clock.addAlarm') }}</h2>
+          <h2 class="mac-dialog-title">{{ i18n.t(editor.alarm ? 'apps.clock.editAlarm' : 'apps.clock.addAlarm') }}</h2>
           <label>
             {{ i18n.t('apps.clock.alarmTime') }}
             <input
@@ -311,11 +311,17 @@
               {{ alarmInvalid() ? i18n.t('apps.clock.invalidAlarm') : writeError() }}
             </p>
           }
-          <div class="clock-controls">
-            <button class="clock-pill" [disabled]="writing()" (click)="closeAlarm()" tabindex="0" type="button">
+          <div class="mac-dialog-actions">
+            <button class="mac-dialog-button" [disabled]="writing()" (click)="closeAlarm()" tabindex="0" type="button">
               {{ i18n.t('apps.clock.cancel') }}
             </button>
-            <button class="clock-pill accent" [disabled]="writing()" data-calarm-add tabindex="0" type="submit">
+            <button
+              class="mac-dialog-button mac-dialog-button--primary"
+              [disabled]="writing()"
+              data-calarm-add
+              tabindex="0"
+              type="submit"
+            >
               {{ i18n.t('apps.clock.save') }}
             </button>
           </div>

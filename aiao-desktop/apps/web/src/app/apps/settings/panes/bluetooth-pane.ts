@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { Component, computed, inject } from '@angular/core';
 
 import { SystemState } from '../../../services/system-state';
 import { ToggleSwitch } from '../toggle-switch';
@@ -11,22 +12,27 @@ import { ToggleSwitch } from '../toggle-switch';
   template: `
     <div class="st-group">
       <div class="st-item">
-        <div class="lb">Bluetooth</div>
+        <div class="lb">{{ i18n.t('settings.section.bluetooth') }}</div>
         <div class="rt">
-          <button [(appSwitch)]="system.bluetooth" aria-label="Bluetooth" data-k="bt" type="button"></button>
+          <button
+            [(appSwitch)]="system.bluetooth"
+            [attr.aria-label]="i18n.t('settings.section.bluetooth')"
+            data-k="bt"
+            type="button"
+          ></button>
         </div>
       </div>
     </div>
-    <div class="st-label">My Devices</div>
+    <div class="st-label">{{ i18n.t('settings.bluetooth.devices') }}</div>
     <div class="st-group">
-      @for (device of devices; track device[0]) {
+      @for (device of devices(); track device.name) {
         <div class="st-item">
           <div class="lb" style="min-width: 0; flex: 1">
-            {{ device[0] }}
-            <div class="hint">{{ device[1] }}</div>
+            {{ device.name }}
+            <div class="hint">{{ device.status }}</div>
           </div>
           <div class="rt">
-            <span style="font-size: 12px; color: var(--txt-2)">{{ device[1] }}</span>
+            <span style="font-size: 12px; color: var(--txt-2)">{{ device.status }}</span>
           </div>
         </div>
       }
@@ -34,11 +40,15 @@ import { ToggleSwitch } from '../toggle-switch';
   `
 })
 export class BluetoothPane {
+  protected readonly i18n = useI18n();
   protected readonly system = inject(SystemState);
-  protected readonly devices = [
-    ['AirPods Pro', 'Connected'],
-    ['Magic Keyboard', 'Connected'],
-    ['Magic Trackpad', 'Connected · 92%'],
-    ['Sony WH‑1000XM5', 'Not Connected']
-  ] as const;
+  protected readonly devices = computed(() => {
+    const connected = this.i18n.t('settings.connected');
+    return [
+      { name: 'AirPods Pro', status: connected },
+      { name: this.i18n.t('settings.bluetooth.keyboard'), status: connected },
+      { name: this.i18n.t('settings.bluetooth.trackpad'), status: `${connected} · 92%` },
+      { name: 'Sony WH‑1000XM5', status: this.i18n.t('settings.notConnected') }
+    ];
+  });
 }

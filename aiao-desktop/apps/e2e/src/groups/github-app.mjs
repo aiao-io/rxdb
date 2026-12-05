@@ -584,6 +584,8 @@ async function terminalRoundTrip(session) {
     await github.getByRole('button', { name: 'Open note.txt', exact: true }).click();
     const editor = github.locator('[data-github-editor]');
     await expect(editor).toHaveValue('before-draft\n');
+    await editor.click();
+    await expect(editor).toHaveCSS('outline-style', 'none');
     await editor.fill('not yet saved\n');
     expect(await outputOf('echo terminal-write > note.txt && git status --short')).toMatch(/M\s+note\.txt/);
     await expect(changedFileCheckbox(github, 'note.txt')).toBeVisible();

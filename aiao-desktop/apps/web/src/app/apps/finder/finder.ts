@@ -32,7 +32,6 @@ import {
   viewChild,
   viewChildren
 } from '@angular/core';
-import { bindDrag } from '@ui-sdk/core';
 
 import { EmptyTrashDialog } from '../../components/empty-trash-dialog';
 import { showInfoPanel } from '../../components/overlays/info-panel-launcher';
@@ -69,6 +68,7 @@ import { MenuEntry } from '../../services/menu';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { CollapsibleSidebar } from '../../shared/collapsible-sidebar';
 import { FileDrop } from '../../shared/file-drop';
 import { FileThumbnail } from '../../shared/file-thumbnail';
 import { FocusTrap } from '../../shared/focus-trap';
@@ -124,11 +124,7 @@ const COLUMN_MIN_WIDTH = 164;
 const COLUMN_MAX_WIDTH = 420;
 const COLUMN_KEY_STEP = 16;
 const PREVIEW_WIDTH = 250;
-const SIDEBAR_INITIAL_WIDTH = 200;
 const TRASH_SIDEBAR_WIDTH = 162;
-const SIDEBAR_MIN_WIDTH = 132;
-const SIDEBAR_SNAP_DISTANCE = 24;
-const SIDEBAR_KEY_STEP = 16;
 const MIN_CONTENT_WIDTH = 400;
 /** 列表表头一列的最小 / 最大宽度与方向键步长。 */
 const LIST_COL_MIN_WIDTH = 60;
@@ -255,11 +251,7 @@ export class FinderApp implements FinderCommands {
     index: 0
   });
   private readonly layoutWidth = signal(this.win.initialBox.width);
-  private readonly sidebarSize = signal(SIDEBAR_INITIAL_WIDTH);
-  private readonly sidebarPreview = signal<number | null>(null);
-  private sidebarRestoreWidth = SIDEBAR_INITIAL_WIDTH;
   private springFolderTimer: ReturnType<typeof setTimeout> | null = null;
-  private sidebarDrag: (() => void) | null = null;
   private columnDrag: { pointerId: number; x: number; width: number } | null = null;
   private headerDrag: { pointerId: number; x: number; width: number; column: ListColumn } | null = null;
   private dropHandled = false;
@@ -294,12 +286,8 @@ export class FinderApp implements FinderCommands {
   protected readonly path = signal<readonly string[]>([]);
   protected readonly view = signal<FinderView>('icon');
   protected readonly sidebarId = `${this.win.id}-sidebar`;
-  protected readonly sidebarMaxWidth = computed(() =>
-    Math.max(SIDEBAR_MIN_WIDTH, this.layoutWidth() - MIN_CONTENT_WIDTH)
-  );
-  protected readonly sidebarWidth = computed(() =>
-    Math.min(this.sidebarPreview() ?? this.sidebarSize(), this.sidebarMaxWidth())
-  );
+  protected readonly alertId = `${this.win.id}-finder-alert`;
+  protected readonly sidebarLayout: CollapsibleSidebar;
   protected readonly pathbar = signal(true);
   protected readonly columnSize = signal(COLUMN_WIDTH);
   protected readonly springFolder = signal<DiskPath | null>(null);
@@ -421,15 +409,13 @@ export class FinderApp implements FinderCommands {
     return { ci: first, name: chain[first]?.items?.[0]?.name };
   });
 
-  readonly sidebarVisible = computed(() => this.sidebarWidth() > 0);
+  readonly sidebarVisible = computed(() => this.sidebarLayout.visible());
 
   constructor() {
     const menus = inject(DesktopMenus);
     const start = this.win.options.path ?? HOME_PATH;
-    const initialSidebarWidth =
-      start.length === 1 && start[0] === 'Trash' ? TRASH_SIDEBAR_WIDTH : SIDEBAR_INITIAL_WIDTH;
-    this.sidebarSize.set(initialSidebarWidth);
-    this.sidebarRestoreWidth = initialSidebarWidth;
+    const initialSidebarWidth = start.length === 1 && start[0] === 'Trash' ? TRASH_SIDEBAR_WIDTH : undefined;
+    this.sidebarLayout = new CollapsibleSidebar(this.layoutWidth, MIN_CONTENT_WIDTH, initialSidebarWidth);
     this.path.set(start);
     this.history.set({ entries: [start], index: 0 });
     const initialSelection = this.win.options.select ?? null;
@@ -459,7 +445,6 @@ export class FinderApp implements FinderCommands {
     });
 
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.sidebarDrag?.());
     destroyRef.onDestroy(() => this.clearSpringFolder());
     destroyRef.onDestroy(() => {
       if (this.settingsSaveTimer !== null) clearTimeout(this.settingsSaveTimer);
@@ -537,7 +522,7 @@ export class FinderApp implements FinderCommands {
   }
 
   toggleSidebar(): void {
-    this.sidebarSize.update(width => (width === 0 ? this.sidebarRestoreWidth : 0));
+    this.sidebarLayout.toggle();
   }
 
   togglePathBar(): void {
@@ -811,52 +796,6 @@ export class FinderApp implements FinderCommands {
         group: this.sidebarName(group.head)
       })
     );
-  }
-
-  protected startSidebarDrag(event: PointerEvent): void {
-    if (event.button !== 0 || this.sidebarDrag) return;
-    const handle = event.currentTarget as HTMLElement;
-    const initialWidth = this.sidebarWidth();
-    const snapPoint = initialWidth === 0 ? SIDEBAR_SNAP_DISTANCE : SIDEBAR_MIN_WIDTH - SIDEBAR_SNAP_DISTANCE;
-    event.preventDefault();
-    handle.focus({ preventScroll: true });
-    this.sidebarDrag = bindDrag(handle, event, {
-      onMove: ({ x }) => {
-        const width = initialWidth + x - event.clientX;
-        this.sidebarPreview.set(width <= snapPoint ? 0 : clamp(width, SIDEBAR_MIN_WIDTH, this.sidebarMaxWidth()));
-      },
-      onEnd: (_event, canceled) => {
-        const width = this.sidebarWidth();
-        if (!canceled && width !== initialWidth) this.setSidebarWidth(width);
-        this.sidebarPreview.set(null);
-        this.sidebarDrag = null;
-      }
-    });
-  }
-
-  protected sidebarKey(event: KeyboardEvent): void {
-    if (this.sidebarDrag) return;
-    const width = this.sidebarWidth();
-    switch (event.key) {
-      case 'Enter':
-        this.toggleSidebar();
-        break;
-      case 'Home':
-        this.setSidebarWidth(0);
-        break;
-      case 'End':
-        this.setSidebarWidth(this.sidebarMaxWidth());
-        break;
-      case 'ArrowLeft':
-        this.setSidebarWidth(width <= SIDEBAR_MIN_WIDTH ? 0 : Math.max(SIDEBAR_MIN_WIDTH, width - SIDEBAR_KEY_STEP));
-        break;
-      case 'ArrowRight':
-        this.setSidebarWidth(clamp(width + SIDEBAR_KEY_STEP, SIDEBAR_MIN_WIDTH, this.sidebarMaxWidth()));
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
   }
 
   protected startColumnDrag(event: PointerEvent): void {
@@ -1649,11 +1588,6 @@ export class FinderApp implements FinderCommands {
     const names = hit.map(option => option.dataset['name']).filter((name): name is string => Boolean(name));
     if (column === null) this.setSelection(names);
     else this.setColumnNames(column, names);
-  }
-
-  private setSidebarWidth(width: number): void {
-    if (width > 0) this.sidebarRestoreWidth = width;
-    this.sidebarSize.set(width);
   }
 
   private isOutsideSidebar(x: number, y: number): boolean {

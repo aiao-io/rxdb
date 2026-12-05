@@ -15,13 +15,7 @@
   width: min(560px, 100%);
   height: min(470px, 100%);
   padding: 16px 18px 14px;
-  border-radius: 12px;
-  background: var(--win);
-  color: var(--txt);
   font-size: 13px;
-  box-shadow:
-    0 0 0 0.5px var(--line-2),
-    var(--shadow-pop);
 }
 .fp-head {
   display: flex;
@@ -143,11 +137,8 @@
   color: var(--txt-2);
 }
 .fp-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
+  margin-block-start: 0;
 }
-.fp-foot .btn,
 .fp-where .btn {
   height: 26px;
 }

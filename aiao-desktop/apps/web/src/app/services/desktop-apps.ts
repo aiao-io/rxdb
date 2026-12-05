@@ -95,6 +95,8 @@ export const INSTALL_SCOPES = ['preinstalled', 'approved-catalog'] as const;
 
 export type InstallScope = (typeof INSTALL_SCOPES)[number];
 
+export const BUNDLED_APP_VERSION = '26.0';
+
 /** 默认 Dock 的区域：`apps` 在分隔线之前（用户可调整顺序），`trailing` 在分隔线之后（废纸篓）。 */
 export type DockZone = 'apps' | 'trailing';
 

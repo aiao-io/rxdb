@@ -26,7 +26,14 @@ describe('moveTab 拖动重排', () => {
     const tabs = [tab('a'), tab('b')];
     expect(moveTab(tabs, 0, 0)).toBe(tabs);
     expect(moveTab(tabs, -1, 0)).toBe(tabs);
-    expect(urls(moveTab(tabs, 0, 9))).toEqual(['a', 'b']);
+    expect(moveTab(tabs, 0, 1)).toBe(tabs);
+  });
+
+  it('向右可以落到同组末尾，不能越过固定区', () => {
+    const tabs = [tab('p1', true), tab('p2', true), tab('a'), tab('b'), tab('c')];
+    expect(urls(moveTab(tabs, 0, 5))).toEqual(['p2', 'p1', 'a', 'b', 'c']);
+    expect(urls(moveTab(tabs, 2, 5))).toEqual(['p1', 'p2', 'b', 'c', 'a']);
+    expect(moveTab(tabs, 4, 5)).toBe(tabs);
   });
 
   it('其余标签保持对象身份', () => {

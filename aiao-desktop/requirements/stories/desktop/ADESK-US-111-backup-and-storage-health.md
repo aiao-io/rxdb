@@ -59,7 +59,7 @@ capabilities: [rxdb:US-217]
 - AC5–7：`storageFaults.restoreFailureKeepsCurrentGeneration`、`workerFailureCanRetry`、`restoreInterruptionCleansTemporaryTarget`、`quotaFailureRetriesWithoutLosingData`、`opfsUnavailableIsVisible`；`backupStorage.oldTabKeepsDraftAndRejectsWrites` 与 `unsavedRestoreAndEraseCancellation`。
 - AC8：`importInterruptionRollsBackBatch`、`duplicateInterruptionKeepsSource`、`firstAidRepairsOrphansAndPreservesReferences`、`firstAidRejectsDamagedReferences`。恢复前额外拒绝未完成磁盘状态，避免挂载时重建刚恢复的文件。
 - AC9：`volumeEraseResumesAndKeepsAppData`、`fullEraseRecoversDamagedSelectionAndInterruption`，包含确认取消、坏指针、全部保留代际清理、无关 Origin 数据保留；旧构建升级与降级保护三组同步通过。
-- AC10：`restoreKeyboardCancellation`、`backupControlsAccessible`、`eraseDialogsAccessible` 及完整 `a11y` 回归。只证明合成键盘与 axe，真实读屏仍按 US-108 保持人工待验。
+- AC10 的 `backupStorage.rejectsDamagedArchive` 先从「导出备份」按 Tab 到「导入备份」，再按 Enter 打开文件选择器。恢复取消及控件名称由 `restoreKeyboardCancellation`、`backupControlsAccessible`、`eraseDialogsAccessible` 和 `a11y` 覆盖。真实读屏仍按 US-108 保持人工待验。
 
 web 1441 条单测与逐文件覆盖率、lint/typecheck、需求和脚本门禁通过。公共 sqlite-wasm 包 1086 条通过、26 不适用跳过；并发压力下的 7 条超时已由关闭浏览器文件并发的完整复验确认。
 

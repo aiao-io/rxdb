@@ -56,8 +56,8 @@ capabilities: []
 - AC4：`multiTab.saveFailsAfterTrash` / `saveFailsAfterRename` / `saveFailsAfterErase` / `failedSaveKeepsWindowContent` / `failedSaveCreatesNothing`；TextDocument 单测注入写入失败与重试。
 - AC5–7：`documentWorkflow.cancelCloseKeepsDraft`、`discardCloses`、`saveOnClose`、`cancelSaveKeepsDraft`、`quitCancellationIsAtomic`、`restartCancellationKeepsSession`；WindowManager / Session 单测覆盖关闭失败、重复请求和关机分支。
 - AC8：TextDocument 单测覆盖保存期间编辑、请求合并、迟到加载、dispose；WindowManager 单测覆盖协商期间重复关闭。
-- AC9–10：`beforeUnloadProtectsDraft`、`savedDocumentDoesNotBlockUnload`、`keyboardDialogFocus`，以及原 file-panel/a11y 回归；真实设备验收边界不变。
-- `documentWorkflow.nativeEditorChrome`、`nativeSaveSheet`、`richTextReopens` 覆盖编辑器外观、保存面板展开与收起、创建目录和重新打开富文本。
+- AC9–10：`beforeUnloadProtectsDraft`、`savedDocumentDoesNotBlockUnload`、`keyboardDialogFocus`，以及原 file-panel/a11y 回归。`keyboardDialogFocus` 同时检查 macOS 确认框的标题居中、按钮顺序和初始焦点。
+- `documentWorkflow.nativeEditorChrome`、`nativeSaveSheet`、`richTextReopens` 覆盖编辑器外观、保存面板展开与收起、创建目录和重新打开富文本。`nativeSaveSheet` 同时检查 Sheet 的圆角与主按钮位置。
 - `a11y.textedit.keyboardSheet` 覆盖保存面板的可访问名称、键盘操作和取消后的焦点恢复。
 
 ## 实现文件

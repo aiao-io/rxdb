@@ -3,7 +3,7 @@ import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FreeformStroke } from '../apps/freeform/freeform.entities';
+import { FreeformBoard, FreeformStroke } from '../apps/freeform/freeform.entities';
 import { MailMessage } from '../apps/mail/mail.entities';
 import { Note } from '../apps/notes/notes.entities';
 import { PhotoAsset } from '../apps/photos/photos.entities';
@@ -476,7 +476,8 @@ describe('DesktopData 数据域的初始数据：首次读取才种（D-18）', 
       place: '',
       album: 'Close-ups',
       date: '2009-03-09',
-      thumb: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Sunflower_macro_wide.jpg/500px-Sunflower_macro_wide.jpg',
+      thumb:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Sunflower_macro_wide.jpg/500px-Sunflower_macro_wide.jpg',
       favourite: true,
       position: 35
     };
@@ -491,7 +492,8 @@ describe('DesktopData 数据域的初始数据：首次读取才种（D-18）', 
         title: 'Sunflower close-up',
         credit: 'Jim Bahn',
         date: '2022-09-27',
-        thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Sunflower_close-up1.jpg/500px-Sunflower_close-up1.jpg'
+        thumb:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Sunflower_close-up1.jpg/500px-Sunflower_close-up1.jpg'
       }),
       expect.objectContaining(imported)
     ]);
@@ -592,10 +594,10 @@ describe('DesktopData 数据域的初始数据：首次读取才种（D-18）', 
     expect(valueOf(db, seedMarkerKey('weather'))).toMatchObject({ version: 2 });
   });
 
-  it('没有数据域的实体（系统偏好、磁盘文件行、Freeform 笔迹）立即完成，什么也不写', async () => {
+  it('没有数据域的实体（系统偏好、磁盘文件行、Freeform 看板和旧笔迹）立即完成，什么也不写', async () => {
     const { data, adapter } = setup({ probe: PROBES.current });
     await settled(data);
-    for (const entity of [SystemPreference, DesktopFile, FreeformStroke]) {
+    for (const entity of [SystemPreference, DesktopFile, FreeformBoard, FreeformStroke]) {
       expect(domainOf(entity)).toBeUndefined();
       await expect(data.ensureSeeded(entity)).resolves.toBeUndefined();
     }

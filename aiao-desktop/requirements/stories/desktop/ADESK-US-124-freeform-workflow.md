@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADESK-EPIC-002
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-05
 tags: [desktop, freeform, data]
 dependsOn: [ADESK-US-106]
 capabilities: []
@@ -19,27 +19,25 @@ capabilities: []
 
 ### In Scope
 
-- 通过真实 canvas 指针输入绘制至少两点的笔迹，笔迹颜色和点序写入 `desktop$freeform_stroke`。
-- 笔迹在保存完成前继续显示；INSERT 失败时保留原笔迹、显示局部错误和 Retry，恢复后只保存一条笔迹。
-- Clear 删除已保存笔迹；DELETE 失败时保留原画板、显示局部错误和 Retry，恢复后清空本地笔迹。
-- 画板按 `createdAt` 恢复笔迹，刷新或重新打开 Freeform 后仍能看到已保存内容；窗口缩放会重绘笔迹。
+- 使用 Plait Angular 画板渲染点阵画布，接入 Drawnix 手绘插件，提供看板侧栏、插入工具、缩放和网格开关。
+- 首次打开时将 `desktop$freeform_stroke` 的笔迹迁入默认画板。迁入和移除旧行在同一事务中完成。
+- 在 `desktop$freeform_board` 保存画板对象。写入失败时保留画布内容，并允许用户重试。
+- 清空需要确认，画布在写入空快照成功后才移除原有对象。
 
 ### Out of Scope
 
-- 橡皮擦、选区、撤销/重做、图层、协作编辑、导出和云端同步。
-- 远程画板账号、跨设备同步，以及真实触控笔压感和系统级绘图能力。
+- 协作编辑、远程画板账号、跨设备同步和系统级绘图能力。
 
 ## 验收标准
 
-| #   | 前置条件                         | 操作                                                    | 预期结果                                                        | 状态 |
-| --- | -------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- | ---- |
-| 1   | Freeform 已打开                  | 在画布上拖动绘制一笔                                    | 笔迹真实写入 `desktop$freeform_stroke`，画布保留笔迹            | ✅   |
-| 2   | 本地 INSERT 被触发器拒绝         | 再绘制一笔                                              | 显示可操作错误，失败笔迹仍在画布，数据库没有错误行              | ✅   |
-| 3   | 存储恢复                         | 点击 Retry                                              | 失败笔迹写入 SQLite，错误消失，数据库只有一条对应记录           | ✅   |
-| 4   | 画板有已保存笔迹且 DELETE 被拒绝 | 点击 Clear                                              | 显示可操作错误，原有笔迹和数据库记录保持不变                    | ✅   |
-| 5   | 存储恢复                         | 点击 Retry 清空                                         | 错误消失，所有 Freeform 笔迹从 SQLite 删除                      | ✅   |
-| 6   | 已保存一笔                       | 刷新桌面并重新打开 Freeform                             | 笔迹从本地库恢复，无页面错误                                    | ✅   |
-| 7   | 本地正式构建                     | 跑 Freeform 单测、lint、typecheck、生产构建和浏览器回归 | 主要路径与失败保护通过并归档原始报告，不替代人工 VoiceOver 验收 | ✅   |
+| #   | 操作                             | 预期结果                                          |
+| --- | -------------------------------- | ------------------------------------------------- |
+| 1   | 在有旧笔迹的库中打开无边记       | 默认画板显示原笔迹，SQLite 中的对象保留笔色和坐标 |
+| 2   | 绘制、撤销和重做                 | 画布和 SQLite 中的对象一致                        |
+| 3   | 拒绝 SQLite 保存写入，再绘制一笔 | 笔迹仍可见。恢复存储后，重试提交最新画布          |
+| 4   | 拒绝 SQLite 清空写入             | 画布和已保存对象均保留。恢复存储后，重试清空      |
+| 5   | 插入形状和便笺后刷新             | 已保存对象从本地库恢复                            |
+| 6   | 切换侧栏、网格、缩放和画板       | 控件更新对应视图，新建画板与原画板分别保存        |
 
 ## 验收证据
 
@@ -49,17 +47,14 @@ capabilities: []
 - `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:build --configuration=production --output-style=static`：正式构建通过。
 - `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=freeform-workflow --parallel=1 --report=/tmp/aiao-freeform-workflow-green.json --output-style=static`：6 项全绿，`strokePersists`、`failedInsertKeepsStroke`、`retryPersistsStroke`、`failedClearKeepsStrokes`、`retryClearsStrokes` 和 `survivesReload` 均为 `true`，无页面错误。
 
-Freeform 仍是本地单画板；本故事不声称提供协作、云端同步、专业绘图能力或远程账号。
-
-## 技术笔记
-
-`FreeformApp` 将未落库和失败笔迹分别保存在本地状态中并参与重绘；重试重新实例化实体以生成新的合法 UUID，清空在事务内删除已保存笔迹，错误映射为用户可读提示。
+2026-12-05 的 Drawnix 版本使用 `freeform-workflow` 验证旧笔迹迁移、保存和清空失败保护、刷新恢复，以及看板与视图控件。 清空检查也验证了确认框标题居中、取消按钮获得初始焦点，以及 Esc 关闭后焦点回到看板选项。
 
 ## 实现文件
 
-- `aiao-desktop/apps/web/src/app/apps/freeform/freeform.ts` — canvas 输入、持久化、重试、清空和错误反馈
-- `aiao-desktop/apps/web/src/app/apps/freeform/freeform-ink.ts` — 笔迹可见性与未落库状态
-- `aiao-desktop/apps/web/src/app/apps/freeform/freeform.entities.ts` — `FreeformStroke` 实体
+- `aiao-desktop/apps/web/src/app/apps/freeform/freeform.ts` — 看板、工具栏和失败提示
+- `aiao-desktop/apps/web/src/app/apps/freeform/freeform-library.ts` — SQLite 看板和旧笔迹迁移
+- `aiao-desktop/apps/web/src/app/apps/freeform/freeform-save.ts` — 顺序保存、合并后续编辑与失败重试
+- `aiao-desktop/apps/web/src/app/apps/freeform/freeform-surface.ts` — Plait Angular 画板接入与快捷键
 - `aiao-desktop/apps/e2e/src/groups/freeform-workflow.mjs` — 正式构建浏览器验收
 
 ## References

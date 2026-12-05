@@ -11,7 +11,7 @@ import { FileSystem, FsNode } from './file-system';
 import { Toast } from './toast';
 import { WindowManager } from './window-manager';
 
-const PREVIEW = new Set(['png', 'jpg', 'jpeg', 'heic', 'pdf', 'key', 'numbers', 'mp4', 'mov']);
+const PREVIEW = new Set(['png', 'jpg', 'jpeg', 'heic', 'pdf', 'key', 'numbers', 'mp4', 'mov', 'webm']);
 const MUSIC = new Set(['mp3', 'wav']);
 
 /** 「打开方式」关联的偏好键（D-28）：值是小写扩展名到应用 id 的记录。 */

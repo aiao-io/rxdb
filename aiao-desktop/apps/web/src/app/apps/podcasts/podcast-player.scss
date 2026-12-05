@@ -127,16 +127,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-.timeline input {
-  flex: 1;
+.timeline-slider {
   min-width: 20px;
-  height: 13px;
-  margin: 0;
-  accent-color: var(--podcast-accent);
+  height: 15px;
 }
 
-.player button:not(:disabled) {
-  cursor: pointer;
+.timeline-slider .fil,
+.timeline-slider .kn {
+  background: var(--podcast-accent);
+}
+
+.timeline-slider .kn {
+  width: 10px;
+  height: 10px;
+}
+
+.timeline-slider.unavailable {
+  cursor: var(--cur-arrow);
 }
 
 .player button:not(:disabled):hover {

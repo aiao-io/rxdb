@@ -44,7 +44,7 @@ const BUILTIN_LOADERS: Readonly<Record<BuiltinAppId, AppLoader>> = {
   stocks: () => import('./stocks/stocks').then(m => m.StocksApp),
   clock: () => import('./clock/clock').then(m => m.ClockApp),
   contacts: () => import('./contacts/contacts').then(m => m.ContactsApp),
-  freeform: () => import('./freeform/freeform').then(m => m.FreeformApp),
+  freeform: () => import('./freeform/load-freeform-app').then(m => m.loadFreeformApp()),
   podcasts: () => import('./podcasts/podcasts-app').then(m => m.PodcastsApp),
   tv: () => import('./shelf/tv/tv-app').then(m => m.TvApp),
   books: () => import('./books/books').then(m => m.BooksApp),

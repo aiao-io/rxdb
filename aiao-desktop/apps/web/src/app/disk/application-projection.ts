@@ -1,5 +1,5 @@
 import type { DesktopAppManifest, DesktopAppManifests } from '../services/desktop-apps';
-import { runtimeOf } from '../services/desktop-apps';
+import { BUNDLED_APP_VERSION, runtimeOf } from '../services/desktop-apps';
 import { DiskPath, foldName, isWithin, samePath } from './disk-path';
 import { DiskEntry, DiskError, DiskFileWrite, DiskStore } from './disk-store';
 import { ParsedBundleInfo, infoPlist, parseInfoPlist } from './formats/plist';
@@ -10,7 +10,6 @@ export const APPLICATIONS: DiskPath = ['Applications'];
 const INFO_PLIST = ['Contents', 'Info.plist'] as const;
 const PKG_INFO = ['Contents', 'PkgInfo'] as const;
 const PKG_INFO_TEXT = 'APPL????';
-const BUNDLE_VERSION = '26.0';
 
 /**
  * 旧版手写种子写出的 `.app` 名单（冻结，不再改）。那些包的 Info.plist 没有 `AiaoAppId`，升级时凭这张表
@@ -54,7 +53,7 @@ export function bundleInfoText(app: Exclude<DesktopAppManifest, { kind: 'system'
   return infoPlist({
     name: app.name,
     identifier: app.bundleId,
-    version: app.kind === 'web' && app.installScope === 'approved-catalog' ? app.web.version : BUNDLE_VERSION,
+    version: app.kind === 'web' && app.installScope === 'approved-catalog' ? app.web.version : BUNDLED_APP_VERSION,
     appId: app.id,
     ...(runtime ? { runtime } : {})
   });

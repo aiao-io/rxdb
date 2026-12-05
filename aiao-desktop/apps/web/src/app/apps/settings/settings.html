@@ -69,9 +69,6 @@
         <h2 data-sttitle>{{ i18n.t(section().name) }}</h2>
       </div>
       <div class="st-body" data-stbody>
-        @if (devicePanel()) {
-          <p class="hint" data-settings-device-scope>{{ i18n.t('settings.deviceScope') }}</p>
-        }
         @if (store.saveFailed()) {
           <div data-settings-unsaved role="alert">
             {{ i18n.t('settings.saveFailed') }}

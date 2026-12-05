@@ -96,6 +96,8 @@ AC13 已接：菜单栏时钟、锁屏日期与时间、Dock 日历角标、桌�
 
 验收证据：AC1 见 `desktop-i18n.spec.ts` 与 `settings-data.spec.ts`；AC2-6 见 `apps/e2e/src/groups/language.mjs`（正式构建冒烟全绿）与 `settings-workflow.mjs`；AC7 见 verify 全量冒烟（含 settings-workflow 与全部既有英文断言）；AC8-9 见 shell-interaction/a11y/dock 组（en 原文案零扰动回归）与 language 组 shellLocalized（Apple 菜单与锁屏 zh）；data-problem 参数消息由 data-problem.spec 经真实目录覆盖，目录 key 成对性由 desktop-i18n.spec 门禁；AC10-12 见 `desktop-i18n-coverage.spec.ts`（源码每个 t() 用到的 key 必须同时存在中英目录）、各应用 spec 经英文目录零扰动回归（`testing/fake-i18n.ts` 委托随包 en 目录）、AC12 另由 `services/desktop-app-name.spec.ts`（appDisplayName 按 nameKey 取显示名、无 nameKey 品牌名回退）覆盖，应用冒烟组与 language 组的 en/zh 运行见各次提交的冒烟记录；AC13 见 language 组 formatsLocalized（zh 下锁屏日期与菜单栏时钟按区域格式）与 `calendar-input.spec.ts`（中文数字年月日的快速添加输入）；AC14 见 `apps/e2e/src/groups/upgrade-previous.mjs`（以具备降级保护、早于 i18n 的固定生产部署为起点：补建的表只增不减、再开不报缺表、切回起点被降级保护拒写且不写库、切回当前数据完整）与 `schema-fingerprint.spec.ts`（快照随 `2026112601` 更新），升级起点登记见 [ADESK-US-106](ADESK-US-106-database-upgrade-path.md)；AC15 见 `pnpm nx run aiao-desktop-web:build` 的预算输出与 `aiao-desktop-e2e:compare-initial`，lazy-loading 组 `startupLoadsOnlyShellScripts` 守住适配器边界按需加载、Quick Look 与「显示简介」面板不进首屏；AC16 见 `pnpm nx run aiao-desktop:verify --skip-nx-cache`。带日期的运行记录见[验收台账](../../verification-report.md)、PR 描述与各次提交。桌面行为的证据是正式构建上的浏览器冒烟。
 
+设置各分区的中文正文、菜单选项与账户退出确认由 `language.settingsPagesLocalized` 验证。`settingsWorkflow.noDeviceScopeHint` 验证英文硬件分区已移除模拟设备提示。
+
 ## 技术笔记
 
 - **接线落点**：`entities.ts` 的 DESKTOP_ENTITIES 追加 `...i18nEntities()`；`desktop-database.ts` 抽 `getDesktopDatabase()` 单例；`app.config.ts` 加 `provideI18n`；`desktop-page.ts` 在 `DesktopData.ready` 之后 `i18n.init()` 并订阅 `<html lang>`；`main.ts` 退出时 `destroyDesktopI18n()`。

@@ -11,18 +11,20 @@ import {
   viewChild
 } from '@angular/core';
 
+import type { Editor } from '@tiptap/core';
+
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import { isMenuCommand, type MenuEntry } from '../../services/menu';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
-import { sanitizeNoteBody } from './note-body';
 import {
   NoteDocument,
   NoteSaveError,
@@ -31,20 +33,18 @@ import {
   noteFailureMessage,
   sameNoteContent
 } from './note-document';
+import { createNoteEditor, readNoteEditor, updateNoteEditor } from './note-editor';
 import { NoteFolderEditor } from './note-folder-editor';
 import {
   ALL_NOTES,
-  CHECKLIST_ITEM,
   NOTES_FOLDER,
   NoteSort,
-  TABLE_HTML,
   TRASH_FOLDER,
   folderCount,
   inFolder,
   newNoteBody,
   noteFolderNameError,
   noteSnippet,
-  noteTitle,
   noteWhen,
   sortNotes,
   stepNote,
@@ -63,24 +63,14 @@ const TEXT_FORMATS = [
   { command: 'bold', title: 'apps.notes.bold', icon: 'g-bold' },
   { command: 'italic', title: 'apps.notes.italic', icon: 'g-italic' },
   { command: 'underline', title: 'apps.notes.underline', icon: 'g-underline' },
-  { command: 'strikeThrough', title: 'apps.notes.strikethrough', icon: 'g-strike' }
+  { command: 'strike', title: 'apps.notes.strikethrough', icon: 'g-strike' }
 ] as const;
 
-/** 光标所在位置会让工具栏按钮亮起的命令。 */
-const STATE_COMMANDS: readonly string[] = [...TEXT_FORMATS.map(format => format.command), 'insertUnorderedList'];
-
-const SHORTCUTS: Readonly<Record<string, string>> = { b: 'bold', i: 'italic', u: 'underline' };
+type TextFormat = (typeof TEXT_FORMATS)[number]['command'];
+const STATE_COMMANDS = [...TEXT_FORMATS.map(format => format.command), 'bulletList', 'taskList'] as const;
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((item, i) => item === b[i]);
-
-const commandState = (command: string): boolean => {
-  try {
-    return document.queryCommandState(command);
-  } catch {
-    return false;
-  }
-};
 
 /**
  * 备忘录：文件夹、搜索、置顶优先的列表和可编辑的富文本文档。笔记存在桌面库里，所有窗口共用；
@@ -111,11 +101,12 @@ export class NotesApp {
   private readonly list = computed(() =>
     sortNotes(visibleNotes(this.notes(), this.folder(), this.query()), this.sort())
   );
+  private surface: Editor | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** 编辑区里现在装的是哪条笔记。 */
   private loaded: string | null = null;
   private operation: Promise<boolean> | null = null;
-  private copyId: Note['id'] | null = null;
+  private duplicateId: Note['id'] | null = null;
   /** 刚新建、等活查询带回来后再选中并聚焦的笔记。 */
   private fresh: string | null = null;
 
@@ -127,6 +118,7 @@ export class NotesApp {
     key => this.i18n.t(key)
   );
   protected readonly busy = signal(false);
+  protected readonly editable = computed(() => !this.busy() && !this.win.closePending() && this.editor.value() !== null);
   protected readonly actionError = signal('');
   protected readonly failure = computed(() => this.actionError() || this.editor.error());
   protected readonly folders = computed(() => [
@@ -166,13 +158,11 @@ export class NotesApp {
         const view = this.i18n.t('shell.menu.sectionView');
         const windowSection = this.i18n.t('shell.menu.sectionWindow');
         const help = this.i18n.t('shell.menu.sectionHelp');
-        return menus.standard(
+        const sections = menus.standard(
           'notes',
           {
             [file]: [
               { id: 'n', label: this.i18n.t('apps.notes.newNote'), key: '⌘N', run: () => this.create() },
-              { id: 's', label: this.i18n.t('apps.notes.saveNote'), key: '⌘S', run: () => this.retry() },
-              { id: 'copy', label: this.i18n.t('apps.notes.saveACopy'), run: () => this.saveCopy() },
               {
                 id: 'p',
                 label: this.i18n.t(this.current()?.pinned ? 'apps.notes.unpinNote' : 'apps.notes.pinNote'),
@@ -233,6 +223,9 @@ export class NotesApp {
           },
           [file, edit, format, view, windowSection, help]
         );
+        return sections.map(section =>
+          section.label === edit ? { ...section, items: section.items.map(item => this.editorMenuItem(item)) } : section
+        );
       })
     );
     /* 库里的笔记到达（首次加载、别的窗口增删、自己写入后回读）时，把编辑区对齐到选中项。 */
@@ -241,6 +234,9 @@ export class NotesApp {
       this.busy();
       this.editor.saving();
       untracked(() => this.show());
+      const editable = this.editable();
+      const label = this.i18n.t('apps.notes.noteContent');
+      if (this.surface) updateNoteEditor(this.surface, label, editable);
     });
     this.win.confirmClose = async () => {
       if (this.operation && !(await this.operation)) return false;
@@ -258,6 +254,7 @@ export class NotesApp {
       window.removeEventListener('beforeunload', beforeUnload);
       this.win.confirmClose = null;
       this.win.hasUnsavedChanges.set(false);
+      this.surface?.destroy();
       this.editor.dispose();
     });
   }
@@ -278,7 +275,7 @@ export class NotesApp {
 
   protected async menu(event: MouseEvent, id: string): Promise<void> {
     event.preventDefault();
-    if (!(await this.pick(id))) return;
+    if (id !== this.selected() && !(await this.pick(id))) return;
     const note = this.current();
     if (!note) return;
     this.popover.contextMenu(event, [
@@ -287,7 +284,7 @@ export class NotesApp {
         label: this.i18n.t(note.pinned ? 'apps.notes.unpinNote' : 'apps.notes.pinNote'),
         run: () => this.togglePin()
       },
-      { id: 'd', label: this.i18n.t('apps.notes.duplicate'), run: () => this.saveCopy() },
+      { id: 'd', label: this.i18n.t('apps.notes.duplicate'), run: () => this.duplicate() },
       {
         id: 'm',
         label: this.i18n.t('apps.notes.moveToFolder'),
@@ -444,12 +441,9 @@ export class NotesApp {
       });
       this.editor.discard(null);
       this.loaded = null;
+      this.mountEditor(null, false);
       this.selected.set(null);
     });
-  }
-
-  protected retry(): Promise<boolean> {
-    return this.operate(() => undefined);
   }
 
   protected togglePin(): Promise<boolean> {
@@ -466,26 +460,35 @@ export class NotesApp {
     });
   }
 
-  protected discardChanges(): Promise<boolean> {
-    return this.operate(async () => {
-      const id = this.editor.value()?.id;
-      const repository = await this.data.repository(Note);
-      const notes = id ? await repository.find({ where: this.whereId(id), limit: 1 }) : [];
-      this.editor.discard(notes[0] ?? null);
-      this.loaded = notes[0]?.id ?? null;
-      this.selected.set(this.loaded);
-      this.doc().nativeElement.innerHTML = sanitizeNoteBody(notes[0]?.body ?? '');
-    }, false);
+  protected format(command: TextFormat | 'bulletList'): void {
+    if (!this.surface || !this.editable()) return;
+    const chain = this.surface.chain().focus();
+    const format = {
+      bold: () => chain.toggleBold(),
+      italic: () => chain.toggleItalic(),
+      underline: () => chain.toggleUnderline(),
+      strike: () => chain.toggleStrike(),
+      bulletList: () => chain.toggleBulletList()
+    };
+    format[command]().run();
   }
 
-  protected saveCopy(): Promise<boolean> {
+  protected checklist(): void {
+    if (this.editable()) this.surface?.chain().focus().toggleTaskList().run();
+  }
+
+  protected table(): void {
+    if (this.editable()) this.surface?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  }
+
+  private duplicate(): Promise<boolean> {
     return this.operate(async () => {
       const value = this.editor.value();
       if (!value) return;
-      this.copyId ??= crypto.randomUUID();
+      this.duplicateId ??= crypto.randomUUID();
       const copy = this.data.instantiate(Note, {
         ...value,
-        id: this.copyId,
+        id: this.duplicateId,
         date: new Date(),
         folder: NOTES_FOLDER,
         pinned: false
@@ -496,9 +499,10 @@ export class NotesApp {
         if (existing && !sameNoteContent(existing, copy)) throw new NoteSaveError('conflict');
         if (!existing) await repository.create(copy);
       });
-      this.copyId = null;
+      this.duplicateId = null;
       this.editor.discard(copy);
-      this.loaded = copy.id;
+      this.loaded = null;
+      this.mountEditor(null, false);
       this.fresh = copy.id;
       this.selected.set(copy.id);
       this.folder.set(NOTES_FOLDER);
@@ -506,71 +510,29 @@ export class NotesApp {
     }, false);
   }
 
-  protected format(command: string): void {
-    if (this.busy() || this.win.closePending() || !this.editor.value()) return;
-    const doc = this.doc().nativeElement;
-    doc.focus();
-    /* execCommand 需要一个落在文本节点里的 range：光标停在最后一个块之后时
-       没有地方挂输入样式，命令会悄悄失效，所以先把光标挪到最后一段文字的末尾。 */
-    const selection = getSelection();
-    if (!selection?.rangeCount || !doc.contains(selection.anchorNode)) this.moveCaret(this.endRange(doc));
-    document.execCommand(command, false, undefined);
-    this.syncFormats();
-    this.saveSoon();
+  private editorMenuItem(item: MenuEntry): MenuEntry {
+    if (!isMenuCommand(item)) return item;
+    const command = item.id === 'u' ? 'undo' : item.id === 'r' ? 'redo' : item.id === 'a' ? 'selectAll' : null;
+    if (!command) return item;
+    return {
+      ...item,
+      run: () => {
+        if (!this.surface || !this.editable() || document.activeElement?.matches('input[data-q]')) {
+          item.run?.();
+          return;
+        }
+        this.surface.chain().focus()[command]().run();
+      }
+    };
   }
 
-  protected checklist(): void {
-    if (this.busy() || this.win.closePending() || !this.editor.value()) return;
-    this.doc().nativeElement.focus();
-    document.execCommand('insertHTML', false, CHECKLIST_ITEM);
-    this.saveSoon();
-  }
-
-  protected table(): void {
-    if (this.busy() || this.win.closePending() || !this.editor.value()) return;
-    this.doc().nativeElement.focus();
-    document.execCommand('insertHTML', false, TABLE_HTML);
-    this.saveSoon();
-  }
-
-  /** 工具栏按钮跟随光标亮起：什么都没选就按粗体，也能看出接下来输入的是粗体。 */
-  protected syncFormats(): void {
-    this.active.set(STATE_COMMANDS.filter(commandState));
-  }
-
-  /** 聚焦时光标已经落在某处，若那里是标题，粗体在点击之前就该亮着。 */
-  protected focused(): void {
-    setTimeout(() => this.syncFormats(), 0);
-  }
-
-  protected saveSoon(): void {
-    this.capture();
+  private saveSoon(surface: Editor): void {
+    const value = this.editor.value();
+    if (!value || surface !== this.surface || value.id !== this.loaded) return;
+    const { body, title } = readNoteEditor(surface);
+    this.editor.edit({ body, title: title || value.title });
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      void this.save();
-    }, 420);
-  }
-
-  protected docKey(event: KeyboardEvent): void {
-    if (!(event.metaKey || event.ctrlKey)) return;
-    if (event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void this.retry();
-      return;
-    }
-    const command = SHORTCUTS[event.key.toLowerCase()];
-    if (!command) return;
-    event.preventDefault();
-    this.format(command);
-  }
-
-  /** 待办的圆圈在注入的 HTML 里，只能在编辑区上做事件委托。 */
-  protected docClick(event: MouseEvent): void {
-    const tick = (event.target as Element).closest('.todo i');
-    if (!tick) return;
-    event.preventDefault();
-    tick.closest('.todo')?.classList.toggle('done');
-    this.saveSoon();
+    this.timer = setTimeout(() => void this.save(), 420);
   }
 
   /**
@@ -602,30 +564,37 @@ export class NotesApp {
     if (id === this.loaded) return;
     if (!this.editor.open(note ?? null)) return;
     this.loaded = id;
-    const doc = this.doc().nativeElement;
-    doc.innerHTML = sanitizeNoteBody(note?.body ?? '');
-    if (created !== null && id === created) this.focusTitle();
+    this.mountEditor(note ?? null, created !== null && id === created);
   }
 
-  private capture(): void {
-    const value = this.editor.value();
-    if (!value || value.id !== this.loaded) return;
-    const doc = this.doc().nativeElement;
-    const body = doc.innerHTML;
-    const title = noteTitle(doc) || value.title;
-    if (body !== value.body || title !== value.title) this.editor.edit({ body, title });
+  private mountEditor(note: NoteSnapshot | null, focusTitle: boolean): void {
+    this.surface?.destroy();
+    this.surface = undefined;
+    this.active.set([]);
+    if (!note) return;
+    this.surface = createNoteEditor({
+      element: this.doc().nativeElement,
+      body: note.body,
+      label: this.i18n.t('apps.notes.noteContent'),
+      editable: this.editable(),
+      onUpdate: surface => this.saveSoon(surface),
+      onTransaction: surface => this.active.set(STATE_COMMANDS.filter(name => surface.isActive(name))),
+      onSave: () => {
+        if (this.editable()) void this.save();
+      }
+    });
+    const first = this.surface.state.doc.firstChild;
+    if (focusTitle && first) this.surface.commands.focus(first.nodeSize - 1);
   }
 
   private save(): Promise<boolean> {
     clearTimeout(this.timer);
-    this.capture();
     return this.editor.save();
   }
 
   private operate(action: () => void | Promise<void>, saveCurrent = true): Promise<boolean> {
     if (this.operation || this.win.closePending()) return Promise.resolve(false);
     clearTimeout(this.timer);
-    this.capture();
     this.actionError.set('');
     this.busy.set(true);
     this.operation = this.perform(action, saveCurrent).finally(() => {
@@ -660,37 +629,5 @@ export class NotesApp {
 
   private whereId(id: NoteSnapshot['id']) {
     return { combinator: 'and' as const, rules: [{ field: 'id' as const, operator: '=' as const, value: id }] };
-  }
-
-  /** 光标放到标题末尾，新建的笔记可以直接改名。 */
-  private focusTitle(): void {
-    const doc = this.doc().nativeElement;
-    doc.focus();
-    const heading = doc.querySelector('h1');
-    if (!heading) return;
-    const range = document.createRange();
-    range.selectNodeContents(heading);
-    range.collapse(false);
-    this.moveCaret(range);
-  }
-
-  private endRange(doc: HTMLElement): Range {
-    const walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
-    let last: Text | null = null;
-    while (walker.nextNode()) {
-      const node = walker.currentNode as Text;
-      if (node.nodeValue?.trim()) last = node;
-    }
-    const range = document.createRange();
-    if (last) range.setStart(last, last.nodeValue?.length ?? 0);
-    else range.selectNodeContents(doc);
-    range.collapse(true);
-    return range;
-  }
-
-  private moveCaret(range: Range): void {
-    const selection = getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
   }
 }

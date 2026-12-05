@@ -18,9 +18,10 @@ export function moveTab(tabs: readonly SafariTab[], from: number, to: number): r
   const tab = tabs[from];
   const pinnedCount = tabs.reduce((count, item) => count + (item.pinned ? 1 : 0), 0);
   const lo = tab.pinned ? 0 : pinnedCount;
-  const hi = tab.pinned ? pinnedCount - 1 : tabs.length - 1;
+  const hi = tab.pinned ? pinnedCount : tabs.length;
   const clamped = Math.max(lo, Math.min(to, hi));
   const at = from < clamped ? clamped - 1 : clamped;
+  if (from === at) return tabs;
   const rest = tabs.filter((_, index) => index !== from);
   return [...rest.slice(0, at), tab, ...rest.slice(at)];
 }

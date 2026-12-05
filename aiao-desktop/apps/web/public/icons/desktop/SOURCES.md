@@ -1,6 +1,7 @@
 # 桌面图标来源
 
 - 应用彩色图标使用无损 WebP，基础图标来自本地 `macOS-26-Icons`，保留透明边距，缩放到 256 × 256。启动台使用 `Apps.png`，几猫3A大作使用 `Games.png`。
+- `app-local-chat.webp` 是本项目绘制的珊瑚色双气泡图标。
 - `app-github.webp` 来自本机 GitHub Desktop 的 `electron.icns`，保留系统图标的透明边距。
 - `app-trash.webp` 和 `app-trash-full.webp` 来自本机 macOS 15.7.9 的 `Dock.app`，分别对应 `trashempty@2x.png` 和 `trashfull@2x.png`。
 - `f-*.webp` 来自本机 macOS 15.7.9 Finder 使用的系统文件类型图标。`g-apple.svg` 来自本机 Helvetica 字体中的 Apple 标志。

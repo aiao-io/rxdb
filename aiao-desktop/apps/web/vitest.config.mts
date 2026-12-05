@@ -35,6 +35,7 @@ export default defineConfig({
       include: [
         'src/app/{services,disk,vm,data}/**/*.ts',
         'src/app/apps/finder/finder-sidebar-order.ts',
+        'src/app/apps/freeform/freeform-save.ts',
         'src/app/apps/coding/coding-session.ts',
         'src/app/apps/local-chat/local-chat-models.ts',
         'src/app/apps/local-chat/local-chat-session.ts',
@@ -50,11 +51,13 @@ export default defineConfig({
         'src/app/apps/reminders/reminder-drafts.ts',
         'src/app/apps/notes/note-document.ts',
         'src/app/apps/notes/note-body.ts',
+        'src/app/apps/notes/note-editor.ts',
         'src/app/apps/safari/safari-lead.ts',
         'src/app/apps/github/github-archive.ts',
         'src/app/apps/github/github-diff.ts',
         'src/app/shared/html-sanitizer.ts',
         'src/app/apps/messages/message-drafts.ts',
+        'src/app/apps/messages/messages-assistant.ts',
         'src/app/apps/mail/mail-draft.ts'
       ],
       /*

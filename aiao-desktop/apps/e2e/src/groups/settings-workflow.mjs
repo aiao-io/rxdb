@@ -16,7 +16,7 @@ export const settingsWorkflow = {
     'settingsWorkflow.sectionFollowsSelection',
     'settingsWorkflow.preferenceRetry',
     'settingsWorkflow.panelWrites',
-    'settingsWorkflow.hardwareScope',
+    'settingsWorkflow.noDeviceScopeHint',
     'settingsWorkflow.notificationWriteRetry',
     'settingsWorkflow.accountMenu',
     'settingsWorkflow.accountMenuKeyboard',
@@ -151,11 +151,11 @@ export const settingsWorkflow = {
         wallpaper: 'forest'
       });
     result.panelWrites = true;
-    for (const section of ['wifi', 'bluetooth', 'network', 'battery', 'privacy', 'general']) {
+    for (const section of ['wifi', 'bluetooth', 'network', 'general', 'displays', 'sound', 'battery', 'privacy']) {
       await select(section);
-      await expect(window.locator('[data-settings-device-scope]')).toContainText('Aiao Desktop');
+      await expect(window.locator('[data-stbody]')).not.toContainText('Device information is simulated');
     }
-    result.hardwareScope = true;
+    result.noDeviceScopeHint = true;
 
     /* 头像账户详情页（ADESK-US-131）：点头像进 Apple Account 分区，内容信息在上、退出按钮在页尾。 */
     const account = window.locator('[data-account]');

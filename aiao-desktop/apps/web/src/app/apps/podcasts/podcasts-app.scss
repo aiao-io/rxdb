@@ -1,4 +1,5 @@
 :host {
+  --podcast-gutter: clamp(12px, 2.45cqw, 22px);
   --podcast-accent: #7524c5;
   --podcast-link: light-dark(#6a1ab0, #d7aeff);
   --podcast-muted: color-mix(in srgb, var(--txt) 68%, var(--win));
@@ -44,8 +45,7 @@ nav svg {
   color: var(--podcast-link);
 }
 
-nav button:hover,
-.quiet-button:hover {
+nav button:hover {
   background: var(--fill);
 }
 
@@ -63,11 +63,9 @@ nav button[aria-current='page'] svg {
   padding: 17px 8px 3px;
   color: var(--podcast-muted);
   font-size: 11px;
-  font-weight: 650;
 }
 
 .main-pane {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -77,11 +75,9 @@ nav button[aria-current='page'] svg {
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 9px;
-  flex: none;
   min-height: 46px;
-  padding: 5px 20px;
+  padding: 5px var(--podcast-gutter);
 }
 
 .search,
@@ -109,12 +105,10 @@ nav button[aria-current='page'] svg {
 .search input {
   min-width: 0;
   width: 100%;
-  outline: none;
   border: 0;
   padding: 0;
   background: transparent;
   color: var(--txt);
-  font: inherit;
 }
 
 .search input::placeholder {
@@ -129,8 +123,7 @@ nav button[aria-current='page'] svg {
 .content {
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  padding: 0 22px 18px;
+  padding: 0 var(--podcast-gutter) 18px;
 }
 
 .page-title {
@@ -144,15 +137,14 @@ nav button[aria-current='page'] svg {
   margin: 19px 0 9px;
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.015em;
 }
 
 .featured {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(94px, 24cqw, 154px);
+  grid-template-columns: minmax(0, 1fr) clamp(89px, 19cqw, 133px);
   align-items: center;
-  gap: 16px;
-  padding: 16px;
+  gap: clamp(10px, 1.8cqw, 16px);
+  padding: clamp(11px, 1.8cqw, 16px);
   border: 1px solid var(--line);
   border-radius: 13px;
   background: linear-gradient(115deg, color-mix(in srgb, var(--podcast-accent) 11%, var(--win)), var(--win-2));
@@ -162,7 +154,6 @@ nav button[aria-current='page'] svg {
   margin: 5px 0 6px;
   font-size: clamp(16px, 2.5cqw, 23px);
   line-height: 1.24;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -179,7 +170,6 @@ nav button[aria-current='page'] svg {
 
 .artwork {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
   border-radius: 9px;
   background: var(--win-3);
@@ -195,11 +185,6 @@ nav button[aria-current='page'] svg {
   aspect-ratio: 1;
 }
 
-.feature-cover {
-  border-radius: 9px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 16%);
-}
-
 .accent-button {
   display: inline-flex;
   align-items: center;
@@ -212,19 +197,14 @@ nav button[aria-current='page'] svg {
   font-weight: 600;
 }
 
-.accent-button:hover {
-  background: #6219ad;
-}
-
 .show-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: clamp(9px, 1.8cqw, 16px);
 }
 
 .show-card {
   display: grid;
-  align-content: start;
   min-width: 0;
   gap: 2px;
   border-radius: 9px;
@@ -237,12 +217,9 @@ nav button[aria-current='page'] svg {
 }
 
 .show-card:hover strong,
-.show-links a {
+.show-links a,
+.episode-site {
   color: var(--podcast-link);
-}
-
-.show-card span {
-  font-size: 12px;
 }
 
 .show-detail {
@@ -260,7 +237,6 @@ nav button[aria-current='page'] svg {
 }
 
 .show-description {
-  min-width: 0;
   display: grid;
   gap: 6px;
 }
@@ -269,7 +245,6 @@ nav button[aria-current='page'] svg {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 3px;
 }
 
 .episodes {
@@ -301,7 +276,6 @@ nav button[aria-current='page'] svg {
 }
 
 .episode-meta {
-  margin-bottom: 2px;
   font-size: 11px;
 }
 
@@ -316,6 +290,10 @@ nav button[aria-current='page'] svg {
   color: var(--podcast-link);
 }
 
+.episode-site {
+  flex: none;
+}
+
 .episode-play:hover {
   background: var(--fill-2);
 }
@@ -324,31 +302,8 @@ nav button[aria-current='page'] svg {
   color: var(--podcast-muted);
 }
 
-button:not(:disabled) {
-  cursor: pointer;
-}
-
 svg {
   flex: none;
   width: 14px;
   height: 14px;
-}
-
-@container (width < 620px) {
-  .content {
-    padding-inline: 12px;
-  }
-
-  .toolbar {
-    padding-inline: 12px;
-  }
-
-  .featured {
-    gap: 10px;
-    padding: 11px;
-  }
-
-  .show-grid {
-    gap: 9px;
-  }
 }

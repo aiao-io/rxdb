@@ -156,6 +156,7 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
   },
   ...[
     ['test-streams.mux.dev', 'Public HLS demo films from Mux.'],
+    ['d2zihajmogu5jn.cloudfront.net', 'The public HLS stream of the short film Sintel.'],
     ['media-osa.hls.nhkworld.jp', 'The public NHK WORLD-JAPAN live stream.'],
     ['live.france24.com', 'The public France 24 Español live stream.'],
     ['live-hls-apps-aje-fa.getaj.net', 'The public Al Jazeera English live stream.']
@@ -166,6 +167,58 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
     trigger: 'on-action' as const,
     when: 'When you play an online film or select a live channel in TV.',
     apps: ['TV']
+  })),
+  {
+    host: 's.anyway.red',
+    purpose: 'Cover art for Anyway.FM.',
+    sends: 'The show artwork address.',
+    trigger: 'on-open',
+    when: 'When you open Podcasts.',
+    apps: ['Podcasts']
+  },
+  {
+    host: 'media.xyzcdn.net',
+    purpose: 'Audio for Anyway.FM from its public Xiaoyuzhou show page.',
+    sends: 'The selected episode audio address.',
+    trigger: 'on-action',
+    when: 'When you play an Anyway.FM episode in Podcasts.',
+    apps: ['Podcasts']
+  },
+  {
+    host: 'cdn.fireside.fm',
+    purpose: 'Cover art and audio for the 声东击西 podcast.',
+    sends: 'The show artwork address or the episode audio address after a redirect.',
+    trigger: 'on-open',
+    when: 'When you open Podcasts for the cover, or play a 声东击西 episode for the audio.',
+    apps: ['Podcasts']
+  },
+  {
+    host: 'megaphone-images.spotifycdn.com',
+    purpose: 'Cover art for Syntax.',
+    sends: 'The show artwork address.',
+    trigger: 'on-open',
+    when: 'When you open Podcasts.',
+    apps: ['Podcasts']
+  },
+  {
+    host: 'www.nasa.gov',
+    purpose: 'Cover art and audio for the Gravity Assist podcast.',
+    sends: 'The show artwork address or the selected episode audio address.',
+    trigger: 'on-open',
+    when: 'When Gravity Assist appears in Podcasts, or when you play one of its episodes.',
+    apps: ['Podcasts']
+  },
+  ...[
+    ['aphid.fireside.fm', 'Audio requests for the 声东击西 podcast.'],
+    ['traffic.megaphone.fm', 'Audio requests for the Syntax podcast.'],
+    ['dcs-cached.megaphone.fm', 'Audio for Syntax after the publisher’s redirect.']
+  ].map(([host, purpose]) => ({
+    host,
+    purpose,
+    sends: 'The selected episode address and any parameters provided by the audio host.',
+    trigger: 'on-action' as const,
+    when: 'When you play an episode from that show in Podcasts.',
+    apps: ['Podcasts']
   })),
   {
     host: 'vscode.aiao.io',
@@ -239,6 +292,10 @@ export interface LinkOnlyHost {
  * 「只是链接」名单。出现在源码里、但桌面自己从不请求的外网主机：逐个确认过，点击链接才由浏览器在新标签页打开。
  */
 export const LINK_ONLY_HOSTS: readonly LinkOnlyHost[] = [
+  { host: 'anyway.fm', reason: 'Podcasts links to the official Anyway.FM show, RSS feed and episode pages.' },
+  { host: 'etw.fm', reason: 'Podcasts links to the 声东击西 show, RSS feed and episode pages.' },
+  { host: 'syntax.fm', reason: 'Podcasts links to the Syntax show and episode pages.' },
+  { host: 'feed.syntax.fm', reason: 'Podcasts links to the Syntax RSS feed.' },
   { host: 'www.carto.com', reason: 'The Request a CARTO key link in Maps opens CARTO’s Basemaps registration page.' },
   {
     host: 'www.openstreetmap.org',

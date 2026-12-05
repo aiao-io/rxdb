@@ -410,9 +410,10 @@
   </div>
 </div>
 @if (confirmDelete(); as photos) {
-  <div class="ph-dialog-backdrop">
+  <div class="mac-dialog-backdrop">
     <div
-      class="ph-dialog"
+      class="mac-dialog mac-alert"
+      [attr.aria-describedby]="deleteMessageId"
       [attr.aria-label]="
         view() === recentlyDeleted ? i18n.t('apps.photos.deletePermanently') : i18n.t('apps.photos.deletePhoto')
       "
@@ -421,7 +422,8 @@
       aria-modal="true"
       role="dialog"
     >
-      <h2>
+      <svg class="mac-alert-icon" appIcon="app-photos"></svg>
+      <h2 class="mac-dialog-title">
         @if (view() === recentlyDeleted) {
           {{
             photos.length === 1 ?
@@ -436,7 +438,7 @@
           }}
         }
       </h2>
-      <p>
+      <p class="mac-dialog-message" [id]="deleteMessageId">
         {{
           view() === recentlyDeleted ? i18n.t('apps.photos.deleteMessage') : i18n.t('apps.photos.moveToRecentlyMessage')
         }}
@@ -444,11 +446,26 @@
       @if (writeError()) {
         <p class="ph-feedback" role="alert">{{ writeError() }}</p>
       }
-      <div class="ph-dialog-actions">
-        <button class="btn" [disabled]="writing()" (click)="cancelDelete()" data-autofocus type="button">
+      <div class="mac-dialog-actions">
+        <button
+          class="mac-dialog-button"
+          [disabled]="writing()"
+          (click)="cancelDelete()"
+          data-autofocus
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.photos.cancel') }}
         </button>
-        <button class="btn pri" [disabled]="writing()" (click)="deletePhoto()" type="button">
+        <button
+          class="mac-dialog-button"
+          [class.mac-dialog-button--destructive]="view() === recentlyDeleted"
+          [class.mac-dialog-button--primary]="view() !== recentlyDeleted"
+          [disabled]="writing()"
+          (click)="deletePhoto()"
+          tabindex="0"
+          type="button"
+        >
           {{ view() === recentlyDeleted ? i18n.t('apps.photos.delete') : i18n.t('apps.photos.remove') }}
         </button>
       </div>

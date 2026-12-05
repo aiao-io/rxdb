@@ -140,3 +140,46 @@ peerDependencyRules:
     react-dom>react: '18'
     react-reconciler>react: '18'
 strictPeerDependencies: false
+
+packageExtensions:
+  # Plait 的发布包共享 Angular 与 Slate 相关依赖，补齐未声明的运行时导入。
+  '@plait/angular-board@0.94.1':
+    dependencies:
+      '@plait/angular-text': 0.94.1
+      '@plait/common': 0.94.1
+      '@plait/core': 0.94.1
+      roughjs: ^4.6.6
+      rxjs: ^7.8.0
+      slate-angular: 22.0.2
+  '@plait/angular-text@0.94.1':
+    dependencies:
+      '@plait/text-plugins': 0.94.1
+      is-hotkey: ^0.2.0
+  '@plait/common@0.94.1':
+    dependencies:
+      '@plait/core': 0.94.1
+      is-hotkey: ^0.2.0
+      slate: 0.117.2
+  '@plait/draw@0.94.1':
+    dependencies:
+      '@plait/common': 0.94.1
+      '@plait/core': 0.94.1
+      '@plait/text-plugins': 0.94.1
+      is-hotkey: ^0.2.0
+      points-on-curve: ^1.0.0
+      slate: 0.117.2
+  '@plait/mind@0.94.1':
+    dependencies:
+      '@plait/common': 0.94.1
+      '@plait/core': 0.94.1
+      '@plait/layouts': 0.94.1
+      '@plait/text-plugins': 0.94.1
+      is-hotkey: ^0.2.0
+      points-on-curve: ^1.0.0
+      slate: 0.117.2
+  '@plait/text-plugins@0.94.1':
+    dependencies:
+      '@plait/common': 0.94.1
+      '@plait/core': 0.94.1
+      is-hotkey: ^0.2.0
+      slate: 0.117.2
