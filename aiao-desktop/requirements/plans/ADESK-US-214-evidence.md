@@ -33,3 +33,5 @@ AC#17 已验证本地工作树入口、克隆窗口和两个登记分支的离�
 同一套件补验 AC#17：真实 Claude SDK 通过回环模型夹具执行克隆，在远程保留未推送提交。桌面从已发布分支导入工作树，Aiao Code 能读原 README，但已提交到远程、未发布的文件没有进入本地工作树。之后未提交的 README 编辑正常回显；只在远程提交时仍保留回显，本地也提交同内容后才清理桌面行和编辑器归属。宿主端到端 5/5；两条用例都已纳入 `gateway-overlay-host-test`。未发布、未覆盖真实外网或异机 AC#12。[双构建指纹与实测结果](../evidence/2026-12-05/overlay-commit-cleanup-dual-build.json)
 
 `main-5RXSB3KH.js` 的实际工作树复验也通过 AC#14：等待提示可见，仅 Fetch 后仍在原 HEAD 并保留两条回显；Pull 后本地提交树的修改摘要、删除与干净工作树均匹配，桌面行与编辑器注入归属清空，README 草稿保留。验收行已关闭，AC#12 双机计时和阶段 C 依赖不因此关闭。[同指纹复验](../evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
+
+AC#14 已用桌面和 Aiao Code 的正式构建、真实网关与独立的 Git 工作树复验：看到等待提示后仅 Fetch，本地 HEAD 与回显不变；手动 Pull 后，按本地提交树核对修改与删除，清理覆盖行和编辑器注入，不影响无关草稿。[双构建复验](../evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)。AC#12 仍需真实双机校时采样，阶段 C 的依赖保持不变。

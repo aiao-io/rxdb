@@ -19,6 +19,13 @@
         "command": "node aiao-desktop/apps/tauri/offline-acceptance.mjs prepare"
       }
     },
+    "verify-offline-evidence": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/verify-offline-evidence.mjs"
+      }
+    },
     "verify-embedded-web": {
       "executor": "nx:run-commands",
       "cache": false,
