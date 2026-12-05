@@ -1,4 +1,4 @@
-import { Service, computed, inject } from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
 
 import { I18N } from '@aiao/rxdb-i18n-angular';
 
@@ -121,7 +121,11 @@ export class MessagesStore {
         limit: 1
       });
       if (existing) {
-        if (existing.threadId !== message.threadId || existing.text !== message.text || existing.sender !== message.sender)
+        if (
+          existing.threadId !== message.threadId ||
+          existing.text !== message.text ||
+          existing.sender !== message.sender
+        )
           throw new MessageSaveError('conflict', key => this.i18n.t(key));
         return;
       }

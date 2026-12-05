@@ -21,9 +21,7 @@ const SAMPLING = {
 
 type InferenceError = Extract<ChatWorkerEvent, { type: 'error' }>['reason'];
 type AssistantState =
-  | { kind: 'idle' | 'generating' }
-  | { kind: 'loading'; progress: number }
-  | { kind: 'error'; reason: InferenceError };
+  { kind: 'idle' | 'generating' } | { kind: 'loading'; progress: number } | { kind: 'error'; reason: InferenceError };
 
 const IDENTITY = [
   `You are ${LOCAL_ASSISTANT.name}, the local chat assistant. Your name is ${LOCAL_ASSISTANT.name}.`,

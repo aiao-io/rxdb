@@ -28,7 +28,9 @@ export class WidgetGallery {
     const collator = new Intl.Collator(this.i18n.locale());
     return this.defs
       .map(def => ({ ...def, name: this.i18n.t(def.labelKey) }))
-      .filter(def => [def.id, def.name, this.i18n.t(this.previewInfo[def.id].name)].some(term => normalize(term).includes(query)))
+      .filter(def =>
+        [def.id, def.name, this.i18n.t(this.previewInfo[def.id].name)].some(term => normalize(term).includes(query))
+      )
       .sort((a, b) => collator.compare(a.name, b.name));
   });
   protected readonly visible = computed(() => {
@@ -40,8 +42,11 @@ export class WidgetGallery {
   constructor() {
     const document = this.host.ownerDocument;
     const active = document.activeElement;
-    const opener = active instanceof HTMLElement && active !== document.body ? active : this.host.closest<HTMLElement>('#desktop');
-    afterNextRender(() => this.host.querySelector<HTMLInputElement>('input[type="search"]')?.focus({ preventScroll: true }));
+    const opener =
+      active instanceof HTMLElement && active !== document.body ? active : this.host.closest<HTMLElement>('#desktop');
+    afterNextRender(() =>
+      this.host.querySelector<HTMLInputElement>('input[type="search"]')?.focus({ preventScroll: true })
+    );
     inject(DestroyRef).onDestroy(() => {
       if (!opener?.isConnected) return;
       const focused = document.activeElement;

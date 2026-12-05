@@ -16,7 +16,9 @@
   color: var(--txt);
   background: color-mix(in srgb, var(--win) 63%, transparent);
   backdrop-filter: blur(42px) saturate(125%);
-  box-shadow: var(--shadow-win), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow:
+    var(--shadow-win),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
   animation: wg-slide-in 0.24s var(--e-out) both;
 }
 
@@ -226,7 +228,9 @@
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 6px;
   background: linear-gradient(#0575ea, #0068d9);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.18);
   color: #fff;
   font: inherit;
   font-weight: 500;

@@ -1,6 +1,13 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, ElementRef, input, linkedSignal, output, viewChild } from '@angular/core';
-import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, type SliderValueCommit } from '@ui-sdk/angular/slider';
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+  type SliderValueCommit
+} from '@ui-sdk/angular/slider';
 import { usePodcastsI18n } from '../../i18n/podcasts-catalog';
 import { useShelfI18n } from '../../i18n/shelf-catalog';
 import { Icon } from '../../shared/icon';

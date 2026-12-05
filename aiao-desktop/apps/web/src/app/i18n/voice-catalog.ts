@@ -4,7 +4,8 @@ export const VOICE_EN = {
   'voice.all': 'All Recordings',
   'voice.select': 'Select a recording',
   'voice.heading': 'New Recording',
-  'voice.scope': 'Record up to five minutes. Hiding the window stops recording. Saved recordings stay in Music on this desktop.',
+  'voice.scope':
+    'Record up to five minutes. Hiding the window stops recording. Saved recordings stay in Music on this desktop.',
   'voice.record': 'Record',
   'voice.recording': 'Recording from microphone',
   'voice.requesting': 'Waiting for microphone permission…',

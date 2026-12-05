@@ -28,9 +28,11 @@ function assistantWorker(loadNumber, firstPrompt, firstReply) {
       self.postMessage({ type: 'error', reason: 'generate', detail: 'Missing identity context' });
       return;
     }
-    const reply = history.length === 1 && history[0].content === firstPrompt ? firstReply :
-      history.length === 3 && history[0].content === firstPrompt && history[1].content === firstReply ?
-        'I remember our names.\n' + 'A longer reply stays inside its own bubble.\n'.repeat(35) : 'Missing chat history.';
+    const reply =
+      history.length === 1 && history[0].content === firstPrompt ? firstReply
+      : history.length === 3 && history[0].content === firstPrompt && history[1].content === firstReply ?
+        'I remember our names.\n' + 'A longer reply stays inside its own bubble.\n'.repeat(35)
+      : 'Missing chat history.';
     self.postMessage({ type: 'delta', content: reply });
     self.postMessage({ type: 'ready' });
   };
@@ -42,11 +44,13 @@ async function mockAssistantWorker(session) {
   );
   expect(workers).toHaveLength(1);
   let loads = 0;
-  await session.page.route(`**/${workers[0]}`, route => route.fulfill({
-    contentType: 'text/javascript',
-    headers: { 'Cross-Origin-Embedder-Policy': 'require-corp' },
-    body: `(${assistantWorker.toString()})(${++loads}, ${JSON.stringify(ASSISTANT_PROMPT)}, ${JSON.stringify(ASSISTANT_REPLY)});`
-  }));
+  await session.page.route(`**/${workers[0]}`, route =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      headers: { 'Cross-Origin-Embedder-Policy': 'require-corp' },
+      body: `(${assistantWorker.toString()})(${++loads}, ${JSON.stringify(ASSISTANT_PROMPT)}, ${JSON.stringify(ASSISTANT_REPLY)});`
+    })
+  );
   return () => loads;
 }
 
@@ -356,8 +360,11 @@ export const localMessages = {
     await expect(transcript().getByText(ASSISTANT_REPLY, { exact: true })).toBeVisible();
     expect(loads()).toBe(3);
     result.assistantOnDemandAndIdentity = true;
-    expect(await rows(`SELECT sender, text FROM "${MESSAGES}" WHERE thread_id = ? ORDER BY position`, [assistantId])).toEqual([
-      ['me', ASSISTANT_PROMPT], ['them', ASSISTANT_REPLY]
+    expect(
+      await rows(`SELECT sender, text FROM "${MESSAGES}" WHERE thread_id = ? ORDER BY position`, [assistantId])
+    ).toEqual([
+      ['me', ASSISTANT_PROMPT],
+      ['them', ASSISTANT_REPLY]
     ]);
     result.assistantRetryKeepsMessage = true;
     const assistantAxe = await new AxeBuilder({ page }).include('.win[data-app="messages"]').analyze();
@@ -372,10 +379,12 @@ export const localMessages = {
     await send().click();
     const longReply = transcript().locator('.bub:not(.me)').filter({ hasText: 'I remember our names.' });
     await expect(longReply).toBeVisible();
-    expect(await longReply.evaluate(bubble => {
-      const log = bubble.parentElement;
-      return bubble.clientHeight > log.clientHeight && bubble.scrollHeight <= bubble.clientHeight + 1;
-    })).toBe(true);
+    expect(
+      await longReply.evaluate(bubble => {
+        const log = bubble.parentElement;
+        return bubble.clientHeight > log.clientHeight && bubble.scrollHeight <= bubble.clientHeight + 1;
+      })
+    ).toBe(true);
     result.longReplyBubble = true;
     result.assistantPersistenceAndContext = true;
     await helpers.closeAll();

@@ -118,7 +118,9 @@ export class NotesApp {
     key => this.i18n.t(key)
   );
   protected readonly busy = signal(false);
-  protected readonly editable = computed(() => !this.busy() && !this.win.closePending() && this.editor.value() !== null);
+  protected readonly editable = computed(
+    () => !this.busy() && !this.win.closePending() && this.editor.value() !== null
+  );
   protected readonly actionError = signal('');
   protected readonly failure = computed(() => this.actionError() || this.editor.error());
   protected readonly folders = computed(() => [
@@ -512,7 +514,11 @@ export class NotesApp {
 
   private editorMenuItem(item: MenuEntry): MenuEntry {
     if (!isMenuCommand(item)) return item;
-    const command = item.id === 'u' ? 'undo' : item.id === 'r' ? 'redo' : item.id === 'a' ? 'selectAll' : null;
+    const command =
+      item.id === 'u' ? 'undo'
+      : item.id === 'r' ? 'redo'
+      : item.id === 'a' ? 'selectAll'
+      : null;
     if (!command) return item;
     return {
       ...item,

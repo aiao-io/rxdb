@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'vitest';
-import { type WorkbenchRemoteBatch } from './remote-worktree.js';
 import {
   createGatewayOverlaySource,
   type GatewayOverlayBinding,
   type OverlayHostPort
 } from './gateway-overlay-source.js';
+import { type WorkbenchRemoteBatch } from './remote-worktree.js';
 
 type Frame = Record<string, unknown>;
 

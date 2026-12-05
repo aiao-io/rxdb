@@ -106,8 +106,7 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
   {
     host: 'icons.duckduckgo.com',
     purpose: 'Website icons on Safari’s start page, sidebar, tabs and tab overview.',
-    sends:
-      'The host name of sites that use remote icons, such as en.wikipedia.org.',
+    sends: 'The host name of sites that use remote icons, such as en.wikipedia.org.',
     trigger: 'on-open',
     when: 'When Safari shows a site that uses a remote icon, including in favourites, recent sites and open tabs.',
     apps: ['Safari']

@@ -154,7 +154,9 @@
                 {{ i18n.t('apps.messages.assistantLoading', { percent: progress.percent, mb: model.downloadMB }) }}
               </span>
               <progress
-                [attr.aria-label]="i18n.t('apps.messages.assistantProgress', { model: model.name, mb: model.downloadMB })"
+                [attr.aria-label]="
+                  i18n.t('apps.messages.assistantProgress', { model: model.name, mb: model.downloadMB })
+                "
                 [value]="progress.percent"
                 max="100"
               ></progress>

@@ -167,10 +167,10 @@
         <button
           class="tbtn"
           [attr.aria-label]="i18n.t('apps.notes.checklist')"
-          [disabled]="!editable()"
-          [title]="i18n.t('apps.notes.checklist')"
           [attr.aria-pressed]="active().includes('taskList')"
           [class.on]="active().includes('taskList')"
+          [disabled]="!editable()"
+          [title]="i18n.t('apps.notes.checklist')"
           (click)="checklist()"
           data-check
           data-nodrag

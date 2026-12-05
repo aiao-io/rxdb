@@ -118,7 +118,7 @@ describe('源码里的外网主机与清单对账', () => {
   it('播客封面、音频和发布方重定向的主机都有披露', () => {
     const artwork = PODCASTS.map(show => new URL(show.artwork).host);
     const audio = PODCASTS.flatMap(show =>
-      show.episodes.flatMap(episode => episode.audio ? [new URL(episode.audio).host] : [])
+      show.episodes.flatMap(episode => (episode.audio ? [new URL(episode.audio).host] : []))
     );
     for (const host of artwork) expect(entryOf(host).trigger).toBe('on-open');
     for (const host of [...audio, ...PODCAST_AUDIO_REDIRECTS]) expect(entryOf(host).apps).toContain('Podcasts');
@@ -129,7 +129,7 @@ describe('源码里的外网主机与清单对账', () => {
       ...sourceFiles().flatMap(file => hostsIn(read(file))),
       ...webLlmHosts(),
       ...PODCAST_AUDIO_REDIRECTS,
-      ...PODCASTS.flatMap(show => show.episodes.flatMap(episode => episode.audio ? hostsIn(episode.audio) : []))
+      ...PODCASTS.flatMap(show => show.episodes.flatMap(episode => (episode.audio ? hostsIn(episode.audio) : [])))
     ]);
     const stale = [...REGISTERED].filter(host => !used.has(host)).sort();
     expect(stale).toEqual([]);
