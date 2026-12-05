@@ -39,6 +39,8 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | [test-all-log.spec.mjs](#test-all-log-specmjs)                              | 改 test-all-log 后                           | Node test runner，覆盖 `formatNxLog` / `parseNxLog` / `renderReport`                                          | `node --test scripts/test-all-log.spec.mjs`                                   |
 | [ci/plan-test-lanes.mjs](#ciplan-test-lanesmjs)                             | CI `setup` job                               | 按实测耗时把 test 项目 LPT 装箱成并行 lane，输出 `strategy.matrix` JSON                                       | `node scripts/ci/plan-test-lanes.mjs --projects=a,b,c`                        |
 | [ci/plan-test-lanes.spec.mjs](#ciplan-test-lanesspecmjs)                    | 改分桶算法后                                 | Node test runner，覆盖不丢不重 / 可复现 / Supabase 独立 lane / 新包告警                                       | `node --test scripts/ci/plan-test-lanes.spec.mjs`                             |
+| [ci/plan-e2e-jobs.mjs](#ciplan-e2e-jobsmjs)                                 | CI `setup` job                               | 把 e2e / e2e-remote 任务分到 job：短任务按 `E2E_GROUPS` 合并，重任务独占，输出 `strategy.matrix` JSON         | `node scripts/ci/plan-e2e-jobs.mjs --local=a --remote=b --desktop=false`      |
+| [ci/plan-e2e-jobs.spec.mjs](#ciplan-e2e-jobsspecmjs)                        | 改 e2e 分组后                                | Node test runner，覆盖不丢不重 / 分组退化 / Electron 独占与桌面过滤 / CLI 参数校验                            | `node --test scripts/ci/plan-e2e-jobs.spec.mjs`                               |
 | [ci/probe-nx-cloud.mjs](#ciprobe-nx-cloudmjs)                               | 手动（CI 已下线，云关停中）                  | 探测 Nx Cloud `/nx-cloud/ping`，fail-closed 输出 `NX_NO_CLOUD`                                                | `node scripts/ci/probe-nx-cloud.mjs`                                          |
 | [ci/probe-nx-cloud.spec.mjs](#ciprobe-nx-cloudspecmjs)                      | 改 Cloud 探测分类后                          | Node test runner，覆盖 2xx / FREE plan / 401 / 超时 / 缺 id                                                   | `node --test scripts/ci/probe-nx-cloud.spec.mjs`                              |
 | [runner.mjs](#runnermjs)                                                    | 内部依赖                                     | `spawn` 封装：彩色错误打印、参数透传                                                                          | `import { run } from './runner.mjs'`                                          |
@@ -338,6 +340,25 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   「重任务被拆散」「同输入同输出（matrix 必须可复现）」「输入顺序无关」「lane 名唯一」
   「未登记权重的新包照常调度且必须告警」「`label` 报出最重项目 +N 且唯一」。
 - **何时手动跑**：改了装箱算法、lane 数、Supabase 项目清单或 lane 展示名。
+
+### `ci/plan-e2e-jobs.mjs`
+
+- **触发**：`.github/workflows/ci-template.yml` 的 `setup` job；本地调试用
+  `node scripts/ci/plan-e2e-jobs.mjs --local=a-e2e,b-e2e --remote=c-e2e --desktop=true|false`。
+- **做什么**：把本次 affected 的 `e2e` / `e2e-remote` 任务分到 CI job。`E2E_GROUPS` 里登记的短任务合进
+  同一个 job、`--parallel=1` 串行跑；没登记的任务（angular / react / vue 这类重任务、新增的 e2e 应用）各自独占。
+  `dev-rxdb-electron-e2e` 永远独占（workflow 里的 SUID 沙箱步骤按单项目写死），`--desktop=false` 时跳过。
+- **为什么要分组**：GitHub 免费计划同时最多 20 个 Linux job。一个任务一个 job 时一轮 CI 有 30 多个 job，
+  单个 PR 就会自己排队；一半 e2e 只跑 1~4 分钟，却各付约 1 分钟的 checkout + install。
+- **改它要同步改什么**：分组依据是脚本头注释里的实测耗时；某组合计超过最慢 test lane（约 20 分钟）时拆开，
+  否则会拉长关键路径。
+
+### `ci/plan-e2e-jobs.spec.mjs`
+
+- **触发**：`node --test scripts/ci/plan-e2e-jobs.spec.mjs`。
+- **做什么**：覆盖「每个 (项目, target) 恰好一个 job」「组内只剩一个时退化成单独 job」「Electron 独占与桌面过滤」
+  「同输入同输出」「key 文件名安全」「`--desktop` 只收 true / false」。
+- **何时手动跑**：改了分组表、label 规则或 CLI 参数。
 
 ### `ci/probe-nx-cloud.mjs`
 
