@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 合入远端 Web 手势改动
+
+合入远端 `9f366f4e8` 并解决 `main.ts` 的冲突：保留 Finder 并行预热，只在浏览器启用手势限制。补齐现行冒烟清单的三项手势与 Stocks 行情声明，夹具自检 103 项通过。干净工作区最初没有 Orbit 输出，Web 构建未发现 Orbit 项目边；显式登记后，Web 构建自行调度 Orbit 并通过。新产物 `main-QRB4QM4E.js` 通过 lint、类型检查、四项固定字节门禁，Chromium 外壳和 Stocks 首轮 2/2。旧冷启动与原生证据仅适用各自摘要，不移作新版证据。[合并、失败与复验](evidence/2026-12-05/responsive-remote-wheel-integration.json)
+
 ## 2026-12-05 macOS 最新候选联网重开与 Web 冷启动
 
 使用与已留存空白套件逐字节相同的 `0.1.2` 签名应用，另建空测试 HOME，联网验证原生 `tauri://localhost`、本地登录、访达和内置文本编辑。在 Documents 存稿后正常退出，再启动同一副本读回精确正文；两次退出均为 0，两个 SQLite 库快检均为 `ok`，189 条文件记录和 97 个文件体的摘要在两次退出后保持一致。预留套件未打开；这不是整机断网或正式签名包验收。[包摘要与两次运行结果](evidence/2026-12-05/macos-responsive-merge-runtime-reopen.json)
