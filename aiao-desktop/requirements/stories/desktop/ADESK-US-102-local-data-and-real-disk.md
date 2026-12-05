@@ -82,6 +82,8 @@ Git 验收对应 `disk-terminal` 组的 `diskState.gitCommandsWork`、`diskState
 
 `worldClock.cityRetry` 覆盖城市写入及删除重试，`clockAlarms.retry`、`clockAlarms.reload` 与 `clockAlarms.failedToggle` 覆盖闹钟写入重试、编辑后重载及开关写入失败。
 
+2026-12-05 的 `localFaceTime.scope` 检查练习通话入口及窗口和表单的文案精简。`musicPlayback.retry` 检查音乐页的文案精简与播放失败重试。见 [FaceTime 冒烟](../../../apps/e2e/src/groups/local-facetime.mjs)及[音乐冒烟](../../../apps/e2e/src/groups/music-playback.mjs)。
+
 ## 技术笔记
 
 - 写操作经 [file-system.ts](../../../apps/web/src/app/services/file-system.ts) 的串行队列进入 [rxdb-disk-store.ts](../../../apps/web/src/app/disk/rxdb-disk-store.ts)：先写文件体、再写行，行写失败就删掉刚写的文件体。界面读的那棵树由 `DesktopFile` 的活查询组装，谁改了文件行，Finder、桌面与 Dock 都跟着变。

@@ -213,14 +213,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+.monitor-toolbar .monitor-picker {
+  grid-area: views;
+  display: none;
+}
+
 @container (width < 740px) {
   .monitor-toolbar {
-    grid-template:
-      'lights title title'
-      'views views search' / auto minmax(0, 1fr) minmax(110px, 0.6fr);
-    gap: 8px 10px;
-    height: auto;
-    padding-block: 9px 8px;
+    grid-template: 'lights views search' / auto auto minmax(0, 1fr);
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .monitor-title {
+    display: none;
   }
 
   .monitor-tabs button {
@@ -228,24 +234,20 @@
   }
 }
 
-@container (width < 500px) {
-  .monitor-toolbar {
-    grid-template:
-      'lights title'
-      'views views'
-      'search search' / auto minmax(0, 1fr);
-    padding-inline: 10px;
+@container (width < 520px) {
+  .monitor-toolbar .monitor-picker {
+    display: flex;
   }
-}
 
-@container (width < 350px) {
   .monitor-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    height: auto;
+    display: none;
   }
 
-  .monitor-tabs button {
-    min-height: 24px;
+  .monitor-search {
+    height: 36px;
+  }
+
+  .monitor-search input {
+    font-size: 16px;
   }
 }

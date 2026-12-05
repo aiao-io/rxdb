@@ -220,60 +220,39 @@ export class FreeformApp {
   }
 
   protected shapes(event: MouseEvent): void {
-    const shapes = [
-      { id: 'rectangle', ...FREEFORM_TOOL_SHORTCUTS.r, key: 'R' },
-      { id: 'round', label: 'apps.freeform.roundRectangle', pointer: BasicShapes.roundRectangle },
-      { id: 'circle', ...FREEFORM_TOOL_SHORTCUTS.o, key: 'O' },
-      { id: 'triangle', label: 'apps.freeform.triangle', pointer: BasicShapes.triangle },
-      { id: 'diamond', label: 'apps.freeform.diamond', pointer: BasicShapes.diamond }
-    ];
-    this.menu(
-      event,
-      'apps.freeform.insertShape',
-      shapes.map(({ pointer, label, ...item }) => ({
-        ...item,
-        label: this.i18n.t(label),
-        run: () => this.surface()?.choose(pointer)
-      }))
-    );
+    this.menu(event, 'apps.freeform.insertShape', this.shapeItems());
   }
 
   protected palette(event: MouseEvent): void {
-    this.menu(event, 'apps.freeform.draw', [
-      ...PENS.map(({ color, label }) => ({
-        id: color,
-        label: this.i18n.t(label),
-        checked: this.surface()?.penColor() === color,
-        run: () => this.surface()?.pen(color)
-      })),
-      '-',
-      { id: 'eraser', label: this.i18n.t('apps.freeform.eraser'), key: 'E', run: () => this.surface()?.erase() }
-    ]);
+    this.menu(event, 'apps.freeform.draw', this.penItems());
   }
 
   protected options(event: MouseEvent): void {
-    const current = this.active();
-    if (!current) return;
-    const anchor = event.currentTarget as HTMLElement;
-    this.menu(event, 'apps.freeform.options', [
+    this.menu(event, 'apps.freeform.options', this.boardOptions(event.currentTarget as HTMLElement));
+  }
+
+  protected canvasTools(event: MouseEvent, upload: HTMLInputElement): void {
+    this.menu(event, 'apps.freeform.canvasTools', [
+      { id: 'select', label: this.i18n.t('apps.freeform.select'), run: () => this.surface()?.select() },
+      { id: 'hand', label: this.i18n.t('apps.freeform.hand'), run: () => this.surface()?.hand() },
+      { id: 'pen', label: this.i18n.t('apps.freeform.draw'), run: () => this.surface()?.pen() },
+      { id: 'palette', label: this.i18n.t('apps.freeform.penColors'), submenu: this.penItems() },
+      { id: 'sticky', label: this.i18n.t('apps.freeform.insertSticky'), run: () => this.surface()?.sticky() },
+      { id: 'shape', label: this.i18n.t('apps.freeform.insertShape'), submenu: this.shapeItems() },
+      { id: 'text', label: this.i18n.t('apps.freeform.insertText'), run: () => this.surface()?.text() },
+      { id: 'mind', label: this.i18n.t('apps.freeform.insertMindMap'), run: () => this.surface()?.mind() },
       {
-        id: 'favorite',
-        label: this.i18n.t('apps.freeform.favorite'),
-        checked: current.board.favorite,
-        run: () => void this.favorite(current)
-      },
-      {
-        id: 'export',
-        label: this.i18n.t('apps.freeform.exportPng'),
-        disabled: !this.elementCount(),
-        run: () => void this.exportPng()
+        id: 'media',
+        label: this.i18n.t('apps.freeform.insertMedia'),
+        disabled: this.busy(),
+        run: () => upload.click()
       },
       '-',
       {
-        id: 'clear',
-        label: this.i18n.t('apps.freeform.clearBoard'),
-        disabled: !this.elementCount() || this.writing(),
-        run: () => this.clear(anchor)
+        id: 'options',
+        label: this.i18n.t('apps.freeform.options'),
+        disabled: this.busy(),
+        submenu: this.boardOptions(event.currentTarget as HTMLElement)
       }
     ]);
   }
@@ -403,6 +382,60 @@ export class FreeformApp {
       link.download = `${this.title()}.png`;
       link.click();
     });
+  }
+
+  private shapeItems(): MenuEntry[] {
+    const shapes = [
+      { id: 'rectangle', ...FREEFORM_TOOL_SHORTCUTS.r, key: 'R' },
+      { id: 'round', label: 'apps.freeform.roundRectangle', pointer: BasicShapes.roundRectangle },
+      { id: 'circle', ...FREEFORM_TOOL_SHORTCUTS.o, key: 'O' },
+      { id: 'triangle', label: 'apps.freeform.triangle', pointer: BasicShapes.triangle },
+      { id: 'diamond', label: 'apps.freeform.diamond', pointer: BasicShapes.diamond }
+    ];
+    return shapes.map(({ pointer, label, ...item }) => ({
+      ...item,
+      label: this.i18n.t(label),
+      run: () => this.surface()?.choose(pointer)
+    }));
+  }
+
+  private penItems(): MenuEntry[] {
+    return [
+      ...PENS.map(({ color, label }) => ({
+        id: color,
+        label: this.i18n.t(label),
+        checked: this.surface()?.penColor() === color,
+        run: () => this.surface()?.pen(color)
+      })),
+      '-',
+      { id: 'eraser', label: this.i18n.t('apps.freeform.eraser'), key: 'E', run: () => this.surface()?.erase() }
+    ];
+  }
+
+  private boardOptions(anchor: HTMLElement): MenuEntry[] {
+    const current = this.active();
+    if (!current) return [];
+    return [
+      {
+        id: 'favorite',
+        label: this.i18n.t('apps.freeform.favorite'),
+        checked: current.board.favorite,
+        run: () => void this.favorite(current)
+      },
+      {
+        id: 'export',
+        label: this.i18n.t('apps.freeform.exportPng'),
+        disabled: !this.elementCount(),
+        run: () => void this.exportPng()
+      },
+      '-',
+      {
+        id: 'clear',
+        label: this.i18n.t('apps.freeform.clearBoard'),
+        disabled: !this.elementCount() || this.writing(),
+        run: () => this.clear(anchor)
+      }
+    ];
   }
 
   private menu(event: MouseEvent, label: string, items: readonly MenuEntry[]): void {

@@ -124,7 +124,9 @@ export class NotesApp {
     key => this.i18n.t(key)
   );
   protected readonly busy = signal(false);
-  protected readonly editable = computed(() => !this.busy() && !this.win.closePending() && this.editor.value() !== null);
+  protected readonly editable = computed(
+    () => !this.busy() && !this.win.closePending() && this.editor.value() !== null
+  );
   protected readonly actionError = signal('');
   protected readonly failure = computed(() => this.actionError() || this.editor.error());
   protected readonly folders = computed(() => [
@@ -141,6 +143,7 @@ export class NotesApp {
   protected readonly query = signal('');
   protected readonly selected = signal<string | null>(null);
   protected readonly sidebar = signal(true);
+  protected readonly compactFolders = signal(false);
   /** 列表排序：默认编辑日期（新到旧）。 */
   protected readonly sort = signal<NoteSort>('edited');
   protected readonly active = signal<readonly string[]>([], { equal: sameList });
@@ -379,6 +382,10 @@ export class NotesApp {
     });
   }
 
+  protected toggleCompactFolders(): void {
+    this.compactFolders.update(open => !open);
+  }
+
   protected toggleSidebar(): void {
     this.sidebar.update(visible => !visible);
   }
@@ -549,7 +556,11 @@ export class NotesApp {
 
   private editorMenuItem(item: MenuEntry): MenuEntry {
     if (!isMenuCommand(item)) return item;
-    const command = item.id === 'u' ? 'undo' : item.id === 'r' ? 'redo' : item.id === 'a' ? 'selectAll' : null;
+    const command =
+      item.id === 'u' ? 'undo'
+      : item.id === 'r' ? 'redo'
+      : item.id === 'a' ? 'selectAll'
+      : null;
     if (!command) return item;
     return {
       ...item,

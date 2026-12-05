@@ -54,6 +54,8 @@ capabilities: []
 
 GPU 整组未通过：报告中 `pointerLocked=false`，Chrome 未成为活动应用，前台为 macOS 登录窗口。此结果不证明真实鼠标锁定、物理输入或 GPU 完整验收；这些不在本故事范围内。
 
+2026-12-05 的 `runtimeActivity.realWindows` 同时验证内存页脚显示驻留内存估计说明。见 [运行状态冒烟](../../../apps/e2e/src/groups/runtime-activity.mjs)。
+
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/services/`

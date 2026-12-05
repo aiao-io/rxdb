@@ -2523,48 +2523,48 @@
   color: var(--gd-del-fg);
 }
 
-@media (max-width: 900px) {
+@container app-window (width < 900px) {
   .gh-auth-pat,
-  .gh-branch-create input {
+  .gh-branch-create input,
+  .gh-toolbar-handle {
     display: none;
   }
 
-  .gh-worktree-section,
-  [data-github-toolbar-resizer='worktree'] {
-    display: none;
+  .gh-toolbar :is(.gh-toolbar-section, .gd-toolbar-section) {
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 0;
   }
 
-  .gh-sync-section {
-    min-width: 118px;
+  .gh-worktree-menu {
+    left: 0;
+    width: min(365px, 100%);
+  }
+
+  .gh-toolbar .gh-sync-section {
+    flex: 0 0 auto;
+  }
+
+  .gh-sync-button {
+    width: 42px;
+    justify-content: center;
+  }
+
+  .gh-sync-button .gh-toolbar-copy {
+    display: none;
   }
 }
 
-@media (max-width: 700px) {
-  .gh-toolbar {
-    min-height: 92px;
-    flex-wrap: wrap;
+@container app-window (width < 700px) {
+  :is(.gh-toolbar-section, .gd-toolbar-section) > :is(.gd-toolbar-select, .gd-toolbar-refresh) {
+    gap: 3px;
+    padding-inline: 4px;
   }
 
-  .gh-toolbar-section,
-  .gh-toolbar-handle {
-    height: 46px;
-  }
-
-  .gh-repository-section {
-    width: 50% !important;
-    min-width: 0;
-  }
-
-  .gh-branch-section {
-    width: 50% !important;
-    flex: 0 0 50%;
-    min-width: 0;
-    max-width: none;
-  }
-
-  .gh-sync-section {
-    width: 50%;
-    flex: 0 0 50%;
+  :is(.gh-toolbar-section, .gd-toolbar-section) > .gd-toolbar-select:not(.gh-sync-options) > .gh-toolbar-chevron,
+  .gh-toolbar-copy small {
+    display: none;
   }
 
   .gh-workspace {

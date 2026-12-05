@@ -14,7 +14,6 @@ import { PopoverService } from '../../services/popover';
   template: `
     <form (submit)="$event.preventDefault(); go(field.value)">
       <h2>{{ i18n.t('apps.facetime.newFaceTime') }}</h2>
-      <p>{{ i18n.t('apps.facetime.scope') }}</p>
       <label
         >{{ i18n.t('apps.facetime.nameOrEmail') }}
         <input #field [disabled]="busy()" autocomplete="off" required />

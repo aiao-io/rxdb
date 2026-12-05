@@ -129,7 +129,7 @@ export const runtimeActivity = {
     await search.clear();
     await monitor.getByRole('button', { name: 'Memory', exact: true }).click();
     await expect(monitor.getByRole('table', { name: 'Memory usage' })).toBeVisible();
-    await expect(monitor.locator('[data-activity-metric-note]')).toContainText('Demo readings');
+    await expect(monitor.locator('[data-activity-metric-note]')).toHaveText('Resident memory estimate.');
     await monitor.getByRole('button', { name: 'Windows', exact: true }).click();
     result.realWindows = true;
 

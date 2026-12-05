@@ -49,7 +49,7 @@
       @if (active()) {
         <div class="ff-actions" [attr.aria-label]="i18n.t('apps.freeform.canvasTools')" data-nodrag role="group">
           <button
-            class="ff-icon"
+            class="ff-icon ff-primary-tool"
             [attr.aria-label]="i18n.t('apps.freeform.select')"
             [attr.aria-pressed]="surface()?.pointer() === 'selection'"
             [disabled]="!ready()"
@@ -62,7 +62,7 @@
             <svg lucideMousePointer2></svg>
           </button>
           <button
-            class="ff-icon"
+            class="ff-icon ff-primary-tool"
             [attr.aria-label]="i18n.t('apps.freeform.hand')"
             [attr.aria-pressed]="surface()?.pointer() === 'hand'"
             [disabled]="!ready()"
@@ -171,12 +171,23 @@
             hidden
             type="file"
           />
+          <button
+            class="ff-icon ff-tools-trigger"
+            [attr.aria-label]="i18n.t('apps.freeform.canvasTools')"
+            [disabled]="!ready()"
+            (click)="canvasTools($event, upload)"
+            aria-haspopup="menu"
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-ellipsis"></svg>
+          </button>
         </div>
       }
       <div class="ff-end" data-nodrag>
         @if (active()) {
           <button
-            class="ff-icon"
+            class="ff-icon ff-wide-options"
             [attr.aria-label]="i18n.t('apps.freeform.options')"
             [disabled]="!ready() || busy()"
             [title]="i18n.t('apps.freeform.options')"

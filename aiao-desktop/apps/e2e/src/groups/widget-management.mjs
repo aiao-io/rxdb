@@ -10,6 +10,7 @@ export const widgetManagement = {
   description: '桌面小组件右键移除、编辑小组件模式、小组件库加回与拖拽换序',
   keys: [
     'widgetManagement.initialOrder',
+    'widgetManagement.desktopGlass',
     'widgetManagement.removeViaContextMenu',
     'widgetManagement.editModeOpens',
     'widgetManagement.galleryLayout',
@@ -39,6 +40,25 @@ export const widgetManagement = {
 
     await expect(slots).toHaveCount(3);
     checks.initialOrder = (await order()).join(',') === 'calendar,weather,stocks';
+    checks.desktopGlass = await slots.locator('.wgt').evaluateAll(cards => {
+      const root = document.documentElement;
+      const initialTheme = root.dataset.theme;
+      const hasGlass = (theme, tint) => {
+        root.dataset.theme = theme;
+        return (
+          cards.length === 3 &&
+          cards.every(card => {
+            const { backgroundColor, backdropFilter } = getComputedStyle(card);
+            return backgroundColor === tint && backdropFilter.includes('blur(');
+          })
+        );
+      };
+      try {
+        return hasGlass('light', 'rgba(255, 255, 255, 0.54)') && hasGlass('dark', 'rgba(30, 30, 32, 0.6)');
+      } finally {
+        root.dataset.theme = initialTheme;
+      }
+    });
 
     /* 右键小组件 → Remove Widget：该小组件消失，其余顺序不变。 */
     await page.locator('#dwidgets [data-widget="stocks"]').click({ button: 'right' });

@@ -1,13 +1,15 @@
 <div class="wb">
   <div class="ph">
+    <app-traffic-lights class="ph-lights" />
     <app-resizable-sidebar
       class="sbar ph-sidebar"
+      [class.ph-sidebar-open]="compactSidebar()"
       [contentMinWidth]="360"
       [sidebarMinWidth]="150"
       data-drag
       role="complementary"
     >
-      <div class="sb-top"><app-traffic-lights /></div>
+      <div class="sb-top"></div>
       <nav class="ph-sidebar-scroll sidebar-scroll scroll" [attr.aria-label]="i18n.t('apps.photos.photos')" data-nodrag>
         <div class="grp">
           <div class="gh">{{ i18n.t('apps.photos.photos') }}</div>
@@ -126,6 +128,20 @@
               </button>
             }
           </div>
+          <div class="toolbar-picker ph-group-picker" data-nodrag>
+            <svg appIcon="g-grid"></svg>
+            <svg appIcon="g-chev-d"></svg>
+            <select
+              #groupSelect
+              [attr.aria-label]="i18n.t('shell.menu.sectionView')"
+              (change)="setGroup(groups[groupSelect.selectedIndex].name)"
+              tabindex="0"
+            >
+              @for (item of groups; track item.name) {
+                <option [selected]="group() === item.name" [value]="item.name">{{ i18n.t(item.key) }}</option>
+              }
+            </select>
+          </div>
         }
         <div class="ph-toolbar-actions">
           @if (!detail() && view() === recentlyDeleted) {
@@ -188,6 +204,18 @@
             type="button"
           >
             <svg appIcon="g-share"></svg>
+          </button>
+          <button
+            class="tbtn ph-more-tools"
+            #moreButton
+            [attr.aria-label]="i18n.t('shell.menu.moreActions')"
+            (click)="toolbarMenu(moreButton, $event)"
+            aria-haspopup="menu"
+            data-nodrag
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-ellipsis"></svg>
           </button>
           <div class="sfield ph-search" data-nodrag>
             <span><svg appIcon="g-search"></svg></span>

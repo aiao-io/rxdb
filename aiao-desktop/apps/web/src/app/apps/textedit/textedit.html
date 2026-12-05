@@ -10,123 +10,145 @@
 <div class="te-sr" aria-live="polite" role="status">{{ statusLabel() }}</div>
 @if (rich()) {
   <div class="te-toolbar" [attr.aria-label]="i18n.t('apps.textedit.toolbar')" role="toolbar">
-    <select
-      class="te-font"
-      #font
-      [attr.aria-label]="i18n.t('apps.textedit.font')"
-      [disabled]="blocked()"
-      [value]="format().font"
-      (change)="apply('fontName', font.value)"
+    <button
+      class="tbtn te-scroll-tools"
+      [attr.aria-label]="i18n.t('apps.textedit.toolbarScrollLeft')"
+      (click)="tools.scrollBy({ left: -tools.clientWidth })"
+      data-nodrag
+      tabindex="0"
+      type="button"
     >
-      @for (name of fonts; track name) {
-        <option [selected]="name === format().font" [value]="name">{{ name }}</option>
-      }
-    </select>
-    <select
-      class="te-style"
-      #style
-      [attr.aria-label]="i18n.t('apps.textedit.fontStyle')"
-      [disabled]="blocked()"
-      [value]="format().style"
-      (change)="changeStyle(style.value)"
-    >
-      <option value="regular">{{ i18n.t('apps.textedit.regular') }}</option>
-      <option value="bold">{{ i18n.t('apps.textedit.bold') }}</option>
-      <option value="italic">{{ i18n.t('apps.textedit.italic') }}</option>
-      <option value="bold-italic">{{ i18n.t('apps.textedit.boldItalic') }}</option>
-    </select>
-    <select
-      class="te-size"
-      #size
-      [attr.aria-label]="i18n.t('apps.textedit.fontSize')"
-      [disabled]="blocked()"
-      [value]="format().size"
-      (change)="apply('fontSize', size.value)"
-    >
-      <option [selected]="!format().size" disabled value="">12</option>
-      @for (size of sizes; track size; let index = $index) {
-        <option [value]="index + 1">{{ size }}</option>
-      }
-    </select>
-    <input
-      class="te-color"
-      #textColor
-      [attr.aria-label]="i18n.t('apps.textedit.textColor')"
-      [disabled]="blocked()"
-      [title]="i18n.t('apps.textedit.textColor')"
-      [value]="format().color"
-      (change)="apply('foreColor', textColor.value)"
-      type="color"
-    />
-    <input
-      class="te-color"
-      #backgroundColor
-      [attr.aria-label]="i18n.t('apps.textedit.backgroundColor')"
-      [disabled]="blocked()"
-      [title]="i18n.t('apps.textedit.backgroundColor')"
-      [value]="format().highlight"
-      (change)="apply('hiliteColor', backgroundColor.value)"
-      type="color"
-    />
-    <div class="te-segment" [attr.aria-label]="i18n.t('apps.textedit.fontStyle')" role="group">
-      @for (item of styles; track item.value) {
-        <button
-          [attr.aria-label]="i18n.t(item.label)"
-          [attr.aria-pressed]="format().active.includes(item.value)"
-          [class]="'te-' + item.value"
-          [disabled]="blocked()"
-          [title]="i18n.t(item.label)"
-          (click)="apply(item.value)"
-          (mousedown)="$event.preventDefault()"
-          tabindex="0"
-          type="button"
-        >
-          {{ item.glyph }}
-        </button>
-      }
+      <svg appIcon="g-chev-l"></svg>
+    </button>
+    <div class="te-tools" #tools>
+      <select
+        class="te-font"
+        #font
+        [attr.aria-label]="i18n.t('apps.textedit.font')"
+        [disabled]="blocked()"
+        [value]="format().font"
+        (change)="apply('fontName', font.value)"
+      >
+        @for (name of fonts; track name) {
+          <option [selected]="name === format().font" [value]="name">{{ name }}</option>
+        }
+      </select>
+      <select
+        class="te-style"
+        #style
+        [attr.aria-label]="i18n.t('apps.textedit.fontStyle')"
+        [disabled]="blocked()"
+        [value]="format().style"
+        (change)="changeStyle(style.value)"
+      >
+        <option value="regular">{{ i18n.t('apps.textedit.regular') }}</option>
+        <option value="bold">{{ i18n.t('apps.textedit.bold') }}</option>
+        <option value="italic">{{ i18n.t('apps.textedit.italic') }}</option>
+        <option value="bold-italic">{{ i18n.t('apps.textedit.boldItalic') }}</option>
+      </select>
+      <select
+        class="te-size"
+        #size
+        [attr.aria-label]="i18n.t('apps.textedit.fontSize')"
+        [disabled]="blocked()"
+        [value]="format().size"
+        (change)="apply('fontSize', size.value)"
+      >
+        <option [selected]="!format().size" disabled value="">12</option>
+        @for (size of sizes; track size; let index = $index) {
+          <option [value]="index + 1">{{ size }}</option>
+        }
+      </select>
+      <input
+        class="te-color"
+        #textColor
+        [attr.aria-label]="i18n.t('apps.textedit.textColor')"
+        [disabled]="blocked()"
+        [title]="i18n.t('apps.textedit.textColor')"
+        [value]="format().color"
+        (change)="apply('foreColor', textColor.value)"
+        type="color"
+      />
+      <input
+        class="te-color"
+        #backgroundColor
+        [attr.aria-label]="i18n.t('apps.textedit.backgroundColor')"
+        [disabled]="blocked()"
+        [title]="i18n.t('apps.textedit.backgroundColor')"
+        [value]="format().highlight"
+        (change)="apply('hiliteColor', backgroundColor.value)"
+        type="color"
+      />
+      <div class="te-segment" [attr.aria-label]="i18n.t('apps.textedit.fontStyle')" role="group">
+        @for (item of styles; track item.value) {
+          <button
+            [attr.aria-label]="i18n.t(item.label)"
+            [attr.aria-pressed]="format().active.includes(item.value)"
+            [class]="'te-' + item.value"
+            [disabled]="blocked()"
+            [title]="i18n.t(item.label)"
+            (click)="apply(item.value)"
+            (mousedown)="$event.preventDefault()"
+            tabindex="0"
+            type="button"
+          >
+            {{ item.glyph }}
+          </button>
+        }
+      </div>
+      <div class="te-segment" [attr.aria-label]="i18n.t('apps.textedit.alignment')" role="group">
+        @for (item of alignments; track item.value) {
+          <button
+            [attr.aria-label]="i18n.t(item.label)"
+            [attr.aria-pressed]="format().active.includes(item.value)"
+            [disabled]="blocked()"
+            [title]="i18n.t(item.label)"
+            (click)="apply(item.value)"
+            (mousedown)="$event.preventDefault()"
+            tabindex="0"
+            type="button"
+          >
+            <span class="te-align" [attr.data-align]="item.value" aria-hidden="true"></span>
+          </button>
+        }
+      </div>
+      <select
+        class="te-spacing"
+        #spacing
+        [attr.aria-label]="i18n.t('apps.textedit.lineSpacing')"
+        [disabled]="blocked()"
+        [title]="i18n.t('apps.textedit.lineSpacing')"
+        [value]="format().spacing"
+        (change)="changeSpacing(spacing.value)"
+      >
+        <option value="1">1.0</option>
+        <option value="1.5">1.5</option>
+        <option value="2">2.0</option>
+      </select>
+      <select
+        class="te-list"
+        #list
+        [attr.aria-label]="i18n.t('apps.textedit.listStyle')"
+        [disabled]="blocked()"
+        [title]="i18n.t('apps.textedit.listStyle')"
+        (change)="apply(list.value); list.value = ''"
+        value=""
+      >
+        <option selected value="">☷</option>
+        <option value="insertUnorderedList">{{ i18n.t('apps.textedit.bullets') }}</option>
+        <option value="insertOrderedList">{{ i18n.t('apps.textedit.numberedList') }}</option>
+      </select>
     </div>
-    <div class="te-segment" [attr.aria-label]="i18n.t('apps.textedit.alignment')" role="group">
-      @for (item of alignments; track item.value) {
-        <button
-          [attr.aria-label]="i18n.t(item.label)"
-          [attr.aria-pressed]="format().active.includes(item.value)"
-          [disabled]="blocked()"
-          [title]="i18n.t(item.label)"
-          (click)="apply(item.value)"
-          (mousedown)="$event.preventDefault()"
-          tabindex="0"
-          type="button"
-        >
-          <span class="te-align" [attr.data-align]="item.value" aria-hidden="true"></span>
-        </button>
-      }
-    </div>
-    <select
-      class="te-spacing"
-      #spacing
-      [attr.aria-label]="i18n.t('apps.textedit.lineSpacing')"
-      [disabled]="blocked()"
-      [title]="i18n.t('apps.textedit.lineSpacing')"
-      [value]="format().spacing"
-      (change)="changeSpacing(spacing.value)"
+    <button
+      class="tbtn te-scroll-tools"
+      [attr.aria-label]="i18n.t('apps.textedit.toolbarScrollRight')"
+      (click)="tools.scrollBy({ left: tools.clientWidth })"
+      data-nodrag
+      tabindex="0"
+      type="button"
     >
-      <option value="1">1.0</option>
-      <option value="1.5">1.5</option>
-      <option value="2">2.0</option>
-    </select>
-    <select
-      class="te-list"
-      #list
-      [attr.aria-label]="i18n.t('apps.textedit.listStyle')"
-      [disabled]="blocked()"
-      [title]="i18n.t('apps.textedit.listStyle')"
-      (change)="apply(list.value); list.value = ''"
-      value=""
-    >
-      <option selected value="">☷</option>
-      <option value="insertUnorderedList">{{ i18n.t('apps.textedit.bullets') }}</option>
-      <option value="insertOrderedList">{{ i18n.t('apps.textedit.numberedList') }}</option>
-    </select>
+      <svg appIcon="g-chev-r"></svg>
+    </button>
   </div>
   @if (ruler()) {
     <div class="te-ruler" aria-hidden="true" data-te-ruler>

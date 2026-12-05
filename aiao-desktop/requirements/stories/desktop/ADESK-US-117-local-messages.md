@@ -28,7 +28,7 @@ capabilities: []
 
 | # | 前置条件 | 操作 | 预期结果 | 状态 |
 | --- | --- | --- | --- | --- |
-| 1 | 打开普通会话与详情 | 查看说明、发送消息 | 追加本地记录，远程通话和文件发送入口保持禁用 | ✅ |
+| 1 | 打开普通会话 | 查看详情、发送消息 | 详情展示名称和消息数，发送追加本地记录，通话和文件发送入口显示为禁用 | ✅ |
 | 2 | 两个会话有不同输入 | 切换、搜索、发送 | 保留各自输入，仅清空提交成功的一条 | ✅ |
 | 3 | 存储失败或写入等待 | 发送、重试、关闭 | 失败保留原文，重试只写一条，关闭等待提交中的写入 | ✅ |
 | 4 | 有未发送内容 | 关闭或刷新 | 正常关闭或刷新，已提交的消息可以恢复 | ✅ |
@@ -39,7 +39,7 @@ capabilities: []
 
 ## 验收证据
 
-- `local-messages` 检查组覆盖普通会话说明、输入隔离、真正的 SQLite 写入失败与重试、关闭等待、刷新恢复、边栏与 axe。[正式构建冒烟](../../../apps/e2e/src/groups/local-messages.mjs)
+- `localMessages.localScopeAndDetails` 检查会话详情的消息数、文案精简及通话和文件发送入口的禁用状态。`local-messages` 另覆盖输入隔离、SQLite 写入失败与重试、关闭等待、刷新恢复、边栏与 axe。[正式构建冒烟](../../../apps/e2e/src/groups/local-messages.mjs)
 - `localMessages.assistantOnDemandAndIdentity`、`localMessages.assistantRetryKeepsMessage` 和 `localMessages.assistantPersistenceAndContext` 使用 Worker 夹具验证加载时机、双方名字、失败重试与刷新后的真实本地记录。模型源与 GPU 实测入口见 [本地模型聊天](./ADESK-US-133-local-chat.md)。
 - `localMessages.cancelModelDownload` 和 `localMessages.longReplyBubble` 验证下载体积、取消和长回复的布局。
 - `a11y.messages` 验证会话分隔线和发送按钮的可访问名称、键盘调整边栏及键盘发送。[无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)

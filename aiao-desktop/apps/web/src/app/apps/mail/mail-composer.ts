@@ -97,7 +97,7 @@ export class MailComposer {
     this.notice.set('');
     if (!(await this.editor.save())) return;
     if (active?.id === this.popover.active()?.id) this.hide();
-    this.toast.show('apps.mail.draftSavedLocally');
+    this.toast.show('apps.mail.draftSaved');
   }
 
   async saveCopy(): Promise<void> {

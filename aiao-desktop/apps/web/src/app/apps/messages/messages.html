@@ -137,9 +137,6 @@
         <svg appIcon="g-info"></svg>
       </button>
     </div>
-    @if (!assistantSelected()) {
-      <div class="msg-note msg-scope">{{ i18n.t('apps.messages.localBanner') }}</div>
-    }
     <div class="msg-body scroll" #body [attr.aria-label]="i18n.t('apps.messages.transcript')" data-cbody role="log">
       @for (bubble of thread(); track $index) {
         <div class="bub" [class.me]="bubble.me" [class.tail]="bubble.tail">{{ bubble.text }}</div>

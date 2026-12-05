@@ -20,9 +20,6 @@ import { MailComposer } from './mail-composer';
       <strong style="flex: 1">{{ i18n.t('apps.mail.localMailDraftTitle') }}</strong>
       <button class="btn" (click)="composer.hide()" tabindex="0">{{ i18n.t('apps.mail.hideDraft') }}</button>
     </div>
-    <p style="font-size: 12px; margin: 8px 0">
-      {{ i18n.t('apps.mail.savedOnlyHere') }}
-    </p>
     @if (composer.notice()) {
       <p role="alert" style="margin: 8px 0">{{ composer.notice() }}</p>
     }

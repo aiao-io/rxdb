@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from 'playwright/test';
 
-import { checkLocalChatAccessibility } from './local-chat.mjs';
 import { checkClockAccessibility } from './clock-alarms.mjs';
+import { checkLocalChatAccessibility } from './local-chat.mjs';
 import { checkResourceAccessibility } from './offline-resources.mjs';
 import { checkActivityAccessibility } from './runtime-activity.mjs';
 
@@ -157,6 +157,7 @@ const KEYS = [
   'a11y.resources.keyboardControls',
   'a11y.resources.noViolations',
   'a11y.widgets.keyboardControls',
+  'a11y.compactToolbar.keyboard',
   'a11y.widgets.noViolations'
 ];
 
@@ -1844,7 +1845,10 @@ export const a11y = {
       await press('Space');
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       const contents = window.getByRole('navigation', { name: 'Contents' });
-      await expect(contents.getByRole('button', { name: 'Down the Rabbit-Hole' })).toHaveAttribute('aria-current', 'location');
+      await expect(contents.getByRole('button', { name: 'Down the Rabbit-Hole' })).toHaveAttribute(
+        'aria-current',
+        'location'
+      );
       const readerAxe = await new AxeBuilder({ page }).include('app-book-reader').analyze();
       await press('Shift+Tab');
       await expect(back).toBeFocused();
@@ -1895,7 +1899,9 @@ export const a11y = {
     await guarded('activity', activity, async () => Object.assign(activity, await checkActivityAccessibility(session)));
 
     const localChat = {};
-    await guarded('localChat', localChat, async () => Object.assign(localChat, await checkLocalChatAccessibility(session)));
+    await guarded('localChat', localChat, async () =>
+      Object.assign(localChat, await checkLocalChatAccessibility(session))
+    );
 
     const clock = {};
     await guarded('clock', clock, async () => Object.assign(clock, await checkClockAccessibility(session)));
@@ -2023,7 +2029,9 @@ export const a11y = {
       await expect(splitter).toHaveAttribute('aria-controls', await window.locator('.msg-list').getAttribute('id'));
       expect(await window.ariaSnapshot()).toContain(`- separator "${name}"`);
       messages.sidebarSplitter = true;
-      expect((await tabTo(info => info.app === 'messages' && info.role === 'separator' && info.name === name)).found).toBe(true);
+      expect(
+        (await tabTo(info => info.app === 'messages' && info.role === 'separator' && info.name === name)).found
+      ).toBe(true);
       const search = window.getByRole('textbox', { name: 'Search conversations', exact: true });
       const initial = Number(await splitter.getAttribute('aria-valuenow'));
       await press('ArrowLeft');
@@ -2046,7 +2054,10 @@ export const a11y = {
       await expect(search).toBeFocused();
       messages.sidebarKeyboard = true;
 
-      await window.getByRole('button', { name: /^John\b/ }).first().click();
+      await window
+        .getByRole('button', { name: /^John\b/ })
+        .first()
+        .click();
       const input = window.getByRole('textbox', { name: 'Write a message', exact: true });
       const send = window.getByRole('button', { name: 'Send message', exact: true });
       await input.fill('Keyboard message');
@@ -2109,7 +2120,9 @@ export const a11y = {
       await expect(splitter).toHaveAttribute('aria-orientation', 'vertical');
       await expect(splitter).toHaveAttribute('aria-controls', await window.locator('.sbar').getAttribute('id'));
       expect(await window.ariaSnapshot()).toContain('- separator "Sidebar"');
-      expect((await tabTo(info => info.app === 'voice' && info.role === 'separator' && info.name === 'Sidebar')).found).toBe(true);
+      expect(
+        (await tabTo(info => info.app === 'voice' && info.role === 'separator' && info.name === 'Sidebar')).found
+      ).toBe(true);
       await press('Home');
       await expect(splitter).toHaveAttribute('aria-valuenow', await splitter.getAttribute('aria-valuemin'));
       await expect(window.getByRole('button', { name: 'Record', exact: true })).toBeVisible();
@@ -2163,6 +2176,30 @@ export const a11y = {
       widgets.keyboardControls = [];
     });
 
+    const compactToolbar = {};
+    await guarded('compactToolbar', compactToolbar, async () => {
+      await session.helpers.closeAll();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await session.helpers.launch('Safari');
+      const window = win('safari');
+      const address = window.getByRole('combobox', { name: 'Search or enter website name' });
+      await expect(address).toBeVisible();
+      await address.focus();
+      await press('Escape');
+      await press('Tab');
+      await expect(window.getByRole('button', { name: 'New Tab' })).toBeFocused();
+      await press('Tab');
+      const more = window.getByRole('button', { name: 'More', exact: true });
+      await expect(more).toBeFocused();
+      await press('Enter');
+      const menu = page.getByRole('menu', { name: 'More', exact: true });
+      await expect(menu.getByRole('menuitem', { name: 'Reload' })).toBeFocused();
+      await expect(menu.getByRole('menuitem', { name: 'Show Tab Overview' })).toBeVisible();
+      await press('Escape');
+      await expect(more).toBeFocused();
+      compactToolbar.keyboard = true;
+    });
+
     return {
       a11y: {
         tabPath,
@@ -2189,7 +2226,8 @@ export const a11y = {
         preview,
         voice,
         widgets,
-        resources
+        resources,
+        compactToolbar
       }
     };
   }

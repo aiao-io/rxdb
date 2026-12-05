@@ -98,6 +98,17 @@
           <svg appIcon="g-share"></svg>
         </button>
         <button
+          class="mail-tool pill mail-more-tools"
+          #moreButton
+          [attr.aria-label]="i18n.t('shell.menu.moreActions')"
+          (click)="toolbarMenu(moreButton, $event)"
+          aria-haspopup="menu"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-ellipsis"></svg>
+        </button>
+        <button
           class="mail-tool pill mail-search-trigger"
           #searchButton
           [attr.aria-expanded]="searchOpen()"
@@ -193,10 +204,6 @@
     ></div>
     <div class="wmain">
       <div class="mail-notices">
-        <p class="mail-local-note">
-          <svg appIcon="g-info"></svg>
-          <span>{{ i18n.t('apps.mail.localBanner') }}</span>
-        </p>
         @if (composer.editor.dirty() || composer.editor.saving()) {
           <div class="mail-draft-notice">
             <span role="status">
@@ -215,10 +222,10 @@
         }
       </div>
       <div class="wb mail-content" #content [class.stacked]="stacked()" [style.--mail-list-size.px]="listPane().size">
-        <div class="msg-list scroll mail-list" id="mail-message-list" data-mlist>
+        <div class="scroll mail-list" id="mail-message-list" data-mlist>
           @for (mail of list(); track mail.id; let i = $index) {
             <button
-              class="msg-c"
+              class="mail-row"
               [attr.aria-pressed]="mail.id === current()?.id"
               [attr.data-mail-id]="mail.id"
               [attr.data-mi]="i"
@@ -226,22 +233,21 @@
               (click)="select(i)"
               (contextmenu)="menu($event, mail)"
               (keydown)="rowKey($event, i)"
-              style="width: 100%; border: 0; text-align: left"
               tabindex="0"
               type="button"
             >
-              <span class="av" [style.background]="mail.color" aria-hidden="true">{{ party(mail)[0] }}</span>
-              <span class="bd">
+              <span class="mail-avatar" [style.background]="mail.color" aria-hidden="true">{{ party(mail)[0] }}</span>
+              <span class="mail-summary">
                 <b>
                   @if (mail.unread) {
                     <span style="color: var(--blue)">●</span>
                   }
                   {{ party(mail) }}
                 </b>
-                <b style="font-weight: 500; font-size: 12px">{{ mail.subject }}</b>
-                <p>{{ mail.body }}</p>
+                <b>{{ mail.subject }}</b>
+                <span class="mail-preview">{{ mail.body }}</span>
               </span>
-              <span class="tm">{{ mail.timeLabel }}</span>
+              <span class="mail-time">{{ mail.timeLabel }}</span>
             </button>
           }
         </div>
@@ -311,9 +317,6 @@
                   {{ i18n.t('apps.mail.editDraft') }}
                 </button>
               }
-              <p style="font-size: 13.5px; line-height: 1.6; color: var(--txt-2)">
-                {{ i18n.t('apps.mail.storedNote') }}
-              </p>
             </div>
           }
         </div>

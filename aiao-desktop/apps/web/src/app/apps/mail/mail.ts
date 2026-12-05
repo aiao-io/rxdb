@@ -19,6 +19,7 @@ import { localWriteFailureMessage } from '../../data/local-write-error';
 import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import type { MenuEntry } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
 import { PrintableContent, printableText } from '../../services/print-document';
 import { Toast } from '../../services/toast';
@@ -64,7 +65,7 @@ interface PaneLayout extends PaneSize {
   providers: [ContentActions],
   host: { style: 'display: contents' },
   templateUrl: './mail.html',
-  styleUrl: './mail.scss'
+  styleUrls: ['./mail.scss', './mail-list.scss']
 })
 export class MailApp {
   private readonly data = inject(DesktopData);
@@ -284,7 +285,10 @@ export class MailApp {
   protected closeSearch(): void {
     this.searchOpen.set(false);
     if (this.query()) this.setQuery('');
-    this.searchButton().nativeElement.focus({ preventScroll: true });
+    afterNextRender(
+      { write: () => this.searchButton().nativeElement.focus({ preventScroll: true }) },
+      { injector: this.injector }
+    );
   }
 
   /** 邮件列表方向键：上下移动选中项并把焦点带过去。 */
@@ -394,31 +398,59 @@ export class MailApp {
     return body.trim();
   }
 
-  protected share(anchor: HTMLElement, event: MouseEvent): void {
+  protected toolbarMenu(anchor: HTMLElement, event: MouseEvent): void {
     const mail = this.current();
-    const content = mail && this.messageContent(mail);
-    const disabled = !content || this.actions.busy();
     this.popover.menuUnder(
       anchor,
       [
-        { id: 'r', label: this.i18n.t('apps.mail.reply'), disabled: !mail, run: () => this.reply(mail) },
-        { id: 'f', label: this.i18n.t('apps.mail.forward'), disabled: !mail, run: () => this.forward(mail) },
-        '-',
         {
-          id: 'c',
-          label: this.i18n.t('apps.mail.copyMessage'),
-          disabled,
-          run: () => content && this.actions.copy(printableText(content))
+          id: 'flag',
+          label: this.i18n.t('apps.mail.flag'),
+          checked: mail?.flagged ?? false,
+          disabled: this.savingFlag() || !mail,
+          run: () => void this.toggleFlag()
         },
         {
-          id: 'p',
-          label: this.i18n.t('apps.mail.print'),
-          disabled,
-          run: () => content && this.actions.print(content)
-        }
+          id: 'trash',
+          label: this.i18n.t('shell.menu.moveToTrash'),
+          disabled: !mail || mail.mailbox === 'Trash',
+          run: () => void this.moveToTrash()
+        },
+        '-',
+        ...this.shareItems()
       ],
-      { keyboard: event.detail === 0, label: this.i18n.t('apps.mail.sharingMenu') }
+      { keyboard: event.detail === 0, label: this.i18n.t('shell.menu.moreActions') }
     );
+  }
+
+  protected share(anchor: HTMLElement, event: MouseEvent): void {
+    this.popover.menuUnder(anchor, this.shareItems(), {
+      keyboard: event.detail === 0,
+      label: this.i18n.t('apps.mail.sharingMenu')
+    });
+  }
+
+  private shareItems(): MenuEntry[] {
+    const mail = this.current();
+    const content = mail && this.messageContent(mail);
+    const disabled = !content || this.actions.busy();
+    return [
+      { id: 'r', label: this.i18n.t('apps.mail.reply'), disabled: !mail, run: () => this.reply(mail) },
+      { id: 'f', label: this.i18n.t('apps.mail.forward'), disabled: !mail, run: () => this.forward(mail) },
+      '-',
+      {
+        id: 'c',
+        label: this.i18n.t('apps.mail.copyMessage'),
+        disabled,
+        run: () => content && this.actions.copy(printableText(content))
+      },
+      {
+        id: 'p',
+        label: this.i18n.t('apps.mail.print'),
+        disabled,
+        run: () => content && this.actions.print(content)
+      }
+    ];
   }
 
   private paneLayout(pane: MailPane, initial: number, min: number, max: number): PaneLayout {

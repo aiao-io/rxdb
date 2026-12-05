@@ -92,9 +92,7 @@ export class WeatherWidget {
   host: { class: 'wgt', '(dblclick)': "wm.open('stocks')" },
   template: `
     <div class="wh">
-      <span class="t">{{ i18n.t('apps.stocks.title') }}</span><span class="s">{{
-        i18n.t('apps.stocks.demoLabel')
-      }}</span>
+      <span class="t">{{ i18n.t('apps.stocks.title') }}</span>
     </div>
     <div class="stk">
       @for (ticker of tickers(); track ticker.s; let i = $index) {

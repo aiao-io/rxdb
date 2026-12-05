@@ -16,6 +16,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { CalendarEvent, CalendarEventDraft, CalendarStore, clockLabel, eventTime } from '../../services/calendar-store';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import { isKeyboardClick } from '../../services/focus-order';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
@@ -149,6 +150,7 @@ export class CalendarApp {
   protected readonly store = inject(CalendarStore);
   protected readonly i18n = useI18n();
   protected readonly views = VIEWS;
+  protected readonly compactSidebar = signal(false);
   protected readonly letters = LETTERS;
   protected readonly days3 = DAYS3;
   protected readonly hours = computed(() =>
@@ -360,6 +362,31 @@ export class CalendarApp {
   }
 
   /** 箭头按当前视图的跨度翻页。 */
+  protected toolbarMenu(anchor: HTMLElement, event: MouseEvent): void {
+    this.popover.menuUnder(
+      anchor,
+      [
+        { id: 'today', label: this.i18n.t('apps.calendar.today'), run: () => this.goToday() },
+        {
+          id: 'view',
+          label: this.i18n.t('shell.menu.sectionView'),
+          submenu: this.views.map(item => ({
+            id: item.view,
+            label: this.i18n.t(item.label),
+            checked: item.view === this.view(),
+            run: () => this.setView(item.view)
+          }))
+        },
+        {
+          id: 'sidebar',
+          label: this.i18n.t(this.compactSidebar() ? 'shell.menu.hideSidebar' : 'shell.menu.showSidebar'),
+          run: () => this.compactSidebar.update(open => !open)
+        }
+      ],
+      { keyboard: isKeyboardClick(event), label: this.i18n.t('shell.menu.moreActions') }
+    );
+  }
+
   protected shift(delta: number): void {
     const view = this.view();
     if (view === 'year') this.year.update(year => year + delta);

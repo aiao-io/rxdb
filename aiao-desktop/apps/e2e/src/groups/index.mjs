@@ -39,7 +39,7 @@ import { localMail } from './local-mail.mjs';
 import { localMessages } from './local-messages.mjs';
 import { mapsWorkflow } from './maps-workflow.mjs';
 import { mediaShelves } from './media-shelves.mjs';
-import { tvStreams } from './tv-streams.mjs';
+import { mobileToolbars } from './mobile-toolbars.mjs';
 import { multiTabStartup } from './multi-tab-startup.mjs';
 import { multiTab } from './multi-tab.mjs';
 import { musicPlayback } from './music-playback.mjs';
@@ -57,15 +57,17 @@ import { reminderDrafts } from './reminder-drafts.mjs';
 import { reminderFilters } from './reminder-filters.mjs';
 import { runtimeActivity } from './runtime-activity.mjs';
 import { safariStorage } from './safari-storage.mjs';
-import { sidebarPanes } from './sidebar-panes.mjs';
+import { scrollingHeaders } from './scrolling-headers.mjs';
 import { settingsWorkflow } from './settings-workflow.mjs';
 import { shellInteraction } from './shell-interaction.mjs';
 import { shell } from './shell.mjs';
+import { sidebarPanes } from './sidebar-panes.mjs';
 import { stocksWorkflow } from './stocks-workflow.mjs';
 import { storageFaults } from './storage-faults.mjs';
 import { terminalPackages } from './terminal-packages.mjs';
 import { terminalRuntimes } from './terminal-runtimes.mjs';
 import { transparentWindow } from './transparent-window.mjs';
+import { tvStreams } from './tv-streams.mjs';
 import { upgradeLegacy } from './upgrade-legacy.mjs';
 import { upgradePrevious } from './upgrade-previous.mjs';
 import { upgradeProtection } from './upgrade-protection.mjs';
@@ -105,6 +107,7 @@ export const GROUPS = [
   { ...imageThumbnails, weight: 25 },
   { ...finderSidebarResize, weight: 10 },
   { ...sidebarPanes, weight: 20 },
+  { ...scrollingHeaders, weight: 10 },
   { ...finderSidebar, weight: 10 },
   { ...documentWorkflow, weight: 30 },
   { ...shell, weight: 20 },
@@ -123,6 +126,7 @@ export const GROUPS = [
   { ...multiTab, weight: 90, exclusive: true },
   { ...multiTabStartup, weight: 45 },
   { ...narrowScreen, weight: 20 },
+  { ...mobileToolbars, weight: 25 },
   { ...nativeCsp, weight: 10 },
   { ...applications, weight: 30 },
   { ...applicationsProtection, weight: 50 },

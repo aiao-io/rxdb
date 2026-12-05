@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
-import { useAboutI18n } from '../../i18n/about-catalog';
+import { externalSourceKey, useAboutI18n } from '../../i18n/about-catalog';
 
 import {
   EXTERNAL_CONTENT,
   EXTERNAL_CONTENT_NOTICE,
   EXTERNAL_TRIGGERS,
-  LINK_ONLY_HOSTS,
-  SAFARI_ENTERED_SITES
+  LINK_ONLY_HOSTS
 } from '../../shared/external-content';
 
 /**
@@ -23,13 +22,16 @@ import {
   template: `
     <div class="ec selectable" [attr.data-external-count]="entries.length" data-external-content>
       <h2>{{ i18n.t('apps.about.externalContentTitle') }}</h2>
-      @for (note of notice; track note) {
-        <p data-external-notice>{{ note }}</p>
+      <h3>{{ i18n.t('apps.about.localSources') }}</h3>
+      <p>{{ i18n.t('apps.about.localSourcesNote') }}</p>
+      <h3>{{ i18n.t('apps.about.externalHosts') }}</h3>
+      @for (key of noticeKeys; track key) {
+        <p data-external-notice>{{ i18n.t(key) }}</p>
       }
       <dl class="ec-legend">
-        @for (trigger of triggers; track trigger.label) {
-          <dt>{{ trigger.label }}</dt>
-          <dd>{{ trigger.meaning }}</dd>
+        @for (trigger of triggers; track trigger) {
+          <dt>{{ i18n.t(sourceKey(trigger, 'label')) }}</dt>
+          <dd>{{ i18n.t(sourceKey(trigger, 'meaning')) }}</dd>
         }
       </dl>
       <ul class="ec-list">
@@ -38,34 +40,34 @@ import {
             <div class="ec-head">
               <b>{{ entry.host }}</b>
               <span class="ec-tag" [class.open]="entry.trigger === 'on-open'">{{
-                triggerInfo[entry.trigger].label
+                i18n.t(sourceKey(entry.trigger, 'label'))
               }}</span>
             </div>
-            <p data-external-purpose>{{ entry.purpose }}</p>
+            <p data-external-purpose>{{ i18n.t(sourceKey(entry.host, 'purpose')) }}</p>
             <p class="ec-line">
               <span class="ec-k">{{ i18n.t('apps.about.sends') }}</span>
-              <span data-external-sends>{{ entry.sends }}</span>
+              <span data-external-sends>{{ i18n.t(sourceKey(entry.host, 'sends')) }}</span>
             </p>
             <p class="ec-line">
               <span class="ec-k">{{ i18n.t('apps.about.when') }}</span>
-              <span>{{ entry.when }}</span>
+              <span>{{ i18n.t(sourceKey(entry.host, 'when')) }}</span>
             </p>
             <p class="ec-line">
               <span class="ec-k">{{ i18n.t('apps.about.usedBy') }}</span>
-              <span data-external-apps>{{ entry.apps.join(', ') }}</span>
+              <span data-external-apps>{{ appsLabel(entry.apps) }}</span>
             </p>
           </li>
         }
       </ul>
       <h3>{{ i18n.t('apps.about.sitesOpenInSafari') }}</h3>
-      <p data-external-safari-sites>{{ safariSites }}</p>
-      <h3>{{ i18n.t('apps.about.linksOnly') }}</h3>
-      <p>{{ i18n.t('apps.about.linksOnlyNote') }}</p>
+      <p data-external-safari-sites>{{ i18n.t(sourceKey('safari', 'sites')) }}</p>
+      <h3>{{ i18n.t('apps.about.linkSources') }}</h3>
+      <p>{{ i18n.t('apps.about.linkSourcesNote') }}</p>
       <ul class="ec-links">
         @for (link of linkOnly; track link.host) {
           <li [attr.data-link-host]="link.host">
             <b>{{ link.host }}</b>
-            <span>{{ link.reason }}</span>
+            <span>{{ i18n.t(sourceKey(link.host, 'reason')) }}</span>
           </li>
         }
       </ul>
@@ -75,9 +77,12 @@ import {
 export class ExternalContentPage {
   protected readonly i18n = useAboutI18n();
   protected readonly entries = EXTERNAL_CONTENT;
-  protected readonly notice = EXTERNAL_CONTENT_NOTICE;
-  protected readonly triggerInfo = EXTERNAL_TRIGGERS;
-  protected readonly triggers = Object.values(EXTERNAL_TRIGGERS);
-  protected readonly safariSites = SAFARI_ENTERED_SITES;
+  protected readonly sourceKey = externalSourceKey;
+  protected readonly noticeKeys = EXTERNAL_CONTENT_NOTICE.map((_, index) => externalSourceKey('notice', index));
+  protected readonly triggers = Object.keys(EXTERNAL_TRIGGERS);
   protected readonly linkOnly = LINK_ONLY_HOSTS;
+
+  protected appsLabel(keys: readonly string[]): string {
+    return keys.map(key => this.i18n.t(key)).join(this.i18n.t('apps.about.appSeparator'));
+  }
 }

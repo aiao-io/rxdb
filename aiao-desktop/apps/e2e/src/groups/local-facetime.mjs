@@ -17,7 +17,8 @@ export const localFaceTime = {
     await session.openDesktop();
     await helpers.launch('FaceTime');
     const app = helpers.win('facetime');
-    await expect(app).toContainText('Local simulation. No one is called. Your microphone and camera are not used.');
+    await expect(app.getByRole('button', { name: 'New Practice Call' })).toBeVisible();
+    await expect(app).not.toContainText('Local simulation.');
     await page.evaluate(() => {
       window.__ftDevices = [];
       for (const [target, key] of [
@@ -39,6 +40,7 @@ export const localFaceTime = {
     });
     await app.locator('[data-ftnew]').click();
     const form = page.getByRole('dialog', { name: 'New practice call' });
+    await expect(form).not.toContainText('Local simulation.');
     const name = form.getByRole('textbox', { name: 'Name for this local record' });
     await name.fill('test-contact-440');
     await exec(

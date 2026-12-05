@@ -39,6 +39,8 @@
       <div class="books-toolbar" data-drag>
         <button
           class="books-open-text"
+          [attr.aria-label]="i18n.t('books.openText')"
+          [title]="i18n.t('books.openText')"
           (click)="picker.click()"
           data-books-open="text"
           data-nodrag
@@ -46,7 +48,7 @@
           type="button"
         >
           <svg appIcon="g-folder-open"></svg>
-          {{ i18n.t('books.openText') }}
+          <span>{{ i18n.t('books.openText') }}</span>
         </button>
         <input #picker (change)="openText(picker)" accept=".txt,.md" hidden type="file" />
         <div class="books-view" [attr.aria-label]="i18n.t('books.view')" data-nodrag role="group">

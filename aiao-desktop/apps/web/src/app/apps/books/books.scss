@@ -212,6 +212,22 @@
   background: var(--hover);
 }
 
+@container books (width < 440px) {
+  .books-toolbar {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .books-toolbar button {
+    flex: none;
+    width: 26px;
+    min-height: 36px;
+    padding: 0;
+  }
+  .books-open-text span {
+    display: none;
+  }
+}
+
 @container books (max-width: 620px) {
   .books-sidebar {
     width: 154px;

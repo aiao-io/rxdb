@@ -32,6 +32,7 @@ import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { FileSystem, describeDiskError } from '../../services/file-system';
+import { isKeyboardClick } from '../../services/focus-order';
 import { MenuEntry, MenuSection } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
@@ -386,6 +387,41 @@ export class SafariApp {
     if (next === tabs) return;
     this.tabs.set(next);
     this.current.set(next.indexOf(active));
+  }
+
+  protected toolbarMenu(anchor: HTMLElement, event: MouseEvent): void {
+    this.popover.menuUnder(
+      anchor,
+      [
+        {
+          id: 'forward',
+          label: this.i18n.t('apps.safari.forward'),
+          disabled: !this.canForward(),
+          run: () => this.forward()
+        },
+        { id: 'reload', label: this.i18n.t('apps.safari.toolbar.reload'), run: () => this.reload() },
+        {
+          id: 'sidebar',
+          label: this.i18n.t(this.sidebar() ? 'shell.menu.hideSidebar' : 'shell.menu.showSidebar'),
+          run: () => this.toggleSidebar()
+        },
+        '-',
+        {
+          id: 'share',
+          icon: 'g-share',
+          label: this.i18n.t('apps.safari.toolbar.share'),
+          disabled: this.actions.busy(),
+          run: () => this.share()
+        },
+        {
+          id: 'overview',
+          icon: 'g-grid',
+          label: this.i18n.t('apps.safari.toolbar.showTabOverview'),
+          run: () => this.overview()
+        }
+      ],
+      { keyboard: isKeyboardClick(event), label: this.i18n.t('apps.safari.toolbar.more') }
+    );
   }
 
   protected overview(): void {

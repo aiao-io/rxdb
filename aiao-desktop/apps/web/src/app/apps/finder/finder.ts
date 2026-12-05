@@ -250,6 +250,7 @@ export class FinderApp implements FinderCommands {
     entries: [],
     index: 0
   });
+  private readonly compactSidebar = signal(false);
   private readonly layoutWidth = signal(this.win.initialBox.width);
   private springFolderTimer: ReturnType<typeof setTimeout> | null = null;
   private columnDrag: { pointerId: number; x: number; width: number } | null = null;
@@ -270,6 +271,13 @@ export class FinderApp implements FinderCommands {
     return path[0] === VOLUME_NAME ? [VOLUME_NAME, ...displayDiskPath(path.slice(1))] : path;
   });
   protected readonly i18n = useI18n();
+  protected readonly views = [
+    { id: 'icon', label: 'apps.finder.viewIcons', icon: 'g-grid' },
+    { id: 'list', label: 'apps.finder.viewList', icon: 'g-list' },
+    { id: 'column', label: 'apps.finder.viewColumns', icon: 'g-columns' },
+    { id: 'gallery', label: 'apps.finder.viewGallery', icon: 'g-gallery' }
+  ] as const;
+  protected readonly viewIcon = computed(() => this.views.find(item => item.id === this.view())!.icon);
 
   protected readonly fileOperation = signal<FileOperationRequest | null>(null);
   protected readonly renaming = signal<RenameState | null>(null);
@@ -409,7 +417,10 @@ export class FinderApp implements FinderCommands {
     return { ci: first, name: chain[first]?.items?.[0]?.name };
   });
 
-  readonly sidebarVisible = computed(() => this.sidebarLayout.visible());
+  protected readonly compactToolbar = computed(() => this.layoutWidth() < 520);
+  readonly sidebarVisible = computed(() =>
+    this.compactToolbar() ? this.compactSidebar() : this.sidebarLayout.visible()
+  );
 
   constructor() {
     const menus = inject(DesktopMenus);
@@ -522,7 +533,8 @@ export class FinderApp implements FinderCommands {
   }
 
   toggleSidebar(): void {
-    this.sidebarLayout.toggle();
+    if (this.compactToolbar()) this.compactSidebar.update(open => !open);
+    else this.sidebarLayout.toggle();
   }
 
   togglePathBar(): void {
@@ -1074,6 +1086,13 @@ export class FinderApp implements FinderCommands {
     const keyboard = isKeyboardClick(event);
     this.popover.openMenu(
       [
+        {
+          id: 'sort',
+          label: this.i18n.t('apps.finder.sortBy'),
+          submenu: finderSortCommands(this.sort(), next => this.setSort(next), this.i18n.t)
+        },
+        { id: 'share', label: this.i18n.t('apps.finder.share'), run: () => this.share() },
+        '-',
         {
           id: 'sb',
           label: this.sidebarVisible() ? this.i18n.t('shell.menu.hideSidebar') : this.i18n.t('shell.menu.showSidebar'),
