@@ -203,6 +203,9 @@ export const freeformWorkflow = {
     await page.keyboard.press('Backspace');
     await waitForCount(2);
     await expect(uploaded).toHaveCount(0);
+    await expect(canvas).toBeFocused();
+    await expect(canvas).toHaveCSS('outline-style', 'none');
+    await expect(window.locator('.ff-actions')).toHaveCSS('outline-style', 'solid');
     const editTools = window.getByRole('group', { name: 'Edit Canvas' });
     const undo = editTools.getByRole('button', { name: 'Undo', exact: true });
     const redo = editTools.getByRole('button', { name: 'Redo', exact: true });
@@ -233,6 +236,18 @@ export const freeformWorkflow = {
     const deleteSelection = editTools.getByRole('button', { name: 'Delete Selection' });
     const shapeBox = await drawn.first().boundingBox();
     await page.mouse.click(shapeBox.x + shapeBox.width / 2, shapeBox.y + 1);
+    const overlay = canvas.locator('.board-active-svg');
+    const shapeRotate = overlay.locator('.rotate-handle');
+    await expect(shapeRotate).toBeVisible();
+    await expect
+      .poll(() =>
+        shapeRotate.evaluate(handle => {
+          const { x, y, width, height } = handle.getBoundingClientRect();
+          const layer = handle.ownerSVGElement.getBoundingClientRect();
+          return x >= layer.left && y >= layer.top && x + width <= layer.right && y + height <= layer.bottom;
+        })
+      )
+      .toBe(true);
     await uploaded.click({ modifiers: ['Shift'] });
     await deleteSelection.click();
     await waitForCount(1);
@@ -247,12 +262,25 @@ export const freeformWorkflow = {
     await waitForCount(3);
     const imageBox = await uploaded.boundingBox();
     const boardBox = await canvas.boundingBox();
-    await drag(
-      page,
-      canvas,
-      [25, 55],
-      [imageBox.x + imageBox.width - boardBox.x + 14, imageBox.y + imageBox.height - boardBox.y + 14]
-    );
+    await page.mouse.move(boardBox.x + 25, boardBox.y + 55);
+    await page.mouse.down();
+    try {
+      await page.mouse.move(imageBox.x + imageBox.width + 14, imageBox.y + imageBox.height + 14, { steps: 6 });
+      const marquee = overlay.locator('.active-host-g > g > path[stroke="#6698FF"]');
+      await expect
+        .poll(() =>
+          marquee.evaluateAll(paths =>
+            paths.some(path => {
+              const box = path.getBoundingClientRect();
+              const layer = path.ownerSVGElement.getBoundingClientRect();
+              return box.width > 100 && box.height > 100 && box.right <= layer.right && box.bottom <= layer.bottom;
+            })
+          )
+        )
+        .toBe(true);
+    } finally {
+      await page.mouse.up();
+    }
     await deleteSelection.click();
     await expect.poll(async () => (await elements()).length).toBeLessThan(3);
     await undo.click();

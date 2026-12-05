@@ -173,6 +173,12 @@ app-freeform.freeform-window {
     background: var(--ff-selected);
   }
 
+  .ff-layout:has(.viewport-container:focus-visible) .ff-actions {
+    border-radius: 6px;
+    outline: 2px solid var(--ff-accent);
+    outline-offset: 2px;
+  }
+
   :where(.ff-icon, .ff-zoom-level, .ff-card, .ff-title):focus-visible {
     outline: 2px solid var(--ff-accent);
     outline-offset: -2px;
