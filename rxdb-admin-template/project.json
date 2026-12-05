@@ -47,6 +47,12 @@
     "schema-manifest": {
       "executor": "nx:run-commands",
       "cache": false,
+      "dependsOn": [
+        {
+          "projects": ["rxdb", "rxdb-adapter-supabase", "rxdb-model", "rxdb-plugin-working-tree"],
+          "target": "build"
+        }
+      ],
       "options": {
         "cwd": "rxdb-admin-template",
         "command": "node scripts/schema-manifest.mjs"
@@ -58,6 +64,12 @@
     "schema-manifest-check": {
       "executor": "nx:run-commands",
       "cache": false,
+      "dependsOn": [
+        {
+          "projects": ["rxdb", "rxdb-adapter-supabase", "rxdb-model", "rxdb-plugin-working-tree"],
+          "target": "build"
+        }
+      ],
       "options": {
         "cwd": "rxdb-admin-template",
         "command": "node scripts/schema-manifest.mjs --check"
@@ -69,6 +81,12 @@
     "schema-manifest-test": {
       "executor": "nx:run-commands",
       "cache": false,
+      "dependsOn": [
+        {
+          "projects": ["rxdb", "rxdb-adapter-supabase", "rxdb-model", "rxdb-plugin-working-tree"],
+          "target": "build"
+        }
+      ],
       "options": {
         "cwd": "rxdb-admin-template",
         "command": "node --test scripts/schema-manifest.spec.mjs"
