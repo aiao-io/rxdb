@@ -46,7 +46,9 @@ AC#5 在 macOS arm64 隔离安装版实测。空工作区初始化期间发送 `
 
 [已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`；后续[双版本](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)使用上一轮 macOS Web 入口 `main-GLYI3CWG.js`，与本轮 Mac 候选不是同一产物。两轮均未在 Windows 运行。
 
-另用完全独立的空 HOME [联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)：由包内 TextEdit 在 Documents 存入取证标记，正常退出、重开读回正文后再次退出。两次实际工作区快照完全一致，SQLite 两库均通过快检；预留的整机断网测试 HOME 仍为空。不计入离线 AC。
+同一最新候选另取空白副本[通过联网原生存稿与重开](../evidence/2026-12-05/macos-responsive-merge-runtime-reopen.json)；两轮 SQLite 快检通过，正文与工作区摘要保持不变，预留的离线套件未动。整机断网仍未执行。
+
+早先另用独立空 HOME 的[联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)：由包内 TextEdit 在 Documents 存入取证标记，正常退出、重开读回正文后再次退出。两次实际工作区快照完全一致，SQLite 两库均通过快检；预留的整机断网测试 HOME 仍为空。不计入离线 AC。
 
 2026-12-05 用同一 Web 摘要重新构建隔离 `0.1.2`。旧 `.app` 只有二进制签名，没有 `CodeResources`，严格校验失败。macOS 候选打包改用 ad-hoc 封存整个包，并剥离发行签名与公证环境；新包及复制品均通过 `codesign --verify --deep --strict`，篡改图标后失败。独立空 HOME 下原生登录与 Finder 可用，两次经系统菜单正常退出；两个 SQLite 库快检通过且工作区快照一致。当前正式断网测试副本为这一新包，HOME 未使用；Gatekeeper 仍拒绝确认信任，本轮没有正式签名或公证。[包完整性与启动复验](../evidence/2026-12-05/macos-candidate-adhoc-integrity.json)
 

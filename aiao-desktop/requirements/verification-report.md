@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 macOS 最新候选联网重开与 Web 冷启动
+
+使用与已留存空白套件逐字节相同的 `0.1.2` 签名应用，另建空测试 HOME，联网验证原生 `tauri://localhost`、本地登录、访达和内置文本编辑。在 Documents 存稿后正常退出，再启动同一副本读回精确正文；两次退出均为 0，两个 SQLite 库快检均为 `ok`，189 条文件记录和 97 个文件体的摘要在两次退出后保持一致。预留套件未打开；这不是整机断网或正式签名包验收。[包摘要与两次运行结果](evidence/2026-12-05/macos-responsive-merge-runtime-reopen.json)
+
+同一正式 Web `main-63QY7E5C.js` 的严格 Brotli 冷启动 30 次，P95 **2956 ms**（门槛 **3000 ms**），计算器热打开 30 次 P95 **59 ms**，退出 0。该结果仅绑定所记录的版本与摘要，不替代全量门禁或线上发布。[全部原始样本](evidence/2026-12-05/launch-latency-responsive-merge-candidate.json)
+
 ## 2026-12-05 合并后 macOS 候选与 Web 预检
 
 用 `4f7a4b164` 重建正式 Web `main-63QY7E5C.js`，并重打 macOS arm64 `0.1.2` 隔离候选。严格 ad-hoc 整包校验通过，可执行文件内的 JS、CSS 解压后与 Web 字节相同。打包与取证 19 项、发行验签 10 项、Rust 21 项通过。联网对照在启动前拒绝，测试 HOME 仍为空。这轮未执行该候选的安装启动或整机断网首启。[原生候选摘要](evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json)
