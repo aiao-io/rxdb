@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 最终 DMG 权限变更后的产品门禁
+
+冻结 `fa1636c8d` 的 `aiao-desktop:verify` 退出 **0**，共 78 项、54 项命中本机缓存。Chromium 主冒烟 **76/76**，`backup-storage` 首败后通过，其余组首轮通过；另验 Aiao Code、夹具和初始工作区正反例。Web 单测 **3070/3070**（本机缓存）、Tauri 工具 **62/62**、Web 发布工具 **104/104**，本机网关 Chromium **10/10**（含真实 Docker PTY）。这不是全仓门禁，也不抵扣 Mac 整机离线、Windows 实机、正式发布或双设备 LAN。[冻结提交、重试及分项回执](evidence/2026-12-06/product-verify-final-dmg-permissions.json)
+
 ## 2026-12-06 系统 WKWebView 的工作区边界
 
 用同一份 `main-RPPY4NCI.js` 正式网页复测 macOS 系统 WKWebView：回环 HTTP 重开读回 Finder 文件夹，导出的 97 个归档条目逐一通过摘要校验；坏包在确认前拒绝，原目录保留，有效包恢复并重开读回。无 Tauri IPC 的 `tauri://localhost` 显示「安装版工作区不可用」，不允许抹除或操作 Finder，OPFS 为空且没有浏览器活动指针。旧探针误要求安装版来源创建浏览器工作区，现已拆开两条路径，未改产品运行逻辑。[原始回执](evidence/2026-12-06/native-wkwebview-no-tauri-host.json)
