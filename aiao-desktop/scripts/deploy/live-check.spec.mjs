@@ -55,7 +55,6 @@ async function run(distDir, handlers, options = {}) {
   const files = await listDistFiles(distDir);
   const { fetchImpl, calls } = fakeFetch(handlers);
   const result = await checkLive({
-    distDir,
     files,
     baseUrl: BASE,
     requiredHeaders: REQUIRED,
@@ -83,6 +82,28 @@ test('逐个文件对账通过：_headers 与 _redirects 不是站点内容，�
   const { result, calls } = await run(distDir, GOOD);
   assert.deepEqual(result, { checked: 3, failures: [] });
   assert.deepEqual(calls.map(call => call.pathname).sort(), ['/', '/', '/assets/worker.js', '/main.js']);
+});
+
+test('发布对账只接受上传前锁定的字节，不以同名同大小的后续构建作为基准', async t => {
+  const pinned = '{"timestamp":1}';
+  const rebuilt = '{"timestamp":2}';
+  const localPath = 'ngsw.json';
+  const distDir = await fixture(t, { [localPath]: pinned });
+  const files = await listDistFiles(distDir);
+  await writeFile(path.join(distDir, localPath), rebuilt);
+  const check = async body =>
+    checkLive({
+      files,
+      baseUrl: BASE,
+      requiredHeaders: REQUIRED,
+      fetchImpl: async () => new Response(body, { headers: ISOLATED })
+    });
+  const rejected = await check(rebuilt);
+  assert.equal(rejected.failures.length, 1);
+  assert.equal(rejected.failures[0].path, localPath);
+  assert.match(rejected.failures[0].reason, /内容与构建产物不一致/u);
+  await rm(path.join(distDir, localPath));
+  assert.deepEqual(await check(pinned), { checked: 1, failures: [] });
 });
 
 function isChromiumNavigation(headers) {

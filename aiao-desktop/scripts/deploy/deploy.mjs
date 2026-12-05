@@ -358,7 +358,6 @@ function createDeps(config) {
     waitReachable: options => waitUntilReachable(options),
     checkLive: ({ baseUrl, files, propagation, onWait }) =>
       checkLive({
-        distDir: config.distDir,
         files,
         baseUrl,
         requiredHeaders: config.requiredHeaders,
