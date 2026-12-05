@@ -50,14 +50,3 @@ export const MAP_LANDMARKS: readonly PlaceSpot[] = [
     zoom: 15
   }
 ];
-
-/** 路线保留目的地，出发地由用户在在线地图里选择。 */
-export function mapLinks({ latitude, longitude }: Pick<PlaceSpot, 'latitude' | 'longitude'>): {
-  directions: string;
-  threeD: string;
-} {
-  return {
-    directions: `https://www.openstreetmap.org/directions?to=${latitude},${longitude}`,
-    threeD: `https://demo.f4map.com/#lat=${latitude}&lon=${longitude}&zoom=18`
-  };
-}

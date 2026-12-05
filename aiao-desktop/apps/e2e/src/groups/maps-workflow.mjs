@@ -27,8 +27,11 @@ export const fulfillMapTile = (route, body = RETINA_TILE) =>
 export async function checkMapAccessibility({ page, helpers }) {
   await helpers.launch('Maps');
   const maps = helpers.win('maps');
-  await expect(maps.getByRole('form', { name: KEY_LABEL })).toBeHidden();
   await expect(maps.getByRole('button', { name: 'Retry map' })).toBeVisible();
+  const removedActions = maps
+    .getByRole('link', { name: /Directions|3D|Request a CARTO key/ })
+    .or(maps.getByRole('button', { name: KEY_LABEL }));
+  await expect(removedActions).toHaveCount(0, { timeout: 3_000 });
   const places = maps.getByRole('complementary', { name: 'Places' });
   const toggle = maps.getByRole('button', { name: 'Places', exact: true });
   const sidebarStop = await pressUntil(page, focus => focus.app === 'maps' && focus.name === 'Places');
@@ -52,7 +55,7 @@ export async function checkMapAccessibility({ page, helpers }) {
 
 export const mapsWorkflow = {
   name: 'maps-workflow',
-  description: '地图地点栏与键盘、地标搜索、比例尺、坐标链接、收藏和最近地点恢复',
+  description: '地图地点栏与键盘、地标搜索、缩放与比例尺、收藏和最近地点恢复',
   keys: [
     'mapsWorkflow.keyboardAndAxe',
     'mapsWorkflow.localPlaces',
@@ -64,18 +67,22 @@ export const mapsWorkflow = {
     const result = traced('maps-workflow');
     let searchRequests = 0;
     const keys = new Set();
-    let rejectDefaultKey = true;
+    let rejectTiles = true;
     await context.route(CARTO_TILES, route => {
-      const key = new URL(route.request().url()).searchParams.get('key');
+      const url = new URL(route.request().url());
+      const key = url.searchParams.get('key');
       keys.add(key);
-      return fulfillMapTile(route, rejectDefaultKey && key !== 'fixture-authorized-key' ? REJECTED_TILE : RETINA_TILE);
+      if (Number(url.pathname.split('/').at(-3)) > 18) {
+        return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' } });
+      }
+      return fulfillMapTile(route, rejectTiles ? REJECTED_TILE : RETINA_TILE);
     });
     await context.route('https://nominatim.openstreetmap.org/**', route => {
       searchRequests++;
       return route.abort();
     });
     await session.openDesktop();
-    await page.evaluate(() => sessionStorage.setItem('maps:carto-key', 'fixture-obsolete-key'));
+    await page.evaluate(() => sessionStorage.setItem('maps:carto-key-override', 'fixture-obsolete-key'));
     expect(await checkMapAccessibility(session)).toEqual([]);
     result.keyboardAndAxe = true;
 
@@ -85,25 +92,14 @@ export const mapsWorkflow = {
     const [defaultKey] = keys;
     expect(defaultKey?.startsWith('cb1_')).toBe(true);
     await expect(maps.locator('.pane img')).toHaveCount(0);
-    await expect(maps.getByRole('alert')).toContainText('Check your API key and its allowed domains');
-    const keyToggle = maps.getByRole('button', { name: KEY_LABEL });
-    const form = maps.getByRole('form', { name: KEY_LABEL });
-    const key = form.getByLabel(KEY_LABEL, { exact: true });
-    await keyToggle.click();
-    await expect(key).toBeFocused();
-    await form.getByRole('button', { name: 'Cancel' }).click();
-    await expect(form).toBeHidden();
-    await expect(keyToggle).toBeFocused();
-    await keyToggle.click();
-    const keyAxe = await new AxeBuilder({ page }).include('.win[data-app="maps"]').analyze();
-    expect(keyAxe.violations).toEqual([]);
-    await key.fill('fixture-authorized-key');
-    await key.press('Enter');
+    await expect(maps.getByRole('alert')).toContainText('CARTO tiles could not be loaded');
+    rejectTiles = false;
+    await maps.getByRole('button', { name: 'Retry map' }).click();
     const tile = maps.locator('.pane img.in').first();
     await expect(tile).toBeVisible();
     await expect(tile).toHaveAttribute('crossorigin', 'anonymous');
     await expect(tile).toHaveAttribute('referrerpolicy', 'strict-origin');
-    await expect(tile).toHaveAttribute('src', /[?]key=fixture-authorized-key$/);
+    expect(keys.size).toBe(1);
     await expect(maps.getByRole('alert')).toHaveCount(0);
     await search.fill('Golden Gate');
     const matches = maps.getByRole('region', { name: 'Search Results' });
@@ -118,8 +114,9 @@ export const mapsWorkflow = {
 
     const region = maps.getByRole('region', { name: 'Map', exact: true });
     const scale = region.locator('[data-map-scale]');
+    const zoomIn = region.getByRole('button', { name: 'Zoom In' });
     await expect(scale).toHaveText('200 m');
-    await region.getByRole('button', { name: 'Zoom In' }).click();
+    await zoomIn.click();
     await expect(scale).toHaveText('100 m');
     const pin = region.locator('.pin');
     const centered = await pin.evaluate(element => element.style.left);
@@ -128,14 +125,30 @@ export const mapsWorkflow = {
     await expect(card.getByRole('heading')).toHaveText('Golden Gate Bridge');
     await region.getByRole('button', { name: 'Center on selected place' }).click();
     await expect.poll(() => pin.evaluate(element => element.style.left)).toBe(centered);
-    await expect(card.getByRole('link', { name: /Directions in OpenStreetMap/ })).toHaveAttribute(
-      'href',
-      'https://www.openstreetmap.org/directions?to=37.8199,-122.4783'
-    );
-    await expect(region.getByRole('link', { name: /Open 3D view in F4 Map/ })).toHaveAttribute(
-      'href',
-      'https://demo.f4map.com/#lat=37.8199&lon=-122.4783&zoom=18'
-    );
+    for (const distance of ['50 m', '20 m', '20 m']) {
+      await zoomIn.click();
+      await expect(scale).toHaveText(distance);
+    }
+    await expect(zoomIn).toBeEnabled({ timeout: 3_000 });
+    await zoomIn.click();
+    await expect(scale).toHaveText('10 m');
+    await expect(zoomIn).toBeDisabled();
+    const nativeTile = /\/(?:rastertiles\/voyager|dark_all)\/18\//;
+    await expect(tile).toHaveAttribute('src', nativeTile, { timeout: 3_000 });
+    await expect
+      .poll(() =>
+        region.evaluate(map => {
+          const bounds = map.getBoundingClientRect();
+          const x = bounds.left + bounds.width / 2;
+          const y = bounds.top + bounds.height / 2;
+          const centerTile = Array.from(map.querySelectorAll('.pane img.in'), img => img.getBoundingClientRect()).find(
+            tileBounds => tileBounds.left <= x && x < tileBounds.right && tileBounds.top <= y && y < tileBounds.bottom
+          );
+          return Math.round(centerTile?.width ?? 0);
+        })
+      )
+      .toBe(1024);
+    await expect(maps.getByRole('alert')).toHaveCount(0);
     result.viewportAndLinks = true;
 
     const favourites = maps.getByRole('region', { name: 'Favourites' });
@@ -147,7 +160,8 @@ export const mapsWorkflow = {
     await expect(saved).toBeVisible();
     await page.reload();
     await helpers.restored();
-    await expect(tile).toHaveAttribute('src', /[?]key=fixture-authorized-key$/);
+    await expect(tile).toBeVisible();
+    expect(keys.size).toBe(1);
     await expect(recent.getByRole('button', { name: /Golden Gate Bridge/ })).toBeVisible();
     await saved.click();
     await expect(card.getByRole('heading')).toHaveText('Golden Gate Bridge');
@@ -157,13 +171,6 @@ export const mapsWorkflow = {
     await expect(saved).toHaveCount(0);
     await recent.getByRole('button', { name: 'Clear Recents' }).click();
     await expect(recent).toContainText('No recent places');
-    rejectDefaultKey = false;
-    keys.clear();
-    await keyToggle.click();
-    await form.getByRole('button', { name: 'Use Default Key' }).click();
-    await expect(form).toBeHidden();
-    await expect.poll(() => keys.has(defaultKey)).toBe(true);
-    await expect(tile).toBeVisible();
     result.placePersistence = true;
 
     return { mapsWorkflow: result };

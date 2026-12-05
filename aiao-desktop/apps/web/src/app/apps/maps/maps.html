@@ -14,20 +14,6 @@
   >
     <svg appIcon="g-sidebar"></svg>
   </button>
-  <button
-    class="tbtn"
-    #mapKeyToggle
-    [attr.aria-controls]="windowId + '-map-key'"
-    [attr.aria-expanded]="mapKeyEditorOpen()"
-    [attr.aria-label]="i18n.t('apps.maps.cartoKey')"
-    [title]="i18n.t('apps.maps.cartoKey')"
-    (click)="openMapKeyEditor(mapKeyInput)"
-    data-nodrag
-    tabindex="0"
-    type="button"
-  >
-    <svg appIcon="g-gear"></svg>
-  </button>
   <div class="title">{{ i18n.t('apps.maps.name') }}</div>
   <div class="grow"></div>
   <form class="map-search" (keydown.escape)="dismiss()" (submit)="find($event)" data-nodrag>
@@ -162,18 +148,6 @@
       >
         <svg appIcon="g-pin"></svg>
       </button>
-      <a
-        class="btn"
-        [attr.aria-label]="i18n.t('apps.maps.open3d')"
-        [href]="links().threeD"
-        [title]="i18n.t('apps.maps.open3d')"
-        rel="noopener noreferrer"
-        tabindex="0"
-        target="_blank"
-      >
-        3D
-        <span aria-hidden="true">↗</span>
-      </a>
       <div class="zoom">
         <button
           [attr.aria-label]="i18n.t('apps.maps.zoomIn')"
@@ -211,19 +185,6 @@
       <h3 [id]="windowId + '-map-selection'">{{ selected().title }}</h3>
       <p>{{ selected().subtitle }}</p>
       <div class="card-actions">
-        <a
-          class="btn pri"
-          [attr.aria-label]="i18n.t('apps.maps.openDirections')"
-          [href]="links().directions"
-          [title]="i18n.t('apps.maps.openDirections')"
-          data-dir
-          rel="noopener noreferrer"
-          tabindex="0"
-          target="_blank"
-        >
-          {{ i18n.t('apps.maps.directions') }}
-          <span aria-hidden="true">↗</span>
-        </a>
         <button
           class="btn"
           [disabled]="saving()"
@@ -249,50 +210,10 @@
       </div>
     </section>
     <div class="map-attribution">© OpenStreetMap contributors · © CARTO</div>
-    <form
-      class="offline"
-      [attr.aria-label]="i18n.t('apps.maps.cartoKey')"
-      [hidden]="!mapKeyEditorOpen()"
-      [id]="windowId + '-map-key'"
-      (submit)="applyMapKey($event, mapKeyInput, mapKeyToggle)"
-    >
-      <label [attr.for]="windowId + '-map-key-input'">{{ i18n.t('apps.maps.cartoKey') }}</label>
-      <p>{{ i18n.t('apps.maps.cartoKeyHint') }}</p>
-      <div class="sfield">
-        <input
-          #mapKeyInput
-          [id]="windowId + '-map-key-input'"
-          autocomplete="off"
-          required
-          spellcheck="false"
-          type="password"
-        />
-      </div>
-      <div class="card-actions">
-        <button class="btn" tabindex="0" type="submit">{{ i18n.t('apps.maps.applyKey') }}</button>
-        @if (hasCustomMapKey()) {
-          <button class="btn" (click)="resetMapKey(mapKeyInput, mapKeyToggle)" tabindex="0" type="button">
-            {{ i18n.t('apps.maps.useDefaultKey') }}
-          </button>
-        }
-        <button class="btn" (click)="closeMapKeyEditor(mapKeyInput, mapKeyToggle)" tabindex="0" type="button">
-          {{ i18n.t('apps.maps.cancelKey') }}
-        </button>
-        <a
-          class="btn"
-          href="https://www.carto.com/basemaps/apikey/"
-          rel="noopener noreferrer"
-          tabindex="0"
-          target="_blank"
-        >
-          {{ i18n.t('apps.maps.requestKey') }}
-        </a>
-      </div>
-    </form>
-    @if (!mapKeyEditorOpen() && loadingTiles()) {
+    @if (loadingTiles()) {
       <div class="offline" role="status">{{ i18n.t('apps.maps.loadingTiles') }}</div>
     }
-    @if (!mapKeyEditorOpen() && offline()) {
+    @if (offline()) {
       <div class="offline" role="alert">
         <b>{{ i18n.t('apps.maps.mapUnavailable') }}</b>
         <p>{{ i18n.t(tileAccess() === 'failed' ? 'apps.maps.tileAccessFailed' : 'apps.maps.tilesFailed') }}</p>

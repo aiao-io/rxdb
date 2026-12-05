@@ -38,8 +38,7 @@ import {
   worldY,
   zoomForBox
 } from './maps-geo';
-import { MapsKey } from './maps-key';
-import { HOME_SPOT, MAP_LANDMARKS, PlaceSpot, mapLinks, samePlace } from './maps-places';
+import { HOME_SPOT, MAP_LANDMARKS, PlaceSpot, samePlace } from './maps-places';
 import { isPlaceSpotList, recordRecent, suggestRecent } from './maps-suggest';
 import { MapPlace } from './maps.entities';
 
@@ -64,6 +63,13 @@ interface TileEntry {
   readonly y: number;
 }
 
+interface TileRange {
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+
 /** 一次拖动：起点指针、起点的世界像素坐标，以及是否真的动过。 */
 interface Drag {
   readonly pointerId: number;
@@ -75,7 +81,8 @@ interface Drag {
 }
 
 const MIN_ZOOM = 2;
-const MAX_ZOOM = 19;
+const MAX_ZOOM = 20;
+const MAX_TILE_ZOOM = 18;
 const TILE_CHECK_TIMEOUT = 10_000;
 /** 点在这些浮层上不拖动也不双击缩放。 */
 const OVERLAYS = '.map-tools,.card,.results,.offline,.map-attribution';
@@ -101,7 +108,6 @@ const titleIs = (title: string) => ({
 export class MapsApp {
   private readonly win = inject(DesktopWindow);
   private readonly system = inject(SystemState);
-  private readonly mapsKey = inject(MapsKey);
   private readonly toast = inject(Toast);
   private readonly renderer = inject(Renderer2);
   private readonly data = inject(DesktopData);
@@ -150,13 +156,10 @@ export class MapsApp {
   ]);
   protected readonly isFavourite = computed(() => this.places().some(place => samePlace(place, this.selected())));
   protected readonly saving = signal(false);
-  protected readonly links = computed(() => mapLinks(this.selected()));
   protected readonly results = signal<MapResults | null>(null);
   protected readonly suggestions = computed(() => this.localMatches(this.query()));
   protected readonly offline = signal(false);
   protected readonly loadingTiles = signal(false);
-  protected readonly hasCustomMapKey = this.mapsKey.custom;
-  protected readonly mapKeyEditorOpen = signal(false);
   protected readonly tileAccess = signal<'unchecked' | 'checking' | 'ready' | 'failed'>('unchecked');
   protected readonly placeName = placeName;
   protected readonly samePlace = samePlace;
@@ -204,7 +207,6 @@ export class MapsApp {
     });
     afterRenderEffect(() => {
       this.system.theme();
-      this.mapsKey.value();
       untracked(() => this.restyle());
     });
   }
@@ -369,31 +371,6 @@ export class MapsApp {
     void this.preferences.set(RECENT_KEY, []).catch(() => this.recentFailed());
   }
 
-  protected openMapKeyEditor(input: HTMLInputElement): void {
-    this.mapKeyEditorOpen.set(true);
-    requestAnimationFrame(() => input.focus());
-  }
-
-  protected applyMapKey(event: SubmitEvent, input: HTMLInputElement, opener: HTMLButtonElement): void {
-    event.preventDefault();
-    const key = input.value.trim();
-    if (!key) return;
-    if (key === this.mapsKey.value()) this.restyle();
-    this.mapsKey.set(key);
-    this.closeMapKeyEditor(input, opener);
-  }
-
-  protected closeMapKeyEditor(input: HTMLInputElement, opener: HTMLButtonElement): void {
-    input.value = '';
-    this.mapKeyEditorOpen.set(false);
-    opener.focus();
-  }
-
-  protected resetMapKey(input: HTMLInputElement, opener: HTMLButtonElement): void {
-    this.mapsKey.set('');
-    this.closeMapKeyEditor(input, opener);
-  }
-
   protected retryTiles(): void {
     this.restyle();
   }
@@ -494,39 +471,38 @@ export class MapsApp {
     pin.style.left = `${width / 2 + offset.x}px`;
     pin.style.top = `${height / 2 + offset.y}px`;
 
-    /* 视口左上角的世界像素坐标。 */
-    const left = worldX(this.lon, this.z) - width / 2;
-    const top = worldY(this.lat, this.z) - height / 2;
-    /* 视口外各多留一格，拖动时露出来的是已加载的地图而不是底色。 */
+    const tileZoom = Math.min(this.z, MAX_TILE_ZOOM);
+    const magnification = 2 ** (this.z - tileZoom);
+    const sourceWidth = width / magnification;
+    const sourceHeight = height / magnification;
+    const left = worldX(this.lon, tileZoom) - sourceWidth / 2;
+    const top = worldY(this.lat, tileZoom) - sourceHeight / 2;
+    /* 视口外多留一圈瓦片，图层原点随视口移动以保持 CSS 坐标在可表示范围内。 */
     const range = {
       x0: Math.floor(left / TILE) - 1,
-      x1: Math.floor((left + width) / TILE) + 1,
+      x1: Math.floor((left + sourceWidth) / TILE) + 1,
       y0: Math.floor(top / TILE) - 1,
-      y1: Math.floor((top + height) / TILE) + 1
+      y1: Math.floor((top + sourceHeight) / TILE) + 1
     };
-    /* 亚像素偏移留在图层上，整块瓦片按网格摆放。 */
-    this.renderer.setStyle(
-      this.pane().nativeElement,
-      'transform',
-      `translate3d(${-Math.round(left)}px,${-Math.round(top)}px,0)`
-    );
-    const apiKey = this.mapsKey.value();
-    if (this.tileAccess() === 'unchecked') void this.checkTileAccess(apiKey);
+    const x = Math.round((range.x0 * TILE - left) * magnification);
+    const y = Math.round((range.y0 * TILE - top) * magnification);
+    this.renderer.setStyle(this.pane().nativeElement, 'transform', `translate3d(${x}px,${y}px,0) scale(${magnification})`);
+    if (this.tileAccess() === 'unchecked') void this.checkTileAccess(tileZoom);
     if (this.tileAccess() !== 'ready') return;
-    this.fill(range, apiKey);
-    this.prune(range);
+    this.fill(range, tileZoom);
+    this.positionTiles(range, tileZoom);
   }
 
   /** CARTO 的鉴权提示图也返回 HTTP 200，因此先验证当前中心点的 @2x 瓦片尺寸。 */
-  private async checkTileAccess(apiKey: string): Promise<void> {
+  private async checkTileAccess(zoom: number): Promise<void> {
     this.tileAccess.set('checking');
     const controller = new AbortController();
     this.tileCheck = controller;
     const generation = this.tileGeneration;
-    const tileCount = 1 << this.z;
-    const x = Math.floor(worldX(this.lon, this.z) / TILE);
-    const y = clamp(Math.floor(worldY(this.lat, this.z) / TILE), 0, tileCount - 1);
-    const url = tileUrl(this.wrapTileX(x), y, this.z, this.system.theme() === 'dark', true, apiKey);
+    const tileCount = 1 << zoom;
+    const x = Math.floor(worldX(this.lon, zoom) / TILE);
+    const y = clamp(Math.floor(worldY(this.lat, zoom) / TILE), 0, tileCount - 1);
+    const url = tileUrl(this.wrapTileX(x, zoom), y, zoom, this.system.theme() === 'dark', true);
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TILE_CHECK_TIMEOUT)]);
     try {
       const response = await fetch(url, { redirect: 'error', referrerPolicy: 'strict-origin', signal });
@@ -549,21 +525,21 @@ export class MapsApp {
   }
 
   /** 地图在东西方向环绕，CARTO 只接收落在世界宽度内的横坐标。 */
-  private wrapTileX(x: number): number {
-    const columns = 1 << this.z;
+  private wrapTileX(x: number, zoom: number): number {
+    const columns = 1 << zoom;
     return ((x % columns) + columns) % columns;
   }
 
-  private fill(range: { x0: number; x1: number; y0: number; y1: number }, apiKey: string): void {
-    const rows = 1 << this.z;
+  private fill(range: TileRange, zoom: number): void {
+    const firstRow = Math.max(range.y0, 0);
+    const lastRow = Math.min(range.y1, (1 << zoom) - 1);
     for (let x = range.x0; x <= range.x1; x++) {
-      for (let y = Math.max(range.y0, 0); y <= Math.min(range.y1, rows - 1); y++) this.ensureTile(x, y, apiKey);
+      for (let y = firstRow; y <= lastRow; y++) this.ensureTile(x, y, zoom);
     }
   }
 
-  private ensureTile(x: number, y: number, apiKey: string): void {
-    const z = this.z;
-    const wrapped = this.wrapTileX(x);
+  private ensureTile(x: number, y: number, z: number): void {
+    const wrapped = this.wrapTileX(x, z);
     const key = `${z}/${wrapped}/${y}/${x}`;
     if (this.tiles.has(key)) return;
 
@@ -571,8 +547,6 @@ export class MapsApp {
     img.crossOrigin = 'anonymous';
     img.referrerPolicy = 'strict-origin';
     this.renderer.setAttribute(img, 'alt', '');
-    this.renderer.setStyle(img, 'left', `${x * TILE}px`);
-    this.renderer.setStyle(img, 'top', `${y * TILE}px`);
     const generation = this.tileGeneration;
     this.renderer.listen(img, 'load', () => {
       if (generation !== this.tileGeneration || this.closed) return;
@@ -585,18 +559,21 @@ export class MapsApp {
       if (this.tiles.get(key)?.img === img) this.tiles.delete(key);
       this.online(false);
     });
-    img.src = tileUrl(wrapped, y, z, this.system.theme() === 'dark', devicePixelRatio > 1, apiKey);
+    img.src = tileUrl(wrapped, y, z, this.system.theme() === 'dark', devicePixelRatio > 1);
     this.renderer.appendChild(this.pane().nativeElement, img);
     this.tiles.set(key, { img, z, x, y });
   }
 
-  /** 丢掉滚出视野很远的瓦片，以及上一级缩放的全部瓦片，图层才不会无限长大。 */
-  private prune(range: { x0: number; x1: number; y0: number; y1: number }): void {
+  private positionTiles(range: TileRange, zoom: number): void {
     for (const [key, tile] of this.tiles) {
       const far = tile.x < range.x0 - 2 || tile.x > range.x1 + 2 || tile.y < range.y0 - 2 || tile.y > range.y1 + 2;
-      if (tile.z === this.z && !far) continue;
-      tile.img.remove();
-      this.tiles.delete(key);
+      if (tile.z !== zoom || far) {
+        tile.img.remove();
+        this.tiles.delete(key);
+        continue;
+      }
+      this.renderer.setStyle(tile.img, 'left', `${(tile.x - range.x0) * TILE}px`);
+      this.renderer.setStyle(tile.img, 'top', `${(tile.y - range.y0) * TILE}px`);
     }
   }
 

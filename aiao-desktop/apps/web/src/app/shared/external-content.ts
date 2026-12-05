@@ -114,8 +114,8 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
       zh: 'CARTO 的 Voyager 和 Dark Matter 地图瓦片，使用 OpenStreetMap 数据。'
     },
     sends: {
-      en: 'Tile coordinates and zoom level, map style, image scale, the desktop origin and the active CARTO Basemaps key.',
-      zh: '瓦片坐标、地图缩放级别和样式、图像倍率、桌面站点的来源，以及当前使用的 CARTO 底图 key。'
+      en: 'Tile coordinates and zoom level, map style, image scale, the desktop origin and the built-in CARTO Basemaps key.',
+      zh: '瓦片坐标、地图缩放级别和样式、图像倍率、桌面站点的来源，以及应用内置的 CARTO 底图 key。'
     },
     trigger: 'on-open',
     when: {
@@ -406,27 +406,6 @@ export const LINK_ONLY_HOSTS: readonly LinkOnlyHost[] = [
   {
     host: 'feed.syntax.fm',
     reason: { en: 'The Syntax RSS feed link in Podcasts.', zh: '播客应用中 Syntax 的 RSS 订阅链接。' }
-  },
-  {
-    host: 'www.carto.com',
-    reason: {
-      en: 'The link in Maps for requesting a CARTO Basemaps key.',
-      zh: '地图中申请 CARTO Basemaps 密钥的链接。'
-    }
-  },
-  {
-    host: 'www.openstreetmap.org',
-    reason: {
-      en: 'The Directions link in Maps opens OpenStreetMap with the selected destination coordinates.',
-      zh: '在地图中选择「路线」时，浏览器会打开带有所选目的地坐标的 OpenStreetMap 页面。'
-    }
-  },
-  {
-    host: 'demo.f4map.com',
-    reason: {
-      en: 'The 3D link in Maps opens an F4 Map view at the selected coordinates.',
-      zh: '在地图中选择「3D」时，浏览器会打开所选坐标的 F4 Map 三维视图。'
-    }
   },
   {
     host: 'developer.mozilla.org',

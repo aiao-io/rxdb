@@ -30,13 +30,15 @@ export function latAt(y: number, z: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
+const CARTO_BASEMAPS_KEY = 'cb1_5ld1_1_3be8c80c0d28678792e8fb3b';
+
 /**
  * CARTO 的 OSM 底图：浅色用 Voyager（蓝水、绿地、暖色陆地、白路，是最接近 Apple 地图的免费栅格样式），
  * 深色用 Dark Matter。高分屏取 @2x。
  */
-export function tileUrl(x: number, y: number, z: number, dark: boolean, retina: boolean, apiKey: string): string {
+export function tileUrl(x: number, y: number, z: number, dark: boolean, retina: boolean): string {
   const style = dark ? 'dark_all' : 'rastertiles/voyager';
-  return `https://basemaps.cartocdn.com/${style}/${z}/${x}/${y}${retina ? '@2x' : ''}.png?key=${encodeURIComponent(apiKey)}`;
+  return `https://basemaps.cartocdn.com/${style}/${z}/${x}/${y}${retina ? '@2x' : ''}.png?key=${CARTO_BASEMAPS_KEY}`;
 }
 
 /** 按结果的包围盒选缩放级别，国家不会落在街道级别。`box` 是 [南, 北, 西, 东]。 */
