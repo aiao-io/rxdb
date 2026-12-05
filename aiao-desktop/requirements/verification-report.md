@@ -360,6 +360,8 @@ Finder 风格侧栏与 ui-sdk 模型下拉菜单通过正式构建、lint 和类
 
 同摘要的新 Chrome 配置随后开放已知模型下载地址。SmolLM2 135M 启动正式 Worker，CDN 返回 8 个 `200` 响应头，但 300 秒内界面既未就绪也未报错。[首次模型加载超时](evidence/2026-12-05/local-chat-merged-webgpu-download-timeout.json)未确认所有响应体下载完成，不归因为 WebGPU 不可用，也不计模型生成、其他模型或缓存复用通过。
 
+2026-12-06 使用新增的 `verify-local-chat-webgpu --control-only`，在冻结的 `main-VEPZNKIZ.js` 上用桌面 Chrome 实际验证：打开后未启动推理 Worker；拦截外网后发送启动了一个正式 Worker，模型加载失败、没有留下权重缓存。报告绑定浏览器收到的入口和 Worker 摘要。仅此两项对照通过，不代表四个模型生成或缓存重新加载通过，也不代表更新的产品构建通过。[对照报告](evidence/2026-12-06/local-chat-webgpu-frozen-control.json)
+
 ## 2026-12-05 语音备忘录外观与 macOS 录音
 
 在 macOS 15.7.9 的系统 WKWebView 中，`tauri://localhost` 补上包内麦克风用途声明后可访问录音接口。候选包已核对用途声明，系统 WebView 用合成音源完成编码和回放。Chromium 与 WebKit 冒烟通过实时波形、草稿试听、隐藏时停止、写入失败重试与重开后播放。本机当前无音频输入设备，实际收音待接入麦克风后验收。[录音检查组](../apps/e2e/src/groups/voice-recording.mjs) · [打包配置检查](../apps/tauri/package.spec.mjs)
