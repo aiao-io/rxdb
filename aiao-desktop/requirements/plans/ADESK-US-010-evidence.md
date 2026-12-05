@@ -42,9 +42,9 @@ AC#5 在 macOS arm64 隔离安装版实测。空工作区初始化期间发送 `
 
 2026-12-05 用 overlay 修复后的正式 Web 构建 `main-UOEFY5E5.js` 重新打包隔离 macOS arm64 `0.1.2`。应用在全新测试 HOME、无 Node 和 pnpm 的 PATH 上从包内 `tauri://localhost` 到达登录与访达；经聚焦打开计算器，`1 + 2` 返回 `3`。退出重开后有计算器窗口和本地示例文件；两次退出码为 0，184 条文件记录和 94 个文件体摘要不变，初始化标记唯一，活动库和登记库快检均为 `ok`。设备保持联网，未使用系统安装、正式签名或官方更新源。[构建指纹与重开证据](../evidence/2026-12-05/macos-current-native-candidate-reopen.json)
 
-当前 Mac 已备好[合并版 `0.1.2` 独立副本](../evidence/2026-12-05/macos-offline-kit-integrated-candidate.json)和未使用的测试 HOME。已严格核验签名，并从签名可执行文件验证压缩后的入口 HTML 和模块均嵌入包内。模块解压后与 `main-GLYI3CWG.js` 逐字节一致；包内 HTML 有 Tauri 的样式 nonce 占位，与 Web HTML 的摘要分开记录。联网对照在启动前拒绝，未初始化测试工作区。AC#3 和 AC#7 的 macOS 部分仍需要人在这台 Mac 旁断开实际链路，验证首次启动、存稿和离线重开，见 [macOS 整机离线清单](macos-native-acceptance-kit.md)。
+当前 Mac 已备好[合并后 `0.1.2` 独立副本](../evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json)和未使用的测试 HOME。已严格核验签名，并从签名可执行文件验证压缩后的入口 HTML、模块和样式均嵌入包内。模块和样式解压后与正式 Web 的 `main-63QY7E5C.js`、`styles-M4VE4IMR.css` 逐字节一致；包内 HTML 有 Tauri 的样式 nonce 占位，与 Web HTML 的摘要分开记录。联网对照在启动前拒绝，未初始化测试工作区。AC#3 和 AC#7 的 macOS 部分仍需要人在这台 Mac 旁断开实际链路，验证首次启动、存稿和离线重开，见 [macOS 整机离线清单](macos-native-acceptance-kit.md)。
 
-[已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`；实际交接换用[与 macOS 候选同 Web 入口摘要的新构建](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)。两轮均未在 Windows 运行。
+[已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`；后续[双版本](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)使用上一轮 macOS Web 入口 `main-GLYI3CWG.js`，与本轮 Mac 候选不是同一产物。两轮均未在 Windows 运行。
 
 另用完全独立的空 HOME [联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)：由包内 TextEdit 在 Documents 存入取证标记，正常退出、重开读回正文后再次退出。两次实际工作区快照完全一致，SQLite 两库均通过快检；预留的整机断网测试 HOME 仍为空。不计入离线 AC。
 

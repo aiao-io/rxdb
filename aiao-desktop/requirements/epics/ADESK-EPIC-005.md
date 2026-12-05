@@ -36,7 +36,7 @@ owner: jimmy
 
 同一台 Mac 足够验证 macOS 候选，不需要第二台 Mac。[整机断网与安全替换的验证步骤](../plans/macos-native-acceptance-kit.md)可在这台机器执行；断网取证工具已入库；[合并版 `0.1.2` 候选](../evidence/2026-12-05/macos-offline-kit-merged-candidate.json)通过严格包完整性检查，包内有麦克风用途声明和签名授权；联网负例未启动应用，暂存的 HOME 仍为空。此前的 Windows x64 `0.1.1` → `0.1.2` NSIS 候选使用合并前的 Web 产物，解包核对了版本、x64 应用及卸载保护；工作区仍须通过磁盘工具确认删除。[交叉构建与解包检查](../evidence/2026-12-05/windows-native-current-candidate-pair.json)不能代替 [Windows 实机验收](../plans/windows-native-acceptance-kit.md)。
 
-最新 [macOS `0.1.2` 离线验收候选](../evidence/2026-12-05/macos-offline-kit-integrated-candidate.json) 使用 `main-GLYI3CWG.js`，重新跑过原生、发行清单和取证工具测试。整包校验通过，联网负例仍拒绝启动，新的测试 HOME 未使用；按下列步骤执行真正的断网首启与重开。同一 Web 产物已重打 [Windows `0.1.1` → `0.1.2` 双版本候选](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)：两个 PE 均有一致的 JS、CSS 字节及卸载保护；仍未运行安装器或 WebView2。
+最新 [macOS `0.1.2` 离线验收候选](../evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json) 使用 `main-63QY7E5C.js`，其包内 JS、CSS 与当前 Web 候选一致。严查整包完整性、原生测试及发行验签均通过；联网负例在启动前拒绝，测试 HOME 仍为空。此前 [Windows `0.1.1` → `0.1.2` 双版本候选](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json) 使用上一版 `main-GLYI3CWG.js`，只核对了 PE、嵌入字节和卸载保护，未在 Windows 实机运行。
 
 ## 剩余验收顺序
 

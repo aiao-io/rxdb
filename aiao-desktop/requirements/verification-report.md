@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 合并后 macOS 候选与 Web 预检
+
+用 `4f7a4b164` 重建正式 Web `main-63QY7E5C.js`，并重打 macOS arm64 `0.1.2` 隔离候选。严格 ad-hoc 整包校验通过，可执行文件内的 JS、CSS 解压后与 Web 字节相同。打包与取证 19 项、发行验签 10 项、Rust 21 项通过。联网对照在启动前拒绝，测试 HOME 仍为空。这轮未执行该候选的安装启动或整机断网首启。[原生候选摘要](evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json)
+
+同一 Web 摘要通过本机两个来源的 6 次入口检查及工作区隔离，并在本地桌面嵌入真实线上 Aiao Code，通过 9 项检查且无页面或控制台错误。发布 dry-run 未创建项目、未上传；生产桌面双域、Windows 实机和正式分发仍待验证。[Web 预检摘要](evidence/2026-12-05/web-release-responsive-merge-preflight.json)
+
 ## 2026-12-05 合并后界面定向复验
 
 正式 Web `main-63QY7E5C.js` 的 Mail、Messages、手机工具栏和 Stocks 冒烟首轮 **4/4**，其中手机工具栏逐一检查了 35 个窗口。旧构建的 Mail 窄窗搜索红项保留；新构建验证了桌面窄窗独立搜索行、手机原位搜索和关闭后的焦点恢复。Stocks 在报价旁标出非实时演示行情；Messages 保留长回复和新消息滚动。生产构建没有组件样式预算告警，首屏四项字节门禁、密钥扫描与发布 dry-run 均通过。未发布，亦不计作全量产品或原生实机验收。[同摘要复验记录](evidence/2026-12-05/chromium-responsive-merge-recheck.json)
@@ -63,6 +69,8 @@ GitHub 工作台的快照、状态、分支和历史合为一次 Worker 读取�
 ## 2026-12-05 US-413 假通道的增量与切项目重放
 
 Chromium 用真实 OPFS Git 与 CodeMirror，验证 MessagePort 增量更新正文、新增和移除文件，以及重载、切项目和切回时先重放快照再订阅；两项目文件互不串入。冲突保留草稿不给计时样本。30 次编辑器更新 P95 158.07 ms，达到本机假通道 300 ms 门槛。lint/typecheck 通过；不计真实网关局域网档。[浏览器实测](evidence/2026-12-05/aiao-code-fake-overlay-project-switch.json)
+
+合并版 `70f54c121` 的同一浏览器工作树检查首轮 P95 **370.74 ms** 失败；停止旧版聚合验证后串行复测，30 个样本 P95 **164.60 ms**（门槛 300 ms），保留草稿和本地合并检查通过。两轮均为浏览器内 MessagePort 档，不替代真实 LAN。[原始样本和失败摘要](evidence/2026-12-05/aiao-code-remote-worktree-serial-recheck.json)
 
 ## 2026-12-05 US-413 回显协议与独立采样已接入
 
