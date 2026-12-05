@@ -57,7 +57,7 @@ pnpm nx run aiao-desktop-tauri:verify-migration-workspace -- \
   "$SAME_WORKSPACE" "$PINNED_FIXTURE_JSON" same-workspace-retry "$PRE_RUN_BASE_SHA256"
 ```
 
-`PINNED_FIXTURE_JSON` 使用制备时另存的原件；第三条的摘要必须在同一工作区移除触发器、截断 WAL 后、重开应用前采集，不能在测试结束补算。工具拒绝非隔离目录、待提交的 WAL/回滚日志与残留代际；核对活动指针、两代版本、主目录、基础库摘要和文稿 SHA-256。输出的 `runtime: not-verified` 表示未判定应用是否真实运行或界面是否符合预期，仍需保留 Windows 实机记录。
+`PINNED_FIXTURE_JSON` 使用制备时另存的原件；第三条的摘要必须在同一工作区移除触发器、截断 WAL 后、重开应用前采集，不能在测试结束补算。工具拒绝非隔离目录、待提交的 WAL/回滚日志与残留代际；核对活动指针、两代版本、主目录、基础库摘要和文稿 SHA-256。输出的 `runtime: not-verified` 表示未判定应用是否真实运行或界面是否符合预期，仍需保留 Windows 实机记录。[取证工具演练](../evidence/2026-12-06/native-migration-workspace-verifier-rehearsal.json)验证了两种 schema 的空登记负例及历史 macOS 新代际拓扑。
 
 `fixture.json` 的 `windowsRuntime: not-run` 是固定边界：制作、校验或复制这两份工作区不会执行任何 Windows 验收。[历史工具演练](../evidence/2026-12-06/native-migration-fixture-tool-rehearsal.json)和[新旧 schema 对照](../evidence/2026-12-06/native-migration-fixture-schema-rehearsal.json)用 Mac 隔离候选的工作区副本验证夹具生成与触发器正反例，不替代 Windows 运行时。
 
