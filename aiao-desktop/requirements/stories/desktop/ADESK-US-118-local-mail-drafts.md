@@ -54,7 +54,7 @@ capabilities: []
 - AC#5：`searchAndFlagFailure`、`replyAndForwardContent`、`sharedContentDrafts` 校验往来人/主题/正文搜索、标旗真实 UPDATE 失败与恢复、实际回复/转发文本以及 Preview 文件名和 Photos 对应图片地址。
 - AC#6：`keyboardRecovery`、`noViolations`、定向模型与原覆盖率门槛、lint/typecheck 通过；五组其他关联回归和最终复制打印回归全绿。失败界面截图已目视核查。
 
-2026-12-05 补充邮件页头和分栏回归。`localMail.headerLayoutAndSearch` 覆盖窄窗口的单排按钮、独立搜索行、动态计数、关闭搜索后的焦点和上下拖动列表。`localMail.resizablePanes` 覆盖左右拖动、隐藏和恢复侧栏、缩窄窗口后恢复分栏大小。工具栏操作由 `localMail.headerMovesMessageToTrash` 和 `localMail.replyAndForwardContent` 覆盖。见 [Mail 冒烟](../../../apps/e2e/src/groups/local-mail.mjs)。
+[邮件布局和分栏回归记录](../../evidence/ADESK-US-118-evidence.md)
 
 `localMail.headerLayoutAndSearch` 同时检查邮件行布局、选中底色、两行摘要和空提示区收起。`localMail.localScope` 覆盖阅读区和编辑器的文案精简。见 [Mail 冒烟](../../../apps/e2e/src/groups/local-mail.mjs)。
 

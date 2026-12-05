@@ -37,9 +37,9 @@ import {
   isRequiredDiskPath,
   isWithin,
   parentOf,
+  sameName,
   samePath,
-  uniqueName,
-  sameName
+  uniqueName
 } from '../disk/disk-path';
 import { DiskError, DiskStore } from '../disk/disk-store';
 import { FileRow, FsNode, buildTree, emptyVolume, nodeAt as findNode, searchNodes } from '../disk/disk-tree';
@@ -276,7 +276,12 @@ export class FileSystem {
       const entries = await store.list(dir);
       if (requestedName && entries.some(entry => sameName(entry.name, requestedName)))
         throw new DiskError('EEXIST', [...dir, requestedName]);
-      const folder = requestedName ?? uniqueName(entries.map(entry => entry.name), this.t('apps.finder.untitledFolder'));
+      const folder =
+        requestedName ??
+        uniqueName(
+          entries.map(entry => entry.name),
+          this.t('apps.finder.untitledFolder')
+        );
       await store.mkdir([...dir, folder]);
       return folder;
     });

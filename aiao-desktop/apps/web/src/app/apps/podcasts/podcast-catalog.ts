@@ -30,7 +30,8 @@ const eastToWest = {
   title: '声东击西',
   publisher: '声动活泼',
   category: 'podcasts.society',
-  artwork: 'https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/8/8dd8a56f-9636-415a-8c00-f9ca6778e511/cover.jpg?v=4',
+  artwork:
+    'https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/8/8dd8a56f-9636-415a-8c00-f9ca6778e511/cover.jpg?v=4',
   site: 'https://etw.fm',
   feed: 'https://etw.fm/rss',
   episodes: [
@@ -39,7 +40,8 @@ const eastToWest = {
       title: '#412 沈从乐：十年间城市的变身和未来丨十周年特别节目',
       published: '2026-12-03',
       seconds: 4155,
-      audio: 'https://aphid.fireside.fm/d/1437767933/8dd8a56f-9636-415a-8c00-f9ca6778e511/4b4237a9-3ed6-49b1-b00b-54bc6cd2176c.mp3',
+      audio:
+        'https://aphid.fireside.fm/d/1437767933/8dd8a56f-9636-415a-8c00-f9ca6778e511/4b4237a9-3ed6-49b1-b00b-54bc6cd2176c.mp3',
       site: 'https://etw.fm/2233'
     },
     {
@@ -47,7 +49,8 @@ const eastToWest = {
       title: '#411 钟淑如：生死存亡的菜市场，和我们与食物的关系丨十周年特别节目',
       published: '2026-11-26',
       seconds: 4613,
-      audio: 'https://aphid.fireside.fm/d/1437767933/8dd8a56f-9636-415a-8c00-f9ca6778e511/486d1fea-dd57-4ff1-8de9-cfea1f9de16a.mp3',
+      audio:
+        'https://aphid.fireside.fm/d/1437767933/8dd8a56f-9636-415a-8c00-f9ca6778e511/486d1fea-dd57-4ff1-8de9-cfea1f9de16a.mp3',
       site: 'https://etw.fm/2232'
     }
   ]
@@ -73,7 +76,8 @@ export const PODCASTS: readonly PodcastShow[] = [
     title: 'Syntax',
     publisher: 'Wes Bos & Scott Tolinski',
     category: 'podcasts.technology',
-    artwork: 'https://megaphone-images.spotifycdn.com/podcasts/5197fe5a-42f7-11f0-affd-87d9985a1760/image/c86a54acd72683732c4773e25bf0ae14.png?fit=crop&max-w=480&max-h=480&auto=format,compress',
+    artwork:
+      'https://megaphone-images.spotifycdn.com/podcasts/5197fe5a-42f7-11f0-affd-87d9985a1760/image/c86a54acd72683732c4773e25bf0ae14.png?fit=crop&max-w=480&max-h=480&auto=format,compress',
     site: 'https://syntax.fm',
     feed: 'https://feed.syntax.fm/',
     episodes: [

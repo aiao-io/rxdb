@@ -1,4 +1,13 @@
-import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import { Button } from '@ui-sdk/angular/button';
 import { Listbox, ListboxItem } from '@ui-sdk/angular/listbox';
 import {
@@ -19,17 +28,28 @@ import {
   CHAT_PROMPT_LIMIT,
   DEFAULT_LOCAL_CHAT_OPTIONS,
   LocalChatSession,
-  type LocalChatOptions,
-  readLocalChatReply
+  readLocalChatReply,
+  type LocalChatOptions
 } from './local-chat-session';
 import { LocalChatSettings } from './local-chat-settings';
 
 @Component({
   selector: 'app-local-chat',
   imports: [
-    Button, Icon, Listbox, ListboxItem, LocalChatSettings,
-    Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue,
-    Textarea, TrafficLights
+    Button,
+    Icon,
+    Listbox,
+    ListboxItem,
+    LocalChatSettings,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectItemIndicator,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+    Textarea,
+    TrafficLights
   ],
   templateUrl: './local-chat.html',
   styleUrl: './local-chat.scss'
@@ -52,10 +72,15 @@ export class LocalChatApp {
   );
   protected readonly draft = computed(() => this.drafts().get(this.session.activeChatId()) ?? '');
   protected readonly options = computed(() => this.modelOptions()[this.session.model()] ?? DEFAULT_LOCAL_CHAT_OPTIONS);
-  protected readonly chatList = computed(() => this.session.conversations().toReversed().map(chat => ({
-    id: chat.id,
-    title: chat.turns[0]?.prompt.replace(/\s+/g, ' ') || this.i18n.t('localChat.untitled')
-  })));
+  protected readonly chatList = computed(() =>
+    this.session
+      .conversations()
+      .toReversed()
+      .map(chat => ({
+        id: chat.id,
+        title: chat.turns[0]?.prompt.replace(/\s+/g, ' ') || this.i18n.t('localChat.untitled')
+      }))
+  );
   protected readonly canThink = computed(() => this.session.model() === THINKING_LOCAL_CHAT_MODEL);
   protected readonly canSend = computed(() => !this.session.busy() && !!this.draft().trim());
   protected readonly readReply = readLocalChatReply;

@@ -17,7 +17,12 @@ function setup() {
   };
   const audio = media as unknown as HTMLAudioElement;
   const player = new PodcastPlayback();
-  const episode = { title: 'Podcast episode', url: 'https://example.test/episode.mp3', local: false as const, entry: FEATURED_EPISODE };
+  const episode = {
+    title: 'Podcast episode',
+    url: 'https://example.test/episode.mp3',
+    local: false as const,
+    entry: FEATURED_EPISODE
+  };
   return { audio, media, player, episode };
 }
 

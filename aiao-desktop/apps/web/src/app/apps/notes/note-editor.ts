@@ -50,8 +50,7 @@ const NoteTask = TaskItem.extend({
   }
 });
 
-const inlineTag = (tag: string) =>
-  Mark.create({ name: tag, parseHTML: () => [{ tag }], renderHTML: () => [tag, 0] });
+const inlineTag = (tag: string) => Mark.create({ name: tag, parseHTML: () => [{ tag }], renderHTML: () => [tag, 0] });
 
 interface NoteEditorOptions {
   readonly element: HTMLElement;

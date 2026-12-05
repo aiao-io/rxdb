@@ -61,9 +61,12 @@ describe('本地聊天会话', () => {
     session.retry();
     expect(workers).toHaveLength(2);
     workers[1].emit({ type: 'ready' });
-    expect(workers[1].postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'generate', messages: [{ role: 'user', content: '原消息' }]
-    }));
+    expect(workers[1].postMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'generate',
+        messages: [{ role: 'user', content: '原消息' }]
+      })
+    );
     expect(session.turns()).toHaveLength(1);
   });
 
@@ -77,14 +80,16 @@ describe('本地聊天会话', () => {
     expect(session.turns()).toEqual([{ prompt: '你好', reply: '你好！', model: DEFAULT_LOCAL_CHAT_MODEL }]);
     worker.emit({ type: 'ready' });
     expect(session.send('我的上一条是什么？')).toBe(true);
-    expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'generate',
-      messages: [
-        { role: 'user', content: '你好' },
-        { role: 'assistant', content: '你好！' },
-        { role: 'user', content: '我的上一条是什么？' }
-      ]
-    }));
+    expect(worker.postMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'generate',
+        messages: [
+          { role: 'user', content: '你好' },
+          { role: 'assistant', content: '你好！' },
+          { role: 'user', content: '我的上一条是什么？' }
+        ]
+      })
+    );
     worker.emit({ type: 'ready' });
     session.newChat();
     expect(session.turns()).toEqual([]);
@@ -109,14 +114,16 @@ describe('本地聊天会话', () => {
     session.stop();
     worker.emit({ type: 'ready' });
     session.send('第三问');
-    expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'generate',
-      messages: [
-        { role: 'user', content: '第一问' },
-        { role: 'assistant', content: '开头' },
-        { role: 'user', content: '第三问' }
-      ]
-    }));
+    expect(worker.postMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'generate',
+        messages: [
+          { role: 'user', content: '第一问' },
+          { role: 'assistant', content: '开头' },
+          { role: 'user', content: '第三问' }
+        ]
+      })
+    );
   });
 
   it('切换或取消时回收旧 Worker，退回尚未生成的消息并保留已有对话', () => {
@@ -165,9 +172,12 @@ describe('本地聊天会话', () => {
     worker.emit({ type: 'delta', content: '旧回答' });
     worker.emit({ type: 'ready' });
     session.send('字'.repeat(1600));
-    expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'generate', messages: [{ role: 'user', content: '字'.repeat(1600) }]
-    }));
+    expect(worker.postMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'generate',
+        messages: [{ role: 'user', content: '字'.repeat(1600) }]
+      })
+    );
   });
 
   it('在多段对话间切换时保留各自的历史，并复用已加载模型', () => {
@@ -184,9 +194,12 @@ describe('本地聊天会话', () => {
     expect(other).not.toBe(first);
     expect(session.turns()).toEqual([]);
     session.send('第二段');
-    expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'generate', messages: [{ role: 'user', content: '第二段' }]
-    }));
+    expect(worker.postMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'generate',
+        messages: [{ role: 'user', content: '第二段' }]
+      })
+    );
     worker.emit({ type: 'ready' });
     session.openChat(first);
     expect(session.turns()[0].reply).toBe('第一段回答');
@@ -207,7 +220,8 @@ describe('本地聊天会话', () => {
     expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ options }));
     worker.emit({ type: 'delta', content: '<think>计算中' });
     expect(readLocalChatReply(THINKING_LOCAL_CHAT_MODEL, session.turns()[0].reply)).toEqual({
-      thought: '计算中', answer: ''
+      thought: '计算中',
+      answer: ''
     });
     worker.emit({ type: 'delta', content: '</think> 4' });
     worker.emit({ type: 'ready' });

@@ -542,7 +542,13 @@ it('多选题与文件提问分别还原选项与受白名单约束的字段', a
   expect(session.pending()?.questions).toEqual([
     { question: 'Pick?', multiSelect: true, options: [{ label: 'A', description: 'first' }] }
   ]);
-  socket.frame({ kind: 'question', turnId: 'one', questionId: 'check', questions: [], file: { name: 'draft.txt', operation: 'check' } });
+  socket.frame({
+    kind: 'question',
+    turnId: 'one',
+    questionId: 'check',
+    questions: [],
+    file: { name: 'draft.txt', operation: 'check' }
+  });
   expect(session.pending()).toEqual({
     id: 'check',
     questions: [],

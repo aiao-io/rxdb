@@ -6,9 +6,9 @@
 </div>
 <section class="chat" [attr.aria-label]="i18n.t('apps.localChat.name')">
   <aside class="sbar chat-sidebar" [attr.aria-label]="i18n.t('localChat.chats')">
-    <div class="model-picker" uiSelect [items]="modelItems" [value]="session.model()" (valueChange)="select($event)">
+    <div class="model-picker" [items]="modelItems" [value]="session.model()" (valueChange)="select($event)" uiSelect>
       <span class="picker-label" uiSelectLabel>{{ i18n.t('localChat.model') }}</span>
-      <button class="model-trigger" type="button" tabindex="0" uiSelectTrigger>
+      <button class="model-trigger" tabindex="0" type="button" uiSelectTrigger>
         <span uiSelectValue></span>
         <svg appIcon="g-chev-ud"></svg>
       </button>
@@ -22,7 +22,7 @@
         }
       </div>
     </div>
-    <button class="new-chat" type="button" tabindex="0" [disabled]="session.busy()" (click)="newChat()" uiButton>
+    <button class="new-chat" [disabled]="session.busy()" (click)="newChat()" tabindex="0" type="button" uiButton>
       <svg appIcon="g-plus"></svg>
       {{ i18n.t('localChat.clear') }}
     </button>
@@ -35,31 +35,37 @@
       uiListbox
     >
       @for (chat of chatList(); track chat.id) {
-        <div class="si chat-list-item" [class.on]="chat.id === session.activeChatId()" [value]="chat.id" [title]="chat.title" uiListboxItem>
+        <div
+          class="si chat-list-item"
+          [class.on]="chat.id === session.activeChatId()"
+          [title]="chat.title"
+          [value]="chat.id"
+          uiListboxItem
+        >
           <span class="nm">{{ chat.title }}</span>
         </div>
       }
     </div>
     <div class="sidebar-footer">
       <button
-        #settingsTrigger
         class="settings-trigger"
-        type="button"
-        tabindex="0"
-        aria-haspopup="dialog"
+        #settingsTrigger
         [attr.aria-label]="i18n.t('localChat.settings')"
         [title]="i18n.t('localChat.settings')"
         (click)="settingsOpen.set(true)"
+        aria-haspopup="dialog"
+        tabindex="0"
+        type="button"
       >
         <svg appIcon="g-gear"></svg>
       </button>
       @defer (when settingsOpen()) {
         <app-local-chat-settings
-          [open]="settingsOpen()"
-          [trigger]="settingsTrigger"
           [modelName]="modelNames.get(session.model())!"
-          [supportsThinking]="canThink()"
+          [open]="settingsOpen()"
           [options]="options()"
+          [supportsThinking]="canThink()"
+          [trigger]="settingsTrigger"
           (openChange)="settingsOpen.set($event)"
           (optionsChange)="editOptions($event)"
         />
@@ -73,9 +79,9 @@
     <div class="status-line">
       <span role="status">{{ i18n.t(`localChat.state.${state.kind}`) }}</span>
       @if (state.kind === 'loading') {
-        <progress max="1" [value]="state.progress" [attr.aria-label]="i18n.t('localChat.progress')"></progress>
+        <progress [attr.aria-label]="i18n.t('localChat.progress')" [value]="state.progress" max="1"></progress>
         <span aria-hidden="true">{{ (state.progress * 100).toFixed(0) }}%</span>
-        <button type="button" tabindex="0" (click)="cancelLoading()" uiButton>{{ i18n.t('localChat.cancel') }}</button>
+        <button (click)="cancelLoading()" tabindex="0" type="button" uiButton>{{ i18n.t('localChat.cancel') }}</button>
       }
     </div>
 
@@ -83,7 +89,7 @@
       <div class="error" role="alert">
         {{ i18n.t(`localChat.error.${state.reason}`) }}
         @if (session.canRetry()) {
-          <button type="button" tabindex="0" (click)="session.retry()" uiButton>{{ i18n.t('localChat.retry') }}</button>
+          <button (click)="session.retry()" tabindex="0" type="button" uiButton>{{ i18n.t('localChat.retry') }}</button>
         }
         @if (state.detail) {
           <details>
@@ -95,16 +101,18 @@
     }
 
     <div
-      #transcript
       class="transcript"
-      role="log"
-      [attr.aria-label]="i18n.t('localChat.conversation')"
+      #transcript
       [attr.aria-busy]="session.busy()"
-      tabindex="0"
+      [attr.aria-label]="i18n.t('localChat.conversation')"
       (scroll)="onScroll($event)"
+      role="log"
+      tabindex="0"
     >
       @if (!session.turns().length) {
-        <div class="empty"><p>{{ i18n.t('localChat.privacy') }}</p></div>
+        <div class="empty">
+          <p>{{ i18n.t('localChat.privacy') }}</p>
+        </div>
       }
       @for (turn of session.turns(); track $index) {
         <article class="turn">
@@ -134,22 +142,22 @@
     <form class="composer" (submit)="submit($event)">
       <textarea
         #composer
-        rows="2"
-        tabindex="0"
-        [maxLength]="promptLimit"
-        [readOnly]="state.kind === 'loading'"
         [attr.aria-label]="i18n.t('localChat.prompt')"
+        [maxLength]="promptLimit"
         [placeholder]="i18n.t('localChat.prompt')"
+        [readOnly]="state.kind === 'loading'"
         [value]="draft()"
         (input)="editDraft(composer.value)"
         (keydown.enter)="enter($event)"
+        rows="2"
+        tabindex="0"
         uiTextarea
       ></textarea>
       <button
-        type="submit"
-        tabindex="0"
         class="primary"
         [disabled]="generating ? state.kind === 'stopping' : !canSend()"
+        tabindex="0"
+        type="submit"
         uiButton
       >
         {{ i18n.t(generating ? 'localChat.stop' : 'localChat.send') }}

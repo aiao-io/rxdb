@@ -14,7 +14,7 @@ type View = { name: string; text: string } | { name: string; url: string };
 @Component({
   selector: 'app-shelf-file',
   template: `
-    <button #openButton class="btn" (click)="picker.click()" tabindex="0" type="button">
+    <button class="btn" #openButton (click)="picker.click()" tabindex="0" type="button">
       {{ i18n.t('shelf.local') }} ({{ accept() }})
     </button>
     <input #picker [accept]="accept()" (change)="open(picker)" hidden type="file" />

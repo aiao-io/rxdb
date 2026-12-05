@@ -186,7 +186,10 @@ export const freeformWorkflow = {
     await window.getByRole('button', { name: 'Insert Shape' }).click();
     const rectangle = page.getByRole('menuitem', { name: 'Rectangle', exact: true });
     await expect(rectangle).toHaveAttribute('aria-keyshortcuts', 'R');
-    await expect(page.getByRole('menuitem', { name: 'Ellipse', exact: true })).toHaveAttribute('aria-keyshortcuts', 'O');
+    await expect(page.getByRole('menuitem', { name: 'Ellipse', exact: true })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'O'
+    );
     await rectangle.click();
     await expect(canvas.locator('..')).toHaveClass(/pointer-rectangle/);
     await drag(page, canvas, [70, 170], [210, 260]);

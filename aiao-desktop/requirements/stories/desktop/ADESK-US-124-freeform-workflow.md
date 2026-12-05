@@ -30,14 +30,14 @@ capabilities: []
 
 ## 验收标准
 
-| #   | 操作                             | 预期结果                                          |
-| --- | -------------------------------- | ------------------------------------------------- |
-| 1   | 在有旧笔迹的库中打开无边记       | 默认画板显示原笔迹，SQLite 中的对象保留笔色和坐标 |
-| 2   | 绘制、撤销和重做                 | 画布和 SQLite 中的对象一致                        |
-| 3   | 拒绝 SQLite 保存写入，再绘制一笔 | 笔迹仍可见。恢复存储后，重试提交最新画布          |
-| 4   | 拒绝 SQLite 清空写入             | 画布和已保存对象均保留。恢复存储后，重试清空      |
-| 5   | 插入形状和便笺后刷新             | 已保存对象从本地库恢复                            |
-| 6   | 切换侧栏、网格、缩放和画板       | 控件更新对应视图，新建画板与原画板分别保存        |
+| #   | 操作                             | 预期结果                                          | 状态 |
+| --- | -------------------------------- | ------------------------------------------------- | ---- |
+| 1   | 在有旧笔迹的库中打开无边记       | 默认画板显示原笔迹，SQLite 中的对象保留笔色和坐标 | ✅   |
+| 2   | 绘制、撤销和重做                 | 画布和 SQLite 中的对象一致                        | ✅   |
+| 3   | 拒绝 SQLite 保存写入，再绘制一笔 | 笔迹仍可见。恢复存储后，重试提交最新画布          | ✅   |
+| 4   | 拒绝 SQLite 清空写入             | 画布和已保存对象均保留。恢复存储后，重试清空      | ✅   |
+| 5   | 插入形状和便笺后刷新             | 已保存对象从本地库恢复                            | ✅   |
+| 6   | 切换侧栏、网格、缩放和画板       | 控件更新对应视图，新建画板与原画板分别保存        | ✅   |
 
 ## 验收证据
 
@@ -47,7 +47,7 @@ capabilities: []
 - `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:build --configuration=production --output-style=static`：正式构建通过。
 - `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=freeform-workflow --parallel=1 --report=/tmp/aiao-freeform-workflow-green.json --output-style=static`：6 项全绿，`strokePersists`、`failedInsertKeepsStroke`、`retryPersistsStroke`、`failedClearKeepsStrokes`、`retryClearsStrokes` 和 `survivesReload` 均为 `true`，无页面错误。
 
-2026-12-05 的 Drawnix 版本使用 `freeform-workflow` 验证旧笔迹迁移、保存和清空失败保护、刷新恢复，以及看板与视图控件。 清空检查也验证了确认框标题居中、取消按钮获得初始焦点，以及 Esc 关闭后焦点回到看板选项。
+[Freeform 回归记录](../../evidence/ADESK-US-124-evidence.md)
 
 ## 实现文件
 

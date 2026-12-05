@@ -4,7 +4,7 @@
     "types": ["node"]
   },
   "extends": "./tsconfig.json",
-  "include": ["vitest.config.mts", "src/**/*.ts"],
+  "include": ["vitest.config.mts", "src/**/*.ts", "src/app/apps/podcasts/anyway-episodes.json"],
   "references": [
     {
       "path": "../../../packages/utils/tsconfig.lib.json"
