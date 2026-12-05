@@ -65,7 +65,10 @@ test('分片 lane 将 shard 参数传给 Vitest 并保留覆盖率参数', () =>
   assert.ok(command.includes('--shard=1/2'));
   assert.ok(command.includes('--coverage.reporter=json'));
   const [unsharded] = plan(['vitest']);
-  assert.equal(unsharded.some(arg => arg.startsWith('--shard=')), false);
+  assert.equal(
+    unsharded.some(arg => arg.startsWith('--shard=')),
+    false
+  );
 });
 
 test('错误的项目图、项目名或 target 明确失败，不能漏测后转绿', () => {
