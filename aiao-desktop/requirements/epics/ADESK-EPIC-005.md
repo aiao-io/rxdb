@@ -44,9 +44,9 @@ owner: jimmy
 
 上一轮交接用 `967107232` 打包的 `main-2WFK3O4K.js`。同一 Web 摘要已在 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) 和 [Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json) 的可执行文件中逐字节核对。Mac 严格 ad-hoc 整包校验通过，联网对照被拒、测试 HOME 仍为空；Windows 两包的传输摘要、x64 PE 和卸载保护顺序通过检查。**没有执行这个候选的整机断网首启、Windows 实机验收或正式发行验收。**
 
-最新交接候选基于 `5c5ec7634` 的 `main-VEPZNKIZ.js`。[macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json) 已核验整包、嵌入 Web 字节和联网拒绝；预留了空 HOME。[Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json) 通过同摘要、传输文件、x64 PE 和卸载保护核对。两套都不是正式发行包；整机断网和 Windows 实机验收仍未执行。
+上一轮交接候选基于 `5c5ec7634` 的 `main-VEPZNKIZ.js`。[macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json) 已核验整包、嵌入 Web 字节和联网拒绝；预留了空 HOME。[Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json) 通过同摘要、传输文件、x64 PE 和卸载保护核对。两套都不是正式发行包；整机断网和 Windows 实机验收仍未执行。
 
-2026-12-06 合入 OPFS 句柄释放修复后，重新构建的 [macOS arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-opfs-candidate.json) 使用 `main-M4KTTIAB.js`；已核对 ad-hoc 签名及嵌入资源（入口、样式、音乐、应用商店、初始卷），并在另一空 HOME 验证联网时拒绝运行。预留测试 HOME 仍为空。此结果仅替换 Mac 交接指纹，不表示整机断网已执行，也不替代 Windows 验收或正式发行。
+2026-12-06 合入 OPFS 句柄释放修复后，重新构建的 [macOS arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-opfs-candidate.json) 使用 `main-M4KTTIAB.js`；已核对 ad-hoc 签名及嵌入资源（入口、样式、音乐、应用商店、初始卷），并在另一空 HOME 验证联网时拒绝运行。预留测试 HOME 仍为空。同一 Web 构建的 [Windows x64 `0.1.1` → `0.1.2` 候选](../evidence/2026-12-06/windows-native-opfs-candidate-pair.json) 已核对双安装器摘要、解包应用的 x64 PE、卸载保护、内嵌 Web 字节和相同的 schema `2026120502`。本轮取证仅更新交接指纹，不表示 macOS 整机断网、Windows 实机或正式发行已验收。历史跨 schema 套件及故障夹具仍单列。
 
 ## 剩余验收顺序
 

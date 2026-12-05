@@ -4,9 +4,9 @@
 
 ## 可用候选包
 
-使用重打的 `0.1.1` → `0.1.2` 双版本套件。两包都保留卸载保护，内嵌应用是 x64，应用标识相同，PE 版本分别为 `0.1.1.0` 和 `0.1.2.0`。两包的内嵌入口 `main-VEPZNKIZ.js` 和 `styles-6HQD7LFG.css` 已解包并与 [macOS 候选](../evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json) 逐字节核对。不要混用此前的同版本旧包。两包均未正式签名，前端和工作区 schema（`2026120502`）相同，适合安装和同 schema 的升级流程演练；另有下文的真实旧包升级及合成故障夹具，官方更新源单独验收。[安装器文件与 SHA-256](../evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json)
+安装与同 schema 生命周期验收使用合并 OPFS 修复后重打的 `0.1.1` → `0.1.2` 双版本套件（`84076a1cf`）。两包都保留卸载保护，内嵌应用是 x64，应用标识相同，PE 版本分别为 `0.1.1.0` 和 `0.1.2.0`。从两份安装器解包的 EXE 已与 [macOS 候选](../evidence/2026-12-06/macos-offline-kit-opfs-candidate.json) 核对内嵌入口 `main-M4KTTIAB.js`、样式 `styles-CXDPLDLF.css`、音乐和应用商店按需块及初始工作区卷。不要混用此前的同版本旧包。两包均未正式签名，前端和实际内嵌的工作区 schema（`2026120502`）相同，适合安装和同 schema 的升级流程演练；另有下文的真实旧包升级及合成故障夹具，官方更新源单独验收。[安装器文件与 SHA-256](../evidence/2026-12-06/windows-native-opfs-candidate-pair.json)
 
-候选存放在仓库的 `dist/aiao-desktop/windows-lifecycle-5c5ec7634/`。将两份安装器一并带到授权测试机；该目录是本地构建输出，不是下载地址。复制后先在该目录用 PowerShell 核对摘要：
+候选存放在仓库的 `dist/aiao-desktop/windows-lifecycle-84076a1cf/`。将两份安装器一并带到授权测试机；该目录是本地构建输出，不是下载地址。复制后先在该目录用 PowerShell 核对摘要：
 
 ```powershell
 Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '.\Aiao Desktop Workspace Test_0.1.2_x64-setup.exe' -Algorithm SHA256
