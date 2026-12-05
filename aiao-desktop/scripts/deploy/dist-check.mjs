@@ -1,5 +1,6 @@
 // 发布前的产物检查：只读、不联网。在碰任何 wrangler 命令之前，先确认要上传的东西是对的。
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { VENDOR_TOOLS, validateVendorPack } from '../vivari/prepare.mjs';
@@ -36,7 +37,7 @@ export function parseHeadersFile(text) {
  * 列出产物目录下的全部文件。
  *
  * @param distDir 产物目录；不存在时抛出 `ENOENT`
- * @returns 相对路径（`/` 分隔）与字节数，按路径的码点顺序排序
+ * @returns 相对路径（`/` 分隔）、字节数和 SHA-256，按路径的码点顺序排序
  */
 export async function listDistFiles(distDir) {
   const entries = await readdir(distDir, { recursive: true, withFileTypes: true });
@@ -45,7 +46,8 @@ export async function listDistFiles(distDir) {
     if (!entry.isFile()) continue;
     const absolute = path.join(entry.parentPath, entry.name);
     const relative = path.relative(distDir, absolute).split(path.sep).join('/');
-    files.push({ path: relative, size: (await stat(absolute)).size });
+    const bytes = await readFile(absolute);
+    files.push({ path: relative, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
   return files.sort((a, b) =>
     a.path < b.path ? -1

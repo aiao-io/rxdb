@@ -77,12 +77,12 @@ test('parseHeadersFile 遇到没有规则的响应头时报错，不悄悄丢弃
   assert.throws(() => parseHeadersFile('  Cross-Origin-Opener-Policy: same-origin\n'), /没有归属的规则/);
 });
 
-test('listDistFiles 返回排序后的相对路径与大小', async t => {
+test('listDistFiles 返回排序后的相对路径、大小和摘要', async t => {
   const root = await fixture(t, { 'index.html': 'abc', 'assets/b.js': 'bb', 'assets/a.js': 'a' }, { vendor: false });
   assert.deepEqual(await listDistFiles(root), [
-    { path: 'assets/a.js', size: 1 },
-    { path: 'assets/b.js', size: 2 },
-    { path: 'index.html', size: 3 }
+    { path: 'assets/a.js', size: 1, sha256: createHash('sha256').update('a').digest('hex') },
+    { path: 'assets/b.js', size: 2, sha256: createHash('sha256').update('bb').digest('hex') },
+    { path: 'index.html', size: 3, sha256: createHash('sha256').update('abc').digest('hex') }
   ]);
 });
 

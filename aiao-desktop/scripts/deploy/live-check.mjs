@@ -1,8 +1,6 @@
-// 发布后的线上对账：把线上返回的每个文件与本地构建产物逐字节比较，并确认每个响应都带托管必需的响应头（跨源隔离与防嵌入）。
+// 发布后的线上对账：把线上返回的每个文件与上传前锁定的字节数、SHA-256 比较，并确认每个响应都带托管必需的响应头（跨源隔离与防嵌入）。
 // Pages 对不存在的路径会回 index.html 且状态码 200，所以只看状态码会假绿，必须比内容。
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { chromiumNavigationHeaders } from './navigation-headers.mjs';
 
 /** Pages 自己消费、不会作为站点内容返回的配置文件。 */
@@ -89,8 +87,9 @@ function mismatch({ response, body }, local, requiredHeaders) {
     if (actual === null) return `响应头 ${name} 缺少（期望 ${expected}）`;
     if (actual !== expected) return `响应头 ${name} 是 ${actual}，期望 ${expected}`;
   }
-  if (!body.equals(local)) {
-    return `内容与构建产物不一致（线上 ${body.length} 字节 sha256 ${sha256(body).slice(0, 12)}，本地 ${local.length} 字节 ${sha256(local).slice(0, 12)}）`;
+  const digest = sha256(body);
+  if (body.length !== local.size || digest !== local.sha256) {
+    return `内容与构建产物不一致（线上 ${body.length} 字节 sha256 ${digest.slice(0, 12)}，上传前 ${local.size} 字节 sha256 ${local.sha256.slice(0, 12)}）`;
   }
   return undefined;
 }
@@ -114,8 +113,7 @@ async function verifyOnce(file, context) {
 async function verifyFile(file, options) {
   const { propagation } = options;
   const url = new URL(publicPath(file.path), options.baseUrl).href;
-  const local = await readFile(path.join(options.distDir, file.path));
-  const context = { url, local, options };
+  const context = { url, local: file, options };
   for (let attempt = 0; ; attempt += 1) {
     const failure = await verifyOnce(file.path, context);
     if (!failure) return undefined;
@@ -142,8 +140,7 @@ async function forEachLimited(items, limit, task) {
 /**
  * 逐个文件核对线上站点；入口同时用普通和 Chromium 导航请求头核对，仍计作一个文件。
  *
- * @param options.distDir 本地构建产物目录
- * @param options.files 要核对的文件（`listDistFiles` 的元素）；`_headers`、`_redirects` 不是站点内容，自动跳过
+ * @param options.files 上传前锁定的指纹（`listDistFiles` 的元素）；`_headers`、`_redirects` 不是站点内容，自动跳过
  * @param options.baseUrl 线上站点的来源，如 `https://aiao-desktop.pages.dev`
  * @param options.requiredHeaders 每个响应都必须带的响应头与取值（`deployConfig.requiredHeaders`）
  * @param options.fetchImpl 测试用的 fetch 替身
@@ -158,7 +155,6 @@ async function forEachLimited(items, limit, task) {
  * @returns 核对的文件数与失败清单（按路径排序）
  */
 export async function checkLive({
-  distDir,
   files,
   baseUrl,
   requiredHeaders,
@@ -174,7 +170,6 @@ export async function checkLive({
   const failures = [];
   const startedAt = Date.now();
   const options = {
-    distDir,
     baseUrl,
     requiredHeaders,
     fetchImpl,
