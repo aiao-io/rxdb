@@ -296,7 +296,8 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 - html 的内置默认改为 Safari（与 macOS 一致），TextEdit 仍是候选；Safari 在沙盒框（`allow-scripts`、不带 `allow-same-origin`）里渲染本地 html——脚本可以运行，但与桌面隔离，碰不到桌面数据。
 - Preview 用 pdf.js 按页渲染 PDF（随预览组件懒加载，worker 由构建配置发布到 `pdfjs/`），分享、打印与复制用从页面提取出的文本。
 - 「显示简介」面板与 Open With 对话框的 Always Open With 落同一条关联；不提供按文件覆盖，语义与 macOS 的「全部更改」一致。
-- 唤起系统 Safari/Preview 不属于纯 Web 范围，归 Tauri 版（D-27）；Music（合成器）与 Photos 不进候选集，不伪装支持文件传入。
+- Music 是 MP3、WAV 的默认应用。收到打开请求时从虚拟磁盘读取音频并开始播放，复用已打开的 Music 窗口。
+- 唤起系统 Safari/Preview 归 Tauri 版（D-27）；Photos 不进候选集。
 
 ## D-29：界面多语言中英双语与切换方式
 
