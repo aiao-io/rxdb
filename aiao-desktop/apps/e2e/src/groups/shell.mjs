@@ -9,6 +9,9 @@ export const shell = {
     'shell.stage',
     'shell.menubar',
     'shell.dock',
+    'shell.wheelZoomBlocked',
+    'shell.pinchZoomBlocked',
+    'shell.wheelScrollAllowed',
     'shell.noRuntimeGlobals',
     'shell.noInlineScripts',
     'shell.noDevtools',
@@ -31,20 +34,28 @@ export const shell = {
     const { win, closeAll, shows, appears, disappears, spotlight } = session.helpers;
     await session.openDesktop();
 
-    const shellState = await page.evaluate(() => ({
-      stage: Boolean(document.querySelector('#stage')),
-      menubar: Boolean(document.querySelector('#menubar')),
-      dock: document.querySelectorAll('#dock .di').length === 16,
-      /* 运行时已全部变成 Angular 组件：不再有全局入口，也不再往页面注入脚本。 */
-      noRuntimeGlobals: ['WM', 'APPS', 'Pop', 'SYS', 'Bus', '__aiaoRuntimeBridge', '__aiaoTerminalBridge'].every(
-        name => !(name in window)
-      ),
-      /* 唯一的行内脚本是开机闪屏的解析期摘除（?boot=0 / #noboot），其余脚本都必须带 src。 */
-      noInlineScripts: [...document.scripts].every(
-        script => script.src !== '' || script.textContent.includes('boot-splash')
-      ),
-      noDevtools: !('__AIAO_RXDB_DEVTOOLS__' in window)
-    }));
+    const shellState = await page.evaluate(() => {
+      const stage = document.querySelector('#stage');
+      const scroll = ctrlKey =>
+        stage?.dispatchEvent(new WheelEvent('wheel', { ctrlKey, bubbles: true, cancelable: true }));
+      return {
+        stage: Boolean(stage),
+        menubar: Boolean(document.querySelector('#menubar')),
+        dock: document.querySelectorAll('#dock .di').length === 16,
+        wheelZoomBlocked: scroll(true) === false,
+        pinchZoomBlocked: getComputedStyle(document.documentElement).touchAction === 'pan-x pan-y',
+        wheelScrollAllowed: scroll(false) === true,
+        /* 运行时已全部变成 Angular 组件：不再有全局入口，也不再往页面注入脚本。 */
+        noRuntimeGlobals: ['WM', 'APPS', 'Pop', 'SYS', 'Bus', '__aiaoRuntimeBridge', '__aiaoTerminalBridge'].every(
+          name => !(name in window)
+        ),
+        /* 唯一的行内脚本是开机闪屏的解析期摘除（?boot=0 / #noboot），其余脚本都必须带 src。 */
+        noInlineScripts: [...document.scripts].every(
+          script => script.src !== '' || script.textContent.includes('boot-splash')
+        ),
+        noDevtools: !('__AIAO_RXDB_DEVTOOLS__' in window)
+      };
+    });
 
     const calendar = page.locator('#dock [data-app="calendar"] .art');
     shellState.fileBackedIcons =

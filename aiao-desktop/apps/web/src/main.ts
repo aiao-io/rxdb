@@ -14,6 +14,16 @@ import { NATIVE_UPDATE_HOST } from './app/services/native-update';
 import { startNgswPrefetch } from './app/services/ngsw-prefetch';
 
 const native = isNativeDesktop(location.href);
+if (!native) {
+  document.documentElement.style.touchAction = 'pan-x pan-y';
+  window.addEventListener(
+    'wheel',
+    event => {
+      if (event.ctrlKey) event.preventDefault();
+    },
+    { capture: true, passive: false }
+  );
+}
 const zhCatalog = shouldAwaitZhCatalog(navigator.language) ? warmDesktopZhCatalog() : undefined;
 
 try {
