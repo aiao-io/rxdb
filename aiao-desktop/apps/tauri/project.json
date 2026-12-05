@@ -99,6 +99,13 @@
         "command": "node aiao-desktop/apps/tauri/release-manifest.mjs"
       }
     },
+    "verify-macos-distribution": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/verify-macos-distribution.mjs"
+      }
+    },
     "verify-live-release": {
       "executor": "nx:run-commands",
       "cache": false,
