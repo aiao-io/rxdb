@@ -15,7 +15,7 @@ export interface PGliteTransactionIdStatement {
  */
 export default function rx_adapter_switch_transaction_id(transactionId: UUID): PGliteTransactionIdStatement {
   return {
-    sql: "SELECT set_config('rx.transaction_id', $1::text, true)",
+    sql: "SELECT set_config('rxdb.transaction_id', $1::text, true)",
     params: [transactionId]
   };
 }

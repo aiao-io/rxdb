@@ -23,7 +23,7 @@ import { TAURI_ADAPTER_NAME } from '../src/index.js';
 import { createRustHostTransport } from './rust-host-transport.js';
 
 /** 与 `rust/src/paths.rs` 的 `STORAGE_DIRECTORY` 逐字相同。 */
-const STORAGE_DIRECTORY = 'rx-files';
+const STORAGE_DIRECTORY = 'rxdb-files';
 
 /** 与 `src/app/setup_rx_desktop.ts` 的 `DESKTOP_STORAGE_ROOT_DIR` 逐字相同。 */
 const ROOT_DIR = 'files';
@@ -104,7 +104,7 @@ describe('Rust 文件宿主的持久性', () => {
    * US-505 AC#3：整个应用数据目录拷到新位置后，结构与字节都完整。
    *
    * @remarks
-   * 拷的是 `<workspace>` 整棵树——US-210 的 `rx-data/` 与本故事的 `rx-files/` 并列其中，
+   * 拷的是 `<workspace>` 整棵树——US-210 的 `rxdb-data/` 与本故事的 `rxdb-files/` 并列其中，
    * 「同一个备份域」这句话的全部含义就是这一次 `cp -r` 能同时带走两者。
    */
   it('整个数据目录拷到新位置后，目录结构与文件字节都完整', async () => {

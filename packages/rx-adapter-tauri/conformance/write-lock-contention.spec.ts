@@ -20,7 +20,7 @@
  * 续体一起卡死）；Rust 版每条连接活在自己的线程上，于是直接用 SQLite 自己的忙等。
  * 理由写在 `rust/src/engine.rs` 的模块头。
  *
- * 争锁能成立还依赖一个前提：`rust/src/bin/rxdb_host_stdio.rs` 每条请求开一个线程。
+ * 争锁能成立还依赖一个前提：`rust/src/bin/rx_host_stdio.rs` 每条请求开一个线程。
  * 串行处理会让本文件里的每条用例都死锁在等待方身上——那是宿主替身的产物，不是引擎的性质。
  */
 
@@ -116,7 +116,7 @@ describe('两个会话争同一个库的写锁', () => {
       // 它是**唯一确定发生过撞锁**的地方：上面的 `isSettled()` 已经证明 waiter 真的等过锁，
       // 而改道路径只有在撞上锁时才有机会跑。放在一条不撞锁的用例里，等于什么都没测。
       // `-wal` / `-shm` 不以 `.sqlite3` 结尾，因此这里数出来的就是库文件本身。
-      const files = await readdir(join(workspace, 'rx-data'));
+      const files = await readdir(join(workspace, 'rxdb-data'));
       expect(files.filter(name => name.endsWith('.sqlite3'))).toEqual([DATABASE_NAME]);
 
       await holder.execute('DELETE FROM contended');

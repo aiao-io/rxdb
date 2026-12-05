@@ -64,7 +64,7 @@ describe('createElectronFileHost — 失败分支的资源回收', () => {
     delete faults.shortWrite;
     closeCalls.length = 0;
     workspace = await mkdtemp(join(tmpdir(), 'rxdb-file-host-faults-'));
-    host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
+    host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
     const opened = await host.handle({ kind: 'file.open' });
     if (opened.kind !== 'file.open') throw new Error(`file.open failed: ${JSON.stringify(opened)}`);
     sessionId = opened.result.sessionId;
@@ -111,7 +111,7 @@ describe('createElectronFileHost — 失败分支的资源回收', () => {
     }
     expect(await host.handle({ kind: 'file.writeCommit', sessionId, writeId })).toEqual({ kind: 'file.writeCommit' });
 
-    expect([...(await readFile(join(workspace, 'rx-files', 'notes.bin')))]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect([...(await readFile(join(workspace, 'rxdb-files', 'notes.bin')))]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it('提交失败后额度归还，会话还能继续写', async () => {

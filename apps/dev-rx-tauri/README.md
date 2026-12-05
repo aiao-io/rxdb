@@ -96,19 +96,19 @@ _逻辑名_，拿到物理路径等于拿到额外的文件系统情报，而它
   [lib.rs](src-tauri/src/lib.rs) 传进来的 `app.path().app_data_dir()`，
   即 `<平台 data 目录>/<identifier>`，`identifier` 是 `tauri.conf.json` 里的 `io.aiao.dev-rx-tauri`；
 - [paths.rs](../../packages/rx-adapter-tauri/rust/src/paths.rs) 的 `resolve_database_path` 在其下再开一层
-  `rx-data/`（常量 `DATABASE_DIRECTORY`）。
+  `rxdb-data/`（常量 `DATABASE_DIRECTORY`）。
 
 demo 的完整路径：
 
 ```text
-<AppData>/io.aiao.dev-rx-tauri/rx-data/desktop_demo@0_1.sqlite3
+<AppData>/io.aiao.dev-rx-tauri/rxdb-data/desktop_demo@0_1.sqlite3
 ```
 
-| 平台    | 目录                                                                      |
-| ------- | ------------------------------------------------------------------------- |
-| macOS   | `~/Library/Application Support/io.aiao.dev-rx-tauri/rx-data/`             |
-| Windows | `%APPDATA%\io.aiao.dev-rx-tauri\rx-data\`                                 |
-| Linux   | `$XDG_DATA_HOME/io.aiao.dev-rx-tauri/rx-data/`（默认 `~/.local/share/…`） |
+| 平台    | 目录                                                                        |
+| ------- | --------------------------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/io.aiao.dev-rx-tauri/rxdb-data/`             |
+| Windows | `%APPDATA%\io.aiao.dev-rx-tauri\rxdb-data\`                                 |
+| Linux   | `$XDG_DATA_HOME/io.aiao.dev-rx-tauri/rxdb-data/`（默认 `~/.local/share/…`） |
 
 `identifier` 不随构建模式变化，**`tauri dev` 与打包产物共用同一个目录**——开发期写进去的数据，装出来的应用照样能读到。
 
@@ -158,25 +158,25 @@ desktop-sqlite://app-scope/desktop_demo@0_1.sqlite3
 先关闭应用（否则删的是被占用的文件），再删目录：
 
 ```bash
-rm -rf ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rx-data
+rm -rf ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rxdb-data
 ```
 
 直接查看内容（需要 `sqlite3`）：
 
 ```bash
-sqlite3 ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rx-data/desktop_demo@0_1.sqlite3 '.tables'
+sqlite3 ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rxdb-data/desktop_demo@0_1.sqlite3 '.tables'
 ```
 
 ### 浏览器预览（`nx serve`）
 
 不经过 Rust 宿主，走 wa-sqlite 的 OPFS VFS（`OPFSCoopSyncVFS`；OPFS 不可用时降级到 SharedWorker + `IDBBatchAtomicVFS`，
-两者都没有则显式抛错，不静默伪造可用存储）。数据落在浏览器 profile 里，**与上面的 `rx-data/` 无关，两条路径不共享数据**。
+两者都没有则显式抛错，不静默伪造可用存储）。数据落在浏览器 profile 里，**与上面的 `rxdb-data/` 无关，两条路径不共享数据**。
 
 ### 一致性测试用的库
 
 套件在宿主包里（[packages/rx-adapter-tauri/conformance/](../../packages/rx-adapter-tauri/conformance/)），
 库文件全部落在临时工作区：工厂 `mkdtempSync(tmpdir(), 'rxdb-tauri-suite-')` 建目录，宿主在其下同样开
-`rx-data/`，`afterAll` 里整个删掉。stdio 宿主的根目录由 `argv[1]` 强制给出，**缺参数直接 `exit(2)`**——
+`rxdb-data/`，`afterAll` 里整个删掉。stdio 宿主的根目录由 `argv[1]` 强制给出，**缺参数直接 `exit(2)`**——
 默认到某个「合理」位置只会让测试悄悄写进真实的用户数据目录。
 
 ## IPC 契约

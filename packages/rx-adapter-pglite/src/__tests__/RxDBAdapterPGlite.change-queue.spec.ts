@@ -52,7 +52,7 @@ const state = vi.hoisted(() => {
   };
 });
 
-vi.mock('../handle_rxdb_change.js', () => ({
+vi.mock('../handle_rx_change.js', () => ({
   handle_rxdb_change: state.handleRxdbChange
 }));
 

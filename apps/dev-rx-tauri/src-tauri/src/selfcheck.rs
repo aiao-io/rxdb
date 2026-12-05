@@ -145,7 +145,7 @@ impl SelfCheckStatus {
 /// 「同一份内容还在、字节没变」的证据。
 ///
 /// 物理路径**不进**报告（AC#4：物理路径不出协议），沿用库文件名的做法 ——
-/// 读报告的一方自己去 `rx-files/` 下找，找错了是它自己的问题。
+/// 读报告的一方自己去 `rxdb-files/` 下找，找错了是它自己的问题。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StorageProbe {
@@ -482,7 +482,7 @@ pub struct SelfCheckOutcome {
 /// 「读到了变量但根本没接到 host 上」这种接线错误会静默通过，而那正是这套断言要抓的东西。
 ///
 /// 物理库文件名**不进**报告：那会绕开 AC#4 划下的边界（物理路径不出协议）。读报告的一方
-/// 自己按 `rx-data/<dbName>@<suffix>` 拼，拼错了是它自己的问题。
+/// 自己按 `rxdb-data/<dbName>@<suffix>` 拼，拼错了是它自己的问题。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SelfCheckReport {

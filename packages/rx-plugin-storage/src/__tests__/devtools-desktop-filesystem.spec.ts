@@ -39,7 +39,7 @@ async function drain(source: { totalBytes: number; read(offset: number, length: 
 
 beforeEach(async () => {
   workspace = await mkdtemp(join(tmpdir(), 'rx-devtools-fs-'));
-  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
+  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
   filesystem = createDevToolsDesktopFilesystem({ rootDir: 'files', transport: createDirectTransport(host) });
 });
 

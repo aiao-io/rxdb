@@ -197,7 +197,7 @@ rxdb.use(rxDBPluginStorage, {
 });
 ```
 
-- 文件内容落在主进程解析的应用数据目录下（示例应用为 `userData/rx-files`），**不经过 OPFS**；拷贝该目录即完整带走文件与数据库。
+- 文件内容落在主进程解析的应用数据目录下（示例应用为 `userData/rxdb-files`），**不经过 OPFS**；拷贝该目录即完整带走文件与数据库。
 - 走 US-207 已有的那条 host 通道，**不新增 preload 方法**。读写按 4 MiB 分帧，内容不整块进 JS 堆。
 - 写入是原子的：临时文件 → `fsync` → `rename`。会话关闭或窗口销毁会中止未提交的写入并删掉临时文件。
 - 路径锁由 host 仲裁，跨窗口串行化不依赖 WebView 的 Web Locks。
@@ -233,7 +233,7 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 与数据库备份的关系
 
-数据库备份（[US-217](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/adapter/US-217-local-database-backup-restore.md) 的 `adapter.backup()` 与恢复）**不包含本插件存放的文件体**：归档只装数据库，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。恢复一份归档只带回文件的元数据，文件体须另行备份与恢复——浏览器后端在 OPFS 的 `rootDir` 下，桌面后端在文件宿主根目录（示例应用为 `userData/rx-files`）下。只恢复数据库时，元数据指向的文件体在新位置并不存在。
+数据库备份（[US-217](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/adapter/US-217-local-database-backup-restore.md) 的 `adapter.backup()` 与恢复）**不包含本插件存放的文件体**：归档只装数据库，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。恢复一份归档只带回文件的元数据，文件体须另行备份与恢复——浏览器后端在 OPFS 的 `rootDir` 下，桌面后端在文件宿主根目录（示例应用为 `userData/rxdb-files`）下。只恢复数据库时，元数据指向的文件体在新位置并不存在。
 
 桌面后端「与桌面 SQLite 库同属一个备份域」说的是两者都落在应用数据目录里、可以一并处理，不是说数据库归档会带上文件。
 

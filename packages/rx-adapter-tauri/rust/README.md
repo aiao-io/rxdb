@@ -9,7 +9,7 @@ WebView 那一半是同目录的 npm 包（`../src/`）。两半住在同一个�
 - **普通 crate，不是 Tauri 插件**。命令由宿主应用自己 `generate_handler!` 注册。
 - **一个 session 一条 `rusqlite::Connection`**。单连接事务语义由构造保证，不靠连接池配置。
 - **对 `tauri` 的依赖只在 `commands.rs`**。引擎、协议、路由、文件宿主对 tauri 零依赖，一致性测试用的
-  `rxdb_host_stdio` 二进制正是靠这一点在没有 `tauri::App` 的情况下原样复用它们。
+  `rx_host_stdio` 二进制正是靠这一点在没有 `tauri::App` 的情况下原样复用它们。
 
 ## ⚠️ 未发布到 crates.io
 
@@ -53,13 +53,13 @@ pnpm  nx run rx-adapter-tauri:cargo-test         # cargo test --locked
 pnpm  nx run rx-adapter-tauri:test-conformance   # 跨进程一致性套件（Vitest 驱动 stdio 宿主）
 ```
 
-`test-conformance` 的 `dependsOn` 会先编出 `build-test-host`，也就是 `src/bin/rxdb_host_stdio.rs`——
+`test-conformance` 的 `dependsOn` 会先编出 `build-test-host`，也就是 `src/bin/rx_host_stdio.rs`——
 一个在 stdin/stdout 上跑同一套宿主的测试专用二进制（**不进任何产品包**）。
 
 ### 手工驱动 stdio 宿主
 
 排查宿主侧问题时不必起 Tauri：`pnpm  nx run rx-adapter-tauri:build-test-host` 编出
-`rust/target/debug/rxdb_host_stdio <临时根目录>`，按行喂 `{"id":N,"payload":<协议请求>}`、
+`rust/target/debug/rx_host_stdio <临时根目录>`，按行喂 `{"id":N,"payload":<协议请求>}`、
 按 `id` 对应答即可。
 
 **注意它走的是 `router.handle()` 而不是生产的 `handle_owned()`**：窗口归属那一层在这里测不到，
@@ -89,7 +89,7 @@ rust/
 ├── src/script.rs     # 多语句脚本切分
 ├── src/error.rs      # 错误码，与 TS 侧共用同一套
 ├── src/file/         # 本地文件存储宿主（US-505）：读写、独占锁
-└── src/bin/rxdb_host_stdio.rs  # 一致性测试用的 stdio 宿主
+└── src/bin/rx_host_stdio.rs  # 一致性测试用的 stdio 宿主
 ```
 
 ## 许可

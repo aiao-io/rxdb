@@ -320,7 +320,7 @@ describe('分支合并 (mergeBranch)', () => {
   it('squash 合并触达 ≥2 个实体后，产生的历史记录不折叠成单条 TRANSACTION', async () => {
     // 回归用例：squash 出口的外层 `adapter.transaction(...)` 曾经没有显式传
     // transactionLog=false。默认值 true 会让适配器在事务开头调 `switch_transaction_id()`
-    // （PGlite 下是设事务局部变量 `rx.transaction_id`），这次写出的每条 change 行都盖上
+    // （PGlite 下是设事务局部变量 `rxdb.transaction_id`），这次写出的每条 change 行都盖上
     // 同一个 transactionId。`history-item-builder.ts` 的
     // `type = transactionId ? 'TRANSACTION' : first_change.type` 一看到它，就把 squash 产生的
     // 两条 change 折叠成一条 `'TRANSACTION'`，undo 粒度从「按实体」退化成「整次合并一起撤销」。

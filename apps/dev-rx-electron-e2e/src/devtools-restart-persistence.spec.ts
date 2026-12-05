@@ -64,11 +64,11 @@ import {
  * 文件内容在 userData 下的相对位置。
  *
  * @remarks
- * 与 `storage-persistence.spec.ts` 同源：`rx-files/` 来自 `desktop-file-bridge.ts` 的
+ * 与 `storage-persistence.spec.ts` 同源：`rxdb-files/` 来自 `desktop-file-bridge.ts` 的
  * `DESKTOP_STORAGE_DIRECTORY`，`files/` 来自 demo 传给插件的 `DESKTOP_STORAGE_ROOT_DIR`。
  * 同样写死而不 import —— 值一旦漂移，下面「磁盘上这个文件在不在」的断言直接红。
  */
-const STORAGE_DIR = join('rx-files', 'files');
+const STORAGE_DIR = join('rxdb-files', 'files');
 
 /** 桌面适配器注册名，与适配器包的 `ELECTRON_ADAPTER_NAME` 一致。 */
 const DESKTOP_ADAPTER_NAME = 'sqlite-electron';

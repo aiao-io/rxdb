@@ -188,7 +188,7 @@ export function generate_trigger_sql(entityMetadata: EntityMetadata, options: Tr
   // 事务 setting 优先；显式生成期值仅用于兼容旧调用方。
   const rawTransactionId = transactionId ?? null;
   const transactionIdFallback = rawTransactionId === null ? 'NULL' : `'${escapeSqlString(rawTransactionId)}'`;
-  const transactionIdExpression = `(COALESCE(NULLIF(current_setting('rx.transaction_id', true), ''), ${transactionIdFallback}))::uuid`;
+  const transactionIdExpression = `(COALESCE(NULLIF(current_setting('rxdb.transaction_id', true), ''), ${transactionIdFallback}))::uuid`;
 
   // 分支 ID
   // 转义在构造 VALUES 列表时进行。

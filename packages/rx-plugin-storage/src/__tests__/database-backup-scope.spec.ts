@@ -4,7 +4,7 @@
  *
  * @remarks
  * 跑在真实的桌面组合上：renderer 侧 `RxDBAdapterElectron` 经直连传输打到 `node:sqlite` host，文件内容经桌面文件 host
- * 落在同一个工作区的 `rx-files/` 下——这正是「拷一个目录就带走全部应用数据」的布局，也是最容易把数据库备份误当成
+ * 落在同一个工作区的 `rxdb-files/` 下——这正是「拷一个目录就带走全部应用数据」的布局，也是最容易把数据库备份误当成
  * 应用备份的地方。用例从三处核对范围：备份结果、归档里的 manifest 与条目、以及恢复到新位置之后文件本体是否还在。
  */
 import {
@@ -27,7 +27,7 @@ import { createDesktopStorageFilesystem } from '../desktop.js';
 import { rxDBPluginStorage } from '../plugin.js';
 
 const DB_NAME = 'backup-scope';
-const FILES_DIRECTORY = 'rx-files';
+const FILES_DIRECTORY = 'rxdb-files';
 
 /** 文件内容里的哨兵：归档里出现它，就说明文件本体被带进了数据库备份。 */
 const CONTENT_SENTINEL = 'EXTERNAL-FILE-CONTENT-7f3a9c';

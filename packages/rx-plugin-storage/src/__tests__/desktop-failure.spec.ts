@@ -76,7 +76,7 @@ beforeEach(async () => {
   FakeStorageFileMeta.reset();
   faults = [];
   workspace = await mkdtemp(join(tmpdir(), 'rxdb-desktop-fail-'));
-  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
+  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
   const transport: DesktopHostTransport = {
     request: async payload => {
       const fault = faults.find(candidate => candidate.kind === payload.kind);

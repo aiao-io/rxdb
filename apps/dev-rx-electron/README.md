@@ -70,10 +70,10 @@ corepack pnpm nx run dev-rx-electron:electron-build
 
 桌面适配器的库文件由主进程决定落点：`main.ts` 把 `app.getPath('userData')` 交给
 `desktop-sqlite-bridge.ts` 的 `createDatabasePathResolver()`，后者在其下再开一层
-`rx-data/`（常量 `DESKTOP_DATABASE_DIRECTORY`）。demo 的完整路径是：
+`rxdb-data/`（常量 `DESKTOP_DATABASE_DIRECTORY`）。demo 的完整路径是：
 
 ```text
-<userData>/rx-data/desktop_demo@0_1.sqlite3
+<userData>/rxdb-data/desktop_demo@0_1.sqlite3
 ```
 
 文件名三段各有出处，改任意一段都会挪动落点：
@@ -85,11 +85,11 @@ corepack pnpm nx run dev-rx-electron:electron-build
 `<userData>` 由 Electron 按平台推导，目录名取 `package.json` 的 `productName`（`DevRxDBElectron`），
 dev 与打包产物一致：
 
-| 平台    | 路径                                                     |
-| ------- | -------------------------------------------------------- |
-| macOS   | `~/Library/Application Support/DevRxDBElectron/rx-data/` |
-| Windows | `%APPDATA%\DevRxDBElectron\rx-data\`                     |
-| Linux   | `~/.config/DevRxDBElectron/rx-data/`                     |
+| 平台    | 路径                                                       |
+| ------- | ---------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/DevRxDBElectron/rxdb-data/` |
+| Windows | `%APPDATA%\DevRxDBElectron\rxdb-data\`                     |
+| Linux   | `~/.config/DevRxDBElectron/rxdb-data/`                     |
 
 引擎按 WAL + `synchronous=NORMAL` 打开，因此运行期同目录下还会有 `-wal` 和 `-shm` 两个侧车文件；
 拷贝或备份必须连它们一起，或先正常关闭应用（会做 WAL checkpoint）。
@@ -107,7 +107,7 @@ corepack pnpm exec electron dist/apps/dev-rx-electron --serve --user-data-dir=/t
 e2e 就是这么做的：每次启动新建临时目录并在结束时删掉，重启持久化用例则对两次启动传同一个目录。
 
 renderer 单独用 `nx serve` 跑在浏览器里时走的是另一条路径 —— wa-sqlite 的 OPFS VFS（不可用时降级到 IndexedDB），
-数据落在浏览器 profile 里，与上面的 `rx-data/` 无关。
+数据落在浏览器 profile 里，与上面的 `rxdb-data/` 无关。
 
 ## 打包 e2e
 

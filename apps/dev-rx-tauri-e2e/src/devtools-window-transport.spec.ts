@@ -109,7 +109,7 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
   let frontend: { close: () => Promise<void> };
   let workspace: string;
   let run: SelfCheckRun;
-  /** 文件存储的物理根：外层 `rx-files` 由 Rust 定，内层 `files` 由 storage 插件的 rootDir 定。 */
+  /** 文件存储的物理根：外层 `rxdb-files` 由 Rust 定，内层 `files` 由 storage 插件的 rootDir 定。 */
   let storageRoot: string;
 
   // 一次启动供全部断言共用：它们看的本来就是同一次启动的同一份事实。
@@ -118,7 +118,7 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
     workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-devtools-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
-    storageRoot = join(dataDir, 'rx-files', 'files');
+    storageRoot = join(dataDir, 'rxdb-files', 'files');
 
     run = await runSelfCheck({
       dataDir,
@@ -428,7 +428,7 @@ describe('开了写入授权的那一跑（US-905 阶段 2）', () => {
     workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-devtools-rw-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
-    storageRoot = join(dataDir, 'rx-files', 'files');
+    storageRoot = join(dataDir, 'rxdb-files', 'files');
 
     run = await runSelfCheck({
       dataDir,
@@ -675,7 +675,7 @@ describe('跨重启的 wire 比对（US-905 阶段 2，AC#15）', () => {
     const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-devtools-restart-'));
     const dataDir = join(workspace, 'app-data');
     mkdirSync(dataDir);
-    const storageRoot = join(dataDir, 'rx-files', 'files');
+    const storageRoot = join(dataDir, 'rxdb-files', 'files');
 
     try {
       // 报告路径每次换一个：复用同一条路径的话，第二次若崩在写报告之前，读回来的是第一次
@@ -738,7 +738,7 @@ describe('跨重启的 wire 比对（US-905 阶段 2，AC#15）', () => {
  * AC#11 的真实 host 半边：1001+ 个文件在真实存储根上走完整套分页。
  *
  * @remarks
- * 播种不经 wire——e2e 自己的手直接往**物理**存储根（`dataDir/rx-files/files`）写 1001 个
+ * 播种不经 wire——e2e 自己的手直接往**物理**存储根（`dataDir/rxdb-files/files`）写 1001 个
  * 小文件，应用起库之后驱动经真实 provider 走查快照。判据是「首页 ok → 翻页到 complete →
  * 记录数 ≥ 1001」：默认页大小 100，1001 条意味着**至少 11 页**，任何「只走第一页」或
  * 「数到第一页长度就停下」的实现在这里都会差 901 条。
@@ -756,7 +756,7 @@ describe('真实存储根播种 1001+ 文件的快照走查（US-905 阶段 2 AC
     frontend = await serveFrontend();
     workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-1001-'));
     const dataDir = join(workspace, 'app-data');
-    const storageRoot = join(dataDir, 'rx-files', 'files');
+    const storageRoot = join(dataDir, 'rxdb-files', 'files');
     mkdirSync(storageRoot, { recursive: true });
     for (let index = 0; index < 1001; index += 1) {
       writeFileSync(join(storageRoot, `seed-${String(index).padStart(4, '0')}`), `seed ${index}\n`);

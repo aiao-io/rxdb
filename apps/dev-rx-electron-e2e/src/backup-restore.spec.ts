@@ -54,7 +54,7 @@ interface Backend {
 
 /** 两个桌面后端；落盘位置的出处见 `desktop-persistence.spec.ts` 与 `desktop-persistence-pglite.spec.ts`。 */
 const BACKENDS: readonly Backend[] = [
-  { adapter: 'sqlite-electron', env: {}, dataPath: join('rx-data', 'desktop_demo@0_1.sqlite3') },
+  { adapter: 'sqlite-electron', env: {}, dataPath: join('rxdb-data', 'desktop_demo@0_1.sqlite3') },
   { adapter: 'pglite-electron', env: { DEV_RX_PGLITE: '1' }, dataPath: join('rxdb-pglite', 'desktop_demo_pg') }
 ];
 

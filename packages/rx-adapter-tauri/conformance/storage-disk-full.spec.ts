@@ -38,7 +38,7 @@ import { TAURI_ADAPTER_NAME } from '../src/index.js';
 import { createRustHostTransport } from './rust-host-transport.js';
 
 /** 与 `rust/src/paths.rs` 的 `STORAGE_DIRECTORY` 逐字相同。 */
-const STORAGE_DIRECTORY = 'rx-files';
+const STORAGE_DIRECTORY = 'rxdb-files';
 
 /** 与 `src/app/setup_rx_desktop.ts` 的 `DESKTOP_STORAGE_ROOT_DIR` 逐字相同。 */
 const ROOT_DIR = 'files';

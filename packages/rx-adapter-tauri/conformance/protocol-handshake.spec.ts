@@ -75,7 +75,7 @@ const withHost = async (
  * 递归列出宿主 app data 根目录下的一切；根不存在时算作空。
  *
  * @remarks
- * 看的是**整个根**而不是 `rx-data/`：只盯那一个子目录的话，一个把库建到别处、或者在
+ * 看的是**整个根**而不是 `rxdb-data/`：只盯那一个子目录的话，一个把库建到别处、或者在
  * 启动时就往根里写点什么的宿主，会一路全绿地通过「一点痕迹都不留」。留痕就是留痕，
  * 落在哪个子目录不改变结论。
  *
@@ -151,7 +151,7 @@ describe('Rust 宿主的协议握手', () => {
  *
  * @remarks
  * 宿主进程由 `RX_HOST_STDIO_PROTOCOL_VERSION` 强行报一个不同的版本号。改写只在
- * stdio 测试二进制里，产品代码一行不动——见 `rust/src/bin/rxdb_host_stdio.rs` 模块头。
+ * stdio 测试二进制里，产品代码一行不动——见 `rust/src/bin/rx_host_stdio.rs` 模块头。
  * 它按 JSON 指针 `/result/protocolVersion` 改写，`handshake` 与 `open` 两族应答因此都被盖到。
  *
  * 这组用例盯的是**顺序**：版本协商排在 `open` 之前，所以一次注定失败的连接既不泄漏会话、

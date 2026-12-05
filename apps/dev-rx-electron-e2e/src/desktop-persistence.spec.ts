@@ -24,7 +24,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  *
  * @remarks
  * 由四段拼成，少一段就指到一个不存在的路径上：
- * - `rx-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
+ * - `rxdb-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
  *   **不叫 `databases`**：那个名字归 Chromium，里面的文件每次启动都会被它清掉（详见该常量的注释）
  * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
  * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
@@ -33,7 +33,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这几个常量要把
  * `@aiao/rx` 拖进 e2e 的依赖里。写死也不会悄悄放行 —— 值一旦对不上，这条用例直接红。
  */
-const DATABASE_FILE = join('rx-data', 'desktop_demo@0_1.sqlite3');
+const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
 
 /**
  * preload 暴露传输层用的全局键，与 `preload.ts` 的 `DESKTOP_HOST_BRIDGE_KEY` 一致。

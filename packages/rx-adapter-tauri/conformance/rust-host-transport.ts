@@ -4,8 +4,8 @@
  * @remarks
  * 一致性测试要证明的是「**Rust 引擎**与 Electron / wasm 后端行为一致」，所以被测对象
  * 必须是真的 Rust 进程，不能是 in-process 的替身。但 `tauri::App` 需要一个窗口和事件循环，
- * 在 Vitest 里跑不起来——于是走 `rust/src/bin/rxdb_host_stdio.rs`：同一份
- * `aiao_rxdb_tauri::session::Host`，只是把 `invoke` 换成了 stdin、把 `emit` 换成了 stdout。
+ * 在 Vitest 里跑不起来——于是走 `rust/src/bin/rx_host_stdio.rs`：同一份
+ * `aiao_rx_tauri::session::Host`，只是把 `invoke` 换成了 stdin、把 `emit` 换成了 stdout。
  *
  * 换掉的只有最外层那根管子，且**连传输层都不换**：本模块产出的 `invoke` / `listen`
  * 直接喂给包里的 `createTauriHostTransport`，因此标签编解码、事件扇出、退订这些
@@ -35,7 +35,7 @@ const HOST_BINARY = resolve(
     processEnv.CARGO_TARGET_DIR
   : resolve(import.meta.dirname, '..', 'rust', 'target'),
   'debug',
-  `rxdb_host_stdio${platform === 'win32' ? '.exe' : ''}`
+  `rx_host_stdio${platform === 'win32' ? '.exe' : ''}`
 );
 
 /**
@@ -81,7 +81,7 @@ export interface RustHostProcess {
    */
   readonly kill: () => Promise<void>;
   /**
-   * 宿主进程自启动以来的峰值常驻内存（US-217 AC#9），见 `rust/src/bin/rxdb_host_stdio.rs` 的探针一节。
+   * 宿主进程自启动以来的峰值常驻内存（US-217 AC#9），见 `rust/src/bin/rx_host_stdio.rs` 的探针一节。
    *
    * @returns 字节数
    */
@@ -99,9 +99,9 @@ const requireBinary = (): string => {
 /**
  * 启动 stdio 宿主进程。
  *
- * @param root - 数据库根目录，宿主会在其下建 `rx-data/`
+ * @param root - 数据库根目录，宿主会在其下建 `rxdb-data/`
  * @param env - 追加到宿主进程的环境变量，用于打开宿主自己的测试开关
- *   （目前只有 `RX_HOST_STDIO_PROTOCOL_VERSION`，见 `rust/src/bin/rxdb_host_stdio.rs`）。
+ *   （目前只有 `RX_HOST_STDIO_PROTOCOL_VERSION`，见 `rust/src/bin/rx_host_stdio.rs`）。
  *   省略即完全继承当前进程的环境。
  * @returns 进程句柄与两个 Tauri API 替身
  */
@@ -276,5 +276,5 @@ export function createRustHostTransport(
  * @returns 物理文件路径
  */
 export function rustDatabasePath(root: string, databaseName: string): string {
-  return join(root, 'rx-data', databaseName);
+  return join(root, 'rxdb-data', databaseName);
 }

@@ -138,7 +138,7 @@ describe('打包产物的桌面文件存储', () => {
       expect(origin.report.launchCount).toBe(1);
       const written = probeOf(origin);
 
-      // 拷的是 `<dataDir>` 整棵树 —— US-210 的 `rx-data/` 与本故事的 `rx-files/` 并列
+      // 拷的是 `<dataDir>` 整棵树 —— US-210 的 `rxdb-data/` 与本故事的 `rxdb-files/` 并列
       // 其中，一次拷贝同时带走两者，这正是「同一备份域」的字面含义。
       // 用 `cpSync` 而不是 shell 的 `cp -r`：三平台同一份代码，且不必再处理引号与路径转义。
       cpSync(dataDir, copyDir, { recursive: true });

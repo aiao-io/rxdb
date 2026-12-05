@@ -12,7 +12,7 @@ import { rxDBPluginStorage } from '../plugin.js';
 
 async function createNativeStorage() {
   const workspace = await mkdtemp(join(tmpdir(), 'rx-review-native-alias-'));
-  const files = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
+  const files = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
   const sqlite = createElectronSqliteHost({
     resolveDatabasePath: name => join(workspace, name),
     postChange: () => undefined
@@ -69,7 +69,7 @@ describe('评审：桌面物理路径不能让不同逻辑名覆盖同一个文�
       const firstBytes = await (await native.db.storage.read(first.id)).text();
       const secondBytes = await (await native.db.storage.read(second.id)).text();
       const metas = await native.db.storage.listAllMetas();
-      const diskNames = await readdir(join(native.workspace, 'rx-files', 'files'));
+      const diskNames = await readdir(join(native.workspace, 'rxdb-files', 'files'));
       console.log(
         'REVIEW_NATIVE_ALIAS ' +
           JSON.stringify({

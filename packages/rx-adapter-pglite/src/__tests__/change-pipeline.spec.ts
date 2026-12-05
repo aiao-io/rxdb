@@ -16,7 +16,7 @@ const state = vi.hoisted(() => {
   return { handleRxdbChange, MockPGliteClient };
 });
 
-vi.mock('../handle_rxdb_change.js', () => ({ handle_rxdb_change: state.handleRxdbChange }));
+vi.mock('../handle_rx_change.js', () => ({ handle_rxdb_change: state.handleRxdbChange }));
 vi.mock('../PGliteClient.js', () => ({ PGliteClient: state.MockPGliteClient }));
 
 import type { IPGliteClient } from '../PGliteClient.js';

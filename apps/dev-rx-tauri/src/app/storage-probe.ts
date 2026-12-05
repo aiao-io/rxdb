@@ -8,7 +8,7 @@
  * 探针文件的逻辑名，同时也是它在存储根下的相对路径。
  *
  * @remarks
- * 刻意不放子目录：e2e 侧要断言「`rx-files/` 下恰好一个普通文件」，多一层目录只会让
+ * 刻意不放子目录：e2e 侧要断言「`rxdb-files/` 下恰好一个普通文件」，多一层目录只会让
  * 那条断言多一段与 AC 无关的路径拼接。
  */
 export const STORAGE_PROBE_FILE_NAME = 'selfcheck-probe.bin';
