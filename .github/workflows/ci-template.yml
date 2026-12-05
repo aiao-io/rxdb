@@ -188,6 +188,7 @@ jobs:
           echo "✅ Project graph OK"
 
       # 下面这一组都是「秒级、不依赖任何构建产物」的静态门禁，全放在 setup 里跑完。
+      # 耗时上分钟级的两道（API surface、脚本单测）已挪到 lint job，见那边的注释。
       # 单独开 job 不划算：每个 job 要先交 ~74s 的 checkout + pnpm install，
       # 比门禁本身贵一个数量级。它们之间不 fail-fast —— 但 step 天然串行，
       # 前一个红了后面不跑，这里接受这个取舍（都是几秒的事，重跑一轮就行）。
@@ -196,16 +197,6 @@ jobs:
       # 排在最前：格式问题会污染后面所有 diff-based 的判断。
       - name: Format check
         run: pnpm check-format
-
-      # 公开包**每个入口**（主入口 + 子路径）的导出发生未声明变化时失败。
-      # 放前面：不用等 build/test 就能出结果。
-      #
-      # US-601 把原先独立的 "Subpath inventory gate" 并进了这一步：子路径入口现在直接进基线，
-      # 清单核对成了扫描前的必要条件（缺 `@aiao/source`、源路径写错、资产白名单有孤儿条目
-      # 都在这里硬失败）。留成两步的话，subpath-inventory.mjs 只剩导出、没有 CLI 入口，
-      # 那个步骤会静默退 0 —— 一个看着在跑、其实什么都不查的门禁，比没有更糟。
-      - name: API surface gate
-        run: pnpm audit:api-surface
 
       # 事实源登记的发布标签必须在本地：读它的树得出投递范围（上面 checkout 的 fetch-tags 管这件事）。
       - name: Package composition knowledge gate
@@ -261,12 +252,6 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: node scripts/commit-lint.mjs --message="$PR_TITLE"
-
-      # scripts/ 下的工具脚本自己也有单测（lane 装箱、覆盖率产物合并、commit 校验…），
-      # 但它们不属于任何 Nx 项目，`nx run-many -t test` 永远碰不到。挂在这里跑：
-      # 这些脚本正是 CI 自身的地基，坏了会以「CI 一片绿但什么都没测」的形式表现出来。
-      - name: Script unit tests
-        run: pnpm test-scripts
 
       # 发布清单门禁（release-plan.md 执行顺序第 0 步）。上一步的 `pnpm test-scripts`
       # 只覆盖 `validateManifest` 的**纯结构**分支，四条 git 钩子在单测里被 `passingHooks`
@@ -401,24 +386,17 @@ jobs:
             --argjson g "$HEADLESS_CONSUMER_JSON" '($a + $b + $c + $d + $e + $f + $g) | unique')
           EXTRAS=$(jq -r 'join(",")' <<<"$EXTRAS_JSON")
 
-          # 每个 (项目, target) 一个 e2e job。不写死清单：新增 e2e 应用自动进矩阵。
-          # e2e-remote 需要本地 Supabase 栈，本地 e2e 不需要。
+          # e2e 矩阵由 scripts/ci/plan-e2e-jobs.mjs 生成：短任务合并进同一个 job（省并发位，
+          # 理由与分组见脚本头注释），重任务和未登记的新 e2e 应用各自独占一个 job。
+          # e2e-remote 需要本地 Supabase 栈，本地 e2e 不需要（脚本按 target 打 supabase 标记）。
           #
           # dev-rxdb-electron-e2e 是唯一的桌面 e2e（tauri 的 smoke target 刻意不叫
           # e2e，只进发布链路），非桌面 PR 时被 DESKTOP_CHANGED 过滤掉 —— 它的
           # dependsOn 里有 electron-builder 打包，是 e2e 矩阵里最贵的条目。
-          #
-          # label 只是 job 名：`dev-rxdb-angular-e2e / e2e` 里三处都在说 e2e，
-          # 在 PR 的 checks 列表（前缀已经占掉 `ci / e2e (`）里会被截断成 `…e2e)`，
-          # 剩下的字全是废话。剥掉共有的 `dev-rxdb-` 前缀和 `-e2e` 后缀，
-          # 只留真正区分彼此的那一段：angular / electron / react / supabase / vue。
-          # 不匹配这套命名的新应用会原样保留全名 —— 名字长点，不会认错。
-          E2E_MATRIX=$(jq -c -n --argjson e "$E2E_JSON" --argjson r "$E2E_REMOTE_JSON" --argjson desktop "$DESKTOP_CHANGED" '
-            def short_name: sub("^dev-rxdb-"; "") | sub("-e2e$"; "");
-            {
-              include: (($e | sort | map(select(. != "dev-rxdb-electron-e2e" or $desktop)) | map({project: ., target: "e2e", label: short_name, supabase: false}))
-                      + ($r | sort | map({project: ., target: "e2e-remote", label: (short_name + " remote"), supabase: true})))
-            }')
+          E2E_MATRIX=$(node scripts/ci/plan-e2e-jobs.mjs \
+            --local="$(jq -r 'join(",")' <<<"$E2E_JSON")" \
+            --remote="$(jq -r 'join(",")' <<<"$E2E_REMOTE_JSON")" \
+            --desktop="$DESKTOP_CHANGED")
 
           # 有 test-memory target 的项目（按子进程 RSS 判内存的用例）另开一条 lane，见 plan-test-lanes.mjs 的 MEMORY_TARGET。
           MEMORY=$(jq -r 'sort | join(",")' <<<"$(projects_json test-memory)")
@@ -482,7 +460,7 @@ jobs:
             echo "| test | $(jq -r 'length' <<<"$TEST_JSON") | \`$TEST\` |"
             echo "| test-browser | $(jq -r 'length' <<<"$TEST_BROWSER_JSON") | \`$TEST_BROWSER\` |"
             echo "| coverage-acceptance | $(jq -r 'length' <<<"$ACCEPTANCE_JSON") | \`$ACCEPTANCE\` |"
-            echo "| e2e | $(jq -r '.include | length' <<<"$E2E_MATRIX") | \`$(jq -r '.include | map(.project + ":" + .target) | join(", ")' <<<"$E2E_MATRIX")\` |"
+            echo "| e2e | $(jq -r '.include | length' <<<"$E2E_MATRIX") | \`$(jq -r '.include | map(.projects + ":" + .target) | join(", ")' <<<"$E2E_MATRIX")\` |"
             echo "| rust | $(jq -r 'length' <<<"$RUST_JSON") | \`$RUST\` |"
             echo "| extras | $(jq -r 'length' <<<"$EXTRAS_JSON") | \`$EXTRAS\` |"
             echo
@@ -499,10 +477,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
+  # 不按 has_checks 跳过整个 job：API surface 与脚本单测两道门禁不随 affected 收窄，
+  # 没有受影响的 lint 项目时也要跑。只有 lint/typecheck 那一步看 has_checks。
   lint:
     name: lint + typecheck
     needs: setup
-    if: needs.setup.outputs.has_checks == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -514,6 +493,27 @@ jobs:
       - uses: ./.github/actions/setup-workspace
       - uses: ./.github/actions/nx-cache-restore
 
+      # 下面两步原先在 setup 里，合计约 100s（API surface 71s、脚本单测 31s，main run 47043026314），
+      # 而全部下游 job 都要等 setup 跑完才开始。它们不依赖构建产物，也不影响 job 规划，
+      # 挪到这里跑仍是阻塞门禁（lint 在 gate 的 needs 里），只是不再挡在关键路径上。
+      # 这个 job 本来就要 checkout + pnpm install，不多付固定开销。
+      #
+      # 公开包**每个入口**（主入口 + 子路径）的导出发生未声明变化时失败。
+      # 放前面：不用等 build/test 就能出结果。
+      #
+      # US-601 把原先独立的 "Subpath inventory gate" 并进了这一步：子路径入口现在直接进基线，
+      # 清单核对成了扫描前的必要条件（缺 `@aiao/source`、源路径写错、资产白名单有孤儿条目
+      # 都在这里硬失败）。留成两步的话，subpath-inventory.mjs 只剩导出、没有 CLI 入口，
+      # 那个步骤会静默退 0 —— 一个看着在跑、其实什么都不查的门禁，比没有更糟。
+      - name: API surface gate
+        run: pnpm audit:api-surface
+
+      # scripts/ 下的工具脚本自己也有单测（lane 装箱、覆盖率产物合并、commit 校验…），
+      # 但它们不属于任何 Nx 项目，`nx run-many -t test` 永远碰不到。挂在这里跑：
+      # 这些脚本正是 CI 自身的地基，坏了会以「CI 一片绿但什么都没测」的形式表现出来。
+      - name: Script unit tests
+        run: pnpm test-scripts
+
       # 不加 --nxBail：一次跑完能看到全部 lint/typecheck 错误，
       # 而不是修一个再发现下一个。
       #
@@ -522,6 +522,7 @@ jobs:
       # CI 命令的 target 列表里 —— 测试代码的类型错误一路无人拦截。
       # run-many 对没有该 target 的项目是静默跳过，不需要单独筛项目集。
       - name: Lint and typecheck
+        if: needs.setup.outputs.has_checks == 'true'
         env:
           PROJECTS: ${{ needs.setup.outputs.check_projects }}
         run: pnpm exec nx run-many -t lint typecheck spec-typecheck -p "$PROJECTS" --output-style=stream --parallel=4
@@ -548,19 +549,15 @@ jobs:
       # 拆成 restore + save，而不是一个 actions/cache：save 只在 main 上做。
       # 见 .github/actions/nx-cache-restore 的注释 —— 分支上写的缓存别的 PR 看不见，
       # 纯粹是往 10GB 配额里塞垃圾，还会把真正共享的那几份挤出 LRU。
+      # restore 用的 composite action 同时钉死缓存目录与索引库名（NX_CACHE_DIRECTORY / NX_DB_NAME），
+      # 下面 Save 的 path / key 必须和它保持一致。
       #
       # key 用 github.sha 而不是 github.run_id：run_id 每次重跑都变，
       # 同一个 commit 手动 re-run 几次就会各写一份完整副本，正是 rust job 那边
       # 把仓库缓存推到 10GB 上限的同一个坑（见「Restore cargo cache」的注释）。
       # 换成 sha 后，同 commit 的重跑 restore 精确命中、save 自动跳过；
       # 跨 commit 仍由 restore-keys 前缀回退到上一轮的暖缓存。
-      - name: Restore Nx cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .nx/cache
-          key: nx-cache-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            nx-cache-${{ runner.os }}-
+      - uses: ./.github/actions/nx-cache-restore
 
       # --parallel=3：4 vCPU 上留一个核给 IO。Angular 生产构建吃内存，
       # 16GB 下 3 路并行有余量（旧 7GB runner 上 4 路会 OOM kill）。
@@ -577,14 +574,26 @@ jobs:
       - name: Subpath build entries gate
         run: pnpm audit:build-entries
 
+      # 只在 main 上多跑一遍 typecheck / spec-typecheck，目的只有一个：让它们进 Nx 缓存。
+      # PR 的 test lane 在跑测试前要先建依赖的 typecheck（`Build test prerequisites`），
+      # 没受影响的依赖包 hash 不变，缓存里有就直接回放；只有这个 job 回写缓存，
+      # lint job 里跑过的 typecheck 存不进去。不在关键路径上：build job 约 7 分钟，最慢的 test lane 约 20 分钟。
+      - name: Typecheck (cache warm-up, main only)
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          PROJECTS: ${{ needs.setup.outputs.check_projects }}
+        run: pnpm exec nx run-many -t typecheck spec-typecheck -p "$PROJECTS" --output-style=stream --parallel=3
+
       # 只有 main 回写，且 build 真的绿了才写 —— 半截缓存会让下一轮拿到
       # 「有 hash 记录但产物不全」的条目，表现成难查的偶发失败。
       - name: Save Nx cache
         if: ${{ success() && github.ref == 'refs/heads/main' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .nx/cache
-          key: nx-cache-${{ runner.os }}-${{ github.sha }}
+          path: |
+            .nx/cache
+            .nx/workspace-data/ci-*.db
+          key: nx-cache-v2-${{ runner.os }}-${{ github.sha }}
 
   # ---------------------------------------------------------------------------
   # test lane：一条 lane = 一个 job，项目划分由 scripts/ci/plan-test-lanes.mjs
@@ -651,14 +660,19 @@ jobs:
 
       # 覆盖率参数只给 `matrix.coverage` 为真的 lane：内存 lane 跑 test-memory，它的命令带
       # `--coverage.enabled=false`，后面再追加 `--coverage` 会把它重新打开（v8 插桩会抬高被测的 RSS）。
+      #
+      # 分片 lane（`matrix.shard` 非空，见 plan-test-lanes.mjs 的 SHARD_PROJECTS）只有一个项目，
+      # `--shard=<i>/<n>` 经 run-commands 原样转发给 vitest，只跑该片的测试文件。
+      # 两片写同一个 coverage/packages/<pkg>/，各自上传成独立 artifact，由 coverage job 合并。
       - name: Test
         env:
           PROJECTS: ${{ matrix.projects }}
           TARGET: ${{ matrix.target }}
           COVERAGE: ${{ matrix.coverage }}
+          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          node scripts/ci/run-test-lane.mjs .nx-test-task-graph.json "$TARGET" "$PROJECTS" "$COVERAGE"
+          node scripts/ci/run-test-lane.mjs .nx-test-task-graph.json "$TARGET" "$PROJECTS" "$COVERAGE" "$SHARD"
 
       # 只传门禁和 Codecov 真正要读的四种文件。html 报告有几百 MB，
       # 传上去除了拖慢 CI 没人看。
@@ -682,7 +696,8 @@ jobs:
           # 名字前缀 `coverage-lane-` 是有意的：coverage job 要按固定顺序叠加
           # lane → test-browser → acceptance（后两者与 lane 的项目集有重叠，
           # 且它们的值才是权威的）。详见 coverage job 里的下载步骤。
-          name: coverage-lane-${{ matrix.lane }}
+          # 分片 lane 用 `coverage-shard-` 前缀，coverage job 先合并再叠加，见那边的 Merge shard coverage。
+          name: ${{ matrix.shard != '' && 'coverage-shard-' || 'coverage-lane-' }}${{ matrix.lane }}
           path: |
             coverage/**/coverage-final.json
             coverage/**/coverage-summary.json
@@ -807,7 +822,8 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # E2E 每个 (应用, target) 一个 job。
+  # E2E：矩阵由 setup 里的 scripts/ci/plan-e2e-jobs.mjs 生成。重任务每个 (应用, target) 一个 job，
+  # 短任务按 E2E_GROUPS 合进同一个 job、`--parallel=1` 串行跑。`matrix.projects` 是逗号分隔的项目名。
   #
   # 刻意不等 build job：e2e target `dependsOn: <app>:build`，只需要自己那棵子树，
   # 等全量 build 是净亏。跨 job 复用靠 Nx Cloud 远端缓存 + 上一轮 run 的本地缓存。
@@ -816,8 +832,8 @@ jobs:
   # 早先 e2e 和 build/lint 挤在同一条 `nx ... --nxBail` 里，一次 Playwright flake
   # 就把整个 PR 检查染红，看不出「代码是过的，只是 e2e 抖」。
   e2e:
-    # label 见 setup 的 E2E_MATRIX：`e2e (angular)` / `e2e (supabase remote)`。
-    # artifact 名仍用完整的 project + target —— 下载下来的目录不该靠上下文猜。
+    # label 见 plan-e2e-jobs.mjs：`e2e (angular)` / `e2e (light: board, http, …)`。
+    # artifact 名用 `matrix.key`（单项目时就是 `<project>-<target>`）。
     name: e2e (${{ matrix.label }})
     needs: setup
     if: needs.setup.outputs.has_e2e == 'true'
@@ -908,14 +924,14 @@ jobs:
       # 三项（见 apps/dev-rxdb-electron-e2e/project.json），扩展那两项在第一条里，
       # electron-package-dir 及其 ^build 子树在第二条里。
       - name: Build E2E dependencies (nothing may rewrite the artifact after the chmod)
-        if: matrix.project == 'dev-rxdb-electron-e2e'
+        if: matrix.projects == 'dev-rxdb-electron-e2e'
         run: |
           set -e
           pnpm exec nx run-many -t build build-desktop-dev -p rxdb-devtools-extension --output-style=stream
           pnpm exec nx run dev-rxdb-electron:electron-package-dir --output-style=stream
 
       - name: Configure Electron SUID sandbox
-        if: matrix.project == 'dev-rxdb-electron-e2e'
+        if: matrix.projects == 'dev-rxdb-electron-e2e'
         run: |
           set -e
           # Electron 42+ 不再于 postinstall 下载二进制，改为首次 require 时懒下载，
@@ -934,6 +950,15 @@ jobs:
             ls -l "$helper"
           done
 
+      # 组 job 的 `Run E2E` 以 `--parallel=1` 串行，依赖的应用构建也会跟着串行。先把可缓存的构建
+      # 以 `--parallel=3` 建完（main 上 build job 已回写的会直接命中缓存）。
+      # Electron 不走这里：它的依赖必须由上面那一步建、且之后不许任何步骤重写产物。
+      - uses: ./.github/actions/build-task-prerequisites
+        if: matrix.projects != 'dev-rxdb-electron-e2e'
+        with:
+          targets: ${{ matrix.target }}
+          projects: ${{ matrix.projects }}
+
       - uses: ./.github/actions/supabase
         if: matrix.supabase
         with:
@@ -946,16 +971,18 @@ jobs:
       # 而且 step 结束后整个 runner 就销毁了。留着只会让人以为这里有防线。
       - name: Run E2E
         env:
-          PROJECT: ${{ matrix.project }}
+          PROJECTS: ${{ matrix.projects }}
           TARGET: ${{ matrix.target }}
-          AIAO_PLAYWRIGHT_CHANNEL: ${{ matrix.project == 'aiao-media-e2e' && 'chromium' || '' }}
+          AIAO_PLAYWRIGHT_CHANNEL: ${{ matrix.projects == 'aiao-media-e2e' && 'chromium' || '' }}
           # dev-rxdb-electron-e2e 的 21 个依赖任务已在上面全部建完，这里必须排除任务依赖：
           # 不排除的话 electron-package-dir 会重跑，把刚配好的 SUID 助手连同整个
           # linux-unpacked/ 一起覆盖（见上面 Build E2E dependencies 的注释）。
           # 其余 e2e 项目走空串，依赖照旧由 nx 自己解。
-          EXCLUDE_DEPS: ${{ matrix.project == 'dev-rxdb-electron-e2e' && '--excludeTaskDependencies' || '' }}
+          EXCLUDE_DEPS: ${{ matrix.projects == 'dev-rxdb-electron-e2e' && '--excludeTaskDependencies' || '' }}
         # $EXCLUDE_DEPS 刻意不加引号：空串要被 shell 吃掉，加引号会变成一个空参数传给 nx。
-        run: pnpm exec nx run "$PROJECT:$TARGET" --output-style=stream $EXCLUDE_DEPS
+        # --parallel=1：组内各应用的 Playwright webServer 与浏览器依次占用这台 4 vCPU 的机器；
+        # 依赖的应用构建仍由 nx 按任务图先跑。不加 --nxBail：组里一个红了，其余照跑。
+        run: pnpm exec nx run-many -t "$TARGET" -p "$PROJECTS" --output-style=stream --parallel=1 $EXCLUDE_DEPS
 
       # 失败复盘用。web demo e2e 与 devtools 扩展 e2e 的 config 都是 `trace: { mode: 'retain-on-failure', screenshots: false }`：
       # 每次尝试都录，只留失败的尝试（重试转绿的用例，首次失败那次的 trace 也在）。
@@ -964,24 +991,27 @@ jobs:
       #   pnpm exec playwright show-trace <zip>
       # 第二条 path 是为了兜住 dev-rxdb-react-e2e —— 它覆写了 reporter，
       # html 报告落在 playwright-report/ 而不是 preset 的 test-output/playwright/report/。
-      - name: Resolve Playwright project root
+      - name: Resolve Playwright artifact paths
         if: ${{ !cancelled() }}
-        id: e2e_root
+        id: e2e_paths
         env:
-          PROJECT: ${{ matrix.project }}
+          PROJECTS: ${{ matrix.projects }}
         run: |
           set -euo pipefail
-          PROJECT_ROOT=$(pnpm exec nx show project "$PROJECT" --json | jq -er '.root')
-          printf 'path=%s\n' "$PROJECT_ROOT" >> "$GITHUB_OUTPUT"
+          IFS=, read -r -a projects <<< "$PROJECTS"
+          paths=()
+          for project in "${projects[@]}"; do
+            root=$(pnpm exec nx show project "$project" --json | jq -er '.root')
+            paths+=("$root/test-output/playwright/**" "$root/playwright-report/**")
+          done
+          printf '%s\n' 'paths<<EOF' "${paths[@]}" EOF >> "$GITHUB_OUTPUT"
 
       - name: Upload Playwright artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: playwright-${{ matrix.project }}-${{ matrix.target }}
-          path: |
-            ${{ steps.e2e_root.outputs.path }}/test-output/playwright/**
-            ${{ steps.e2e_root.outputs.path }}/playwright-report/**
+          name: playwright-${{ matrix.key }}
+          path: ${{ steps.e2e_paths.outputs.paths }}
           retention-days: 7
           if-no-files-found: ignore
 
@@ -1081,10 +1111,13 @@ jobs:
 
       # 精确命中时不回写（同 key 已存在，写了也是白写一次上传）。
       # 只在 lockfile 变了（restore 走 restore-keys 回退）且编译真的成功时才存。
-      # 这里不限制分支：cargo 缓存的 key 由 Cargo.lock 唯一决定，PR 上那份对
-      # 同 lockfile 的后续 run 依然是精确命中，不存在「只有自己能用」的问题。
+      #
+      # 只有 main 回写。之前 PR 也写，但 PR 写的缓存只有该 PR 自己看得见（Actions cache 的分支作用域），
+      # 每个改了 Cargo.lock 的 PR 各存一份约 1.3GB（2026-12-05：PR #228、#255 各一份），
+      # 把仓库推过 10GB 上限，挤掉的正是所有 PR 共用的 main 上的 Nx / pnpm / playwright 缓存。
+      # rust job 约 7 分钟，不在关键路径上，PR 冷编译不拖慢整轮 CI。
       - name: Save cargo cache
-        if: ${{ success() && steps.cargo-cache.outputs.cache-hit != 'true' }}
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -1257,6 +1290,36 @@ jobs:
           pattern: coverage-lane-*
           merge-multiple: true
           path: coverage
+
+      # 分片 lane 的 artifact 叫 `coverage-shard-<pkg>-<i>`（见 test job 的上传步骤），不进上一步：
+      # 同一个包的几片写的是同一个 coverage/packages/<pkg>/，merge-multiple 叠上去只会留下最后解压的那片。
+      # 这里各自解到独立目录（不加 merge-multiple 时每个 artifact 一个子目录），下一步再合并。
+      - name: Download shard coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: coverage-shard-*
+          path: ${{ runner.temp }}/coverage-shards
+
+      # 同一个包的所有分片合成一份 final / summary / junit 写回 coverage/packages/<pkg>/，交给门禁。
+      # 少了一片时 merge 脚本要求至少两份输入，直接失败，不会把半份数据交给门禁。
+      # lcov 不合并：各片原样放进 coverage/packages/<pkg>/shard-<i>/，Codecov 按源文件路径自己累加。
+      - name: Merge shard coverage
+        env:
+          SHARD_ROOT: ${{ runner.temp }}/coverage-shards
+        run: |
+          set -euo pipefail
+          [ -d "$SHARD_ROOT" ] || exit 0
+          for pkg in $(ls "$SHARD_ROOT" | sed -E 's/^coverage-shard-(.+)-[0-9]+$/\1/' | sort -u); do
+            inputs=()
+            for dir in "$SHARD_ROOT"/coverage-shard-"$pkg"-*/packages/"$pkg"; do
+              inputs+=("$dir")
+              index=$(basename "$(dirname "$(dirname "$dir")")" | sed -E 's/.*-([0-9]+)$/\1/')
+              mkdir -p "coverage/packages/$pkg/shard-$index"
+              cp "$dir/lcov.info" "coverage/packages/$pkg/shard-$index/lcov.info"
+            done
+            echo "merge $pkg <- ${inputs[*]}"
+            node scripts/merge-vitest-reports.mjs --inputs="$(IFS=,; echo "${inputs[*]}")" --output="coverage/packages/$pkg"
+          done
 
       # rxdb-plugin-search / rxdb-plugin-storage 的 test-browser 会把 node + browser
       # 两段覆盖率合并后写进 **同一个** coverage/packages/<pkg>/，即 lane 刚写过的位置，

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const reporters = ['json', 'json-summary', 'lcovonly'];
 
 /** 从任务图生成串行测试命令，覆盖率参数遵循各执行器的协议。 */
-export function planTestCommands(graph, { projects, target, coverage }) {
+export function planTestCommands(graph, { projects, target, coverage, shard }) {
   const nodes = graph?.graph?.nodes;
   if (!nodes || typeof nodes !== 'object') throw new Error('任务图缺少 graph.nodes');
   const groups = new Map();
@@ -19,6 +19,7 @@ export function planTestCommands(graph, { projects, target, coverage }) {
     group.projects.push(project);
     groups.set(key, group);
   }
+  const shardArgs = shard ? [`--shard=${shard}`] : [];
   return [...groups.values()].map(group => [
     'exec',
     'nx',
@@ -29,19 +30,21 @@ export function planTestCommands(graph, { projects, target, coverage }) {
     group.projects.join(','),
     '--output-style=stream',
     '--parallel=1',
-    ...group.flags
+    ...group.flags,
+    ...shardArgs
   ]);
 }
 
 if (import.meta.main) {
-  const [file, target, projects, coverage] = process.argv.slice(2);
+  const [file, target, projects, coverage, shard] = process.argv.slice(2);
   if (!file || !target || projects === undefined || !['true', 'false'].includes(coverage)) {
-    throw new Error('用法: run-test-lane.mjs <task-graph.json> <target> <projects> <true|false>');
+    throw new Error('用法: run-test-lane.mjs <task-graph.json> <target> <projects> <true|false> [shard]');
   }
   const commands = planTestCommands(JSON.parse(readFileSync(file, 'utf8')), {
     projects: projects.split(','),
     target,
-    coverage: coverage === 'true'
+    coverage: coverage === 'true',
+    shard
   });
   let status = 0;
   for (const command of commands) {

@@ -60,6 +60,14 @@ test('不采集覆盖率时保留一个串行批次，内存测试不会被重�
   assert.equal(memory[memory.indexOf('-t') + 1], 'test-memory');
 });
 
+test('分片 lane 将 shard 参数传给 Vitest 并保留覆盖率参数', () => {
+  const [command] = plan(['vitest'], { shard: '1/2' });
+  assert.ok(command.includes('--shard=1/2'));
+  assert.ok(command.includes('--coverage.reporter=json'));
+  const [unsharded] = plan(['vitest']);
+  assert.equal(unsharded.some(arg => arg.startsWith('--shard=')), false);
+});
+
 test('错误的项目图、项目名或 target 明确失败，不能漏测后转绿', () => {
   assert.throws(() => planTestCommands({}, { projects: ['angular'], target: 'test', coverage: true }), /graph.nodes/);
   assert.throws(() => plan(['missing']), /missing:test/);
