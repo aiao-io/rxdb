@@ -197,5 +197,40 @@
       "alerts": []
     },
     "finding": "After reloading Settings, the Network pane was replaced. On the next registration attempt only capability and consent remained; native HTML validation prevented submit. No endpoint names, user input or pairing codes were collected by the diagnostic."
+  },
+  "registrationHarnessRecheck": {
+    "testCommit": "b60b8af55852fba5ed5f3c963bcda6aef5c3faf6",
+    "testFileSha256": "c61c520c69e8b610e8148cf4bffad389728ed837d4c8a894a86c67544799770a",
+    "webIndexSha256": "a0168e6ce5598049144560c8ad9327f2deb64b9a84f10ec367469a968b143b13",
+    "scope": "Wait for desktop window restoration and assert the persisted Settings pane before touching the form. Only the fixture reply waits allow up to 20 seconds, consistent with the functional SDK browser test. No production source or latency gate change.",
+    "command": "pnpm nx run aiao-desktop:gateway-browser-test --parallel=1 --skipRemoteCache --output-style=stream --excludeTaskDependencies --command='node --test gateway/browser/remote-targets.spec.mjs'",
+    "partialFixTrial": {
+      "exitCode": 1,
+      "registrationFlowReachedCoding": true,
+      "failure": "First fixture reply still empty at the 5-second functional timeout",
+      "logSha256": "ba9edde76edd6d72ac7f6e7676c76e7bd3e7a3afdeebdba7f66b8a3a51d802ea"
+    },
+    "focusedRuns": [
+      {
+        "run": 1,
+        "exitCode": 0,
+        "durationMs": 8250.741875,
+        "logSha256": "9d3ea69ce21cfbbbac54f7338ebc76ab556ac0b823c8de99bfd366763f497152"
+      },
+      {
+        "run": 2,
+        "exitCode": 0,
+        "durationMs": 8273.0185,
+        "logSha256": "ba7238b3af6379c4ab2d807394adc8f7b820dfddb54b6ea30748d2091f436919"
+      },
+      {
+        "run": 3,
+        "exitCode": 0,
+        "durationMs": 10149.585584,
+        "logSha256": "5e6ed90cb91006575fec084f1a73b2987d285bae1ef1db4ea56d26c5a28bbb74"
+      }
+    ],
+    "formatExitCode": 0,
+    "lintExitCode": 0
   }
 }
